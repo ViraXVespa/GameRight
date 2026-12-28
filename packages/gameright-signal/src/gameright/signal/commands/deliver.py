@@ -20,21 +20,34 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     configuration's own key, resolved against the
     surfaces table by the write and refused whole
     when the key does not stand enrolled — never a
-    name typed as the sender. The DSN comes
-    from --dsn, from a deployment that declares
-    the domain layer, or from the DSN environment
-    variable; it is never printed."""
+    name typed as the sender. The row carries its
+    addressee (GR #2271, slice 2) where the caller
+    names one with --to: the enrolled surface or
+    persona key the delivery addresses, resolved
+    by the write to its standing listener's desk
+    and refused whole when the key does not stand
+    enrolled; --desk stands as the address's
+    resolution during the crossing, the form a
+    caller already holding the desk writes in.
+    The DSN comes from --dsn, from a deployment
+    that declares the domain layer, or from the
+    DSN environment variable; it is never
+    printed."""
     desk = str(getattr(ctx.args, "desk", "") or "").strip()
+    addressee = str(getattr(ctx.args, "to", "") or "").strip()
     summary = str(getattr(ctx.args, "summary", "") or "").strip()
     kind = str(getattr(ctx.args, "kind", "") or "").strip() \
         or "desk.notice"
-    if not desk or not summary:
+    if (not desk and not addressee) or not summary:
         return _emit(ctx, Found(
-            lines=["the delivery names its desk and its "
-                   "summary: --desk carries the desk "
-                   "identity it addresses and --summary "
-                   "the notice itself, and the write "
-                   "refuses without either"],
+            lines=["the delivery names its address and "
+                   "its summary: --to carries the "
+                   "enrolled surface or persona key it "
+                   "addresses, --desk the desk identity "
+                   "that stands as its resolution, and "
+                   "--summary the notice itself, and "
+                   "the write refuses without an "
+                   "address and a summary"],
             status="FAIL", fields={"ok": False}))
     # The sender (GR #2271, slice 1): the surface
     # speaking, taken from the caller's own surface
@@ -82,25 +95,28 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     assert db is not None
     try:
         from ..domainwrite.deliveries import (
-            UnenrolledSender, write_delivery)
+            UnenrolledAddress, UnenrolledSender, write_delivery)
 
-        row = write_delivery(db, desk, kind, summary, refs,
-                             sender=sender)
+        row = write_delivery(db, desk or None, kind, summary,
+                             refs, sender=sender,
+                             addressee=addressee or None)
         db.commit()
         return _emit(ctx, Found(
             lines=[f"the delivery stands addressed: "
                    f"row {row[0]} to desk {row[1]}, "
                    f"kind {row[2]}"
                    + (f", from {row[6]}" if row[6] else "")
+                   + (f", addressed to {row[7]}" if row[7]
+                      else "")
                    + " — standing in its "
                    f"pending set until its listener's "
                    f"ack marks it delivered"],
             status="PASS",
             fields={"ok": True, "delivery_id": row[0],
                     "desk": row[1], "kind": row[2],
-                    "sender": row[6],
+                    "sender": row[6], "addressee": row[7],
                     "delivered_at": row[5]}))
-    except UnenrolledSender as exc:
+    except (UnenrolledSender, UnenrolledAddress) as exc:
         db.rollback()
         return _emit(ctx, Found(
             lines=[str(exc)],

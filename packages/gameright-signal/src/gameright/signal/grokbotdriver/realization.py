@@ -214,7 +214,7 @@ def deliver_pending(
     delivered in deliveries ONLY after a 2xx HTTP response.
     """
     rows = db.execute(
-        "SELECT id, desk, kind, summary, refs, created_at"
+        "SELECT id, desk, kind, summary, refs, created_at, addressee"
         " FROM deliveries WHERE desk = %s AND delivered_at IS NULL"
         " ORDER BY id",
         (desk,),
@@ -227,7 +227,8 @@ def deliver_pending(
     )
     acked: list[int] = []
     failed: list[dict] = []
-    for row_id, row_desk, kind, summary, refs_raw, created_at in rows:
+    for row_id, row_desk, kind, summary, refs_raw, created_at, \
+            addressee in rows:
         refs = _decode_refs(refs_raw)
         created_ts = (
             created_at.timestamp()
@@ -241,6 +242,14 @@ def deliver_pending(
             "summary": str(summary or ""),
             "refs": refs,
             "created_at": created_ts,
+            # The addressee (GR #2271, slice 2): the
+            # enrolled surface or persona key the
+            # delivery addresses, standing beside the
+            # desk it was resolved to — the persona's
+            # own name on its work, where one stands;
+            # an address-less row is the crossing's
+            # form and carries None.
+            "addressee": str(addressee) if addressee else None,
         }
         notice = realizer.make_surface(delivery)
         if notice is None:
