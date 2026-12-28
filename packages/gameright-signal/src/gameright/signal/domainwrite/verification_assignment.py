@@ -34,7 +34,7 @@ the platform it mirrors:
 
 The candidate read's transaction closes before
 any platform act runs (the owner-notes consumer's
-discipline: a subprocess act never stands inside
+discipline: a platform act never stands inside
 the cycle's reads), and each assignment's record
 is written and committed as its act lands — the
 record as durable as the act it records. A
@@ -43,23 +43,16 @@ unassigned, the refusal named in the crank's
 return, and the next crank retries it.
 
 The crank's drivers are the assignment consumer's
-cycle and a desk's hand through the command, each
-with its own runner standing in for the standing
-tool in specimens.
+cycle and a desk's hand through the command. The
+runner is theirs to inject — the write side
+carries no outbound instrument of its own (the
+boundary law the write side's shape stands on):
+each driver passes the standing tool's invocation
+in its own form, and specimens pass a fake.
 """
-
-import subprocess
 
 from . import verification_assignments
 from .verification_assignments import record_assignment
-
-
-def _run(argv, *, timeout=120):
-    """One standing-tool invocation, answered whole —
-    the owner-notes consumer's form."""
-    proc = subprocess.run(
-        argv, capture_output=True, text=True, timeout=timeout)
-    return proc.returncode, (proc.stdout + proc.stderr).strip()
 
 
 def _act_for(row) -> str:
@@ -183,18 +176,18 @@ def _assign_one(db, run, row, assigned, refused):
     assigned.append((subject, act, address))
 
 
-def assign_standing(db, run=None,
+def assign_standing(db, run,
                     repository_id: int | None = None):
     """The assignment crank: every standing
     candidate assigned once, in the derivation's
     order — the consumer's cycle and a desk's hand
     through the command drive this same act, each
-    with its own runner. Returns (assigned,
-    refused): the assignments landed, each with
-    its subject, act, and address; and the refusals
-    named, each leaving its entry unassigned for
-    the next crank."""
-    run = run or _run
+    injecting its own runner for the platform's
+    standing tool. Returns (assigned, refused):
+    the assignments landed, each with its subject,
+    act, and address; and the refusals named, each
+    leaving its entry unassigned for the next
+    crank."""
     rows = verification_assignments.unassigned(
         db, repository_id)
     db.commit()

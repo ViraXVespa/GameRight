@@ -30,9 +30,20 @@ wake is the layer's own writes, and a candidate
 the wake's burst left standing is re-read whole
 at the next wake, as the form stands.
 """
+import subprocess
+
 from ..domainwrite import verification_assignment
 from .notices import DOMAIN, WakeReread
 from .results import AssignmentResult
+
+
+def _run(argv, *, timeout=120):
+    """One standing-tool invocation, answered whole —
+    the owner-notes consumer's form, carried here as
+    each consumer in this family carries its own."""
+    proc = subprocess.run(
+        argv, capture_output=True, text=True, timeout=timeout)
+    return proc.returncode, (proc.stdout + proc.stderr).strip()
 
 
 class AssignmentConsumer(WakeReread):
@@ -52,7 +63,7 @@ class AssignmentConsumer(WakeReread):
         result = AssignmentResult(dead_letters=list(dead))
         assigned, refused = (
             verification_assignment.assign_standing(
-                self.db, run=self._run))
+                self.db, self._run or _run))
         result.assigned = assigned
         result.refused = refused
         return result

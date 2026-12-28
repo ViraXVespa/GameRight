@@ -1,7 +1,17 @@
 from __future__ import annotations
+import subprocess
 from gameright.core.found import Found
 from .common import _emit
 from .verify import _fields, _repo_id, _refuse
+
+
+def _run(argv, *, timeout=120):
+    """One standing-tool invocation, answered whole —
+    the platform acts' runner for a desk's hand, in
+    the owner-notes consumer's form."""
+    proc = subprocess.run(
+        argv, capture_output=True, text=True, timeout=timeout)
+    return proc.returncode, (proc.stdout + proc.stderr).strip()
 
 
 _ASSIGNMENT = ("id", "entry_id", "repo", "number",
@@ -46,7 +56,7 @@ def assign_cmd(ctx, action, db, repo) -> tuple[str, dict]:
         if action == "assign":
             assigned, refused = (
                 verification_assignment.assign_standing(
-                    db, repository_id=repo_id))
+                    db, _run, repository_id=repo_id))
             lines = [
                 f"{subject} [{act}] — {address}"
                 for subject, act, address in assigned]
