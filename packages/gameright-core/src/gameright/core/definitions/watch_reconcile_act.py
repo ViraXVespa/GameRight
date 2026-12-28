@@ -79,3 +79,11 @@ def register_watch_land(registry: Registry) -> None:
     ),
         )
     )
+
+def register(registry: Registry) -> None:
+    """The definitions composition entry (GR #2460): this
+    module's own register functions, in the order the retired
+    chain called them."""
+    register_watch_reconcile_act(registry)
+    register_watch_land(registry)
+

@@ -151,3 +151,7 @@ def _register_0(registry: Registry) -> None:
         "its entry write and its flag writes on the asker's row",
     ),
     ))
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_0

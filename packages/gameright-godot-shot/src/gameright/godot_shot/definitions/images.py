@@ -122,3 +122,15 @@ def _register_show(registry: Registry) -> None:
             posture=stand_down("The shot show surface", "its writes"),
         )
     )
+
+def register(registry: Registry) -> None:
+    """The definitions composition entry (GR #2460): this
+    module's own register functions, in the order the retired
+    chain called them."""
+    _register_diff(registry)
+    _register_crop(registry)
+    _register_inspect(registry)
+    _register_zoom(registry)
+    _register_ocr(registry)
+    _register_show(registry)
+

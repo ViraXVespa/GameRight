@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: changed
+
+The host `surface enroll` act stands re-formed as revocation-and-confirmation (issue #2406, build slice 3): the act writes no binding. On a row standing enrolled it records the operator's confirmation — the new `confirmed_at` fact on the surface's row, carried onto standing deployments by the schema's column ensure — and the binding stands exactly as the surface's verified presentation left it; on a row standing unenrolled it enrols nothing by itself, and a hash or claims offered to the command are refused outright, so no code path in the repo writes a binding except a verified presentation itself. Given a configuration (`--shape`, `--desk`, `--credential`) the act declares the row, and its enrolment completes at the surface's first verified presentation as before. `revoke` clears the confirmation with the binding it stood on, and the surface's next verified presentation re-enrols it, as the course's first slice built. The setup flows' completion without the enroll line is the course's fourth slice.

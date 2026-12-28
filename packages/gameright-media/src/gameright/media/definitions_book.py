@@ -58,3 +58,7 @@ def register_panelbook(registry: Registry) -> None:
             posture=stand_down("The media letter surface", "its lettering writes"),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_panelbook

@@ -45,3 +45,12 @@ def _register_bake_check(registry: Registry) -> None:
             access="read",
         )
     )
+
+def register(registry: Registry) -> None:
+    """The definitions composition entry (GR #2460): this
+    module's own register functions, in the order the retired
+    chain called them."""
+    _register_flows(registry)
+    _register_gaps(registry)
+    _register_bake_check(registry)
+

@@ -178,3 +178,7 @@ def register_doc_changelog(registry: Registry) -> None:
             posture=Entry(READ_FORM, DEFERRED),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_doc_changelog

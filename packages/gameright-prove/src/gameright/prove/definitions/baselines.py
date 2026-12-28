@@ -33,3 +33,7 @@ def register_baselines(registry: Registry) -> None:
             posture=read_form((("save", False),), "the baselines read, unsaved", specimens=({"save": True}, {})),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_baselines

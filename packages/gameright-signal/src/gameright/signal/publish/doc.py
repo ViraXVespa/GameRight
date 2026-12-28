@@ -82,7 +82,19 @@ with the retirement named, as a signpost, not a store.
   matches it is answered 304 from the generation row
   alone — no composition runs and no sample lands —
   while a reader offering gzip receives the serve's
-  JSON answers gzipped.
+  JSON answers gzipped. The public read is composed
+  at refresh (slice 3): the refresher's composer
+  walks the marks over the standing document,
+  projects the page's shape, and stores it in the
+  read layer's maintained projection, so the public
+  leg is one row read and a send — the served
+  moment, the viewers and the series join at the
+  send, as they always stood outside the
+  composition — and a change in the deployment's
+  marks forces the refresh that recomposes it. The
+  credentialed read stands as it stands: the
+  prepared document whole, its marks walked at the
+  serve.
 - ``GET /pr-verdict?repo=OWNER/REPO&pr=N`` — one PR's
   verdict composed from the read layer at the serve
   (GR #1698, GR #1769): the pull request row's checks, in

@@ -40,3 +40,7 @@ def _register_6(registry: Registry) -> None:
         "its observation POST to the domain serve",
     ),
     ))
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_6
