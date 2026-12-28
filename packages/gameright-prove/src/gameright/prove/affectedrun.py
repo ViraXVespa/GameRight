@@ -56,6 +56,7 @@ import sys
 from pathlib import Path
 
 from gameright.core import platformfact
+from gameright.core.platformtests import migrated_tests
 from gameright.core.cisetup import discover_default_branch
 from gameright.core.found import Found
 from gameright.core.suiterun import parse_failure_blocks
@@ -130,7 +131,10 @@ def run_selection(
     the timeout reports exit 1 with the stop named as its
     output, and never stops the other groups."""
     groups: dict[str, list[str]] = {}
+    held = migrated_tests(root)
     for rel in selected:
+        if rel in held:
+            continue
         suite = _suite_of(decl, rel)
         groups.setdefault(suite, []).append(_local_name(suite, rel))
     results: list[tuple[str, list[str], int, str]] = []

@@ -19,6 +19,7 @@ Prove is the verification surface: the checks that say, in the shared RESULT gra
 - **Selection** — [prove-selection.md](prove-selection.md) and its parts (by reach, budgets, the two halves, repetition): what a change must prove, where the proof runs, and what it may cost.
 - **Baselines and sizes** — [prove-baselines-and-sizes.md](prove-baselines-and-sizes.md): the baseline records, the claim form, the size checks, and the component tier.
 - **Cases** — [prove-cases.md](prove-cases.md): prove cases as data — derivation, execution, the ledger, coverage and reach.
+- **Platform sweep** — [prove-platform.md](prove-platform.md): platform cases and moved test families, run on demand outside the per-change path.
 - **Static checks** — [prove-static-checks.md](prove-static-checks.md): the check catalogue and the diff-semantics detectors.
 - **Triage and the ruleset** — [prove-triage-and-ruleset.md](prove-triage-and-ruleset.md): failure speciation, the delta-scoped re-gate, and the per-tree ruleset.
 - **The test ratio** — [test-ratio.md](test-ratio.md): how much test mass the tree carries, and on what evidence mass is cut or kept. The ruleset says what the umbrella runs; the ratio record says how much proof mass is justified.
@@ -31,6 +32,6 @@ The group's Godot half (`prove script-cap`, the runtime gates, the godot-qa brid
 |---|---|
 | Selection | [prove-selection.md](prove-selection.md) |
 | Baselines and sizes | [prove-baselines-and-sizes.md](prove-baselines-and-sizes.md) |
-| Cases | [prove-cases.md](prove-cases.md) |
+| Cases | [prove-cases.md](prove-cases.md), [prove-platform.md](prove-platform.md) |
 | Static checks | [prove-static-checks.md](prove-static-checks.md) |
 | Triage and the ruleset | [prove-triage-and-ruleset.md](prove-triage-and-ruleset.md) |

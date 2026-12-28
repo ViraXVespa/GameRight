@@ -100,7 +100,11 @@ def declared_seconds(suite_dir: str) -> float | None:
 
 
 def suite_modules(suite_dir: str) -> list[str]:
-    return sorted(p.name[:-3] for p in Path(suite_dir).glob("test*.py"))
+    from .platformtests import held_in_suite
+
+    held = held_in_suite(suite_dir)
+    return sorted(p.name[:-3] for p in Path(suite_dir).glob("test*.py")
+                  if p.name[:-3] not in held)
 
 
 def deal(modules: list[str], weights: dict[str, float],

@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from gameright.core.found import Found, _git, _missing_root, _rel, _walk
+from gameright.core.platformtests import held_in_suite
 
 
 # --------------------------------------------------------------------------
@@ -211,9 +212,10 @@ def selftests_run(root: Path, *, timeout: int = 120) -> Found:
     rows: list[tuple[str, str, str, float]] = []
     tests_dir = root / "tests"
     if tests_dir.is_dir() and any(tests_dir.glob("test_*.py")):
-        status, why, secs = _run(
-            root, [sys.executable, "-m", "unittest", "discover", "-s", "tests"], timeout
-        )
+        argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
+        if held_in_suite(tests_dir):
+            argv = [sys.executable, "-m", "gameright.core.suiterun", "-s", "tests"]
+        status, why, secs = _run(root, argv, timeout)
         rows.append((status, "tests/ (unittest discover)", why, secs))
     for rel, argv in discover_selftests(root):
         status, why, secs = _run(root, argv, timeout)
