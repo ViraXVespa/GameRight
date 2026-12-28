@@ -122,3 +122,34 @@ class DomainPoolReleaseCycleTests(DomainPoolWorld):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DomainPoolCycleBoundaryTests(DomainPoolWorld):
+    """The cycle's transaction boundary (GR #2048): the
+    commit at the cycle's end closes the transaction
+    its tail read leaves standing."""
+
+    def test_a_cycle_closes_the_transaction_it_leaves_standing(self):
+        # The fill's session, after a cycle, stands in
+        # no transaction — so an exclusive ask on the
+        # queue (the schema adoption's form) is granted
+        # while the pool idles between cycles, instead
+        # of starving behind the tail read for the
+        # runner's whole interval, the standing holder
+        # of the 2026-12-28 adoption lock train.
+        import psycopg
+        from psycopg.pq import TransactionStatus
+
+        self.pool.cycle(REPO, self.now)
+        self.assertEqual(
+            self.db.info.transaction_status,
+            TransactionStatus.IDLE)
+        probe = psycopg.connect(self.dsn)
+        try:
+            probe.execute("SET lock_timeout = '1500ms'")
+            probe.execute(
+                "LOCK TABLE worktree_queue"
+                " IN ACCESS EXCLUSIVE MODE")
+            probe.rollback()
+        finally:
+            probe.close()

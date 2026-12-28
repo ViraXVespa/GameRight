@@ -29,7 +29,20 @@ import re
 #: table), and the constraint migrations in their
 #: DO-block form, which already read the standing
 #: definition and alter only where it lacks the new
-#: form. The claim view stands always-run beside
+#: form. The reading is the class's condition, not
+#: its habit (GR #2048, the adoption lock train):
+#: a block that discovers its standing by catching
+#: the duplicate after the alter takes its table's
+#: exclusive lock to learn what a catalog read
+#: states for free, and behind standing readers
+#: that grab starved the whole adoption — the
+#: phase checks' block and the deferred references
+#: stood in that form until this cure converted
+#: them to the presence read (the constraint's
+#: standing checked in pg_constraint before any
+#: alter, each alter guarded by its own read). A
+#: new constraint migration joins this class only
+#: in the reading form. The claim view stands always-run beside
 #: them: one view, its lock its own, its readers the
 #: assigner's short draws — the probe that would
 #: spare it (a deparsed-definition comparison) takes

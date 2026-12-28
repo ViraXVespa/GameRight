@@ -17,8 +17,10 @@ ORDER = 8
 #: standing idempotent form — on a fresh database
 #: the spec already carries the column and this
 #: changes nothing — and the reference joined
-#: deferred, in the relay flag's guarded form
-#: (the surfaces table stands in a later table
+#: deferred, in the presence-guarded form
+#: (GR #2048: the standing read before the alter,
+#: never the exception caught after it — the
+#: surfaces table stands in a later table
 #: part than deliveries, so the reference can
 #: stand in no create): the sender is a
 #: surfaces-table key, and a row naming a key
@@ -32,11 +34,15 @@ STATEMENTS: tuple[str, ...] = (
     " ADD COLUMN IF NOT EXISTS sender TEXT",
     """DO $$
 BEGIN
-    ALTER TABLE deliveries
-        ADD CONSTRAINT deliveries_sender_fk
-        FOREIGN KEY (sender) REFERENCES surfaces(key);
-EXCEPTION
-    WHEN duplicate_object THEN NULL;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'deliveries_sender_fk'
+          AND conrelid = 'deliveries'::regclass
+    ) THEN
+        ALTER TABLE deliveries
+            ADD CONSTRAINT deliveries_sender_fk
+            FOREIGN KEY (sender) REFERENCES surfaces(key);
+    END IF;
 END;
 $$""",
 )
