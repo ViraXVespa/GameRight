@@ -1,1 +1,1 @@
-| triage — triage: prove failure speciation and the triage report, the delta-scoped re-gate | `packages/gameright-prove/src/gameright/prove/triage.py`, `triagereport.py`, `packages/gameright-prove/src/gameright/prove/regate/` |
+| triage — triage: prove failures sorted into kinds and the triage report, the delta-scoped re-gate | `packages/gameright-prove/src/gameright/prove/triage.py`, `triagereport.py`, `packages/gameright-prove/src/gameright/prove/regate/` |

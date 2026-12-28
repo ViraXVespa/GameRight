@@ -81,7 +81,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `prove-selection-two-halves.md` | current plan | which half of Prove runs where, and how the halves divide the work instead of repeating it |
 | `prove-selection.md` | current plan | what a change must prove, where the proof runs, and what it may cost — the selection system's design |
 | `prove-static-checks.md` | current plan | the static checks' design — the catalogue, what each check judges, and the diff-semantics detectors |
-| `prove-triage-and-ruleset.md` | current plan | prove triage's design — failure speciation, the delta-scoped re-gate — and the ruleset as per-tree data |
+| `prove-triage-and-ruleset.md` | current plan | prove triage's design — failures sorted into kinds, the delta-scoped re-gate — and the ruleset as per-tree data |
 | `prove.md` | current plan | prove's design as a whole — what the verification surface is, and where each part's design stands |
 | `refactor-hostify.md` | current plan | a size split or extract batch moves methods onto `static func(host, ...)` helpers, retypes moved lines, or a smoke asserts a gameplay formula |
 | `refactor.md` | current plan | splitting a Python module or test file; extracting a shared helper; relocating a module or moving code between packages |

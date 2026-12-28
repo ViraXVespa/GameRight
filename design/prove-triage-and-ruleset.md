@@ -1,11 +1,11 @@
 # Triage and the ruleset
 
 Status: current plan  
-Read when: prove triage's design — failure speciation, the delta-scoped re-gate — and the ruleset as per-tree data
+Read when: prove triage's design — failures sorted into kinds, the delta-scoped re-gate — and the ruleset as per-tree data
 
 ## Triage
 
-When a prove run is red, triage (`gameright prove triage`) speciates the failures before anything re-runs. A failure is named by its species — the check, the ground it judged, whether the change caused it, inherited it, or met it standing — and the triage report carries the speciation as its record. The rule the design runs on: **a documented failure is not re-proved.** A run whose outcome can only confirm a documented open issue is waste; the fix lands first, and the re-earn follows it.
+When a prove run is red, triage (`gameright prove triage`) sorts the failures into kinds before anything re-runs. A failure is named by its kind — the check, the ground it judged, whether the change caused it, inherited it, or met it standing — and the triage report carries the sorting as its record. The rule the design runs on: **a documented failure is not re-proved.** A run whose outcome can only confirm a documented open issue is waste; the fix lands first, and the re-earn follows it.
 
 ## The delta-scoped re-gate
 
