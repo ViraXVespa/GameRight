@@ -163,6 +163,23 @@ class QueueAdapter(QueueJobs, QueueConditions, QueueTerminal):
             "priority": job.priority,
         }
         full_refs.update(refs)
+        # The job itself, in the one nested form both
+        # queues' publications carry (the heavy adapter's
+        # standing shape): the serve composes the job's
+        # resource row from it — its declared kind, its
+        # submitter, its submit's own stamp. A movement
+        # published without it composes a row with the
+        # kind and the submitter standing empty (GR #2470).
+        full_refs["job"] = {
+            "id": job.id,
+            "title": job.title,
+            "kind": job.kind or "",
+            "issue": job.issue or "",
+            "created_at": job.created_at or "",
+            "feeder_entry": (full_refs.get("feeder_entry")
+                             or job.feeder_entry or ""),
+            "submitted_by": job.submitted_by or "",
+        }
         return make_event(
             type_,
             occurred_at=occurred_at,

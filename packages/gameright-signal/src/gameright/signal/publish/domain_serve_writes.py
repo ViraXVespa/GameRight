@@ -86,8 +86,28 @@ class DomainServeWrites:
                 if kind is None:
                     return [], [etype]
                 job = refs.get("job") or {}
+                if not job:
+                    # The crossing form (GR #2470): a
+                    # job-less GPU event in the flat shape
+                    # the queue adapter published before it
+                    # carried the job — the held outbox
+                    # population. The job is composed from
+                    # the event's own worker and flat refs,
+                    # so its row lands worker-keyed in its
+                    # true chain instead of standing kind-
+                    # and worker-empty. The form stands
+                    # until that population stands drained,
+                    # and is struck with it.
+                    job = {
+                        "feeder_entry": refs.get("feeder_entry") or "",
+                        "kind": "",
+                        "issue": refs.get("issue") or "",
+                        "created_at": "",
+                        "submitted_by": event.get("worker") or "",
+                    }
                 record = {
-                    "submitted_by": job.get("feeder_entry") or "",
+                    "submitted_by": job.get("submitted_by")
+                    or job.get("feeder_entry") or "",
                     "class": job.get("kind") or "",
                     "issue": job.get("issue") or "",
                     "submitted_at": job.get("created_at") or "",

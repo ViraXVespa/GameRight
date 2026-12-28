@@ -29,6 +29,23 @@ class AdapterSequences_part2:
         self.assertEqual(self.poll({"staged": [entry()],
                                     "watch": dead}), [])
 
+    def test_job_movements_carry_the_job_in_their_refs(self):
+        # GR #2470: the serve composes the job's resource
+        # row from refs["job"] — the job's declared kind,
+        # its submitter, its submit's own stamp. A movement
+        # published without it composes a row with the kind
+        # and the submitter standing empty.
+        direct = job("job-a", kind="dd", submitted_by="dd-seat")
+        events = self.poll({"pending": [direct]})
+        self.assertEqual(types(events), [JOB_QUEUED])
+        carried = events[0].refs["job"]
+        self.assertEqual(carried["id"], "job-a")
+        self.assertEqual(carried["kind"], "dd")
+        self.assertEqual(carried["submitted_by"], "dd-seat")
+        self.assertEqual(carried["created_at"],
+                         "2026-12-17T04:59:00-06:00")
+        self.assertEqual(carried["issue"], "DepthDriver#2340")
+
     def test_queue_tenant_stands_over_the_watch(self):
         # Both surfaces occupied: the queue job is the tenant of
         # record and the watch form does not double the signal.
