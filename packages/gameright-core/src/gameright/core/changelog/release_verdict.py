@@ -21,6 +21,7 @@ from ..changelogpool import (
 )
 from .changeset import ChangeSet, Verdict
 from .assignment import _pool_assignment_verdict
+from .landingrenames import _landing_head_renames
 from .weeklyreform import _weekly_reform_verdict
 from .weeklyrenumber import _weekly_targeted_renumber_verdict
 from .release_scope import _release_pending_scope
@@ -135,15 +136,38 @@ def _removed_renames(cs: ChangeSet, problems: list[str]):
         assignment = _pool_assignment_verdict(cs)
         if assignment is not None:
             return assignment
+        # The landing-head claim (GR #2325): at the change's
+        # landing head the merge act numbers the standing pool
+        # beside the change's own entry, so a standing working
+        # entry's rename stands in the set as a removal no form
+        # above claims. The claim is tried here — after the
+        # pool assignment, whose whole-set outline stands as it
+        # stood — and speaks for the unlabelled removals alone;
+        # what it claims stands in the renames, and the slug
+        # pairing below judges the removals it did not claim.
+        claimed = _landing_head_renames(cs, problems)
+        if isinstance(claimed, Verdict):
+            return claimed
+        if claimed:
+            renames = claimed
         from ..changelogland import labelled_slug_renames
 
-        added = [e for e in cs.touched if e.name in cs.added_names]
-        found = labelled_slug_renames(cs.removed, added)
+        claimed_names = {entry.name for entry in renames.values()}
+        unclaimed = [
+            e for e in cs.removed if e.name not in claimed_names
+        ]
+        if not unclaimed:
+            return renames
+        added = [
+            e for e in cs.touched
+            if e.name in cs.added_names and e.name not in renames
+        ]
+        found = labelled_slug_renames(unclaimed, added)
         if found is None:
             problems.append(
                 "entries were deleted but CHANGELOG.md did not change — "
                 "that is neither a change nor a release"
             )
             return Verdict(False, "invalid", problems)
-        renames = found
+        renames.update(found)
     return renames
