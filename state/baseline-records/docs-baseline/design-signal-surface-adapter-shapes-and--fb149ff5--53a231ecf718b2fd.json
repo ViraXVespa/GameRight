@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "design/signal-surface-adapter-shapes-and-configurations.md"
+  },
+  "entry": {
+    "path": "design/signal-surface-adapter-shapes-and-configurations.md",
+    "bytes": 8822,
+    "raises": [
+      {
+        "from": null,
+        "to": 8822,
+        "reason": "GR-2271",
+        "issue": "#2271"
+      }
+    ]
+  }
+}

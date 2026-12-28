@@ -28,12 +28,24 @@ from the caller's enrolled identity by the
 caller, and resolved against the surfaces
 table here, refused whole when the key does
 not stand enrolled. A write naming no sender
-stands sender-less, the crossing's form. The
-write carries the delivery's ask (GR #2448):
-what the delivery asks its addressed surface
-to take up, in plain words — no ask carries
-the notice form, a delivery that asks for
-nothing and is filed quietly by design."""
+stands sender-less, the crossing's form.
+
+The row carries its addressee beside the sender
+(GR #2271, slice 2: addressability by
+enrollment): the enrolled surface or persona
+key the delivery addresses — resolved against
+the surfaces table here, refused whole when
+the key does not stand enrolled, the row's desk
+becoming the resolved row's desk, the routing
+resolution the standing listeners key on. A
+write naming no addressee addresses its desk
+directly, as it did before the address stood —
+the crossing's form. The write carries the
+delivery's ask (GR #2448): what the delivery
+asks its addressed surface to take up, in plain
+words — no ask carries the notice form, a
+delivery that asks for nothing and is filed
+quietly by design."""
 
 import json
 
@@ -48,14 +60,27 @@ class UnenrolledSender(ValueError):
     names the key as it was given."""
 
 
+class UnenrolledAddress(ValueError):
+    """A delivery's named address does not stand
+    enrolled (GR #2271, slice 2): the address is a
+    surfaces-table key — an enrolled surface's, or
+    an enrolled persona's, its stamp standing by
+    its host surface's presentation — and a key
+    that does not stand enrolled, or whose
+    resolution disagrees with a desk named beside
+    it, is refused whole: no row is written. The
+    refusal names the key as it was given."""
+
+
 #: The addressed delivery's write: the desk it
 #: addresses, the kind, the summary, the ask, the
-#: refs as JSON, and the sender where one stands
-#: — the consumers' insert, standing as the write
-#: side's own act.
+#: refs as JSON, and the sender and addressee
+#: where they stand — the consumers' insert,
+#: standing as the write side's own act.
 _DELIVERY_WRITE = (
-    "INSERT INTO deliveries (desk, kind, summary, ask, refs, sender)"
-    " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id"
+    "INSERT INTO deliveries (desk, kind, summary, ask, refs,"
+    " sender, addressee)"
+    " VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id"
 )
 
 
@@ -68,14 +93,25 @@ _SENDER_ENROLLED = (
 )
 
 
-def write_delivery(db, desk: str, kind: str, summary: str,
+#: The address's resolution (GR #2271, slice 2):
+#: the addressed key's row carries the desk the
+#: machinery resolves it to — the routing
+#: resolution — and its enrollment standing, read
+#: the same way as the sender's.
+_ADDRESS_RESOLUTION = (
+    "SELECT desk, enrolled_at FROM surfaces WHERE key = %s"
+)
+
+
+def write_delivery(db, desk: str | None, kind: str, summary: str,
                    refs, sender: str | None = None,
-                   ask: str | None = None):
+                   ask: str | None = None,
+                   addressee: str | None = None):
     """Write one addressed delivery and read the
     row back as the act's evidence: (id, desk,
     kind, summary, refs, delivered_at, sender,
-    ask) — the row standing in the addressed
-    desk's pending set, delivered_at None until
+    ask, addressee) — the row standing in the
+    resolved desk's pending set, delivered_at None until
     its listener's ack marks it. The caller owns
     the transaction — the write stands or falls
     with the caller's commit, in the write side's
@@ -92,7 +128,24 @@ def write_delivery(db, desk: str, kind: str, summary: str,
     form, its row sender-less. The ask (GR
     #2448) is what the delivery asks its
     addressed surface to take up, in plain words;
-    None carries the notice form."""
+    None carries the notice form.
+
+    The addressee (GR #2271, slice 2) stands in
+    the row as the surfaces-table key the
+    delivery addresses: where one is named, it is
+    resolved in the write's own transaction — the
+    key must stand as a row with its enrollment
+    standing (a persona's stamp stands by its
+    host surface's presentation) — and the row's
+    desk becomes the resolved row's desk, the
+    routing resolution. A key that does not stand
+    enrolled, and a desk named beside the address
+    that disagrees with the resolution, each
+    raise UnenrolledAddress before any row
+    stands. Where no address is named the write
+    addresses its desk directly, as it did before
+    the address stood — the crossing's form, its
+    row address-less."""
     if sender is not None:
         enrolled = db.execute(
             _SENDER_ENROLLED, (sender,)).fetchone()
@@ -103,13 +156,39 @@ def write_delivery(db, desk: str, kind: str, summary: str,
                 "surfaces-table key standing enrolled, "
                 "and this key does not — the write "
                 "refuses whole and no row stands")
+    if addressee is not None:
+        resolved = db.execute(
+            _ADDRESS_RESOLUTION, (addressee,)).fetchone()
+        if resolved is None or resolved[1] is None:
+            raise UnenrolledAddress(
+                f"the address {addressee!r} does not stand "
+                "enrolled: a delivery's address is a "
+                "surfaces-table key standing enrolled — a "
+                "surface's key, or a persona's, its stamp "
+                "standing by its host surface's presentation "
+                "— and this key does not: the write refuses "
+                "whole and no row stands")
+        if desk is not None and desk != resolved[0]:
+            raise UnenrolledAddress(
+                f"the address {addressee!r} resolves to desk "
+                f"{resolved[0]!r}, and the write names desk "
+                f"{desk!r} beside it: the address is the "
+                "authority and its resolution is the desk — "
+                "the write refuses whole and no row stands")
+        desk = resolved[0]
+    if desk is None:
+        raise ValueError(
+            "the delivery names neither an address nor a "
+            "desk: an addressed write names the enrolled "
+            "key it addresses, a desk-form write the desk "
+            "— one of the two stands on every write")
     row = db.execute(
         _DELIVERY_WRITE,
         (desk, kind, summary, ask,
-         json.dumps(refs, sort_keys=True), sender),
+         json.dumps(refs, sort_keys=True), sender, addressee),
     ).fetchone()
     return db.execute(
         "SELECT id, desk, kind, summary, refs, delivered_at,"
-        " sender, ask FROM deliveries WHERE id = %s",
+        " sender, ask, addressee FROM deliveries WHERE id = %s",
         (row[0],),
     ).fetchone()
