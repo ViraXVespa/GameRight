@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py"
+  },
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/affectedrun.py",
+    "bytes": 10097,
+    "raises": [
+      {
+        "from": null,
+        "to": 10097,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the file-cap growth of the landings since the last bank - GR #2361 slices 1-2 (domainpool, worktreepool ops, migrations), GR #1579 slices (movement and the verification build-out), GR #2203 (ciprove), GR #2420 and the signal build-out's suite growth between - standing unbanked on main and charged to the first enforcing-surface change that met it.",
+        "issue": "#2271"
+      }
+    ]
+  }
+}

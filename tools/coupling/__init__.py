@@ -39,19 +39,35 @@ from __future__ import annotations
 from .cli import main  # noqa: F401
 from .gitops import (
     DECLARATION,  # noqa: F401
+    _git,  # noqa: F401
     declaration,  # noqa: F401
     repo_root,  # noqa: F401
 )
 from .packages import (
+    _project_table,  # noqa: F401
+    _req_name,  # noqa: F401
     derive_packages,  # noqa: F401
     resolve_packages,  # noqa: F401
 )
 from .partners import (
     MARKER,  # noqa: F401
+    _advance_one,  # noqa: F401
+    _install_editable,  # noqa: F401
+    _venv_coupled_to,  # noqa: F401
+    _venv_python,  # noqa: F401
+    _write_marker,  # noqa: F401
     cmd_advance,  # noqa: F401
     partner_path,  # noqa: F401
 )
 from .setup import (
+    _set_config,  # noqa: F401
     cmd_setup,  # noqa: F401
     cmd_status,  # noqa: F401
 )
+
+# The helpers above are re-exported too, so the entry's module
+# surface stays the one the single file had before the split:
+# a reader that loads tools/coupling.py by path (DepthDriver's
+# coupling tests read _set_config and _venv_coupled_to) finds
+# every name the single file defined (GR #2022).
+

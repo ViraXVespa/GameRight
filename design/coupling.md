@@ -10,7 +10,10 @@ whose home is DepthDriver's `protocol/coupling.md` (DepthDriver
 #2112, this repo's #754). The pattern in brief: coupled repos are
 live checkouts beside each other, never installed copies; each
 carries a `coupling.toml` declaration, the identical
-`tools/coupling.py` (`setup` / `advance` / `status`), and guarded
+coupling tool — the `tools/coupling.py` entry (`setup` /
+`advance` / `status`) and the `tools/coupling/` pieces behind
+it, carried byte for byte by GameRight and DepthDriver (GR
+#2022) — and guarded
 `.githooks` shims that fast-forward the partner on every pull and
 branch checkout — a partner that cannot advance is a printed note,
 never a failed pull.

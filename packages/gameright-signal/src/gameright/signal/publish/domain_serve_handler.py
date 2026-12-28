@@ -18,6 +18,8 @@ from .domain_serve import DomainServe
 from .receipts import ReceiptLatch, ViewerWindow
 from .domain_handler_reads import DomainHandlerReads
 from .domain_handler_writes import DomainHandlerWrites
+from .domain_handler_owner import DomainHandlerOwner
+from ..ownerauth import OwnerGate
 
 
 class DomainHandlerServe:
@@ -39,6 +41,11 @@ class DomainHandlerServe:
 
         self.viewers = ViewerWindow()
         self.refusals = ReceiptLatch()
+        # The owner gate (GR #2338): the owner's own
+        # login, verified against the one App through
+        # the same registry the surfaces verify
+        # against; its sessions stand in this process.
+        self.owner_gate = OwnerGate(surfaces)
 
 
 
@@ -107,7 +114,7 @@ def publish_event(base_url: str, signed: dict, event: dict) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
-class DomainHandler(BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites):
+class DomainHandler(DomainHandlerOwner, BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *args):  # the domain rows are the log
@@ -191,6 +198,8 @@ class DomainHandler(BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWri
         self.wfile.write(body)
 
     def do_OPTIONS(self) -> None:  # noqa: N802 - the server's own naming
+        if self._owner_options():
+            return
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
