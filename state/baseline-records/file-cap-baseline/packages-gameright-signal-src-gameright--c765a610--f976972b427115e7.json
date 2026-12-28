@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/deliveries.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/deliveries.py",
+    "bytes": 12760,
+    "raises": [
+      {
+        "from": null,
+        "to": 12196,
+        "reason": "GR #2271 slice 3: the reply is a delivery \u2014 the write, the egress read, and their specimens",
+        "issue": "#2271"
+      },
+      {
+        "from": 12196,
+        "to": 12760,
+        "reason": "Direct address slice 4 (GR #2271): the delivery write's settled form and the wake discharge's own insert",
+        "issue": "#2271"
+      }
+    ]
+  }
+}

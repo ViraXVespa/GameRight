@@ -21,7 +21,8 @@ ORDER = 10
 #: addressee and the surface row's host, in the
 #: ensure's idempotent form — the columns added where
 #: they stand absent, the references joined deferred
-#: in the sender fragment's guarded form (the
+#: in the sender fragment's presence-guarded
+#: form (the
 #: surfaces table stands in a later table part than
 #: deliveries, and the host's target is its own
 #: table), the two standing checks widened where
@@ -37,22 +38,30 @@ STATEMENTS: tuple[str, ...] = (
     " ADD COLUMN IF NOT EXISTS addressee TEXT",
     """DO $$
 BEGIN
-    ALTER TABLE deliveries
-        ADD CONSTRAINT deliveries_addressee_fk
-        FOREIGN KEY (addressee) REFERENCES surfaces(key);
-EXCEPTION
-    WHEN duplicate_object THEN NULL;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'deliveries_addressee_fk'
+          AND conrelid = 'deliveries'::regclass
+    ) THEN
+        ALTER TABLE deliveries
+            ADD CONSTRAINT deliveries_addressee_fk
+            FOREIGN KEY (addressee) REFERENCES surfaces(key);
+    END IF;
 END;
 $$""",
     "ALTER TABLE surfaces"
     " ADD COLUMN IF NOT EXISTS host TEXT",
     """DO $$
 BEGIN
-    ALTER TABLE surfaces
-        ADD CONSTRAINT surfaces_host_fk
-        FOREIGN KEY (host) REFERENCES surfaces(key);
-EXCEPTION
-    WHEN duplicate_object THEN NULL;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'surfaces_host_fk'
+          AND conrelid = 'surfaces'::regclass
+    ) THEN
+        ALTER TABLE surfaces
+            ADD CONSTRAINT surfaces_host_fk
+            FOREIGN KEY (host) REFERENCES surfaces(key);
+    END IF;
 END;
 $$""",
     """DO $$

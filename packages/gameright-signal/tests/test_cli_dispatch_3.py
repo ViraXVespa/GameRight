@@ -120,7 +120,7 @@ class CliDispatch_part3:
         saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
         try:
             code, out = _run(
-                ["signal", "deliver", "--desk", "Grok Build",
+                ["signal", "deliver", "--to", "grok-build",
                  "--summary", "a notice"], logs)
         finally:
             if saved is not None:
@@ -144,6 +144,26 @@ class CliDispatch_part3:
         self.assertEqual(code, 1, out)
         self.assertIn("does not parse as one", out)
 
+    def test_deliver_refuses_the_retired_desk_argument_via_cli(self):
+        """GR #2271 slice 4's refusal at the surface: the
+        desk argument retired whole at the crossing's
+        end — `signal deliver --desk` is no argument the
+        registry carries, so the call is refused at the
+        argument form, naming the retired flag, before
+        any write is attempted."""
+        import contextlib
+        import io
+
+        logs = self.tmp_path / "logs"
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as caught:
+                _run(["signal", "deliver", "--desk", "Grok Build",
+                      "--summary", "Addressed to a desk alone."],
+                     logs)
+        self.assertNotEqual(caught.exception.code, 0)
+        self.assertIn("--desk", err.getvalue())
+
     def test_deliver_refuses_unparseable_refs_via_cli(self):
         """GR #2269's refs guard: --refs carries JSON,
         the form the deliveries rows stand in, and text
@@ -152,7 +172,7 @@ class CliDispatch_part3:
         no row can land half-formed."""
         logs = self.tmp_path / "logs"
         code, out = _run(
-            ["signal", "deliver", "--desk", "Grok Build",
+            ["signal", "deliver", "--to", "grok-build",
              "--summary", "a notice", "--refs", "not json"],
             logs)
         self.assertEqual(code, 1, out)
