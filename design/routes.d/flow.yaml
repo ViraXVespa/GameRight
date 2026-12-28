@@ -1,0 +1,8 @@
+file: docs/flow.md
+read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language
+systems: [flow]
+jobs:
+  declaration: docs/flow/the-declaration.md
+  check: docs/flow/the-check.md
+  run: docs/flow.md
+  review: docs/flow/review.md

@@ -20,6 +20,15 @@ from .agreement import _index_agreement
 from .statusproblems import _status_vocabulary_problems
 
 
+# This check's default ruleset entry (GR #2474): the failure
+# classes its failures carry by default, stated here — in the
+# check's own module — and composed into DEFAULT_PROVE_RULES
+# by the ruleset's vocabulary at load. A tree's ruleset
+# (design/prove_rules.yaml, and its per-check fragments under
+# design/prove_rules.d/) overrides it per check.
+DEFAULT_RULE = {"classes": ("claim", "drift")}
+
+
 def load_graph(root: Path) -> Found:
     """Routes vs docs: routed docs exist; design docs are routed;
     and where the folder indexes declare the status vocabularies,

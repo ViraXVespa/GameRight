@@ -1,0 +1,7 @@
+file: docs/non-godot.md
+read_when: the portable path on an engine other than Godot
+jobs:
+  install: docs/non-godot.md
+  toolsets: docs/non-godot.md
+  adoption: docs/non-godot.md
+  seams: docs/non-godot.md

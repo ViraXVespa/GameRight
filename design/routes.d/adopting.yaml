@@ -1,0 +1,6 @@
+file: docs/adopting.md
+read_when: adopting GameRight on a project that already exists
+jobs:
+  simple-route: docs/adopting.md
+  setup-record: docs/adopting/setup-record.md
+  full-setup: docs/adopting/full-setup.md

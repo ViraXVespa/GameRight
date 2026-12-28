@@ -1,0 +1,9 @@
+file: docs/doc.md
+read_when: the doc group or the design-document system
+systems: [gameright-doc, code map, roadmap, design docs, write batch, guards]
+jobs:
+  design-docs: docs/doc/design-documentation-system.md
+  write-batch: docs/doc/write-batch.md
+  code-map: docs/doc/code-map.md
+  roadmap: docs/doc/roadmap-modes-and-format.md
+  guards: docs/doc/drift.md
