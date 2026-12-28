@@ -14,11 +14,12 @@ Read when: signal — The verification state (GR #1579)
   programmatic) -> each pool regression swept (by
   door) at configurable intervals -> regression
   results determine next assignment for the issue.
-  This piece carries the state's first slice — the
-  state itself — and names the remaining slices as
-  the design's standing form, staged on the card
-  in that order: the pools, the sweeps, the
-  assignment.
+  This piece carries the state's first two
+  slices — the state itself and the pools, with
+  the triage-mistake record's home — and names
+  the remaining slices as the design's standing
+  form, staged on the card in that order: the
+  sweeps, the assignment.
 
   **The record** is the schema's
   `issue_verifications` (the issues part): one row
@@ -54,10 +55,11 @@ Read when: signal — The verification state (GR #1579)
   **The outcome** is a deliberate act, never a
   merge consequence: `domainwrite`'s
   `record_outcome` and the `signal verify` command
-  (record | standing) write it on the issue's
-  newest unoutcomed entry, with its recorder named
-  on the row — an unowned outcome is a stamp, not
-  a verification. The vocabulary is two words.
+  (record | standing | pools | mistake) write it
+  on the issue's newest unoutcomed entry, with
+  its recorder named on the row — an unowned
+  outcome is a stamp, not a verification. The
+  vocabulary is two words.
   `passed`: the landed work verified — on a full
   entry, the issue's closure in the layer's
   derivation; on a partial entry, the landed part
@@ -104,20 +106,72 @@ Read when: signal — The verification state (GR #1579)
   skipped, performed as the deliberate act it now
   is.
 
+  **The pools** (slice 2) are the read layer's
+  `standing_verification_pools`: one membership
+  row per (issue, pool) for each issue standing
+  `in-verification` — the pools' working set.
+  Verified is closed in the derivation; returned
+  is back with the work (the assignment slice's
+  ground); partially-verified stands on its
+  remainder and re-enters on its next landing's
+  entry. The pool is read from the issue's
+  standing labels, as the platform's ingress
+  mirrors them in `issue_labels`: the `verify:`
+  family names the method — `verify:human`,
+  `verify:agent`, `verify:programmatic` — in the
+  board's prefixed grammar for machine-read
+  labels (task:, priority:, severity:, pillar:,
+  lane:). Membership is a relation, not an
+  attribute: an issue carrying two method labels
+  stands in both pools, no precedence invented.
+  An issue carrying none stands under pool
+  `unsorted` — the absence pictured, never
+  defaulted into a method its labels did not
+  name. **The finding the slice states:** no
+  card on the board carries a method label yet,
+  in any form — the labels are set at issue
+  creation/update under the triage
+  configuration, and their adoption there is
+  that configuration's act, named here as the
+  pools' standing remainder; until it stands,
+  the live derivation reads every in-verification
+  issue as unsorted, which is the truth it
+  should read. `signal verify pools` reads the
+  pools as they stand, narrowed by repo or pool.
+
+  **The triage-mistake record** — the house's
+  own triage accuracy, the pools' calibration
+  input — stood nowhere in the corpus before
+  this slice; its home is the schema's
+  `triage_mistakes` (the issues part, untwinned:
+  the record is itself its history). One row per
+  recorded mistake: the issue, the kind in the
+  companion record's own vocabulary
+  (`wrong-pool`, `wrong-severity`, `wrong-door`,
+  `missed-duplicate`), the pool a wrong-pool row
+  names — the pool whose sorting the record
+  calls wrong, required for that kind — a named
+  recorder, its moment, its note. The recording
+  act is `signal verify mistake`, a deliberate
+  act in the outcome act's grain: an unowned
+  record is refused, a stamp, not a record. The
+  calibration is machinery, not prose: the pools
+  read states, beside each pool, the wrong-pool
+  records naming it, and the record's whole
+  standing by kind — a pool assignment the
+  record shows the house getting wrong stands
+  pictured on the pools' own read as a
+  configuration defect, not an agent error.
+
   **The remaining slices stand staged, not
-  built.** The pools (slice 2): issues sorted by
-  the labels they carry — human, agent,
-  programmatic — the sort a derivation over the
-  standing labels, with the house's triage-mistake
-  record kept as the pools' calibration input
-  from that slice onward. The sweeps (slice 3):
-  regression sweeps by door as the layer's own
+  built.** The sweeps (slice 3): regression
+  sweeps by door as the layer's own
   derivations — no timed poll in this chain — a
-  consumer's crank over the pool's standing rows,
-  the GPU lane's regression record standing as
-  the first pool's working material. The
-  assignment (slice 4): a sweep's result stands
-  on the issue's face and determines its next
-  assignment — a pass closes it (on the platform
-  as in the derivation); a failure reassigns it
-  to the work.
+  consumer's crank over the pools' standing
+  rows, the GPU lane's regression record
+  standing as the first pool's working material.
+  The assignment (slice 4): a sweep's result
+  stands on the issue's face and determines its
+  next assignment — a pass closes it (on the
+  platform as in the derivation); a failure
+  reassigns it to the work.

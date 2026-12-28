@@ -36,6 +36,13 @@ The acts stand in the write side's form: plain
 functions over the caller's connection, the caller
 owning the transaction, the row read back as the
 act's evidence.
+
+**The pools and their calibration** (slice 2)
+stand in the sibling module
+``verification_pools``: the pools' read over the
+read layer's derivation, the triage-mistake
+record's home and its recording act, and the
+calibration read the pools are read against.
 """
 
 from ..landingread import partial_map

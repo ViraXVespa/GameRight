@@ -4,9 +4,10 @@ from .panel_views_workers import _PANEL_VIEW_PART_0
 from .panel_views_board import _PANEL_VIEW_PART_1
 from .panel_views_work import _PANEL_VIEW_PART_2
 from .panel_views_status import _PANEL_VIEW_PART_3
+from .panel_views_verification import _PANEL_VIEW_PART_4
 
 
-_PANEL_VIEWS: tuple[tuple[str, str], ...] = _PANEL_VIEW_PART_0 + _PANEL_VIEW_PART_1 + _PANEL_VIEW_PART_2 + _PANEL_VIEW_PART_3
+_PANEL_VIEWS: tuple[tuple[str, str], ...] = _PANEL_VIEW_PART_0 + _PANEL_VIEW_PART_1 + _PANEL_VIEW_PART_2 + _PANEL_VIEW_PART_3 + _PANEL_VIEW_PART_4
 
 
 #: The one-read composition: the whole standing state

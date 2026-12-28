@@ -16,7 +16,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
             set(domainschema.TABLE_NAMES),
             {
                 "repositories", "workers", "issues", "issue_labels",
-                "issue_verifications",
+                "issue_verifications", "triage_mistakes",
                 "pull_requests", "pull_request_files", "repo_documents",
                 "assignments", "resource_queue",
                 "worktree_queue", "desk_queue", "work_records", "triggers",
