@@ -14,6 +14,7 @@ from .checks import gh_access_cmd  # noqa: F401
 from .adopt import adopt_schema_cmd  # noqa: F401
 from .cycle import stamp_cycle_cmd  # noqa: F401
 from .deliver import deliver_cmd  # noqa: F401
+from .deskqueue import desk_queue_cmd  # noqa: F401
 from .populate import populate_cmd  # noqa: F401
 from .publish import (
     adapter_cmd,  # noqa: F401

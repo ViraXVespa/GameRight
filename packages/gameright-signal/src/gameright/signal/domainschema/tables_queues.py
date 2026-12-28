@@ -58,6 +58,49 @@ _TABLES_PART_2 = (
         "twin": False,
     },
     {
+        # A desk's pull-queue (GR #2304): one row per
+        # item of a desk's triaged feed, standing in
+        # the layer for the desk to take in order —
+        # where before it the feed stood as card text
+        # and work reached a desk as pushes (deliveries
+        # consumed into an inbox, the surface idling
+        # when the push ran out). The desk is addressed
+        # by identity in the deliveries' text form —
+        # any identity, enrolled or listener-watched;
+        # no worker row is derived anywhere on the
+        # take path. Position is the triaged order
+        # within the desk's queue. An item stands held
+        # when the feed names it before its staging
+        # lands (course 3's form): visible in the
+        # queue, untakeable until a release stands it
+        # queued. The lifecycle pairs stand or fall
+        # together, as the resource queue's do. No
+        # twin: a queue, not a record — its history is
+        # its rows' own moments.
+        "name": "desk_queue",
+        "columns": (
+            ("id", _IDENTITY),
+            ("desk", "TEXT NOT NULL"),
+            ("position", "BIGINT NOT NULL"),
+            ("item", "TEXT NOT NULL"),
+            ("refs", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
+            ("state", "TEXT NOT NULL DEFAULT 'queued'"),
+            ("queued_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("taken_at", "TIMESTAMPTZ"),
+            ("finished_at", "TIMESTAMPTZ"),
+            ("outcome", "TEXT"),
+        ),
+        "constraints": (
+            "UNIQUE (desk, position)",
+            "CHECK (state IN ('held', 'queued', 'taken', 'finished'))",
+            "CHECK (state <> 'taken' OR taken_at IS NOT NULL)",
+            "CHECK (state <> 'finished' OR (taken_at IS NOT NULL AND finished_at IS NOT NULL AND outcome IS NOT NULL))",
+            "CHECK (state NOT IN ('held', 'queued') OR taken_at IS NULL)",
+            "CHECK ((finished_at IS NULL) = (outcome IS NULL))",
+        ),
+        "twin": False,
+    },
+    {
         "name": "triggers",
         "columns": (
             ("id", _IDENTITY),
