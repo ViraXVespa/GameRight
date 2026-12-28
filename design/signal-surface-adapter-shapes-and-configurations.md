@@ -36,6 +36,23 @@ that shape's forms; a surface matching no shape stops
 and asks, and the stop is correct — the shapes are
 the answer it was missing (GR #2286).
 
+**A fourth shape stands beside the three, and it is
+not a surface's: persona** (GR #2271, slice 2). A
+persona is an identity standing on a host surface —
+it holds no store a driver can read, no desk of its
+own, and no credential; it lives where its host
+lives and is reached through its host's forms. Its
+row in the layer names its host, its desk is the
+routing resolution its host's listeners key on, and
+its enrollment completes at its host surface's
+verified presentation — the only presentation a
+persona can stand on, priced in the Surface Adapter
+piece's direct-address passage. The shape exists so
+a persona's identity stands in the layer in its own
+name, addressable by any enrolled surface directly,
+rather than riding a relay desk's name as the
+crossing's form had it.
+
 **A surface's identity is its row in the layer.** The
 `surfaces` table holds each surface's key, shape, desk
 and credential method. `signal surface-setup` signs a
@@ -78,22 +95,30 @@ any other: its drivers registered, its desk identity
 on the layer, its work handed through the inbox.
 
 **The drive's standing arrangement (GR #2271).**
-Grok Bot's personas stand as desk-shaped identities
-on its side, and the drive addresses its deliveries
+Grok Bot's personas stood as desk-shaped identities
+on its side, and the drive addressed its deliveries
 to the relay desk — **Refactorer** — the personas
 riding the delivery's summary and refs, Bot's egress
 reading the relay desk's rows and POSTing them to
-the desk's webhook routine. That is the standing
-arrangement, proved across the drive's actuations,
-and it stands until the direct-address build
-(GR #2271's course; the Surface Adapter piece's
-direct-address passage) replaces it: the two
-statements read as one design at two times — this
-arrangement the crossing's form, direct address its
-settled successor — not as a contradiction. A surface
-listening for deliveries under its own desk identity
-alone hears nothing of the drive; the relay desk is
-the address the drive stands on.
+the desk's webhook routine. That was the arrangement
+the drive's actuations proved, and the crossing's
+first half: the direct-address build (GR #2271's
+course; the Surface Adapter piece's direct-address
+passage) has since landed its first two slices — the
+sender stands in the delivery row, and the personas
+stand as rows in the layer in the persona shape,
+addressable by any enrolled surface directly, their
+addresses resolving through the relay desk, which
+stands demoted to exactly that resolution. The
+drive's actuations still ride the desk form while
+the crossing stands — the reply as a delivery and
+the desk form's retirement are the course's third
+and fourth slices — and the two statements read as
+one design at two times, not as a contradiction. A
+surface listening for deliveries under its own desk
+identity alone hears nothing of the drive; a surface
+addressing a persona by its key now reaches it in
+its own name.
 
 **A desk's work stands as a pull-queue (GR #2304).**
 A desk's triaged feed stands in the layer as

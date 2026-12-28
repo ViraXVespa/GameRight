@@ -92,12 +92,15 @@ def surface_cmd(ctx) -> tuple[str, dict]:
                                   " surface's first verified presentation (GR #2406)")
             row = registry.enroll(
                 surface, shape=_arg(ctx, "shape"), desk=_arg(ctx, "desk"),
-                credential=_arg(ctx, "credential"))
+                credential=_arg(ctx, "credential"), host=_arg(ctx, "host"))
             if row["enrolled"]:
                 return _emit(ctx, Found(lines=[f"confirmed {surface} ({row['credential']}, desk {registry.desk(surface)})"],
                                         status="PASS", fields={"ok": True, "surface": surface, "confirmed": True}))
+            completes = (f"its host {row['host']}'s verified presentation"
+                         if row.get("shape") == "persona" and row.get("host")
+                         else "its first verified presentation")
             return _emit(ctx, Found(lines=[f"declared {surface} ({row['credential']}, desk {registry.desk(surface)}):"
-                                           " not enrolled — enrolment completes at its first verified presentation"],
+                                           f" not enrolled — enrolment completes at {completes}"],
                                     status="PASS", fields={"ok": True, "surface": surface}))
         if action == "revoke":
             gone = registry.revoke(surface)
@@ -107,6 +110,7 @@ def surface_cmd(ctx) -> tuple[str, dict]:
     except (OSError, ValueError, ImportError, cred.CredentialProblem) as exc:
         return _fail(ctx, str(exc))
     lines = [f"{r['key']}: {r['shape']}, desk {r['desk']}, {r['credential']}, "
-             f"{'enrolled' if r['enrolled'] else 'not enrolled'}" for r in rows]
+             f"{'enrolled' if r['enrolled'] else 'not enrolled'}"
+             + (f", host {r['host']}" if r.get('host') else "") for r in rows]
     return _emit(ctx, Found(lines=lines or ["no surfaces configured"], status="INFO",
                             fields={"surfaces": ", ".join(r["key"] for r in rows)}))

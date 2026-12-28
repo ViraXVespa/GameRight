@@ -32,7 +32,15 @@ SURFACE_ENV = "GAMERIGHT_SURFACE"
 GITHUB_DEVICE = "github-device"
 CLOUD_OIDC = "cloud-oidc"
 METHODS = (GITHUB_DEVICE, CLOUD_OIDC)
-SHAPES = ("local", "cloud", "chat-only")
+#: The registry's shape vocabulary (GR #2271, slice 2):
+#: the three shapes a surface stands in, and the persona
+#: shape — an identity standing on a host surface, holding
+#: no store, no desk and no credential of its own, declared
+#: as a row in the layer and enrolled by its host surface's
+#: verified presentation. A persona never holds a surface
+#: configuration; the vocabulary stands here because the
+#: registry's declaration act judges against it.
+SHAPES = ("local", "cloud", "chat-only", "persona")
 DEVICE_CODE_URL = "https://github.com/login/device/code"
 ACCESS_TOKEN_URL = "https://github.com/login/oauth/access_token"
 AUTHORIZE_URL = "https://github.com/login/oauth/authorize"
