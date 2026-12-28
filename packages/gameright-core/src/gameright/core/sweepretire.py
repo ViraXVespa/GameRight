@@ -73,7 +73,7 @@ def retire_verify(ctx) -> tuple[str, dict]:
         f"{'y' if len(candidates) == 1 else 'ies'}; main branch "
         f"'{main}'; refs {'fetched' if fetch else 'as found'}; "
         f"process table: "
-        f"{'supplied' if table_path else ('/proc' if rows is not None else 'unreadable')}; "
+        f"{'supplied' if table_path else (retirewatch.table_source() if rows is not None else 'unreadable')}; "
         f"consumer surfaces: "
         f"{len(roots) if roots else 'none named'}")
     fetched: set[str] = set()
