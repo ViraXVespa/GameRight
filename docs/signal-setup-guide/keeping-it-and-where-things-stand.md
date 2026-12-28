@@ -9,10 +9,10 @@
   one; restore it as one; a second `gameright signal
   setup` over it refuses rather than layering over a
   standing chain.
-- Another surface does not get its own token.
-  `gameright signal token issue` refuses: the one publish
-  token per deployment. Name the surface with `--desk`
-  and `--worker`. An outside agent on its own machine,
+- Each further surface is enrolled with its own
+  credential (`gameright signal surface enroll`) and signs
+  in with `gameright signal surface-setup`.
+  `gameright signal surface revoke` removes one. An outside agent on its own machine,
   with no session files the house can read, joins by
   the publish door alone — its walk is
   [signal-grok-self-setup.md](../signal-grok-self-setup.md).

@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.commands import wake_script_cmd  # noqa: E402
-from gameright.signal.deliveries import wake_prompt, wake_script  # noqa: E402
+from gameright.signal.deliveries import wake_script  # noqa: E402
 from gameright.signal import typedstore as typedstore_mod  # noqa: E402
 from faketypedstorekit import FakeTypedStore  # noqa: E402
 
@@ -31,7 +31,7 @@ from faketypedstorekit import FakeTypedStore  # noqa: E402
 class WakeScriptFormTests(unittest.TestCase):
     def test_the_script_asks_the_store_one_question(self):
         script = wake_script("GameRight", "http://127.0.0.1:18790",
-                             "/deploy/orchestrator.token")
+                             "muse")
         self.assertIn("/deliveries?desk=GameRight", script)
         self.assertIn("/deliveries/ack", script)
         self.assertIn('source "$HATCH_HOOK_RUNTIME"', script)
@@ -42,11 +42,6 @@ class WakeScriptFormTests(unittest.TestCase):
         self.assertNotIn("/tail", script)
         self.assertNotIn("hooks/state", script)
         self.assertNotIn("last_seq", script)
-
-    def test_the_prompt_names_the_desk_and_the_rows(self):
-        prompt = wake_prompt("DepthDriver")
-        self.assertIn("DepthDriver", prompt)
-        self.assertIn("delivery row", prompt)
 
 
 class WakeScriptCommandTests(unittest.TestCase):
@@ -68,7 +63,7 @@ class WakeScriptCommandTests(unittest.TestCase):
     def _ctx(self, desk: str):
         args = types.SimpleNamespace(
             deployment=str(self.deployment), desk=desk,
-            endpoint=None, token_file="/deploy/orchestrator.token")
+            endpoint=None, surface="muse")
         return types.SimpleNamespace(args=args, out=[])
 
     def test_an_unregistered_desk_is_refused(self):
@@ -96,7 +91,6 @@ class WakeScriptCommandTests(unittest.TestCase):
         self.assertEqual(fields["chat_id"], "chat-42")
         text = "\n".join(ctx.out)
         self.assertIn("/deliveries?desk=GameRight", text)
-        self.assertIn("chat  chat-42".replace("  ", " "), text.replace("  ", " "))
 
 
 if __name__ == "__main__":

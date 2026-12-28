@@ -411,6 +411,15 @@ class PresentationRefresher:
         db.autocommit = True
         self.db = db
         self._pending: set[str] = set()
+        # The refresher's standing connection carries
+        # its own name (GR #1692, domainconn's form):
+        # it reaches the serve's loop as a read
+        # connection, and the refresher's stand is
+        # what renames it — its bound is its own,
+        # not the reads'.
+        from ..domainconn import name_connection
+
+        name_connection(db, "serve-refresh")
 
     def listen(self) -> None:
         """Stand the listener on the channel."""

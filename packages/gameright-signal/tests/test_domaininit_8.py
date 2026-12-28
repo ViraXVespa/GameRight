@@ -15,8 +15,8 @@ class SetupActPostgres_part2:
         from gameright.signal import commands
 
         config = {
-            "domain": self.dsn, "tokens": str(
-                Path(self._root) / "tokens.json"),
+            "domain": self.dsn, "surfaces": str(
+                Path(self._root) / "surfaces.json"),
             "webhook_secret": "specimen", "host": "127.0.0.1",
             "port": 8799, "repos": [REPO], "claim_boards": {},
             "domain_init": True,
@@ -34,9 +34,7 @@ class SetupActPostgres_part2:
                                no_fetcher), \
             mock.patch.object(
                 commands.setup, "serve_domain",
-                lambda *a, **k: served.append((a, k))), \
-            mock.patch.object(commands.setup, "serve",
-                              lambda *a, **k: served.append("journal")):
+                lambda *a, **k: served.append((a, k))):
             out = io.StringIO()
             with redirect_stdout(out):
                 code = cli.main(["signal", "serve",

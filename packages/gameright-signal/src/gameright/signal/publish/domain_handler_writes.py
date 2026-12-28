@@ -10,7 +10,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .. import privacy, prverdict, statefold
 from ..githubadapter import AdapterConfig
 from ..page import PAGE_HTML
-from ..tokens import TokenStore
 from .domain_serve import DomainServe
 from .receipts import ReceiptLatch, ViewerWindow
 from .domain_handler_reads import DomainHandlerReads
@@ -24,7 +23,7 @@ class DomainHandlerWrites:
             # carrier marks the rows it carried delivered.
             agent = self._agent()
             if agent is None:
-                self._send(401, {"error": "a valid per-agent publish token is required"})
+                self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             try:
                 data = json.loads(self._body() or b"{}")
@@ -42,7 +41,7 @@ class DomainHandlerWrites:
         if self.path == "/observations":
             agent = self._agent()
             if agent is None:
-                self._send(401, {"error": "a valid per-agent publish token is required"})
+                self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             try:
                 data = json.loads(self._body() or b"{}")
@@ -60,7 +59,7 @@ class DomainHandlerWrites:
                 return
             try:
                 result = self.__class__._serve.domain.write_observations(
-                    items, default_desk=agent)
+                    items, default_desk=self._desk(agent), surface=agent)
             except ValueError as exc:
                 self._send(400, {"error": str(exc)})
                 return
@@ -72,7 +71,7 @@ class DomainHandlerWrites:
         if self.path == "/events":
             agent = self._agent()
             if agent is None:
-                self._send(401, {"error": "a valid per-agent publish token is required"})
+                self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             try:
                 data = json.loads(self._body() or b"{}")
@@ -98,7 +97,7 @@ class DomainHandlerWrites:
             # event naming a worker but no desk stands
             # under its publisher's own name.
             if data.get("worker") and not data.get("sub_contact"):
-                data["sub_contact"] = agent
+                data["sub_contact"] = self._desk(agent)
             # The domain layer's publications
             # (GR #1769): routed to the domain writers
             # by type (see DomainServe) — the answer

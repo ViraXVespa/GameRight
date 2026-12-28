@@ -5,13 +5,14 @@ The system stands up from this package's own routes alone — no
 house knowledge, no chat context. `gameright signal setup` performs
 the whole stand-up:
 
-1. lays down a deployment directory: the token file, the signal
+1. lays down a deployment directory: the surfaces file, the signal
    inbox, and a `deployment.json` carrying the deployment's own
    configuration (repos watched, endpoint host/port, the webhook
    secret, and the deployment's database — the domain layer's
    home, a Postgres DSN recorded under "domain");
-2. issues the deployment's one publish token — shown once, in this
-   command's output, and stored only as a hash;
+2. names the surfaces to enrol — each is enrolled with
+   `signal surface enroll` and verified by its own credential
+   (GR #2322);
 3. generates the deployment's webhook secret;
 4. proves the deployment's database answers — a plain connect
    and close, standing no schema and landing no corpus — before
@@ -45,11 +46,8 @@ guide (``docs/signal-setup-guide.md``) walks a new operator
 through: a single-machine deployment whole, with the choices
 the guide states made by the act — the deployment directory
 (:func:`guided_root`) when none is named, the local surface
-enrolled under its standing name (:data:`GUIDED_LOCAL_AGENT`)
-when no agents are named, the one publish token placed
-beside the deployment in a file its readers read (the hash
-store stays the verification record; the placed file is the
-deployment's copy, mode 0600), and the walk's next steps
+named by its standing name (:data:`GUIDED_LOCAL_AGENT`)
+when no agents are named, and the walk's next steps
 printed in order at the end of the output, so the command
 and the guide read as one walk.
 """
@@ -63,7 +61,6 @@ from .vocabulary import (
     DSN_ENV,  # noqa: F401
     GUIDED_LOCAL_AGENT,  # noqa: F401
     GUIDED_ROOT_NAME,  # noqa: F401
-    ONE_TOKEN_REASON,  # noqa: F401
     guided_root,  # noqa: F401
     mask_dsn,  # noqa: F401
 )

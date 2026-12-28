@@ -2,7 +2,10 @@ from __future__ import annotations
 from domainconditionskit import *  # noqa: F401,F403
 import unittest
 from gameright.signal import domainconsume, domainread, domainschema
-from gameright.signal.domainwrite import deskqueue
+from gameright.signal.domainconn import name_connection
+from gameright.signal.domainread import conditions_sql
+from gameright.signal.domainread.conditions_sql_connections import (
+    _CONNECTION_BOUNDS, _connections_branch)
 from domainconditionskit import DSN
 
 
@@ -14,18 +17,19 @@ def _scratch9_dsn() -> str:
 
 
 @unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
-class StrandedTakePostgresTests(unittest.TestCase):
-    """GR #2326's specimens: a desk_queue take
-    standing past the hour with no finish stands
-    pictured as stranded-take in standing_conditions
-    — the silence family's terms on the queue's own
-    table (a take standing past its bound, never a
-    session ended; no store the layer reads states
-    one). Pictured only: the pass neither fires nor
-    escalates it — its consumer is the desk by
-    reading, its cure the desk's own acts, the
-    finish or the hold. Against one scratch
-    database, in the domain suites' form."""
+class ConnectionBoundPostgresTests(unittest.TestCase):
+    """GR #1692's specimens: the connection bound —
+    the layer's standing connections name themselves
+    (domainconn's form), and the standing_conditions
+    view's connections branch pictures any holder
+    over its stated bound, the unnamed pile past its
+    standing age, and the database over its ceiling;
+    a pictured instance fires once to main through
+    the reconciler's pass. Against one scratch
+    database, in the domain suites' form — the
+    branch reads pg_stat_activity scoped to the
+    current database, so the scratch database's
+    backends are the only population in view."""
 
     _scratch = "gr_conditions_test9"
 
@@ -61,113 +65,142 @@ class StrandedTakePostgresTests(unittest.TestCase):
         self.db.commit()
         domainschema.apply_schema(self.db)
         domainread.apply_read_layer(self.db)
-        self.db.commit()
         listener = psycopg.connect(self.dsn)
         self.reconciler = domainconsume.DomainReconciler(
             listener, self.db)
         self.addCleanup(listener.close)
         self.addCleanup(self.db.close)
+        self._extra = []
+        self.addCleanup(self._close_extra)
 
-    def _take(self, desk, item, aged=None):
-        row = deskqueue.stand_item(self.db, desk, item, {})
-        taken = deskqueue.take_next(self.db, desk)
-        assert taken is not None and taken[0] == row[0]
-        if aged is not None:
-            self.db.execute(
-                "UPDATE desk_queue SET taken_at ="
-                " clock_timestamp() - %s::interval"
-                " WHERE id = %s",
-                (aged, row[0]),
-            )
-        self.db.commit()
-        return row
+    def _close_extra(self):
+        for conn in self._extra:
+            try:
+                conn.close()
+            except Exception:
+                pass
+        self._extra = []
 
-    def _pictured(self, desk):
+    def _named(self, name, count=1):
+        import psycopg
+
+        made = []
+        for _ in range(count):
+            conn = psycopg.connect(self.dsn)
+            name_connection(conn, name)
+            self._extra.append(conn)
+            made.append(conn)
+        return made
+
+    def _pictured(self):
         return self.db.execute(
-            "SELECT row_id, ground, since"
+            "SELECT \"table\", row_id, key, ground, since"
             " FROM standing_conditions"
-            " WHERE condition = 'stranded-take'"
-            " AND key = %s",
-            (desk,),
+            " WHERE condition = 'consumer-connection-bound'"
+            " ORDER BY key"
+        ).fetchall()
+
+    def _wakes(self):
+        return self.db.execute(
+            "SELECT id, subject, refs FROM wake_entries"
+            " WHERE kind = 'standing-condition'"
+            " AND refs ->> 'condition'"
+            " = 'consumer-connection-bound' ORDER BY id"
         ).fetchall()
 
     def _pass(self):
         return self.reconciler._act([], [])
 
-    def test_a_take_past_the_hour_stands_pictured(self):
-        row = self._take(
-            "Grok Build", "Work course 1.", aged="3 hours")
-        pictured = self._pictured("Grok Build")
+    def _reapply_view(self, **scaled):
+        branch = _connections_branch(**scaled)
+        view = conditions_sql._CONDITIONS_VIEW.replace(
+            conditions_sql._CONNECTIONS_BRANCH, branch)
+        assert view != conditions_sql._CONDITIONS_VIEW
+        self.db.execute(view)
+        self.db.commit()
+
+    # -- the named bound -------------------------------
+
+    def test_at_the_bound_nothing_pictures(self):
+        self._named("consumer-router",
+                    _CONNECTION_BOUNDS["consumer-router"])
+        self.assertEqual(self._pictured(), [])
+        self._pass()
+        self.assertEqual(self._wakes(), [])
+
+    def test_over_the_bound_pictures_and_fires_once(self):
+        bound = _CONNECTION_BOUNDS["consumer-router"]
+        self._named("consumer-router", bound + 1)
+        pictured = self._pictured()
         self.assertEqual(len(pictured), 1)
-        self.assertEqual(pictured[0][0], row[0])
-        self.assertIn("Work course 1.", pictured[0][1])
-        self.assertIn("stands taken", pictured[0][1])
-        self.assertIn("not a session ended", pictured[0][1])
-        self.assertIsNotNone(pictured[0][2])
-
-    def test_a_take_inside_the_hour_is_silence(self):
-        self._take(
-            "Grok Build", "Work course 2.",
-            aged="30 minutes")
-        self.assertEqual(self._pictured("Grok Build"), [])
-
-    def test_the_other_standings_are_silence(self):
-        # A finished take stands closed on its
-        # outcome, however long the take ran.
-        self._take(
-            "Grok Build", "Work GR #2301.", aged="3 hours")
-        deskqueue.finish_taken(
-            self.db, "Grok Build", "Landed whole.")
-        self.db.commit()
-        self.assertEqual(self._pictured("Grok Build"), [])
-        # A queued item, however old its stand, is
-        # work not yet taken — no take stands.
-        deskqueue.stand_item(
-            self.db, "Grok Build", "Work course 3.", {})
-        # A held item stands held by an act, its
-        # place preserved — a standing, not a take.
-        deskqueue.stand_item(
-            self.db, "Grok Build", "Work DD #1062.", {},
-            held=True)
-        self.db.commit()
-        self.assertEqual(self._pictured("Grok Build"), [])
-
-    def test_the_pass_neither_fires_nor_escalates_it(self):
-        # The kind stands outside the firing and
-        # escalation sets: a take is not a seat stop,
-        # and no worker row stands on the take path
-        # for a wake to name. Two passes — the
-        # specimen's age stands past the escalation
-        # tier's span as well — write no wake for it.
-        self._take(
-            "Grok Build", "Work course 1.", aged="3 hours")
-        self.assertEqual(len(self._pictured("Grok Build")), 1)
+        self.assertEqual(pictured[0][0], "pg_stat_activity")
+        self.assertEqual(pictured[0][2], "consumer-router")
+        self.assertIn(f"stands at {bound + 1} connections",
+                      pictured[0][3])
+        self.assertIn(f"bound of {bound}", pictured[0][3])
         self._pass()
+        wakes = self._wakes()
+        self.assertEqual(len(wakes), 1)
+        self.assertEqual(wakes[0][1], "consumer-router")
         self._pass()
-        wakes = self.db.execute(
-            "SELECT subject, refs FROM wake_entries"
-            " WHERE refs ->> 'condition' = 'stranded-take'"
-            " OR subject = 'Grok Build'"
-        ).fetchall()
-        self.assertEqual(wakes, [])
+        self.assertEqual(len(self._wakes()), 1)
 
-    def test_the_finish_clears_the_picture(self):
-        self._take(
-            "Grok Build", "Work course 1.", aged="3 hours")
-        self.assertEqual(len(self._pictured("Grok Build")), 1)
-        deskqueue.finish_taken(
-            self.db, "Grok Build",
-            "The session ended without its finish;"
-            " the desk finishes it on the ground read.")
-        self.db.commit()
-        self.assertEqual(self._pictured("Grok Build"), [])
+    def test_closing_the_excess_stands_the_picture_down(self):
+        bound = _CONNECTION_BOUNDS["consumer-landing"]
+        made = self._named("consumer-landing", bound + 1)
+        self.assertEqual(len(self._pictured()), 1)
+        made[-1].close()
+        self._extra.remove(made[-1])
+        # The picture is read the way the layer's
+        # own reader reads it: a transaction's first
+        # read of the server's activity pins the set
+        # for that transaction (proved in this
+        # build's specimens), and the reconciler's
+        # pass stands in a fresh transaction each
+        # cycle — so the specimen ends its read
+        # transaction between polls, and waits,
+        # bounded, for the closed backend's exit to
+        # stand in the fresh read.
+        import time
 
-    def test_the_hold_clears_the_picture(self):
-        row = self._take(
-            "Grok Build", "Work course 1.", aged="3 hours")
-        self.assertEqual(len(self._pictured("Grok Build")), 1)
-        held = deskqueue.hold_item(
-            self.db, "Grok Build", row[0])
-        self.db.commit()
-        self.assertEqual(held[5], "held")
-        self.assertEqual(self._pictured("Grok Build"), [])
+        deadline = time.time() + 10
+        pictured = self._pictured()
+        while pictured and time.time() < deadline:
+            self.db.rollback()
+            time.sleep(0.25)
+            pictured = self._pictured()
+        self.db.rollback()
+        self.assertEqual(pictured, [])
+
+    # -- the unnamed guard -----------------------------
+
+    def test_young_unnamed_transients_picture_nothing(self):
+        # The suite's own connections stand unnamed
+        # on the scratch database throughout: young,
+        # they are transients, and the production
+        # branch's standing age leaves them unpictured.
+        import psycopg
+
+        for _ in range(3):
+            self._extra.append(psycopg.connect(self.dsn))
+        keys = [row[2] for row in self._pictured()]
+        self.assertNotIn("unnamed", keys)
+
+    def test_standing_unnamed_past_the_age_pictures(self):
+        import psycopg
+
+        for _ in range(3):
+            self._extra.append(psycopg.connect(self.dsn))
+        self._reapply_view(unnamed_seconds=0)
+        pictured = {row[2]: row for row in self._pictured()}
+        self.assertIn("unnamed", pictured)
+        self.assertIn("stand unnamed", pictured["unnamed"][3])
+
+    # -- the ceiling -----------------------------------
+
+    def test_the_ceiling_pictures_the_whole_set(self):
+        self._reapply_view(total_max=1)
+        pictured = {row[2]: row for row in self._pictured()}
+        self.assertIn("all connections", pictured)
+        self.assertIn("ceiling of 1",
+                      pictured["all connections"][3])

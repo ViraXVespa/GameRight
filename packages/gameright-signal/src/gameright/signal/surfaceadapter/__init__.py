@@ -52,6 +52,9 @@ from .cli import (
 )
 from .drivers import (
     DRIVER_FACTORIES,  # noqa: F401
+    DRIVER_SETUPS,  # noqa: F401
+    driver_setup,  # noqa: F401
+    known_surfaces,  # noqa: F401
     IngestionDriver,  # noqa: F401
     RealizationDriver,  # noqa: F401
     SurfaceAdapter,  # noqa: F401

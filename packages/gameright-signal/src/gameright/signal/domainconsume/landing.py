@@ -67,6 +67,8 @@ class LandingConsumer(WakeReread):
 
     CHANNELS = (domainwake.WAKE_CHANNEL, DOMAIN)
 
+    CONNECTION_NAME = "consumer-landing"
+
     def __init__(self, listener_db, db, *, gameright="gameright",
                  state=None, sink=None, execute=None, verdict=None):
         super().__init__(listener_db, db)

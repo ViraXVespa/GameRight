@@ -12,13 +12,11 @@ surfaces read references with — ``journal_backend_for`` names
 the store a reference names, and setup and the typed store
 refuse a non-Postgres reference by its verdict.
 
-Publish-endpoint authentication is the ``TokenStore`` in
-``gameright.signal.tokens``: one bearer <redacted> per agent
-(per ingress), stored only as a SHA-256 hash in a
-deployment-private file, verified in constant time. A token
-names its agent on every event it publishes — the envelope's
-``ingress`` is the authenticated agent, never a string the
-publisher merely claims.
+Publish-endpoint authentication is the ``SurfaceRegistry`` in
+``gameright.signal.surfaceauth`` (GR #2322): a request declares
+its surface and presents the credential that verifies it. The
+envelope's ``ingress`` is the verified surface, never a string
+the publisher merely claims.
 """
 from __future__ import annotations
 from .backend import journal_backend_for  # noqa: F401

@@ -41,7 +41,7 @@ def factory(root=None, journal=None, deliver=None, cursor=None) -> SurfaceAdapte
         journal=journal, deliver=deliver, cursor=cursor)
 
 
-register_driver(SURFACE, factory)
+register_driver(SURFACE, factory, shape="local", desk="Grok Build")
 
 
 __all__ = ["GrokBuildDriver", "SURFACE", "factory"]

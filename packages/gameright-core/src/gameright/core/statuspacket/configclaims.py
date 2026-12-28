@@ -129,12 +129,11 @@ def _claims_journal_setting(
     signal journal leg the assignment form's claim acts
     append their claim events through and the ledger reads
     them from — a mapping with ``url:`` (the deployment's
-    publish door, its base URL) and ``actor:`` (the name
-    the door's token authenticates). The token itself
-    never stands in the config: it rides the run's
-    environment (``GAMERIGHT_CLAIMS_JOURNAL_TOKEN``), as a
-    credential belongs there and not in a file the tree
-    carries. An empty mapping declares no journal."""
+    publish door, its base URL) and ``actor:`` (the
+    surface preferred for the read). The credential itself
+    never stands in the config: it comes from the surface
+    configured on the machine (GR #2322). An empty mapping
+    declares no journal."""
     if raw is None:
         return {}
     if not isinstance(raw, dict):
@@ -166,7 +165,7 @@ def _claims_journal_setting(
     if not isinstance(actor, str) or not actor.strip():
         problems.append(
             f"{where} actor is {actor!r}; the actor is the "
-            "name the publish door's token authenticates"
+            "surface preferred for the read"
         )
     else:
         journal["actor"] = actor.strip()
