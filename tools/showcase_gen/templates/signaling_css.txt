@@ -167,14 +167,36 @@ body {
   margin: 0 7px 0 2px; vertical-align: -3px; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;
   margin-right: 5px; vertical-align: middle; }
-.depthbar { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
-.depthbar button {
-  flex: 1 1 0; min-width: 0; background: var(--card); color: var(--muted);
-  border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 4px; font-size: 13px; cursor: pointer;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.setvalue { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.depthctl { flex: 1 1 auto; min-width: 0; display: flex;
+  flex-direction: column; gap: 2px; }
+#depthslider {
+  appearance: none; -webkit-appearance: none; width: 100%;
+  height: 28px; margin: 0; background: transparent; cursor: pointer;
 }
-.depthbar button.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+#depthslider::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 999px; background: var(--card2);
+  border: 1px solid var(--line);
+}
+#depthslider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--card); border: 2px solid var(--ink);
+  margin-top: -9px; cursor: pointer;
+}
+#depthslider::-moz-range-track {
+  height: 6px; border-radius: 999px; background: var(--card2);
+  border: 1px solid var(--line);
+}
+#depthslider::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--card); border: 2px solid var(--ink);
+  cursor: pointer;
+}
+.depthticks { display: flex; justify-content: space-between;
+  padding: 0 10px; }
+.depthticks span { width: 5px; height: 5px; border-radius: 50%;
+  background: var(--muted); opacity: .55; }
 .setbtn {
   flex: 0 0 auto; width: 42px; min-height: 42px; padding: 0;
   display: flex; align-items: center; justify-content: center;
@@ -183,25 +205,20 @@ body {
 }
 .setbtn.on { color: var(--ink); border-color: var(--ink); }
 /* The settings panel (the Author's commission, 2026-12-28):
-   the panel is the page's own, not a control dump under the
-   graph — its controls stand grouped by what they govern
-   (what the graph shows; how the scene moves), each control
-   carries its purpose in plain words under its name, and
-   the reset stands apart below its own rule as the act it
-   is, not a display choice among the switches. */
+   the panel is the page's own, not a control dump under
+   the graph — and, on her verdict of the same day ("Too
+   many controls and words"), it carries three controls
+   and no sentences: the depth slider, whose stops
+   compose the standing set and whose standing stop's
+   name stands on its own row; the animations switch,
+   the motion axis's own control; and the reset, apart
+   below its own rule as the act it is, not a display
+   choice among the switches. */
 #settingspanel { padding: 2px 2px 8px; }
 #settingspanel[hidden] { display: none; }
-.setgroup {
-  margin: 10px 0 2px; font-size: 11px; font-weight: 600;
-  letter-spacing: .09em; text-transform: uppercase;
-  color: var(--muted);
-}
-.setgroup:first-child { margin-top: 2px; }
 .setlabel { display: flex; flex-direction: column; gap: 1px;
   flex: 1 1 auto; min-width: 0; }
-.setnote { font-size: 12px; line-height: 1.35; color: var(--muted); }
 .depthset { align-items: flex-start; margin-top: 6px; cursor: default; }
-.depthset .depthbar { margin-top: 1px; }
 .setact {
   display: flex; align-items: center; gap: 10px;
   margin-top: 12px; padding-top: 10px;
@@ -216,19 +233,19 @@ body {
 .setrow { display: flex; align-items: center; gap: 10px;
   font-size: 14px; color: var(--ink); cursor: pointer;
   padding: 5px 0; }
-.setrow input {
+.setrow input[type="checkbox"] {
   appearance: none; -webkit-appearance: none; margin: 0;
   width: 44px; height: 24px; border-radius: 999px; flex: 0 0 auto;
   background: var(--card2); border: 1px solid var(--line);
   position: relative; cursor: pointer; transition: background .2s ease;
 }
-.setrow input::before {
+.setrow input[type="checkbox"]::before {
   content: ""; position: absolute; top: 2px; left: 2px;
   width: 18px; height: 18px; border-radius: 50%;
   background: var(--muted); transition: left .2s ease, background .2s ease;
 }
-.setrow input:checked { background: hsl(152, 40%, 30%); }
-.setrow input:checked::before { left: 22px; background: var(--ink); }
+.setrow input[type="checkbox"]:checked { background: hsl(152, 40%, 30%); }
+.setrow input[type="checkbox"]:checked::before { left: 22px; background: var(--ink); }
 /* The monitor bar (§6.2, as re-derived by GR #1351
    against the Author's correction of 2026-12-19: the
    three monitors were merged into one monitor by #1234
