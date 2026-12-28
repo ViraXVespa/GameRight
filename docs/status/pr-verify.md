@@ -138,7 +138,15 @@ journal (see the signal manual's pr-verdict read):
 the PR's own movements, judged through this same
 judge, in this same output form — so the two forms
 cannot differ by door, and the seat spends no GitHub
-API on the asking. The landing half rides the same
+API on the asking. The watch forms stand refused on
+this surface: `gh pr checks --watch`, `gh run watch`,
+and polling loops of repeated handed reads are not a
+slower door to this verdict but a route around the
+layer, drawing the shared account budget the layer
+exists to spare. Where the serve is genuinely
+unreachable, the fallback is one read per verdict —
+the file form over handed reads — never a watch loop.
+The landing half rides the same
 composition: a merged record dispatches to the
 landing verdict, and a named closing issue's state
 reads from the journal's issue movements; the
