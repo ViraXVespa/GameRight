@@ -1,7 +1,7 @@
 from __future__ import annotations
 from ..ciform import GUARD_TOOL_REL, CiForm, CoupledForm, HomeForm, guard_name
 from ..ciprovision import Provisioning, provisioning_head, provisioning_steps
-from .coupled_header import BASELINE_BASE_CHECKS, CONCURRENCY_BLOCK, COUPLED_HEADER, GUARDED_HEADER, _PLAIN_BASELINE_CHECKS, _common_baseline_base, _common_change_base, _generated_job
+from .coupled_header import BASELINE_BASE_CHECKS, CONCURRENCY_BLOCK, COUPLED_HEADER, HOME_CONCURRENCY_BLOCK, GUARDED_HEADER, _PLAIN_BASELINE_CHECKS, _common_baseline_base, _common_change_base, _generated_job
 from .carry_step import CLASSIFY_HEADER, _changes_job
 from .plain_jobs import HOME_HEADER, _PLAIN_JOBS, _unwired_comment, gated_surfaces, unwired_surfaces
 from .showcase_workflow_comment import NO_JOB_COMMENTS
@@ -112,7 +112,14 @@ def render_workflow(
         "  workflow_dispatch:",
         "",
     ]
-    if gated:
+    if isinstance(form, HomeForm):
+        # The harness's own tree carries the superseded-head
+        # cancellation (issue #2425), gated or not: the
+        # block landed by hand in its workflow, and the
+        # generator keeps it so a regeneration never drops
+        # it.
+        lines += HOME_CONCURRENCY_BLOCK
+    elif gated:
         lines += CONCURRENCY_BLOCK
     lines += [
         "permissions:",

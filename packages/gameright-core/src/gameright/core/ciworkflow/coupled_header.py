@@ -61,6 +61,32 @@ CONCURRENCY_BLOCK = [
 ]
 
 
+# The concurrency block the harness's own tree's workflow
+# carries (issue #2425, issue #2391's slice 4 re-homed): a
+# superseded pull-request head's prove run cancels when the
+# newer head's run joins their group. The group carries the
+# run's own id for every event but pull_request, so a push
+# to main or a dispatch stands in a group of one and is
+# never pending-replaced under the platform's default
+# queue. The text is the landed file's, byte for byte.
+HOME_CONCURRENCY_BLOCK = [
+    "# Issue #2425 (issue #2391's slice 4, re-homed): a",
+    "# superseded pull-request head's prove run cancels when",
+    "# the newer head's run joins their group — one group per",
+    "# PR, stable across its heads. Only pull_request cancels:",
+    "# the group carries this run's own id for every other",
+    "# event, so a push to main or a dispatch stands in a",
+    "# group of one and can neither cancel nor be cancelled —",
+    "# a landing's run is never spent by a later landing, and",
+    "# no pending run of theirs is replaced under the",
+    "# platform's default queue.",
+    "concurrency:",
+    "  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}",
+    "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+    "",
+]
+
+
 # The checks that take --baseline-base (issue #472), whose
 # ruleset entries may declare it (issue #828). Of these,
 # file-cap and script-cap run as plain jobs; docs-size
