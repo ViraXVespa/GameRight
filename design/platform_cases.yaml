@@ -152,7 +152,7 @@ cases:
   media-clips:
     covers: [media-clips]
     why: "clip edits and composed edits render with this platform's ffmpeg"
-    known: ["macos=ViraXVespa/GameRight#2365", "macos=ViraXVespa/GameRight#2364"]
+    known: ["macos=ViraXVespa/GameRight#2365"]
     needs: [ffmpeg]
     tests:
       - packages/gameright-media/tests/test_media_clip.py

@@ -92,7 +92,8 @@ def run_platform(root: Path, *, only: str = "", python: str = "", timeout: int =
     for o in outcomes:
         lines.append(_clip(f"{o.verdict:<10} {o.id} ({o.seconds}s) {o.detail}"))
         if o.verdict in ("FAIL", "UNRUNNABLE"):
-            lines.extend("    " + _clip(line) for line in o.output[-12:] if line.strip())
+            shown = o.failures[:3] if o.failures else [l for l in o.output if l.strip()][-4:]
+            lines.extend("    " + _clip(line) for line in shown)
     if elsewhere:
         lines.append(_clip(f"not for {platform}: {', '.join(elsewhere)}"))
     if out:

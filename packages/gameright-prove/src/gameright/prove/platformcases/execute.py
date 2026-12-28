@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from gameright.core import platformfact
+from gameright.core.suiterun import parse_failure_blocks
 from ..caseexec.case import _judge
 from .declare import PlatformCase
 
@@ -23,6 +24,7 @@ class Outcome:
     seconds: float = 0.0
     known: list[str] = field(default_factory=list)
     output: list[str] = field(default_factory=list)
+    failures: list[str] = field(default_factory=list)
 
 
 def _child_env(extra_path: Path | None = None, godot: str = "") -> dict[str, str]:
@@ -129,5 +131,9 @@ def execute(root: Path, case: PlatformCase, python: str, timeout: int) -> Outcom
             return Outcome(case.id, "UNRUNNABLE", f"needs {program}: {missing}")
     runner = _run_tests if case.tests else _run_command
     verdict, detail, out = runner(root, case, python, case.timeout or timeout)
+    failures = [f"{kind}: {test}: {line}" for kind, test, line in parse_failure_blocks(out)] \
+        if case.tests and verdict == "FAIL" else []
+    if failures:
+        detail += f", {len(failures)} failing"
     return Outcome(case.id, verdict, detail, round(time.monotonic() - started, 1),
-                   output=out.splitlines()[-60:])
+                   output=out.splitlines()[-60:], failures=failures)

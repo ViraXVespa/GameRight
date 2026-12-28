@@ -41,5 +41,6 @@ cases:
 Verdicts are PASS, FAIL, KNOWN, UNRUNNABLE and SKIPPED. The sweep
 fails on any FAIL or UNRUNNABLE. `--python` names the interpreter
 that runs the tree's tests when it differs from GameRight's own.
+The `--out` report lists every failing test of each case.
 
 To move a test family into the sweep, add its modules to a case.
