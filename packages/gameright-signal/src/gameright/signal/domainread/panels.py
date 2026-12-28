@@ -82,6 +82,26 @@ _REFRESH_TABLE = """CREATE TABLE IF NOT EXISTS presentation_refreshes (
 )"""
 
 
+#: The public document's table (GR #2420, slice 3):
+#: the maintained projection — one row, keyed as the
+#: composed state's row is keyed, holding the public
+#: document the refresh composed from the standing
+#: document, and the generation it was composed from.
+#: A plain table, not a materialized view: its content
+#: is composed in Python (the projection and the marks
+#: pass are Python forms), and the refresh maintains
+#: it in its own cycle — the maintained-projection
+#: form the course's research names, the outbox
+#: pattern turned inward. The serve's public read is
+#: this row and a send.
+_PUBLIC_STATE_TABLE = """CREATE TABLE IF NOT EXISTS presentation_public_state (
+    panel TEXT PRIMARY KEY,
+    generation BIGINT NOT NULL,
+    document JSONB NOT NULL,
+    composed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+)"""
+
+
 #: The prepared state's panels: the materialized
 #: view's name, the view it prepares, and the column
 #: its unique index stands on — the index a concurrent
@@ -210,7 +230,7 @@ _RESTATE_PANELS: tuple[str, ...] = (
 READ_ACTS: tuple[tuple[str, ...], ...] = (
     ((_NOTIFY_FUNCTION,),)
     + tuple((_notify_trigger(table),) for table in NOTIFIED_TABLES)
-    + ((_REFRESH_TABLE,),)
+    + ((_REFRESH_TABLE, _PUBLIC_STATE_TABLE),)
     + tuple((sql,) for _, sql in _PANEL_VIEWS)
     + ((STANDING_STATE_VIEW,),)
     + tuple(

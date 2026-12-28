@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: changed
+
+The signal serve's public state document is composed at refresh (issue #2420, slice 3). The refresher now maintains the public projection as a stored document in the read layer, beside the prepared presentation state: at each whole refresh it walks the deployment's privacy marks over the standing document, projects the signaling page's shape, and stores the result under the generation it was composed from, so the public `/state` read is one row read and a send — the per-request fetch and parse of the stored document, the marks walk, the per-row projection and the serialization stage 1 priced now stand paid once per generation instead of once per poll per viewer. The marks are configuration: a change in them forces the refresh that recomposes the public document under them, never a request. The served moment, the viewers and the sibling series still join at the send, as they always stood outside the composition; the credentialed read stands as it stands, the prepared document whole with its marks walked at the serve. Slices 4–5 of the course keep their staging untouched.

@@ -61,6 +61,20 @@ the write side lands on the row, judged with the
 house's green vocabulary). Every one of them answers
 from this layer alone: no journal, no projection.
 
+One maintained projection stands in the layer
+(GR #2420, slice 3): ``presentation_public_state``,
+the public document composed at refresh. It is the
+exception that proves the census's rule — its
+content is composed in the serve's Python, because
+the page's projection and the privacy marks pass are
+Python forms no view definition carries — so the
+refresh maintains it as a stored document beside
+``presentation_state``: :func:`store_public_state`
+stands each whole refresh's composition in it,
+under the generation it was composed from, and
+:func:`read_public_state` is the serve's public
+read: that row and a send.
+
 What stands here is the layer and its proofs only: no
 writer fills these tables (the write side is
 GR #1765), no consumer is re-homed onto the reads

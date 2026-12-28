@@ -10,11 +10,15 @@ import unittest
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from unittest import mock
 
+from gameright.signal import domainread, publish
 from gameright.signal.githubadapter import AdapterConfig
+from gameright.signal.privacy import PrivacyMarks
+from gameright.signal.publish.domain_serve_health import (
+    PublicDocumentComposer)
 from gameright.signal.publish.page_shape import project_public_state
 from surfaceauthkit import registry
-from gameright.signal import publish
 
 
 def _composition():
@@ -90,6 +94,7 @@ class _Domain:
         self.document = document
         self.samples = 0
         self.read_state_calls = 0
+        self.read_public_state_calls = 0
 
     def state_generation(self):
         return self.document["presentation"].get("generation")
@@ -97,6 +102,22 @@ class _Domain:
     def read_state(self):
         self.read_state_calls += 1
         return self.document
+
+    def read_public_state(self):
+        # The stored public document, in the form the
+        # refresh's composer stores it (GR #2420,
+        # slice 3): the projection of the standing
+        # document, under the generation it was
+        # composed from — nothing stands while no
+        # composition stands.
+        self.read_public_state_calls += 1
+        if self.document["presentation"].get("generation") is None:
+            return None
+        return project_public_state({
+            "envelope": "signaling-state/1",
+            "state": self.document["state"],
+            "presentation": self.document["presentation"],
+        })
 
     def read_series(self, served_at):
         return {"pts": [{"served_at": served_at, "desks": 1}]}
@@ -244,14 +265,16 @@ class ServedStateTests(unittest.TestCase):
         # unconditional read left them).
         status, body = self._read()
         self.assertEqual(status, 200)
-        self.assertEqual(self.domain.read_state_calls, 1)
+        self.assertEqual(self.domain.read_state_calls, 0)
+        self.assertEqual(self.domain.read_public_state_calls, 1)
         self.assertEqual(self.domain.samples, 1)
         status, headers, raw = self._read_raw(
             {"If-None-Match": 'W/"7"'})
         self.assertEqual(status, 304)
         self.assertEqual(raw, b"")
         self.assertEqual(headers.get("ETag"), 'W/"7"')
-        self.assertEqual(self.domain.read_state_calls, 1)
+        self.assertEqual(self.domain.read_state_calls, 0)
+        self.assertEqual(self.domain.read_public_state_calls, 1)
         self.assertEqual(self.domain.samples, 1)
 
     def test_the_strong_spelling_of_the_validator_matches(self):
@@ -271,7 +294,22 @@ class ServedStateTests(unittest.TestCase):
         body = json.loads(raw.decode("utf-8"))
         self.assertEqual(body["presentation"], {"generation": 7})
         self.assertEqual(headers.get("ETag"), 'W/"7"')
-        self.assertEqual(self.domain.read_state_calls, 1)
+        self.assertEqual(self.domain.read_state_calls, 0)
+        self.assertEqual(self.domain.read_public_state_calls, 1)
+
+    def test_the_public_read_never_fetches_the_composed_document(self):
+        # GR #2420, slice 3: the public leg's whole
+        # composition stands at refresh — a read of the
+        # composed document that refuses outright cannot
+        # touch the public answer.
+        def refuse():
+            raise AssertionError("the composed document was fetched")
+        self.domain.read_state = refuse
+        status, body = self._read()
+        self.assertEqual(status, 200)
+        self.assertEqual(body["presentation"], {"generation": 7})
+        self.assertEqual(self.domain.read_public_state_calls, 1)
+        self.assertEqual(self.domain.samples, 1)
 
     def test_a_conditional_read_before_any_composition_is_not_ready(self):
         self.domain.document = {"presentation": {"generation": None}, "state": {}}
@@ -325,6 +363,51 @@ class ServedStateTests(unittest.TestCase):
         self.assertIsNone(headers.get("Content-Encoding"))
         self.assertIn("retired journal", json.loads(
             raw.decode("utf-8"))["error"])
+
+
+class PublicDocumentComposerTests(unittest.TestCase):
+    def test_compose_stores_the_projection_under_its_generation(self):
+        marks = PrivacyMarks(["ViraXVespa/GameRight"])
+        composer = PublicDocumentComposer(lambda: marks)
+        stored = []
+        with mock.patch.object(
+                domainread, "read_state",
+                return_value=_composition()), \
+                mock.patch.object(
+                    domainread, "store_public_state",
+                    side_effect=lambda db, generation, public:
+                        stored.append((generation, public))):
+            composer.compose(object(), {"deferred": False})
+        self.assertEqual(len(stored), 1)
+        generation, public = stored[0]
+        self.assertEqual(generation, 7)
+        self.assertEqual(public["presentation"], {"generation": 7})
+        self.assertEqual(public["state"]["issues"][0]["title"], "")
+        self.assertNotIn("body", public["state"]["issues"][0])
+        self.assertFalse(composer.marks_changed())
+
+    def test_a_marks_change_reports_changed_after_composition(self):
+        standing = [PrivacyMarks()]
+        composer = PublicDocumentComposer(lambda: standing[0])
+        with mock.patch.object(
+                domainread, "read_state",
+                return_value=_composition()), \
+                mock.patch.object(domainread, "store_public_state"):
+            composer.compose(object(), {"deferred": False})
+        self.assertFalse(composer.marks_changed())
+        standing[0] = PrivacyMarks(["ViraXVespa/GameRight"])
+        self.assertTrue(composer.marks_changed())
+
+    def test_a_deferred_refresh_composes_nothing(self):
+        composer = PublicDocumentComposer()
+        with mock.patch.object(
+                domainread, "read_state",
+                side_effect=AssertionError("a deferred cycle read")), \
+                mock.patch.object(
+                    domainread, "store_public_state",
+                    side_effect=AssertionError("a deferred cycle stored")):
+            composer.compose(object(), {"deferred": True})
+        self.assertTrue(composer.marks_changed())
 
 
 class _FakeCursor:
