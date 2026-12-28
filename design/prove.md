@@ -32,6 +32,7 @@ The group's Godot half (`prove script-cap`, the runtime gates, the godot-qa brid
 |---|---|
 | Selection | [prove-selection.md](prove-selection.md) |
 | Baselines and sizes | [prove-baselines-and-sizes.md](prove-baselines-and-sizes.md) |
-| Cases | [prove-cases.md](prove-cases.md), [prove-platform.md](prove-platform.md) |
+| Cases | [prove-cases.md](prove-cases.md) |
+| Platform sweep | [prove-platform.md](prove-platform.md) |
 | Static checks | [prove-static-checks.md](prove-static-checks.md) |
 | Triage and the ruleset | [prove-triage-and-ruleset.md](prove-triage-and-ruleset.md) |
