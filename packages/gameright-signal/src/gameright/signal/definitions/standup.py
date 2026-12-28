@@ -89,6 +89,22 @@ def _register_0(registry: Registry) -> None:
     ),
     ))
     registry.register(_cmd(
+        "deliver",
+        "The addressed delivery's standing write (issue #2269): a desk addresses one delivery to any desk identity — one row in the deliveries table, in the consumers' own shape, standing in the addressed desk's pending set until its listener's ack marks it delivered, the read layer's presentation trigger waking the listener on the insert. Until this write stood, the table's only writers were consumers deriving their own rows, and a desk with a notice for another desk had no machinery route: the charges to the Grok desks stood hand-written into the table by a desk's hand, a hand in a mechanical path in a configuration the Author ruled fully supported. --kind defaults to desk.notice, the addressed notice's kind; --refs carries the row's refs as JSON, the form the rows stand in. The DSN is never printed.",
+        "deliver_cmd",
+        args=(
+            Arg("desk", required=True, help="The desk identity the delivery addresses — the name its listener's pending set reads by (e.g. Grok Build). Any desk identity stands addressable, enrolled or listener-watched."),
+            Arg("summary", required=True, help="The notice itself, in plain words: the whole charge or fact the delivery carries."),
+            Arg("kind", help="The delivery's kind (default: desk.notice)."),
+            Arg("refs", help="The row's refs as JSON text — an object or a list, the form the deliveries rows stand in (default: {}). Unparseable text is refused whole."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ), access="write", posture=stand_down(
+        "The signal delivery-write surface",
+        "its addressed deliveries row write",
+    ),
+    ))
+    registry.register(_cmd(
         "relay-ask",
         "The relay (issue #1821): a worker that hits something it cannot understand to continue asks instead of despawning. One call, one transaction — the entry written to the relay table, the worker's own row flagged with the entry's id (direction_requested in the read layer), the notice fired at commit — and then the call's second half: it LISTENs and hangs until the answer's write wakes it, prints the answer as its own return, and clears its flag in the act of resuming. No polling stands in the path. The wait is re-enterable: the state lives in the row, not the call — a cut call re-fires the ask against the same entry (--relay-id, or the standing flag itself), and an answer that landed meanwhile returns immediately. --no-wait writes the ask and returns with the entry standing; --timeout bounds the wait at the caller's bound, the platform's, never the machinery's.",
         "relay_ask_cmd",
