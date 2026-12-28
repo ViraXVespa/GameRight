@@ -102,6 +102,11 @@ this page can start:
   `gameright status claim`. The act and the row record it
   requires are [status.md](../docs/status.md) ("The claim act").
   Skip an issue that is already claimed, blocked, or gated.
+  When the card in your hand is blocked, record the wait
+  instead of sitting:
+  `gameright signal blocked --issue OWNER/REPO#N --by OWNER/REPO#M --desk "Grok Build"`.
+  The blocker's close writes a delivery to that desk, and
+  the egress inboxes it. Resume from that delivery.
 - Build to the issue's face. Where the face needs a design
   decision or the Author's word, mark
   `needs-design-decision` or `awaiting-verdict`, write the
