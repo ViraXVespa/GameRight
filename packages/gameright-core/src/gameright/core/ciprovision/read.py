@@ -2,7 +2,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import NamedTuple
 from .. import platformfact
-from ..deps import CARRIED_OWNER, MANIFEST_NAME, merge_manifests, parse_manifest
+from ..deps import (
+    CARRIED_OWNER,
+    manifest_set_at,
+    merge_manifests,
+    read_manifest_set,
+)
 
 
 # The Godot pin the declarations themselves name: every
@@ -86,24 +91,27 @@ class Provisioning(NamedTuple):
 EMPTY_PROVISIONING = Provisioning((), None, ())
 
 
-def tree_manifest_sources(root: Path) -> list[tuple[str, Path]]:
-    """(owner, path) for every deps manifest the tree
-    itself carries: its root ``deps.toml`` (the carried
-    manifest, in the deps system's own naming) plus every
-    manifest bundled as package data in its packages —
-    the home tree's toolset manifests are the standing
-    case. A consumer tree carrying only its root manifest
-    provisions from that declaration alone: its tests are
-    its own, and its declaration is their environment's
-    record.
+def tree_manifest_sources(root: Path) -> list[tuple[str, tuple[Path, ...]]]:
+    """(owner, manifest set) for every deps manifest the tree
+    itself carries: its root declaration (the carried
+    manifest, in the deps system's own naming — a ``deps``
+    fragment folder, or a ``deps.toml``, read as it stands)
+    plus every manifest set bundled as package data in its
+    packages — the home tree's toolset manifests are the
+    standing case. A consumer tree carrying only its root
+    manifest provisions from that declaration alone: its
+    tests are its own, and its declaration is their
+    environment's record.
     """
-    sources: list[tuple[str, Path]] = []
-    carried = root / MANIFEST_NAME
-    if carried.is_file():
+    sources: list[tuple[str, tuple[Path, ...]]] = []
+    carried = manifest_set_at(root)
+    if carried:
         sources.append((CARRIED_OWNER, carried))
-    for path in sorted(root.glob("packages/*/src/**/data/" + MANIFEST_NAME)):
-        owner = path.relative_to(root).parts[1]
-        sources.append((owner, path))
+    for data_dir in sorted(root.glob("packages/*/src/**/data")):
+        found = manifest_set_at(data_dir)
+        if found:
+            owner = data_dir.relative_to(root).parts[1]
+            sources.append((owner, found))
     return sources
 
 
@@ -141,13 +149,11 @@ def read_provisioning(
         )
     named = []
     problems: list[str] = []
-    for owner, path in sources:
+    for owner, paths in sources:
         try:
-            named.append(
-                (owner, parse_manifest(path.read_text(encoding="utf-8")))
-            )
-        except (OSError, ValueError) as exc:
-            problems.append(f"{path}: {exc}")
+            named.append((owner, read_manifest_set(owner, paths)))
+        except ValueError as exc:
+            problems.append(str(exc))
     if problems:
         return None, problems
     try:

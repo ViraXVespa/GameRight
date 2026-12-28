@@ -1,0 +1,7 @@
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "gameright shot flow — finding a flow's states as of a git ref reads the object store (ls-tree + show)"
+get = "Install git from your package manager or https://git-scm.com and keep it on PATH."

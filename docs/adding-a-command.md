@@ -52,9 +52,9 @@ definition. To add one:
    existing suites.
 5. **Declare its external deps.** If the handler shells out to a
    program or imports a non-stdlib module, declare it in the same
-   change, in the owning toolset's own `deps.toml` (the
-   `data/deps.toml` bundled inside its package; core's is the
-   repo-root `deps.toml`). A guard test scans each toolset's sources
+   change, in the owning toolset's own deps fragment set (the
+   `data/deps/` fragments bundled inside its package; core's is
+   the repo-root `deps/` set). A guard test scans each toolset's sources
    for subprocess call sites and fails the suite while a program a
    toolset invokes is undeclared in that toolset's manifest — deps
    are a requirement (see [Setup](setup.md)), never a surprise on

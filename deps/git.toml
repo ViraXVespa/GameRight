@@ -1,0 +1,7 @@
+[git]
+kind = "program"
+required = true
+find = ["git"]
+version_args = ["--version"]
+needed_by = "gameright look changed, gameright doc changelog (diff/range handling), every changelog check, the setup ci auto-render runner (status, commit, push), and gameright sweep retire-verify (state, merged and unpushed reads) — all through the shared git helper in gameright.core.found and core's own call sites"
+get = "Install git from your package manager or https://git-scm.com and keep it on PATH."

@@ -119,5 +119,5 @@ misbehaves on a new machine. CI installs the declared deps it can
 dep-backed tests run there instead of skipping. CI also
 installs the gameright-img package from `packages/gameright-img`
 (its deps stay declared in that package's own pyproject, per
-the deps.toml boundary) and runs its suite, so the
+the deps boundary) and runs its suite, so the
 OpenCV-backed tests run in CI too.

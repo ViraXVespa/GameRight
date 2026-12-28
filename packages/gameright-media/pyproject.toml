@@ -35,7 +35,7 @@ dependencies = ["gameright-core", "Pillow>=12.1"]
 # in gameright.media.captureshoot and refused in plain words
 # without it — a conditional import, so it stands declared as
 # the extra that names its surface, mirroring gameright-signal's
-# capture extra. The deps.toml manifest keeps its runtime
+# capture extra. The deps manifest keeps its runtime
 # naming of the same dep (issue #96); this is the installable
 # set the declaration machinery (prove conditional-deps) reads.
 [project.optional-dependencies]
@@ -61,7 +61,7 @@ namespaces = true
 # so `gameright prove deps` can aggregate the manifests of the toolsets
 # actually installed.
 [tool.setuptools.package-data]
-"gameright.media" = ["data/deps.toml"]
+"gameright.media" = ["data/deps/*.toml"]
 
 # The test suite's measured duration in CI, in seconds —
 # re-measured 2026-12-26 from the board's own logs, PR #2089's

@@ -103,12 +103,17 @@ class GdtoolkitSurfaceTests(unittest.TestCase):
         os.environ["PATH"] = self._old_path
 
     def test_gdtoolkit_pair_declared_in_the_godot_manifest(self):
-        from gameright.core.deps import parse_manifest
+        from gameright.core.deps import read_manifest_set
 
-        text = (
-            REPO_ROOT / "src" / "gameright" / "godot" / "data" / "deps.toml"
-        ).read_text(encoding="utf-8")
-        deps = {d.name: d for d in parse_manifest(text)}
+        # The godot manifest stands as per-dependency fragments
+        # (issue #2388); the specimen reads the composed set.
+        folder = REPO_ROOT / "src" / "gameright" / "godot" / "data" / "deps"
+        deps = {
+            d.name: d
+            for d in read_manifest_set(
+                "gameright-godot", tuple(sorted(folder.glob("*.toml")))
+            )
+        }
         for name in ("gdformat", "gdlint"):
             self.assertIn(name, deps)
             self.assertEqual(deps[name].kind, "program")

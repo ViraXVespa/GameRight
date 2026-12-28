@@ -30,7 +30,7 @@ log and step summary, before its check runs:
   own — it is the flat INFO sweep, which cannot fail, so a
   job for it would be a
   vacuous green; its tier judgement rides the prove job, where
-  the ruleset drives it. A carried `deps.toml` gets none either:
+  the ruleset drives it. A carried deps declaration gets none either:
   `prove deps` proves a machine is set up for the tools (the
   declared external programs actually installed), and a stock
   CI runner is never that machine, so its job would be red from

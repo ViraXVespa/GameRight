@@ -931,7 +931,7 @@ jobs:
       # and this job would test published code against this tree's
       # suites (the trap the independence legs document, PR #59).
       # Third-party deps (img's numpy/OpenCV, media's Pillow) are
-      # declared in each package's own pyproject, not deps.toml,
+      # declared in each package's own pyproject, not the deps manifests,
       # and pip resolves them from the index during that package's
       # install, exactly as the hand chain did — that boundary
       # stands. One reach is NOT a declared dep and so does not
@@ -1741,7 +1741,7 @@ jobs:
                   " the selection runs exactly as before.",
               )
           PYEOF
-      # Godot is a declared dep too (deps.toml): fetch the pinned
+      # Godot is a declared dep too (deps): fetch the pinned
       # release from the Godot project's official GitHub releases,
       # verify the archive against the release's own SHA512 checksums
       # before unpacking it, and install the binary at the pinned
@@ -1759,7 +1759,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
-      - name: Install Godot (deps.toml)
+      - name: Install Godot (deps)
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         run: |
           set -euo pipefail
@@ -1878,7 +1878,8 @@ jobs:
       # Issue #2206: the exercise below is gated on its
       # inputs. Its verdict can change only when its inputs
       # change — the declarations (any pyproject.toml,
-      # deps.toml), the conddeps machinery itself, or a suite
+      # any deps manifest file), the conddeps machinery
+      # itself, or a suite
       # gated on a set — and on a pull request the
       # derivation above has already priced exactly that: a
       # change to a gated component reaches its gated suite
@@ -1947,7 +1948,10 @@ jobs:
               ).stdout.splitlines()
               declarations = [
                   name for name in changed
-                  if name == "deps.toml"
+                  if (
+                      name.endswith(".toml")
+                      and Path(name).parent.name == "deps"
+                  )
                   or name.endswith("pyproject.toml")
                   or name.startswith(
                       "packages/gameright-prove/src/gameright/prove/conddeps/"
@@ -1965,7 +1969,7 @@ jobs:
                       APT_RECIPES,
                       tree_manifest_sources,
                   )
-                  from gameright.core.deps import CARRIED_OWNER, parse_manifest
+                  from gameright.core.deps import CARRIED_OWNER, read_manifest_set
                   from gameright.prove.affectedrun import (
                       _suite_of,
                       all_test_files,
@@ -1996,10 +2000,8 @@ jobs:
                   # test tree (the carried manifest owns the
                   # root tests and the core package's).
                   apt_suites = set()
-                  for owner, mpath in tree_manifest_sources(root):
-                      manifest = parse_manifest(
-                          mpath.read_text(encoding="utf-8")
-                      )
+                  for owner, mpaths in tree_manifest_sources(root):
+                      manifest = read_manifest_set(owner, mpaths)
                       if not any(
                           d.kind == "program" and d.name in APT_RECIPES
                           for d in manifest
@@ -2017,7 +2019,7 @@ jobs:
                   if opened:
                       exercise_reason = "The conditional-deps exercise runs: the selection names suites gated on a declared set — " + ", ".join(opened) + "."
                   else:
-                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps.toml, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
+                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps declaration, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
                   if opened:
                       emit(
                           True,
@@ -2047,7 +2049,7 @@ jobs:
                   f"The apt chain runs: its gate could not read the selection ({exc}), and a judge that cannot read stands down in favour of the run.",
               )
           PYEOF
-      # External deps are a repo requirement (deps.toml), not optional
+      # External deps are a repo requirement (deps), not optional
       # extras: install them before running the suite, so dep-backed
       # tests (media clip's ffmpeg/ffprobe work, the prove gates'
       # Godot work) actually run instead of silently skipping.
@@ -2083,7 +2085,7 @@ jobs:
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
-      - name: Install declared external deps (deps.toml)
+      - name: Install declared external deps (deps)
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"

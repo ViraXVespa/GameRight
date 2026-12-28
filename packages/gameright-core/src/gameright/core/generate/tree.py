@@ -108,9 +108,10 @@ def repo_root() -> Path | None:
 
     Core lives at ``packages/gameright-core`` in the checkout, so the
     root is found by walking up to the nearest ancestor carrying the
-    repo's markers (``deps.toml`` + the ``packages/`` tree — the
-    generator's sources; its output home ``generated/`` is a
-    render's home since GR #2027 and stands only where a
+    repo's markers (a deps declaration — ``deps.toml``, or the
+    ``deps/`` fragment folder of issue #2388 — + the ``packages/``
+    tree — the generator's sources; its output home ``generated/``
+    is a render's home since GR #2027 and stands only where a
     materialization stands, so it marks nothing), not by
     counting parents — the count changed when this module
     moved out of ``src/wdbtools``.
@@ -128,7 +129,10 @@ def repo_root() -> Path | None:
 
     here = Path(generate.__file__).resolve()
     for parent in here.parents:
-        if (parent / "deps.toml").is_file() and (parent / "packages").is_dir():
+        if (
+            (parent / "deps.toml").is_file()
+            or (parent / "deps").is_dir()
+        ) and (parent / "packages").is_dir():
             return parent
     return None
 
@@ -157,8 +161,8 @@ def main(argv: list[str] | None = None) -> int:
         if root is None:
             out.line(
                 "generate needs a GameRight checkout: no ancestor of this "
-                "package carries the checkout markers (deps.toml + "
-                "generated/), so there is no generated/ folder to check "
+                "package carries the checkout markers (a deps declaration + "
+                "the packages/ tree), so there is no generated/ folder to check "
                 "or write. Run it from inside a checkout, or pass --root "
                 "with the checkout path. Nothing was written."
             )

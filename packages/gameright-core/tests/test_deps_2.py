@@ -85,6 +85,20 @@ class AggregationTests(unittest.TestCase):
             )
         self.assertIn("gameright-fake", str(caught.exception))
 
+    def test_a_dep_declared_twice_in_one_set_refuses_by_name(self):
+        # The fragment form's composition rule (issue #2388):
+        # TOML's one-table-per-name rule carried into a set of
+        # files — the same dep standing in two of one owner's
+        # fragments refuses, naming the dep and the owner.
+        first = self.base / "one.toml"
+        first.write_text(CORE_TEXT, encoding="utf-8")
+        second = self.base / "two.toml"
+        second.write_text(CORE_TEXT, encoding="utf-8")
+        with self.assertRaises(ValueError) as caught:
+            deps.load_manifests([("gameright-core", (first, second))])
+        self.assertIn("declared twice", str(caught.exception))
+        self.assertIn("gameright-core", str(caught.exception))
+
 
 class CarriedSourceTests(unittest.TestCase):
     """The carried manifest's source resolution (issue #856): the
@@ -106,9 +120,10 @@ class CarriedSourceTests(unittest.TestCase):
     def test_root_arg_names_the_carried_manifest(self):
         root = self.tree(PLANT_TEXT)
         found = deps._carried_source(_RootedCtx(str(root)), [])
+        self.assertEqual(found[0], deps.CARRIED_OWNER)
         self.assertEqual(
-            (found[0], found[1].resolve()),
-            (deps.CARRIED_OWNER, (root / deps.MANIFEST_NAME).resolve()),
+            tuple(p.resolve() for p in found[1]),
+            ((root / deps.MANIFEST_NAME).resolve(),),
         )
 
     def test_root_arg_without_a_manifest_contributes_nothing(self):
@@ -144,8 +159,8 @@ class CarriedSourceTests(unittest.TestCase):
         self.assertEqual(sources[0], fixture)
         self.assertEqual(sources[1][0], deps.CARRIED_OWNER)
         self.assertEqual(
-            sources[1][1].resolve(),
-            (root / deps.MANIFEST_NAME).resolve(),
+            tuple(p.resolve() for p in sources[1][1]),
+            ((root / deps.MANIFEST_NAME).resolve(),),
         )
 
 

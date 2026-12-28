@@ -10,7 +10,7 @@ page photographs its own loading shell. Playwright is the
 engine the house's page work already runs on, and it is this
 toolset's one optional reach: imported lazily, here and nowhere
 else, so the toolset imports clean without it. Its absence is a
-plain-words refusal in the caller (the media deps.toml declares
+plain-words refusal in the caller (the media deps declaration declares
 it, not required, needed by the capture command only).
 """
 from __future__ import annotations

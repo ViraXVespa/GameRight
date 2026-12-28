@@ -5,16 +5,20 @@ and lean on a few Python modules. Those are requirements, not optional
 extras — a machine without them gets silent test skips and confusing
 failures. They are declared **per toolset** (issue #96): every
 distribution that invokes an external program or a non-stdlib module
-bundles its own ``deps.toml`` as package data (``data/deps.toml``
-inside its package), declaring only the deps its own commands need.
-Core's manifest is the repo-root ``deps.toml``, with a byte-identical
-copy bundled inside this package (``gameright/core/data/deps.toml``)
-so the declaration travels with an installed distribution too. This
+bundles its own manifest as package data — per-dependency fragments,
+one file per dep carrying that dep's table alone, under ``data/deps/``
+inside its package (issue #2388) — declaring only the deps its own
+commands need. Core's manifest is the repo-root fragment set
+(``deps/*.toml``), with a byte-identical copy bundled inside this
+package (``gameright/core/data/deps/*.toml``), file for file, so the
+declaration travels with an installed distribution too. This
 module is the reader:
 
-- ``parse_manifest`` parses and validates one manifest's text
-  (``manifest_path`` resolves the manifest this install reads as
-  its own).
+- ``parse_manifest`` parses and validates one manifest file's text;
+  ``read_manifest_set`` composes one owner's set from its files
+  (a dep declared twice inside a set refuses by name), and
+  ``manifest_paths`` resolves the set this install reads as
+  core's own.
 - ``load_manifests`` aggregates the manifests of the toolsets actually
   installed — core's, plus one per ``gameright.commands`` entry-point
   provider that bundles one, discovered the way the registry discovers
@@ -24,14 +28,15 @@ module is the reader:
   toolset is installed. A generic-only install never hears about
   Godot; a full install is checked against everything, as before.
 - ``deps_sources`` is the source set the ``prove deps`` command
-  judges: that aggregate, plus the **carried manifest** — the
-  ``deps.toml`` at the root of the tree the command is run in, a
-  consumer tree's own declaration (the surface ``setup ci``
-  detects), merged under the same agreement rules. A tree may
+  judges: that aggregate, plus the **carried manifest** — the deps
+  declaration at the root of the tree the command is run in (a
+  ``deps`` fragment folder, or a ``deps.toml``: a consumer tree's
+  own declaration, read as it stands — the surface ``setup ci``
+  detects it), merged under the same agreement rules. A tree may
   declare deps no toolset knows (its own machine facts: a program
   its workflow shells out to, a stricter floor on a shared dep);
   run in that tree, the command judges them too. A carried
-  manifest that resolves to a manifest already in the aggregate
+  manifest that resolves to a set already in the aggregate
   (core's own, when the command runs inside a gameright checkout)
   is not a second source — it is already judged, under its own
   owner.
@@ -48,8 +53,8 @@ module is the reader:
   lines per dep, FAIL while any *required* dep is missing. The tree
   whose carried manifest it judges is the one ``--root`` names, or
   the one found by walking up from the working directory for the
-  nearest ``deps.toml`` — the same upward walk that finds core's
-  own manifest.
+  nearest root carrying a deps declaration — the same upward walk
+  that finds core's own manifest.
 
 The resolution functions take their host seams (``which``, ``exists``,
 ``probe``, ...) as parameters so the tests can fixture a host instead
@@ -60,6 +65,7 @@ from __future__ import annotations
 import shutil  # noqa: F401  # the host seam tests patch as deps.shutil.which
 from .manifests import (
     MANIFEST_NAME as MANIFEST_NAME,  # noqa: F401
+    FRAGMENT_DIR as FRAGMENT_DIR,  # noqa: F401
     KINDS as KINDS,  # noqa: F401
     CORE_OWNER as CORE_OWNER,  # noqa: F401
     CARRIED_OWNER as CARRIED_OWNER,  # noqa: F401
@@ -67,11 +73,15 @@ from .manifests import (
     Dep as Dep,  # noqa: F401
     DepStatus as DepStatus,  # noqa: F401
     parse_manifest as parse_manifest,  # noqa: F401
-    _anchor_manifest as _anchor_manifest,  # noqa: F401
+    fragment_paths as fragment_paths,  # noqa: F401
+    manifest_set_at as manifest_set_at,  # noqa: F401
+    read_manifest_set as read_manifest_set,  # noqa: F401
+    _anchor_manifests as _anchor_manifests,  # noqa: F401
     _provider_manifest_sources as _provider_manifest_sources,  # noqa: F401
     manifest_sources as manifest_sources,  # noqa: F401
 )
 from .carried import (
+    _source_paths as _source_paths,  # noqa: F401
     _carried_source as _carried_source,  # noqa: F401
     deps_sources as deps_sources,  # noqa: F401
     _STRUCTURAL_FIELDS as _STRUCTURAL_FIELDS,  # noqa: F401
@@ -98,33 +108,39 @@ from pathlib import Path
 
 
 
-def manifest_path() -> Path:
-    """The deps.toml to read.
+def manifest_paths() -> tuple[Path, ...]:
+    """The manifest set this install reads as core's own.
 
-    A checkout's own manifest wins: walking up from this file, the
-    first ``deps.toml`` found is the checkout root's (core lives at
-    ``packages/gameright-core`` in the checkout, the manifest at its
-    root), so a checkout always reports on its own declaration.
+    A checkout's own set wins: walking up from this file, the
+    first ancestor carrying a ``deps`` fragment folder is the
+    checkout root (core lives at ``packages/gameright-core`` in
+    the checkout, the set at its root), so a checkout always
+    reports on its own declaration.
 
     A bare installed distribution has no checkout around it — no
-    ancestor of the installed file holds a manifest — so the fallback
-    is the copy bundled inside the package as data
-    (``gameright/core/data/deps.toml``, shipped via package-data and
-    kept byte-identical to the checkout manifest by a test). That is
-    what makes ``prove deps`` work for installed users at all.
+    ancestor of the installed file holds a set — so the fallback
+    is the set bundled inside the package as data
+    (``gameright/core/data/deps/*.toml``, shipped via package-data
+    and kept byte-identical to the checkout set, file for file,
+    by a test). That is what makes ``prove deps`` work for
+    installed users at all.
 
-    If even the bundle is missing (a broken install), the historical
-    walk-up result is returned, so the failure names the path that
-    was expected instead of a misleading one.
+    If even the bundle is missing (a broken install), the
+    historical walk-up answer is returned — the folder the bundle
+    would stand in — so the failure names the place that was
+    expected instead of a misleading one.
     """
+    from . import manifests
+
     here = Path(__file__).resolve()
     for parent in here.parents:
-        if (parent / MANIFEST_NAME).is_file():
-            return parent / MANIFEST_NAME
+        found = manifests.fragment_paths(parent)
+        if found:
+            return found
     # This facade is the package's __init__, one level below where
     # deps.py stood; a test may point __file__ at a plain deps.py path.
     base = here.parent.parent if here.name == "__init__.py" else here.parent
-    bundled = base / "data" / MANIFEST_NAME
-    if bundled.is_file():
+    bundled = manifests.fragment_paths(base / "data")
+    if bundled:
         return bundled
-    return base.parents[1] / MANIFEST_NAME
+    return (base.parents[1] / manifests.FRAGMENT_DIR,)

@@ -1,0 +1,6 @@
+[xvfb-run]
+kind = "program"
+required = false
+find = ["xvfb-run"]
+needed_by = "display-mode runs on headless Linux: gameright prove smoke --mode display wraps the renderer in xvfb-run when there is no display"
+get = "Install the xvfb package (apt: `sudo apt-get install xvfb`). Not needed on a machine with a real display."

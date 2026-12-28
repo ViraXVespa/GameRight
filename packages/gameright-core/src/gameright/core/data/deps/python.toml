@@ -1,0 +1,6 @@
+[python]
+kind = "python"
+required = true
+min_version = "3.11"
+needed_by = "everything — the gameright CLI and its test suite are Python"
+get = "Install Python 3.11 or newer (pyproject.toml declares the same floor) and make sure `python3` runs it."

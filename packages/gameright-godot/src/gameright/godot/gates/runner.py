@@ -25,7 +25,7 @@ def godot_bin(explicit: str | None = None) -> Path | None:
     """Find a Godot binary: --godot, $GODOT_BIN, PATH, the pinned install.
 
     The resolution itself is gameright-core's one finder
-    (``gameright.core.deps.find_program``, driven by deps.toml's
+    (``gameright.core.deps.find_program``, driven by the deps declaration's
     [godot] entry) since the step-5 consolidation retired this
     module's own copy — the gates, ship's export, and shot's capture
     had each grown one, and they had diverged. This wrapper keeps

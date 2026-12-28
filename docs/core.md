@@ -28,7 +28,7 @@ What core carries:
   whole by its handle.
 - The **external-deps machinery** behind `gameright prove deps`
   (below): external programs are declared per toolset, in each
-  toolset's own `deps.toml`, and checked in plain words.
+  toolset's own deps fragment set, and checked in plain words.
 - The **changelog mechanics** behind `gameright doc changelog`
   (below) — the commands everything else requires live in core,
   by the standing ruling.

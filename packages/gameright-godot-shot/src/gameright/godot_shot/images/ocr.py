@@ -13,7 +13,7 @@ OCR_OK_CONF, OCR_OK_XH, OCR_OK_CONTRAST, OCR_OK_MATCH = 80.0, 9.0, 4.5, 0.8
 
 
 def tesseract_exe() -> str:
-    """The Tesseract binary: $GAMERIGHT_TESSERACT, then PATH (deps.toml)."""
+    """The Tesseract binary: $GAMERIGHT_TESSERACT, then PATH (deps)."""
     env = os.environ.get("GAMERIGHT_TESSERACT", "")
     if env and Path(env).is_file():
         return env
@@ -202,7 +202,7 @@ def build_ocr(pngs: list[Path], box_text: str = "", expect: str = "",
             lines=[
                 "Tesseract is not installed (looked at $GAMERIGHT_TESSERACT, "
                 "then PATH).",
-                "It is a declared, required dependency of these tools (deps.toml): "
+                "It is a declared, required dependency of these tools (deps): "
                 "install it (apt: `sudo apt-get install tesseract-ocr`) and run "
                 "`gameright prove deps` to prove the setup. OCR does not skip silently.",
             ],

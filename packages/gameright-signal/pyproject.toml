@@ -63,7 +63,7 @@ where = ["src"]
 namespaces = true
 
 [tool.setuptools.package-data]
-"gameright.signal" = ["data/*.toml", "data/*.json"]
+"gameright.signal" = ["data/*.toml", "data/deps/*.toml", "data/*.json"]
 
 # The test suite's measured duration in CI, in seconds —
 # re-measured 2026-12-26 from the board's own logs, PR #2089's

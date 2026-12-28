@@ -119,7 +119,7 @@ DEPS_WORKFLOW_COMMENT = [
     "  # No deps job, deliberately (issue #361): `gameright prove deps`",
     "  # proves a machine is set up for the tools — the declared",
     "  # external programs actually installed, this tree's own",
-    "  # deps.toml included (judged merged with the toolsets'",
+    "  # the carried declaration included (judged merged with the toolsets'",
     "  # declarations) — and a stock CI runner is never that",
     "  # machine, so the job would be red from its first run without",
     "  # saying anything about this tree. Run it on a set-up",

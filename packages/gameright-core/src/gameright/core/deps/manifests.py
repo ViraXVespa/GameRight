@@ -2,11 +2,21 @@
 from __future__ import annotations
 import re
 import tomllib
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 
 MANIFEST_NAME = "deps.toml"
+
+
+#: The fragment folder's name (issue #2388): a package's manifest
+#: stands as per-dependency fragments — one file per dep, carrying
+#: that dep's table alone — in a folder of this name:
+#: ``deps/<name>.toml`` at a tree's root, ``data/deps/<name>.toml``
+#: inside a package. A new dep lands as one new fragment file,
+#: touching no other dep's file.
+FRAGMENT_DIR = "deps"
 
 
 KINDS = ("program", "python", "python-module")
@@ -104,16 +114,75 @@ def parse_manifest(text: str) -> list[Dep]:
     return sorted(deps, key=lambda d: d.name)
 
 
-def _anchor_manifest(module: str) -> Path | None:
-    """The bundled deps.toml of the toolset a provider module belongs to.
+def fragment_paths(folder: Path) -> tuple[Path, ...]:
+    """The fragment files of the manifest set standing in
+    ``folder``: its ``deps`` subfolder's .toml files, in name
+    order — empty when no fragment folder stands there."""
+    frag = folder / FRAGMENT_DIR
+    if not frag.is_dir():
+        return ()
+    return tuple(sorted(p for p in frag.glob("*.toml") if p.is_file()))
 
-    A toolset bundles its manifest as ``data/deps.toml`` inside its
-    package (core's layout, generalized by issue #96). The provider's
+
+def manifest_set_at(directory: Path) -> tuple[Path, ...]:
+    """The manifest set standing at ``directory`` (a tree root, or
+    a package's data folder): its fragment folder's files when the
+    folder stands, else its deps.toml as a one-file set, else
+    nothing. The monolith form stands for a tree's own declaration
+    — a consumer tree's carried manifest is that tree's surface,
+    not a package manifest, and is read as it stands."""
+    fragments = fragment_paths(directory)
+    if fragments:
+        return fragments
+    monolith = directory / MANIFEST_NAME
+    return (monolith,) if monolith.is_file() else ()
+
+
+def read_manifest_set(
+    owner: str, paths: Iterable[Path]
+) -> list[Dep]:
+    """Read and compose one owner's manifest set: every file
+    parsed by ``parse_manifest``; a dep declared twice inside the
+    set refuses by name — TOML's one-table-per-name rule, carried
+    into the fragment form. A file that cannot be read or does
+    not parse fails the set with the owner and the file named —
+    a broken declaration is reported, never silently dropped."""
+    by_name: dict[str, Path] = {}
+    deps: list[Dep] = []
+    for path in paths:
+        try:
+            parsed = parse_manifest(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ValueError(
+                f"{owner}'s deps manifest ({path}): {exc}"
+            ) from exc
+        for dep in parsed:
+            if dep.name in by_name:
+                raise ValueError(
+                    f"dep {dep.name!r}: declared twice in {owner}'s "
+                    f"manifest set ({by_name[dep.name]} and {path}) "
+                    "— a dep stands once in a set; remove the "
+                    "duplicate declaration"
+                )
+            by_name[dep.name] = path
+            deps.append(dep)
+    return sorted(deps, key=lambda d: d.name)
+
+
+def _anchor_manifests(module: str) -> tuple[Path, ...]:
+    """The bundled manifest set of the toolset a provider module
+    belongs to.
+
+    A toolset bundles its manifest as package data inside its
+    package (core's layout, generalized by issue #96): the
+    fragment set under ``data/deps/`` (issue #2388), a bundled
+    ``data/deps.toml`` standing as a one-file set. The provider's
     entry-point module sits somewhere under that package
     (``gameright.godot.definitions.look``, ``gameright.godot.definitions.ship``),
-    so walk the module's dotted prefixes from longest to shortest and
-    take the first package that actually carries the file. None when
-    the toolset bundles no manifest — it declares no external deps.
+    so walk the module's dotted prefixes from longest to shortest
+    and take the first package that actually carries a set. Empty
+    when the toolset bundles no manifest — it declares no
+    external deps.
     """
     from importlib.resources import files
 
@@ -121,48 +190,50 @@ def _anchor_manifest(module: str) -> Path | None:
     for cut in range(len(parts), 0, -1):
         package = ".".join(parts[:cut])
         try:
-            candidate = files(package) / "data" / MANIFEST_NAME
-            if candidate.is_file():
-                return Path(str(candidate))
+            data_dir = Path(str(files(package) / "data"))
         except (ImportError, TypeError, ValueError):
             continue
-    return None
+        found = manifest_set_at(data_dir)
+        if found:
+            return found
+    return ()
 
 
-def _provider_manifest_sources() -> list[tuple[str, Path]]:
-    """(owner, manifest path) for every installed toolset bundling one.
+def _provider_manifest_sources() -> list[tuple[str, tuple[Path, ...]]]:
+    """(owner, manifest set) for every installed toolset bundling one.
 
     Discovery is the registry's: importlib.metadata over the
     ``gameright.commands`` entry-point group — whatever toolsets are
     installed are the universe, exactly as they are for the command
     surface. Several entry points from one distribution (the Godot
-    toolset registers three) resolve to the same manifest and are
+    toolset registers three) resolve to the same set and are
     read once.
     """
     from importlib.metadata import entry_points
 
     from ..registry import ENTRY_POINT_GROUP
 
-    found: dict[str, tuple[str, Path]] = {}
+    found: dict[str, tuple[str, tuple[Path, ...]]] = {}
     for ep in entry_points(group=ENTRY_POINT_GROUP):
-        path = _anchor_manifest(ep.module)
-        if path is None:
+        paths = _anchor_manifests(ep.module)
+        if not paths:
             continue
         owner = ep.dist.name if ep.dist is not None else ep.name
-        found.setdefault(str(path), (owner, path))
+        key = "\n".join(str(p) for p in paths)
+        found.setdefault(key, (owner, paths))
     return [found[key] for key in sorted(found, key=lambda k: found[k][0])]
 
 
-def manifest_sources() -> list[tuple[str, Path]]:
-    """Every manifest the aggregation reads, core's first.
+def manifest_sources() -> list[tuple[str, tuple[Path, ...]]]:
+    """Every manifest set the aggregation reads, core's first.
 
     Core's own manifest always participates — `prove deps` is core's
     command and every toolset stands on core — resolved by
-    ``manifest_path`` (a checkout's own deps.toml, else the bundle).
-    The providers follow, in owner order.
+    ``manifest_paths`` (a checkout's own fragment set, else the
+    bundle). The providers follow, in owner order.
     """
-    # manifest_path lives on the facade (it reads the facade's __file__,
-    # which tests point at a fake installed layout).
+    # manifest_paths lives on the facade (it reads the facade's
+    # __file__, which tests point at a fake installed layout).
     from gameright.core import deps
 
-    return [(CORE_OWNER, deps.manifest_path()), *_provider_manifest_sources()]
+    return [(CORE_OWNER, deps.manifest_paths()), *_provider_manifest_sources()]

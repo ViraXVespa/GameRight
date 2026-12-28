@@ -71,7 +71,7 @@ def provisioning_steps(
         )
         lines += _conditioned(
             [
-                "      - name: Install Godot (deps.toml)",
+                "      - name: Install Godot (deps)",
                 *_run_lines(script),
             ],
             condition,
@@ -106,7 +106,7 @@ def provisioning_steps(
         )
         lines += _conditioned(
             [
-                "      - name: Verify the declared external deps stand on the runner (deps.toml)",
+                "      - name: Verify the declared external deps stand on the runner (deps)",
                 *_run_lines(script),
             ],
             condition,
@@ -135,7 +135,7 @@ def provisioning_steps(
         )
         lines += _conditioned(
             [
-                "      - name: Install the declared external deps (deps.toml)",
+                "      - name: Install the declared external deps (deps)",
                 *_run_lines(script),
             ],
             condition,

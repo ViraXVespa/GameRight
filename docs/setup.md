@@ -10,15 +10,15 @@ The tools shell out to external programs, and those programs are part
 of the setup, on the same footing as checking out the repo: without
 them you get silent test skips and confusing failures. They are
 declared per toolset — each toolset's own
-`deps.toml`, bundled inside its package, with
-[`deps.toml`](../deps.toml) at the repo root carrying core's manifest
-and the field reference — what each one is, which commands need it,
-how it is found, and how to get it. `gameright prove deps` aggregates
+deps fragment set, bundled inside its package, with
+[`deps/`](../deps) at the repo root carrying core's manifest
+and [deps.md](core/deps.md) carrying the field reference — what each
+one is, which commands need it, how it is found, and how to get it. `gameright prove deps` aggregates
 the manifests of the toolsets actually installed and judges that
 install, so the list below is the full install's; a partial install
 is only ever asked for its own toolsets' deps. A tree may carry a
-`deps.toml` of its own at its root — its own machine facts, in the
-same format — and the command run in that tree judges the carried
+deps declaration of its own at its root — its own machine facts, in
+the same format — and the command run in that tree judges the carried
 manifest merged with the toolsets' declarations. The required ones on a
 full install:
 
