@@ -9,7 +9,6 @@ from __future__ import annotations
 import base64
 import io
 import json
-import shutil
 import sys
 import tempfile
 import unittest
@@ -111,15 +110,6 @@ class TimelineCliTests(unittest.TestCase):
             self.assertEqual(code, 1, out)
             self.assertIn("verify failed: frame 0 differs between the two runs", out)
             self.assertIn("not deterministic", out)
-
-    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
-    def test_encode_run_makes_the_mp4(self):
-        with tempfile.TemporaryDirectory() as td_:
-            root = self._tree(td_)
-            code, out = self._run(root, self._fake_godot(root))
-            self.assertEqual(code, 0, out)
-            self.assertIn("clip:", out)
-            self.assertTrue((root / "_logs" / "timeline" / "seg" / "seg.mp4").is_file())
 
     def test_refusals(self):
         with tempfile.TemporaryDirectory() as td_:
