@@ -31,8 +31,15 @@ def _setup_report(
     lines.append(f"  repos watched: {', '.join(repos) if repos else '(none declared)'}")
     lines.append("")
     lines.append("Surfaces: enrol each one before it writes (GR #2322):")
+    from ..surfaceadapter import driver_setup
+
     for agent in agents or ["<surface>"]:
-        lines.append(f"  gameright signal surface app --surface {agent}")
+        try:
+            method = driver_setup(agent)["credential"]
+        except ValueError:
+            method = "github-device"
+        if method == "github-device":
+            lines.append(f"  gameright signal surface app --surface {agent}")
         lines.append(f"  gameright signal surface enroll --deployment {base} --surface {agent} ...")
     lines.append(f"GitHub webhook secret (register it on each watched repo): {webhook_secret}")
     lines.append(f"Webhook events: issues, issue_comment, pull_request, pull_request_review_comment, check_run, issue_dependencies, sub_issues, push")

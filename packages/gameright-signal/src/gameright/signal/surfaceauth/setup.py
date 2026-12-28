@@ -67,7 +67,10 @@ def enroll(registry: SurfaceRegistry, surface: str, *, desk: str = "", credentia
 
 def app_registration(surface: str) -> list[str]:
     """The GitHub App settings the owner registers for one surface."""
-    return [
+    method = driver_setup(surface)["credential"]
+    note = [] if method == cred.GITHUB_DEVICE else [
+        f"{surface}'s driver uses {method}; an App is needed only with --credential github-device."]
+    return note + [
         f"GitHub App for {surface} (https://github.com/settings/apps/new):",
         f"  GitHub App name: gameright-{surface}",
         "  Homepage URL: https://github.com/ViraXVespa/GameRight",

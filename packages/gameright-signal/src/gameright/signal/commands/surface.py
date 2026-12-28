@@ -59,8 +59,11 @@ def surface_cmd(ctx) -> tuple[str, dict]:
     if action == "app":
         if not surface:
             return _fail(ctx, "name the surface (--surface)")
-        return _emit(ctx, Found(lines=surfacesetup.app_registration(surface), status="INFO",
-                                fields={"surface": surface}))
+        try:
+            lines = surfacesetup.app_registration(surface)
+        except ValueError as exc:
+            return _fail(ctx, str(exc))
+        return _emit(ctx, Found(lines=lines, status="INFO", fields={"surface": surface}))
     deployment = _arg(ctx, "deployment")
     if not deployment:
         return _fail(ctx, "name the deployment (--deployment DIR)")
