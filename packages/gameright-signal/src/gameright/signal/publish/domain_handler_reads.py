@@ -3,7 +3,7 @@ import time
 import urllib.parse
 import urllib.request
 from .. import privacy, prverdict, statefold
-from .page_shape import project_page_state
+from .page_shape import project_public_state
 from .receipts import PAGE_ORIGIN
 
 
@@ -22,13 +22,15 @@ class DomainHandlerReads:
             self._send_page()
             return
         if self.path == "/state" or self.path.startswith("/state?"):
-            # Two reads (GR #2301). The page's shape goes
-            # to a reader without the publish token. A
-            # reader presenting the token the write routes
-            # check receives the prepared document
-            # (GR #1769), panels whole (GR #1732). The
-            # sample lands in the samples table either
-            # way; marked repos' titles are withheld below.
+            # Two reads (GR #2301). The signaling page's
+            # domain-life shape goes to a reader without
+            # the publish token: the members that life and
+            # its render read, and nothing else. A reader
+            # presenting the token the write routes check
+            # receives the prepared document (GR #1769),
+            # panels whole (GR #1732). The sample lands in
+            # the samples table either way; marked repos'
+            # titles are withheld below.
             served_at = time.time()
             watching = self.__class__._serve.viewers.note(
                 self._viewer_identity(), served_at)
@@ -73,9 +75,8 @@ class DomainHandlerReads:
             }
             self.__class__._serve.domain.note_sample(served_at, watching, document)
             if self._agent() is None:
-                self._send(200, {
-                    "state": project_page_state(payload["state"]),
-                }, cors_origin=PAGE_ORIGIN)
+                self._send(200, project_public_state(payload),
+                           cors_origin=PAGE_ORIGIN)
                 return
             self._send(200, payload, cors_origin=PAGE_ORIGIN)
             return

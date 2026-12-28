@@ -1,87 +1,121 @@
-"""The deployment page's read of ``/state`` (GR #2301).
+"""The public ``/state`` read (GR #2301).
 
-The census is ``page.py``: the page fetches ``/state`` and
-reads ``envelope.state`` only. The header figures are
-``state.journal.total``, falling back to ``state.windowEvents``,
-and ``state.counts.workers``. The worker tree is
-``state.desks[name].workers`` and, on each worker, ``name``,
-``open``, ``desk``, ``last``, ``face.line``, and ``openItem``.
-A public read carries those fields and nothing else.
+The page that boots on this answer is the signaling page
+(``tools/showcase_gen/templates/signaling_body.txt``). Its
+domain life engages only when ``state.workers`` and
+``state.issues`` are arrays and ``presentation.generation``
+is a number. That life, and the prepared render it drives,
+then read the members listed here. Every other panel of
+the composition stays behind the publish token.
 """
 
 from __future__ import annotations
 
-_WORKER_FIELDS = ("name", "open", "desk", "last", "openItem")
+_WORKER_FIELDS = (
+    "id", "name", "standing", "parent_id", "desk_name",
+    "current_item", "last_movement", "stale", "stale_since",
+    "quiet_kind", "quiet_object",
+)
+_ISSUE_FIELDS = (
+    "id", "state", "is_claimed", "claimed_by", "claimed_by_name",
+    "claimed_by_desk_name", "repo_owner", "repo_name", "number",
+    "title", "claimed_at", "milestone",
+)
+_PR_FIELDS = (
+    "repo_owner", "repo_name", "number", "title", "state",
+    "claimed_at",
+)
+_STOP_FIELDS = (
+    "open", "worker_id", "species", "act", "tree", "stopped_at",
+)
+_QUEUE_FIELDS = (
+    "id", "queue", "state", "worker_name", "kind", "started_at",
+    "issue_number",
+)
+_TRIGGER_FIELDS = (
+    "name", "last_fire_at", "last_success_at", "failed_fires",
+)
+_CONDITION_FIELDS = ("condition", "key", "ground")
+_CORRECTION_FIELDS = ("kind", "ground")
+_WORK_FIELDS = (
+    "repo_owner", "repo_name", "number", "title", "worker_name",
+    "desk", "door", "finished_at", "outcome",
+)
+_POINT_FIELDS = ("t", "desks", "workers", "users")
+
+_ROW_PANELS = (
+    ("workers", _WORKER_FIELDS),
+    ("issues", _ISSUE_FIELDS),
+    ("pull_requests", _PR_FIELDS),
+    ("flag_stops", _STOP_FIELDS),
+    ("triggers", _TRIGGER_FIELDS),
+    ("conditions", _CONDITION_FIELDS),
+    ("corrections", _CORRECTION_FIELDS),
+    ("work_records", _WORK_FIELDS),
+)
 
 
-def _project_worker(worker):
-    if not isinstance(worker, dict):
-        return worker
-    projected = {key: worker[key] for key in _WORKER_FIELDS if key in worker}
-    face = worker.get("face")
-    if isinstance(face, dict):
-        if "line" in face:
-            projected["face"] = {"line": face["line"]}
-    elif "face" in worker:
-        projected["face"] = face
-    return projected
+def _pick(row, fields):
+    return {key: row[key] for key in fields if key in row}
 
 
-def _project_workers(workers):
-    if isinstance(workers, dict):
-        return {key: _project_worker(value) for key, value in workers.items()}
-    if isinstance(workers, list):
-        return [_project_worker(item) for item in workers]
-    return workers
+def _rows(value, fields):
+    if not isinstance(value, list):
+        return None
+    return [
+        _pick(row, fields) if isinstance(row, dict) else row
+        for row in value
+    ]
 
 
-def _project_desks(desks):
-    if not isinstance(desks, dict):
-        return desks
-    projected = {}
-    for name, desk in desks.items():
-        if isinstance(desk, dict):
-            if "workers" in desk:
-                workers = desk["workers"]
-                projected[name] = {
-                    "workers": list(workers) if isinstance(workers, list) else workers,
-                }
-            else:
-                projected[name] = {}
-        else:
-            projected[name] = desk
-    return projected
-
-
-def _project_journal(journal):
-    if not isinstance(journal, dict):
-        return journal
-    if "total" in journal:
-        return {"total": journal["total"]}
-    return {}
-
-
-def _project_counts(counts):
-    if not isinstance(counts, dict):
-        return counts
-    if "workers" in counts:
-        return {"workers": counts["workers"]}
-    return {}
-
-
-def project_page_state(state):
-    """The page's shape, copied out of a composition's state."""
+def _project_state(state):
     if not isinstance(state, dict):
         return {}
     projected = {}
-    if "journal" in state:
-        projected["journal"] = _project_journal(state["journal"])
-    if "windowEvents" in state:
-        projected["windowEvents"] = state["windowEvents"]
-    if "counts" in state:
-        projected["counts"] = _project_counts(state["counts"])
-    if "workers" in state:
-        projected["workers"] = _project_workers(state["workers"])
-    if "desks" in state:
-        projected["desks"] = _project_desks(state["desks"])
+    for key, fields in _ROW_PANELS:
+        rows = _rows(state.get(key), fields)
+        if rows is not None:
+            projected[key] = rows
+    resources = state.get("resources")
+    if isinstance(resources, dict):
+        queue = _rows(resources.get("queue"), _QUEUE_FIELDS)
+        if queue is not None:
+            projected["resources"] = {"queue": queue}
+    figures = state.get("figures")
+    if isinstance(figures, dict):
+        projected["figures"] = dict(figures)
     return projected
+
+
+def _project_series(series):
+    if not isinstance(series, dict):
+        return None
+    projected = {}
+    if "t0" in series:
+        projected["t0"] = series["t0"]
+    if "t1" in series:
+        projected["t1"] = series["t1"]
+    pts = _rows(series.get("pts"), _POINT_FIELDS)
+    if pts is not None:
+        projected["pts"] = pts
+    return projected or None
+
+
+def project_public_state(payload):
+    """The signaling page's shape, copied out of one answer."""
+    if not isinstance(payload, dict):
+        return {}
+    public = {}
+    for key in ("envelope", "served_at", "viewers", "view_scope"):
+        if key in payload:
+            public[key] = payload[key]
+    presentation = payload.get("presentation")
+    if isinstance(presentation, dict):
+        generation = presentation.get("generation")
+        if type(generation) is int:
+            public["presentation"] = {"generation": generation}
+    series = _project_series(payload.get("series"))
+    if series is not None:
+        public["series"] = series
+    public["state"] = _project_state(payload.get("state"))
+    return public
