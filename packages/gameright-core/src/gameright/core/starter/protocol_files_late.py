@@ -15,6 +15,13 @@ cheapest check that can falsify it, then read the output.
 - **Intent first.** Name what the change claims before
   choosing the check; a check that cannot fail on the claim
   proves nothing about it.
+- **Live operations prove live.** Where the occasion a
+  proof stands for is live, the proof runs live; a proof
+  shaped around a controlled corpus states on its face
+  what the live run cannot prove, and that statement is
+  part of the claim. A specimen harness for a destructive
+  suite is scaffolding — it lets the run stand; it is not
+  a proof substitute.
 - **Read the output.** A gate that was not read did not
   run. Report evidence and limits together: what passed,
   what was not covered, what could not be run here.
