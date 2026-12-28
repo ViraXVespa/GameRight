@@ -272,7 +272,20 @@ jobs:
       # (the same one the base-ref step performs for the
       # derivation), over both the base ref and the pull
       # request's head ref, so the composed head's parents
-      # and their merge-bases resolve locally. The judgment
+      # and their merge-bases resolve locally. Issue #2394:
+      # the loop's deepen amounts grow from a small seed
+      # (8, 16, 32, ...) rather than doubling the window
+      # from the first round (64, 128, ...). The guarantee
+      # is stability, not size: an artifact merge-base
+      # stands on a window boundary, and any deepen moves
+      # both boundaries — a merge-base that survives a
+      # deepen of 8 is no artifact, exactly as one that
+      # survives 64 — while the search for a fork outside
+      # the window still doubles each round to the same
+      # cap and the same unshallow terminal. The priced
+      # mass was the mandatory first deepen: prev starts
+      # empty, so every run paid a window-doubling round
+      # purely to see the base stand still. The judgment
       # itself is bounded — compositions read to a fixed
       # depth, check runs read per commit — and every
       # failure of the read emits standing=false and exits
@@ -291,7 +304,7 @@ jobs:
           spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
           hspec="+refs/heads/$HEAD_BRANCH:refs/remotes/origin/pr-head"
           git fetch --no-tags --depth=32 origin "$spec" "$hspec"
-          depth=32
+          deepen=4
           prev=""
           while true; do
             mb="$(git merge-base "$base" HEAD || true)"
@@ -304,11 +317,11 @@ jobs:
             fi
             prev="$mb"
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-              if [ "$depth" -gt 4096 ]; then
+              if [ "$deepen" -gt 4096 ]; then
                 git fetch --no-tags --unshallow origin "$spec" "$hspec"
               else
-                depth=$((depth * 2))
-                git fetch --no-tags --deepen=$depth origin "$spec" "$hspec"
+                deepen=$((deepen * 2))
+                git fetch --no-tags --deepen=$deepen origin "$spec" "$hspec"
               fi
             else
               break
