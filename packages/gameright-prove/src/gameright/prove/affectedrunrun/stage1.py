@@ -35,7 +35,7 @@ class _AffectedRunStage1:
                 platformfact.runner_form(self.platform)
             except ValueError as exc:
                 self.result = Found(
-                    lines=[str(self.exc)],
+                    lines=[str(exc)],
                     status="FAIL",
                     fields={"error": "affected-ci-platform"},
                 )

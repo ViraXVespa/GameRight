@@ -376,6 +376,7 @@ doors:
       trigger-census-part2: design/signal-trigger-census-part2.md
       triggers: design/signal-triggers.md
       typed-store: design/signal-typed-store.md
+      verification-state: design/signal-verification-state.md
       wake-surface: design/signal-wake-surface.md
       worktree-pool: design/signal-worktree-assignment-pool.md
       domain-write: design/signal-write-side.md
