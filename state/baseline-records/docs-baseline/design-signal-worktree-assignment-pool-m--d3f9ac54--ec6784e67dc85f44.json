@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "design/signal-worktree-assignment-pool.md"
+  },
+  "entry": {
+    "path": "design/signal-worktree-assignment-pool.md",
+    "bytes": 9504,
+    "raises": [
+      {
+        "from": null,
+        "to": 9504,
+        "reason": "The Author's thought-drop homed whole in the document on her charge (GR #2246): her verbatim workflow, her 2026-12-27 correction's pool premise in the opening ground, and her extension's routing variable. The growth is her authored content; condensation elsewhere in the file paid what it could.",
+        "issue": "#2246"
+      }
+    ]
+  }
+}

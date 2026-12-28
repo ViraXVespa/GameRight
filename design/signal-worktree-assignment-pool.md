@@ -111,6 +111,30 @@ the worker if a conflict has appeared. The worker
 learns of moved ground from the queue, in the act,
 not at its own merge.
 
+## The routing is a variable
+
+The phase-to-worker assignment is a named variable
+of the design, not a fixed shape. The Author's
+extension (2026-12-27): "These steps were also just
+one example routing. We can try different
+combinations of GUIPD steps being different workers
+to find the sweet spot for token efficiency." The
+eleven steps stand as the worked example of one
+routing — Gather separate, UIP combined, Document
+separate. The queue's prepper serves whichever
+routing a job's configuration declares: the GUIPD
+steps grouped or split across workers in any
+combination, the flags and phase choreography
+following the declared routing — a phase boundary
+stands wherever the routing puts a worker's edge,
+and the queue preps, cuts, and cleans for the steps
+that worker carries.
+
+Routings are tried as measured specimens, not
+tastes: the measure is token cost per completed
+job, by routing. The sweet spot is adopted on that
+evidence — the comparison read, not felt.
+
 ## Standing state: the landed first slice
 
 What stands landed is the design's first slice: the
