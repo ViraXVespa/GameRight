@@ -1,8 +1,8 @@
 # Adding a command
 
-Part of [GameRight](../README.md). How a command is added to a
+Part of [GameRight](../../README.md). How a command is added to a
 toolset — the contributor guide. The working conventions are in
-[CONVENTIONS.md](../CONVENTIONS.md).
+[CONVENTIONS.md](../../CONVENTIONS.md).
 
 A command is defined **once**; every surface is generated from that
 definition. To add one:
@@ -57,7 +57,7 @@ definition. To add one:
    the repo-root `deps/` set). A guard test scans each toolset's sources
    for subprocess call sites and fails the suite while a program a
    toolset invokes is undeclared in that toolset's manifest — deps
-   are a requirement (see [Setup](setup.md)), never a surprise on
+   are a requirement (see [Setup](../setup.md)), never a surprise on
    someone else's machine.
 6. **Frame it and declare its posture.** Add the command's own
    framing fragment at `tools/showcase/framing/<command id>.json`
