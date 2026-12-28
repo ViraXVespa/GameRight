@@ -65,3 +65,40 @@ standing-condition amendment, and the adoption again ran
 by a seat's hand in the cure's course. GR #2048 retires
 the hand act: the update carries the adoption, and the
 record it writes is the evidence the next reader checks.
+
+## The server-administration leg — the server's own lines
+
+The adoption course carries the schema; the server's own
+configuration — its settings and its extensions — stands
+under a sibling leg (GR #2420, slice 5). Until the leg
+stood, a deployment had no standing non-admin route to
+its own database server's configuration: installing one
+extension took a bootstrap window, a dedicated admin role
+created in it, and the Author's hand at a credential
+prompt. The bootstrap stands once; the leg is what makes
+it once-only.
+
+The leg's form mirrors the adoption course's. The
+deployment's server lines stand **declared** in
+`server-config.json` in the deployment directory — the
+service's name, the restart route, the settings, the
+extensions with their grants — and on a code-changed
+cycle the update fires `gameright signal server-config`
+beside the schema step: the declared lines applied
+idempotently through the admin credential the bootstrap
+left in the deployment's credential store (read
+in-process, never printed), a postmaster-context change
+taking the service restart in the same act through the
+declared route, and the standing state — the running
+settings, the extensions with their versions, the grants
+held — read back as the act's evidence. A deployment
+whose lines already stand changes nothing and passes
+naming no change; where a restart is owed and no route
+stands, the act refuses in plain words naming the owed
+restart, the applied lines standing applied, so no
+half-applied state stands silent. Run by hand, the
+command is the leg's rehearsal form, as the adoption's
+is. A server line is thereafter a configuration line the
+deployment carries: a window act declares it, the cycle
+applies it, and no admin-context window stands in any
+later path.
