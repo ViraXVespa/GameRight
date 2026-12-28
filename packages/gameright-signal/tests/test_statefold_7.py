@@ -30,10 +30,13 @@ class FlagStopTests(unittest.TestCase):
                   line="Stopped on a flag")
 
     def cleared(self, worker, at, clearance="review-pass",
-                issue="GameRight#1693"):
+                owner_word="", issue="GameRight#1693"):
+        refs = {"issue_ref": issue, "clearance": clearance}
+        if owner_word:
+            refs["owner_word"] = owner_word
         return ev("worker.flag_cleared", at, worker=worker,
                   sub_contact=self.DESK,
-                  refs={"issue_ref": issue, "clearance": clearance},
+                  refs=refs,
                   line="Cleared")
 
     def test_two_frozen_trees_replayed_in_miniature(self):
@@ -74,7 +77,7 @@ class FlagStopTests(unittest.TestCase):
             self.cleared("seat-a", NOW - 600,
                          clearance="review-pass"),
             self.cleared("seat-b", NOW - 500,
-                         clearance="author-word"),
+                         clearance="re-seat", owner_word="given"),
         ])
         self.assertIsNone(
             rec["workers"][f"{self.DESK}|seat-a"]["flagStop"])

@@ -14,6 +14,7 @@ _TABLES_PART_3 = (
             ("stopped_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
             ("cleared_at", "TIMESTAMPTZ"),
             ("clearance", "TEXT"),
+            ("owner_word", "TEXT"),
         ),
         "constraints": (
             "CHECK (cleared_at IS NULL OR cleared_at >= stopped_at)",

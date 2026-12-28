@@ -34,7 +34,9 @@ from __future__ import annotations
   the stop's moment); ``worker.flag_cleared`` stamps
   its clearance on the standing open stop — the
   clearance's form beside the moment, as the record
-  holds it (GR #2245) — and lands the clearance as a
+  holds it (GR #2245), and the record that the
+  owner's word was given beside the form where it
+  stands (GR #2277) — and lands the clearance as a
   wake in the same transaction (the managed hold's
   release signal, below).
 - ``worker.activity`` writes nothing: an activity line
@@ -355,11 +357,13 @@ class WorkerCloseWrites:
             return []
         stop_id = int(standing[0])
         clearance = str(refs.get("clearance") or "")
+        owner_word = str(refs.get("owner_word") or "")
         self.db.execute(
-            "UPDATE flag_stops SET cleared_at = %s, clearance = %s"
+            "UPDATE flag_stops SET cleared_at = %s, clearance = %s,"
+            " owner_word = %s"
             " WHERE id = %s",
             (_ts(float(_field(event, "occurred_at") or 0.0)),
-             clearance or None, stop_id),
+             clearance or None, owner_word or None, stop_id),
         )
         # The managed hold's release (GR #2245): the
         # clearance lands as a wake in the clearance's
@@ -370,13 +374,16 @@ class WorkerCloseWrites:
         # owning desk, the revival's actor. A clearance
         # that stamps in silence leaves the held seat
         # waiting on a reader; this row is the landing.
+        wake_refs = {"form": "flag-clearance",
+                     "clearance": clearance,
+                     "flag_stop_id": stop_id}
+        if owner_word:
+            wake_refs["owner_word"] = owner_word
         wake_id = domainwake.record_wake(
             self.db, domainwake.KIND_WORKER_STOPPED,
             f"{name} stands cleared of its flag stop"
             f" ({clearance})",
             worker_id=worker_id,
-            refs={"form": "flag-clearance",
-                  "clearance": clearance,
-                  "flag_stop_id": stop_id})
+            refs=wake_refs)
         self._note_wake(wake_id, name)
         return ["flag_stop.cleared", "wake.flag-clearance"]

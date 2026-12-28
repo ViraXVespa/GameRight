@@ -115,7 +115,32 @@ class FlagActTests(unittest.TestCase):
             "--line", "Cleared somehow", "--clearance", "because",
             "--file", str(self.emissions))
         self.assertNotEqual(code, 0)
-        self.assertIn("author-word, re-seat, review-pass", out)
+        self.assertIn("re-seat, review-pass", out)
+        self.assertFalse(self.emissions.exists())
+
+    def test_a_clearance_carries_the_given_word_record(self):
+        # GR #2277: where the owner's word was given,
+        # the clearance records it beside its form —
+        # the authority it answers to, not a form.
+        code, out = self.emit(
+            "flag-cleared", "--worker", "w-9", "--issue", "GameRight#1693",
+            "--desk", "GameRight desk",
+            "--line", "Cleared on the owner's word, re-seated",
+            "--clearance", "re-seat", "--owner-word", "given",
+            "--file", str(self.emissions))
+        self.assertEqual(code, 0, out)
+        cleared = json.loads(
+            self.emissions.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(cleared["flag"], {
+            "clearance": "re-seat", "owner_word": "given"})
+
+    def test_a_word_record_beyond_the_given_fact_is_refused(self):
+        code, out = self.emit(
+            "flag-cleared", "--worker", "w-9", "--issue", "GameRight#1693",
+            "--line", "Cleared somehow", "--clearance", "re-seat",
+            "--owner-word", "the word itself",
+            "--file", str(self.emissions))
+        self.assertNotEqual(code, 0)
         self.assertFalse(self.emissions.exists())
 
 

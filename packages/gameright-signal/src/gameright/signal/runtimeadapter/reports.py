@@ -66,18 +66,25 @@ class RuntimeReports:
         return event
 
     def report_flag_cleared(self, worker: WorkerRecord, now: float, *,
-                            clearance: str, at: float):
+                            clearance: str, at: float,
+                            owner_word: str = ""):
         """The stop's clearance (#1693): the closing event in
         the same vocabulary — the seat and the clearance's
-        form (the Author's word, a re-seating, the review's
-        pass), and nothing the flag was about."""
+        form (a re-seating, the review's pass), and, where
+        the owner's word was given, that record beside the
+        form (#2277): her word is the authority the
+        clearance answers to, not a form of its own. And
+        nothing the flag was about."""
+        refs = {"issue_ref": worker.issue_ref, "parent": worker.parent,
+                "clearance": clearance}
+        if owner_word:
+            refs["owner_word"] = owner_word
         event = make_event(
             "worker.flag_cleared", occurred_at=at, observed_at=now, provenance="reported",
             source_key=_flag_cleared_key(worker, at),
             source_record=worker.record_dict(), ingress=self.name,
             sub_contact=worker.sub_contact, worker=worker.worker_id,
-            refs={"issue_ref": worker.issue_ref, "parent": worker.parent,
-                  "clearance": clearance},
+            refs=refs,
             summary=f"Worker {worker.worker_id} flag stop cleared ({clearance})",
             line=worker.line,
             phase=worker.phase,
