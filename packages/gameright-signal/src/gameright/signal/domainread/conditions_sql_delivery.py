@@ -62,9 +62,9 @@ WHERE d.ask IS NOT NULL
 
 #: This module's declarations (GR #2356): each
 #: branch's kind and posture, stated once here;
-#: the composition in conditions_sql discovers
-#: them, and the reconciler's firing and
-#: escalation sets compose from them.
+#: the composition discovers them, and the
+#: reconciler's firing and escalation sets
+#: compose from them.
 BRANCHES = (
     Branch("delivery-unactuated",
            _DELIVERY_UNACTUATED_BRANCH, FIRED),
