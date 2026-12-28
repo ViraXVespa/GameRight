@@ -24,7 +24,18 @@ escalates to main past the standing hour in the
 tiers stated below.
 **Corrected by the
 pass**, no wake — the machinery is the response:
-unclosed-end (the fifth correction, GR #1951) and
+unclosed-end (the fifth correction, GR #1951 —
+its condition carries two evidence legs: the
+observed end, the Monitor's stamp on the row; and
+the board's close, GR #2298 — the seat's current
+engagement's item standing closed on the board,
+the close and the seat's row both a full hour
+standing, no flag stop holding the seat and no
+later engagement open, the leg the journal
+generation's derivation (GR #1419) keyed on and
+the domain form restores, the Monitor's stamp
+being unable to observe a foreground seat at any
+lifetime (GR #2285)) and
 the finished forms of stale-claim, orphaned-job,
 stranded-worktree, stranded-resource (GR #1822's
 four; the set is closed on the finished forms,
