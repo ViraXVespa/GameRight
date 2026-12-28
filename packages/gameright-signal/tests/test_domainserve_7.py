@@ -19,7 +19,7 @@ class DomainServePostgres_part4:
 
         from gameright.signal import domainread
         from gameright.signal.githubadapter import AdapterConfig
-        from gameright.signal.tokens import TokenStore
+        from surfaceauthkit import registry
 
         conn = psycopg.connect(self.dsn)
         refresher = domainread.PresentationRefresher(conn)
@@ -51,15 +51,13 @@ class DomainServePostgres_part4:
         # The restart: a fresh serve over the same
         # layer, nothing in the first serve carried
         # over but the database itself.
-        import os
         import tempfile
 
         domain2 = publish.DomainServe(self.dsn)
         tmp2 = tempfile.TemporaryDirectory()
         self.addCleanup(tmp2.cleanup)
         self.addCleanup(domain2.close)
-        tokens2 = TokenStore(os.path.join(tmp2.name, "tokens.json"))
-        token2 = tokens2.issue("gameright")
+        tokens2, signed2 = registry(tmp2.name)
         handler2 = publish.make_domain_handler(
             domain2, tokens2, "test-secret", AdapterConfig())
         server2 = ThreadingHTTPServer(("127.0.0.1", 0), handler2)
@@ -74,7 +72,7 @@ class DomainServePostgres_part4:
 
         request = urllib.request.Request(
             f"http://127.0.0.1:{port2}/state", method="GET",
-            headers={"Authorization": f"Bearer {token2}"})
+            headers=signed2["muse"])
         with urllib.request.urlopen(request, timeout=10) as response:
             self.assertEqual(response.status, 200)
             after = json.loads(response.read().decode("utf-8"))

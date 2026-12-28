@@ -237,7 +237,7 @@ class FlagFormTests(unittest.TestCase):
             self.stop(worker="")
 
     def test_each_clearance_form_stands(self):
-        for clearance in ("author-word", "re-seat", "review-pass"):
+        for clearance in ("re-seat", "review-pass"):
             event = sample(
                 type="worker.flag_cleared", worker="seat-1",
                 refs={"issue_ref": "GameRight#1693",
@@ -249,3 +249,27 @@ class FlagFormTests(unittest.TestCase):
             sample(type="worker.flag_cleared", worker="seat-1",
                    refs={"issue_ref": "GameRight#1693",
                          "clearance": "because"})
+
+    def test_the_retired_value_is_refused_as_a_form(self):
+        # GR #2277: her word is the authority the
+        # clearance answers to, not a form beside the
+        # others — the retired value names it as one,
+        # and the envelope refuses it as one.
+        with self.assertRaisesRegex(ValueError, "clearance"):
+            sample(type="worker.flag_cleared", worker="seat-1",
+                   refs={"issue_ref": "GameRight#1693",
+                         "clearance": "author-word"})
+
+    def test_the_given_word_record_stands_beside_the_form(self):
+        event = sample(
+            type="worker.flag_cleared", worker="seat-1",
+            refs={"issue_ref": "GameRight#1693",
+                  "clearance": "re-seat", "owner_word": "given"})
+        assert event.refs["owner_word"] == "given"
+
+    def test_the_word_record_states_only_the_given_fact(self):
+        with self.assertRaisesRegex(ValueError, "owner's word"):
+            sample(type="worker.flag_cleared", worker="seat-1",
+                   refs={"issue_ref": "GameRight#1693",
+                         "clearance": "re-seat",
+                         "owner_word": "the word itself"})

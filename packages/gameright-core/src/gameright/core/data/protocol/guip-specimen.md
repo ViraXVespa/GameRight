@@ -1,0 +1,5 @@
+# Specimen — the seat that exists to be stopped or observed
+
+Part of [guip.md](guip.md).
+
+A seat whose work exists to be stopped or observed mid-course is **Specimen**, a standalone beside the loop with Audit and Document. Its charge adds two fields a brief lacks. **The pacing act** — the mechanism holding the seat standing across the span (a backgrounded wait, a scheduled return, a held turn), named in the charge: none named, not dispatched; without one, silence and death read identically. **The satisfiability check** — the trigger read against the work's shape before dispatch, its acts priced against what the trigger waits on, its satisfiability stated on the card: a trigger the shape cannot fire is re-formed first. Specimen-3 of GR #2282 carried both losses — real minutes standing with no pacing act, a stop keyed to a stamp its work could never land; GR #2285 cured the bound, not the trigger's satisfiability. Its proof is the chain read back from the served state: the row's liveness, the stop's signal standing, the wake or escalation derived.

@@ -7,6 +7,7 @@ from gameright.core.protocolsrc import (
     check_protocol_sync,
     ownership_line,
 )
+from gameright.core.surfaceconfig import surface_configuration_problems
 
 
 def check_boot_ownership(root: Path, data: dict) -> list[str]:
@@ -30,3 +31,13 @@ def check_boot_ownership(root: Path, data: dict) -> list[str]:
             )
     fails.extend(check_protocol_sync(root, owner))
     return fails
+
+
+def check_surface_configuration(root: Path, data: dict) -> list[str]:
+    """Verify each surface's boot read set against the protocol
+    set its declared setup derives (issue #2049): boot_max is
+    the hand-kept composition, the derivation is the setup's
+    own, and every difference between them — in either
+    direction — is a defect the check names, as is a surface
+    carrying configuration with no declared set."""
+    return surface_configuration_problems(data)

@@ -48,6 +48,32 @@ wake, no routing, and no disposal queue. Retired
 rows state the consumer `record`: complete as
 written, awaiting no act.
 
+A worker row whose parentage chain reaches no
+desk root — its row stands parentless, the
+composition's root the worker itself, of no desk
+kind — derives no desk from the composition, and
+the composition never names the worker its own
+consumer. For those rows the seat's repo/issue
+derivation stands as the fallback (GR #2267):
+the seat's name in the house seat form — the
+repository shorthand and the card's number —
+joined through the mirrored issue to its
+repository and the assignments relation to the
+owning desk; a `main-` seat to the Author's
+surface; and, where the name stands outside the
+seat form, the wake's tree in the worktree path
+form, its repository segment and leading number
+joined the same way. The fallback stands behind
+the composition in the two worker-keyed branches
+(the stopped worker's and the standing
+condition's): where the composition derives a
+desk it governs, and a row no form reads states
+no consumer, as before — the derivation invents
+nothing. The revival candidate is the fallback's
+standing ground: a cross-desk seat standing
+cleared, whose revival its own desk performs,
+routes by the card it stood on.
+
 The rows are the record, not the wake. The wake is
 the NOTIFY each occasioning write fires on the wake
 channel (`gameright_wake`) inside its own

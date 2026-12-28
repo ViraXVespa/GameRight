@@ -7,13 +7,14 @@ A deployment declaring `domain_init` serves on the
 domain layer through its own composition —
 `serve_domain` in publish.py, with its own handler.
 The webhook intake writes through the write side; the
-token publications route to the domain writers by
+surface publications route to the domain writers by
 type, every unmapped type named in the answer; `/state`
 answers the signaling page's domain-life shape to a
-reader without the publish token — the members that
+reader without a verified surface — the members that
 life and its render read, `presentation.generation`
 among them — and the read layer's prepared document
-to a reader presenting that token (GR #2301);
+to a reader presenting a verified surface's credential
+(GR #2301; [signal-surface-auth.md](signal-surface-auth.md));
 `/pr-verdict` composes from the read layer; `/claims`
 and the deliveries routes compose from the domain
 tables; `/health` answers the domain layer's standing
@@ -56,7 +57,7 @@ because `/state` draws the last composition from the
 database and the refresher's first cycle only brings
 it current; the document carries its own record
 (generation, refreshed_at, the keys that drove it),
-so the token-bearing read can name the age of what
+so the verified read can name the age of what
 it holds. The public read carries none of that
 record: only the fields the deployment page draws.
 Where the serve cannot vouch for a document
@@ -70,3 +71,19 @@ beside the layer's standing. No route drops a
 connection unnamed, and no answer carries an empty
 document a consumer could mistake for an empty
 world.
+
+The reads are bounded in time as well as named in
+failure (GR #1642, the door-silence cure): every
+statement on a connection the serve's read seam
+hands out carries a thirty-second
+`statement_timeout`, set at the connection's
+opening. A statement that runs past the bound — a
+pathological view, a composition stuck at a busy
+head — is cancelled by the store and refused in
+the same named form, inside the bound; the door's
+other paths keep answering through the window. A
+statement past the bound is a defect to name, not
+a wait to extend. The presentation refresher's ear
+stands outside the bound: its poll is a driver
+wait, not a statement, and the composition it
+drives is bounded by its own cycle forms.

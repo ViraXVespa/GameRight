@@ -8,7 +8,7 @@ Read when: signal — The pieces: the Surface Monitor's store shapes, the Muse d
   Build's is its session store, on its own machine — the
   layout the Author's Question 4 answer names, organized
   first by working directory and second by session id —
-  and the Grok Build driver (GR #1742,
+  and the Grok CLI driver (GR #1742,
   `gameright.signal.grokdriver`) reads the three records
   that state a session's movement and nothing else:
   `summary.json` states the session and its birth;

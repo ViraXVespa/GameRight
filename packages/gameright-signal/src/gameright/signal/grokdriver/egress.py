@@ -1,6 +1,6 @@
 """The local surface's egress (GR #2256).
 
-This surface's desk is its own, ``Grok Build``, or
+This surface's desk is its own, ``Grok CLI``, or
 a layer desk it is sitting: GameRight, DepthDriver,
 WhatDwellsBelow. Main routes. The owner stands
 outside the chain and is not a desk. This consumer
@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from ..domainconsume.notices import DOMAIN, WakeReread
 from ..domainwake.records import WAKE_CHANNEL
 
-OWN_DESK = "Grok Build"
+OWN_DESK = "Grok CLI"
 LAYER_DESKS = ("GameRight", "DepthDriver", "WhatDwellsBelow")
 DESKS = (OWN_DESK, *LAYER_DESKS)
 OWNER = "ViraXVespa"
@@ -64,7 +64,7 @@ class EgressResult:
         self.dead_letters = list(dead)
 
 
-class GrokBuildEgress(WakeReread):
+class GrokCliEgress(WakeReread):
     """The local surface's egress. ``route`` is
     ``desk`` or ``exception``. On the desk route,
     ``desk`` is this surface's own desk or a layer

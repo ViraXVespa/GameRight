@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: added
+
+The deployment cycle's failure run gains its watcher (issue #2345). The cycle's standing record (`deployment_cycle_standings`) now carries `failed_since` — the moment its standing run of failed completions began, held while the run stands and cleared by a completion that does not fail — written by the cycle's own stamp in the same upsert. The read layer's cycle branch gains the `deployment-cycle-failing` species: a failure run aged past 900 seconds pictures against the run's clock and fires to main through the reconciler's firing set, beside `deployment-cycle-stale`. The stale species ages the last completion's moment, which a failing cycle refreshes every two minutes, so a cycle that completed-and-failed in place for twenty minutes (the journal-read freeze, GR #2345) stood invisible to the only watcher it had; the failing species is that blind spot's cure. The bound is the stale bound's own value on its own ground: the retry form's self-cured runs (GR #2210's lock-timeout species, ~13 minutes) stay deliberately under it.

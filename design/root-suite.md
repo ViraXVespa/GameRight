@@ -7,8 +7,7 @@ The root suite is the tree's own guard layer: the tests at `tests/` in the tree'
 
 ## What it judges
 
-- **The package guards**: the invariants that hold across packages rather than inside one — the federation's shape, the metapackage's purity, the boundaries no single package's suite can see because it stands inside them.
-- **The command-coverage map**: every command in the registry stands covered — the coverage read that keeps the generated surfaces and the suites in step.
+- **The package guards**: the invariants that hold across packages rather than inside one — the federation's shape, the metapackage's purity, the boundaries no single package's suite can see because it stands inside them. A guard checks that its package registers its own command group beside core's; it does not pin the full list of commands.
 - **The metapackage and benchmark records**: the root distribution's records and the benchmark campaign's records (their kits and fixtures stand beside the tests they serve), judged where the campaign itself is the subject.
 - **The integration tests no package holds**: the tests whose subject is the tree composed — the signaling demo's fit among them — which belong to no package because their claim is about the whole.
 

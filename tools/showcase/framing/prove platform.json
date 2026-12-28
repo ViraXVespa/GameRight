@@ -1,0 +1,5 @@
+{
+  "produces": "A platform sweep of one tree on the running operating system: each case design/platform_cases.yaml declares for that platform, run and judged, with known failures reported against their open issues and an optional JSON report.",
+  "package": "gameright-prove",
+  "docs": "docs/prove.md"
+}

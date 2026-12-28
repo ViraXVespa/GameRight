@@ -28,7 +28,16 @@ def desk_queue_cmd(ctx) -> tuple[str, dict]:
     item; a taken item re-reads as its current
     work), `finish` (the taken item closes on its
     outcome and the act names the next standing),
-    `list` (the queue as it stands). Until the
+    `hold` (a queued or taken item stands held —
+    its place preserved, untakeable until released;
+    a paused item holds its place without holding
+    the queue, GR #2326), `finish` by `--id` (the
+    named standing row closes on its outcome — a
+    session's finish naming its own item, and a
+    desk's supersede close of a standing item
+    whose charge was re-formed elsewhere, the
+    outcome naming the re-stand, GR #2331), `list`
+    (the queue as it stands). Until the
     queue stood, a desk's feed was card text and
     its work arrived as pushes — deliveries consumed
     into an inbox, the surface idle when the push
@@ -40,13 +49,15 @@ def desk_queue_cmd(ctx) -> tuple[str, dict]:
         getattr(ctx.args, "action", "") or "list").strip()
     desk = str(getattr(ctx.args, "desk", "") or "").strip()
     if action not in ("stand", "list", "take", "finish",
-                      "release"):
+                      "release", "hold"):
         return _emit(ctx, Found(
             lines=[f"the desk-queue's acts are stand | "
-                   f"list | take | finish | release, "
-                   f"and {action!r} is none of them"],
+                   f"list | take | finish | release | "
+                   f"hold, and {action!r} is none of "
+                   f"them"],
             status="FAIL", fields={"ok": False}))
-    if action in ("stand", "take", "finish", "release") \
+    if action in ("stand", "take", "finish", "release",
+                  "hold") \
             and not desk:
         return _emit(ctx, Found(
             lines=["the act names its desk: --desk "
@@ -76,6 +87,11 @@ def desk_queue_cmd(ctx) -> tuple[str, dict]:
         return _emit(ctx, Found(
             lines=["a release names its item: --id "
                    "carries the held row's id"],
+            status="FAIL", fields={"ok": False}))
+    if action == "hold" and item_id is None:
+        return _emit(ctx, Found(
+            lines=["a hold names its item: --id "
+                   "carries the standing row's id"],
             status="FAIL", fields={"ok": False}))
     import json
 
@@ -140,6 +156,24 @@ def desk_queue_cmd(ctx) -> tuple[str, dict]:
                 status="PASS",
                 fields={"ok": True,
                         "row": _row_fields(row)}))
+        if action == "hold":
+            row = deskqueue.hold_item(db, desk,
+                                      int(item_id))
+            if row is None:
+                db.rollback()
+                return _emit(ctx, Found(
+                    lines=[f"no queued or taken row "
+                           f"{item_id} stands in "
+                           f"{desk}'s queue to hold"],
+                    status="FAIL", fields={"ok": False}))
+            db.commit()
+            return _emit(ctx, Found(
+                lines=[f"the item stands held, its "
+                       f"place preserved: "
+                       f"{_row_line(row)}"],
+                status="PASS",
+                fields={"ok": True,
+                        "row": _row_fields(row)}))
         if action == "take":
             row = deskqueue.take_next(db, desk)
             if row is None:
@@ -158,13 +192,21 @@ def desk_queue_cmd(ctx) -> tuple[str, dict]:
                 status="PASS",
                 fields={"ok": True,
                         "row": _row_fields(row)}))
-        finished, head = deskqueue.finish_taken(
-            db, desk, outcome)
+        if item_id is not None:
+            finished, head = deskqueue.finish_item(
+                db, desk, int(item_id), outcome)
+            refusal = (f"no standing row {item_id} "
+                       f"stands in {desk}'s queue "
+                       f"to finish")
+        else:
+            finished, head = deskqueue.finish_taken(
+                db, desk, outcome)
+            refusal = (f"no taken item stands in "
+                       f"{desk}'s queue to finish")
         if finished is None:
             db.rollback()
             return _emit(ctx, Found(
-                lines=[f"no taken item stands in "
-                       f"{desk}'s queue to finish"],
+                lines=[refusal],
                 status="FAIL", fields={"ok": False}))
         db.commit()
         lines = [f"the item stands finished: "

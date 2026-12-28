@@ -77,6 +77,8 @@ class CourseConsumer(WakeReread):
 
     CHANNELS = (domainwake.WAKE_CHANNEL,)
 
+    CONNECTION_NAME = "consumer-course"
+
     def __init__(self, listener_db, db, *, checkout_root,
                  gameright="gameright", state=None, sink=None,
                  prepare=None, execute=None):

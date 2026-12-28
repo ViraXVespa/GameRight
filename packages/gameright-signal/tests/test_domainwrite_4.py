@@ -134,6 +134,66 @@ class DomainWritePostgres_part3:
             self._one("SELECT standing FROM workers WHERE name = 'gr-seat-a'")[0],
             "finished")
 
+    def test_refless_lifecycle_stands_and_closes_on_its_finish(self):
+        """GR #1578: a lifecycle naming no issue — the
+        investigation seat whose filing does not yet
+        exist. Its start stands the row open under its
+        label and opens no Job (the Job's item is a
+        foreign key, not a string), and its finish
+        closes the row on its own matching: the
+        ref-less record is refused an end by nothing
+        in the write path."""
+        started = self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-probe",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={}, label="the investigation")
+        writes = self.writer.worker_event(started)
+        self.assertEqual(writes, ["worker.opened"])
+        row = self._one(
+            "SELECT standing, current_item FROM workers"
+            " WHERE name = 'gr-seat-probe'")
+        self.assertEqual(row, ("open", "the investigation"))
+        self.assertEqual(self._count("work_records"), 0)
+        finished = self._worker_event(
+            "worker.finished", 2000.0, worker="gr-seat-probe",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={})
+        writes = self.writer.worker_event(finished)
+        self.assertEqual(writes, ["worker.finished"])
+        self.assertEqual(
+            self._one("SELECT standing FROM workers"
+                      " WHERE name = 'gr-seat-probe'")[0],
+            "finished")
+        self.assertEqual(self._count("work_records"), 0)
+
+    def test_refless_finish_carrying_the_filed_ref_writes_the_job_whole(self):
+        """GR #1578 with GR #2135: the investigation
+        seat's finish, emitted once its work has filed,
+        carries the filed ref — and the finish writes
+        the engagement whole from it, the start having
+        opened no Job for the ref to close."""
+        self._seed_issue()
+        self.writer.worker_event(self._worker_event(
+            "worker.started", 1000.0, worker="gr-seat-probe",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={}, label="the investigation"))
+        finished = self._worker_event(
+            "worker.finished", 2000.0, worker="gr-seat-probe",
+            sub_contact="GameRight", door="signal.ingress",
+            refs={"issue_ref": f"{REPO}#1765",
+                  "proof_ref": "GR #1578"})
+        writes = self.writer.worker_event(finished)
+        self.assertEqual(
+            writes, ["worker.finished", "work_record.written"])
+        job = self._one(
+            "SELECT outcome, proof, finished_at IS NOT NULL"
+            " FROM work_records")
+        self.assertEqual(job, ("finished", "GR #1578", True))
+        self.assertEqual(
+            self._one("SELECT standing FROM workers"
+                      " WHERE name = 'gr-seat-probe'")[0],
+            "finished")
+
     def test_finish_clears_the_workers_held_claims(self):
         for number in (1765, 1766, 1767):
             self.writer.github_webhook(

@@ -34,6 +34,7 @@ from .baselines import register_baselines
 from .graphs import register_graphs
 from .selection import register_load_audit, register_selection
 from .cases import register_cases
+from .platform import register_platform
 from .prove import register_prove
 from .reports import register_reports
 
@@ -53,6 +54,7 @@ def register(registry: Registry) -> None:
     register_selection(registry)
     register_load_audit(registry)
     register_cases(registry)
+    register_platform(registry)
     register_prove(registry)
     register_reports(registry)
     register_about(registry, "prove")

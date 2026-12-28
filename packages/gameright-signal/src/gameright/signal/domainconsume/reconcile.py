@@ -34,7 +34,8 @@ from __future__ import annotations
   layer polls a relation or a state the ingress
   delivers as a signal.
 """
-from datetime import timedelta
+from ..domainread.conditions_sql import (
+    _ESCALATING_LEADS, _FIRED_KINDS)
 from ..domainwrite import DOMAIN_CHANNEL, domain_payload
 from .notices import DOMAIN, WakeReread
 from .results import ReconcileResult
@@ -86,6 +87,8 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
 
     CHANNELS = (DOMAIN,)
 
+    CONNECTION_NAME = "consumer-reconciler"
+
     def _note(self, table, row_id, key):
         self.db.execute(
             "SELECT pg_notify(%s, %s)",
@@ -114,22 +117,29 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     #: stale-course joins them by GR #1976): the read
     #: layer derives them; the pass carries each
     #: standing instance to main through the wake
-    #: fabric, once. This tuple is the firing set's
-    #: one statement (GR #2046) — the firing pass
-    #: reads it, and no second list stands anywhere.
-    #: GR #1948's generated-class
+    #: fabric, once. The set composes at load from
+    #: the conditions' own declarations — each
+    #: branch module states its kind's posture once,
+    #: beside its branch (GR #2207's ledger, entry
+    #: 11; built by GR #2356) — and stands here as
+    #: the composed tuple the firing pass reads:
+    #: GR #2046's one statement, its home moved to
+    #: the declarations, never restated. Two of its
+    #: members' grounds, carried from the hand-kept
+    #: tuple this replaces: deployment-cycle-failing
+    #: (GR #2345) — the cycle that completes and
+    #: fails in place refreshes the completion the
+    #: stale species ages, so its run is invisible
+    #: to that watcher; the failing species pictures
+    #: it past its bound, its consumer main on the
+    #: stale species' reasoning — and
+    #: consumer-connection-bound (GR #1692) — a
+    #: connection pile cannot cure itself, so its
+    #: consumer is main, by wake, once per standing
+    #: instance. GR #1948's generated-class
     #: condition stands retired by GR #1929's landing
     #: and is not among them.
-    _FIRING_CONDITIONS = (
-        "heavy-job-overrun",
-        "census-disagreement",
-        "quiet-seat-residue",
-        "stale-course",
-        "open-course-silence",
-        "systemic-red",
-        "seat-held",
-        "deployment-cycle-stale",
-    )
+    _FIRING_CONDITIONS = _FIRED_KINDS
 
 
     #: The stop species whose unconsumed standing
@@ -137,8 +147,10 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     #: seat stops — the held seat (GR #2245), the
     #: silent seat (GR #2182), the board stop
     #: (GR #2201, whose bespoke tier this set's
-    #: derivation generalizes). Stated once here,
-    #: beside the firing set it reads from. Each
+    #: derivation generalizes). The set composes
+    #: from the same declarations as the firing set
+    #: (GR #2356): a kind stands in it by declaring
+    #: its lead-in on its branch. Each
     #: kind's value is its own naming lead-in — the
     #: span its condition already waits inside its
     #: since before it will picture (the
@@ -154,11 +166,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     #: picture, stale-course is a course standing
     #: rather than a seat stop, and the remaining
     #: kinds are not seat stops at all.
-    _ESCALATING_CONDITIONS = {
-        "seat-held": timedelta(0),
-        "open-course-silence": timedelta(hours=1),
-        "systemic-red": timedelta(0),
-    }
+    _ESCALATING_CONDITIONS = _ESCALATING_LEADS
 
 
     def _act(self, notices, dead):

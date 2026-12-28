@@ -72,6 +72,39 @@ class CliDispatch_part3:
         self.assertEqual(code, 1, out)
         self.assertIn("PostgreSQL: name its DSN", out)
 
+    def test_blocked_refuses_a_card_that_is_not_a_ref(self):
+        """GR #2316: --issue and --by each carry
+        OWNER/REPO#N, and text that does not is refused
+        whole before any connection is attempted."""
+        logs = self.tmp_path / "logs"
+        code, out = _run(
+            ["signal", "blocked", "--issue", "not a card",
+             "--by", "ViraXVespa/GameRight#1",
+             "--desk", "Grok Build"], logs)
+        self.assertEqual(code, 1, out)
+        self.assertIn("OWNER/REPO#N", out)
+
+    def test_blocked_refuses_without_a_dsn_via_cli(self):
+        """GR #2316's command, named by its standing
+        refusal: with the wait named and no DSN named
+        by flag, deployment, or environment, `signal
+        blocked` answers in plain words naming the DSN
+        routes and lands nothing."""
+        import os
+        logs = self.tmp_path / "logs"
+        saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
+        try:
+            code, out = _run(
+                ["signal", "blocked",
+                 "--issue", "ViraXVespa/GameRight#2249",
+                 "--by", "ViraXVespa/DepthDriver#3014",
+                 "--desk", "Grok Build"], logs)
+        finally:
+            if saved is not None:
+                os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
+        self.assertEqual(code, 1, out)
+        self.assertIn("PostgreSQL: name its DSN", out)
+
     def test_deliver_refuses_without_a_dsn_via_cli(self):
         """GR #2269's command, named in the suites by its
         standing refusal: with no DSN named by flag,

@@ -15,3 +15,22 @@ find = ["git"]
 version_args = ["--version"]
 needed_by = "the size checks' --baseline-base judgement (gameright prove file-cap / docs-size, and script-cap through the shared baselines module): the standing baseline is read at a git ref and compared; without git that one judgement fails in plain words and every other check works. And message-scan's history read (gameright prove message-scan): the commit messages of the judged range are read with git log; without git that check refuses in plain words"
 get = "Install git from your package manager or https://git-scm.com and keep it on PATH."
+
+[gh]
+kind = "program"
+required = false
+find = ["gh"]
+version_args = ["--version"]
+needed_by = "gameright prove platform — a failing case's known issue is read through the gh CLI; without it that case reports UNRUNNABLE and every other case runs"
+get = "Install the GitHub CLI from https://cli.github.com and keep it on PATH, then run `gh auth login` once."
+
+[godot]
+kind = "program"
+required = false
+find = ["godot"]
+env = "GODOT_BIN"
+home_glob = ".local/share/godot/Godot_v*-stable_linux.x86_64"
+version_args = ["--version"]
+min_version = "4"
+needed_by = "gameright prove platform — a platform case that names {godot} or needs godot runs with the binary the shared finder resolves; without one that case reports UNRUNNABLE and every other case runs"
+get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."

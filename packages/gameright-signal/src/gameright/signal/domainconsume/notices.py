@@ -119,11 +119,33 @@ class WakeReread:
 
     CHANNELS: tuple = ()
 
+    #: The consumer's declared connection name
+    #: (GR #1692): both of its standing connections
+    #: carry it as their application_name, so the
+    #: consumer's standing count is a server-side
+    #: read and the read layer's bound branch can
+    #: picture it standing over its bound. Each
+    #: consumer class declares its own, in
+    #: domainconn's form.
+    CONNECTION_NAME: str = ""
+
     def __init__(self, listener_db, db):
         self.listener = NoticeListener(listener_db, self.CHANNELS)
         self.db = db
 
     def listen(self) -> None:
+        """Stand the listener — and name the
+        consumer's two connections first (GR #1692,
+        domainconn's form): the naming stands
+        outside any cycle's transaction, committed
+        in the act, so the name is each session's
+        standing value from the consumer's first
+        moment."""
+        from ..domainconn import name_connection
+
+        name_connection(self.listener.db,
+                        self.CONNECTION_NAME)
+        name_connection(self.db, self.CONNECTION_NAME)
         self.listener.listen()
 
     def poll(self, timeout: float = 0.0) -> list:

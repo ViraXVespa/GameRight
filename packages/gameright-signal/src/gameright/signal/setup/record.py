@@ -5,7 +5,6 @@ from pathlib import Path
 def _deployment_config(
     *,
     dsn: str,
-    tokens_path: Path,
     inbox_path: Path,
     repos: list[str],
     display_tz: str,
@@ -30,7 +29,6 @@ def _deployment_config(
         # key to name, and the domain serve reads its home
         # from "domain" alone.
         "domain": dsn,
-        "tokens": str(tokens_path),
         "inbox": str(inbox_path),
         "repos": repos,
         # Which boards carry claims as the `claimed` label (the

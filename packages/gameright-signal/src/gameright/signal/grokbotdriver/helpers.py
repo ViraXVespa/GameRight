@@ -46,6 +46,7 @@ def normalize_observation(
     *,
     now: float | None = None,
     default_desk: str = "",
+    surface: str = "",
 ) -> Event:
     """Validate and normalize one Grok Bot observation record into an Event.
 
@@ -97,12 +98,16 @@ def normalize_observation(
     issue_ref = str(raw.get("issue_ref") or refs.get("issue_ref") or "").strip()
     if issue_ref:
         refs["issue_ref"] = issue_ref
-    refs.setdefault("surface", SURFACE)
+    if surface:
+        refs["surface"] = surface
+    else:
+        refs.setdefault("surface", SURFACE)
+    surface = surface or SURFACE
     if desk:
         refs.setdefault("desk", desk)
 
     identity = {
-        "surface": SURFACE,
+        "surface": surface,
         "desk": desk,
         "worker": worker,
         "kind": kind,
@@ -115,10 +120,10 @@ def normalize_observation(
     if not source_key:
         seq = raw.get("seq")
         if seq is not None and str(seq).strip():
-            source_key = f"{SURFACE}:{desk or worker}:{worker}:{kind}:{seq}"
+            source_key = f"{surface}:{desk or worker}:{worker}:{kind}:{seq}"
         else:
             digest = hash_record(identity)[:16]
-            source_key = f"{SURFACE}:{desk or worker}:{worker}:{kind}:{digest}"
+            source_key = f"{surface}:{desk or worker}:{worker}:{kind}:{digest}"
 
     return make_event(
         EVENT_TYPE_BY_KIND[kind],
@@ -127,7 +132,7 @@ def normalize_observation(
         provenance="observed",
         source_key=source_key,
         source_record=identity,
-        ingress=SURFACE,
+        ingress=surface,
         worker=worker,
         sub_contact=desk,
         summary=summary,

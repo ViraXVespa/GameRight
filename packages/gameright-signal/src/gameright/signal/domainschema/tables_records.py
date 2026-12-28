@@ -14,6 +14,7 @@ _TABLES_PART_3 = (
             ("stopped_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
             ("cleared_at", "TIMESTAMPTZ"),
             ("clearance", "TEXT"),
+            ("owner_word", "TEXT"),
         ),
         "constraints": (
             "CHECK (cleared_at IS NULL OR cleared_at >= stopped_at)",
@@ -250,13 +251,24 @@ _TABLES_PART_3 = (
         # standing record, updated in place at each
         # completion; the completions' history is the
         # deployment record's own (the update log),
-        # not a second truth in the schema.
+        # not a second truth in the schema. The
+        # failure run's clock stands beside the
+        # completion's own fields (GR #2345): the
+        # moment the standing run of failed
+        # completions began, held while the run
+        # stands and cleared by a completion that
+        # does not fail — the read layer's failing
+        # species ages that moment, since a failing
+        # cycle refreshes its completion's moment
+        # forever and the completion alone can
+        # never age.
         "name": "deployment_cycle_standings",
         "columns": (
             ("id", "BIGINT PRIMARY KEY"),
             ("completed_at", "TIMESTAMPTZ NOT NULL"),
             ("result", "TEXT NOT NULL"),
             ("head", "TEXT"),
+            ("failed_since", "TIMESTAMPTZ"),
         ),
         "constraints": (
             "CHECK (id = 1)",

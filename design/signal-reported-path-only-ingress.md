@@ -13,12 +13,12 @@ no agreed reading: a death was expected from a path that
 cannot produce one.
 
 The ingress declares the mode in its per-agent setup —
-`deployment.json`'s `ingress_modes`, the agent's token
+`deployment.json`'s `ingress_modes`, the agent's surface
 name keyed to its desk and its terms:
 
 ```json
 "ingress_modes": {
-  "grok": {"mode": "reported-only", "desk": "Grok",
+  "grok-bot": {"mode": "reported-only", "desk": "Grok Bot",
            "declaration": "no readable substrate; reported path plus GitHub observed",
            "stall_after": 1800}
 }

@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+test_domainconsume_10's specimens run and judge again (issue #2226). The wake-disposal suite's seeding helper stated its claim parameter in a position PostgreSQL cannot type — `CASE WHEN %s IS NULL THEN NULL ELSE now() END`, where the null test constrains nothing — and the current driver, which sends parameters for the server to infer, met `IndeterminateDatatype` on every seeded card: ten specimens errored at seeding and the disposal terrain stood unproved by its own suite. The helper now states the parameter's type at the use site (`%s::bigint`, the column's own type), in the suites' standing cast form. The same helper's wake seeding also omitted the act every standing wake caller performs: `record_wake` fires nothing itself, and the write side fires the wake channel's notice inside its own transaction — the helper now fires it in that form, so a seeded wake stands as a real wake stands, notice and all, and the suite's framework-path specimen (a real notice, gathered and run) gathers it. No product behaviour changes; the sibling Postgres consume suites (_2, _5, _11, _14) carry their own seeding and stand green read.

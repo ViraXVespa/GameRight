@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import tempfile
 import threading
 import unittest
@@ -13,7 +12,7 @@ from http.server import ThreadingHTTPServer
 
 from gameright.signal.githubadapter import AdapterConfig
 from gameright.signal.publish.page_shape import project_public_state
-from gameright.signal.tokens import TokenStore
+from surfaceauthkit import registry
 from gameright.signal import publish
 
 
@@ -141,8 +140,8 @@ class ServedStateTests(unittest.TestCase):
         self.domain = _Domain(_composition())
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        tokens = TokenStore(os.path.join(self._tmp.name, "tokens.json"))
-        self.token = tokens.issue("gameright")
+        tokens, signed = registry(self._tmp.name)
+        self.signed = signed["muse"]
         handler = publish.make_domain_handler(
             self.domain, tokens, "test-secret", AdapterConfig())
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -186,7 +185,7 @@ class ServedStateTests(unittest.TestCase):
         self.assertNotIn("wake_entries", body["state"])
 
     def test_the_token_bearing_read_is_the_full_state(self):
-        status, body = self._read({"Authorization": f"Bearer {self.token}"})
+        status, body = self._read(self.signed)
         self.assertEqual(status, 200)
         self.assertEqual(body["state"]["issues"][0]["title"], "a standing issue")
         self.assertEqual(body["state"]["figures"], {"header": 1})
@@ -207,7 +206,7 @@ class ServedStateTests(unittest.TestCase):
         status, body = self._read()
         self.assertEqual(status, 503)
         self.assertIn("does not stand yet", body["error"])
-        status, body = self._read({"Authorization": f"Bearer {self.token}"})
+        status, body = self._read(self.signed)
         self.assertEqual(status, 503)
         self.assertEqual(self.domain.samples, 0)
 

@@ -290,8 +290,7 @@ jobs:
           base="origin/$BASE_BRANCH"
           spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
           hspec="+refs/heads/$HEAD_BRANCH:refs/remotes/origin/pr-head"
-          git fetch --no-tags --depth=32 origin "$spec"
-          git fetch --no-tags --depth=32 origin "$hspec"
+          git fetch --no-tags --depth=32 origin "$spec" "$hspec"
           depth=32
           prev=""
           while true; do
@@ -306,12 +305,10 @@ jobs:
             prev="$mb"
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
               if [ "$depth" -gt 4096 ]; then
-                git fetch --no-tags --unshallow origin "$spec"
-                git fetch --no-tags --unshallow origin "$hspec"
+                git fetch --no-tags --unshallow origin "$spec" "$hspec"
               else
                 depth=$((depth * 2))
-                git fetch --no-tags --deepen=$depth origin "$spec"
-                git fetch --no-tags --deepen=$depth origin "$hspec"
+                git fetch --no-tags --deepen=$depth origin "$spec" "$hspec"
               fi
             else
               break
@@ -447,11 +444,24 @@ jobs:
                           )
               if depth > 0:
                   parents = parents_of(sha)
-                  if len(parents) == 2 and clean_composition(sha, parents[0], parents[1]):
+                  if len(parents) == 2:
+                      # Issue #2211: the parents' standing is
+                      # judged before the composition's
+                      # cleanliness. The composition read is
+                      # the road's expensive leg (a merge-base
+                      # and four full diffs), and on a head
+                      # whose parents do not both stand it was
+                      # paid for nothing; both predicates are
+                      # pure reads of the same record, so the
+                      # conjunction's order changes no verdict
+                      # — the diffs are paid only on the road's
+                      # live case, where both parents stand.
                       first = stands(parents[0], depth - 1, seen)
                       if first:
                           second = stands(parents[1], depth - 1, seen)
-                          if second:
+                          if second and clean_composition(
+                              sha, parents[0], parents[1]
+                          ):
                               return (
                                   f"{sha[:12]} is a clean composition of two "
                                   f"standing parents — {first}; {second}"
@@ -676,41 +686,28 @@ jobs:
           cache-dependency-path: |
             pyproject.toml
             packages/*/pyproject.toml
-      # External deps are a repo requirement (deps.toml), not optional
-      # extras: install them before running the suite, so dep-backed
-      # tests (media clip's ffmpeg/ffprobe work, the prove gates'
-      # Godot work) actually run instead of silently skipping.
-      # The .deb downloads are cached in a workspace-local
-      # archives dir (issue #332): the key names the runner
-      # image and the package set, so a new image or a changed
-      # set misses outright. apt stays the judge of freshness —
-      # the package lists are fetched fresh every run, and a
-      # cached .deb is installed only when its version is the
-      # one the fresh lists name; a superseded cached file is
-      # simply not used, never silently served. The image
-      # version comes from a step output, not the env context:
-      # the runner sets $ImageVersion in the shell, but the
-      # env context does not carry it (this workflow's first
-      # cached run rendered the key with the version missing —
-      # the run log is the evidence).
-      - name: Name the runner image (for the apt cache key)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
-        id: runner-image
-        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-      - name: Restore the apt package archive cache
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
+      # Issue #2374: the wheelhouse cache — the install
+      # stages below install wheels built once per
+      # package-tree hash and restored across runs, in the
+      # pip download cache's own restore form (a per-run
+      # key over a standing prefix: each run saves its
+      # wheelhouse and restores the most recent). A wheel
+      # stands under its package's tree hash and is used
+      # only when the tree in front of the run hashes to
+      # the same value, so a restored wheel can only ever
+      # be the wheel of the tree it names. Three hash
+      # generations stand per package (the install script
+      # keeps the newest three), so a PR's merge tree and
+      # the main advancing under it do not evict each
+      # other's wheels on every save.
+      - name: Restore the wheelhouse cache
         uses: actions/cache@v4
-        with:
-          path: .apt-cache
-          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
-      - name: Install declared external deps (deps.toml)
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
-          sudo apt-get update
-          sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg xvfb fontconfig tesseract-ocr
-          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
-          python3 -m pip install Pillow
+        with:
+          path: ${{ runner.temp }}/gameright-wheelhouse
+          key: wheelhouse-${{ runner.os }}-py312-${{ github.run_id }}
+          restore-keys: |
+            wheelhouse-${{ runner.os }}-py312-
       # The package installs: membership and order are DERIVED
       # from the tree, never hand-listed (issue #372). Membership
       # is every packages/*/pyproject.toml — the same derivation
@@ -759,16 +756,60 @@ jobs:
       # against it. The order derivation — the part that keeps
       # pip off the index for GameRight deps — stands
       # untouched, and third-party resolution stays on.
-      - name: Install the tree's packages (membership and order derived from the tree)
+      #
+      # Issue #2374: the install stands in two stages. The
+      # single stage paid ~14s — eleven pip invocations,
+      # each paying process startup and a setuptools wheel
+      # build. Stage 1 (the step below) installs the
+      # derivation's own set: core and prove, the only
+      # distributions the pre-step machinery imports (the
+      # derivation reads the tree's files, not the other
+      # distributions; the standing roads and the base-ref
+      # fetch need no more). Stage 2, standing after the
+      # Affected suites step, installs the selection's
+      # remaining distributions, closed over their declared
+      # GameRight deps; on a push or a dispatch, and on any
+      # selection the stage cannot read, it installs the
+      # whole remaining set, exactly as the single stage
+      # did (fail-closed). The stages' saving is the
+      # per-package price, not the set: the root suite is
+      # always-run and its files import every distribution,
+      # so a selection carrying it carries the whole set.
+      # Each package's wheel is built once per package-tree
+      # hash (sha256 over the wheel's inputs — the
+      # declaration, its readme and license, and its src
+      # tree), restored from the wheelhouse
+      # cache above, and the stage's wheels install in one
+      # pip invocation; a wheel that stands missing is
+      # built from its directory in the step, and a failure
+      # of the wheelhouse machinery falls back to the
+      # directory chain for the stage's whole set. The
+      # metapackage installs in stage 2 only when the full
+      # set stands installed by its end — its exact pins
+      # would otherwise send pip to the index for the
+      # distributions a partial selection stands down; on
+      # a partial selection the umbrella proof stands down
+      # with the set (publish.yml verifies the umbrella in
+      # a clean venv, the release course's form), and no
+      # suite reads the metapackage's presence — its own
+      # test is stdlib over the tree's declarations.
+      - name: Install the derivation's set (stage 1 of the tree install, over the wheelhouse)
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
         run: |
           set -euo pipefail
-          python3 - > "$RUNNER_TEMP/install-order.txt" <<'PYEOF'
+          cat > "$RUNNER_TEMP/install-stage.py" <<'PYEOF'
+          import hashlib
           import os
           import re
+          import subprocess
           import sys
           import tomllib
           from pathlib import Path
+
+          TEMP = Path(os.environ["RUNNER_TEMP"])
+          HOUSE = TEMP / "gameright-wheelhouse"
+          MARKER = TEMP / "install-stage1-done.txt"
+          STAGE = sys.argv[1] if len(sys.argv) > 1 else ""
 
 
           def norm(name):
@@ -780,83 +821,351 @@ jobs:
               return norm(m.group(1).rstrip("._-")) if m else ""
 
 
-          pkgs = {}
-          build_requires = []
-          for p in sorted(Path("packages").iterdir()):
-              py = p / "pyproject.toml"
-              if not py.is_file():
-                  continue
-              data = tomllib.loads(py.read_text(encoding="utf-8"))
-              pkgs[norm(data["project"]["name"])] = (
-                  p.name,
-                  data["project"].get("dependencies", []),
+          def tree_hash(path):
+              # The wheel's inputs, and nothing else: the declaration,
+              # the readme and license it names, and the src tree the
+              # build draws from (package-data stands inside it). A
+              # change outside that set — a test, a weights file —
+              # leaves the wheel byte-identical, so it leaves the
+              # hash standing.
+              h = hashlib.sha256()
+              for f in sorted(path.rglob("*")):
+                  if not f.is_file():
+                      continue
+                  rel = f.relative_to(path).as_posix()
+                  parts = rel.split("/")
+                  if "__pycache__" in parts or any(
+                      part.endswith(".egg-info") for part in parts
+                  ):
+                      continue
+                  if rel.endswith((".pyc", ".pyo")):
+                      continue
+                  if rel not in ("pyproject.toml", "README.md", "LICENSE") and (
+                      not parts or parts[0] != "src"
+                  ):
+                      continue
+                  h.update(rel.encode("utf-8"))
+                  h.update(b"\0")
+                  h.update(f.read_bytes())
+                  h.update(b"\0")
+              return h.hexdigest()
+
+
+          def meta_hash():
+              # The metapackage's wheel carries its declaration and
+              # the two documents its build names beside it — the
+              # same three files the changes job's install copies.
+              h = hashlib.sha256()
+              for name in ("pyproject.toml", "README.md", "LICENSE"):
+                  h.update(name.encode("utf-8"))
+                  h.update(b"\0")
+                  h.update(Path(name).read_bytes())
+                  h.update(b"\0")
+              return h.hexdigest()
+
+
+          def run(cmd):
+              print("+ " + " ".join(str(c) for c in cmd), flush=True)
+              return subprocess.run([str(c) for c in cmd]).returncode
+
+
+          def main():
+              pkgs = {}
+              build_requires = []
+              for p in sorted(Path("packages").iterdir()):
+                  py = p / "pyproject.toml"
+                  if not py.is_file():
+                      continue
+                  data = tomllib.loads(py.read_text(encoding="utf-8"))
+                  pkgs[norm(data["project"]["name"])] = (
+                      p.name,
+                      p,
+                      data["project"].get("dependencies", []),
+                  )
+                  for req in data.get("build-system", {}).get("requires", []):
+                      if req not in build_requires:
+                          build_requires.append(req)
+              root_data = tomllib.loads(
+                  Path("pyproject.toml").read_text(encoding="utf-8")
               )
-              for req in data.get("build-system", {}).get("requires", []):
+              for req in root_data.get("build-system", {}).get("requires", []):
                   if req not in build_requires:
                       build_requires.append(req)
-          root_data = tomllib.loads(
-              Path("pyproject.toml").read_text(encoding="utf-8")
-          )
-          for req in root_data.get("build-system", {}).get("requires", []):
-              if req not in build_requires:
-                  build_requires.append(req)
-          Path(os.environ["RUNNER_TEMP"], "build-requires.txt").write_text(
-              "".join(req + "\n" for req in build_requires),
-              encoding="utf-8",
-          )
-
-          internal = {}
-          for name, (dirname, deps) in pkgs.items():
-              internal[name] = sorted(
-                  {d for d in (dep_name(s) for s in deps) if d in pkgs and d != name}
-              )
-
-          order, placed, remaining = [], set(), dict(internal)
-          while remaining:
-              ready = sorted(
-                  n for n, ds in remaining.items() if all(d in placed for d in ds)
-              )
-              if not ready:
-                  stuck = ", ".join(sorted(remaining))
-                  print(
-                      "::error::The declared GameRight dependencies form a cycle; "
-                      f"no install order exists. Stuck packages: {stuck}. "
-                      "Break the cycle in the packages' pyproject.toml declarations.",
-                      file=sys.stderr,
+              internal = {
+                  n: sorted(
+                      {d for d in (dep_name(s) for s in deps) if d in pkgs and d != n}
                   )
-                  sys.exit(1)
-              nxt = ready[0]
-              order.append(nxt)
-              placed.add(nxt)
-              del remaining[nxt]
+                  for n, (_, _, deps) in pkgs.items()
+              }
+              order, placed, remaining = [], set(), dict(internal)
+              while remaining:
+                  ready = sorted(
+                      n for n, ds in remaining.items() if all(d in placed for d in ds)
+                  )
+                  if not ready:
+                      stuck = ", ".join(sorted(remaining))
+                      print(
+                          "::error::The declared GameRight dependencies form a "
+                          "cycle; no install order exists. Stuck packages: "
+                          f"{stuck}. Break the cycle in the packages' "
+                          "pyproject.toml declarations.",
+                          file=sys.stderr,
+                      )
+                      return 1
+                  nxt = ready[0]
+                  order.append(nxt)
+                  placed.add(nxt)
+                  del remaining[nxt]
+              for name in order:
+                  deps = internal[name]
+                  if deps:
+                      reason = (
+                          "installs after "
+                          + ", ".join(deps)
+                          + " — its declared GameRight deps, which pip must "
+                          "find already installed"
+                      )
+                  else:
+                      reason = "declares no GameRight deps"
+                  print(f"Derived install order: {name} — {reason}", file=sys.stderr)
 
-          for name in order:
-              deps = internal[name]
-              if deps:
-                  reason = (
-                      "installs after "
-                      + ", ".join(deps)
-                      + " — its declared GameRight deps, which pip must find "
-                      "already installed"
+              def close_over(names):
+                  seen, stack = set(), list(names)
+                  while stack:
+                      n = stack.pop()
+                      if n in seen or n not in pkgs:
+                          continue
+                      seen.add(n)
+                      stack.extend(internal[n])
+                  return seen
+
+              if STAGE == "stage1":
+                  # The derivation's own set: gameright-prove's source
+                  # imports only gameright.core and gameright.prove,
+                  # and every consumer standing between here and the
+                  # selection (the two standing roads, the base-ref
+                  # fetch) needs no more.
+                  want = close_over({"gameright-core", "gameright-prove"})
+                  with_meta = False
+              elif STAGE == "stage2":
+                  done = set()
+                  if MARKER.is_file():
+                      done = {
+                          line
+                          for line in MARKER.read_text(encoding="utf-8").splitlines()
+                          if line
+                      }
+                  if os.environ.get("EVENT_NAME") == "pull_request":
+                      selected = None
+                      try:
+                          selected = [
+                              line.strip()
+                              for line in (TEMP / "selected-suites.txt")
+                              .read_text(encoding="utf-8")
+                              .splitlines()
+                              if line.strip()
+                          ]
+                      except OSError:
+                          selected = None
+                      if selected is None:
+                          print(
+                              "The selection stands unreadable, so stage 2 "
+                              "installs the whole remaining set (fail-closed, "
+                              "exactly as the single stage did)."
+                          )
+                          want = set(pkgs)
+                      else:
+                          want = set()
+                          for entry in selected:
+                              if entry == "tests":
+                                  # The root suite's files import every
+                                  # distribution in the tree.
+                                  want |= set(pkgs)
+                              elif entry.startswith("packages/") and entry.endswith(
+                                  "/tests"
+                              ):
+                                  want.add(norm(entry.split("/")[1]))
+                              else:
+                                  print(
+                                      f"The selection names a suite stage 2 "
+                                      f"cannot map ({entry}), so stage 2 "
+                                      "installs the whole remaining set "
+                                      "(fail-closed)."
+                                  )
+                                  want = set(pkgs)
+                                  break
+                          want = close_over(want)
+                  else:
+                      want = set(pkgs)
+                  want -= done
+                  # The metapackage's exact pins would send pip to the
+                  # index for any distribution not standing installed,
+                  # so the umbrella installs only when the full set
+                  # stands installed by this stage's end.
+                  with_meta = set(pkgs) <= (want | done)
+              else:
+                  print(f"::error::Unknown install stage: {STAGE!r}", file=sys.stderr)
+                  return 1
+
+              def directory_install(names, meta):
+                  # The pre-#2374 chain, kept as the fallback form:
+                  # the declared build requirements once into the
+                  # ambient environment, then each package from its
+                  # directory in derived order, the metapackage last.
+                  for req in build_requires:
+                      if run(["python3", "-m", "pip", "install", req]) != 0:
+                          return 1
+                  for name in order:
+                      if name not in names:
+                          continue
+                      print(f"::group::Install {pkgs[name][0]} (directory form)")
+                      rc = run(
+                          [
+                              "python3",
+                              "-m",
+                              "pip",
+                              "install",
+                              "--no-build-isolation",
+                              f"./packages/{pkgs[name][0]}",
+                          ]
+                      )
+                      print("::endgroup::")
+                      if rc != 0:
+                          return rc
+                  if meta:
+                      print(
+                          "::group::Install the gameright package "
+                          "(the pure metapackage, directory form)"
+                      )
+                      rc = run(
+                          ["python3", "-m", "pip", "install", "--no-build-isolation", "."]
+                      )
+                      print("::endgroup::")
+                      if rc != 0:
+                          return rc
+                  return 0
+
+              def wheelhouse_install(names, meta):
+                  # Returns 0 on success, None when the wheelhouse
+                  # machinery itself failed and the stage must fall
+                  # back to the directory chain for its whole set.
+                  targets = []
+                  for name in order:
+                      if name in names:
+                          dirname, path, _ = pkgs[name]
+                          targets.append((name, dirname, tree_hash(path), path))
+                  if meta:
+                      targets.append(("gameright", "gameright-meta", meta_hash(), None))
+                  wheels = []
+                  missing = []
+                  for name, dirname, digest, _ in targets:
+                      slot = HOUSE / dirname / digest
+                      house_dir = HOUSE / dirname
+                      if house_dir.is_dir():
+                          # Three generations stand per package:
+                          # diverging trees (a PR's merge tree,
+                          # main advancing under it) hash the
+                          # same package differently, and a prune
+                          # to the current hash alone evicts the
+                          # other tree's wheel on every save, so
+                          # each tree pays the other's rebuilds.
+                          # The current slot and the two newest
+                          # others stand; the rest go.
+                          slots = sorted(
+                              (d for d in house_dir.iterdir() if d.is_dir()),
+                              key=lambda d: d.stat().st_mtime,
+                              reverse=True,
+                          )
+                          others = [d.name for d in slots if d.name != digest]
+                          keep = {digest, *others[:2]}
+                          for stale in slots:
+                              if stale.name not in keep:
+                                  for f in stale.iterdir():
+                                      f.unlink()
+                                  stale.rmdir()
+                      found = sorted(slot.glob("*.whl")) if slot.is_dir() else []
+                      if found:
+                          print(
+                              f"Wheelhouse: {name} — a wheel stands for this "
+                              f"tree (hash {digest[:12]})."
+                          )
+                          wheels.append(found[0])
+                      else:
+                          print(
+                              f"Wheelhouse: {name} — no wheel stands for this "
+                              f"tree (hash {digest[:12]}); it is built here."
+                          )
+                          missing.append((name, dirname, slot))
+                  if missing:
+                      for req in build_requires:
+                          if run(["python3", "-m", "pip", "install", req]) != 0:
+                              return None
+                      for name, dirname, slot in missing:
+                          slot.mkdir(parents=True, exist_ok=True)
+                          src = (
+                              "."
+                              if name == "gameright"
+                              else f"./packages/{pkgs[name][0]}"
+                          )
+                          print(f"::group::Build the {name} wheel")
+                          rc = run(
+                              [
+                                  "python3",
+                                  "-m",
+                                  "pip",
+                                  "wheel",
+                                  "--no-build-isolation",
+                                  "--no-deps",
+                                  "--wheel-dir",
+                                  str(slot),
+                                  src,
+                              ]
+                          )
+                          print("::endgroup::")
+                          if rc != 0:
+                              return None
+                          built = sorted(slot.glob("*.whl"))
+                          if not built:
+                              return None
+                          wheels.append(built[0])
+                  if wheels:
+                      print(
+                          "::group::Install the stage's wheels "
+                          "(one pip invocation)"
+                      )
+                      rc = run(["python3", "-m", "pip", "install"] + wheels)
+                      print("::endgroup::")
+                      if rc != 0:
+                          return None
+                  return 0
+
+              if not want and not with_meta:
+                  print(
+                      f"The {STAGE} set stands empty (the selection names "
+                      "no distribution beyond stage 1's): nothing installs."
                   )
               else:
-                  reason = "declares no GameRight deps"
-              print(f"Derived install order: {name} — {reason}", file=sys.stderr)
-              print(pkgs[name][0])
+                  rc = wheelhouse_install(want, with_meta)
+                  if rc is None:
+                      print(
+                          "The wheelhouse machinery failed, so the stage "
+                          "falls back to the directory chain for its whole "
+                          "set (fail-closed)."
+                      )
+                      rc = directory_install(want, with_meta)
+                  if rc != 0:
+                      return rc
+              if STAGE == "stage1":
+                  MARKER.write_text(
+                      "".join(n + "\n" for n in sorted(want)), encoding="utf-8"
+                  )
+              return 0
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
           PYEOF
-          echo "::group::Install the declared build requirements (the ambient build env)"
-          while read -r req; do
-            python3 -m pip install "$req"
-          done < "$RUNNER_TEMP/build-requires.txt"
-          echo "::endgroup::"
-          while read -r pkg; do
-            echo "::group::Install $pkg"
-            python3 -m pip install --no-build-isolation "./packages/$pkg"
-            echo "::endgroup::"
-          done < "$RUNNER_TEMP/install-order.txt"
-          echo "::group::Install the gameright package (the pure metapackage)"
-          python3 -m pip install --no-build-isolation .
-          echo "::endgroup::"
+          python3 "$RUNNER_TEMP/install-stage.py" stage1
 
       # Issue #2090 (act 4): the merged head's road — the second
       # half of the standing full-verdicts read, judged after
@@ -1256,9 +1565,6 @@ jobs:
           install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
-      - name: Prove the declared deps are present
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
-        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
       # ref is fetched in the checks workflow's standing
@@ -1321,6 +1627,22 @@ jobs:
           BASE_BRANCH: ${{ github.base_ref }}
         run: |
           python3 -m gameright prove affected-tests --root . --base "origin/$BASE_BRANCH" --pr --suites-out "$RUNNER_TEMP/selected-suites.txt"
+
+      # Issue #2374: stage 2 of the tree install, standing
+      # here because the selection does not exist until the
+      # derivation above names it. Its gate is the
+      # aggregated step's own (without always()): a run the
+      # standing verdicts stood down installs nothing more.
+      - name: Install the selection's set (stage 2 of the tree install, over the wheelhouse)
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.standingmergeup.outputs.standing != 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ -f "$RUNNER_TEMP/install-stage.py" ]; then
+            python3 "$RUNNER_TEMP/install-stage.py" stage2
+          else
+            echo "Stage 1 wrote no install script, so no suite stands to run under this stage: stage 2 stands down."
+          fi
       # Issue #2206: the exercise below is gated on its
       # inputs. Its verdict can change only when its inputs
       # change — the declarations (any pyproject.toml,
@@ -1338,7 +1660,23 @@ jobs:
       # dispatch no selection exists, this step does not
       # run, and the exercise runs as it always has (its
       # gate below reads an affirmative stand-down only).
-      - name: Name the conditional-deps exercise's ground
+      # Issue #2211: the apt chain below is gated on the
+      # same ground. Nothing in the tree install, the fetch
+      # or the derivation consumes what apt installs, so the
+      # chain stands below this step and opens only when a
+      # consumer stands in the run: the exercise (its gated
+      # suites shell out to the same programs) or a selected
+      # suite whose toolset's own deps manifest declares a
+      # program the apt recipes provide — the consumption
+      # record the deps system's call-site guard keeps
+      # honest. On a selection naming no such suite the
+      # chain stands down whole (the lists fetch with it:
+      # freshness is judged only when there is an install
+      # to judge), and the deps proof below stands down on
+      # the same output — its verdict on the apt-provided
+      # programs stands earned on this derivation, the
+      # exercise's own form.
+      - name: Name the gates' ground (the exercise and the apt chain)
         id: condgate
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && github.event_name == 'pull_request'
         env:
@@ -1350,15 +1688,19 @@ jobs:
           from pathlib import Path
 
 
-          def emit(exercise, reason):
+          def emit(exercise, reason, apt, apt_reason):
               print(reason)
+              print(apt_reason)
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
                   fh.write("exercise=" + ("true" if exercise else "false") + "\n")
                   fh.write("reason=" + reason + "\n")
+                  fh.write("apt=" + ("true" if apt else "false") + "\n")
+                  fh.write("apt_reason=" + apt_reason + "\n")
               target = os.environ.get("GITHUB_STEP_SUMMARY")
               if target:
                   with open(target, "a", encoding="utf-8") as fh:
                       fh.write("## Conditional-deps exercise gate (issue #2206)\n\n" + reason + "\n")
+                      fh.write("## Apt chain gate (issue #2211)\n\n" + apt_reason + "\n")
 
 
           try:
@@ -1380,9 +1722,23 @@ jobs:
                   )
               ]
               if declarations:
-                  emit(True, "The conditional-deps exercise runs: the change set names its declaration surface — " + ", ".join(sorted(declarations)) + ".")
+                  emit(
+                      True,
+                      "The conditional-deps exercise runs: the change set names its declaration surface — " + ", ".join(sorted(declarations)) + ".",
+                      True,
+                      "The apt chain runs: the exercise runs, and its gated suites shell out to the programs the chain installs.",
+                  )
               else:
-                  from gameright.prove.affectedrun import _suite_of, load_declaration
+                  from gameright.core.ciprovision.read import (
+                      APT_RECIPES,
+                      tree_manifest_sources,
+                  )
+                  from gameright.core.deps import CARRIED_OWNER, parse_manifest
+                  from gameright.prove.affectedrun import (
+                      _suite_of,
+                      all_test_files,
+                      load_declaration,
+                  )
                   from gameright.prove.conddeps.declarations import Attribution, read_distributions
                   from gameright.prove.conddeps.scan import declared_sets, gated_suites
 
@@ -1401,13 +1757,121 @@ jobs:
                       for suite in gated_suites(root, cset, attribution):
                           gated.add(_suite_of(decl, os.path.relpath(suite, root)))
                   opened = sorted(gated & selection)
+                  # The apt chain's consumers, derived from
+                  # the tree's own deps manifests: a toolset
+                  # whose manifest declares a program the apt
+                  # recipes provide owns the suites under its
+                  # test tree (the carried manifest owns the
+                  # root tests and the core package's).
+                  apt_suites = set()
+                  for owner, mpath in tree_manifest_sources(root):
+                      manifest = parse_manifest(
+                          mpath.read_text(encoding="utf-8")
+                      )
+                      if not any(
+                          d.kind == "program" and d.name in APT_RECIPES
+                          for d in manifest
+                      ):
+                          continue
+                      prefixes = (
+                          ("tests/", "packages/gameright-core/")
+                          if owner == CARRIED_OWNER
+                          else (f"packages/{owner}/",)
+                      )
+                      for t in all_test_files(root, decl):
+                          if str(t).startswith(prefixes):
+                              apt_suites.add(_suite_of(decl, str(t)))
+                  apt_opened = sorted(apt_suites & selection)
                   if opened:
-                      emit(True, "The conditional-deps exercise runs: the selection names suites gated on a declared set — " + ", ".join(opened) + ".")
+                      exercise_reason = "The conditional-deps exercise runs: the selection names suites gated on a declared set — " + ", ".join(opened) + "."
                   else:
-                      emit(False, "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps.toml, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs.")
+                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps.toml, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
+                  if opened:
+                      emit(
+                          True,
+                          exercise_reason,
+                          True,
+                          "The apt chain runs: the exercise runs, and its gated suites shell out to the programs the chain installs.",
+                      )
+                  elif apt_opened:
+                      emit(
+                          False,
+                          exercise_reason,
+                          True,
+                          "The apt chain runs: the selection names suites that consume an apt-provided program — " + ", ".join(apt_opened) + ".",
+                      )
+                  else:
+                      emit(
+                          False,
+                          exercise_reason,
+                          False,
+                          "The apt chain stands down: the selection names no suite that consumes an apt-provided program (the tree's deps manifests name these suites as the consumers: " + (", ".join(sorted(apt_suites)) or "none") + ") and the exercise stands down, so no suite in this run shells out to what the chain installs; the deps proof's verdict on those programs stands earned on this derivation.",
+                      )
           except Exception as exc:
-              emit(True, f"The conditional-deps exercise runs: its gate could not read the change set ({exc}), and a judge that cannot read stands down in favour of the run.")
+              emit(
+                  True,
+                  f"The conditional-deps exercise runs: its gate could not read the change set ({exc}), and a judge that cannot read stands down in favour of the run.",
+                  True,
+                  f"The apt chain runs: its gate could not read the selection ({exc}), and a judge that cannot read stands down in favour of the run.",
+              )
           PYEOF
+      # External deps are a repo requirement (deps.toml), not optional
+      # extras: install them before running the suite, so dep-backed
+      # tests (media clip's ffmpeg/ffprobe work, the prove gates'
+      # Godot work) actually run instead of silently skipping.
+      # Issue #2211: the chain stands here, below the gates,
+      # not above the install chain — nothing in the tree
+      # install, the fetch or the derivation consumes what it
+      # installs, and the gate step above opens it only when
+      # a consumer stands in the run (the exercise, or a
+      # selected suite whose toolset declares an apt-provided
+      # program). Its condition reads an affirmative stand-down
+      # only, so on a push or a dispatch — no gate step, no
+      # selection — the chain installs exactly as it always has.
+      # The .deb downloads are cached in a workspace-local
+      # archives dir (issue #332): the key names the runner
+      # image and the package set, so a new image or a changed
+      # set misses outright. apt stays the judge of freshness —
+      # the package lists are fetched fresh every run, and a
+      # cached .deb is installed only when its version is the
+      # one the fresh lists name; a superseded cached file is
+      # simply not used, never silently served. The image
+      # version comes from a step output, not the env context:
+      # the runner sets $ImageVersion in the shell, but the
+      # env context does not carry it (this workflow's first
+      # cached run rendered the key with the version missing —
+      # the run log is the evidence).
+      - name: Name the runner image (for the apt cache key)
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        id: runner-image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Restore the apt package archive cache
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        uses: actions/cache@v4
+        with:
+          path: .apt-cache
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
+      - name: Install declared external deps (deps.toml)
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
+          sudo apt-get update
+          sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg xvfb fontconfig tesseract-ocr
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
+          python3 -m pip install Pillow
+      # The deps proof stands below the chain it proves
+      # (issue #2211): under the gate's stand-down its
+      # verdict on the apt-provided programs stands earned
+      # on the gate's derivation — ffmpeg stands required
+      # in the media and godot-shot manifests, so a proof
+      # run under a stood-down chain would fail the job
+      # for deps no running suite consumes. Every other
+      # declared dep stands proved by its own step (the
+      # interpreter runs the job, git runs the fetches,
+      # the Godot install runs the binary).
+      - name: Prove the declared deps are present
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # Issue #2121: the declared conditional dependency sets
       # are exercised, not only judged — each set the packages'
       # extras declare is installed in an isolated venv from

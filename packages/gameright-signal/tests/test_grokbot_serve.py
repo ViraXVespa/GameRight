@@ -5,14 +5,13 @@ import datetime
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
-from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from gameright.signal.publish.domain_serve import DomainServe
 from gameright.signal.publish.domain_serve_handler import make_domain_handler
-from gameright.signal.tokens import TokenStore
 
 from domainservekit import _Http, _free_port
+from surfaceauthkit import registry
 
 
 class _MemCursor:
@@ -100,10 +99,9 @@ class TestDomainServeObservationsAndDeliveries(unittest.TestCase):
              "refs": '{"issue":9}', "created_at": now, "delivered_at": None},
         ]
         with TemporaryDirectory() as tmp:
-            tokens = TokenStore(Path(tmp) / "tokens.json")
-            tok = tokens.issue("grok-bot")
+            surfaces, signed = registry(tmp, "grok-bot")
             port = _free_port()
-            handler = make_domain_handler(domain, tokens, "whsec")
+            handler = make_domain_handler(domain, surfaces, "whsec")
             httpd = ThreadingHTTPServer(("127.0.0.1", port), handler)
             t = threading.Thread(target=httpd.serve_forever, daemon=True)
             t.start()
@@ -113,7 +111,7 @@ class TestDomainServeObservationsAndDeliveries(unittest.TestCase):
                 status, _ = unauth.call("POST", "/observations", {"kind": "started", "worker": "w1"})
                 self.assertEqual(status, 401)
 
-                client = _Http(base, token=tok)
+                client = _Http(base, signed=signed["grok-bot"])
                 status, ans = client.call("POST", "/observations", {
                     "kind": "started", "worker": "gb-1", "desk": "signal",
                     "source_key": "k-1", "occurred_at": 100.0, "summary": "boot",

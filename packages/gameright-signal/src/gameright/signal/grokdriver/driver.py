@@ -8,8 +8,8 @@ from .sessions import SessionReads
 from .reading import TranscriptRead
 
 
-class GrokBuildDriver(SessionReads, TranscriptRead, IngestionDriver):
-    """An ingestion driver over a Grok Build session
+class GrokCliDriver(SessionReads, TranscriptRead, IngestionDriver):
+    """An ingestion driver over a Grok CLI session
     store: ``root`` is the sessions folder (one working-
     directory folder per directory the surface worked in,
     one session folder per session inside it). It is
@@ -31,12 +31,12 @@ class GrokBuildDriver(SessionReads, TranscriptRead, IngestionDriver):
 
 
 def factory(root=None, journal=None, deliver=None, cursor=None) -> SurfaceAdapter:
-    """The Grok Build surface's Adapter: this driver under
+    """The Grok CLI surface's Adapter: this driver under
     the one app — the registration ``adapter_for`` builds
     from. Without a named root the store is the surface's
     own on its machine, ``~/.grok/sessions``."""
     return SurfaceAdapter(
-        SURFACE, ingestion=GrokBuildDriver(
+        SURFACE, ingestion=GrokCliDriver(
             root if root else Path.home() / ".grok" / "sessions"),
         journal=journal, deliver=deliver, cursor=cursor)
 
@@ -44,4 +44,4 @@ def factory(root=None, journal=None, deliver=None, cursor=None) -> SurfaceAdapte
 register_driver(SURFACE, factory)
 
 
-__all__ = ["GrokBuildDriver", "SURFACE", "factory"]
+__all__ = ["GrokCliDriver", "SURFACE", "factory"]

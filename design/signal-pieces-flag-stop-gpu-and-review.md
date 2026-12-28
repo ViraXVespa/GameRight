@@ -47,7 +47,13 @@ Read when: signal — The pieces: the flag stop, the GPU lane's account and the 
   attempted — a new agent starts with the stopped seat's
   reads carried forward whole and the clearance in its
   brief, the succession and its ground stated on the
-  card (the Author's ruling, 2026-12-27). Revival-first
+  card (the Author's ruling, 2026-12-27). The
+  succession act writes the stopped seat's finish in
+  the same act: the dispatch that stands the
+  successor closes the succeeded seat's record, its
+  outcome naming the succession, so the seat's row
+  does not stand open past the act that ended it
+  (GR #2298). Revival-first
   stands for the other stop species, where a seat can
   stand stopped with its turn open. On the
   page the stopped seat stands dimmed under its own mark,

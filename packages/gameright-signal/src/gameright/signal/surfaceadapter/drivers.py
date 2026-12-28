@@ -1,4 +1,5 @@
 from __future__ import annotations
+import importlib
 from .notices import accompanying_fields
 
 
@@ -118,21 +119,23 @@ class SurfaceAdapter:
 #: factory is the whole act of adding a surface.
 DRIVER_FACTORIES: dict = {}
 
+_BUILTIN = {"muse": "musedriver", "grok-cli": "grokdriver",
+            "grok-build": "clouddriver", "grok-bot": "grokbotdriver"}
+
 
 def register_driver(surface: str, factory) -> None:
     DRIVER_FACTORIES[surface] = factory
 
 
+def _load_builtin(surface: str) -> None:
+    if surface not in DRIVER_FACTORIES and surface in _BUILTIN:
+        importlib.import_module(f"..{_BUILTIN[surface]}", __package__)
+
+
 def adapter_for(surface: str, **kwargs) -> SurfaceAdapter:
     """Build the Adapter for a named surface from its
     registered drivers — the same app, whatever the surface."""
-    if surface not in DRIVER_FACTORIES:
-        if surface == "muse":
-            from .. import musedriver  # noqa: F401 — registers itself
-        elif surface == "grok-build":
-            from .. import grokdriver  # noqa: F401 — registers itself
-        elif surface == "grok-bot":
-            from .. import grokbotdriver  # noqa: F401 — registers itself
+    _load_builtin(surface)
     factory = DRIVER_FACTORIES.get(surface)
     if factory is None:
         raise ValueError(

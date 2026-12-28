@@ -45,7 +45,6 @@ def _register_hygiene(registry: Registry) -> None:
                 Arg("gate-score", type="int", default=12, help="Non-run rows at or above this score clear the near-identical bar (default 12)."),
             ),
             access="read",
-            coverage_reason="gameright-godot's test_extract_*.py files drive the extract engine (extract.run) and its gate (extract_check) over fixture trees, refusals included. extract_cmd adapts argv to that engine.",
         )
     )
 

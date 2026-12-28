@@ -1,5 +1,6 @@
 from __future__ import annotations
 from ..domainschema import schema_fingerprint
+from .conditions_declare import PICTURED, Branch
 
 
 #: The adoption's condition (GR #2048): the schema's
@@ -17,7 +18,7 @@ from ..domainschema import schema_fingerprint
 #: stands in its own module in the family's standing
 #: split (conditions_sql_stale's form), so the
 #: conditions module itself does not grow.
-_CONDITIONS_VIEW_4 = """SELECT 'schema-unadopted', 'schema_standings', s.id,
+_ADOPTION_BRANCH = """SELECT 'schema-unadopted', 'schema_standings', s.id,
        'schema',
        'the database''s last schema adoption stands at '
        || 'the form ' || left(s.statements_hash, 12)
@@ -31,3 +32,11 @@ _CONDITIONS_VIEW_4 = """SELECT 'schema-unadopted', 'schema_standings', s.id,
        s.applied_at
 FROM schema_standings s
 WHERE s.statements_hash <> '""" + schema_fingerprint() + """'"""
+
+
+#: This module's declaration (GR #2356): the
+#: adoption's kind and posture, stated once here;
+#: the composition in conditions_sql discovers it.
+BRANCHES = (
+    Branch("schema-unadopted", _ADOPTION_BRANCH, PICTURED),
+)
