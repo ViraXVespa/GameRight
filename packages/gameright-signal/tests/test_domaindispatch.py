@@ -3,8 +3,10 @@
 ``signal emit started --course`` binding that carries
 it — over a real Postgres server and a scratch repo.
 The dispatch takes a prepared tree from the pool and
-binds it to its course (the row re-keyed, the Job
-linked where one stands); the pool refills behind
+binds it to its course in its slot (GR #2361's slot
+form: the row re-keyed at the slot tree's own path,
+the slot named in the return, the Job linked where
+one stands); the pool's slots stand ready behind
 the take; a prepared tree that cannot verify is
 quarantined and the next taken; where the pool
 stands empty the dispatch-born creation stands as
@@ -107,8 +109,14 @@ class DispatchTakeTests(WorktreeQueueWorld):
         self.assertEqual(out.stdout.strip(), "seat/taken-course")
         out = _git("status", "--porcelain", cwd=path)
         self.assertEqual(out.stdout.strip(), "")
-        self.assertFalse((self.pool_root / "pool-1").exists())
-        self.assertTrue((self.pool_root / "pool-2").is_dir())
+        # The slot form (GR #2361): the tree stands in
+        # its slot, bound in place — the slot dir the
+        # take names, its tree the row's path, the
+        # second slot standing ready behind it.
+        slot = self.pool_root / "slot-1"
+        self.assertEqual(path, slot / "tree")
+        self.assertEqual(tree["slot"], str(slot))
+        self.assertTrue((self.pool_root / "slot-2").is_dir())
         standing = self._standing()
         taken = [r for r in standing if r["state"] == "taken"]
         prepped = [r for r in standing if r["state"] == "prepped"]
@@ -117,7 +125,7 @@ class DispatchTakeTests(WorktreeQueueWorld):
         self.assertEqual(taken[0]["path"], str(path))
         self.assertIsNotNone(taken[0]["taken_at"])
         self.assertIsNone(taken[0]["job_id"])
-        self.assertEqual([r["name"] for r in prepped], ["pool-2"])
+        self.assertEqual([r["name"] for r in prepped], ["slot-2"])
 
     def test_the_take_links_the_workers_open_job(self):
         seat, _repo, issue = self._seat_world()
@@ -151,27 +159,57 @@ class DispatchTakeTests(WorktreeQueueWorld):
         self.assertEqual(row["job_id"], got.job_id)
 
     def test_the_pool_refills_behind_the_take(self):
+        # Re-formed for the slot form (GR #2361): the
+        # stock is the arrangement's slots, standing
+        # taken or free — a take leaves its slot bound,
+        # the fill stands the arrangement whole behind
+        # it, and the next dispatch takes the free slot.
         self.pool.prepare(REPO, self.now)
         self._dispatch("first-course")
         self.pool.prepare(REPO, self.now + 60)
         standing = self._standing()
         prepped = [r for r in standing if r["state"] == "prepped"]
         taken = [r for r in standing if r["state"] == "taken"]
-        self.assertEqual(len(prepped), 2)
+        self.assertEqual(len(prepped), 1)
         self.assertEqual(len(taken), 1)
+        tree = self._dispatch("second-course")
+        self.assertTrue(tree["took"])
+        self.assertEqual(tree["slot"],
+                         str(self.pool_root / "slot-2"))
 
     def test_an_empty_pool_falls_back_to_the_dispatch_birth(self):
         tree = self._dispatch("fallback-course")
         self.assertTrue(tree["created"])
         self.assertFalse(tree["took"])
+        self.assertEqual(tree["slot"], "")
         rows = self._queue_rows()
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][0], "fallback-course")
         self.assertEqual(rows[0][2], "taken")
 
+    def test_a_fallback_tree_returns_into_a_slot_on_release(self):
+        # The fallback's stated limit cures itself at
+        # the return: the pool's release adopts a tree
+        # standing outside a slot into the lowest free
+        # slot (GR #2361), and the slot's row stands.
+        tree = self._dispatch("returning-course")
+        result = self.pool.release(REPO, self.now + 5,
+                                   path=tree["path"])
+        slot = self.pool_root / "slot-1"
+        self.assertEqual(result["path"], str(slot / "tree"))
+        self.assertEqual(result["slot"], str(slot))
+        self.assertFalse(Path(tree["path"]).exists())
+        standing = self._standing()
+        self.assertEqual(len(standing), 1)
+        self.assertEqual(standing[0]["state"], "prepped")
+        self.assertEqual(standing[0]["path"], str(slot / "tree"))
+        out = _git("branch", "--list", "seat/returning-course",
+                   cwd=self.clone)
+        self.assertEqual(out.stdout.strip(), "")
+
     def test_a_prepped_tree_that_cannot_verify_is_quarantined(self):
         self.pool.prepare(REPO, self.now)
-        broken = self.pool_root / "pool-1"
+        broken = self.pool_root / "slot-1" / "tree"
         (broken / ".git").write_text("not a worktree pointer\n")
         tree = self._dispatch("next-course")
         self.assertTrue(tree["took"])

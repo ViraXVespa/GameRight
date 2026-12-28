@@ -17,7 +17,7 @@ to raw frames through a pipe and counts the frames itself as
 they pass, so frame N is the Nth frame the decoder produced.
 A pinned ``scale`` keeps the frame size constant across a
 parameter change; scaling converts format — it selects nothing,
-drops nothing, duplicates nothing (``-vsync passthrough`` hands
+drops nothing, duplicates nothing (``-fps_mode passthrough`` hands
 each decoded frame through exactly once) — so the count stays
 the decoder's own.
 """
@@ -47,7 +47,7 @@ def decode_frames(path: Path, width: int, height: int):
     fsz = width * height * 3
     proc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:v:0",
-         "-vf", f"scale={width}:{height}", "-vsync", "passthrough",
+         "-vf", f"scale={width}:{height}", "-fps_mode", "passthrough",
          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     index = 0

@@ -54,14 +54,14 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(missing.fields["error"], "hook-missing")
         install_hook(self.tree.work)
         hook = self.tree.hook_path()
-        hook.write_text(hook.read_text(encoding="utf-8") + "# edited\n", encoding="utf-8")
+        hook.write_text(hook.read_text(encoding="utf-8") + "# edited\n", encoding="utf-8", newline="\n")
         drifted = install_hook(self.tree.work, check=True)
         self.assertEqual(drifted.status, "FAIL")
         self.assertEqual(drifted.fields["error"], "hook-drifted")
 
     def test_a_foreign_hook_is_never_overwritten_or_removed(self):
         hook = self.tree.hook_path()
-        hook.write_text("#!/bin/sh\necho mine\n", encoding="utf-8")
+        hook.write_text("#!/bin/sh\necho mine\n", encoding="utf-8", newline="\n")
         refused = install_hook(self.tree.work)
         self.assertEqual(refused.status, "FAIL")
         self.assertEqual(refused.fields["error"], "hook-foreign")
@@ -103,7 +103,7 @@ class HookActTests(unittest.TestCase):
         self.addCleanup(self.tree.close)
 
     def stage(self, rel, text):
-        (self.tree.work / rel).write_text(text, encoding="utf-8")
+        (self.tree.work / rel).write_text(text, encoding="utf-8", newline="\n")
         git(self.tree.work, "add", "--", rel)
 
     def test_an_ordinary_commit_passes_with_nothing_triggered(self):
@@ -150,7 +150,7 @@ class HookActTests(unittest.TestCase):
         # in test_commitrender_3.)
         self.stage("design/roadmap.yaml", roadmap_yaml("First piece, renamed"))
         (self.tree.work / "design" / "roadmap.yaml").write_text(
-            roadmap_yaml("First piece, renamed again"), encoding="utf-8"
+            roadmap_yaml("First piece, renamed again"), encoding="utf-8", newline="\n"
         )
         found = commit_render_run(self.tree.work)
         self.assertEqual(found.status, "PASS", found.lines)

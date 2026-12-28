@@ -109,12 +109,12 @@ State mutations hold one lock — fcntl.flock on POSIX,
 msvcrt.locking on Windows. A standing process is a pid
 plus its creation stamp, so a recycled pid is never
 mistaken for it: the stamp is read from /proc on Linux and
-from the process's creation time on Windows; on a platform
-offering neither read, liveness falls back to existence
+from the process's creation time on Windows and macOS; on a
+platform offering none of these reads, liveness falls back to existence
 alone — that platform's weaker form, named here rather
 than hidden. The stamp proves identity, not life, so the
 liveness read also reads the process's state — the state
-letter in /proc on Linux, the exit code on Windows — and a
+letter in /proc on Linux, libproc's status on macOS, the exit code on Windows — and a
 process read as dead (a zombie on Linux, an exited process
 on Windows) is not alive whatever its stamp says. Detachment is a new session on POSIX and a
 detached process group on Windows.

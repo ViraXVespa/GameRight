@@ -137,7 +137,9 @@ class HeavyQueueFixture(unittest.TestCase):
         proc = subprocess.run(
             [sys.executable, str(SCRIPT), "--home", str(self.home),
              *[str(a) for a in args]],
-            capture_output=True, text=True, timeout=120,
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=120,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
         if expect is not None:
             self.assertEqual(proc.returncode, expect,

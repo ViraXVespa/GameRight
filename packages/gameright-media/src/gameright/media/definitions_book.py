@@ -13,8 +13,8 @@ from gameright.core.registry import Arg, Command, Registry, stand_down
 root_arg = Arg("root", help="Tree to look in (default: the project tree the working directory is in).")
 MANIFEST_HELP = ("Panels manifest JSON: {panel_id: image} or a list of "
                  "paths / {id, file} / {id, card} objects.")
-FONT_HELP = ("Font file (default: the first Liberation/DejaVu/Noto "
-             "font found).")
+FONT_HELP = ("Font file (default: the first of the platform's "
+             "standard sans fonts found).")
 
 
 def register_panelbook(registry: Registry) -> None:

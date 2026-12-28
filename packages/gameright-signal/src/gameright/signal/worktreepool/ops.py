@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import shutil
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -17,13 +18,65 @@ class PoolRefusal(RuntimeError):
 class RepoPool:
     """One repo's pool: its primary clone, the bucket
     its trees stand in, how many trees stand prepared,
-    and the lease an assignment carries."""
+    and the lease an assignment carries. ``seats`` is
+    the surface's seat arrangement for the repo (GR
+    #2361's slot form): where it stands configured,
+    the pool stands that many slots — a standing dir
+    per seat, holding the seat's tree, its install,
+    and its scratch — and the arrangement, not the
+    standing size figure, is the stock's count."""
 
     repo: str
     clone: str
     pool_root: str
     size: int = DEFAULT_POOL_SIZE
     lease_seconds: float = DEFAULT_LEASE_SECONDS
+    seats: int = 0
+
+    @property
+    def stock(self) -> int:
+        """The standing dirs the fill stands: the seat
+        arrangement where one is configured, else the
+        standing size figure."""
+        return self.seats if self.seats > 0 else self.size
+
+    def slot_dir(self, n: int) -> str:
+        """The nth slot's standing dir under the bucket."""
+        return str(Path(self.pool_root) / f"slot-{n}")
+
+    def slot_tree(self, n: int) -> str:
+        """The nth slot's tree: the worktree standing
+        inside the slot dir, beside its storage."""
+        return str(Path(self.slot_dir(n)) / "tree")
+
+    def slot_venv(self, n: int) -> str:
+        """The nth slot's install dir: the seat's own
+        install, standing across the slot's occupants,
+        refreshed when its tree changes."""
+        return str(Path(self.slot_dir(n)) / "venv")
+
+    def slot_scratch(self, n: int) -> str:
+        """The nth slot's scratch dir: the seat's own
+        scratch, cleaned in place by the queue's acts
+        between occupants, never removed."""
+        return str(Path(self.slot_dir(n)) / "scratch")
+
+    def slot_number(self, path: str) -> int | None:
+        """The slot a path stands in, or None: a slot
+        tree's path names its slot (``slot-<n>/tree``),
+        as does the slot dir itself."""
+        parts = Path(path).parts
+        root = Path(self.pool_root).parts
+        if parts[:len(root)] != root \
+                or len(parts) <= len(root):
+            return None
+        head = parts[len(root)]
+        if not head.startswith("slot-"):
+            return None
+        try:
+            return int(head[len("slot-"):])
+        except ValueError:
+            return None
 
 
 @dataclass(frozen=True)
@@ -65,8 +118,10 @@ def load_config(path: str | Path | None,
     """A config file's pools where one stands, else
     the default shape. The file's form: ``{"repos":
     {"<repo>": {"clone": ..., "pool_root": ...,
-    "size": n, "lease_seconds": s}}}`` — each field
-    optional past the repo's name."""
+    "size": n, "lease_seconds": s, "seats": k}}}`` —
+    each field optional past the repo's name; ``seats``
+    is the surface's seat arrangement for the repo,
+    the slot form's stock count where it stands."""
     if path is None:
         return default_config(workspace)
     data = json.loads(Path(path).read_text())
@@ -83,6 +138,7 @@ def load_config(path: str | Path | None,
             lease_seconds=float(
                 spec.get("lease_seconds")
                 or DEFAULT_LEASE_SECONDS),
+            seats=int(spec.get("seats") or 0),
         )
     return PoolConfig(repos=repos)
 
@@ -135,6 +191,43 @@ class WorktreeOps:
             p for p in self.list_trees()
             if p.startswith(root)
             and Path(p).name.startswith("pool-"))
+
+    def slot_trees(self) -> list[str]:
+        """The slot trees standing in git's registry:
+        each at its slot's ``tree`` path, in slot
+        order."""
+        found = []
+        for path in self.list_trees():
+            n = self.pool.slot_number(path)
+            if n is not None and path == self.pool.slot_tree(n):
+                found.append((n, path))
+        return [path for _n, path in sorted(found)]
+
+    def stand_slot_storage(self, n: int) -> str:
+        """Stand the slot's storage: the slot dir and
+        its install and scratch dirs stand, created
+        where they do not — the dirs are the slot's
+        standing form, never removed by any act.
+        Returns the slot dir."""
+        slot = Path(self.pool.slot_dir(n))
+        (slot / "venv").mkdir(parents=True, exist_ok=True)
+        (slot / "scratch").mkdir(parents=True, exist_ok=True)
+        return str(slot)
+
+    def clean_slot_scratch(self, n: int) -> None:
+        """Clean the slot's scratch in place: every
+        entry inside it removed, the dir itself
+        standing — the queue's own cleaning act
+        between a slot's occupants (GR #2361)."""
+        scratch = Path(self.pool.slot_scratch(n))
+        if not scratch.is_dir():
+            scratch.mkdir(parents=True, exist_ok=True)
+            return
+        for entry in scratch.iterdir():
+            if entry.is_dir() and not entry.is_symlink():
+                shutil.rmtree(entry)
+            else:
+                entry.unlink()
 
     def add_tree(self, path: str, base: str) -> bool:
         Path(path).parent.mkdir(parents=True, exist_ok=True)

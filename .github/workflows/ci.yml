@@ -272,7 +272,20 @@ jobs:
       # (the same one the base-ref step performs for the
       # derivation), over both the base ref and the pull
       # request's head ref, so the composed head's parents
-      # and their merge-bases resolve locally. The judgment
+      # and their merge-bases resolve locally. Issue #2394:
+      # the loop's deepen amounts grow from a small seed
+      # (8, 16, 32, ...) rather than doubling the window
+      # from the first round (64, 128, ...). The guarantee
+      # is stability, not size: an artifact merge-base
+      # stands on a window boundary, and any deepen moves
+      # both boundaries — a merge-base that survives a
+      # deepen of 8 is no artifact, exactly as one that
+      # survives 64 — while the search for a fork outside
+      # the window still doubles each round to the same
+      # cap and the same unshallow terminal. The priced
+      # mass was the mandatory first deepen: prev starts
+      # empty, so every run paid a window-doubling round
+      # purely to see the base stand still. The judgment
       # itself is bounded — compositions read to a fixed
       # depth, check runs read per commit — and every
       # failure of the read emits standing=false and exits
@@ -291,7 +304,7 @@ jobs:
           spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
           hspec="+refs/heads/$HEAD_BRANCH:refs/remotes/origin/pr-head"
           git fetch --no-tags --depth=32 origin "$spec" "$hspec"
-          depth=32
+          deepen=4
           prev=""
           while true; do
             mb="$(git merge-base "$base" HEAD || true)"
@@ -304,11 +317,11 @@ jobs:
             fi
             prev="$mb"
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-              if [ "$depth" -gt 4096 ]; then
+              if [ "$deepen" -gt 4096 ]; then
                 git fetch --no-tags --unshallow origin "$spec" "$hspec"
               else
-                depth=$((depth * 2))
-                git fetch --no-tags --deepen=$depth origin "$spec" "$hspec"
+                deepen=$((deepen * 2))
+                git fetch --no-tags --deepen=$deepen origin "$spec" "$hspec"
               fi
             else
               break
@@ -695,7 +708,11 @@ jobs:
       # stands under its package's tree hash and is used
       # only when the tree in front of the run hashes to
       # the same value, so a restored wheel can only ever
-      # be the wheel of the tree it names.
+      # be the wheel of the tree it names. Three hash
+      # generations stand per package (the install script
+      # keeps the newest three), so a PR's merge tree and
+      # the main advancing under it do not evict each
+      # other's wheels on every save.
       - name: Restore the wheelhouse cache
         uses: actions/cache@v4
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
@@ -1058,8 +1075,24 @@ jobs:
                       slot = HOUSE / dirname / digest
                       house_dir = HOUSE / dirname
                       if house_dir.is_dir():
-                          for stale in house_dir.iterdir():
-                              if stale.is_dir() and stale.name != digest:
+                          # Three generations stand per package:
+                          # diverging trees (a PR's merge tree,
+                          # main advancing under it) hash the
+                          # same package differently, and a prune
+                          # to the current hash alone evicts the
+                          # other tree's wheel on every save, so
+                          # each tree pays the other's rebuilds.
+                          # The current slot and the two newest
+                          # others stand; the rest go.
+                          slots = sorted(
+                              (d for d in house_dir.iterdir() if d.is_dir()),
+                              key=lambda d: d.stat().st_mtime,
+                              reverse=True,
+                          )
+                          others = [d.name for d in slots if d.name != digest]
+                          keep = {digest, *others[:2]}
+                          for stale in slots:
+                              if stale.name not in keep:
                                   for f in stale.iterdir():
                                       f.unlink()
                                   stale.rmdir()
@@ -1576,30 +1609,48 @@ jobs:
         run: |
           base="origin/$BASE_BRANCH"
           spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
-          git fetch --no-tags --depth=32 origin "$spec"
-          depth=32
-          prev=""
-          while true; do
-            mb="$(git merge-base "$base" HEAD || true)"
-            if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
-              break
-            fi
-            if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
-              echo "No merge base between $base and HEAD even with full history." >&2
-              exit 1
-            fi
-            prev="$mb"
-            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-              if [ "$depth" -gt 4096 ]; then
-                git fetch --no-tags --unshallow origin "$spec"
-                git fetch --no-tags --unshallow origin "+$HEAD_REF:refs/remotes/origin/pr-head"
-              else
-                depth=$((depth * 2))
-                git fetch --no-tags --deepen=$depth origin "$spec"
-                git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+          # Issue #2390: the standing verdicts read above runs
+          # this step's own deepen dance over the same base ref
+          # and HEAD, to a merge base stable across a doubling —
+          # its gate is a superset of this step's and it stands
+          # earlier in the job, so on every head this step runs
+          # on, that dance has already fetched exactly the
+          # history the derivation's diff reads (the merge base
+          # and HEAD's ancestry back to it, nothing below it).
+          # When the merge base already resolves, the fetch
+          # below would only re-pay its round trips — three
+          # fetches at minimum, since the loop needs a second
+          # pass to see the base stand still — and deepen
+          # history the diff never reads. The dance stands
+          # whole below as the fallback for any head the
+          # standing read did not deepen.
+          prev="$(git merge-base "$base" HEAD || true)"
+          if [ -z "$prev" ]; then
+            git fetch --no-tags --depth=32 origin "$spec"
+            depth=32
+            prev=""
+            while true; do
+              mb="$(git merge-base "$base" HEAD || true)"
+              if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+                break
               fi
-            fi
-          done
+              if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+                echo "No merge base between $base and HEAD even with full history." >&2
+                exit 1
+              fi
+              prev="$mb"
+              if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+                if [ "$depth" -gt 4096 ]; then
+                  git fetch --no-tags --unshallow origin "$spec"
+                  git fetch --no-tags --unshallow origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+                else
+                  depth=$((depth * 2))
+                  git fetch --no-tags --deepen=$depth origin "$spec"
+                  git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+                fi
+              fi
+            done
+          fi
           echo "merge-base $base...HEAD = $prev"
       - name: Affected suites (the selection the change set derives)
         if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request' && steps.standing.outputs.standing != 'true' && steps.standingmergeup.outputs.standing != 'true'

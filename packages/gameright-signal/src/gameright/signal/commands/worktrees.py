@@ -60,12 +60,15 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
         config = load_config(getattr(args, "config", None),
                              workspace)
         repo = getattr(args, "repo", None) or ""
-        if repo and getattr(args, "size", None):
+        if repo and (getattr(args, "size", None)
+                     or getattr(args, "seats", None)):
             pool_repo = config.repo(repo)
             config.repos[repo] = _replace(
                 pool_repo,
                 size=int(getattr(args, "size", None)
                          or pool_repo.size),
+                seats=int(getattr(args, "seats", None)
+                          or pool_repo.seats),
             )
         pool = DomainPool(config, db)
         now = time.time()
@@ -105,8 +108,8 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
             acts = pool.prepare(repo, now)
             lines = [
                 f"{a['action']}: {a['path']}" for a in acts
-            ] or [f"{repo}'s pool already stands at its "
-                  f"configured size"]
+            ] or [f"{repo}'s slots already stand at "
+                  f"their configured arrangement"]
             return _emit(ctx, Found(
                 lines=lines, status="PASS",
                 fields={"acts": acts}))
