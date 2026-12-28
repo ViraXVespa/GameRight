@@ -158,3 +158,36 @@ class DeskPullQueuePostgresTests(unittest.TestCase):
         self.assertEqual(
             deskqueue.standings(self.db, "Grok Build"),
             [])
+
+    def test_a_stand_wakes_the_domain_channel(self):
+        # The queue's wake (the delivery trigger's
+        # form): a stand fires the domain channel
+        # notice naming the table and the desk, so
+        # the feeding driver is woken by the write,
+        # never by a poll. A state change (the
+        # release) fires it again.
+        import json
+
+        self.db.execute("LISTEN gameright_domain")
+        self.db.commit()
+        held = deskqueue.stand_item(
+            self.db, "Grok Build", "Work DD #1062.",
+            ["DD #1062"], held=True)
+        self.db.commit()
+        notes = list(self.db.notifies(timeout=5))
+        payloads = [
+            json.loads(note.payload) for note in notes
+            if note.channel == "gameright_domain"]
+        self.assertIn(
+            {"id": held[0], "key": "Grok Build",
+             "table": "desk_queue"}, payloads)
+        deskqueue.release_item(self.db, "Grok Build", held[0])
+        self.db.commit()
+        notes = list(self.db.notifies(timeout=5))
+        payloads = [
+            json.loads(note.payload) for note in notes
+            if note.channel == "gameright_domain"]
+        self.assertIn(
+            {"id": held[0], "key": "Grok Build",
+             "table": "desk_queue"}, payloads)
+        self.db.rollback()
