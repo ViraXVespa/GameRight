@@ -142,7 +142,7 @@ def resolve_position(spec: str, meta: dict) -> tuple[str, int]:
 def _grab(source: Path, index: int, dest: Path) -> None:
     """Extract exactly frame ``index`` of ``source`` as a PNG."""
     _run(["-i", str(source), "-vf", f"select='eq(n\\,{index})'",
-          "-vsync", "vfr", "-frames:v", "1", str(dest)])
+          "-fps_mode", "vfr", "-frames:v", "1", str(dest)])
 
 
 def build_frames(root: Path, source: Path, specs: list[str],

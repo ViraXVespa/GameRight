@@ -88,6 +88,12 @@ def now_iso():
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+def queue_order(job):
+    """Submission order: jobs stamped in the same second keep
+    the sequence they were saved in (issue #2378)."""
+    return (job["created_at"], job.get("seq", 0), job["id"])
+
+
 def die(msg):
     print(f"heavy-queue: {msg}", file=sys.stderr)
     sys.exit(2)

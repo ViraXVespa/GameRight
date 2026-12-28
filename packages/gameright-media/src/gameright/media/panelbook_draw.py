@@ -14,13 +14,16 @@ per platform (issue #946): off Windows, the well-known system
 paths of the Liberation, DejaVu and Noto families; on Windows,
 the system font directory and the per-user font directory, and
 the faces Windows carries (Arial, Segoe UI, Tahoma, Verdana —
-Arial first, the platform's Liberation-metric sans).
+Arial first, the platform's Liberation-metric sans); on macOS,
+the system's Supplemental and Library font folders and the
+user's own, with Arial first (issue #2364).
 """
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
+from gameright.core import platformfact
 from gameright.core.platformfact import is_windows
 
 from .clip import ClipError
@@ -47,10 +50,26 @@ _FONT_FILES_WINDOWS = {
 }
 
 
+_FONT_FILES_MACOS = {
+    "bold": ("Arial Bold.ttf", "Verdana Bold.ttf", "Tahoma Bold.ttf"),
+    "italic": ("Arial Bold Italic.ttf", "Verdana Bold Italic.ttf"),
+    "regular": ("Arial.ttf", "Verdana.ttf", "Tahoma.ttf"),
+}
+
+
+def _is_macos() -> bool:
+    return platformfact.detect_platform() == "macos"
+
+
 def _font_dirs() -> tuple[Path, ...]:
     """The running platform's font directories, in search
     order: on Windows the system font directory, then the
-    per-user one; everywhere else the standing POSIX paths."""
+    per-user one; on macOS the system folders, then the
+    user's; everywhere else the standing POSIX paths."""
+    if _is_macos():
+        return (Path("/System/Library/Fonts/Supplemental"),
+                Path("/Library/Fonts"),
+                Path.home() / "Library" / "Fonts")
     if is_windows():
         windir = Path(os.environ.get("WINDIR") or r"C:\Windows")
         local = Path(os.environ.get("LOCALAPPDATA")
@@ -63,6 +82,8 @@ def _font_dirs() -> tuple[Path, ...]:
 def _font_files(which: str) -> tuple[str, ...]:
     """The face file names a style searches for, on the
     running platform."""
+    if _is_macos():
+        return _FONT_FILES_MACOS[which]
     if is_windows():
         return _FONT_FILES_WINDOWS[which]
     return _FONT_FILES[which]
