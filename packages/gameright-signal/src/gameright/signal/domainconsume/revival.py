@@ -81,6 +81,8 @@ class RevivalConsumer(WakeReread):
 
     CHANNELS = (domainwake.WAKE_CHANNEL, DOMAIN)
 
+    CONNECTION_NAME = "consumer-revival"
+
     def _act(self, notices, dead):
         result = RevivalResult(dead_letters=list(dead))
         rows = self._rows(
