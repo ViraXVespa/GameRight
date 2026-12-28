@@ -8,7 +8,7 @@ from .standup import _cmd
 def _register_7(registry: Registry) -> None:
     registry.register(_cmd(
         "surface-setup",
-        "Set up this machine's surface: declare its key, sign in with its credential method, and generate the verifier whose hash the deployment enrols. With no --surface, list the surfaces.",
+        "Set up this machine's surface: declare its key, sign in with its credential method, and generate its verifier; enrolment completes at its first verified presentation. With no --surface, list the surfaces.",
         "surface_setup_cmd",
         args=(
             Arg("surface", help="The surface key: muse, grok-cli, grok-build or grok-bot."),

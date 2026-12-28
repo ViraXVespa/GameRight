@@ -1,5 +1,5 @@
 """The guided setup form (GR #1556): the defaults the guide
-states, made by the act — the local surface enrolled when no
+states, made by the act — the local surface named when no
 agents are named, and the walk's next steps printed
 in order. The guided form declares the domain layer itself
 (GR #2037 — the one deployment form that stands); the
@@ -60,6 +60,10 @@ class GuidedSetupTests(unittest.TestCase):
         page_at = text.index("See the chain on its page")
         assert populate_at < serve_at < enroll_at < page_at
         assert "http://127.0.0.1:8790/" in text[page_at:]
+        # The walk carries no host enroll step (GR #2406,
+        # slice 4): enrolment completes at the surface's
+        # first verified presentation.
+        assert "surface enroll" not in text
 
     def test_setup_prepares_every_named_surface(self):
         root = self.tmp_path / "deployment"

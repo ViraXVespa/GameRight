@@ -26,7 +26,8 @@ The choices the guided form makes for you, stated:
   names the shape.
 - **Your Muse is the first surface**, `muse`. (`--agents`
   names others.) Each surface has its own credential;
-  step 5 enrols and signs in this one.
+  step 5 signs this one in; it enrols at its first
+  verified presentation.
 - **The surfaces** are rows in the layer's `surfaces`
   table: Muse, Grok CLI, Grok Build and Grok Bot.
 

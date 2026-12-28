@@ -68,9 +68,10 @@ says ViraXVespa; the token's acts say the integration.
    verified presentation, the serve recording the
    subject, audience and repositories from the token
    itself ([signal-surface-auth.md](signal-surface-auth.md),
-   GR #2406). The `surface enroll` line setup prints
-   stands only as the confirmation form an operator
-   may record after the fact.
+   GR #2406). Setup prints no enroll line: the
+   `surface enroll` act stands only as the confirmation
+   form an operator may record after the fact, on a row
+   already enrolled.
 
    No secret is stored on the agent's machine. Its
    shape and desk are its row in the layer's
