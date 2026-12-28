@@ -14,7 +14,13 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     route was a hand-written row. The row's shape
     is the consumers' own; the read layer's
     presentation trigger wakes the addressed
-    desk's listener on the insert. The DSN comes
+    desk's listener on the insert. The row carries
+    its sender (GR #2271, slice 1) where the caller
+    stands configured as a surface: the surface
+    configuration's own key, resolved against the
+    surfaces table by the write and refused whole
+    when the key does not stand enrolled — never a
+    name typed as the sender. The DSN comes
     from --dsn, from a deployment that declares
     the domain layer, or from the DSN environment
     variable; it is never printed."""
@@ -30,6 +36,30 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
                    "the notice itself, and the write "
                    "refuses without either"],
             status="FAIL", fields={"ok": False}))
+    # The sender (GR #2271, slice 1): the surface
+    # speaking, taken from the caller's own surface
+    # configuration — the identity the caller stands
+    # configured as on this machine, never a name
+    # typed as the sender. Where a configuration was
+    # named and cannot be read, the write refuses in
+    # plain words; where none stands at all, the
+    # write stands sender-less, the crossing's form.
+    # A resolved key the layer does not hold
+    # enrolled is refused by the write itself.
+    from gameright.core.surfacecredential import (
+        CredentialProblem, load as load_surface)
+
+    named = str(getattr(ctx.args, "surface", "") or "").strip()
+    sender = None
+    try:
+        _path, config = load_surface(named or None)
+        sender = str(config.get("surface") or "") or None
+    except CredentialProblem as exc:
+        if named:
+            return _emit(ctx, Found(
+                lines=[f"the named surface configuration "
+                       f"cannot stand as the sender: {exc}"],
+                status="FAIL", fields={"ok": False}))
     import json
 
     refs_text = str(getattr(ctx.args, "refs", "") or "").strip()
@@ -51,20 +81,30 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
         return _emit(ctx, refusal)
     assert db is not None
     try:
-        from ..domainwrite.deliveries import write_delivery
+        from ..domainwrite.deliveries import (
+            UnenrolledSender, write_delivery)
 
-        row = write_delivery(db, desk, kind, summary, refs)
+        row = write_delivery(db, desk, kind, summary, refs,
+                             sender=sender)
         db.commit()
         return _emit(ctx, Found(
             lines=[f"the delivery stands addressed: "
                    f"row {row[0]} to desk {row[1]}, "
-                   f"kind {row[2]} — standing in its "
+                   f"kind {row[2]}"
+                   + (f", from {row[6]}" if row[6] else "")
+                   + " — standing in its "
                    f"pending set until its listener's "
                    f"ack marks it delivered"],
             status="PASS",
             fields={"ok": True, "delivery_id": row[0],
                     "desk": row[1], "kind": row[2],
+                    "sender": row[6],
                     "delivered_at": row[5]}))
+    except UnenrolledSender as exc:
+        db.rollback()
+        return _emit(ctx, Found(
+            lines=[str(exc)],
+            status="FAIL", fields={"ok": False}))
     except Exception as exc:
         return _emit(ctx, Found(
             lines=[f"the delivery write failed: {exc}"],

@@ -69,6 +69,18 @@ _TABLES_PART_3 = (
         "columns": (
             ("id", _IDENTITY),
             ("desk", "TEXT NOT NULL"),
+            # The sender (GR #2271, slice 1): the
+            # surface speaking, as a surfaces-table
+            # key — never free text. The column stands
+            # plain here and its reference joins
+            # deferred (the surfaces table stands in a
+            # later part), carried by the tail's
+            # delivery-sender fragment. Rows written
+            # before the sender stood, and the
+            # machinery's derived rows, stand
+            # sender-less: history, in the crossing's
+            # form.
+            ("sender", "TEXT"),
             ("kind", "TEXT NOT NULL"),
             ("summary", "TEXT NOT NULL DEFAULT ''"),
             ("refs", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
