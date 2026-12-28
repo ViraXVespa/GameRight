@@ -83,7 +83,7 @@ class VerifyTests(unittest.TestCase):
         render_roadmap(tree.work)
         commit_all(tree.work, "Render the roadmap")
         (tree.work / "design" / "roadmap.yaml").write_text(
-            roadmap_yaml("First piece, renamed"), encoding="utf-8"
+            roadmap_yaml("First piece, renamed"), encoding="utf-8", newline="\n"
         )
         commit_all(tree.work, "Rename without regenerating")
         found = verify_generated(tree.work)
@@ -159,7 +159,7 @@ class VerifyTests(unittest.TestCase):
         tree = baselines_tree()
         self._trees.append(tree)
         (tree.work / "src" / "big.py").write_text(
-            "# " + "x" * 47 + "\n", encoding="utf-8"
+            "# " + "x" * 47 + "\n", encoding="utf-8", newline="\n"
         )
         commit_all(tree.work, "Shrink without re-deriving")
         found = verify_generated(tree.work)

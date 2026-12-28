@@ -120,7 +120,6 @@ cases:
   generation:
     covers: [generation]
     why: "generated surfaces and the commit-time hook render on this platform"
-    known: ["windows=ViraXVespa/GameRight#2376"]
     tests:
       - packages/gameright-core/tests/test_commitrender_1.py
       - packages/gameright-core/tests/test_commitrender_2.py

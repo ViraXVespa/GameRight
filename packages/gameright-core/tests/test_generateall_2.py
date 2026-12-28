@@ -81,7 +81,7 @@ class PullTests(unittest.TestCase):
             "design/roadmap.yaml", roadmap_yaml("Moved piece")
         )
         (self.remote.seat / "notes.txt").write_text(
-            "alpha\nbeta\ngamma\ndelta\n", encoding="utf-8"
+            "alpha\nbeta\ngamma\ndelta\n", encoding="utf-8", newline="\n"
         )
         commit_all(self.remote.seat, "The seat's own work")
         found = generate_all_run(self.remote.seat, merge=True)
@@ -120,7 +120,7 @@ class PullTests(unittest.TestCase):
             "design/roadmap.yaml", roadmap_yaml("Moved piece")
         )
         (self.remote.seat / "notes.txt").write_text(
-            "alpha\nbeta\ngamma\ndelta\n", encoding="utf-8"
+            "alpha\nbeta\ngamma\ndelta\n", encoding="utf-8", newline="\n"
         )
         commit_all(self.remote.seat, "The seat's own work")
         head_before = git(self.remote.seat, "rev-parse", "HEAD").stdout.strip()
@@ -152,7 +152,7 @@ class PullTests(unittest.TestCase):
         # the surface on the merged tree.
         self.remote.advance_main("ROADMAP.md", "# Their render\n")
         (self.remote.seat / "ROADMAP.md").write_text(
-            "# Our render\n", encoding="utf-8"
+            "# Our render\n", encoding="utf-8", newline="\n"
         )
         commit_all(self.remote.seat, "Our render, by hand for the specimen")
         found = generate_all_run(self.remote.seat, merge=True)
@@ -179,7 +179,7 @@ class PullTests(unittest.TestCase):
     def test_a_hand_conflict_stops_the_pull_and_names_the_file(self):
         self.remote.advance_main("notes.txt", "alpha\nbeta\nGAMMA\n")
         (self.remote.seat / "notes.txt").write_text(
-            "alpha\nbeta\ngamma-prime\n", encoding="utf-8"
+            "alpha\nbeta\ngamma-prime\n", encoding="utf-8", newline="\n"
         )
         commit_all(self.remote.seat, "Our notes")
         found = generate_all_run(self.remote.seat, merge=True)
@@ -203,12 +203,12 @@ class RefusalTests(unittest.TestCase):
     def test_a_merge_in_progress_refuses_with_and_without_the_pull(self):
         git(self.tree.work, "switch", "-q", "-c", "side")
         (self.tree.work / "notes.txt").write_text(
-            "alpha\nbeta\nside\n", encoding="utf-8"
+            "alpha\nbeta\nside\n", encoding="utf-8", newline="\n"
         )
         commit_all(self.tree.work, "Side")
         git(self.tree.work, "switch", "-q", "main")
         (self.tree.work / "notes.txt").write_text(
-            "alpha\nbeta\nmain\n", encoding="utf-8"
+            "alpha\nbeta\nmain\n", encoding="utf-8", newline="\n"
         )
         commit_all(self.tree.work, "Main")
         git(self.tree.work, "merge", "--no-edit", "side", check=False)
