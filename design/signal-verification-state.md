@@ -14,12 +14,12 @@ Read when: signal — The verification state (GR #1579)
   programmatic) -> each pool regression swept (by
   door) at configurable intervals -> regression
   results determine next assignment for the issue.
-  This piece carries the state's first two
-  slices — the state itself and the pools, with
-  the triage-mistake record's home — and names
-  the remaining slices as the design's standing
-  form, staged on the card in that order: the
-  sweeps, the assignment.
+  This piece carries the state's first three
+  slices — the state itself, the pools with the
+  triage-mistake record's home, and the sweeps,
+  with the regression record's home — and names
+  the remaining slice as the design's standing
+  form, staged on the card: the assignment.
 
   **The record** is the schema's
   `issue_verifications` (the issues part): one row
@@ -55,7 +55,8 @@ Read when: signal — The verification state (GR #1579)
   **The outcome** is a deliberate act, never a
   merge consequence: `domainwrite`'s
   `record_outcome` and the `signal verify` command
-  (record | standing | pools | mistake) write it
+  (record | standing | pools | mistake |
+  regression | sweep | sweeps) write it
   on the issue's newest unoutcomed entry, with
   its recorder named on the row — an unowned
   outcome is a stamp, not a verification. The
@@ -163,15 +164,94 @@ Read when: signal — The verification state (GR #1579)
   pictured on the pools' own read as a
   configuration defect, not an agent error.
 
-  **The remaining slices stand staged, not
-  built.** The sweeps (slice 3): regression
-  sweeps by door as the layer's own
-  derivations — no timed poll in this chain — a
-  consumer's crank over the pools' standing
-  rows, the GPU lane's regression record
-  standing as the first pool's working material.
-  The assignment (slice 4): a sweep's result
-  stands on the issue's face and determines its
-  next assignment — a pass closes it (on the
-  platform as in the derivation); a failure
-  reassigns it to the work.
+  **The regression record** (slice 3) stood
+  nowhere in the layer before this slice — the
+  finding the slice states, in slice 2's form.
+  The GPU lane's regression record — the
+  DepthDriver proof bars, their packets and
+  weighings — stands in DepthDriver's own
+  keeping, and this layer's derivations read
+  this layer; no schema table stated a
+  regression by door or otherwise. Its home is
+  the schema's `regression_records` (the
+  verification part, untwinned: the record is
+  itself its history), built standing empty: one
+  row per recorded regression result for a door
+  of a repository — the door, the verdict
+  (`regressed`: a regression stands against the
+  door; `clean`: the run stood clean), a named
+  recorder, its moment, its note. A result lands
+  there by the recording act, `signal verify
+  regression` — a running surface's run, a desk,
+  a hand, programmatically where the runner can
+  — never by inference; an unowned record is
+  refused, a stamp, not a record. The first
+  pool's working material lands there as the GPU
+  lane's runner adopts the act; until a door's
+  first record stands, its members stand
+  unswept, which is the truth the sweep reads.
+
+  **The sweeps** (slice 3) are the crank in
+  `domainwrite`'s `verification_crank`, over the
+  ground in its sibling `verification_sweeps`.
+  A pool's interval is a declaration, never a
+  constant: it stands in the triggers table —
+  the layer's named-machinery ledger — as the
+  row named `verification-sweep`, its config's
+  `intervals` carrying each pool's seconds, read
+  at every crank; no row, or no interval
+  declared for a pool, and that pool is never
+  due. A pool stands due when its newest sweep
+  row stands older than its declared interval,
+  or none stands. The crank groups the pool's
+  standing members by door: an issue's door is a
+  derivation, not a column — the standing door
+  read (`gameright.core.statusdoors`) over the
+  facts the layer itself holds, the issue's
+  mirrored body judged against its repo's held
+  map documents (`repo_documents`:
+  design/routes.yaml and design/code-map.md, the
+  design documents the layer's writer lands).
+  Where a repo's map does not stand in the
+  layer, the member's door is unread: the sweep
+  judges no door fact on an unread map and
+  leaves the member standing, counted unread on
+  the sweep's row. The newest regression record
+  for a member's door at or after the member's
+  entry judges it: `clean` records the outcome
+  `passed`, `regressed` records `failed`, both
+  through the outcome act with the sweep named
+  as recorder and the judging record named in
+  the outcome's note; no record since the entry
+  leaves the member standing — no verdict is
+  invented for a silent door. One
+  `verification_sweeps` row closes each cranked
+  pool: the interval it read, its tallies (read,
+  passed, failed, left standing, door-unread),
+  and its per-door summary. The crank's drivers
+  are the layer's own events: the sweep consumer
+  in the domain consumers' chain (a WakeReread
+  consumer on the domain channel — a landing's
+  entry, a regression result's recording, any of
+  the layer's writes wakes it; no timed poll
+  stands in this chain) and a desk's hand through
+  `signal verify sweep`; `signal verify sweeps`
+  reads the sweep record, the declared
+  configuration, and the regression record's
+  standing as they stand. The consumer's
+  deployment wiring — its runner in the domain
+  runner's family on the VM deployment — stands
+  outside the repo and is adopted by the
+  deployment's own cycle, named here as the
+  slice's remainder.
+
+  **The remaining slice stands staged, not
+  built.** The assignment (slice 4): a sweep's
+  result stands on the issue's face and
+  determines its next assignment — a pass closes
+  it (on the platform as in the derivation); a
+  failure reassigns it to the work. This slice
+  hands it its ground: the outcomes the sweeps
+  record on the entries, in the layer only —
+  the sweep posts nothing to any face and closes
+  nothing on the platform.

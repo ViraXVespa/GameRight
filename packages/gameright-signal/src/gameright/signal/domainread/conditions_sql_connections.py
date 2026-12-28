@@ -54,6 +54,10 @@ _CONNECTION_BOUNDS = {
     "consumer-landing": 2,
     "consumer-refill": 2,
     "consumer-revival": 2,
+    # The verification sweeps' crank (GR #1579,
+    # slice 3): a WakeReread consumer in the same
+    # form — its listener and its acting connection.
+    "consumer-verification-sweep": 2,
     "monitor": 1,
     "pool": 1,
     "serve-write": 1,

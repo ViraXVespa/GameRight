@@ -164,7 +164,8 @@ class ConnectionNamingPostgresTests(unittest.TestCase):
                         domainconsume.WakeDisposalConsumer,
                         domainconsume.LandingConsumer,
                         domainconsume.RefillConsumer,
-                        domainconsume.RevivalConsumer)}
+                        domainconsume.RevivalConsumer,
+                        domainconsume.SweepConsumer)}
         bounded = {name for name in _CONNECTION_BOUNDS
                    if name.startswith("consumer-")}
         self.assertEqual(declared, bounded)
