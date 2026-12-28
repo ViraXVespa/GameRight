@@ -6,46 +6,73 @@ Read when: signal — the reconciler noticing: the response each condition kind 
 The set, reconciled — the response each kind
 carries, stated per kind (GR #2046, decided against
 the split's original ground; the split itself is
-not re-weighed). **Fired by the pass**, a
-standing-condition wake once per instance:
-heavy-job-overrun, census-disagreement,
-quiet-seat-residue (the slice's choice, GR
-#1945–#1947) — and stale-course (GR #1976), fired
-to its standing consumer, the course — and
-open-course-silence (GR #2182), fired to the owning
-desk under the re-derived routing, and systemic-red
-(GR #2201), fired to the owning desk — and seat-held
-(GR #2245), the managed hold's
-standing picture: an uncleared flag stop on an open
-worker, fired to the owning desk under the same
-routing, standing for as long as the hold stands.
-The three are the escalation set (GR #2254): each
-escalates to main past the standing hour in the
-tiers stated below.
-**Corrected by the
-pass**, no wake — the machinery is the response:
-unclosed-end (the fifth correction, GR #1951 —
-its condition carries two evidence legs: the
-observed end, the Monitor's stamp on the row; and
-the board's close, GR #2298 — the seat's current
-engagement's item standing closed on the board,
-the close and the seat's engagement both a full
-hour standing (the hour read off the engagement's
-own start, never the worker row's current version:
-a row rewrite — a redelivered start, a liveness
-stamp — states nothing about how long the seat has
-stood, GR #2469), no flag stop holding the seat and no
-later engagement open, the leg the journal
-generation's derivation (GR #1419) keyed on and
-the domain form restores, the Monitor's stamp
-being unable to observe a foreground seat at any
-lifetime (GR #2285)) and
-the finished forms of stale-claim, orphaned-job,
-stranded-worktree, stranded-resource (GR #1822's
-four; the set is closed on the finished forms,
-guarding a finish that never lands on the write
-side's own path). **Pictured only**, by the split's
-discipline, each with its consumer named:
+not re-weighed). The sets themselves stand rendered
+below from the condition branches' declared
+postures (GR #2468) — the code states them once,
+and the doc carries the render between its
+markers; the prose after the render is authored
+per kind, as it stands.
+
+<!-- condition-responses:begin -->
+**Fired by the pass**, a standing-condition wake once per
+instance: systemic-red, consumer-connection-bound,
+heavy-job-overrun, open-course-silence, deployment-cycle-stale,
+deployment-cycle-failing, seat-held, stale-course,
+census-disagreement, quiet-seat-residue,
+closed-without-verification.
+
+**Corrected by the pass**, no wake — the machinery is the
+response: stale-claim, orphaned-job, stranded-worktree,
+stranded-resource, unclosed-end.
+
+**Pictured only**, each with its consumer named in the prose
+below: schema-unadopted, died-unexpectedly,
+order-nonconformance, stranded-take, wake-undisposed.
+
+**The escalation set** (GR #2254): each escalates to main past
+the standing hour, past the lead-in its branch already waits:
+systemic-red, open-course-silence, seat-held.
+<!-- condition-responses:end -->
+
+Of the fired kinds, the authored notes stand:
+quiet-seat-residue is the slice's choice (GR
+#1945–#1947); stale-course (GR #1976) is fired
+to its standing consumer, the course;
+open-course-silence (GR #2182) and systemic-red
+(GR #2201) are fired to the owning desk under
+the re-derived routing; seat-held (GR #2245) is
+the managed hold's standing picture: an
+uncleared flag stop on an open worker, fired to
+the owning desk under the same routing, standing
+for as long as the hold stands. The escalation
+set's tiers are stated in the standing-condition
+slices.
+
+Of the corrected kinds: unclosed-end (the fifth
+correction, GR #1951 — its condition carries two
+evidence legs: the observed end, the Monitor's
+stamp on the row; and the board's close, GR
+#2298 — the seat's current engagement's item
+standing closed on the board, the close and the
+seat's engagement both a full hour standing
+(the hour read off the engagement's own start,
+never the worker row's current version: a row
+rewrite — a redelivered start, a liveness
+stamp — states nothing about how long the seat
+has stood, GR #2469), no flag stop holding the
+seat and no later engagement
+open, the leg the journal generation's
+derivation (GR #1419) keyed on and the domain
+form restores, the Monitor's stamp being unable
+to observe a foreground seat at any lifetime (GR
+#2285)) and the finished forms of stale-claim,
+orphaned-job, stranded-worktree,
+stranded-resource (GR #1822's four; the set is
+closed on the finished forms, guarding a finish
+that never lands on the write side's own path).
+
+**Pictured only**, by the split's discipline,
+each with its consumer named:
 died-unexpectedly — the desk's revival rule (a death
 by a write path already fires its own
 `worker-stopped` wake there, so a pass firing would
