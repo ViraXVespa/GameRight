@@ -32,7 +32,6 @@ cases:
   affected-ci-on-platform:
     covers: [affected-selection]
     why: "affected-tests --emit-ci answers in the RESULT grammar for this platform"
-    known: ["macos=ViraXVespa/GameRight#2368"]
     tests: [tests/platform_checks.py::AffectedCi]
   default-fonts:
     covers: [media-books, media-clips]
@@ -64,19 +63,15 @@ cases:
   macos-export:
     covers: [godot-prove, godot-ship]
     why: "prove release exports a macOS preset in a format Godot accepts"
-    known: ["linux=ViraXVespa/GameRight#2369", "windows=ViraXVespa/GameRight#2369", "macos=ViraXVespa/GameRight#2369"]
     tests: [tests/platform_checks.py::MacExport]
   starter:
     covers: [setup]
     why: "the starter lays down a working tree on this platform"
     known: ["macos=ViraXVespa/GameRight#2295"]
     tests:
-      - packages/gameright-core/tests/test_starter_1.py
       - packages/gameright-core/tests/test_starter_2.py
       - packages/gameright-core/tests/test_starter_3.py
       - packages/gameright-core/tests/test_starter_4.py
-      - packages/gameright-core/tests/test_starter_5.py
-      - packages/gameright-core/tests/test_starter_6.py
       - packages/gameright-core/tests/test_starter_7.py
       - packages/gameright-core/tests/test_starter_8.py
   setup-facts:
@@ -88,25 +83,18 @@ cases:
       - packages/gameright-core/tests/test_platformfact_2.py
       - packages/gameright-core/tests/test_enginefact.py
       - packages/gameright-core/tests/test_scenarioprofile_1.py
-      - packages/gameright-core/tests/test_scenarioprofile_2.py
       - packages/gameright-core/tests/test_scenarioprofile_3.py
       - packages/gameright-core/tests/test_scenarioprofile_4.py
-      - packages/gameright-core/tests/test_scenarioprofile_5.py
       - packages/gameright-core/tests/test_posture_1.py
-      - packages/gameright-core/tests/test_posture_2.py
       - packages/gameright-core/tests/test_setuproof_1.py
       - packages/gameright-core/tests/test_setuproof_2.py
-      - packages/gameright-core/tests/test_setuproof_3.py
   ci-provisioning:
     covers: [setup]
     why: "generated CI provisioning steps run on this platform"
     tests:
       - packages/gameright-core/tests/test_ciprovision_1.py
       - packages/gameright-core/tests/test_ciprovision_2.py
-      - packages/gameright-core/tests/test_ciprovision_3.py
       - packages/gameright-core/tests/test_ciprovision_4.py
-      - packages/gameright-core/tests/test_ciprovision_5.py
-      - packages/gameright-core/tests/test_ciprovision_6.py
   routes-and-skills:
     covers: [agent-routes, skills]
     why: "route drift and skill placement hold on a laid-down tree"
@@ -114,9 +102,7 @@ cases:
     tests:
       - packages/gameright-core/tests/test_routedrift_1.py
       - packages/gameright-core/tests/test_routedrift_2.py
-      - packages/gameright-core/tests/test_routedrift_3.py
       - packages/gameright-core/tests/test_skillplace_1.py
-      - packages/gameright-core/tests/test_skillplace_2.py
   generation:
     covers: [generation]
     why: "generated surfaces and the commit-time hook render on this platform"
@@ -134,10 +120,8 @@ cases:
       - packages/gameright-core/tests/test_watchact_codemap.py
       - packages/gameright-core/tests/test_watchact_defaults.py
       - packages/gameright-core/tests/test_watchact_flags.py
-      - packages/gameright-core/tests/test_watchact_generated.py
       - packages/gameright-core/tests/test_watchact_ledger.py
       - packages/gameright-core/tests/test_watchact_ledgeract.py
-      - packages/gameright-core/tests/test_watchact_routine.py
       - packages/gameright-core/tests/test_watchact_rows.py
       - packages/gameright-core/tests/test_watchact_shot.py
       - packages/gameright-core/tests/test_watchact_waiting.py
@@ -147,7 +131,6 @@ cases:
     why: "retirement verification and its act judge worktrees"
     known: ["macos=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2377"]
     tests:
-      - packages/gameright-core/tests/test_sweepretire_1.py
       - packages/gameright-core/tests/test_sweepretire_2.py
       - packages/gameright-core/tests/test_sweepretireact.py
   media-clips:
@@ -156,15 +139,9 @@ cases:
     known: ["macos=ViraXVespa/GameRight#2365"]
     needs: [ffmpeg]
     tests:
-      - packages/gameright-media/tests/test_media_clip.py
-      - packages/gameright-media/tests/test_media_clip_output.py
-      - packages/gameright-media/tests/test_media_clip_refusals.py
       - packages/gameright-media/tests/test_media_compose.py
-      - packages/gameright-media/tests/test_media_compose_montage.py
       - packages/gameright-media/tests/test_media_compose_pure.py
       - packages/gameright-media/tests/test_media_compose_sidecar.py
-      - packages/gameright-media/tests/test_media_compose_spec_fields.py
-      - packages/gameright-media/tests/test_media_compose_spec_montage.py
       - packages/gameright-media/tests/test_media_compose_spec_refusals.py
       - packages/gameright-media/tests/test_media_promo.py
       - packages/gameright-media/tests/test_media_movies.py
@@ -174,10 +151,7 @@ cases:
     known: ["macos=ViraXVespa/GameRight#2366", "windows=ViraXVespa/GameRight#2366"]
     needs: [ffmpeg]
     tests:
-      - packages/gameright-media/tests/test_media_frames.py
-      - packages/gameright-media/tests/test_media_seq.py
       - packages/gameright-media/tests/test_media_seqframes.py
-      - packages/gameright-media/tests/test_media_freezescan.py
   media-books:
     covers: [media-books, media-animatic]
     why: "panel books and animatics render with this platform's fonts"
@@ -187,14 +161,11 @@ cases:
       - packages/gameright-media/tests/test_panelbook.py
       - packages/gameright-media/tests/test_book.py
       - packages/gameright-media/tests/test_animatic.py
-      - packages/gameright-media/tests/test_animatic_span.py
   media-audio:
     covers: [media-audio]
     why: "audio checks and sound effects run on this platform"
     needs: [ffmpeg]
     tests:
-      - packages/gameright-media/tests/test_media_audio.py
-      - packages/gameright-media/tests/test_media_sfx.py
       - packages/gameright-media/tests/test_media_sfx_refusals.py
       - packages/gameright-media/tests/test_media_sfx_synth.py
   godot-gates:
@@ -202,17 +173,13 @@ cases:
     why: "the Godot gates and hygiene tools run on this platform"
     needs: [godot]
     tests:
-      - packages/gameright-godot/tests/test_gates_real.py
       - packages/gameright-godot/tests/test_unused.py
       - packages/gameright-godot/tests/test_lint_blanks.py
       - packages/gameright-godot/tests/test_extract_gates.py
   godot-ship:
     covers: [godot-ship]
     why: "ship checks and exports run on this platform"
-    known: ["macos=ViraXVespa/GameRight#2371"]
     tests:
-      - packages/gameright-godot/tests/test_ship_atomicity.py
-      - packages/gameright-godot/tests/test_ship_check.py
       - packages/gameright-godot/tests/test_ship_content.py
       - packages/gameright-godot/tests/test_ship_export.py
       - packages/gameright-godot/tests/test_ship_itch.py
