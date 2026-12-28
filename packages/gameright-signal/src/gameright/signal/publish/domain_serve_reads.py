@@ -26,6 +26,19 @@ class DomainServeReads:
         finally:
             db.close()
 
+    def state_generation(self) -> int | None:
+        """The standing presentation's generation alone,
+        from the read layer alone (domainread.read_generation)
+        — the conditional read's check (GR #2420, slice 1),
+        answered without fetching the composed document."""
+        from .. import domainread
+
+        db = self._connect()
+        try:
+            return domainread.read_generation(db)
+        finally:
+            db.close()
+
     def read_series(self, now: float) -> dict:
         """The samples series for one state answer, from
         the read layer alone (domainread.read_series) —

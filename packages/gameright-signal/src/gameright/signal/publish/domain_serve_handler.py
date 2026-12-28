@@ -1,4 +1,5 @@
 from __future__ import annotations
+import gzip
 import hashlib
 import hmac
 import json
@@ -112,14 +113,70 @@ class DomainHandler(BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWri
     def log_message(self, *args):  # the domain rows are the log
         pass
 
-    def _send(self, code: int, payload: dict, cors_origin: str = "*") -> None:
+    # Compression's floor (GR #2420, slice 2): a body
+    # smaller than this costs more in gzip framing and
+    # CPU than the transfer it saves, so small answers
+    # travel as they stand.
+    _GZIP_FLOOR = 1024
+
+    def _gzip_offered(self) -> bool:
+        """Whether this request's Accept-Encoding admits
+        gzip: an explicit gzip token governs, a star
+        admits what no token names, and a q of 0 refuses
+        in either place (RFC 9110 §12.5.3)."""
+        gzip_q = None
+        star_q = None
+        for token in (self.headers.get("Accept-Encoding") or "").split(","):
+            parts = [part.strip() for part in token.split(";")]
+            if not parts or not parts[0]:
+                continue
+            quality = 1.0
+            for param in parts[1:]:
+                if param.startswith("q="):
+                    try:
+                        quality = float(param[2:])
+                    except ValueError:
+                        quality = 0.0
+            if parts[0].lower() == "gzip":
+                gzip_q = quality
+            elif parts[0] == "*":
+                star_q = quality
+        if gzip_q is not None:
+            return gzip_q > 0
+        return bool(star_q)
+
+    def _send(self, code: int, payload: dict, cors_origin: str = "*",
+              headers: dict | None = None) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
+        # Compression (GR #2420, slice 2): the serve's
+        # JSON answers travel gzipped when the reader
+        # offers gzip — stage 1 measured the state
+        # document at 7.6x under gzip, left on the table
+        # by every answer the serve sent plain.
+        if len(body) >= self._GZIP_FLOOR and self._gzip_offered():
+            body = gzip.compress(body)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Access-Control-Allow-Origin", cors_origin)
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_not_modified(self, etag: str, cors_origin: str = "*") -> None:
+        """The conditional read's answer (GR #2420,
+        slice 1): the reader's held generation stands, so
+        no body travels and no composition ran. The
+        status delimits the answer — no Content-Length
+        stands on a 304."""
+        self.send_response(304)
+        self.send_header("ETag", etag)
+        self.send_header("Vary", "Accept-Encoding")
+        self.send_header("Access-Control-Allow-Origin", cors_origin)
+        self.end_headers()
 
     def _send_page(self) -> None:
         # The deployment's own page (GR #1556, page.py),
@@ -137,7 +194,7 @@ class DomainHandler(BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWri
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", f"Authorization, Content-Type, {SURFACE_HEADER}, {VERIFIER_HEADER}")
+        self.send_header("Access-Control-Allow-Headers", f"Authorization, Content-Type, If-None-Match, {SURFACE_HEADER}, {VERIFIER_HEADER}")
         self.send_header("Content-Length", "0")
         self.end_headers()
 

@@ -46,6 +46,25 @@ def read_state(db) -> dict:
     }
 
 
+def read_generation(db) -> int | None:
+    """The standing generation alone: the latest refresh
+    record's generation, or None while no composition
+    stands. The conditional read's whole query (GR #2420,
+    slice 1) — the stored version token the research names
+    as the cheapest validator, read without the composed
+    document it versions, so a reader whose held
+    generation stands current is answered from this row
+    and nothing else is fetched or composed."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT generation FROM presentation_refreshes
+        ORDER BY generation DESC LIMIT 1
+        """,
+    )
+    return rows[0]["generation"] if rows else None
+
+
 def read_series(db, now: float, window_seconds: float = 600.0) -> dict:
     """The samples series in the page's shape, read from
     the ``samples`` table (GR #1818, the truth pass): the
