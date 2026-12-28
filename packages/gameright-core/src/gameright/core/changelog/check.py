@@ -46,7 +46,13 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     on the head's own tree in the change's own course — is judged
     by the same recomputation over the base chain (see
     ``_landing_head_problems``); on any other head a carried
-    weekly number keeps the form refusal. A weekly re-form renames a
+    weekly number keeps the form refusal. The same head's pool
+    renames — the merge act numbers the standing pool beside
+    the change's own entry, so a standing working entry's
+    rename stands in the set as a removal — are claimed by
+    the same recomputation on the removal side (see
+    ``_landing_head_renames``); a removal it does not compute
+    is refused with the expected assignment named. A weekly re-form renames a
     standing pool whole to the names its landing history derives
     under the weekly scheme — renames only, judged against the
     derivation recomputed over the base ref's own history (see
