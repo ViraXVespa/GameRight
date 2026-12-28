@@ -89,6 +89,13 @@ the same act — nothing about its state is cured later:
   certifying collisions as separate work (GR #2179 and
   GR #2180, 2026-12-27 — two subjects, one consumer module,
   one terrain).
+- its **door and job labels**, from the board's standing
+  label families — the labels naming the card's door and
+  its job within it, the axis triage reads the board by.
+  A card missing its priority, door, or job label is a
+  **triage failure** by definition (the Author's
+  standard, 2026-12-27), cured at filing, never left
+  standing for a later sweep.
 
 ## The Acceptance head
 
