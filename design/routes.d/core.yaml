@@ -7,3 +7,5 @@ jobs:
   generation: docs/core/generate.md
   deps: docs/core/deps.md
   adding-a-command: docs/core/adding-a-command.md
+  ci-triggers-and-drift: docs/core/ci-triggers-and-drift.md
+  ci-classify-and-declared-forms: docs/core/ci-classify-and-declared-forms.md

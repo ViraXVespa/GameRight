@@ -21,7 +21,7 @@ from ..changelogpool import (
 )
 from .changeset import ChangeSet
 from .headings import UNRELEASED_REL
-from .landinghead import _landing_head_problems
+from .landinghead import _landing_head_problems, _landing_head_unnumbered
 from .banned import _census_only_correction
 from .release_scope import _format_only_correction
 from .expectedlabel import chain_head, expected_label
@@ -208,6 +208,17 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
                     "correction's whole content, its prose and "
                     "bump byte-identical"
                 )
+    if cs.derivation == "weekly" and cs.head_contains_base:
+        # The landing head's other half (DD #3095 slice 1):
+        # the loop above judges the numbers a change carries;
+        # a subject the landing act would number that still
+        # stands under its working name is judged here, in
+        # landinghead.py's recomputation — on every other head
+        # the working name is the entry's lawful ride and no
+        # judgment stands.
+        unnumbered = _landing_head_unnumbered(cs)
+        if unnumbered:
+            problems.extend(unnumbered)
     if cs.derivation == "pooled":
         for entry in cs.touched:
             if entry.name not in cs.added_names or entry.name in renames:
