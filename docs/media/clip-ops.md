@@ -15,6 +15,10 @@ Inputs are paths as given; `--root` places the default output folder
 (`<root>/_logs/clip/`) and the `tools/data/movies.json` that named
 `--box` regions read.
 
+Captions and labels use ffmpeg's `drawtext` filter. On an ffmpeg
+build without it, such as Homebrew's default, the text is drawn
+with Pillow and overlaid (issue #2365).
+
 The compose layer sits on top of those primitives, in three modules
 mirroring the demo's own layering (`gameright.media.promo` for the
 promo styling, `gameright.media.track` for subject tracking and
