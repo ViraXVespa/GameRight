@@ -105,6 +105,29 @@ class HomeRenderTests(unittest.TestCase):
         self.assertEqual(len(check), 1)
         self.assertNotIn("if:", check[0])
 
+    def test_the_prove_job_runs_on_a_push_in_the_push_form(self):
+        # Issue #2203: the home prove job is not gated to
+        # pull requests — on a push its step judges the
+        # push's own range (the before against the head,
+        # the change-base at the before, as this tree
+        # declares one), so a direct push lands proved.
+        text = render_workflow(
+            SURFACES,
+            "9.9.9",
+            HOME,
+            change_bases={"file-cap": "origin/main"},
+        )
+        block = job_steps(text)["prove"]
+        job_head = text.split("  prove:\n", 1)[1].split("\n  ", 1)[0]
+        self.assertIn("|| github.event_name == 'push'", job_head)
+        check = [s for s in block if "gameright prove prove" in s]
+        self.assertEqual(len(check), 1)
+        self.assertIn('--range "$PUSH_BEFORE...HEAD"', check[0])
+        self.assertIn('--change-base "$PUSH_BEFORE"', check[0])
+        self.assertIn('--range "$BASE_REF...HEAD"', check[0])
+        self.assertIn('--change-base origin/main', check[0])
+        self.assertIn("PUSH_BEFORE: ${{ github.event.before }}", check[0])
+
     def test_affected_tests_runs_on_the_classification(self):
         # This test stood as test_affected_tests_runs_
         # unconditional until issue #1734: the home form's

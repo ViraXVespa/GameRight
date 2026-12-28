@@ -75,6 +75,19 @@ class CoupledRenderTests(unittest.TestCase):
                 )
                 self.assertNotIn("Fetch the base ref", block)
                 self.assertIn("BASE_REF: origin/${{ github.base_ref }}", block)
+        # Issue #2203: the coupled prove job also runs on a
+        # push — its range there stands against the push's
+        # own before, as the step's script derives it. The
+        # changelog job keeps its pull-request gate.
+        prove_block = job_block(text, "prove")
+        self.assertIn(
+            "if: github.event_name == 'pull_request'"
+            " || github.event_name == 'push'",
+            prove_block,
+        )
+        self.assertIn(
+            '--range "$PUSH_BEFORE...HEAD"', prove_block
+        )
         # The fallback's premise is a published judge; the
         # coupled form keeps no published-copy route.
         self.assertNotIn("published_prove", text)

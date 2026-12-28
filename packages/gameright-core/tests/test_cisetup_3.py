@@ -137,12 +137,22 @@ class RenderTests(unittest.TestCase, Render_part2):
         # it on its own to pin its guard-free shape.
         tasks_text = render_workflow(["tasks"], "9.9.9")
         self.assertIn("  tasks:\n    runs-on:", tasks_text)
-        for job in ("changelog", "prove"):
-            self.assertIn(
-                f"  {job}:\n    if: github.event_name == 'pull_request'"
-                " || github.event_name == 'workflow_dispatch'",
-                text,
-            )
+        self.assertIn(
+            "  changelog:\n    if: github.event_name == 'pull_request'"
+            " || github.event_name == 'workflow_dispatch'",
+            text,
+        )
+        # Issue #2203: the prove job also runs on a push —
+        # its base there is the push's own before, so a
+        # landing is judged on whichever event carried it.
+        # The changelog job keeps its PR gate (its push side
+        # stands as the push audit, a separate form).
+        self.assertIn(
+            "  prove:\n    if: github.event_name == 'pull_request'"
+            " || github.event_name == 'workflow_dispatch'"
+            " || github.event_name == 'push'",
+            text,
+        )
         # A discovered default branch is the one the trigger
         # and the header name.
         trunk = render_workflow(

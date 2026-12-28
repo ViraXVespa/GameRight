@@ -67,9 +67,18 @@ design: a stacked pull request — one based on another
 pull request's branch — draws the full run set like any
 other, a designed state the generated header names in the
 open, not an absence. The jobs sort by kind, not by
-guard: the diff-driven jobs (changelog, prove,
-affected-tests) need a PR base ref, so they run on pull
-requests and dispatch; the plain tree checks run on
+guard: the diff-driven jobs need a base to diff against.
+The changelog and affected-tests jobs take theirs from
+a pull request, so they run on pull requests and
+dispatch. The prove job's base is the event's own — a
+pull request's base ref, or a push's before, the tree
+the change landed on — so the prove job runs on every
+event the trigger admits, and a landing is judged over
+the change set a pull-request board would have judged,
+on whichever event carried it (issue #2203: a prove job
+gated to pull requests left a direct push's prove
+surfaces unjudged, and every later board inherited the
+debt as its own red). The plain tree checks run on
 every event the trigger admits. A direct push to the
 default branch still lands checked — issue #334's hole
 stays closed — because the push trigger admits it.
