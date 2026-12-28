@@ -21,7 +21,18 @@
   that is about to move; the committed tables stand as the
   seed and the fallback, and a suite no landed log serves
   deals from its standing table, named in the step's
-  report. The board's aggregated step
+  report. Since issue #2520 each shard's replayed text
+  opens with a membership line naming the modules it ran,
+  and when the fed logs carry those lines the re-earn
+  prices per module — a shard's ratio taken over the
+  modules that sat in it, each module rescaled by the
+  geometric mean of its shards' ratios — because the
+  position form it succeeds priced one pile by another
+  pile's totals: a fed log's shards are the piles its own
+  job's re-earn dealt, and the two memberships barely
+  agree. A log without the lines stands aside for that
+  form, and when none carry them the position form prices
+  the set whole, as before. The board's aggregated step
   launches every suite as a concurrent lane — a sharded
   suite through its shards, the rest whole — and replays
   each lane's output in derived order through the same
