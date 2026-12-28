@@ -31,6 +31,7 @@ from gameright.core.suiteshard import (
 )
 from gameright.core.suiteshardemit import (
     board_shard_lines,
+    board_shard_membership,
     emit_weights,
     emit_weights_from_board,
 )
@@ -226,6 +227,28 @@ class RunShardsTests(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             self.assertEqual(len(texts), 2)
 
+    def test_each_shards_text_names_the_modules_it_ran(self):
+        # Issue #2520: the membership line heads each shard's
+        # text, so a log carrying the texts records which
+        # modules stood in which shard — the record the
+        # board re-earn prices per module from.
+        with tempfile.TemporaryDirectory() as tmp:
+            suite = self._suite(tmp)
+            exit_code, texts = run_shards(
+                str(suite),
+                ["test_one", "test_two", "test_three"],
+                3, {}, label="fixture", environ=self._environ(tmp),
+            )
+            self.assertEqual(exit_code, 1)
+            # Equal weights deal by name order, one module
+            # per shard.
+            self.assertTrue(texts[0].startswith(
+                "Shard modules 1/3: test_one\n"))
+            self.assertTrue(texts[1].startswith(
+                "Shard modules 2/3: test_three\n"))
+            self.assertTrue(texts[2].startswith(
+                "Shard modules 3/3: test_two\n"))
+
     def test_details_directory_passes_through_to_the_shards(self):
         # Issue #2107: a caller-named details directory reaches
         # the shard children untouched — the failing shard's
@@ -286,6 +309,27 @@ def _board_log(shard_lines, suite: str = "pkg") -> str:
         f"(packages/{suite}/tests) — sharded (ran concurrently)",
     ]
     for tests, seconds in shard_lines:
+        lines.append(
+            f"2026-01-01T00:02:00.0000000Z Ran {tests} tests "
+            f"in {seconds}s")
+        lines.append("2026-01-01T00:02:00.1000000Z OK")
+    lines.append("2026-01-01T00:03:00.0000000Z ##[endgroup]")
+    return "\n".join(lines)
+
+
+def _board_log_with_membership(shards, suite: str = "pkg") -> str:
+    """A board log whose sharded group carries a membership
+    line before each shard's Ran line (issue #2520): shards
+    are (modules, tests, seconds) triples in shard order."""
+    lines = [
+        f"2026-01-01T00:01:00.0000000Z ##[group]Suite: {suite} "
+        f"(packages/{suite}/tests) — sharded (ran concurrently)",
+    ]
+    total = len(shards)
+    for idx, (modules, tests, seconds) in enumerate(shards):
+        lines.append(
+            "2026-01-01T00:01:30.0000000Z "
+            f"Shard modules {idx + 1}/{total}: {' '.join(modules)}")
         lines.append(
             f"2026-01-01T00:02:00.0000000Z Ran {tests} tests "
             f"in {seconds}s")
@@ -401,6 +445,116 @@ class BoardEmitTests(unittest.TestCase):
                 "test_three": 60.0})
             table = json.loads(out.read_text(encoding="utf-8"))
             self.assertEqual(table["suite"], "root")
+
+
+    def test_board_shard_membership_reads_the_group(self):
+        log = _board_log_with_membership([
+            (["test_two"], 9, 150.0),
+            (["test_one", "test_three"], 5, 25.0),
+        ])
+        self.assertEqual(
+            board_shard_membership(log, "pkg"),
+            [["test_two"], ["test_one", "test_three"]])
+        # A group printed before the lines stood reads as
+        # no membership, and a group whose lines do not
+        # number themselves in order does too.
+        self.assertEqual(
+            board_shard_membership(
+                _board_log([(5, 25.0), (9, 150.0)]), "pkg"),
+            [])
+        shuffled = _board_log_with_membership([
+            (["test_two"], 9, 150.0),
+            (["test_one", "test_three"], 5, 25.0),
+        ]).replace("Shard modules 1/2", "Shard modules 2/2")
+        self.assertEqual(board_shard_membership(shuffled, "pkg"), [])
+
+    def test_emit_from_board_prices_modules_by_their_piles(self):
+        # Issue #2520: the fed log's deal is not the committed
+        # table's deal — test_two sat alone in the hot shard,
+        # test_one and test_three together in the cold one.
+        # The prices follow the modules: test_two takes its
+        # own pile's ratio (150 / 30), the pair take theirs
+        # (25 / 70) — where the position form would have
+        # priced test_one at the first shard's ratio and the
+        # pair at the second's.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_membership([
+                    (["test_two"], 9, 150.0),
+                    (["test_one", "test_three"], 5, 25.0),
+                ]))])
+            self.assertEqual(weights, {
+                "test_one": 17.9, "test_two": 150.0,
+                "test_three": 7.1})
+            table = json.loads(out.read_text(encoding="utf-8"))
+            self.assertIn("shard membership", table["source"])
+            self.assertIn("run-a", table["source"])
+            self.assertEqual(table["board_suite_seconds"], 175.0)
+
+    def test_emit_from_board_averages_membership_ratios(self):
+        # A module that sat in different piles across the fed
+        # logs takes the geometric mean of its piles' ratios.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_membership([
+                    (["test_two"], 9, 150.0),
+                    (["test_one", "test_three"], 5, 25.0),
+                ])),
+                 ("run-b", _board_log_with_membership([
+                     (["test_two"], 9, 30.0),
+                     (["test_one", "test_three"], 5, 140.0),
+                 ]))])
+            # test_two: sqrt(5.0 * 1.0); the pair:
+            # sqrt((25/70) * 2.0).
+            self.assertEqual(weights, {
+                "test_one": 42.3, "test_two": 67.1,
+                "test_three": 16.9})
+
+    def test_emit_from_board_mixed_logs_price_from_membership(self):
+        # A fed log without the lines stands aside for the
+        # membership form — the prices are the membership
+        # log's alone, and the provenance names only it.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_membership([
+                    (["test_two"], 9, 150.0),
+                    (["test_one", "test_three"], 5, 25.0),
+                ])),
+                 ("run-b", _board_log([(5, 25.0), (9, 150.0)]))])
+            self.assertEqual(weights, {
+                "test_one": 17.9, "test_two": 150.0,
+                "test_three": 7.1})
+            table = json.loads(out.read_text(encoding="utf-8"))
+            self.assertNotIn("run-b", table["source"])
+
+    def test_emit_from_board_membership_off_corpus_stands_aside(self):
+        # A membership that omits a standing module ran
+        # another corpus: it stands aside for the membership
+        # form, and the position form prices the log whole,
+        # as before.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_membership([
+                    (["test_one"], 5, 25.0),
+                    (["test_two"], 9, 150.0),
+                ]))])
+            self.assertEqual(weights, {
+                "test_one": 25.0, "test_two": 90.0,
+                "test_three": 60.0})
+            table = json.loads(out.read_text(encoding="utf-8"))
+            self.assertNotIn("shard membership", table["source"])
 
 
 if __name__ == "__main__":
