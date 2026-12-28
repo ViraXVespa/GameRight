@@ -6,3 +6,4 @@ jobs:
   export: docs/godot-ship/ship-group.md
   pages-hash: docs/godot-ship/ship-group.md
   adopting: docs/godot-ship/adopting-ship-in-a-new-game.md
+  content-site: docs/godot-ship/shipping-a-content-site-instead-of-a-game.md

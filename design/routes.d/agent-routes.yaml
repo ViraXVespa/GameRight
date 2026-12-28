@@ -6,3 +6,7 @@ jobs:
   presets: docs/routes/the-three-presets.md
   classifying: docs/routes/classifying-an-agent.md
   declaring: docs/routes/declaring-routes.md
+  profiles: docs/routes/agent-profiles.md
+  human-operator: docs/routes/the-human-operator.md
+  generation: docs/routes/generation.md
+  drift-check: docs/routes/drift-check.md

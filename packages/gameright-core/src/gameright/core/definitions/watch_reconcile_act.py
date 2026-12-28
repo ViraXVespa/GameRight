@@ -80,10 +80,32 @@ def register_watch_land(registry: Registry) -> None:
         )
     )
 
+def register_watch_compose(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="compose",
+            group="watch",
+            help="The composition act (DD #3095): judge one DepthDriver pull request from its board — open, not draft, armed (auto-merge standing on it), and uncomposed against the current main tip — and, where the composition is owed, perform it in the checkout of the pull request's branch (--checkout DIR): the pre-composition head merged to the tip, the five landing functions in DepthDriver protocol's standing order over the merged tree (changelog land; baselines chaining; growth assembly; ledger render; fingerprint land), the composition pushed to the branch under the machinery's identity and stated on the pull request's face in the same act. The composition is composed always from the pre-composition head, never from the machinery's own partial output, and re-executes on main's every move beneath the armed pull request. A refusal — the merge conflicting on the work's own files, a function refusing a claim it cannot chain, work standing over a composition that cannot be re-stood — is stated on the face with its ground, once per standing ground (the pre-composition head and the tip), and nothing pushes behind it; an unarmed, out-of-scope, or already-composed pull request stands down in silence. The act is the composition leg — the domain layer's CompositionConsumer cranks it; a hand may also run it. An unregistered pull request is registered in the act under the act's own destination (watch unregister reverses it). Writes the watch state (--state) and the sink (--sink); pushes the pull request's branch.",
+            handler="gameright.core.watchact:compose_command",
+            args=(
+                Arg("repo", help="The repo, as OWNER/REPO."),
+                Arg("pr", type="int", help="The PR whose composition the act judges and, where owed, performs."),
+                Arg("checkout", help="A checkout of the PR's branch, standing on that branch at its head — the course consumer's per-PR worktree, or a hand's own checkout for a specimen. The act reads and writes this tree."),
+                Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
+                Arg("sink", help="The event sink file to append the act's events to (JSON lines)."),
+            ),
+            access="write",
+            posture=stand_down(
+        "The watch compose surface", "its composition and watch-state writes"
+    ),
+        )
+    )
+
 def register(registry: Registry) -> None:
     """The definitions composition entry (GR #2460): this
     module's own register functions, in the order the retired
     chain called them."""
     register_watch_reconcile_act(registry)
     register_watch_land(registry)
+    register_watch_compose(registry)
 
