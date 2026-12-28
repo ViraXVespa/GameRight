@@ -1596,30 +1596,48 @@ jobs:
         run: |
           base="origin/$BASE_BRANCH"
           spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
-          git fetch --no-tags --depth=32 origin "$spec"
-          depth=32
-          prev=""
-          while true; do
-            mb="$(git merge-base "$base" HEAD || true)"
-            if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
-              break
-            fi
-            if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
-              echo "No merge base between $base and HEAD even with full history." >&2
-              exit 1
-            fi
-            prev="$mb"
-            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-              if [ "$depth" -gt 4096 ]; then
-                git fetch --no-tags --unshallow origin "$spec"
-                git fetch --no-tags --unshallow origin "+$HEAD_REF:refs/remotes/origin/pr-head"
-              else
-                depth=$((depth * 2))
-                git fetch --no-tags --deepen=$depth origin "$spec"
-                git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+          # Issue #2390: the standing verdicts read above runs
+          # this step's own deepen dance over the same base ref
+          # and HEAD, to a merge base stable across a doubling —
+          # its gate is a superset of this step's and it stands
+          # earlier in the job, so on every head this step runs
+          # on, that dance has already fetched exactly the
+          # history the derivation's diff reads (the merge base
+          # and HEAD's ancestry back to it, nothing below it).
+          # When the merge base already resolves, the fetch
+          # below would only re-pay its round trips — three
+          # fetches at minimum, since the loop needs a second
+          # pass to see the base stand still — and deepen
+          # history the diff never reads. The dance stands
+          # whole below as the fallback for any head the
+          # standing read did not deepen.
+          prev="$(git merge-base "$base" HEAD || true)"
+          if [ -z "$prev" ]; then
+            git fetch --no-tags --depth=32 origin "$spec"
+            depth=32
+            prev=""
+            while true; do
+              mb="$(git merge-base "$base" HEAD || true)"
+              if [ -n "$mb" ] && [ "$mb" = "$prev" ]; then
+                break
               fi
-            fi
-          done
+              if [ -z "$mb" ] && [ "$(git rev-parse --is-shallow-repository)" != "true" ]; then
+                echo "No merge base between $base and HEAD even with full history." >&2
+                exit 1
+              fi
+              prev="$mb"
+              if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+                if [ "$depth" -gt 4096 ]; then
+                  git fetch --no-tags --unshallow origin "$spec"
+                  git fetch --no-tags --unshallow origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+                else
+                  depth=$((depth * 2))
+                  git fetch --no-tags --deepen=$depth origin "$spec"
+                  git fetch --no-tags --deepen=$depth origin "+$HEAD_REF:refs/remotes/origin/pr-head"
+                fi
+              fi
+            done
+          fi
           echo "merge-base $base...HEAD = $prev"
       - name: Affected suites (the selection the change set derives)
         if: needs.changes.outputs.tests == 'true' && github.event_name == 'pull_request' && steps.standing.outputs.standing != 'true' && steps.standingmergeup.outputs.standing != 'true'
