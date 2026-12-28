@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/deliveries.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/deliveries.py",
+    "bytes": 12196,
+    "raises": [
+      {
+        "from": null,
+        "to": 12196,
+        "reason": "GR #2271 slice 3: the reply is a delivery \u2014 the write, the egress read, and their specimens",
+        "issue": "#2271"
+      }
+    ]
+  }
+}
