@@ -64,6 +64,43 @@ def claims_of(token: str) -> dict:
     return json.loads(_b64(token.split(".")[1]))
 
 
+def recordable(token: str, keys: KeySet, now: float) -> dict | None:
+    """The claims a first verified presentation records
+    (GR #2406): the token's subject, audience and
+    repositories when the token verifies on its own proof —
+    its signature, its issuer, a managed agent runtime and
+    its lifetime — before any row's recorded claims stand
+    to check it against. None when it does not verify, or
+    carries no subject, audience or repositories to
+    record."""
+    try:
+        head, body, sig = token.split(".")
+        header = json.loads(_b64(head))
+        if header.get("alg") != "RS256":
+            return None
+        key = keys.get(str(header.get("kid") or ""))
+        if key is None or not rs256(f"{head}.{body}".encode("ascii"), _b64(sig), *key):
+            return None
+        claims = json.loads(_b64(body))
+        exp = float(claims["exp"])
+        nbf = float(claims.get("nbf", claims.get("iat", 0)))
+        repos = claims.get("repo_urls")
+        subject = claims.get("sub")
+        audience = claims.get("aud")
+        ok = (claims.get("iss") == ISSUER
+              and claims.get("agent_runtime") == "managed"
+              and nbf - SKEW <= now < exp
+              and isinstance(subject, str) and bool(subject)
+              and isinstance(audience, str) and bool(audience)
+              and isinstance(repos, list) and bool(repos)
+              and all(isinstance(r, str) and r for r in repos))
+        if not ok:
+            return None
+        return {"subject": subject, "audience": audience, "repos": list(repos)}
+    except (ValueError, KeyError, TypeError, AttributeError, UnicodeError):
+        return None
+
+
 def verify(entry: dict, token: str, keys: KeySet, now: float) -> float:
     """The token's expiry when it verifies this entry, else 0."""
     try:

@@ -60,6 +60,13 @@ class MemoryRows:
         row.update(verifier_hash=verifier_hash, enrolled=True)
         return True
 
+    def enroll_first_claims(self, key, *, subject, audience, repos):
+        row = self.rows.get(key)
+        if not row or row["enrolled"]:
+            return False
+        row.update(subject=subject, audience=audience, repos=list(repos), enrolled=True)
+        return True
+
     def revoke(self, key):
         row = self.rows.get(key)
         if not row or not row["enrolled"]:
