@@ -224,7 +224,7 @@ doors:
   core:
     file: docs/core.md
     read_when: the core package, the registry, or core's own commands
-    systems: [gameright-core, changelog, mcp, generation, deps]
+    systems: [gameright-core, changelog, tests-allocation, mcp, generation, deps]
     jobs:
       changelog: docs/core/changelog.md
       mcp: docs/core/mcp.md
@@ -322,7 +322,7 @@ doors:
   signal:
     file: design/signal.md
     read_when: the signaling module, domain serve, the journal, or movement signals
-    systems: [gameright-signal, journal, adapters, runtime, router, reconciler, domain layer, surface adapter, landing, staffing, resources, page and publish]
+    systems: [gameright-signal, journal, adapters, runtime, router, reconciler, domain layer, surface adapter, landing, staffing, resources, page and publish, owner login]
     jobs:
       authors-ingress-route: design/signal-authors-ingress-route.md
       board-doors-and-grouping: design/signal-board-doors-and-grouping.md
@@ -373,6 +373,7 @@ doors:
       surface-registration: design/signal-surface-registration.md
       surface-adapter: design/signal-surface-adapter.md
       surface-auth: design/signal-surface-auth.md
+      owner-login: design/signal-owner-login.md
       surface-adapter-shapes: design/signal-surface-adapter-shapes-and-configurations.md
       surface-realizer: design/signal-surface-realizer.md
       trigger-census: design/signal-trigger-census.md

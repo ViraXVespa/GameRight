@@ -70,6 +70,7 @@ The signal system is one shared surface the surfaces inhabit, interacting howeve
 | The Surface Adapter (GR #1723) | [signal-surface-adapter.md](signal-surface-adapter.md) |
 | Adapter shapes and configurations | `signal-surface-adapter-shapes-and-configurations.md` |
 | Surface authentication (GR #2322) | `signal-surface-auth.md` |
+| The owner login (GR #2338) | [signal-owner-login.md](signal-owner-login.md) |
 | The Surface Realizer (GR #1725) | [signal-surface-realizer.md](signal-surface-realizer.md) |
 | Trigger Census | [signal-trigger-census.md](signal-trigger-census.md) |
 | Trigger Census (part2) | [signal-trigger-census-part2.md](signal-trigger-census-part2.md) |
