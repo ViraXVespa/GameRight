@@ -1,0 +1,1 @@
+| godot prove — runtime-gates, script-cap: the prove Godot half and the Godot-runtime gates | `packages/gameright-godot/src/gameright/godot/prove/`, `packages/gameright-godot/src/gameright/godot/gates/`; `packages/gameright-godot/src/gameright/godot/release/` |

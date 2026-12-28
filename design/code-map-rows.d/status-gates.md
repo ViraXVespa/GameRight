@@ -1,0 +1,1 @@
+| status gates — gates: the approval-gates registry, the gate check, the signal gate | `packages/gameright-core/src/gameright/core/statusgates/`, `packages/gameright-core/src/gameright/core/statusgatecheck/`, `packages/gameright-core/src/gameright/core/statussignal/` |

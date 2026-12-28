@@ -3,6 +3,13 @@ import re
 from pathlib import Path
 from .. import docio
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
+from gameright.core.found.codemaprows import (
+    ROWS_FRAGMENTS_REL,
+    codemap_fragments_stand,
+    compose_rows_fragments,
+    read_codemap_fragments,
+    row_slug,
+)
 from .format import parse_rows, posix
 from .loading import _missing_map, _unreadable_map, map_source_path
 from .rewrite import _rewrite_row_line
@@ -117,6 +124,22 @@ def build_patch(
         found.fields = {**fields0, "found": 0, "error": "unreadable-code-map"}
         return found
     text = doc.text
+    fragments_stand = codemap_fragments_stand(root)
+    if fragments_stand:
+        fragments, problem = read_codemap_fragments(root)
+        if not problem:
+            text, problem = compose_rows_fragments(text, fragments)
+        if problem:
+            return Found(
+                lines=[
+                    f"# code-map patch: {system}",
+                    f"root: {root}",
+                    problem,
+                    "Nothing was written.",
+                ],
+                status="FAIL",
+                fields={**fields0, "found": 0, "error": "rows-refused"},
+            )
     rows = parse_rows(text)
     row = find_system(rows, system)
     lines = [f"# code-map patch: {system}", f"root: {root}"]
@@ -185,10 +208,33 @@ def build_patch(
             lines.append(f"skip: {posix(p)} (already listed)")
     changed = int(live != row.live)
     if changed and not dry_run:
-        new_text = _rewrite_row_line(text, row.index, format_row(row.system, live))
-        if not new_text.endswith("\n"):
-            new_text += "\n"  # the demo's write ensured a trailing newline
-        docio.write_text(path, new_text, eol=doc.eol, bom=doc.bom)
+        if fragments_stand:
+            # The write form under fragments (GR #2493): the
+            # changed row's line is rewritten in its own
+            # system's fragment alone; the head and every
+            # other fragment stand untouched.
+            frag_path = (
+                root / ROWS_FRAGMENTS_REL / f"{row_slug(row.system)}.md"
+            )
+            frag_doc = docio.read_text(frag_path)
+            frag_index = next(
+                i
+                for i, line in enumerate(frag_doc.text.split("\n"))
+                if line.strip()
+            )
+            new_frag = _rewrite_row_line(
+                frag_doc.text, frag_index, format_row(row.system, live)
+            )
+            if not new_frag.endswith("\n"):
+                new_frag += "\n"
+            docio.write_text(
+                frag_path, new_frag, eol=frag_doc.eol, bom=frag_doc.bom
+            )
+        else:
+            new_text = _rewrite_row_line(text, row.index, format_row(row.system, live))
+            if not new_text.endswith("\n"):
+                new_text += "\n"  # the demo's write ensured a trailing newline
+            docio.write_text(path, new_text, eol=doc.eol, bom=doc.bom)
     lines.append(f"live: {live}")
     lines.append("measure: mutate one code-map row; the rest of the map stays unread")
     if dry_run and changed:

@@ -1,0 +1,1 @@
+| owner login — owner-gate: the repo owner's own login on the signal page — the device-flow client, the gate, the held grants and sessions, the note's addressing marks, and the owner-notes intake write | `packages/gameright-signal/src/gameright/signal/ownerauth/` |

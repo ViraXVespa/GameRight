@@ -1,0 +1,1 @@
+| media review — review: the standing visual-review capture, freeze scan and join check | `packages/gameright-media/src/gameright/media/capturereview.py`, `captureshoot.py`, `freezescan.py`, `joincheck.py` |

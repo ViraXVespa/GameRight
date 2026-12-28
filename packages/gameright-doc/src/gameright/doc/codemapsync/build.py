@@ -1,6 +1,11 @@
 from __future__ import annotations
 from pathlib import Path
 from gameright.core.found import Found, _missing_root, code_roots
+from gameright.core.found.codemaprows import (
+    codemap_fragments_stand,
+    compose_rows_fragments,
+    read_codemap_fragments,
+)
 from .. import docio
 from ..codemap import (
     MAP_REL,
@@ -84,6 +89,24 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
         found.fields = {**fields0, "found": 0, "error": "unreadable-code-map"}
         return found
     text = doc.text
+    if codemap_fragments_stand(root):
+        # The sync composes the rows it reconciles (GR #2493);
+        # its write stays the render alone, as the split's
+        # form already stood.
+        fragments, problem = read_codemap_fragments(root)
+        if not problem:
+            text, problem = compose_rows_fragments(text, fragments)
+        if problem:
+            return Found(
+                lines=[
+                    f"# code-map sync: {MAP_REL}",
+                    f"root: {root}",
+                    problem,
+                    "Nothing was written.",
+                ],
+                status="FAIL",
+                fields={**fields0, "found": 0, "error": "rows-refused"},
+            )
     rows = parse_rows(text)
     rows, text, deduped = _collapse_doubled_rows(rows, text)
     roots, problem = code_roots(root)

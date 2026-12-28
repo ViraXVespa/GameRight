@@ -9,6 +9,11 @@ from ..found import (
     read_routes,
     routes_jobs,
 )
+from ..found.codemaprows import (
+    ROWS_FRAGMENTS_REL,
+    compose_rows_fragments,
+    read_codemap_rows,
+)
 from .maps import CODEMAP_REPO_PATH, CODEMAP_ROWS_REPO_PATH, DoorMap, ROUTES_REPO_PATH, parse_codemap
 
 
@@ -110,6 +115,65 @@ def _github_fragments(
     return composed, ""
 
 
+def _github_codemap_fragments(
+    repo: str, head_text: str
+) -> tuple[str | None, str]:
+    """(text, note) with the repo's code-map row fragments
+    composed into the rows head (GR #2493), read through the
+    contents API in the door fragments' form: the design/
+    listing says whether design/code-map-rows.d stands; when
+    it stands, the folder's listing and each fragment are
+    fetched and composed through the same helper the checkout
+    read uses. A listing that does not answer fails the read
+    in plain words — whether the tree declares row fragments
+    is a fact this read stands on, never a silence it reads
+    as absence. (head_text, "") when no fragments stand;
+    (composed, "") when the composition stands; (None, note)
+    when it does not."""
+    names = _github_design_listing(repo)
+    if names is None:
+        return None, (
+            f"door axis not read for {repo}: the GitHub read of "
+            "design/ did not answer, so whether the tree declares "
+            f"row fragments under {ROWS_FRAGMENTS_REL} is "
+            "unknown — the read is not stood on an unanswered listing"
+        )
+    if "code-map-rows.d" not in names:
+        return head_text, ""
+    listing = _gh_json(
+        "api", f"repos/{repo}/contents/{ROWS_FRAGMENTS_REL}"
+    )
+    if not isinstance(listing, list):
+        return None, (
+            f"door axis not read for {repo}: the GitHub read of "
+            f"{ROWS_FRAGMENTS_REL}/ did not answer, so the "
+            "tree's row fragments cannot be composed"
+        )
+    fragments = []
+    for entry in listing:
+        if not isinstance(entry, dict):
+            continue
+        name = entry.get("name")
+        if entry.get("type") != "file" or not isinstance(name, str):
+            continue
+        if not name.endswith(".md"):
+            continue
+        text, _sha, _answered = _github_file(
+            repo, f"{ROWS_FRAGMENTS_REL}/{name}"
+        )
+        if text is None:
+            return None, (
+                f"door axis not read for {repo}: the GitHub read "
+                f"of {ROWS_FRAGMENTS_REL}/{name} failed, "
+                "so the tree's row fragments cannot be composed"
+            )
+        fragments.append((Path(name).stem, text))
+    composed, problem = compose_rows_fragments(head_text, fragments)
+    if problem:
+        return None, f"door axis not read for {repo}: {problem}"
+    return composed, ""
+
+
 def read_map_github(repo: str) -> tuple[DoorMap | None, dict | None, str]:
     """(map, provenance, note) for one repo's map read
     from GitHub: the map and its provenance when the read
@@ -140,6 +204,10 @@ def read_map_github(repo: str) -> tuple[DoorMap | None, dict | None, str]:
     codemap_text, codemap_sha, _a = _github_file(
         repo, CODEMAP_ROWS_REPO_PATH
     )
+    if codemap_text is not None:
+        codemap_text, note = _github_codemap_fragments(repo, codemap_text)
+        if codemap_text is None:
+            return None, None, note
     if codemap_text is None:
         codemap_text, codemap_sha, _a = _github_file(
             repo, CODEMAP_REPO_PATH
@@ -179,14 +247,21 @@ def read_map_checkout(checkout: Path) -> tuple[DoorMap | None, dict | None, str]
         )
     rows = None
     codemap_path = checkout / CODEMAP_ROWS_REPO_PATH
-    if not codemap_path.exists():
-        codemap_path = checkout / CODEMAP_REPO_PATH
     if codemap_path.exists():
-        try:
-            rows = parse_codemap(
-                codemap_path.read_text(encoding="utf-8-sig")
-            )
-        except (OSError, UnicodeDecodeError):
-            rows = None
+        # The rows may stand as fragments (GR #2493): the
+        # composed text is the read, through the found layer's
+        # composition, as every reader of the rows reads it.
+        composed, _problem = read_codemap_rows(checkout)
+        if composed is not None:
+            rows = parse_codemap(composed)
+    else:
+        codemap_path = checkout / CODEMAP_REPO_PATH
+        if codemap_path.exists():
+            try:
+                rows = parse_codemap(
+                    codemap_path.read_text(encoding="utf-8-sig")
+                )
+            except (OSError, UnicodeDecodeError):
+                rows = None
     provenance = {"source": "checkout", "checkout": str(checkout)}
     return DoorMap(routes, rows), provenance, ""

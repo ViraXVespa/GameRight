@@ -1,0 +1,1 @@
+| landing — pr-verdict: the landing closing and its reads, the landing wake and completeness check, the PR verdict composition | `packages/gameright-signal/src/gameright/signal/landingcheck/`, `packages/gameright-signal/src/gameright/signal/landingclose.py`, `landingread.py`, `landingrecord.py`, `landingwake.py`, `packages/gameright-signal/src/gameright/signal/prverdict/` |

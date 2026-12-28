@@ -1,0 +1,1 @@
+| media audio — audio: placeholder sound effects and the audio check | `packages/gameright-media/src/gameright/media/sfx/`, `packages/gameright-media/src/gameright/media/audiocheck.py`, `audiocheck_corr.py` |

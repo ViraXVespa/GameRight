@@ -1,0 +1,1 @@
+| gameright-prove — the prove package's shared base: its command definitions and its test suite | `packages/gameright-prove/src/gameright/prove/__init__.py`, `packages/gameright-prove/src/gameright/prove/definitions/`, `packages/gameright-prove/tests/` |
