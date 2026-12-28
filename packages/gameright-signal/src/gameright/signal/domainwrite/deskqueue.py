@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 """**A desk's pull-queue: the standing write, the
-take, the finish** (GR #2304). A desk's triaged
+take, the finish, the hold** (GR #2304; the hold
+GR #2326). A desk's triaged
 feed stands in the layer as ``desk_queue`` rows —
 one per item, in the triaged order — for the desk
 to take in order, where before it the feed stood
@@ -76,6 +77,37 @@ def release_item(db, desk: str, item_id: int):
     row = db.execute(
         "UPDATE desk_queue SET state = 'queued'"
         " WHERE id = %s AND desk = %s AND state = 'held'"
+        " RETURNING id",
+        (item_id, desk),
+    ).fetchone()
+    if row is None:
+        return None
+    return db.execute(
+        _ROW + " WHERE id = %s", (row[0],)).fetchone()
+
+
+def hold_item(db, desk: str, item_id: int):
+    """Stand a standing item held — the hold act
+    (GR #2326): a queued or taken row moves to
+    held, its position, item, and refs preserved
+    whole, untakeable until :func:`release_item`
+    stands it queued again. A paused item holds
+    its place without holding the queue: the take
+    reads queued rows only, so a held head is
+    passed by, not stood behind. Holding a taken
+    item un-takes it — the table's lifecycle form
+    carries no taken stamp on a held row, and the
+    stamp was the take's: the take is what the
+    hold undoes, its session's standing the desk's
+    own record to carry. The row read back as the
+    act's evidence; a row not standing queued or
+    taken — held already, finished, another desk's,
+    or absent — refuses by returning None."""
+    row = db.execute(
+        "UPDATE desk_queue"
+        " SET state = 'held', taken_at = NULL"
+        " WHERE id = %s AND desk = %s"
+        " AND state IN ('queued', 'taken')"
         " RETURNING id",
         (item_id, desk),
     ).fetchone()
