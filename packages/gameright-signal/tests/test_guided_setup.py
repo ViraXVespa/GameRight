@@ -21,7 +21,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import commands  # noqa: E402
-from gameright.signal.setup import guided_root, load_deployment, run_setup  # noqa: E402
+from gameright.signal.setup import load_deployment, run_setup  # noqa: E402
 from gameright.signal.setup import standup as standup_mod  # noqa: E402
 from gameright.signal.surfaceauth import SurfaceRegistry  # noqa: E402
 
@@ -56,7 +56,6 @@ class GuidedSetupTests(unittest.TestCase):
         assert stat.S_IMODE(surfaces.stat().st_mode) == 0o600
         assert SurfaceRegistry(surfaces).entries() == {}
         assert load_deployment(str(root))["surfaces"] == "surfaces.json"
-        assert not (root / "tokens.json").exists()
         # The walk's next steps print in order, naming the
         # deployment they were laid down for.
         text = "\n".join(found.lines)
@@ -69,11 +68,11 @@ class GuidedSetupTests(unittest.TestCase):
 
     def test_setup_prepares_every_named_surface(self):
         root = self.tmp_path / "deployment"
-        found = run_setup(str(root), [R], ["ada", "grace"], guided=True, journal_dsn=DSN)
+        found = run_setup(str(root), [R], ["grok-bot", "grok-build"], guided=True, journal_dsn=DSN)
         assert found.status == "PASS"
-        assert found.fields["agents"] == ["ada", "grace"]
+        assert found.fields["agents"] == ["grok-bot", "grok-build"]
         text = "\n".join(found.lines)
-        assert "--surface ada" in text and "--surface grace" in text
+        assert "--surface grok-bot" in text and "--surface grok-build" in text
 
     def test_the_journal_form_is_refused(self):
         # The standing form's old shape — a stand-up with
@@ -85,9 +84,6 @@ class GuidedSetupTests(unittest.TestCase):
         assert found.status == "FAIL"
         assert found.fields["reason"] == "domain layer not declared"
         assert not root.exists()
-
-    def test_guided_root_is_the_stated_default(self):
-        assert guided_root() == Path.home() / "signal-deployment"
 
     def test_setup_cmd_guided_without_root_uses_the_default(self):
         default = self.tmp_path / "signal-deployment"

@@ -44,8 +44,7 @@ full_triggers:
   - design/routes.yaml
 
 # always_suites: the root suite — the tree's guard layer
-# (the package guards, the command-coverage map, the
-# metapackage records). The routes map declares it
+# (the package guards and the metapackage records). The routes map declares it
 # doorless because its verdict depends on the tree as a
 # whole; the PR selection therefore unions it whole, the
 # standing tax the precision figure names apart from the

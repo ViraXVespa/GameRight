@@ -34,9 +34,7 @@ class SetupActPostgres_part2:
                                no_fetcher), \
             mock.patch.object(
                 commands.setup, "serve_domain",
-                lambda *a, **k: served.append((a, k))), \
-            mock.patch.object(commands.setup, "serve",
-                              lambda *a, **k: served.append("journal")):
+                lambda *a, **k: served.append((a, k))):
             out = io.StringIO()
             with redirect_stdout(out):
                 code = cli.main(["signal", "serve",

@@ -34,11 +34,7 @@ def _setup_report(
     from ..surfaceadapter import driver_setup
 
     for agent in agents or ["<surface>"]:
-        try:
-            method = driver_setup(agent)["credential"]
-        except ValueError:
-            method = "github-device"
-        if method == "github-device":
+        if not agents or driver_setup(agent)["credential"] == "github-device":
             lines.append(f"  gameright signal surface app --surface {agent}")
         lines.append(f"  gameright signal surface enroll --deployment {base} --surface {agent} ...")
     lines.append(f"GitHub webhook secret (register it on each watched repo): {webhook_secret}")

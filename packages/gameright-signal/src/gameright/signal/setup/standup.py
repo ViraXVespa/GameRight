@@ -61,6 +61,13 @@ def run_setup(
     (GR #1834): initialization is the operator's populate act,
     named in the report as the remaining setup step."""
     agents = list(agents) or ([GUIDED_LOCAL_AGENT] if guided else [])
+    from ..surfaceadapter import driver_setup
+    try:
+        for agent in agents:
+            driver_setup(agent)
+    except ValueError as exc:
+        return Found(lines=[f"refused: {exc}"], status="FAIL",
+                     fields={"ok": False, "reason": "unknown surface"})
     base = Path(root)
     surfaces_path = base / FILENAME
     inbox_path = base / "inbox.jsonl"

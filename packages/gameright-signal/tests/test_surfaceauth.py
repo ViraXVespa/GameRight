@@ -27,7 +27,6 @@ from gameright.signal.surfaceauth import setup as surfacesetup
 from domainservekit import _Http, _StubWriter, _bare_serve
 from surfaceauthkit import TEST_D, TEST_N, registry, signed_in
 
-# Command coverage: "signal surface", "signal surface-setup".
 
 
 def _b64(raw: bytes) -> str:

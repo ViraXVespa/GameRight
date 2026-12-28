@@ -33,7 +33,6 @@ class _FakeResp:
         return False
 
 
-# Command coverage names these catalog ids: "signal grok-bot-setup", "signal observe".
 
 
 class TestGrokBotSetupAndObserveCli(unittest.TestCase):

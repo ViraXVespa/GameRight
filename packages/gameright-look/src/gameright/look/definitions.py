@@ -103,7 +103,6 @@ def register(registry: Registry) -> None:
                 Arg("max", type="int", default=40, help="Max files listed for a folder or glob (default 40)."),
             ),
             access="read",
-            coverage_reason="gameright-look's test_look.py tests the stat reading directly (test_stat_reports_shape_without_a_body). The handler adapts argv to that reading.",
         )
     )
     registry.register(

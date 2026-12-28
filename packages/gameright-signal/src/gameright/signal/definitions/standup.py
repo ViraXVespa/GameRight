@@ -35,7 +35,7 @@ def _register_0(registry: Registry) -> None:
             Arg("root", help="Deployment directory to lay down."),
             Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface named 'muse' when --agents names none, and the walk's next steps printed in order."),
             Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
-            Arg("agents", help="Comma-separated surfaces to prepare for enrolment (guided, with none named: muse)."),
+            Arg("agents", help="Comma-separated surface drivers to prepare for enrolment (guided, with none named: muse)."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
             Arg("host", help="Endpoint host (default 127.0.0.1)."),
             Arg("tz", help="The deployment's display timezone, an IANA name (default: UTC; signal times render in it)."),

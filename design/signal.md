@@ -24,8 +24,8 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | Board Doors And Grouping (part2) | [signal-board-doors-and-grouping-part2.md](signal-board-doors-and-grouping-part2.md) |
 | Board Views | [signal-board-views.md](signal-board-views.md) |
 | Board Views (part2) | [signal-board-views-part2.md](signal-board-views-part2.md) |
-| The checks carriage (GR #1852) | [signal-checks-carriage.md](signal-checks-carriage.md) |
-| Claiming at the trigger (GR #1729) | [signal-claiming-at-the-trigger.md](signal-claiming-at-the-trigger.md) |
+| The checks carriage (GR #1852) | `signal-checks-carriage.md` |
+| Claiming at the trigger (GR #1729) | `signal-claiming-at-the-trigger.md` |
 | Consumption | [signal-consumption-wake-and-reread.md](signal-consumption-wake-and-reread.md) |
 | The conventions | [signal-conventions.md](signal-conventions.md) |
 | Corpus population at initialization (GR #1772) | [signal-corpus-population.md](signal-corpus-population.md) |
@@ -68,6 +68,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | Surface registration, display, and triage (GR #2053) | [signal-surface-registration.md](signal-surface-registration.md) |
 | The Surface Adapter (GR #1723) | [signal-surface-adapter.md](signal-surface-adapter.md) |
 | Adapter shapes and configurations | `signal-surface-adapter-shapes-and-configurations.md` |
+| Surface authentication (GR #2322) | `signal-surface-auth.md` |
 | The Surface Realizer (GR #1725) | [signal-surface-realizer.md](signal-surface-realizer.md) |
 | Trigger Census | [signal-trigger-census.md](signal-trigger-census.md) |
 | Trigger Census (part2) | [signal-trigger-census-part2.md](signal-trigger-census-part2.md) |

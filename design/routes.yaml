@@ -525,7 +525,7 @@ doors:
 # doorless_systems: the code-map rows no door governs, by
 # deliberate decision (the join's other half, above). One: the
 # root suite (issue #1008) — the tree's own guard layer at
-# tests/: the package guards, the command-coverage map, the
+# tests/: the package guards, the
 # metapackage and benchmark records, the integration tests no
 # package suite holds. It answers to the whole tree, so no
 # single door's manual governs it; declaring it doorless is
