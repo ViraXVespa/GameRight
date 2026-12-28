@@ -37,6 +37,10 @@ from .relay import (
     relay_answer_cmd,  # noqa: F401
     relay_ask_cmd,  # noqa: F401
 )
+from .readwait import (
+    signal_read_cmd,  # noqa: F401
+    signal_wait_cmd,  # noqa: F401
+)
 from .setup import (
     privacy_cmd,  # noqa: F401
     serve_cmd,  # noqa: F401

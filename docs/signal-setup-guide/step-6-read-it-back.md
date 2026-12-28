@@ -18,3 +18,11 @@ standing in it. If a publish is not in the record, stop
 here: a chain you cannot read back is not stood up, and
 the reference's read forms (signal.md) are where its
 absence is diagnosed.
+
+The same standing state reads from the command line,
+one named thing at a time: `gameright signal read`
+names a panel of the prepared state, one pull
+request's standing row, or one issue's standing row
+— and `gameright signal wait` hangs on the layer's
+own wake until a named state stands, in place of
+polling either this answer or the board.
