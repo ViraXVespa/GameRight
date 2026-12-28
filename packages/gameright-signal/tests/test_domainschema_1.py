@@ -26,6 +26,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "wake_entries", "assignment_shadow",
                 "surface_observations", "pushes",
                 "schema_standings", "deployment_cycle_standings", "surfaces",
+                "owner_notes",
             },
         )
 

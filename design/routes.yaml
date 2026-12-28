@@ -370,6 +370,7 @@ doors:
       surface-registration: design/signal-surface-registration.md
       surface-adapter: design/signal-surface-adapter.md
       surface-auth: design/signal-surface-auth.md
+      owner-login: design/signal-owner-login.md
       surface-adapter-shapes: design/signal-surface-adapter-shapes-and-configurations.md
       surface-realizer: design/signal-surface-realizer.md
       trigger-census: design/signal-trigger-census.md

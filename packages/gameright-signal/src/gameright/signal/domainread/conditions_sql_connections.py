@@ -54,6 +54,7 @@ _CONNECTION_BOUNDS = {
     "consumer-landing": 2,
     "consumer-refill": 2,
     "consumer-revival": 2,
+    "consumer-ownernotes": 2,
     "monitor": 1,
     "pool": 1,
     "serve-write": 1,

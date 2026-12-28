@@ -6,9 +6,10 @@ from .tables_issues import _TABLES_PART_1
 from .tables_queues import _TABLES_PART_2
 from .tables_records import _TABLES_PART_3
 from .tables_surfaces import _TABLES_PART_4
+from .tables_owner import _TABLES_PART_5
 
 
-TABLES: tuple[TableSpec, ...] = _TABLES_PART_0 + _TABLES_PART_1 + _TABLES_PART_2 + _TABLES_PART_3 + _TABLES_PART_4
+TABLES: tuple[TableSpec, ...] = _TABLES_PART_0 + _TABLES_PART_1 + _TABLES_PART_2 + _TABLES_PART_3 + _TABLES_PART_4 + _TABLES_PART_5
 
 
 #: Every live table's name, in standing order.

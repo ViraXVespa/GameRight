@@ -1,0 +1,87 @@
+# The owner login (GR #2338)
+
+Status: current plan
+Read when: signal — the repo owner's own login on the signal page, the gate behind her writes, and the design-note intake
+
+**The owner authenticates as herself.** The surfaces
+authenticate to the serve by a declared key and a
+credential that verifies it
+([signal-surface-auth.md](signal-surface-auth.md));
+the owner is not a surface and not a desk. Her acts
+enter as the owner's, under her own login, through
+the gate this document states.
+
+## The gate
+
+The one signal App carries the login. Its landed
+registration stands **Callback URL: none, Device
+Flow: on** — no web-flow callback exists to redirect
+to, so the gate stands on the device flow, the App's
+enabled form:
+
+1. The page asks the serve to begin
+   (`POST /auth/device/start`); the serve opens a
+   device grant with GitHub and answers where to go
+   and the code to enter. The grant's device code
+   stays server-side; the browser carries only a
+   pending cookie.
+2. The owner enters the code at GitHub.
+3. The page polls (`POST /auth/device/poll`); the
+   serve polls GitHub in step, and on the grant's
+   completion verifies the issued token is the
+   owner's, minted by `gameright-signal` — the
+   surface registry's own attestation, the same check
+   the surface legs stand on. An approval by anyone
+   else kills the grant and stands no session.
+4. The serve holds the session: the token record
+   stands in the serve's process, renewed from its
+   refresh token as it expires, and the browser
+   holds only an opaque session cookie. A serve
+   restart ends every session.
+
+The gated surfaces refuse the unauthenticated:
+the intake write and read below. What stays public
+stays as it stood — `/state`'s public shape and
+`/pr-verdict` are not gated; the gate guards the
+owner's writes, not the standing read.
+
+## The intake
+
+A logged-in owner drops a design note from the page
+(`POST /intake/notes`). The write's form is a
+**layer row homed by a writer consumer** — the
+house's derive-from-one-source form. The direct
+alternative (a GitHub write under her token) cannot
+stand on the landed App: its registration carries
+no repository permissions, so a token it mints
+cannot write an issue.
+
+- The serve writes one `owner_notes` row in one
+  transaction, the domain NOTIFY fired inside it.
+  The note's home is derived at the write from the
+  note's own marks (`repo:`, `card:` lines in its
+  text): a card mark homes the note to that card; no
+  card mark homes it to its repo's design inbox; no
+  repo mark homes it to GameRight's inbox.
+- The homing consumer
+  (`domainconsume.ownernotes`, standing on the
+  domain channel) lands each standing note at its
+  home through the house's `gh`: a comment carrying
+  the note whole and its layer address, on the card
+  or on the repo's design-inbox issue — which it
+  opens with the first note homed there — and
+  records the landing's address back on the row.
+- The return read (`GET /intake/notes`, under the
+  session) shows her notes with their homes and
+  homing standings. Its page form is the page
+  course's.
+
+No agent pass stands anywhere in the path: the
+derivation is the whole processing, so a note's
+processing cost is its write's own record —
+machinery only. The ruling leg's answer route takes
+this same gate when its request form is built; its
+presentation, like the note leg's return surface,
+stands in the page course's reimagining, not here.
+
+Refs: GR #2322, GR #2406, GR #2020.
