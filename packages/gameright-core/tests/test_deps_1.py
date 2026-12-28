@@ -2,16 +2,19 @@ from depskit import *  # noqa: F401,F403
 import unittest
 from unittest import mock
 from gameright.core import cli, deps
-from depskit import MANIFEST, ROOT, TOOLSETS, _FakeCtx, fake_seams
+from depskit import MANIFEST, ROOT, TOOLSETS, _FakeCtx, fake_seams, toolset_sources, toolsets_stand
 
 
 class ManifestTests(unittest.TestCase):
     def test_repo_manifest_parses_and_is_complete(self):
-        # The repo-root deps.toml is now gameright-core's manifest
-        # (issue #96): the interpreter, git for core's shared
+        # The repo-root fragment set is now gameright-core's
+        # manifest (issue #96; the fragment form is issue
+        # #2388's): the interpreter, git for core's shared
         # helper and its own commands, and gh for status packet's
         # watched-repo reads (issue #148).
-        manifest = deps.parse_manifest((ROOT / "deps.toml").read_text(encoding="utf-8"))
+        manifest = deps.read_manifest_set(
+            deps.CORE_OWNER, tuple(sorted((ROOT / "deps").glob("*.toml")))
+        )
         names = {d.name for d in manifest}
         self.assertEqual(names, {"python", "git", "gh", "godot"})
         for dep in manifest:
@@ -25,10 +28,8 @@ class ManifestTests(unittest.TestCase):
         # (the runtime aggregation discovers the installed copies)
         # must reproduce the universe the old single manifest
         # declared: the deps the shipped tools are known to invoke.
-        sources = [
-            (owner, path) for owner, _roots, path in TOOLSETS if path
-        ]
-        if not all(path.is_file() for _owner, path in sources):
+        sources = toolset_sources()
+        if not toolsets_stand():
             self.skipTest(
                 "checkout per-toolset manifests not all present "
                 "(single-package context)"
@@ -75,22 +76,24 @@ class ManifestTests(unittest.TestCase):
         # "from this repo" cannot be followed by a user who installed
         # from PyPI (issue #116). Remedies name the published
         # distribution, a package manager, or a download URL.
-        sources = [
-            (owner, path) for owner, _roots, path in TOOLSETS if path
-        ]
-        if not all(path.is_file() for _owner, path in sources):
+        sources = toolset_sources()
+        if not toolsets_stand():
             self.skipTest(
                 "checkout per-toolset manifests not all present "
                 "(single-package context)"
             )
-        for owner, path in sources:
-            for dep in deps.parse_manifest(path.read_text(encoding="utf-8")):
+        for owner, paths in sources:
+            for dep in deps.read_manifest_set(owner, paths):
                 self.assertNotIn("./packages", dep.get, (owner, dep.name))
                 self.assertNotIn("from this repo", dep.get, (owner, dep.name))
         # The godot-qa remedy (the reported instance) names the
         # published distribution.
-        godot_manifest = deps.parse_manifest(
-            (ROOT / "packages/gameright-godot/src/gameright/godot/data/deps.toml").read_text(encoding="utf-8"))
+        godot_manifest = deps.read_manifest_set(
+            "gameright-godot",
+            tuple(sorted(
+                (ROOT / "packages/gameright-godot/src/gameright/godot/data/deps").glob("*.toml")
+            )),
+        )
         by_name = {d.name: d for d in godot_manifest}
         self.assertIn(
             "python3 -m pip install gameright-godot",

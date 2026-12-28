@@ -1,0 +1,7 @@
+[fc-match]
+kind = "program"
+required = false
+find = ["fc-match"]
+version_args = ["--version"]
+needed_by = "gameright media clip caption — resolves the default caption font through fontconfig on Linux when --font is not given; without it the platform's font directories are searched"
+get = "Install fontconfig (apt: `sudo apt-get install fontconfig`). Only caption commands without an explicit --font need it."

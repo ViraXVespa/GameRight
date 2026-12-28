@@ -7,11 +7,13 @@ name: CI
 # the wheelhouse install smoke stood here until issue #1972
 # moved the packaging trio — build-wheels, list-packages,
 # wheelhouse — to the same release course, beside the guard.)
-# These jobs lived in changelog-pr.yml
-# until issue #330 — that file claimed to check changelog entries
-# while running all of this — and moved here unchanged: same steps,
-# same trigger, same matrix. The changelog-entry check itself stays
-# in changelog-pr.yml ("Changelog (PR check)").
+# These jobs lived in the changelog
+# check's own workflow until issue #330 — that file claimed to
+# check changelog entries while running all of this — and moved
+# here unchanged: same steps, same trigger, same matrix. The
+# changelog-entry check itself stayed in its own workflow
+# ("Changelog (PR check)") until issue #2391's third slice folded
+# it into the changes job below and that file came out whole.
 #
 # Issue #334 adds the push trigger: until it landed, this surface
 # ran only on pull requests, so a direct push to main — which no
@@ -19,10 +21,11 @@ name: CI
 # the gates are honest) — landed with no tests at all, every light
 # green. Every job below is event-agnostic (none reads a PR base
 # ref or PR context), so the whole surface fires on pushes to main
-# unchanged. The PR-shaped checks stay where they are: the
-# changelog-entry job in changelog-pr.yml diffs against the PR
-# base and remains pull_request-only; changelog-audit.yml already
-# covers the changelog entry on pushes (and opens its tracking
+# unchanged. The PR-shaped check stands where it stands: the
+# changelog-entry check in the changes job below diffs against
+# the PR base and runs on pull requests and dispatches only, as
+# it did in its own workflow; changelog-audit.yml already covers
+# the changelog entry on pushes (and opens its tracking
 # issue), so nothing here duplicates it — this workflow tests the
 # code a push lands, the audit checks its paperwork.
 
@@ -60,9 +63,15 @@ on:
 # status check, so a context branch protection requires
 # must never stand skipped on a pull request run — PR #1415
 # stood green on every context that ran and blocked on the
-# three the gating stood down. The required context this
+# three the gating stood down. The required contexts this
 # workflow carries — read from branch protection on main,
-# which is the source of truth for the set — is: tests.
+# which is the source of truth for the set — are: tests, and
+# Classify the change set (the changes job's context, which
+# the set took up when issue #2391's third slice folded the
+# changelog-entry check into that job and retired its
+# context). The changes job therefore carries no job-level
+# gate either: it runs on every event, and its one PR-shaped
+# step stands down by event inside it, never the job.
 # (The eight package-independence legs stood in this set
 # until issue #1966 took them out with the matrix they
 # rode; build-wheels, list-packages and wheelhouse stood
@@ -151,6 +160,21 @@ on:
 # settle the question closes the road — the selection
 # derives against the base exactly as before.
 
+# Issue #2425 (issue #2391's slice 4, re-homed): a
+# superseded pull-request head's runs cancel when the
+# newer head's run joins their group — one group per PR,
+# stable across its heads. Only pull_request cancels: the
+# group carries this run's own id for every other event,
+# so a push to main or a dispatch (issue #689's
+# re-trigger) stands in a group of one and can neither
+# cancel nor be cancelled — a landing's full-corpus run
+# is never spent by a later landing, and no pending run
+# of theirs is replaced under the platform's default
+# queue.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -209,6 +233,44 @@ jobs:
       - name: Check the code map
         run: |
           gameright doc code-map check --root .
+      # Issue #2391 (the concurrency course, slice 3): the
+      # changelog-entry check stands housed in this job,
+      # beside the roadmap and code-map steps slice 2 placed
+      # here. It stood in its own workflow as that file's
+      # only job — the required context changelog-entry —
+      # and that file comes out whole with the fold; the
+      # required set stands re-pointed at this job's context
+      # in the landing act (issue #2391's card carries the
+      # act and its order). The check's own form stands
+      # unchanged: the change set diffed against the PR
+      # base, the same `doc changelog check` judging it,
+      # the same pull-request-and-dispatch standing — the
+      # step's gate below, so this workflow's push runs keep
+      # their shape and changelog-audit.yml keeps the
+      # pushes. Two of its old job's forms do not move with
+      # it: the shallow-checkout fetch dance (this job's
+      # checkout already stands at full depth, so the merge
+      # base the diff reads is present and the deepen loop
+      # would turn on nothing) and the source-tree
+      # PYTHONPATH run (this job's install of the checkout
+      # is the build the housed document checks already
+      # run). The base ref fetch and the v* tag fetch its
+      # base-version fallback reads stand in the step, as
+      # they stood in its own job — the tag fetch without
+      # its depth: the depth form belongs to the shallow
+      # checkout it came from, and here it would graft this
+      # job's full checkout shallow ahead of the diff.
+      - name: Check the change set's changelog entry
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        env:
+          BASE_BRANCH: ${{ github.base_ref || 'main' }}
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
+        run: |
+          git fetch --no-tags origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+          git fetch --no-tags origin "+refs/tags/v*:refs/tags/v*"
+          git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"
+          gameright doc changelog check \
+            --diff "$RUNNER_TEMP/change.diff" --base-ref "$BASE_REF"
 
   full-loop:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
@@ -309,7 +371,18 @@ jobs:
       # depth, check runs read per commit — and every
       # failure of the read emits standing=false and exits
       # green: a judge that cannot read stands down in
-      # favour of the run, never of the pass.
+      # favour of the run, never of the pass. Issue #2394
+      # (the remainder): the judgment's own read pattern —
+      # its check-runs reads travel in-process over one
+      # connection the walk reuses, the endpoint's own
+      # check_name/status filters narrow each response to
+      # the runs the predicate reads (the count re-read
+      # client-side over all three clauses, so the bit
+      # cannot differ), and the local tree/parent reads
+      # stand memoized beside the settled cache. What the
+      # pattern reads, when it reads it, and every verdict
+      # it derives stand exactly as they stood: the cure
+      # is the reads' price, never their substance.
       - name: Standing verdicts (the verdicts this head already holds)
         id: standing
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && github.event_name == 'pull_request'
@@ -347,8 +420,12 @@ jobs:
             fi
           done
           python3 - <<'PYEOF'
+          import base64
+          import http.client
+          import json
           import os
           import subprocess
+          import urllib.parse
 
           REPO = os.environ["GITHUB_REPOSITORY"]
           PR = os.environ["PR_NUMBER"]
@@ -364,6 +441,89 @@ jobs:
               return proc.stdout.strip() if proc.returncode == 0 else None
 
 
+          _api_conn = None
+
+
+          def _new_api_conn():
+              """The walk's one API connection: direct to
+              api.github.com, tunnelled through the proxy
+              the environment names where it names one —
+              the route the `gh` form travelled, without
+              its per-read process."""
+              proxy = (
+                  os.environ.get("HTTPS_PROXY")
+                  or os.environ.get("https_proxy")
+                  or ""
+              )
+              if not proxy:
+                  return http.client.HTTPSConnection(
+                      "api.github.com", timeout=30
+                  )
+              parts = urllib.parse.urlsplit(proxy)
+              # An HTTPSConnection to the proxy's host:
+              # its connect tunnels first and only then
+              # wraps TLS, addressed to the tunnel's target
+              # — the composition an HTTP proxy answers.
+              conn = http.client.HTTPSConnection(
+                  parts.hostname, parts.port or 8080, timeout=30
+              )
+              headers = {}
+              if parts.username:
+                  cred = (
+                      urllib.parse.unquote(parts.username)
+                      + ":"
+                      + urllib.parse.unquote(parts.password or "")
+                  )
+                  headers["Proxy-Authorization"] = (
+                      "Basic "
+                      + base64.b64encode(cred.encode()).decode()
+                  )
+              conn.set_tunnel("api.github.com", 443, headers=headers)
+              return conn
+
+
+          def api_json(path):
+              """One read of the GitHub API from inside the
+              step, over one connection the walk reuses
+              (issue #2394's remainder): the standing form
+              spawned a `gh` subprocess per read — process
+              startup and a fresh TLS negotiation on every
+              commit the walk visited. The endpoints and
+              the failure form stand exactly as they stood:
+              a read that fails answers None here and
+              closes its road above, never a verdict."""
+              global _api_conn
+              for _attempt in (1, 2):
+                  try:
+                      if _api_conn is None:
+                          _api_conn = _new_api_conn()
+                      _api_conn.request(
+                          "GET",
+                          "/" + path,
+                          headers={
+                              "Authorization": "Bearer "
+                              + os.environ.get("GH_TOKEN", ""),
+                              "Accept": "application/vnd.github+json",
+                              "X-GitHub-Api-Version": "2022-11-28",
+                              "User-Agent": "gameright-standing-verdicts",
+                          },
+                      )
+                      resp = _api_conn.getresponse()
+                      body = resp.read()
+                      if resp.status != 200:
+                          return None
+                      return json.loads(body)
+                  except Exception:
+                      # A dropped connection is not a failed
+                      # read: the GET is idempotent, so one
+                      # retry on a fresh connection stands
+                      # before the read answers None. An
+                      # answered non-200 is final above, as
+                      # the standing form took it.
+                      _api_conn = None
+              return None
+
+
           _settled = {}
 
 
@@ -375,31 +535,52 @@ jobs:
               in-progress there, never settled, so it cannot
               name itself."""
               if sha not in _settled:
-                  proc = run([
-                      "gh", "api",
-                      f"repos/{REPO}/commits/{sha}/check-runs?per_page=100",
-                      "--jq",
-                      '[.check_runs[] | select(.name == "tests" '
-                      'and .status == "completed" '
-                      'and .conclusion == "success")] | length',
-                  ])
+                  # The endpoint's own exact-match filters
+                  # narrow the response to the predicate's
+                  # first two clauses (issue #2394's
+                  # remainder: the standing form transferred
+                  # every check run on the commit and
+                  # discarded all but these); the count
+                  # below re-reads all three clauses over
+                  # what returns, so the bit cannot differ
+                  # from the standing form's.
+                  data = api_json(
+                      f"repos/{REPO}/commits/{sha}/check-runs"
+                      "?check_name=tests&status=completed&per_page=100"
+                  )
                   ok = False
-                  if proc.returncode == 0:
-                      try:
-                          ok = int(proc.stdout.strip() or "0") > 0
-                      except ValueError:
-                          ok = False
+                  if isinstance(data, dict):
+                      ok = any(
+                          check.get("name") == "tests"
+                          and check.get("status") == "completed"
+                          and check.get("conclusion") == "success"
+                          for check in data.get("check_runs", [])
+                      )
                   _settled[sha] = ok
               return _settled[sha]
 
 
+          _trees = {}
+
+
           def tree_of(sha):
-              return git("rev-parse", f"{sha}^{{tree}}")
+              # A commit's tree cannot change mid-step;
+              # the standing form re-read it for every
+              # candidate on every visit (issue #2394's
+              # remainder).
+              if sha not in _trees:
+                  _trees[sha] = git("rev-parse", f"{sha}^{{tree}}")
+              return _trees[sha]
+
+
+          _parents = {}
 
 
           def parents_of(sha):
-              out = git("rev-list", "--parents", "-n", "1", sha)
-              return out.split()[1:] if out else []
+              if sha not in _parents:
+                  out = git("rev-list", "--parents", "-n", "1", sha)
+                  _parents[sha] = out.split()[1:] if out else []
+              return _parents[sha]
 
 
           def diff_text(a, b):
@@ -441,14 +622,16 @@ jobs:
               re-push's earlier head among them."""
               global _candidates
               if _candidates is None:
-                  proc = run([
-                      "gh", "api",
-                      f"repos/{REPO}/pulls/{PR}/commits?per_page=100",
-                      "--jq", ".[].sha",
-                  ])
+                  data = api_json(
+                      f"repos/{REPO}/pulls/{PR}/commits?per_page=100"
+                  )
                   _candidates = (
-                      [line for line in proc.stdout.splitlines() if line.strip()]
-                      if proc.returncode == 0
+                      [
+                          commit["sha"]
+                          for commit in data
+                          if isinstance(commit, dict) and commit.get("sha")
+                      ]
+                      if isinstance(data, list)
                       else []
                   )
               return _candidates
@@ -763,7 +946,7 @@ jobs:
       # and this job would test published code against this tree's
       # suites (the trap the independence legs document, PR #59).
       # Third-party deps (img's numpy/OpenCV, media's Pillow) are
-      # declared in each package's own pyproject, not deps.toml,
+      # declared in each package's own pyproject, not the deps manifests,
       # and pip resolves them from the index during that package's
       # install, exactly as the hand chain did — that boundary
       # stands. One reach is NOT a declared dep and so does not
@@ -1573,7 +1756,7 @@ jobs:
                   " the selection runs exactly as before.",
               )
           PYEOF
-      # Godot is a declared dep too (deps.toml): fetch the pinned
+      # Godot is a declared dep too (deps): fetch the pinned
       # release from the Godot project's official GitHub releases,
       # verify the archive against the release's own SHA512 checksums
       # before unpacking it, and install the binary at the pinned
@@ -1591,7 +1774,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/godot-cache
           key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
-      - name: Install Godot (deps.toml)
+      - name: Install Godot (deps)
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         run: |
           set -euo pipefail
@@ -1710,7 +1893,8 @@ jobs:
       # Issue #2206: the exercise below is gated on its
       # inputs. Its verdict can change only when its inputs
       # change — the declarations (any pyproject.toml,
-      # deps.toml), the conddeps machinery itself, or a suite
+      # any deps manifest file), the conddeps machinery
+      # itself, or a suite
       # gated on a set — and on a pull request the
       # derivation above has already priced exactly that: a
       # change to a gated component reaches its gated suite
@@ -1779,7 +1963,10 @@ jobs:
               ).stdout.splitlines()
               declarations = [
                   name for name in changed
-                  if name == "deps.toml"
+                  if (
+                      name.endswith(".toml")
+                      and Path(name).parent.name == "deps"
+                  )
                   or name.endswith("pyproject.toml")
                   or name.startswith(
                       "packages/gameright-prove/src/gameright/prove/conddeps/"
@@ -1797,7 +1984,7 @@ jobs:
                       APT_RECIPES,
                       tree_manifest_sources,
                   )
-                  from gameright.core.deps import CARRIED_OWNER, parse_manifest
+                  from gameright.core.deps import CARRIED_OWNER, read_manifest_set
                   from gameright.prove.affectedrun import (
                       _suite_of,
                       all_test_files,
@@ -1828,10 +2015,8 @@ jobs:
                   # test tree (the carried manifest owns the
                   # root tests and the core package's).
                   apt_suites = set()
-                  for owner, mpath in tree_manifest_sources(root):
-                      manifest = parse_manifest(
-                          mpath.read_text(encoding="utf-8")
-                      )
+                  for owner, mpaths in tree_manifest_sources(root):
+                      manifest = read_manifest_set(owner, mpaths)
                       if not any(
                           d.kind == "program" and d.name in APT_RECIPES
                           for d in manifest
@@ -1849,7 +2034,7 @@ jobs:
                   if opened:
                       exercise_reason = "The conditional-deps exercise runs: the selection names suites gated on a declared set — " + ", ".join(opened) + "."
                   else:
-                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps.toml, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
+                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps declaration, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
                   if opened:
                       emit(
                           True,
@@ -1879,7 +2064,7 @@ jobs:
                   f"The apt chain runs: its gate could not read the selection ({exc}), and a judge that cannot read stands down in favour of the run.",
               )
           PYEOF
-      # External deps are a repo requirement (deps.toml), not optional
+      # External deps are a repo requirement (deps), not optional
       # extras: install them before running the suite, so dep-backed
       # tests (media clip's ffmpeg/ffprobe work, the prove gates'
       # Godot work) actually run instead of silently skipping.
@@ -1915,7 +2100,7 @@ jobs:
         with:
           path: .apt-cache
           key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
-      - name: Install declared external deps (deps.toml)
+      - name: Install declared external deps (deps)
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
@@ -1954,6 +2139,52 @@ jobs:
       - name: Exercise the declared conditional deps
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.exercise != 'false'
         run: python3 -m gameright prove conditional-deps --root . --exercise
+      # Issue #2414 (GR #2207's census, stage 6): the
+      # shard-weights re-earn at the board point. The tables
+      # are derived data whose inputs are post-merge board
+      # timings, so the re-earn runs here — at the deal's
+      # read point, from the landed runs' records — and
+      # never in a branch against a base that is about to
+      # move. The step fetches the newest completed push /
+      # dispatch runs' tests-job logs (landed trees only: a
+      # pull request's tree has not landed, and its log
+      # never feeds) and re-earns each sharded suite's
+      # table in the workspace through
+      # gameright.core.suiteshardboard; the aggregated step
+      # behind it deals from the re-earned tables, and this
+      # run's own timings feed the next deal. A suite no
+      # fetched log serves keeps its committed table — the
+      # seed every local run also deals from — and the step
+      # names it in its report; the step's failure form is
+      # the standing tables, never a red job, so it ends in
+      # `true` whatever the fetch or the act answered.
+      - name: Re-earn the shard weights from the board record
+        if: always() && needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          mkdir -p "$RUNNER_TEMP/board-logs"
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=completed&per_page=10" --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id')
+          n=0
+          for id in $ids; do
+            if [ "$n" -ge 5 ]; then
+              break
+            fi
+            job=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "tests") | .id] | first // ""')
+            if [ -z "$job" ]; then
+              continue
+            fi
+            if gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > "$RUNNER_TEMP/board-logs/$(printf %02d "$n")-run-$id.log" 2>/dev/null; then
+              n=$((n + 1))
+            fi
+          done
+          if compgen -G "$RUNNER_TEMP/board-logs/*.log" > /dev/null; then
+            python3 -m gameright.core.suiteshardboard . "$RUNNER_TEMP"/board-logs/*.log
+          else
+            echo "Shard weights: no completed landed run's log could be fetched — the standing tables deal."
+          fi
+          true
       # The suites run shortest → longest (Vira's direction,
       # 2026-12-09), sorted by the duration each suite declares in
       # its own pyproject ([tool.gameright] suite_seconds —

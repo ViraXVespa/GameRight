@@ -38,17 +38,18 @@ where = ["src"]
 namespaces = true
 
 # The deps manifest ships inside the package so `gameright prove deps`
-# works for installed users, not only in a source checkout: deps.py
-# falls back to this bundled copy when no checkout manifest is found.
-# It is a byte-for-byte copy of the repo-root deps.toml (the single
-# declaration); a test in tests/test_deps.py fails if the two drift.
+# works for installed users, not only in a source checkout: the deps
+# reader falls back to this bundled set when no checkout set is found.
+# It is a byte-for-byte copy of the repo-root fragment set (deps/*.toml,
+# the single declaration, one file per dep since issue #2388); a test
+# in tests/test_deps_3.py fails if the two sets drift.
 # The bundled agent skills (issue #543) ship the same way: one
 # Markdown procedure per skill under data/skills/, read through
 # importlib.resources by gameright.core.skills — core is the one
 # distribution every install includes, so the skills surface
 # exists on a core-only install exactly as on the full one.
 [tool.setuptools.package-data]
-"gameright.core" = ["data/deps.toml", "data/skills/*.md", "data/skill-packs/*.md", "data/hooks/*.md", "data/agents/*.md", "data/mcp-servers/*.md", "data/protocol/*.md"]
+"gameright.core" = ["data/deps/*.toml", "data/skills/*.md", "data/skill-packs/*.md", "data/hooks/*.md", "data/agents/*.md", "data/mcp-servers/*.md", "data/protocol/*.md"]
 
 # The test suite's measured duration in CI, in seconds —
 # re-measured 2026-12-26 from the board's own logs, PR #2089's

@@ -78,7 +78,7 @@ and they had diverged (ship's and shot's had no pinned-install
 fallback, so they found no Godot on a machine where Godot lives
 only as the pinned home install). All three now resolve through
 gameright-core's one deps-driven finder
-(`gameright.core.deps.find_program`, over deps.toml's `[godot]`
+(`gameright.core.deps.find_program`, over the deps declaration's `[godot]`
 entry) — what `gameright prove deps` reports is what the gates run.
 
 ## Install and dependencies
@@ -93,7 +93,7 @@ gameright-doc, and gameright-prove — the toolset's own foundation
 and the two generic toolsets its code composes. The godot_qa kit
 itself is **standard library only**, so it runs anywhere Python
 does. Running the gates also needs a Godot 4 binary — an external
-dep, declared in this toolset's own `deps.toml` (`gameright prove deps`
+dep, declared in this toolset's own deps fragments (`gameright prove deps`
 reports it), never a Python dependency.
 
 ## Run the kit standalone

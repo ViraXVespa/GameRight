@@ -7,6 +7,34 @@ from .page_shape import project_public_state
 from .receipts import PAGE_ORIGIN
 
 
+def _state_etag(generation) -> str | None:
+    """The state read's validator (GR #2420, slice 1):
+    the standing generation in the weak form — the tag
+    is the layer's own stored version token, never a
+    content hash, and weak because the same generation
+    travels in more than one encoding (slice 2)."""
+    if type(generation) is int:
+        return f'W/"{generation}"'
+    return None
+
+
+def _validator_matches(header: str, generation: int) -> bool:
+    """Weak comparison (RFC 9110 §8.8.3.2): the opaque
+    tags compared, the weakness prefix ignored, so the
+    strong and weak spellings of the held generation
+    both match; a star matches any standing
+    representation."""
+    for candidate in header.split(","):
+        candidate = candidate.strip()
+        if candidate == "*":
+            return True
+        if candidate.startswith("W/"):
+            candidate = candidate[2:]
+        if candidate.strip('"') == str(generation):
+            return True
+    return False
+
+
 class DomainHandlerReads:
     def _refuse_layer(self, exc: Exception, cors_origin: str = "*") -> None:
         """A read the domain layer could not answer,
@@ -30,10 +58,42 @@ class DomainHandlerReads:
             # receives the prepared document (GR #1769),
             # panels whole (GR #1732). The sample lands in
             # the samples table either way; marked repos'
-            # titles are withheld below.
+            # titles are withheld below. Both reads carry
+            # the generation as their validator and answer
+            # it conditionally (GR #2420, slice 1), and
+            # travel compressed when the reader offers
+            # gzip (slice 2).
             served_at = time.time()
             watching = self.__class__._serve.viewers.note(
                 self._viewer_identity(), served_at)
+            # The conditional read (GR #2420, slice 1):
+            # a reader holding the standing generation's
+            # validator is answered 304 from the
+            # generation row alone — the composed
+            # document is never fetched, the marks never
+            # walked, no sample written; the comparison
+            # the page made after the whole download now
+            # stands before it. A reader naming no
+            # validator takes the standing path whole,
+            # at its standing cost.
+            validator = self.headers.get("If-None-Match")
+            if validator is not None:
+                try:
+                    generation = (
+                        self.__class__._serve.domain.state_generation())
+                except Exception as exc:
+                    self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                    return
+                if generation is None:
+                    self._send(503, {
+                        "error": "the prepared state does not stand yet"
+                                 " — no composition has landed on this layer",
+                    }, cors_origin=PAGE_ORIGIN)
+                    return
+                if _validator_matches(validator, generation):
+                    self._send_not_modified(
+                        _state_etag(generation), cors_origin=PAGE_ORIGIN)
+                    return
             # Not-ready is declared by name (GR #2142):
             # a standing composition is served whole,
             # across restarts — it stands in the layer.
@@ -48,6 +108,8 @@ class DomainHandlerReads:
                              " — no composition has landed on this layer",
                 }, cors_origin=PAGE_ORIGIN)
                 return
+            etag = _state_etag(document["presentation"].get("generation"))
+            answer_headers = {"ETag": etag} if etag else None
             presentation = dict(document["presentation"])
             refreshed_at = presentation.get("refreshed_at")
             if refreshed_at is not None and not isinstance(
@@ -76,9 +138,11 @@ class DomainHandlerReads:
             self.__class__._serve.domain.note_sample(served_at, watching, document)
             if self._agent() is None:
                 self._send(200, project_public_state(payload),
-                           cors_origin=PAGE_ORIGIN)
+                           cors_origin=PAGE_ORIGIN,
+                           headers=answer_headers)
                 return
-            self._send(200, payload, cors_origin=PAGE_ORIGIN)
+            self._send(200, payload, cors_origin=PAGE_ORIGIN,
+                       headers=answer_headers)
             return
         if self.path == "/feed" or self.path.startswith("/feed?"):
             # The feed is the retired journal layer's

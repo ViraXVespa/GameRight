@@ -49,6 +49,20 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Issue #2425 (issue #2391's slice 4, re-homed): a
+# superseded pull-request head's prove run cancels when
+# the newer head's run joins their group — one group per
+# PR, stable across its heads. Only pull_request cancels:
+# the group carries this run's own id for every other
+# event, so a push to main or a dispatch stands in a
+# group of one and can neither cancel nor be cancelled —
+# a landing's run is never spent by a later landing, and
+# no pending run of theirs is replaced under the
+# platform's default queue.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -107,7 +121,7 @@ jobs:
   # No deps job, deliberately (issue #361): `gameright prove deps`
   # proves a machine is set up for the tools — the declared
   # external programs actually installed, this tree's own
-  # deps.toml included (judged merged with the toolsets'
+  # the carried declaration included (judged merged with the toolsets'
   # declarations) — and a stock CI runner is never that
   # machine, so the job would be red from its first run without
   # saying anything about this tree. Run it on a set-up
@@ -123,7 +137,7 @@ jobs:
   # enforce. The next regeneration drops this comment
   # when the declaration no longer stands a gate down.
   prove:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -220,8 +234,35 @@ jobs:
       - name: Prove the change set under the tree's ruleset
         env:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
+          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          gameright prove prove --root . --range "$BASE_REF...HEAD" --change-base origin/main
+          if [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            # The fetch above guarantees the PR form's merge
+            # base, not this range's start: deepen along the
+            # pushed branch until the before stands in the
+            # checkout — the loop, not a number, is the
+            # guarantee (issue #337's doctrine, carried to
+            # the push form). A before that cannot be read
+            # leaves the range unreadable, and the command
+            # below refuses it in plain words — a loud red,
+            # never a silent pass.
+            depth=32
+            while ! git rev-parse --verify "$PUSH_BEFORE^{commit}" >/dev/null 2>&1; do
+              if [ "$(git rev-parse --is-shallow-repository)" != "true" ] || [ "$depth" -gt 8192 ]; then
+                break
+              fi
+              depth=$((depth * 2))
+              git fetch --no-tags --deepen=$depth origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
+            done
+            gameright prove prove --root . --range "$PUSH_BEFORE...HEAD" --change-base "$PUSH_BEFORE"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            echo "This push names no before — the branch's first push — so the whole tree stands judged."
+            gameright prove prove --root . --change-base origin/main
+          else
+            gameright prove prove --root . --range "$BASE_REF...HEAD" --change-base origin/main
+          fi
 
   # No workflows job of its own (issue #738): the generated
   # workflows (.github/workflows/gameright.yml and the sweep

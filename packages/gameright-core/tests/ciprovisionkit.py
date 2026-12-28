@@ -64,8 +64,21 @@ COUPLED_FORM = CoupledForm(
 )
 
 
+def bundled(package_rel: str, *deps_rows: tuple[str, str, bool, str]) -> dict[str, str]:
+    """Fixture entries for a package's bundled manifest in
+    fragment form (issue #2388): one file per dep under the
+    package's data/deps/ folder, each carrying manifest()'s
+    text for its one row. ``package_rel`` is the package's
+    src-relative package folder (e.g.
+    ``packages/gameright-media/src/gameright/media``)."""
+    return {
+        f"{package_rel}/data/deps/{row[0]}.toml": manifest(row)
+        for row in deps_rows
+    }
+
+
 def manifest(*deps: tuple[str, str, bool, str]) -> str:
-    """deps.toml text for (name, kind, required, find) rows:
+    """Manifest text for (name, kind, required, find) rows:
     the fields parse_manifest validates, filled honestly."""
     lines = []
     for name, kind, required, find in deps:

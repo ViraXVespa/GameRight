@@ -2,59 +2,78 @@
 from __future__ import annotations
 from dataclasses import dataclass, replace
 from pathlib import Path
-from .manifests import CARRIED_OWNER, Dep, MANIFEST_NAME, parse_manifest
+from .manifests import (
+    CARRIED_OWNER,
+    Dep,
+    manifest_set_at,
+    read_manifest_set,
+)
+
+
+def _source_paths(paths) -> tuple[Path, ...]:
+    """A source's paths in set form: a single path (the fixture
+    form the suites hand the aggregation) reads as a one-file
+    set."""
+    if isinstance(paths, (str, Path)):
+        return (Path(paths),)
+    return tuple(paths)
 
 
 def _carried_source(
-    ctx, sources: list[tuple[str, Path]]
-) -> tuple[str, Path] | None:
-    """The (owner, path) of the carried manifest of the tree the
-    command runs in, or None when that tree declares none the
-    aggregate does not already carry.
+    ctx, sources: list
+) -> tuple[str, tuple[Path, ...]] | None:
+    """The (owner, manifest set) of the carried manifest of the
+    tree the command runs in, or None when that tree declares
+    none the aggregate does not already carry.
 
     The tree is the one ``--root`` names when it is given — the
     neighbouring prove commands' convention, resolved the way
     ``found._root`` resolves it — and otherwise the tree found by
-    walking up from the working directory for the nearest
-    ``deps.toml``: the same upward walk that finds core's own
-    manifest, so the directory the command is run in (or the
-    nearest ancestor carrying a declaration) is the tree whose
-    declaration is judged. A ``--root`` that names no directory
-    refuses in plain words — a named tree that is not there is a
-    mistake to surface, not a declaration to skip silently.
+    walking up from the working directory for the nearest root
+    carrying a deps declaration: the same upward walk that finds
+    core's own manifest, so the directory the command is run in
+    (or the nearest ancestor carrying a declaration) is the tree
+    whose declaration is judged. A tree's declaration stands at
+    its root in either form — a ``deps`` fragment folder
+    (issue #2388) or a ``deps.toml`` — and is read as it stands.
+    A ``--root`` that names no directory refuses in plain
+    words — a named tree that is not there is a mistake to
+    surface, not a declaration to skip silently.
 
-    A candidate that resolves to a manifest already among
-    ``sources`` — core's own manifest, when the command runs
-    inside a gameright checkout, is the standing case — is not a
-    second source: it is already judged, under its own owner.
+    A candidate that resolves to a set already among ``sources``
+    — core's own manifest, when the command runs inside a
+    gameright checkout, is the standing case — is not a second
+    source: it is already judged, under its own owner.
     """
     arg = getattr(getattr(ctx, "args", None), "root", None)
-    candidate: Path | None = None
+    candidate: tuple[Path, ...] = ()
     if arg:
         root = Path(str(arg)).expanduser().resolve()
         if not root.is_dir():
             raise ValueError(
                 f"--root names {root}, which is not a directory — "
-                "name the tree whose carried deps.toml is to be judged"
+                "name the tree whose carried deps declaration is "
+                "to be judged"
             )
-        if (root / MANIFEST_NAME).is_file():
-            candidate = root / MANIFEST_NAME
+        candidate = manifest_set_at(root)
     else:
         here = Path.cwd().resolve()
         for parent in (here, *here.parents):
-            if (parent / MANIFEST_NAME).is_file():
-                candidate = parent / MANIFEST_NAME
+            candidate = manifest_set_at(parent)
+            if candidate:
                 break
-    if candidate is None:
+    if not candidate:
         return None
-    resolved = candidate.resolve()
-    for _owner, path in sources:
-        if path.resolve() == resolved:
+    resolved = frozenset(p.resolve() for p in candidate)
+    for _owner, paths in sources:
+        if frozenset(
+            p.resolve() for p in _source_paths(paths)
+        ) == resolved:
             return None
     return CARRIED_OWNER, candidate
 
 
-def deps_sources(ctx) -> list[tuple[str, Path]]:
+def deps_sources(ctx) -> list:
     """Every manifest source the ``prove deps`` command judges.
 
     The installed toolsets' aggregate (``manifest_sources``), plus
@@ -134,14 +153,15 @@ def merge_manifests(named: list[tuple[str, list[Dep]]]) -> list[Dep]:
 
 
 def load_manifests(
-    sources: list[tuple[str, Path]] | None = None,
+    sources: list | None = None,
 ) -> list[Dep]:
     """The aggregated manifest: every installed toolset's declarations.
 
     ``sources`` is the discovery seam (tests fixture it); by default
-    the real discovery runs (``manifest_sources``). A manifest that
+    the real discovery runs (``manifest_sources``). Each source's
+    set is composed by ``read_manifest_set``: a manifest file that
     cannot be read or does not parse fails the whole aggregate with
-    the owning toolset and the path named — a broken declaration is
+    the owning toolset and the file named — a broken declaration is
     reported, never silently dropped from the universe.
     """
     # Looked up on the facade, where tests patch these seams.
@@ -150,12 +170,8 @@ def load_manifests(
     if sources is None:
         sources = deps.manifest_sources()
     named: list[tuple[str, list[Dep]]] = []
-    for owner, path in sources:
-        try:
-            deps = parse_manifest(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
-            raise ValueError(
-                f"{owner}'s deps manifest ({path}): {exc}"
-            ) from exc
-        named.append((owner, deps))
+    for owner, paths in sources:
+        named.append(
+            (owner, read_manifest_set(owner, _source_paths(paths)))
+        )
     return merge_manifests(named)

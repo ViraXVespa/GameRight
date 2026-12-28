@@ -171,12 +171,13 @@ the corpus, not frozen here — a protocol the
 corpus gains stands served from its landing, under
 the same rule.
 
-## Standing state: the landed first slice
+## Standing state: the landed first slices
 
-What stands landed is the design's first two
-slices: the assignment pool (GR #2246) and the slot
+What stands landed is the design's first three
+slices: the assignment pool (GR #2246), the slot
 form (GR #2361, slice 1 of the course on GR
-#2361's card). Per repo, the pool's standing dirs
+#2361's card), and the phase choreography
+(slice 2). Per repo, the pool's standing dirs
 are the surface's seat slots
 (`worktrees/<repo>/slot-<n>`), their count the
 repo's configured seat arrangement (`RepoPool`'s
@@ -233,17 +234,49 @@ standing rows read through `gameright signal
 worktrees list`, off the domain layer, never git's
 registry.
 
+The phase choreography stands on the queue item
+(slice 2): a taken row carries the three flags —
+`ready`, `in_use`, `job_phase` — as the layer's
+own state. The take writes their start (the tree
+stands verified prepared, so the row stands
+`ready` at phase 0) in the binding's own
+transaction, on the dispatch take, the fallback's
+binding, and the draw alike. The write side's
+phase acts move them from there — a worker's
+enter (gated on `ready` standing and the tree
+unheld), its advance of `job_phase` within its
+phase, and its exit at the boundary, clearing
+`in_use` and `ready` and incrementing `job_phase`
+in one act — each change firing the item's NOTIFY
+on the domain channel at its commit, in the write
+side's standing form, so workers listen and
+nothing polls. The cycle carries the queue's prep
+turn beside its reap and fill: a taken row
+standing at a boundary (its Job open, `ready` and
+`in_use` both 0) is verified standing on its
+branch and stood `ready` again through the write
+side. The turn touches no taken tree's contents —
+the job's branch carries its work across its
+phases; what the prep puts in the tree is the
+cutting and session slices' content, landing in
+this turn's form — and a tree that does not stand
+is left to the stranded class. The worker acts
+stand on the pool command (`signal worktrees
+enter | advance | exit`, naming the course), and
+the list read carries a taken row's flags.
+
 The pool stood live at GR #2137's registration
 (2026-12-27); the dispatch binding landed with GR
 #2246, after eight hours of dispatching across
 three desks with the take unbound; the slot form
 landed as the course's first slice under GR
-#2361. The landed slices carry none of the full
-form's phase work: no per-phase preparation, no
-protocol cutting, no session preparation, no flag
-choreography beyond the take, no merge-beneath
-flag. The course from these slices to the full
-form stages from the workflow above — the
-lifecycle's phases as its slices — and files
-against this document; the desk's gap statement
-stands on GR #2246's face.
+#2361, the phase choreography as its second. The
+landed slices still carry none of the prep's
+content: no protocol cutting, no session
+preparation, no merge-beneath flag, no routing
+variable — slices 3 to 6, staged on the card. The
+course from these slices to the full form stages
+from the workflow above — the lifecycle's phases
+as its slices — and files against this document;
+the desk's gap statement stands on GR #2246's
+face.

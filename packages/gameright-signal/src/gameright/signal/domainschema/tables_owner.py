@@ -3,7 +3,7 @@ from __future__ import annotations
 from .vocabulary import _IDENTITY
 
 
-_TABLES_PART_5 = (
+_TABLES_PART_6 = (
     {
         # The owner's design notes, dropped from the
         # signal page under her login (GR #2338): one

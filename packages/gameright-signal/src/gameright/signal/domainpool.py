@@ -58,6 +58,27 @@ synced where it stands and a later release adopts
 it. One form stands: no per-course storage dir is
 created by any act of this module, and a seat's
 storage lives in its slot from this landing.
+
+The phase choreography (GR #2361, slice 2): a taken
+row is a job's item, and its course stands on the
+row as three flags — ``ready``, ``in_use``,
+``job_phase`` — moved by the write side's phase
+acts (``domainwrite``'s worktree phases), each
+firing the item's NOTIFY at its commit. The cycle
+carries the queue's half of the choreography: its
+prep turn. A taken row standing at a phase boundary
+(``ready`` 0, ``in_use`` 0, its Job open) is prepped
+for the phase ``job_phase`` names — the turn
+verifies the tree stands on its branch and stands
+``ready`` again through the write side. The turn
+never touches a taken tree's contents: the job's
+branch carries its work across its phases, and
+what the prep puts in the tree (the next phase's
+protocols, its materials) is the cutting and
+session slices' content, landing in this turn's
+form. A tree that does not stand is left as it
+stands — the reconciler's stranded class owns the
+vanished holder, not the prep.
 """
 
 
@@ -83,12 +104,15 @@ def read_queue(db, repo: str) -> list[dict]:
     """The repo's standing worktree_queue rows (state
     ``prepped`` or ``taken``; ``spent`` rows are history),
     with the holding worker's name and its Job's finish
-    where they stand."""
+    where they stand, and a taken row's phase flags
+    (GR #2361: ``ready``, ``in_use``, ``job_phase`` —
+    a prepped row's stand at their defaults, carrying
+    no job)."""
     owner, name = _split_repo(repo)
     rows = db.execute(
         "SELECT q.id, q.name, q.path, q.state, q.job_id,"
         " q.prepped_at, q.taken_at, w.name,"
-        " wr.finished_at"
+        " wr.finished_at, q.ready, q.in_use, q.job_phase"
         " FROM worktree_queue q"
         " JOIN repositories r ON r.id = q.repository_id"
         " LEFT JOIN work_records wr ON wr.id = q.job_id"
@@ -110,6 +134,9 @@ def read_queue(db, repo: str) -> list[dict]:
             "taken_at": r[6],
             "worker": str(r[7] or ""),
             "job_finished": r[8] is not None,
+            "ready": int(r[9]),
+            "in_use": int(r[10]),
+            "job_phase": int(r[11]),
         }
         for r in rows
     ]
@@ -342,10 +369,46 @@ class DomainPool:
                 "slot": (pool.slot_dir(slot_n)
                          if slot_n is not None else "")}
 
+    def phase_prep(self, repo: str, now: float) -> list[dict]:
+        """The queue's prep turn (GR #2361, the phase
+        choreography): every taken row standing at a
+        phase boundary — ``ready`` 0, ``in_use`` 0, its
+        Job open — is prepped for the phase its
+        ``job_phase`` names: the turn verifies the tree
+        stands on its branch, and the write side stands
+        ``ready`` again, its NOTIFY waking the worker
+        that waits on it. A row whose tree does not
+        stand is left standing as it is (the stranded
+        class's ground, not the prep's). Returns the
+        turns taken. ``now`` is accepted for the acts'
+        standing signature; the write stamps its own
+        moment."""
+        pool = self.config.repo(repo)
+        ops = WorktreeOps(pool)
+        acts: list[dict] = []
+        for row in self.state(repo):
+            if row["state"] != "taken" \
+                    or row["ready"] != 0 or row["in_use"] != 0 \
+                    or row["job_finished"]:
+                continue
+            path = row["path"]
+            if not Path(path).exists() \
+                    or not ops.current_branch(path):
+                continue
+            writes = self.writer.worktree_phase_prepared(
+                row["id"])
+            if writes == ["worktree.phase_prepared"]:
+                acts.append({"action": "phase_prepped",
+                             "path": path,
+                             "job_phase": row["job_phase"]})
+        return acts
+
     def cycle(self, repo: str, now: float) -> dict:
         """One pool cycle: reap the takes whose Job stands
-        finished by the release act, then stand the pool
-        back at its configured size — the act the
+        finished by the release act, stand the pool
+        back at its configured size, and take the
+        queue's prep turn for the taken rows standing
+        at a phase boundary (GR #2361) — the act the
         deployment's runner stands on its interval."""
         # The pool's standing connection carries its
         # name (GR #1692, domainconn's form): the
@@ -370,8 +433,10 @@ class DomainPool:
                     refused.append({"path": row["path"],
                                     "refusal": str(refusal)})
         prepared = self.prepare(repo, now)
+        phase_prepped = self.phase_prep(repo, now)
         return {
             "repo": repo, "reaped": reaped,
             "refused": refused, "prepared": prepared,
+            "phase_prepped": phase_prepped,
             "standing": self.state(repo),
         }

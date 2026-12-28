@@ -52,7 +52,7 @@ target tree — that is what a gate is; the demo's gates do the same.
 Everything else (loader script, file lists) is written to a temp dir,
 never into the target. Godot discovery is gameright-core's one
 deps-driven finder (``gameright.core.deps.find_program`` over
-deps.toml's [godot] entry): ``--godot``, then $GODOT_BIN, then a
+the deps declaration's [godot] entry): ``--godot``, then $GODOT_BIN, then a
 ``godot`` on PATH, then the pinned install under ~/.local/share/godot
 — the same resolution `gameright prove deps` reports on. This module
 moved from the root distribution's ``wdbtools`` into the Godot

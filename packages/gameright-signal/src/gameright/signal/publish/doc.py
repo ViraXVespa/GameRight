@@ -75,7 +75,14 @@ with the retirement named, as a signpost, not a store.
   read from the layer's derived samples table beside the
   composed document, never inside it. Each read lands
   its own sample in the samples table. CORS on this
-  route names the page's origin.
+  route names the page's origin. Both reads are
+  conditional and compressed (GR #2420, slices 1–2):
+  the answer carries the standing generation as its
+  weak ``ETag``, and a request whose ``If-None-Match``
+  matches it is answered 304 from the generation row
+  alone — no composition runs and no sample lands —
+  while a reader offering gzip receives the serve's
+  JSON answers gzipped.
 - ``GET /pr-verdict?repo=OWNER/REPO&pr=N`` — one PR's
   verdict composed from the read layer at the serve
   (GR #1698, GR #1769): the pull request row's checks, in

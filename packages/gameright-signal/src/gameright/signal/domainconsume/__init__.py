@@ -64,8 +64,10 @@ from .results import (
     Refilled,  # noqa: F401
     RevivalResult,  # noqa: F401
     RouteResult,  # noqa: F401
+    SweepResult,  # noqa: F401
     Unfilled,  # noqa: F401
     WakeDisposition,  # noqa: F401
     WiringResult,  # noqa: F401
 )
+from .sweep import SweepConsumer  # noqa: F401
 from .wiring import WiringConsumer  # noqa: F401

@@ -76,7 +76,8 @@ on the tree never gets a job:
   toolset's, though, so in the coupled form the surface earns
   a job only where the coupling declaration consumes that
   toolset (issue #826, below).
-- **deps** — the tree carries its own ``deps.toml`` at the root.
+- **deps** — the tree carries its own deps declaration at the root
+  (a ``deps.toml``, or the ``deps/`` fragment folder).
   Detected and reported, but deliberately given no job (issue
   #361): ``prove deps`` proves a machine is set up for the tools,
   and a stock CI runner never is that machine, so its job would

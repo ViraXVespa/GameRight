@@ -81,7 +81,7 @@ def godot_binary(explicit: str = "") -> str:
     """Resolve the Godot binary: --godot, $GODOT_BIN, PATH, pinned install.
 
     The resolution is gameright-core's one finder
-    (``gameright.core.deps.find_program`` over deps.toml's [godot]
+    (``gameright.core.deps.find_program`` over the deps declaration's [godot]
     entry) since the step-5 consolidation: this module's own copy
     had neither the pinned-install fallback nor an existence check
     (a bogus --godot came back verbatim, for the preflight below to

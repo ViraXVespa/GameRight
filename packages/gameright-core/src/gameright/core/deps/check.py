@@ -89,12 +89,21 @@ def deps(ctx) -> tuple[str, dict]:
     except (OSError, ValueError) as exc:
         ctx.out.line(f"Cannot read the dependency manifest: {exc}")
         return "FAIL", {"manifest": "unreadable"}
-    carried = next(
-        (path for owner, path in sources if owner == CARRIED_OWNER), None
+    carried_set = next(
+        (paths for owner, paths in sources if owner == CARRIED_OWNER),
+        None,
     )
+    carried = None
+    if carried_set is not None:
+        normalized = deps._source_paths(carried_set)
+        # A one-file set names its file; a fragment set names the
+        # folder its files stand in.
+        carried = (
+            normalized[0] if len(normalized) == 1 else normalized[0].parent
+        )
     if carried is not None:
         ctx.out.line(
-            f"Also judging this tree's own deps.toml ({carried}) — "
+            f"Also judging this tree's own deps declaration ({carried}) — "
             "its declarations merge with the toolsets'."
         )
     if not manifest:

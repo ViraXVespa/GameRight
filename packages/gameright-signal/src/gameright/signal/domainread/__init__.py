@@ -17,6 +17,7 @@ from .panels import (
 )
 from .reads import (
     read_census,  # noqa: F401
+    read_generation,  # noqa: F401
     read_panel,  # noqa: F401
     read_series,  # noqa: F401
     read_state,  # noqa: F401

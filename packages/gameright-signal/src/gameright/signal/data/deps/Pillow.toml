@@ -1,0 +1,6 @@
+[Pillow]
+kind = "python-module"
+required = false
+module = "PIL"
+needed_by = "gameright signal capture-review — writes each capture's stamp (the build it is of) into the PNG's text metadata; without it that one command refuses in plain words and every other signal command is unaffected"
+get = "Install it into the Python running gameright: `python3 -m pip install Pillow`."

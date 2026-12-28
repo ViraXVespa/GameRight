@@ -127,10 +127,22 @@ WHERE h.claimed_by IN (SELECT id FROM desk_tree)
 # only form: the bare take that once read the
 # prepped stock alone retired with its last caller
 # at GR #2252's landing, its reading folded in here.
+# The phase flags (GR #2361, the phase choreography)
+# start where the draw takes the prepped stock: the
+# fill prepared the tree, so the job's first phase
+# stands ready at phase 0 — the CASE reads the row's
+# standing state, as every SET expression in the
+# statement reads the row as it stood. A row the
+# dispatch already bound keeps the binding's
+# standing flags whole.
 _ASSIGNMENT_WORKTREE_TAKE_SQL = """
 UPDATE worktree_queue
 SET state = 'taken',
-    taken_at = COALESCE(taken_at, clock_timestamp())
+    taken_at = COALESCE(taken_at, clock_timestamp()),
+    ready = CASE WHEN state = 'prepped' THEN 1 ELSE ready END,
+    in_use = CASE WHEN state = 'prepped' THEN 0 ELSE in_use END,
+    job_phase = CASE WHEN state = 'prepped'
+                     THEN 0 ELSE job_phase END
 WHERE id = (
     SELECT id FROM worktree_queue
     WHERE repository_id = %(repo)s

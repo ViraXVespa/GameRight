@@ -167,6 +167,23 @@ class RevivalResult:
 
 
 @dataclass
+class SweepResult:
+    """One sweep cycle's record (GR #1579, slice 3):
+    the pools it cranked (their names, in the pools'
+    standing order), the outcomes the cranks
+    recorded (passed and failed, summed over the
+    cranked pools), and the wake's dead letters. A
+    cycle with no pool due records nothing standing:
+    both counts stand at zero and the pool list
+    stands empty."""
+
+    pools: list = field(default_factory=list)
+    passed: int = 0
+    failed: int = 0
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class WiringResult:
     """One wiring pass's record: the conditions that
     fired (their trigger names), and the firings that

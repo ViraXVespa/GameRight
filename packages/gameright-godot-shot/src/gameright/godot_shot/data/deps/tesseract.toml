@@ -1,0 +1,7 @@
+[tesseract]
+kind = "program"
+required = true
+find = ["tesseract"]
+version_args = ["--version"]
+needed_by = "gameright shot ocr — OCR of shot text; a missing Tesseract fails the command in plain words, never a silent skip"
+get = "Install Tesseract OCR (apt: `sudo apt-get install tesseract-ocr`; Homebrew: `brew install tesseract`; Windows: the UB Mannheim installer from https://github.com/UB-Mannheim/tesseract/wiki) and keep it on PATH."

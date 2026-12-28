@@ -28,7 +28,7 @@ What core carries:
   whole by its handle.
 - The **external-deps machinery** behind `gameright prove deps`
   (below): external programs are declared per toolset, in each
-  toolset's own `deps.toml`, and checked in plain words.
+  toolset's own deps fragment set, and checked in plain words.
 - The **changelog mechanics** behind `gameright doc changelog`
   (below) — the commands everything else requires live in core,
   by the standing ruling.
@@ -50,6 +50,7 @@ package's module map lives in its
 | Page | What it answers |
 | --- | --- |
 | [changelog.md](core/changelog.md) | gameright doc changelog <check|next|assemble> |
+| [tests.md](core/tests.md) | gameright prove tests <land|next>: the split test files' numbers, assigned at the merge |
 | [deps.md](core/deps.md) | gameright prove deps: is this machine set up for the tools? |
 | [mcp.md](core/mcp.md) | gameright doc mcp: the MCP server |
 | [mcp-verify.md](core/mcp-verify.md) | gameright doc mcp-verify: the attachment, verified mechanically |

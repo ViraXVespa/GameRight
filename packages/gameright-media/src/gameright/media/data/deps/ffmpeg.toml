@@ -1,0 +1,7 @@
+[ffmpeg]
+kind = "program"
+required = true
+find = ["ffmpeg"]
+version_args = ["-version"]
+needed_by = "gameright media clip — every clip operation runs ffmpeg; gameright media frames — extracts the sampled stills with ffmpeg; gameright media audiocheck — decodes the delivered file and the source template with ffmpeg; gameright media seqextract and gameright media joincheck — decode the stream sequentially through ffmpeg; gameright media freezescan — runs ffmpeg's freezedetect filter; the media tests skip without it"
+get = "Install ffmpeg (apt: `sudo apt-get install ffmpeg`; Windows/macOS: a static build from https://ffmpeg.org/download.html) and keep it on PATH."

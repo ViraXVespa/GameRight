@@ -77,7 +77,7 @@ def movie(ctx) -> tuple[str, dict]:
         return blocked.status, blocked.fields
     if shutil.which("ffmpeg") is None:
         ctx.out.line("ffmpeg is not on PATH; the recorded frames cannot be encoded without it.")
-        ctx.out.line("It is a declared, required dependency (deps.toml); run `gameright prove deps`.")
+        ctx.out.line("It is a declared, required dependency (deps); run `gameright prove deps`.")
         return "FAIL", {"found": 0}
     if _media_clip() is None:
         ctx.out.line("gameright-media is not installed; the recorded frames cannot be encoded without it.")

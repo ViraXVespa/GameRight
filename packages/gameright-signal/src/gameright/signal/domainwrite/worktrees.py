@@ -125,8 +125,14 @@ class WorktreeWrites:
         if row_id is None:
             return ["worktree.no_prepped_row"]
         at = _field(change, "at")
+        # The take starts the job's first phase (GR
+        # #2361, the phase choreography): the tree
+        # stands prepared by the act that hands it
+        # over, so the row stands ready at phase 0,
+        # no worker in it yet.
         self.db.execute(
-            "UPDATE worktree_queue SET state = 'taken', taken_at = %s"
+            "UPDATE worktree_queue SET state = 'taken', taken_at = %s,"
+            " ready = 1, in_use = 0, job_phase = 0"
             " WHERE id = %s",
             (_ts(float(at)) if at else datetime.now(timezone.utc), row_id),
         )
@@ -159,17 +165,23 @@ class WorktreeWrites:
         stands (at a first dispatch it does not yet —
         the emission's own ingestion opens it — and the
         row records the take without the link, the
-        ``assigned`` act's own boundary). A row that no
-        longer stands prepped binds nothing: the take
-        raced another take, and the empty return names
-        it for the caller's refusal."""
+        ``assigned`` act's own boundary). The binding
+        also stands the job's first phase (GR #2361,
+        the phase choreography): the take verified the
+        tree prepared before it bound, so the row
+        stands ``ready`` at phase 0, no worker in it
+        yet — the flags' start every take writes. A
+        row that no longer stands prepped binds
+        nothing: the take raced another take, and the
+        empty return names it for the caller's refusal."""
 
         def act() -> list[str]:
             stamp = _ts(float(at)) if at \
                 else datetime.now(timezone.utc)
             row = self.db.execute(
                 "UPDATE worktree_queue SET name = %s,"
-                " path = %s, state = 'taken', taken_at = %s"
+                " path = %s, state = 'taken', taken_at = %s,"
+                " ready = 1, in_use = 0, job_phase = 0"
                 " WHERE id = %s AND state = 'prepped'"
                 " RETURNING id",
                 (name, path, stamp, int(row_id)),
