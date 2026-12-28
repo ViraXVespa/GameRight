@@ -290,8 +290,7 @@ jobs:
           base="origin/$BASE_BRANCH"
           spec="+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
           hspec="+refs/heads/$HEAD_BRANCH:refs/remotes/origin/pr-head"
-          git fetch --no-tags --depth=32 origin "$spec"
-          git fetch --no-tags --depth=32 origin "$hspec"
+          git fetch --no-tags --depth=32 origin "$spec" "$hspec"
           depth=32
           prev=""
           while true; do
@@ -306,12 +305,10 @@ jobs:
             prev="$mb"
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
               if [ "$depth" -gt 4096 ]; then
-                git fetch --no-tags --unshallow origin "$spec"
-                git fetch --no-tags --unshallow origin "$hspec"
+                git fetch --no-tags --unshallow origin "$spec" "$hspec"
               else
                 depth=$((depth * 2))
-                git fetch --no-tags --deepen=$depth origin "$spec"
-                git fetch --no-tags --deepen=$depth origin "$hspec"
+                git fetch --no-tags --deepen=$depth origin "$spec" "$hspec"
               fi
             else
               break
@@ -447,11 +444,24 @@ jobs:
                           )
               if depth > 0:
                   parents = parents_of(sha)
-                  if len(parents) == 2 and clean_composition(sha, parents[0], parents[1]):
+                  if len(parents) == 2:
+                      # Issue #2211: the parents' standing is
+                      # judged before the composition's
+                      # cleanliness. The composition read is
+                      # the road's expensive leg (a merge-base
+                      # and four full diffs), and on a head
+                      # whose parents do not both stand it was
+                      # paid for nothing; both predicates are
+                      # pure reads of the same record, so the
+                      # conjunction's order changes no verdict
+                      # — the diffs are paid only on the road's
+                      # live case, where both parents stand.
                       first = stands(parents[0], depth - 1, seen)
                       if first:
                           second = stands(parents[1], depth - 1, seen)
-                          if second:
+                          if second and clean_composition(
+                              sha, parents[0], parents[1]
+                          ):
                               return (
                                   f"{sha[:12]} is a clean composition of two "
                                   f"standing parents — {first}; {second}"
@@ -676,41 +686,6 @@ jobs:
           cache-dependency-path: |
             pyproject.toml
             packages/*/pyproject.toml
-      # External deps are a repo requirement (deps.toml), not optional
-      # extras: install them before running the suite, so dep-backed
-      # tests (media clip's ffmpeg/ffprobe work, the prove gates'
-      # Godot work) actually run instead of silently skipping.
-      # The .deb downloads are cached in a workspace-local
-      # archives dir (issue #332): the key names the runner
-      # image and the package set, so a new image or a changed
-      # set misses outright. apt stays the judge of freshness —
-      # the package lists are fetched fresh every run, and a
-      # cached .deb is installed only when its version is the
-      # one the fresh lists name; a superseded cached file is
-      # simply not used, never silently served. The image
-      # version comes from a step output, not the env context:
-      # the runner sets $ImageVersion in the shell, but the
-      # env context does not carry it (this workflow's first
-      # cached run rendered the key with the version missing —
-      # the run log is the evidence).
-      - name: Name the runner image (for the apt cache key)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
-        id: runner-image
-        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
-      - name: Restore the apt package archive cache
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
-        uses: actions/cache@v4
-        with:
-          path: .apt-cache
-          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
-      - name: Install declared external deps (deps.toml)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true'
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
-          sudo apt-get update
-          sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg xvfb fontconfig tesseract-ocr
-          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
-          python3 -m pip install Pillow
       # The package installs: membership and order are DERIVED
       # from the tree, never hand-listed (issue #372). Membership
       # is every packages/*/pyproject.toml — the same derivation
@@ -1256,9 +1231,6 @@ jobs:
           install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
-      - name: Prove the declared deps are present
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
-        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
       # ref is fetched in the checks workflow's standing
@@ -1338,7 +1310,23 @@ jobs:
       # dispatch no selection exists, this step does not
       # run, and the exercise runs as it always has (its
       # gate below reads an affirmative stand-down only).
-      - name: Name the conditional-deps exercise's ground
+      # Issue #2211: the apt chain below is gated on the
+      # same ground. Nothing in the tree install, the fetch
+      # or the derivation consumes what apt installs, so the
+      # chain stands below this step and opens only when a
+      # consumer stands in the run: the exercise (its gated
+      # suites shell out to the same programs) or a selected
+      # suite whose toolset's own deps manifest declares a
+      # program the apt recipes provide — the consumption
+      # record the deps system's call-site guard keeps
+      # honest. On a selection naming no such suite the
+      # chain stands down whole (the lists fetch with it:
+      # freshness is judged only when there is an install
+      # to judge), and the deps proof below stands down on
+      # the same output — its verdict on the apt-provided
+      # programs stands earned on this derivation, the
+      # exercise's own form.
+      - name: Name the gates' ground (the exercise and the apt chain)
         id: condgate
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && github.event_name == 'pull_request'
         env:
@@ -1350,15 +1338,19 @@ jobs:
           from pathlib import Path
 
 
-          def emit(exercise, reason):
+          def emit(exercise, reason, apt, apt_reason):
               print(reason)
+              print(apt_reason)
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
                   fh.write("exercise=" + ("true" if exercise else "false") + "\n")
                   fh.write("reason=" + reason + "\n")
+                  fh.write("apt=" + ("true" if apt else "false") + "\n")
+                  fh.write("apt_reason=" + apt_reason + "\n")
               target = os.environ.get("GITHUB_STEP_SUMMARY")
               if target:
                   with open(target, "a", encoding="utf-8") as fh:
                       fh.write("## Conditional-deps exercise gate (issue #2206)\n\n" + reason + "\n")
+                      fh.write("## Apt chain gate (issue #2211)\n\n" + apt_reason + "\n")
 
 
           try:
@@ -1380,9 +1372,23 @@ jobs:
                   )
               ]
               if declarations:
-                  emit(True, "The conditional-deps exercise runs: the change set names its declaration surface — " + ", ".join(sorted(declarations)) + ".")
+                  emit(
+                      True,
+                      "The conditional-deps exercise runs: the change set names its declaration surface — " + ", ".join(sorted(declarations)) + ".",
+                      True,
+                      "The apt chain runs: the exercise runs, and its gated suites shell out to the programs the chain installs.",
+                  )
               else:
-                  from gameright.prove.affectedrun import _suite_of, load_declaration
+                  from gameright.core.ciprovision.read import (
+                      APT_RECIPES,
+                      tree_manifest_sources,
+                  )
+                  from gameright.core.deps import CARRIED_OWNER, parse_manifest
+                  from gameright.prove.affectedrun import (
+                      _suite_of,
+                      all_test_files,
+                      load_declaration,
+                  )
                   from gameright.prove.conddeps.declarations import Attribution, read_distributions
                   from gameright.prove.conddeps.scan import declared_sets, gated_suites
 
@@ -1401,13 +1407,121 @@ jobs:
                       for suite in gated_suites(root, cset, attribution):
                           gated.add(_suite_of(decl, os.path.relpath(suite, root)))
                   opened = sorted(gated & selection)
+                  # The apt chain's consumers, derived from
+                  # the tree's own deps manifests: a toolset
+                  # whose manifest declares a program the apt
+                  # recipes provide owns the suites under its
+                  # test tree (the carried manifest owns the
+                  # root tests and the core package's).
+                  apt_suites = set()
+                  for owner, mpath in tree_manifest_sources(root):
+                      manifest = parse_manifest(
+                          mpath.read_text(encoding="utf-8")
+                      )
+                      if not any(
+                          d.kind == "program" and d.name in APT_RECIPES
+                          for d in manifest
+                      ):
+                          continue
+                      prefixes = (
+                          ("tests/", "packages/gameright-core/")
+                          if owner == CARRIED_OWNER
+                          else (f"packages/{owner}/",)
+                      )
+                      for t in all_test_files(root, decl):
+                          if str(t).startswith(prefixes):
+                              apt_suites.add(_suite_of(decl, str(t)))
+                  apt_opened = sorted(apt_suites & selection)
                   if opened:
-                      emit(True, "The conditional-deps exercise runs: the selection names suites gated on a declared set — " + ", ".join(opened) + ".")
+                      exercise_reason = "The conditional-deps exercise runs: the selection names suites gated on a declared set — " + ", ".join(opened) + "."
                   else:
-                      emit(False, "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps.toml, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs.")
+                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps.toml, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
+                  if opened:
+                      emit(
+                          True,
+                          exercise_reason,
+                          True,
+                          "The apt chain runs: the exercise runs, and its gated suites shell out to the programs the chain installs.",
+                      )
+                  elif apt_opened:
+                      emit(
+                          False,
+                          exercise_reason,
+                          True,
+                          "The apt chain runs: the selection names suites that consume an apt-provided program — " + ", ".join(apt_opened) + ".",
+                      )
+                  else:
+                      emit(
+                          False,
+                          exercise_reason,
+                          False,
+                          "The apt chain stands down: the selection names no suite that consumes an apt-provided program (the tree's deps manifests name these suites as the consumers: " + (", ".join(sorted(apt_suites)) or "none") + ") and the exercise stands down, so no suite in this run shells out to what the chain installs; the deps proof's verdict on those programs stands earned on this derivation.",
+                      )
           except Exception as exc:
-              emit(True, f"The conditional-deps exercise runs: its gate could not read the change set ({exc}), and a judge that cannot read stands down in favour of the run.")
+              emit(
+                  True,
+                  f"The conditional-deps exercise runs: its gate could not read the change set ({exc}), and a judge that cannot read stands down in favour of the run.",
+                  True,
+                  f"The apt chain runs: its gate could not read the selection ({exc}), and a judge that cannot read stands down in favour of the run.",
+              )
           PYEOF
+      # External deps are a repo requirement (deps.toml), not optional
+      # extras: install them before running the suite, so dep-backed
+      # tests (media clip's ffmpeg/ffprobe work, the prove gates'
+      # Godot work) actually run instead of silently skipping.
+      # Issue #2211: the chain stands here, below the gates,
+      # not above the install chain — nothing in the tree
+      # install, the fetch or the derivation consumes what it
+      # installs, and the gate step above opens it only when
+      # a consumer stands in the run (the exercise, or a
+      # selected suite whose toolset declares an apt-provided
+      # program). Its condition reads an affirmative stand-down
+      # only, so on a push or a dispatch — no gate step, no
+      # selection — the chain installs exactly as it always has.
+      # The .deb downloads are cached in a workspace-local
+      # archives dir (issue #332): the key names the runner
+      # image and the package set, so a new image or a changed
+      # set misses outright. apt stays the judge of freshness —
+      # the package lists are fetched fresh every run, and a
+      # cached .deb is installed only when its version is the
+      # one the fresh lists name; a superseded cached file is
+      # simply not used, never silently served. The image
+      # version comes from a step output, not the env context:
+      # the runner sets $ImageVersion in the shell, but the
+      # env context does not carry it (this workflow's first
+      # cached run rendered the key with the version missing —
+      # the run log is the evidence).
+      - name: Name the runner image (for the apt cache key)
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        id: runner-image
+        run: echo "version=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Restore the apt package archive cache
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        uses: actions/cache@v4
+        with:
+          path: .apt-cache
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.version }}-ffmpeg-xvfb-fontconfig-tesseract-ocr
+      - name: Install declared external deps (deps.toml)
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/.apt-cache"
+          sudo apt-get update
+          sudo apt-get install -y -o Dir::Cache::Archives="$GITHUB_WORKSPACE/.apt-cache" ffmpeg xvfb fontconfig tesseract-ocr
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/.apt-cache"
+          python3 -m pip install Pillow
+      # The deps proof stands below the chain it proves
+      # (issue #2211): under the gate's stand-down its
+      # verdict on the apt-provided programs stands earned
+      # on the gate's derivation — ffmpeg stands required
+      # in the media and godot-shot manifests, so a proof
+      # run under a stood-down chain would fail the job
+      # for deps no running suite consumes. Every other
+      # declared dep stands proved by its own step (the
+      # interpreter runs the job, git runs the fetches,
+      # the Godot install runs the binary).
+      - name: Prove the declared deps are present
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
       # Issue #2121: the declared conditional dependency sets
       # are exercised, not only judged — each set the packages'
       # extras declare is installed in an isolated venv from
