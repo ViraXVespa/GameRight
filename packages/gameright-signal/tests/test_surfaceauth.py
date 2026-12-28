@@ -272,13 +272,89 @@ class FirstPresentationOidcTests(_Tmp):
         self.assertEqual(reg.verify("grok-build", _jwt(rival))["key"], "grok-build")
 
 
+class HostEnrollReformTests(_Tmp):
+    """The host enroll re-formed as revocation-and-confirmation
+    (GR #2406, slice 3): the act writes no binding — on a row
+    standing enrolled it records the operator's confirmation
+    with the binding unaltered, on a row standing unenrolled
+    it enrols nothing by itself, and a declaration stands the
+    row configured and unenrolled until the surface's first
+    verified presentation."""
+
+    def setUp(self):
+        super().setUp()
+        self.github = FakeGitHub()
+        save_app(self.root, "Iv1.signal", "secret-Iv1.signal", "Owner")
+        self.rows = MemoryRows()
+        self.reg = SurfaceRegistry(self.rows, app_path(self.root), opener=self.github)
+        self.github.tokens["ghu_owner"] = ("Iv1.signal", "owner")
+
+    def test_enroll_confirms_an_enrolled_row_without_altering_its_binding(self):
+        self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        before = self.rows.get("grok-bot")
+        self.assertIsNone(before["confirmed_at"])
+        row = self.reg.enroll("grok-bot")
+        self.assertIsNotNone(row["confirmed_at"])
+        for field in ("verifier_hash", "subject", "audience", "repos", "enrolled"):
+            self.assertEqual(row[field], before[field], field)
+        # The confirmed row's credential still governs as it stood.
+        self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        self.assertIsNone(self.reg.verify("grok-bot", "ghu_owner", "v-other"))
+
+    def test_enroll_confirms_an_enrolled_oidc_row_without_altering_its_claims(self):
+        self.rows.enroll_first_claims("grok-build", subject="user:1", audience="https://serve",
+                                      repos=["github.com/o/r"])
+        row = self.reg.enroll("grok-build")
+        self.assertIsNotNone(row["confirmed_at"])
+        self.assertEqual((row["subject"], row["audience"], row["repos"]),
+                         ("user:1", "https://serve", ["github.com/o/r"]))
+
+    def test_enroll_on_an_unenrolled_row_enrols_nothing(self):
+        with self.assertRaises(ValueError):
+            self.reg.enroll("grok-cli")
+        row = self.rows.get("grok-cli")
+        self.assertFalse(row["enrolled"])
+        self.assertIsNone(row["verifier_hash"])
+        self.assertIsNone(row["confirmed_at"])
+
+    def test_enroll_on_an_undeclared_surface_enrols_nothing(self):
+        with self.assertRaises(ValueError):
+            self.reg.enroll("unknown")
+        self.assertIsNone(self.rows.get("unknown"))
+
+    def test_enroll_declares_a_row_without_enrolling_it(self):
+        row = self.reg.enroll("new-surface", shape="local", desk="New Desk",
+                              credential="github-device")
+        self.assertEqual((row["shape"], row["desk"], row["credential"]),
+                         ("local", "New Desk", "github-device"))
+        self.assertFalse(row["enrolled"])
+        self.assertIsNone(row["verifier_hash"])
+        # Its enrolment completes at its first verified presentation.
+        self.assertIsNotNone(self.reg.verify("new-surface", "ghu_owner", "v-new"))
+        self.assertEqual(self.rows.get("new-surface")["verifier_hash"],
+                         cred.verifier_hash("v-new"))
+
+    def test_revocation_clears_the_confirmation_with_the_binding(self):
+        self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
+        self.reg.enroll("grok-bot")
+        self.assertIsNotNone(self.rows.get("grok-bot")["confirmed_at"])
+        self.assertTrue(self.reg.revoke("grok-bot"))
+        row = self.rows.get("grok-bot")
+        self.assertFalse(row["enrolled"])
+        self.assertIsNone(row["confirmed_at"])
+        # The surface's next verified presentation re-enrols it.
+        self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
+        self.assertIsNone(self.rows.get("grok-bot")["confirmed_at"])
+
+
 class OidcTests(_Tmp):
     def setUp(self):
         super().setUp()
         jwks = {"keys": [{"kty": "RSA", "kid": "k1", "n": _num(TEST_N), "e": _num(65537)}]}
         self.reg = SurfaceRegistry(MemoryRows(), app_path(self.root), clock=lambda: 1000.0,
                                    opener=lambda r, timeout=None: io.BytesIO(json.dumps(jwks).encode()))
-        self.reg.enroll("grok-build", subject="user:1", audience="https://serve", repos=["github.com/o/r"])
+        self.reg.rows.enroll_first_claims("grok-build", subject="user:1", audience="https://serve",
+                                          repos=["github.com/o/r"])
         self.claims = {"iss": oidc.ISSUER, "aud": "https://serve", "sub": "user:1",
                        "agent_runtime": "managed", "nbf": 990, "exp": 1300,
                        "repo_urls": ["github.com/o/r"]}
@@ -357,9 +433,23 @@ class ClientTests(_Tmp):
         self.assertNotIn("s3cret", "\n".join(ctx.out))
         reg = SurfaceRegistry(MemoryRows(), app_path(self.root))
         with mock.patch("gameright.signal.commands.surface._registry", lambda d, c: reg):
+            # The re-formed enroll act (GR #2406, slice 3): a
+            # hash offered to it binds nothing, and the bare
+            # act enrols no unenrolled row by itself.
             ctx = _ctx(action="enroll", deployment=str(self.root), surface="grok-bot",
                        verifier_hash=cred.verifier_hash("v"))
+            self.assertEqual(surface_cmd(ctx)[0], "FAIL")
+            self.assertFalse(reg.rows.get("grok-bot")["enrolled"])
+            ctx = _ctx(action="enroll", deployment=str(self.root), surface="grok-bot")
+            self.assertEqual(surface_cmd(ctx)[0], "FAIL")
+            self.assertFalse(reg.rows.get("grok-bot")["enrolled"])
+            # The binding stands by a verified presentation;
+            # the enroll act then records the confirmation.
+            reg.rows.enroll_first("grok-bot", verifier_hash=cred.verifier_hash("v"))
+            ctx = _ctx(action="enroll", deployment=str(self.root), surface="grok-bot")
             self.assertEqual(surface_cmd(ctx)[0], "PASS")
+            self.assertIn("confirmed grok-bot", "\n".join(ctx.out))
+            self.assertIsNotNone(reg.rows.get("grok-bot")["confirmed_at"])
             listing = _ctx(action="list", deployment=str(self.root))
             surface_cmd(listing)
             self.assertIn("grok-bot: cloud, desk Grok Bot, github-device, enrolled", listing.out)
@@ -387,8 +477,11 @@ class LayerRowsTests(unittest.TestCase):
                     domainschema.apply_schema(db)
                 rows = SurfaceRows(lambda: psycopg.connect(scratch))
                 self.assertEqual({r["key"] for r in rows.all()}, {k for k, *_ in SURFACE_ROWS})
-                rows.enroll("muse", verifier_hash=cred.verifier_hash("v"))
+                self.assertTrue(rows.enroll_first("muse", verifier_hash=cred.verifier_hash("v")))
                 self.assertTrue(rows.get("muse")["enrolled"])
+                self.assertTrue(rows.confirm("muse"))
+                self.assertIsNotNone(rows.get("muse")["confirmed_at"])
+                self.assertFalse(rows.confirm("grok-cli"))
                 digest = cred.verifier_hash("v-first")
                 self.assertTrue(rows.enroll_first("grok-cli", verifier_hash=digest))
                 standing = rows.get("grok-cli")
@@ -397,7 +490,8 @@ class LayerRowsTests(unittest.TestCase):
                 self.assertFalse(rows.enroll_first(
                     "grok-cli", verifier_hash=cred.verifier_hash("v-second")))
                 self.assertEqual(rows.get("grok-cli")["verifier_hash"], digest)
-                rows.enroll("grok-build", subject="user:1", audience="https://s", repos=["github.com/o/r"])
+                self.assertTrue(rows.enroll_first_claims(
+                    "grok-build", subject="user:1", audience="https://s", repos=["github.com/o/r"]))
                 self.assertEqual(rows.get("grok-build")["repos"], ["github.com/o/r"])
                 rows.revoke("grok-build")
                 self.assertTrue(rows.enroll_first_claims(
@@ -412,6 +506,7 @@ class LayerRowsTests(unittest.TestCase):
                 self.assertEqual(rows.get("grok-build")["subject"], "user:9")
                 self.assertTrue(rows.revoke("muse"))
                 self.assertFalse(rows.get("muse")["enrolled"])
+                self.assertIsNone(rows.get("muse")["confirmed_at"])
             finally:
                 maint.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
 

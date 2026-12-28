@@ -22,6 +22,18 @@ _TWIN_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
     for name in ("issues", "pull_requests"))
 
 
+#: The operator confirmation's column (GR #2406,
+#: slice 3): a surfaces table stood before the
+#: re-formed enroll act stood gains confirmed_at by
+#: this statement, in the same idempotent form — on a
+#: fresh table the spec already carries the column
+#: and the statement changes nothing.
+_SURFACE_COLUMN_ADDITIONS: tuple[str, ...] = (
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " confirmed_at TIMESTAMPTZ",
+)
+
+
 #: The relay flag's reference, joined after both tables
 #: stand, in the same form: the worker row names the
 #: entry it stands parked on, the entry names the worker

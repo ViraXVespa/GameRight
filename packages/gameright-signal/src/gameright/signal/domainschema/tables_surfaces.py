@@ -14,8 +14,14 @@ _TABLES_PART_4 = (
     {
         # One row per surface. Enrollment fills the
         # verifier's hash, or the OIDC claims the
-        # surface's token must carry; revocation clears
-        # them and leaves the configuration standing.
+        # surface's token must carry, at the surface's
+        # first verified presentation (GR #2406);
+        # revocation clears them and leaves the
+        # configuration standing. An operator's
+        # confirmation of an enrolled row stands in
+        # confirmed_at — recorded after the fact, by
+        # the re-formed enroll act, and cleared with
+        # the binding it stood on.
         "name": "surfaces",
         "columns": (
             ("key", "TEXT PRIMARY KEY"),
@@ -27,6 +33,7 @@ _TABLES_PART_4 = (
             ("audience", "TEXT"),
             ("repos", "TEXT[] NOT NULL DEFAULT '{}'"),
             ("enrolled_at", "TIMESTAMPTZ"),
+            ("confirmed_at", "TIMESTAMPTZ"),
         ),
         "constraints": (
             "CHECK (shape IN ('local', 'cloud', 'chat-only'))",

@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import re
 import threading
 import time
 from pathlib import Path
@@ -19,8 +18,8 @@ APP_NAME = "gameright-signal"
 APP_FILENAME = "gameright-signal-app.json"
 SECRET_FILENAME = "gameright-signal.secret"
 CACHE_SECONDS = 300
-_COLUMNS = ("key", "shape", "desk", "credential", "verifier_hash", "subject", "audience", "repos")
-_HASH = re.compile(r"^[0-9a-f]{64}$")
+_COLUMNS = ("key", "shape", "desk", "credential", "verifier_hash", "subject", "audience", "repos",
+            "confirmed_at")
 
 
 def app_path(deployment) -> Path:
@@ -77,13 +76,18 @@ class SurfaceRows:
         self._run("INSERT INTO surfaces (key, shape, desk, credential) VALUES (%s, %s, %s, %s)"
                   " ON CONFLICT (key) DO UPDATE SET shape = EXCLUDED.shape, desk = EXCLUDED.desk,"
                   " credential = EXCLUDED.credential, verifier_hash = NULL, subject = NULL,"
-                  " audience = NULL, repos = '{}', enrolled_at = NULL",
+                  " audience = NULL, repos = '{}', enrolled_at = NULL, confirmed_at = NULL",
                   (key, shape, desk, credential), fetch=False)
 
-    def enroll(self, key: str, *, verifier_hash=None, subject=None, audience=None, repos=()) -> None:
-        self._run("UPDATE surfaces SET verifier_hash = %s, subject = %s, audience = %s, repos = %s,"
-                  " enrolled_at = now() WHERE key = %s",
-                  (verifier_hash, subject, audience, list(repos), key), fetch=False)
+    def confirm(self, key: str) -> bool:
+        """Record an operator's confirmation on a row
+        standing enrolled (GR #2406): the re-formed
+        enroll act's whole substance — the binding stands
+        exactly as the surface's verified presentation
+        left it, and only an enrolled row takes one."""
+        return self._run("UPDATE surfaces SET confirmed_at = now()"
+                         " WHERE key = %s AND enrolled_at IS NOT NULL",
+                         (key,), fetch=False) > 0
 
     def enroll_first(self, key: str, *, verifier_hash: str) -> bool:
         """Store a credential row's hash at its first verified
@@ -106,7 +110,8 @@ class SurfaceRows:
 
     def revoke(self, key: str) -> bool:
         return self._run("UPDATE surfaces SET verifier_hash = NULL, subject = NULL, audience = NULL,"
-                         " repos = '{}', enrolled_at = NULL WHERE key = %s AND enrolled_at IS NOT NULL",
+                         " repos = '{}', enrolled_at = NULL, confirmed_at = NULL"
+                         " WHERE key = %s AND enrolled_at IS NOT NULL",
                          (key,), fetch=False) > 0
 
 
@@ -123,30 +128,33 @@ class SurfaceRegistry:
         self._cache: dict = {}
         self._keys = oidc.KeySet(opener=opener, clock=clock)
 
-    def enroll(self, key: str, *, shape: str = "", desk: str = "", credential: str = "",
-               verifier_hash: str = "", subject: str = "", audience: str = "", repos=()) -> dict:
+    def enroll(self, key: str, *, shape: str = "", desk: str = "", credential: str = "") -> dict:
+        """The host enroll act, re-formed as revocation-and-
+        confirmation (GR #2406): it writes no binding.
+        Given a configuration (--shape, --desk or
+        --credential) it declares the row — configuration
+        declares, and the row's enrolment completes at the
+        surface's first verified presentation. Given none,
+        it records the operator's confirmation on a row
+        standing enrolled, the binding unaltered; on a row
+        standing unenrolled it enrols nothing by itself."""
         check_name(key)
         row = self.rows.get(key)
-        reconfigure = row is None or bool(shape or desk or credential)
-        standing = row or {}
-        shape = shape or standing.get("shape", "")
-        desk = desk or standing.get("desk", "")
-        credential = credential or standing.get("credential", GITHUB_DEVICE)
-        if shape not in SHAPES or not desk or credential not in METHODS:
-            raise ValueError(f"{key} has no configuration row: give --shape and --desk to add one")
-        if credential == GITHUB_DEVICE:
-            if not _HASH.match(verifier_hash or ""):
-                raise ValueError(f"{key}: give the verifier hash its surface-setup printed (--verifier-hash)")
-            if load_app(self.app_file) is None:
-                raise ValueError(f"the {APP_NAME} App is not configured: run `gameright signal surface app`")
-            fields = {"verifier_hash": verifier_hash}
-        else:
-            if not (subject and audience and repos):
-                raise ValueError(f"{key}: {CLOUD_OIDC} needs subject, audience and repos")
-            fields = {"subject": subject, "audience": audience, "repos": repos}
-        if reconfigure:
+        if shape or desk or credential:
+            standing = row or {}
+            shape = shape or standing.get("shape", "")
+            desk = desk or standing.get("desk", "")
+            credential = credential or standing.get("credential", GITHUB_DEVICE)
+            if shape not in SHAPES or not desk or credential not in METHODS:
+                raise ValueError(f"{key} has no configuration row: give --shape and --desk to add one")
             self.rows.configure(key, shape, desk, credential)
-        self.rows.enroll(key, **fields)
+            return self.rows.get(key)
+        if row is None:
+            raise ValueError(f"{key} has no configuration row: give --shape and --desk to add one")
+        if not row.get("enrolled"):
+            raise ValueError(f"{key} stands unenrolled: enroll writes no binding by itself —"
+                             " enrolment completes at the surface's first verified presentation")
+        self.rows.confirm(key)
         return self.rows.get(key)
 
     def revoke(self, key: str) -> bool:

@@ -11,7 +11,7 @@ from ..setup import load_deployment
 from ..surfaceauth import SurfaceRegistry
 from ..surfaceauth import setup as surfacesetup
 from ..surfaceauth.registry import APP_NAME, SECRET_FILENAME, SurfaceRows, app_path, load_app, save_app
-from .common import _emit, _split
+from .common import _emit
 
 
 def _arg(ctx, name: str) -> str:
@@ -86,12 +86,18 @@ def surface_cmd(ctx) -> tuple[str, dict]:
     try:
         registry = _registry(deployment, config)
         if action == "enroll":
+            if _arg(ctx, "verifier_hash") or _arg(ctx, "subject") or _arg(ctx, "audience") or _arg(ctx, "repos"):
+                return _fail(ctx, "enroll takes no binding: a hash or claims offered to it enrol"
+                                  " nothing by an operator's hand — enrolment completes at the"
+                                  " surface's first verified presentation (GR #2406)")
             row = registry.enroll(
                 surface, shape=_arg(ctx, "shape"), desk=_arg(ctx, "desk"),
-                credential=_arg(ctx, "credential"), verifier_hash=_arg(ctx, "verifier_hash").lower(),
-                subject=_arg(ctx, "subject"), audience=_arg(ctx, "audience").rstrip("/"),
-                repos=_split(_arg(ctx, "repos")))
-            return _emit(ctx, Found(lines=[f"enrolled {surface} ({row['credential']}, desk {registry.desk(surface)})"],
+                credential=_arg(ctx, "credential"))
+            if row["enrolled"]:
+                return _emit(ctx, Found(lines=[f"confirmed {surface} ({row['credential']}, desk {registry.desk(surface)})"],
+                                        status="PASS", fields={"ok": True, "surface": surface, "confirmed": True}))
+            return _emit(ctx, Found(lines=[f"declared {surface} ({row['credential']}, desk {registry.desk(surface)}):"
+                                           " not enrolled — enrolment completes at its first verified presentation"],
                                     status="PASS", fields={"ok": True, "surface": surface}))
         if action == "revoke":
             gone = registry.revoke(surface)
