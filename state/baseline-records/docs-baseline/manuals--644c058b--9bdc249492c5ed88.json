@@ -1,0 +1,25 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "component": "manuals"
+  },
+  "entry": {
+    "component": "manuals",
+    "bytes": 5083,
+    "raises": [
+      {
+        "from": 4941,
+        "to": 5073,
+        "reason": "the adopting manual split (issue #1646): the split's furniture \u2014 the door's Status and Read when lines and Job table, the facade pointers and sibling headings \u2014 grows the manuals and guides component totals while every resulting page stands under its budget",
+        "issue": "#1646"
+      },
+      {
+        "from": 5073,
+        "to": 5083,
+        "reason": "the doc manual split (issue #1646): the split's furniture \u2014 the door's Status and Read when lines and Job table against the retired topic-index table \u2014 grows the manuals component total while every resulting page stands under its budget",
+        "issue": "#1646"
+      }
+    ]
+  }
+}
