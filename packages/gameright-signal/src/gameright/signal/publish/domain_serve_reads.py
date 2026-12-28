@@ -204,19 +204,23 @@ class DomainServeReads:
         on the domain deliveries table. Each row carries
         its sender (GR #2271, slice 1) where one stands —
         the surface that spoke, as its surfaces-table
-        key; a sender-less row is the crossing's form."""
+        key; a sender-less row is the crossing's form.
+        Each row carries its ask whole (GR #2448): what
+        the delivery asks its addressed surface to take
+        up, or None in the notice form, a delivery that
+        asks for nothing."""
         db = self._connect()
         try:
             if desk:
                 rows = db.execute(
-                    "SELECT id, desk, sender, kind, summary, refs,"
+                    "SELECT id, desk, sender, kind, summary, ask, refs,"
                     " created_at"
                     " FROM deliveries WHERE desk = %s"
                     " AND delivered_at IS NULL ORDER BY id",
                     (desk,)).fetchall()
             else:
                 rows = db.execute(
-                    "SELECT id, desk, sender, kind, summary, refs,"
+                    "SELECT id, desk, sender, kind, summary, ask, refs,"
                     " created_at"
                     " FROM deliveries WHERE delivered_at IS NULL"
                     " ORDER BY id").fetchall()
@@ -225,9 +229,9 @@ class DomainServeReads:
         return [
             {"id": row_id, "desk": desk_name, "sender": sender,
              "kind": kind,
-             "summary": summary, "refs": _decode_refs(refs),
+             "summary": summary, "ask": ask, "refs": _decode_refs(refs),
              "created_at": created_at.timestamp() if created_at else None}
-            for row_id, desk_name, sender, kind, summary, refs,
+            for row_id, desk_name, sender, kind, summary, ask, refs,
             created_at in rows
         ]
 

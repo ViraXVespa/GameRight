@@ -20,12 +20,19 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     configuration's own key, resolved against the
     surfaces table by the write and refused whole
     when the key does not stand enrolled — never a
-    name typed as the sender. The DSN comes
+    name typed as the sender. --ask carries
+    what the delivery asks its addressed surface
+    to take up, in plain words (issue #2448); no
+    --ask carries the notice form — the delivery
+    asks for nothing and is filed quietly by
+    design — and the write's answer names the
+    form the row stands in. The DSN comes
     from --dsn, from a deployment that declares
     the domain layer, or from the DSN environment
     variable; it is never printed."""
     desk = str(getattr(ctx.args, "desk", "") or "").strip()
     summary = str(getattr(ctx.args, "summary", "") or "").strip()
+    ask = str(getattr(ctx.args, "ask", "") or "").strip() or None
     kind = str(getattr(ctx.args, "kind", "") or "").strip() \
         or "desk.notice"
     if not desk or not summary:
@@ -85,20 +92,23 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
             UnenrolledSender, write_delivery)
 
         row = write_delivery(db, desk, kind, summary, refs,
-                             sender=sender)
+                             sender=sender, ask=ask)
         db.commit()
+        form = "ask carried" if row[7] else "notice form, no ask"
         return _emit(ctx, Found(
             lines=[f"the delivery stands addressed: "
                    f"row {row[0]} to desk {row[1]}, "
                    f"kind {row[2]}"
                    + (f", from {row[6]}" if row[6] else "")
-                   + " — standing in its "
+                   + f", {form} — standing in its "
                    f"pending set until its listener's "
                    f"ack marks it delivered"],
             status="PASS",
             fields={"ok": True, "delivery_id": row[0],
                     "desk": row[1], "kind": row[2],
                     "sender": row[6],
+                    "ask": row[7],
+                    "form": "ask" if row[7] else "notice",
                     "delivered_at": row[5]}))
     except UnenrolledSender as exc:
         db.rollback()

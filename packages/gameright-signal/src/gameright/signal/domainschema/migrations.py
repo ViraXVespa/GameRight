@@ -195,6 +195,17 @@ _INDEXES: tuple[str, ...] = (
     " WHERE grade IS NULL",
     "CREATE INDEX IF NOT EXISTS assignment_shadow_experiment"
     " ON assignment_shadow(experiment, computed_at)",
+    # The history window's indexed order (GR #2420,
+    # slice 4): the standing views behind the issues
+    # and pull-request panels bound their terminal
+    # rows by a tail over the terminal stamp, and
+    # the bound reads over this order, so the read's
+    # cost stands where the tail puts it as the
+    # tables keep the epoch.
+    "CREATE INDEX IF NOT EXISTS issues_state_closed_at"
+    " ON issues(state, closed_at)",
+    "CREATE INDEX IF NOT EXISTS pull_requests_state_merged_at"
+    " ON pull_requests(state, merged_at)",
 )
 
 

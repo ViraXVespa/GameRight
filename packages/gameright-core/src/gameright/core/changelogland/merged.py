@@ -14,14 +14,17 @@ from pathlib import Path
 from ..changelog import (
     CHANGELOG_REL,
     UNRELEASED_REL,
+    _weekly_landing_indices,
     base_from,
     git_tags,
+    order_by_landing,
     standing_label_problems,
     standing_weekly_problems,
 )
 from ..changelogpool import (
     Entry,
     EntryError,
+    Version,
     load_entries,
     read_epoch,
     read_mode,
@@ -42,8 +45,12 @@ def land_merged(
     takes its number from the merged chain itself. The tree's
     standing labelled entries are the chain, the tree's own
     changelog and tags its base, and the assignments are
-    computed in the pool's filename order — the order the
-    merged pool presents its unnumbered landings. There is no
+    computed in the one ordering (issue #2129): under the
+    weekly derivation, in landing order — the order the
+    standing entries landed, read from this tree's own
+    history — the order the change check's recomputation
+    computes over the same record, so the act and the check
+    assign one pool one set of counts. There is no
     base ref and no branch: the read set is the chain the
     assignment extends, so no landing can slip between the
     assignment and the merge — the merge has already happened,
@@ -81,10 +88,18 @@ def land_merged(
     entries, problems = load_entries(unreleased, derivation)
     if problems:
         raise EntryError("; ".join(problems))
-    subjects = sorted(
-        (entry for entry in entries if entry.unlabelled),
-        key=lambda entry: entry.name,
-    )
+    subjects = [entry for entry in entries if entry.unlabelled]
+    if derivation == "weekly":
+        # The one ordering (issue #2129): the walk over this
+        # tree's HEAD dates each standing entry's landing, and
+        # the subjects take their counts in landing order —
+        # the order the check's recomputation computes over
+        # the same record.
+        subjects = order_by_landing(
+            subjects, _weekly_landing_indices(root, "HEAD", entries)
+        )
+    else:
+        subjects = sorted(subjects, key=lambda entry: entry.name)
     if not subjects:
         return LandingOutcome(
             LandingPlan([], 0, []), committed=False, dry_run=dry_run
@@ -97,15 +112,19 @@ def land_merged(
         else ""
     )
     base, _source = base_from(git_tags(root), base_text)
+    landing_day = today or date.today()
     plan = plan_landing(
         base, chain, subjects, mode=derivation,
-        epoch=epoch, today=today or date.today(),
+        epoch=epoch, today=landing_day,
     )
     if plan.problems:
         raise EntryError("; ".join(plan.problems))
     if not plan.steps:
         return LandingOutcome(plan, committed=False, dry_run=dry_run)
-    _verify_merged_plan(entries, plan, derivation)
+    _verify_merged_plan(
+        root, entries, subjects, plan, derivation,
+        base=base, chain=chain, epoch=epoch, today=landing_day,
+    )
     if dry_run:
         return LandingOutcome(plan, committed=False, dry_run=True)
     _commit_steps(
@@ -118,7 +137,16 @@ def land_merged(
 
 
 def _verify_merged_plan(
-    entries: list[Entry], plan: LandingPlan, derivation: str
+    root: Path,
+    entries: list[Entry],
+    subjects: list[Entry],
+    plan: LandingPlan,
+    derivation: str,
+    *,
+    base: Version,
+    chain: list[Entry],
+    epoch: date | None,
+    today: date,
 ) -> None:
     """Judge the post-assignment pool with the mode's standing
     judge: the merge act refuses when its assignment introduces
@@ -126,7 +154,44 @@ def _verify_merged_plan(
     standing corpus's own findings are the landed-tree check's
     to name, not this act's to inherit — the act certifies
     only the names it assigns, as the branch step's verify
-    certifies only its own."""
+    certifies only its own.
+
+    Under the weekly derivation the plan is judged first
+    against the recomputation (issue #2129): the expected
+    plan is re-planned from a fresh walk of this tree's
+    history, its subjects in the one ordering, and a step
+    the recomputation does not compute is refused with the
+    expected assignment named — the act catches a divergence
+    from the check's ordering before its commit, not the
+    check at the PR after it."""
+    if derivation == "weekly":
+        expected = plan_landing(
+            base, chain,
+            order_by_landing(
+                subjects,
+                _weekly_landing_indices(root, "HEAD", entries),
+            ),
+            mode="weekly", epoch=epoch, today=today,
+        )
+        planned = {
+            step.old_name: step.new_name for step in plan.steps
+        }
+        recomputed = {
+            step.old_name: step.new_name for step in expected.steps
+        }
+        divergent = [
+            f"{old}: the recomputation over this tree's "
+            f"history assigns {recomputed.get(old)}, not "
+            f"{planned.get(old)} — one ordering, computed by "
+            "the act and the check alike (issue #2129)"
+            for old in sorted(set(planned) | set(recomputed))
+            if planned.get(old) != recomputed.get(old)
+        ]
+        if divergent:
+            raise EntryError(
+                "the merged assignment diverges from the "
+                "recomputation: " + "; ".join(divergent)
+            )
     judge = (
         standing_weekly_problems
         if derivation == "weekly"

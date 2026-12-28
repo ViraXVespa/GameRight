@@ -160,7 +160,7 @@ from .versionfiles import _stamp_version_files, discover_version_files, metapack
 from .expectedlabel import chain_head, expected_label  # noqa: F401
 from .versions import _derivation_scope, _discover_base_ref, base_from, derive_version, parse_diff, sequential_version  # noqa: F401
 
-from .weeklyderived import _weekly_derived_names, _weekly_landing_indices  # noqa: F401
+from .weeklyderived import _weekly_derived_names, _weekly_landing_indices, order_by_landing  # noqa: F401
 from .weeklyreform import _weekly_reform_verdict  # noqa: F401
 from .weeklyrenumber import _weekly_targeted_renumber_verdict  # noqa: F401
 
