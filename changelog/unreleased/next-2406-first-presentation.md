@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: added
+
+Enrolment at first verified presentation stands built for the credential legs (issue #2406, build slice 1): a `github-device` surface whose row in the layer carries no enrolled hash now enrols at its first verified request to the domain serve — the serve stores the hash of the verifier that request presents, on the presentation's own proof (the owner-attested GitHub token and the verifier only its holder can present), the store conditional on the row still standing unenrolled so a racing presentation's loser is checked against the winner's hash. A request carrying no verifier, or one GitHub does not attest for the owner, enrols nothing and is refused as before; a different verifier against an enrolled row is refused as before; no presentation creates a row — configuration declares, the credential verifies. The host `surface enroll` act keeps its standing behaviour until the course's third slice re-forms it as revocation-and-confirmation, and the OIDC leg's claims recording is the course's second slice.

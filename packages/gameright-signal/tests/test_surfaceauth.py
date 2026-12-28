@@ -24,10 +24,10 @@ from gameright.signal.domainschema.tables_surfaces import SURFACE_ROWS
 from gameright.signal.surfaceadapter import adapter_for
 from gameright.signal.surfaceauth import SurfaceRegistry, oidc
 from gameright.signal.surfaceauth import setup as surfacesetup
-from gameright.signal.surfaceauth.registry import SurfaceRows, app_path
+from gameright.signal.surfaceauth.registry import SurfaceRows, app_path, save_app
 
 from domainservekit import DSN_ENV, _Http, _StubWriter, _bare_serve
-from surfaceauthkit import TEST_D, TEST_N, MemoryRows, registry, signed_in
+from surfaceauthkit import TEST_D, TEST_N, FakeGitHub, MemoryRows, registry, signed_in
 
 
 
@@ -71,7 +71,12 @@ class RegistryTests(_Tmp):
         self.assertEqual(reg.verify("grok-bot", "ghu_owner", "v-grok-bot")["desk"], "Grok Bot")
         self.assertIsNone(reg.verify("grok-cli", "ghu_owner", "v-grok-bot"))
         self.assertIsNone(reg.verify("grok-bot", "ghu_owner", ""))
-        self.assertIsNone(reg.verify("muse", "ghu_owner", "v-muse"))
+        # muse's row stands unenrolled in this registry: its
+        # first verified presentation enrols its own verifier
+        # (GR #2406), and another surface's verifier is then
+        # refused against the enrolled row.
+        self.assertEqual(reg.verify("muse", "ghu_owner", "v-muse")["desk"], "Muse")
+        self.assertIsNone(reg.verify("muse", "ghu_owner", "v-grok-bot"))
         self.assertIsNone(reg.verify("unknown", "ghu_owner", "v-grok-bot"))
 
     def test_github_attests_the_owner_before_the_row_is_read(self):
@@ -87,10 +92,19 @@ class RegistryTests(_Tmp):
         self.assertIsNone(reg.verify("grok-bot", "Kx9_retired_publish_token", "v-grok-bot"))
         self.assertEqual(reg.github.calls, 0)
 
-    def test_revocation_takes_effect_at_once(self):
+    def test_revocation_clears_the_binding_at_once(self):
+        # The ruled form (GR #2406): revocation clears the
+        # binding the moment it lands — the row stands
+        # unenrolled, its hash gone — and the surface's next
+        # verified presentation enrols the binding it
+        # presents, the revoked one refused from then on.
         reg, _ = registry(self.root, "grok-bot", "muse")
         self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
         reg.revoke("grok-bot")
+        row = reg.rows.get("grok-bot")
+        self.assertFalse(row["enrolled"])
+        self.assertIsNone(row["verifier_hash"])
+        self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
         self.assertIsNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
         self.assertIsNotNone(reg.verify("muse", "ghu_owner", "v-muse"))
 
@@ -99,6 +113,82 @@ class RegistryTests(_Tmp):
             ("muse", "Muse"), ("grok-cli", "Grok CLI"), ("grok-build", "Grok Build"), ("grok-bot", "Grok Bot")])
         for key, *_ in SURFACE_ROWS:
             self.assertEqual(adapter_for(key).surface, key)
+
+
+class FirstPresentationTests(_Tmp):
+    """Enrolment at first verified presentation (GR #2406,
+    slice 1): a credential row carrying no hash enrols the
+    hash of the verifier its first verified request
+    presents, and nothing else enrols it."""
+
+    def setUp(self):
+        super().setUp()
+        self.github = FakeGitHub()
+        save_app(self.root, "Iv1.signal", "secret-Iv1.signal", "Owner")
+        self.rows = MemoryRows()
+        self.reg = SurfaceRegistry(self.rows, app_path(self.root), opener=self.github)
+        self.github.tokens["ghu_owner"] = ("Iv1.signal", "owner")
+        self.github.tokens["ghu_other"] = ("Iv1.signal", "stranger")
+
+    def test_the_first_verified_presentation_enrols(self):
+        row = self.reg.verify("grok-cli", "ghu_owner", "v-grok-cli")
+        self.assertEqual(row["desk"], "Grok CLI")
+        standing = self.rows.get("grok-cli")
+        self.assertTrue(standing["enrolled"])
+        self.assertEqual(standing["verifier_hash"], cred.verifier_hash("v-grok-cli"))
+        # From that presentation on, the row's hash governs.
+        self.assertIsNotNone(self.reg.verify("grok-cli", "ghu_owner", "v-grok-cli"))
+        self.assertIsNone(self.reg.verify("grok-cli", "ghu_owner", "v-other"))
+
+    def test_an_unattested_token_enrols_nothing(self):
+        self.assertIsNone(self.reg.verify("grok-cli", "ghu_other", "v-grok-cli"))
+        self.assertFalse(self.rows.get("grok-cli")["enrolled"])
+
+    def test_a_presentation_with_no_verifier_enrols_nothing(self):
+        self.assertIsNone(self.reg.verify("grok-cli", "ghu_owner", ""))
+        self.assertFalse(self.rows.get("grok-cli")["enrolled"])
+
+    def test_an_undeclared_surface_enrols_nothing(self):
+        self.assertIsNone(self.reg.verify("unknown", "ghu_owner", "v-unknown"))
+        self.assertIsNone(self.rows.get("unknown"))
+
+    def test_enrolment_needs_the_credential_leg(self):
+        # grok-build's row is cloud-oidc: a device-leg
+        # presentation against it enrols nothing (the OIDC
+        # leg's recording is slice 2's, not this slice's).
+        self.assertIsNone(self.reg.verify("grok-build", "ghu_owner", "v-grok-build"))
+        self.assertFalse(self.rows.get("grok-build")["enrolled"])
+
+    def test_a_first_signed_write_enrols_at_the_serve(self):
+        writer = _StubWriter()
+        serve = _bare_serve(writer)
+        serve.route_event = lambda e: (["ok"], [])
+        server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), make_domain_handler(serve, self.reg, "s"))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        event = {"type": "worker.started", "source_key": "k", "worker": "w"}
+        refused = _Http(base, signed=cred.headers({"surface": "grok-bot"}, "ghu_other", "v-grok-bot"))
+        self.assertEqual(refused.call("POST", "/events", event)[0], 401)
+        self.assertFalse(self.rows.get("grok-bot")["enrolled"])
+        client = _Http(base, signed=cred.headers({"surface": "grok-cli"}, "ghu_owner", "v-grok-cli"))
+        self.assertEqual(client.call("POST", "/events", event)[0], 202)
+        standing = self.rows.get("grok-cli")
+        self.assertTrue(standing["enrolled"])
+        self.assertEqual(standing["verifier_hash"], cred.verifier_hash("v-grok-cli"))
+
+    def test_the_race_loser_is_checked_against_the_winners_hash(self):
+        class RacingRows(MemoryRows):
+            def enroll_first(self, key, *, verifier_hash):
+                # A rival presentation lands first.
+                super().enroll_first(key, verifier_hash=cred.verifier_hash("v-rival"))
+                return super().enroll_first(key, verifier_hash=verifier_hash)
+
+        reg = SurfaceRegistry(RacingRows(), app_path(self.root), opener=self.github)
+        self.assertIsNone(reg.verify("grok-cli", "ghu_owner", "v-grok-cli"))
+        self.assertIsNotNone(reg.verify("grok-cli", "ghu_owner", "v-rival"))
 
 
 class OidcTests(_Tmp):
@@ -218,6 +308,14 @@ class LayerRowsTests(unittest.TestCase):
                 self.assertEqual({r["key"] for r in rows.all()}, {k for k, *_ in SURFACE_ROWS})
                 rows.enroll("muse", verifier_hash=cred.verifier_hash("v"))
                 self.assertTrue(rows.get("muse")["enrolled"])
+                digest = cred.verifier_hash("v-first")
+                self.assertTrue(rows.enroll_first("grok-cli", verifier_hash=digest))
+                standing = rows.get("grok-cli")
+                self.assertTrue(standing["enrolled"])
+                self.assertEqual(standing["verifier_hash"], digest)
+                self.assertFalse(rows.enroll_first(
+                    "grok-cli", verifier_hash=cred.verifier_hash("v-second")))
+                self.assertEqual(rows.get("grok-cli")["verifier_hash"], digest)
                 rows.enroll("grok-build", subject="user:1", audience="https://s", repos=["github.com/o/r"])
                 self.assertEqual(rows.get("grok-build")["repos"], ["github.com/o/r"])
                 self.assertTrue(rows.revoke("muse"))
