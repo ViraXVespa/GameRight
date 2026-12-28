@@ -236,7 +236,45 @@ SELECT 'unclosed-end', 'workers', w.id, w.name,
        || ' machinery-owed (GR #1951)',
        w.last_seen
 FROM workers w
-WHERE w.standing = 'open' AND w.alive IS FALSE"""
+WHERE w.standing = 'open' AND w.alive IS FALSE
+UNION ALL
+SELECT 'unclosed-end', 'workers', w.id, w.name,
+       'the seat ' || w.name || '''s item '
+       || r.owner || '/' || r.name || '#'
+       || i.number::text
+       || ' stands closed on the board — closed at '
+       || i.closed_at::text
+       || ', the close and the seat''s row both a full'
+       || ' hour standing, no stop holding the seat and'
+       || ' no later engagement open — while its row'
+       || ' stands open; the close is machinery-owed'
+       || ' (GR #2298)',
+       i.closed_at
+FROM workers w
+JOIN LATERAL (
+    SELECT j.issue_id FROM work_records j
+    WHERE j.worker_id = w.id AND j.finished_at IS NULL
+    ORDER BY j.started_at DESC LIMIT 1
+) latest ON TRUE
+JOIN issues i ON i.id = latest.issue_id
+     AND i.state = 'closed'
+     AND i.closed_at IS NOT NULL
+JOIN repositories r ON r.id = i.repository_id
+WHERE w.standing = 'open'
+  AND i.closed_at
+      < clock_timestamp() - interval '1 hour'
+  AND lower(w.sys_period)
+      < clock_timestamp() - interval '1 hour'
+  AND NOT EXISTS (SELECT 1 FROM flag_stops fs
+                  WHERE fs.worker_id = w.id
+                    AND fs.cleared_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM work_records j2
+                  JOIN issues i2 ON i2.id = j2.issue_id
+                  WHERE j2.worker_id = w.id
+                    AND j2.finished_at IS NULL
+                    AND (i2.state <> 'closed'
+                         OR j2.started_at
+                            > i.closed_at))"""
 
 
 _CONDITIONS_VIEW_3 = """SELECT 'wake-undisposed', 'wake_entries', e.id,
