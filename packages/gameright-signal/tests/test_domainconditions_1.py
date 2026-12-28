@@ -232,7 +232,8 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
     # -- GR #2298: the board-closed leg ---------------
 
     def _board_closed_seat(self, closed_ago="2 hours",
-                           seat_ago="3 hours"):
+                           seat_ago="3 hours",
+                           job_ago="3 hours"):
         """A seat standing open on an item the board
         shows closed: its row aged, the issue inserted
         already closed with its close aged, and its
@@ -260,7 +261,7 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
         job = self.db.execute(
             "INSERT INTO work_records (worker_id, issue_id,"
             " desk, started_at) VALUES (%s, %s, 'GameRight',"
-            " clock_timestamp() - interval '3 hours')"
+            f" clock_timestamp() - interval '{job_ago}')"
             " RETURNING id",
             (seat, issue),
         ).fetchone()[0]
@@ -303,6 +304,52 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
         self.assertNotIn(
             "unclosed-end",
             [c.kind for c in again.corrections])
+
+    def test_board_closed_row_rewritten_engagement_aged_closes(self):
+        # GR #2469: the seat's row version stands
+        # minutes old — a redelivered start's re-open
+        # rewrote it, the GR #2464 drain's form —
+        # while its engagement and its item's close
+        # both stand hours aged. The hour reads the
+        # engagement, so the machinery closes the row
+        # the version's birth would have held open.
+        seat, issue, job = self._board_closed_seat(
+            seat_ago="5 minutes")
+        result = self._pass()
+        self.assertIn(
+            "unclosed-end",
+            [c.kind for c in result.corrections])
+        self.assertEqual(
+            self.db.execute(
+                "SELECT standing FROM workers WHERE id = %s",
+                (seat,),
+            ).fetchone()[0],
+            "finished")
+        self.assertEqual(
+            self.db.execute(
+                "SELECT outcome FROM work_records"
+                " WHERE id = %s", (job,),
+            ).fetchone()[0],
+            "finished")
+
+    def test_board_closed_fresh_engagement_no_close(self):
+        # GR #2469's other face: the row stands hours
+        # old but the engagement itself stands inside
+        # its first hour — the seat is in its landing
+        # tail on the closed item, and the engagement's
+        # hour, not the row's, is the guard's measure.
+        seat, issue, job = self._board_closed_seat(
+            job_ago="30 minutes")
+        result = self._pass()
+        self.assertNotIn(
+            "unclosed-end",
+            [c.kind for c in result.corrections])
+        self.assertEqual(
+            self.db.execute(
+                "SELECT standing FROM workers WHERE id = %s",
+                (seat,),
+            ).fetchone()[0],
+            "open")
 
     def test_board_close_inside_its_grace_no_close(self):
         seat, issue, job = self._board_closed_seat(

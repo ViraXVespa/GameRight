@@ -1,16 +1,64 @@
 from __future__ import annotations
+import importlib
+import pkgutil
 import re
 from .vocabulary import TableSpec
-from .tables_repositories import _TABLES_PART_0
-from .tables_issues import _TABLES_PART_1
-from .tables_queues import _TABLES_PART_2
-from .tables_records import _TABLES_PART_3
-from .tables_surfaces import _TABLES_PART_4
-from .tables_verification import _TABLES_PART_5
-from .tables_owner import _TABLES_PART_6
 
 
-TABLES: tuple[TableSpec, ...] = _TABLES_PART_0 + _TABLES_PART_1 + _TABLES_PART_2 + _TABLES_PART_3 + _TABLES_PART_4 + _TABLES_PART_5 + _TABLES_PART_6
+#: The schema's tables, composed by discovery
+#: (GR #2207's ledger, entry 14; built by GR
+#: #2468): every `tables_*` module in this
+#: package declares its part of the standing
+#: order as `_TABLES_PART_<n>` — the number is
+#: the part's place, stated in its own module —
+#: and the composition reads the parts in their
+#: declared order and concatenates them. The
+#: hand-kept line this replaces named every
+#: part in this file, so a schema landing that
+#: birthed a part re-keyed the one composition
+#: every schema landing neighbours. A part
+#: landing now declares its part in its own
+#: module and touches nothing here; a duplicate
+#: or missing place refuses the import loudly,
+#: never silently in the composed schema.
+def _discover_tables() -> tuple[TableSpec, ...]:
+    package = importlib.import_module(__package__)
+    found: dict[int, tuple[TableSpec, ...]] = {}
+    for info in pkgutil.iter_modules(package.__path__):
+        if not info.name.startswith("tables_"):
+            continue
+        module = importlib.import_module(
+            f".{info.name}", __package__)
+        for name, value in vars(module).items():
+            match = re.fullmatch(r"_TABLES_PART_(\d+)", name)
+            if match is None:
+                continue
+            place = int(match.group(1))
+            if place in found:
+                raise ValueError(
+                    f"table part {place} is declared "
+                    f"twice (second in {info.name})")
+            found[place] = value
+    return _compose_tables(found)
+
+
+def _compose_tables(
+        found: dict[int, tuple[TableSpec, ...]]
+        ) -> tuple[TableSpec, ...]:
+    """The parts, judged as they compose: a place
+    skipped refuses the import loudly — a part
+    lost from the composition fails here, never
+    silently in the applied schema."""
+    if sorted(found) != list(range(len(found))):
+        raise ValueError(
+            "the table parts do not stand in an "
+            f"unbroken standing order: {sorted(found)}")
+    return tuple(
+        spec for place in sorted(found)
+        for spec in found[place])
+
+
+TABLES: tuple[TableSpec, ...] = _discover_tables()
 
 
 #: Every live table's name, in standing order.
