@@ -67,18 +67,18 @@ def _register_2(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "desk-queue",
-        "A desk's pull-queue (issue #2304): the desk's triaged feed standing in the domain layer's desk_queue as rows in the triaged order, for the desk to take in order — stand writes an item (at the tail or a named position; --held where its staging has not landed, release stands it queued when it does), take takes the head queued item (a taken item re-reads as the desk's current work), finish closes the taken item on its outcome and names the next standing, hold stands a queued or taken item held at its place (issue #2326: a paused item holds its place without holding the queue; the take passes a held item by, and release stands it queued again), list reads the queue as it stands. Until the queue stood, a desk's feed was card text and its work arrived as pushes: deliveries consumed into an egress inbox in the layer's sense only, nothing downstream of the inbox actuating the surface, the surface idle when the push ran out. The desk is any identity, enrolled or listener-watched; no worker row is derived on the path. The DSN is never printed.",
+        "A desk's pull-queue (issue #2304): the desk's triaged feed standing as desk_queue rows in the domain layer, in triaged order, for the desk to take in order — stand writes an item (at the tail or a named position; --held where its staging has not landed), take takes the head queued item (a taken item re-reads as its current work), finish closes an item on its outcome, naming the next standing — the taken item, or the row --id names (issue #2331: a session's finish; a supersede close of a re-formed charge's row, its outcome naming the re-stand), hold stands a queued or taken item held at its place (issue #2326: it holds its place without holding the queue — the take passes it by, release stands it queued again), list reads the queue as it stands. Until the queue stood, a desk's feed was card text and its work arrived as pushes: deliveries consumed into an egress inbox in the layer's sense only, nothing downstream actuating the surface, the surface idle when the push ran out. Any desk identity, enrolled or listener-watched; no worker row is derived on the path. The DSN is never printed.",
         "desk_queue_cmd",
         args=(
             Arg("action", kind="positional", default="list", help="The act: stand | list | take | finish | release | hold (default list)."),
-            Arg("desk", help="The desk identity whose queue the act works (every act but list names one)."),
+            Arg("desk", help="The desk identity whose queue the act works (every act but list)."),
             Arg("item", help="The item itself, in plain words — the charge the desk's session is handed (stand)."),
-            Arg("refs", help="The row's refs as JSON text — the cards the item names, in the deliveries rows' form (stand; default {}). Unparseable text is refused whole."),
-            Arg("position", type="int", help="The position the item stands at (stand; default: the queue's tail)."),
+            Arg("refs", help="The row's refs as JSON text — the cards the item names (stand; default {}). Unparseable text is refused whole."),
+            Arg("position", type="int", help="The position the item stands at (stand; default the tail)."),
             Arg("held", kind="flag", help="Stand the item held: visible in the queue, untakeable until released (stand)."),
-            Arg("id", type="int", help="The row's id (release: the held row; hold: the queued or taken row)."),
-            Arg("outcome", help="What the taken item's work came to, in plain words (finish; required — an item closes on its outcome's word, never on silence)."),
-            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("id", type="int", help="The row's id (release: the held row; hold: the queued or taken row; finish: the row it closes)."),
+            Arg("outcome", help="What the item's work came to (finish; required — an item closes on its outcome's word, never on silence)."),
+            Arg("dsn", help="The Postgres DSN of the domain layer; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
         ), access=lambda a: value(a, "action") != "list", posture=stand_down(
         "The signal desk-queue surface", "its desk_queue writes", specimens=({"action": "take"}, {"action": "list"})
