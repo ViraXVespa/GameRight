@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/commands/worktrees.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/commands/worktrees.py",
+    "bytes": 12075,
+    "raises": [
+      {
+        "from": null,
+        "to": 10753,
+        "reason": "GR #2361 slice 4, the session documents: the prep-turn wiring in domainpool and domaindispatch and the slice's own suite, banked in the change that meets them",
+        "issue": "#2361"
+      },
+      {
+        "from": 10753,
+        "to": 12075,
+        "reason": "The merge-beneath flag's growth (GR #2361, slice 5): the pull turn in domainpool, the dispatch and binding legs, the schema ensures, the new suite",
+        "issue": "#2361"
+      }
+    ]
+  }
+}
