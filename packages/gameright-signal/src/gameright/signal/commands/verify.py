@@ -56,9 +56,11 @@ def _repo_id(db, repo):
 
 
 _ACTS = ("record", "standing", "pools", "mistake",
-         "regression", "sweep", "sweeps")
+         "regression", "sweep", "sweeps", "assign",
+         "assignments")
 _POOL_ACTS = ("pools", "mistake", "regression",
               "sweep", "sweeps")
+_ASSIGN_ACTS = ("assign", "assignments")
 
 
 def verify_cmd(ctx) -> tuple[str, dict]:
@@ -72,11 +74,12 @@ def verify_cmd(ctx) -> tuple[str, dict]:
     here; the pools and everything derived over
     them — `pools`, `mistake`, and slice 3's
     `regression`, `sweep`, `sweeps` — stand in
-    verify_pools.py (the split is the file cap's,
-    the surface is one). The DSN comes from --dsn,
-    from a deployment that declares the domain
-    layer, or from the DSN environment variable;
-    it is never printed"""
+    the pools module, and slice 4's `assign` and
+    `assignments` in verify_assign.py (the split
+    is the file cap's, the surface is one). The
+    DSN comes from --dsn, from a deployment that
+    declares the domain layer, or from the DSN
+    environment variable; it is never printed"""
     action = str(
         getattr(ctx.args, "action", "") or "standing").strip()
     if action not in _ACTS:
@@ -111,6 +114,9 @@ def verify_cmd(ctx) -> tuple[str, dict]:
         return _emit(ctx, refusal)
     assert db is not None
     try:
+        if action in _ASSIGN_ACTS:
+            from .verify_assign import assign_cmd
+            return assign_cmd(ctx, action, db, repo)
         if action in _POOL_ACTS:
             from .verify_pools import pools_cmd
             return pools_cmd(ctx, action, db, repo)

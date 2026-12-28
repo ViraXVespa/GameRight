@@ -84,4 +84,42 @@ _TABLES_PART_5 = (
         ),
         "twin": False,
     },
+    {
+        # The assignment's own record (GR #1579,
+        # slice 4): one row per assignment act over
+        # an outcomed entry — the entry it acted on
+        # (unique: an entry is assigned once), the
+        # issue, the repository, the act the outcome
+        # determined (closed: a full pass, the issue
+        # closed on the platform with the result on
+        # its face; remainder: a partial pass, the
+        # result on the face and the issue standing
+        # on its remainder; returned: a failure, the
+        # result on the face and the issue reopened
+        # where the platform stood it closed), its
+        # moment, and the platform address the act
+        # landed at. A refused act writes no row:
+        # the entry stands unassigned and the next
+        # crank retries it. Not twinned: the record
+        # is itself its history.
+        "name": "verification_assignments",
+        "columns": (
+            ("id", _IDENTITY),
+            ("entry_id",
+             "BIGINT NOT NULL UNIQUE REFERENCES issue_verifications(id)"),
+            ("issue_id", "BIGINT NOT NULL REFERENCES issues(id)"),
+            ("repository_id",
+             "BIGINT NOT NULL REFERENCES repositories(id)"),
+            ("act", "TEXT NOT NULL"),
+            ("acted_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("address", "TEXT"),
+            ("note", "TEXT"),
+            ("sys_period", _PERIOD),
+        ),
+        "constraints": (
+            "CHECK (act IN ('closed', 'remainder',"
+            " 'returned'))",
+        ),
+        "twin": False,
+    },
 )

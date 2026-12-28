@@ -59,6 +59,10 @@ _CONNECTION_BOUNDS = {
     # slice 3): a WakeReread consumer in the same
     # form — its listener and its acting connection.
     "consumer-verification-sweep": 2,
+    # The verification assignment's crank (GR
+    # #1579, slice 4): the same form again — its
+    # listener and its acting connection.
+    "consumer-verification-assignment": 2,
     "monitor": 1,
     "pool": 1,
     "serve-write": 1,
