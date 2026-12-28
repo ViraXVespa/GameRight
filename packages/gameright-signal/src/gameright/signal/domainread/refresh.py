@@ -122,10 +122,34 @@ def _layer_census_stands(db) -> bool:
     return found == expected
 
 
+def _view_columns(db, name: str) -> list:
+    """A view's columns as the database carries them,
+    in their standing order, each with its type as
+    the database renders it — the prefix a
+    CREATE OR REPLACE VIEW must preserve exactly:
+    a replacement may append columns at the end, and
+    may not rename, drop, reorder or retype one that
+    stands."""
+    return [
+        tuple(row)
+        for row in db.execute(
+            "SELECT a.attname,"
+            " format_type(a.atttypid, a.atttypmod)"
+            " FROM pg_attribute a"
+            " WHERE a.attrelid = %s::regclass"
+            " AND a.attnum > 0 AND NOT a.attisdropped"
+            " ORDER BY a.attnum",
+            (name,),
+        ).fetchall()
+    ]
+
+
 def _view_differs(db, name: str, statement: str,
-                  token: str) -> bool:
+                  token: str) -> tuple:
     """Whether the standing view's definition differs
-    from this build's statement for it, both sides
+    from this build's statement for it, and whether
+    the difference is one a replacement cannot state
+    — the pair the apply acts on. Both sides are
     deparsed by the database itself: the build's
     view is created under a probe name the apply
     alone uses, the two pg_get_viewdef readings are
@@ -140,7 +164,21 @@ def _view_differs(db, name: str, statement: str,
     a short lock bound: a probe that cannot stand
     answers that the view differs, and the
     replacement runs and waits in its own act — the
-    fail-closed form again."""
+    fail-closed form again.
+
+    The second answer reads the two column sets in
+    the same act: where the standing columns do not
+    stand as an exact prefix of the build's — a
+    column renamed, dropped, reordered or retyped —
+    CREATE OR REPLACE VIEW refuses the statement
+    outright, and the apply's form is the drop and
+    the recreate in the view's own act (GR #2258:
+    the rename GR #2239 landed on the standing views
+    met exactly this refusal in GR #2240's discharge,
+    and the three views were dropped by hand; a
+    hand act in a mechanical path is the defect, and
+    renames are a standing evolution of the layer,
+    not its last)."""
     probe = f"{name}__readprobe_{token}"
     try:
         db.execute("SET LOCAL lock_timeout = '2000ms'")
@@ -148,7 +186,7 @@ def _view_differs(db, name: str, statement: str,
             "SELECT to_regclass(%s)", (name,)
         ).fetchone()[0] is None:
             db.rollback()
-            return True
+            return True, False
         db.execute(statement.replace(
             f"CREATE OR REPLACE VIEW {name}",
             f"CREATE OR REPLACE VIEW {probe}", 1))
@@ -158,15 +196,21 @@ def _view_differs(db, name: str, statement: str,
         probed = db.execute(
             "SELECT pg_get_viewdef(%s::regclass)", (probe,)
         ).fetchone()[0]
+        standing_columns = _view_columns(db, name)
+        probed_columns = _view_columns(db, probe)
         db.execute(f"DROP VIEW {probe}")
         db.commit()
-        return probed.replace(probe, name) != standing
+        return (
+            probed.replace(probe, name) != standing,
+            probed_columns[: len(standing_columns)]
+            != standing_columns,
+        )
     except Exception:
         try:
             db.rollback()
         except Exception:
             pass
-        return True
+        return True, False
 
 
 def apply_read_layer(db) -> dict:
@@ -184,9 +228,12 @@ def apply_read_layer(db) -> dict:
     on any relation the layer reads. Where it does
     not, each act is probed before it runs — a view
     whose deparsed definition already stands is not
-    replaced, a notify trigger that stands is not
-    re-stated, a prepared panel whose source view
-    this apply did not replace is not rebuilt — so
+    replaced, a view whose column set renames against
+    the standing one is dropped and recreated in its
+    act rather than refused (GR #2258), a notify
+    trigger that stands is not re-stated, a prepared
+    panel whose source view this apply did not
+    replace is not rebuilt — so
     the exclusive locks an adoption takes are the
     changed objects' own, one act at a time, never
     the whole layer's at once (the form GR #2210
@@ -250,11 +297,33 @@ def apply_read_layer(db) -> dict:
                 view = _CREATE_VIEW.match(statement)
                 if view is not None:
                     name = view.group(1)
-                    if not _view_differs(db, name, statement,
-                                         token):
+                    differs, drop_first = _view_differs(
+                        db, name, statement, token)
+                    if not differs:
                         act_skipped += 1
                         continue
                     replaced.add(name)
+                    if drop_first:
+                        # The rename leg (GR #2258): the
+                        # statement's column set renames
+                        # against the standing view's, a
+                        # form CREATE OR REPLACE VIEW
+                        # refuses — the view is dropped
+                        # and recreated in this act
+                        # instead. The cascade takes the
+                        # view's dependents with it (its
+                        # prepared panel, the composed
+                        # state view and its panel); each
+                        # stands later in the acts' order
+                        # than the views it prepares, and
+                        # the diff rebuilds each it finds
+                        # absent or replaced, so the layer
+                        # reads whole again at the apply's
+                        # close, as the struck-view form
+                        # already proved (GR #2210).
+                        db.execute(
+                            f"DROP VIEW IF EXISTS {name}"
+                            " CASCADE")
                     db.execute(statement)
                     executed += 1
                     continue
