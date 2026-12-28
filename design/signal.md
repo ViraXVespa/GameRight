@@ -11,7 +11,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 - **Excludable package**: ships as `gameright-signal`; `gameright-core` never imports it. An install without it simply omits the `signal` group.
 - **Domain system only (GR #2024)**: `gameright signal serve` runs the domain composition on Postgres (`signal setup --domain-init`, `signal populate`, `signal serve`). Non-domain deployments are refused. Journal-generation siblings below stand as historical records of what the domain layer replaced.
 - **Two movement doors**: `signal publish` is the outside HTTP/CLI door (`POST /events` with bearer token, `--desk`, `--worker`); `signal emit` is the deployment-local wrapper appending to the shared-disk emissions file.
-- **The adapter boundary**: what is one is the layer's side of the boundary — the normalization, the sink, the notice shape; the surface's side of its adapter is shaped by where the surface lives (a local surface reads its own machine's store directly; a cloud surface has no local store to read, and its records move by the remote form — signed egress and the serve's observation route). Stated in the Surface Adapter piece, the Surface Monitor piece, and the reported-path-only ingress piece.
+- **The adapter boundary**: what is one is the layer's side of the boundary — the normalization, the sink, the notice shape; the surface's side of its adapter is shaped by where the surface lives (a local surface reads its own machine's store directly; a cloud surface has no local store to read, and its records move by the remote form — signed egress and the serve's observation route).
 - **The Author is the owner, not an actor in the chain**: the Author is the GitHub user and repo owner. Her acts — comments, merges, closures, rulings — enter the chain through the GitHub ingress as the owner's acts. She is not a desk, not a worker, and not a wake consumer, and no derivation routes work to her as a queue; her authority stands outside the chain's form taxonomy — a form may answer to her word, it never enumerates it as one of its values. Escalations terminate at main as her router, and what reaches her reaches her as the owner's ruling, complete, never as a desk's blocked traffic.
 - **One-shot setup guides** live outside the harness in `docs/`: [signal-setup-guide.md](../docs/signal-setup-guide.md), [signal-grok-build-setup.md](../docs/signal-grok-build-setup.md), [signal-grok-self-setup.md](../docs/signal-grok-self-setup.md).
 
@@ -73,6 +73,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | Trigger Census (part2) | [signal-trigger-census-part2.md](signal-trigger-census-part2.md) |
 | Triggers | [signal-triggers.md](signal-triggers.md) |
 | The typed store (GR #1565) | [signal-typed-store.md](signal-typed-store.md) |
+| The verification state (GR #1579) | [signal-verification-state.md](signal-verification-state.md) |
 | The wake surface (GR #1855) | [signal-wake-surface.md](signal-wake-surface.md) |
 | The worktree assignment pool (GR #1731, #1958) | [signal-worktree-assignment-pool.md](signal-worktree-assignment-pool.md) |
 | The write side (GR #1765) | [signal-write-side.md](signal-write-side.md) |

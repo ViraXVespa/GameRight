@@ -84,6 +84,23 @@ def _register_2(registry: Registry) -> None:
     ),
     ))
     registry.register(_cmd(
+        "verify",
+        "The verification state (issue #1579): a landing moves its issue into verification — one issue_verifications entry per landing, written by the merge delivery itself — and closure is a verification outcome recorded by a deliberate act. record writes the outcome on an issue's newest unoutcomed entry (passed: the landed work verified — on a partial entry its landed part, the issue standing on the remainder the entry carries; failed: the issue returned to the work), naming its recorder; standing reads the standings as they stand, each issue's derived from its newest entry. Until this state stood, a merge closed its issue as a consequence and nothing examined the closure; a closure carrying no outcome now stands pictured by the closed-without-verification condition. The DSN is never printed.",
+        "verify_cmd",
+        args=(
+            Arg("action", kind="positional", default="standing", help="The act: record | standing (default standing)."),
+            Arg("repo", help="The repo whose issue the act names, in the domain's full name (owner/name; record names one, standing narrows by it)."),
+            Arg("issue", type="int", help="The issue's number (record names one; standing narrows by it)."),
+            Arg("outcome", help="The verdict the verification came to: passed | failed (record)."),
+            Arg("by", help="The outcome's recorder — a sweep, a desk, a hand (record; required: an unowned outcome is a stamp, not a verification)."),
+            Arg("note", help="The outcome's note, standing on the entry's row in the recorder's words (record)."),
+            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
+        ), access=lambda a: value(a, "action") == "record", posture=stand_down(
+        "The signal verify surface", "its issue_verifications outcome writes", specimens=({"action": "record"}, {"action": "standing"})
+    ),
+    ))
+    registry.register(_cmd(
         "census",
         "The lost-waits census over the named repos' live boards.",
         "census_cmd",

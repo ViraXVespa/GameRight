@@ -129,6 +129,14 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         "systemic-red",
         "seat-held",
         "deployment-cycle-stale",
+        # The proof-less closure (GR #1579, GR
+        # #1205's detector half): an issue standing
+        # closed with no verification outcome — the
+        # pass carries it to main like the rest, and
+        # its cure is the outcome's recording or the
+        # reopening, the verification the closure
+        # skipped performed as a deliberate act.
+        "closed-without-verification",
     )
 
 

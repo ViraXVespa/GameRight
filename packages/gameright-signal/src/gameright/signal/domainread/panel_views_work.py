@@ -363,4 +363,41 @@ WHERE so.state <> 'finished'
         "standing_conditions",
         _CONDITIONS_VIEW,
     ),
+    (
+        # The verification standings (GR #1579): one
+        # row per issue carrying a verification
+        # entry, its standing derived from the newest
+        # entry and its outcome — never stored, read
+        # at the asking, as every derivation in this
+        # layer stands. in-verification: the newest
+        # entry carries no outcome yet; verified: it
+        # passed, full — the issue's closure in this
+        # derivation; partially-verified: it passed,
+        # partial — the landed part verified, the
+        # issue standing on the remainder the row
+        # carries; returned: it failed, the issue
+        # back with the work. The issues table's own
+        # state is the platform's mirror and is not
+        # restated here: this view is the layer's
+        # word on where a landed issue stands.
+        "standing_issue_verifications",
+        """CREATE OR REPLACE VIEW standing_issue_verifications AS
+SELECT i.id AS issue_id, i.repository_id, i.number,
+       v.id AS entry_id, v.pull_request_id,
+       v.partial, v.remainder, v.entered_at,
+       v.outcome, v.outcome_at, v.outcome_by,
+       CASE
+           WHEN v.outcome IS NULL THEN 'in-verification'
+           WHEN v.outcome = 'failed' THEN 'returned'
+           WHEN v.partial THEN 'partially-verified'
+           ELSE 'verified'
+       END AS standing
+FROM issues i
+JOIN LATERAL (
+    SELECT * FROM issue_verifications e
+    WHERE e.issue_id = i.id
+    ORDER BY e.entered_at DESC, e.id DESC
+    LIMIT 1
+) v ON true""",
+    ),
 )
