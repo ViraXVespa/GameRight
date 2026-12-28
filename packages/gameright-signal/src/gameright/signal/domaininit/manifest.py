@@ -7,7 +7,8 @@ from .populate import _issue_number
 def manifest_for(repo: str, pull: dict, counts: dict, *,
                  act: str, bound: dict | None = None,
                  gap: dict | None = None,
-                 heal: dict | None = None) -> dict:
+                 heal: dict | None = None,
+                 divergence: dict | None = None) -> dict:
     """The manifest: what was pulled, when, over how many
     pages, at what measured cost — and what landed,
     reconciled against the corpus's own totals. The
@@ -31,7 +32,11 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
     leg ran: the eligibility read at the act's
     start, the re-reads it issued (counted in the
     cost with every request), and its own
-    reconciliation, stated beside the gap's."""
+    reconciliation, stated beside the gap's. The
+    divergence leg's record (GR #2478) rides the
+    same way: the standings it read, the divergent
+    numbers it landed, the healed named by number,
+    and its remainder, beside the heal's."""
     issues = pull["issues"]
     pr_numbers = {int(i["number"]) for i in issues if "pull_request" in i}
     commented_prs = {
@@ -90,6 +95,11 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
         # every request the act issued, the heal's
         # included.
         manifest["heal"] = heal
+    if divergence is not None:
+        # The divergence leg's record (GR #2478):
+        # its own section, beside the heal's, on the
+        # same terms.
+        manifest["divergence"] = divergence
     return manifest
 
 
@@ -114,13 +124,15 @@ def render_manifest(manifest: dict) -> list[str]:
     ]
     bound = manifest.get("bound") or {}
     heal = manifest.get("heal") or {}
+    divergence = manifest.get("divergence") or {}
     if bound.get("form") == "watermark":
         lines.append(
             f"bound: since {bound['since']} — the standing "
             f"corpus's watermark ({bound['watermark']}); the "
             "gap pull asked under it"
             + (" and nothing outside it"
-               if not heal.get("eligible") else ""))
+               if not heal.get("eligible")
+               and not divergence.get("divergent") else ""))
     if heal:
         heal_line = (
             f"undated heal: {heal['eligible']} row(s) stood "
@@ -134,6 +146,34 @@ def render_manifest(manifest: dict) -> list[str]:
                 + ", ".join(str(n)
                             for n in heal["absent_on_platform"]))
         lines.append(heal_line)
+    if divergence:
+        div_line = (
+            f"divergence heal: {divergence['standing_open']} "
+            f"row(s) stood open against the board's "
+            f"{divergence['board_open']} open; "
+            f"{len(divergence['divergent'])} stood divergent "
+            f"at the catch-up's start; "
+            f"{len(divergence['healed'])} healed")
+        if divergence["healed"]:
+            div_line += (
+                " ("
+                + ", ".join(str(n) for n in divergence["healed"])
+                + ")")
+        div_line += (
+            f"; {len(divergence['remaining_divergent'])} "
+            "still stand divergent")
+        if divergence["remaining_divergent"]:
+            div_line += (
+                " ("
+                + ", ".join(str(n)
+                            for n in divergence["remaining_divergent"])
+                + ")")
+        if divergence["absent_on_platform"]:
+            div_line += (
+                "; absent on the platform: "
+                + ", ".join(str(n)
+                            for n in divergence["absent_on_platform"]))
+        lines.append(div_line)
     return lines + [
         f"cost: {cost['requests_issued']} requests issued "
         f"({cost['seconds']}s; rate counter "

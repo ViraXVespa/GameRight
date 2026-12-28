@@ -4,7 +4,10 @@ from datetime import datetime, timezone
 from ..domainwrite import (
     DESIGN_DOCUMENTS, DomainWriter, upsert_repo_document,
 )
-from .corpus import COMMENTS_ENDPOINT, CorpusFetcher, ENDPOINTS, ISSUES_ENDPOINT
+from .corpus import (
+    COMMENTS_ENDPOINT, CorpusFetcher, ENDPOINTS, ISSUES_ENDPOINT,
+    OPEN_SET_ENDPOINT,
+)
 
 
 def _iso(stamp: datetime) -> str:
@@ -60,6 +63,106 @@ def read_undated_numbers(db, repo: str) -> list[int]:
             (owner, name)).fetchall()
         numbers.update(int(row[0]) for row in rows)
     return sorted(numbers)
+
+
+def read_open_numbers(db, repo: str) -> list[int]:
+    """The standing open numbers (GR #2478): the
+    numbers whose rows stand open in either corpus
+    table — the divergence leg's table side. A row
+    standing open is a row whose terminal transition,
+    if the board has made it, the layer cannot prove
+    it heard: the close is the one transition that
+    draws no further delivery to carry it, so an open
+    row's standing is exactly the set a lost delivery
+    can leave divergent. Eligibility is read off the
+    tables, as the undated heal's is — a number is
+    eligible because its row stands open, never
+    because its true record is guessed at."""
+    owner, _, name = repo.partition("/")
+    numbers: set[int] = set()
+    for table in ("issues", "pull_requests"):
+        rows = db.execute(
+            f"SELECT t.number FROM {table} t"
+            " JOIN repositories r ON r.id = t.repository_id"
+            " WHERE r.owner = %s AND r.name = %s"
+            " AND t.state = 'open'",
+            (owner, name)).fetchall()
+        numbers.update(int(row[0]) for row in rows)
+    return sorted(numbers)
+
+
+def pull_open_set(repo: str, fetcher: CorpusFetcher) -> dict:
+    """The board's open set, read whole (GR #2478):
+    the issues endpoint asked for the open state
+    alone, walked and counted like every pull — each
+    page a request in the act's own record. The set
+    is the divergence read's ground, not a landing:
+    its records land only where the read finds them
+    divergent, so a catch-up over a house in agreement
+    lands nothing from this leg and states so."""
+    endpoint = OPEN_SET_ENDPOINT.format(repo=repo)
+    pages = fetcher.fetch_pages(endpoint)
+    requests = [{"endpoint": endpoint, "page": number,
+                 "items": len(page)}
+                for number, page in enumerate(pages, start=1)]
+    records = [item for page in pages for item in page]
+    return {"issues": records, "requests": requests}
+
+
+def read_divergent_numbers(db, repo: str,
+                           board_open: list[dict]) -> list[int]:
+    """The divergence read (GR #2478): the numbers
+    whose standing state the board's open set
+    contradicts, read off the tables against the set.
+    A number is divergent where —
+
+    - the board holds it open and the tables hold no
+      row for it (its opening delivery was the lost
+      one), or a row whose ``updated_at`` the board's
+      record has moved past (a later transition's
+      delivery was lost, the close among them where
+      the record has since moved again); or
+    - the tables hold it open — in either corpus
+      table — and the board's open set does not carry
+      it: its terminal transition stands made on the
+      board and unheard in the layer, or the platform
+      has deleted it, which the by-number re-read
+      states.
+
+    The read is the leg's verdict as well as its
+    eligibility: run again after the landing, it
+    names what still stands divergent, in the heal
+    reconciliation's form."""
+    owner, _, name = repo.partition("/")
+    board = {int(item["number"]): item for item in board_open}
+    standing: dict[int, dict] = {}
+    for table in ("issues", "pull_requests"):
+        rows = db.execute(
+            f"SELECT t.number, t.state, t.updated_at FROM {table} t"
+            " JOIN repositories r ON r.id = t.repository_id"
+            " WHERE r.owner = %s AND r.name = %s",
+            (owner, name)).fetchall()
+        for number, state, updated in rows:
+            entry = standing.setdefault(
+                int(number), {"states": set(), "updated_at": None})
+            entry["states"].add(str(state))
+            if updated is not None and (
+                    entry["updated_at"] is None
+                    or updated > entry["updated_at"]):
+                entry["updated_at"] = updated
+    divergent: set[int] = set()
+    for number, record in board.items():
+        entry = standing.get(number)
+        if entry is None:
+            divergent.add(number)
+            continue
+        stamp = str(record.get("updated_at") or "")
+        if entry["updated_at"] is None or _iso(entry["updated_at"]) != stamp:
+            divergent.add(number)
+    for number, entry in standing.items():
+        if "open" in entry["states"] and number not in board:
+            divergent.add(number)
+    return sorted(divergent)
 
 
 def pull_undated(repo: str, fetcher: CorpusFetcher,

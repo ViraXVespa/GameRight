@@ -3,10 +3,12 @@ from .. import domainschema
 from ..githubadapter import AdapterConfig, parse_ts
 from .corpus import CorpusFetcher, DomainInitError
 from .pull import (
-    _iso, pull_corpus, pull_undated, read_undated_numbers, read_watermark,
+    _iso, pull_corpus, pull_open_set, pull_undated, read_divergent_numbers,
+    read_open_numbers, read_undated_numbers, read_watermark,
 )
 from .populate import (
-    complete_heal, gap_reconciliation, heal_reconciliation, populate,
+    complete_divergence, complete_heal, divergence_reconciliation,
+    gap_reconciliation, heal_reconciliation, populate,
 )
 from .manifest import manifest_for
 
@@ -49,7 +51,13 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
     watermark, carrying the undated heal beside it
     (GR #1917): the rows standing without their
     stamps are re-read by number in the same act,
-    the bound being unable to reach them — and
+    the bound being unable to reach them — and the
+    divergence leg beside that (GR #2478): a lost
+    delivery's transition, its stamp fallen behind
+    the standing maximum once later traffic lands,
+    is read as divergence against the board's open
+    set and landed in the same act, the bound being
+    unable to ask for it — and
     ``full`` is the full re-pull, the
     reconciliation of last resort, which lands the
     corpus whole. Returns the manifest (``act``:
@@ -102,10 +110,44 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
         pull = pull_corpus(repo, fetcher, since=since)
         gap_issues = pull["issues"]
         heal_pull = pull_undated(repo, fetcher, eligible)
-        pull["issues"] = gap_issues + heal_pull["issues"]
-        pull["requests"] = pull["requests"] + heal_pull["requests"]
+        # The divergence leg's read (GR #2478): the
+        # board's open set against the standing rows.
+        # A delivery lost to a dead serve leaves its
+        # transition's stamp behind the standing
+        # maximum the moment later traffic lands, so
+        # the bound cannot ask for it — the leg reads
+        # the divergence itself instead: the numbers
+        # the board holds open that the tables hold
+        # stale or not at all, and the numbers the
+        # tables hold open that the board's set does
+        # not carry. The board-open divergent land
+        # from the set's own records; the standing-open
+        # divergent are re-read by number, in the
+        # undated heal's read form. A number a sister
+        # leg already carries is not carried twice.
+        standing_open = read_open_numbers(db, repo)
+        open_pull = pull_open_set(repo, fetcher)
+        board_open = open_pull["issues"]
+        carried = {int(item["number"]) for item in gap_issues}
+        carried.update(int(item["number"])
+                       for item in heal_pull["issues"])
+        divergent = [n for n in read_divergent_numbers(
+            db, repo, board_open) if n not in carried]
+        board_by_number = {int(item["number"]): item
+                           for item in board_open}
+        div_records = [board_by_number[n] for n in divergent
+                       if n in board_by_number]
+        div_reread = pull_undated(
+            repo, fetcher,
+            [n for n in divergent if n not in board_by_number])
+        div_records = div_records + div_reread["issues"]
+        pull["issues"] = gap_issues + heal_pull["issues"] + div_records
+        pull["requests"] = (pull["requests"] + heal_pull["requests"]
+                            + open_pull["requests"]
+                            + div_reread["requests"])
         counts = populate(db, repo, pull, config=config)
         complete_heal(db, repo, heal_pull["issues"])
+        complete_divergence(db, repo, div_records)
         return manifest_for(
             repo, {**pull, "issues": gap_issues}, counts,
             act="caught-up",
@@ -115,7 +157,10 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                 db, repo, {**pull, "issues": gap_issues}),
             heal=heal_reconciliation(
                 db, repo, eligible, heal_pull["absent"],
-                len(heal_pull["issues"])))
+                len(heal_pull["issues"])),
+            divergence=divergence_reconciliation(
+                db, repo, board_open, divergent, div_reread["absent"],
+                len(div_reread["issues"]), len(standing_open)))
     pull = pull_corpus(repo, fetcher)
     counts = populate(db, repo, pull, config=config)
     return manifest_for(repo, pull, counts,
