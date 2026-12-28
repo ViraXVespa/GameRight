@@ -6,7 +6,7 @@ domain life engages only when ``state.workers`` and
 ``state.issues`` are arrays and ``presentation.generation``
 is a number. That life, and the prepared render it drives,
 then read the members listed here. Every other panel of
-the composition stays behind the publish token.
+the composition stays behind a surface credential.
 """
 
 from __future__ import annotations

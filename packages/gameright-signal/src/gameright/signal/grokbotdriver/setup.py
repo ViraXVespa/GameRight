@@ -8,11 +8,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from gameright.core.surfacecredential import SURFACE_HEADER
 from ..deliveries import wake_prompt
 from .helpers import SIGNATURE_HEADER, SURFACE, normalize_observation
 
 BUNDLE_FILENAME = "grok-bot-driver.json"
-DEFAULT_TOKEN_ENV = "GAMERIGHT_PUBLISH_TOKEN"
 
 
 def ensure_hmac_secret(secret_file: str | Path) -> tuple[Path, bool]:
@@ -39,7 +39,7 @@ def build_setup_bundle(
     secret_file: str | Path,
     webhook_url: str = "",
     signature_header: str = SIGNATURE_HEADER,
-    token_env: str = DEFAULT_TOKEN_ENV,
+    credential: str = "github-device",
 ) -> dict:
     """Build the machine-readable setup bundle for one Grok Bot desk."""
     base = serve_url.rstrip("/")
@@ -56,7 +56,9 @@ def build_setup_bundle(
             "deliveries_ack_url": f"{base}/deliveries/ack",
             "state_url": f"{base}/state",
             "claims_url": f"{base}/claims",
-            "token_env": token_env,
+            "surface_header": SURFACE_HEADER,
+            "credential": credential,
+            "sign_in": f"gameright signal surface-setup --surface {SURFACE} --serve-url {base} --desk \"{desk}\"",
         },
         "grok_bot_routine": {
             "trigger": {"type": "webhook"},
@@ -89,7 +91,7 @@ def run_grok_bot_setup(
     webhook_url: str = "",
     secret_file: str | Path | None = None,
     signature_header: str = SIGNATURE_HEADER,
-    token_env: str = DEFAULT_TOKEN_ENV,
+    credential: str = "github-device",
 ) -> dict:
     """Generate the 0600 HMAC secret file and grok-bot-driver.json bundle."""
     desk = str(desk or "").strip()
@@ -108,7 +110,7 @@ def run_grok_bot_setup(
         secret_file=resolved_secret,
         webhook_url=str(webhook_url or "").strip(),
         signature_header=signature_header,
-        token_env=token_env,
+        credential=credential,
     )
     bundle_path = out_path / BUNDLE_FILENAME
     bundle_path.write_text(
@@ -135,6 +137,7 @@ def build_observation_payload(
     issue_ref: str = "",
     occurred_at: float | None = None,
     refs: dict | None = None,
+    surface: str = "",
 ) -> dict:
     """Validate and format an observation payload for POST /observations."""
     raw = {
@@ -149,7 +152,7 @@ def build_observation_payload(
     }
     if occurred_at is not None:
         raw["occurred_at"] = occurred_at
-    event = normalize_observation(raw, default_desk=desk)
+    event = normalize_observation(raw, default_desk=desk, surface=surface)
     return {
         "kind": kind.strip().lower(),
         "worker": event.worker,
@@ -165,7 +168,7 @@ def build_observation_payload(
 def push_observation(
     *,
     serve_url: str,
-    token: str,
+    signed: dict,
     desk: str,
     worker: str,
     kind: str,
@@ -179,8 +182,8 @@ def push_observation(
     opener=None,
 ) -> tuple[int, dict]:
     """Push one validated observation to POST <serve_url>/observations."""
-    if not token:
-        raise ValueError("a publish token is required to push observations")
+    if not signed:
+        raise ValueError("a surface's signed headers are required to push observations")
     payload = build_observation_payload(
         desk=desk,
         worker=worker,
@@ -191,6 +194,7 @@ def push_observation(
         issue_ref=issue_ref,
         occurred_at=occurred_at,
         refs=refs,
+        surface=signed.get(SURFACE_HEADER, ""),
     )
     url = serve_url.rstrip("/") + "/observations"
     body = json.dumps(payload, sort_keys=True).encode("utf-8")
@@ -198,7 +202,7 @@ def push_observation(
         url,
         data=body,
         headers={
-            "Authorization": f"Bearer {token}",
+            **signed,
             "Content-Type": "application/json",
         },
         method="POST",

@@ -360,6 +360,7 @@ doors:
       page-part2: design/signal-standing-state-part2.md
       surface-registration: design/signal-surface-registration.md
       surface-adapter: design/signal-surface-adapter.md
+      surface-auth: design/signal-surface-auth.md
       surface-adapter-shapes: design/signal-surface-adapter-shapes-and-configurations.md
       surface-realizer: design/signal-surface-realizer.md
       trigger-census: design/signal-trigger-census.md
@@ -524,7 +525,7 @@ doors:
 # doorless_systems: the code-map rows no door governs, by
 # deliberate decision (the join's other half, above). One: the
 # root suite (issue #1008) — the tree's own guard layer at
-# tests/: the package guards, the command-coverage map, the
+# tests/: the package guards, the
 # metapackage and benchmark records, the integration tests no
 # package suite holds. It answers to the whole tree, so no
 # single door's manual governs it; declaring it doorless is

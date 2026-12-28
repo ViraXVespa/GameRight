@@ -14,6 +14,8 @@ class CliDispatch_part2:
         # already accepted the write.
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+        from surfaceauthkit import signed_in
+
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):  # noqa: N802 - the server's own naming
                 length = int(self.headers.get("Content-Length") or 0)
@@ -40,7 +42,7 @@ class CliDispatch_part2:
                 ["signal", "publish", "worker.started",
                  "--summary", "domain answer",
                  "--url", f"http://127.0.0.1:{port}",
-                 "--token", "test-token",
+                 "--surface", signed_in(self.tmp_path, "grok-build"),
                  "--source-key", "grok-build:1853:started"],
                 self.tmp_path / "_logs",
             )

@@ -1,5 +1,4 @@
 from __future__ import annotations
-from pathlib import Path
 from gameright.core.found import Found
 from ..setup import load_deployment
 from .common import _emit
@@ -44,14 +43,7 @@ def wake_script_cmd(ctx) -> tuple[str, dict]:
     endpoint = (getattr(ctx.args, "endpoint", None)
                 or config.get("wake_endpoint")
                 or "http://127.0.0.1:18790")
-    token_file = getattr(ctx.args, "token_file", None)
-    if not token_file and deployment:
-        token_file = str(Path(deployment) / "orchestrator.token")
-    if not token_file:
-        return _emit(ctx, Found(
-            lines=["name the token file the script reads (--token-file)"],
-            status="FAIL", fields={"ok": False, "desk": desk}))
-    script = wake_script(desk, endpoint, token_file)
+    script = wake_script(desk, endpoint, str(getattr(ctx.args, "surface", None) or ""))
     prompt = wake_prompt(desk)
     lines = [
         f"wake hook for {desk}: delivery addressed to chat {chat_id}",

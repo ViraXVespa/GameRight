@@ -2567,7 +2567,7 @@ const TRIGGERS = [
     name: "Outside publish door",
     cadence: "fires on each outside delivery",
     route: "journal only",
-    routing: "Outside the house, POST /events lands here under a minted per-actor token, and the record lands in the journal." },
+    routing: "Outside the house, POST /events lands here under a surface's own credential, and the record lands in the journal." },
   { key: "staffing-evaluation", kind: "event", flow: "wake-delivery",
     name: "Staffing evaluation",
     cadence: "fires when the comparison raises a wake",
