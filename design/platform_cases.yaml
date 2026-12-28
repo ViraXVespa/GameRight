@@ -63,7 +63,6 @@ cases:
   macos-export:
     covers: [godot-prove, godot-ship]
     why: "prove release exports a macOS preset in a format Godot accepts"
-    known: ["linux=ViraXVespa/GameRight#2369", "windows=ViraXVespa/GameRight#2369", "macos=ViraXVespa/GameRight#2369"]
     tests: [tests/platform_checks.py::MacExport]
   starter:
     covers: [setup]
@@ -180,7 +179,6 @@ cases:
   godot-ship:
     covers: [godot-ship]
     why: "ship checks and exports run on this platform"
-    known: ["macos=ViraXVespa/GameRight#2371"]
     tests:
       - packages/gameright-godot/tests/test_ship_content.py
       - packages/gameright-godot/tests/test_ship_export.py
