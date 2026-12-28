@@ -19,36 +19,54 @@ state: the display read takes the viewing state as it
 is given, and off means absent — the rows are not
 returned at all.
 
-The processing is three mechanical acts, in order. The
+The processing is three acts, in order. The
 **safety screen** runs on the input as it enters and
-again on the condensed output before it is stored: a
+again on the gist before it is stored: a
 closed set of credential-shaped pattern classes,
 matched mechanically, each match replaced by a marker
 naming its class — a matched value is carried nowhere,
 not even into the processing's own record, so a
 credential-shaped string reaches the stored text by
-neither path. The **condensation** is light and
-deterministic: whole sentences kept in order under the
-route's declared word budget, a single over-budget
-sentence trimmed at a word boundary. Her fidelity
-waiver for this output stands — an abstraction is
-acceptable, it needs only to tell viewers what is
-happening(ish) — so the condensation is an extract,
-not a paraphrase, and no model stands in the route.
-The **ambiguous-case check** runs over the processed
-output: a general check for the closed figure-flags
-set the schema enforces on the row
+neither path. The **ambiguous-case check** runs over
+the input, as it arrives — the screened input, before
+the gist touches it: a general check for the closed
+figure-flags set the schema enforces on the row
 (`domainschema.FIGURE_FLAGS`), one table row per flag,
 the 🤦 its first member (`facepalm`) and not its
-purpose. A marker the condensation or the screen
-removed lands no flag. Detection stands at processing;
-the flourish effects stand at display, the page's act,
-wired from the row's flags and the read layer's
-figures accounting, a count over the rows carrying a
-value. No separate watcher exists for the check — the
-route's one write act is the whole path, which is the
-cure for the retired facepalm poller's form (GR
-#1566).
+purpose. The check stands on the input by the Author's
+ruling (GR #2422, 2026-12-28): it first stood over the
+processed output, and a gist that dropped the marker
+silently un-landed the flag; on the input, nothing a
+condensation does can un-land it. Detection stands at
+processing; the flourish effects stand at display, the
+page's act, wired from the row's flags and the read
+layer's figures accounting, a count over the rows
+carrying a value. No separate watcher exists for the
+check — the route's one write act is the whole path,
+which is the cure for the retired facepalm poller's
+form (GR #1566). The **gist** is the condensation in
+the design's form: one constrained call per message,
+one line out, length-capped at the gist's word cap —
+the line the route stores and the page displays. Her
+fidelity waiver for this output stands — an
+abstraction is acceptable, it needs only to tell
+viewers what is happening(ish). Two condensers stand:
+the extractive clause condenser — TextRank over the
+message's clauses under the cap, deterministic, every
+word of its line standing in the input — is the
+route's standing form, on the experiment's evidence
+(GR #2422: the strongest standing candidate over the
+test set in her register, holding the cap on every
+specimen and inventing nothing); the model condenser
+— a small local model under the design's fixed
+prompt, one call per message — stands built beside
+it and is engaged only where a caller names a model
+(the receive's `--gist-model`), the model choice
+hers, her eyeball the bar, and no silent fallback
+standing between the two. The sentence extract the
+route first stood on (whole sentences under a 48-word
+budget) is retired with this form: the gist is its
+replacement, not its neighbour.
 
 The write stands in the domain layer's discipline:
 one input, one transaction, the row inserted and

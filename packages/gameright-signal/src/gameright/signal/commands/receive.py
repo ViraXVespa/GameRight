@@ -16,11 +16,18 @@ def receive_cmd(ctx) -> tuple[str, dict]:
     stands whole at its origin and is never stored
     here. Until this caller stood, the route stood
     as a proved library with no caller feeding it.
-    The DSN comes from --dsn, from a deployment
+    The gist stands in the route's extractive clause
+    form unless --gist-model names a small local
+    model, which the route then calls once for the
+    message in the design's constrained form; a
+    named model that cannot load fails the receive
+    loudly — no silent fallback stands in the
+    route. The DSN comes from --dsn, from a deployment
     that declares the domain layer, or from the DSN
     environment variable; it is never printed."""
     source_ref = str(getattr(ctx.args, "source_ref", "") or "").strip()
     text = str(getattr(ctx.args, "text", "") or "")
+    gist_model = str(getattr(ctx.args, "gist_model", "") or "").strip()
     if not source_ref or not text.strip():
         return _emit(ctx, Found(
             lines=["the receive names its source ref "
@@ -37,9 +44,10 @@ def receive_cmd(ctx) -> tuple[str, dict]:
         return _emit(ctx, refusal)
     assert db is not None
     try:
-        from ..domainingress import AuthorIngress
+        from ..domainingress import AuthorIngress, ModelGist
 
-        receipt = AuthorIngress(db).receive(source_ref, text)
+        gist = ModelGist(gist_model) if gist_model else None
+        receipt = AuthorIngress(db, gist=gist).receive(source_ref, text)
     except Exception as exc:
         return _emit(ctx, Found(
             lines=[f"the receive failed: {exc}"],

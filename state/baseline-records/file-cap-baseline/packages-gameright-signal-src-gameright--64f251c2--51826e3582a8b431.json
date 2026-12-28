@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainingress/gist.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainingress/gist.py",
+    "bytes": 11294,
+    "raises": [
+      {
+        "from": null,
+        "to": 11035,
+        "reason": "GR #2422 slice B: the new gist module and the receive definition's growth are this change's own debt",
+        "issue": "#2422"
+      },
+      {
+        "from": 11035,
+        "to": 11294,
+        "reason": "GR #2422 slice B: the new gist module and the receive definition's growth are this change's own debt",
+        "issue": "#2422"
+      }
+    ]
+  }
+}

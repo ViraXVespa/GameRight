@@ -1,14 +1,7 @@
 from __future__ import annotations
 import re
 from dataclasses import dataclass
-
-
-#: The condensation's declared budget, in words: the
-#: condensed output the route stores and the page
-#: displays stands within it. A budget, not a summary's
-#: promise — the condensation keeps whole sentences
-#: until the next would cross it.
-CONDENSED_WORD_BUDGET = 48
+from .gist import gist_line
 
 
 #: The screen's marker: a matched span is replaced by
@@ -77,37 +70,13 @@ def screen(text: str) -> tuple[str, tuple[str, ...]]:
     return out, tuple(hit)
 
 
-def condense(text: str, *, budget: int = CONDENSED_WORD_BUDGET) -> str:
-    """The light condensation: whole sentences in order
-    while they stand within the word budget; a first
-    sentence that alone crosses the budget trimmed at a
-    word boundary, the trim marked. Deterministic — the
-    same input condenses to the same output."""
-    text = " ".join(text.split())
-    if len(text.split()) <= budget:
-        return text
-    sentences = re.split(r"(?<=[.!?])\s+", text)
-    kept: list[str] = []
-    words = 0
-    for sentence in sentences:
-        count = len(sentence.split())
-        if kept and words + count > budget:
-            break
-        if not kept and count > budget:
-            trimmed = " ".join(sentence.split()[:budget])
-            return f"{trimmed} …"
-        kept.append(sentence)
-        words += count
-    return " ".join(kept)
-
-
 def ambiguous_flags(text: str) -> tuple[str, ...]:
-    """The ambiguous-case check over a processed text: the
-    flags whose marker stands in it, in the table's
-    order. The check reads the text it is given — the
-    route runs it on the processed output, so a marker
-    the condensation or the screen removed lands no
-    flag."""
+    """The ambiguous-case check over a text: the flags
+    whose marker stands in it, in the table's order.
+    The check reads the text it is given — the route
+    runs it on the input, as it arrives (the Author's
+    ruling, GR #2422), so a marker the gist drops or
+    a model strips lands its flag all the same."""
     return tuple(
         flag for marker, flag in AMBIGUOUS_CASES if marker in text
     )
@@ -124,20 +93,28 @@ class ProcessedText:
     screened: tuple[str, ...]
 
 
-def process_text(raw: str) -> ProcessedText:
-    """The route's processing, whole: screen in,
-    condense, screen out, and the ambiguous-case check
-    over what stands. The screen runs on both sides of
-    the condensation because the condensation is an
-    extract of the screened text and the stored text is
-    the screened output — a credential-shaped span
-    reaches the store by neither path."""
+def process_text(raw: str, gist=None) -> ProcessedText:
+    """The route's processing, whole: screen in, the
+    ambiguous-case check over the input, the gist,
+    and screen out. The check stands on the input
+    (the Author's ruling, GR #2422): it reads the
+    screened input as it arrives, before the gist
+    touches it, so nothing a condensation does —
+    extract or model — can un-land a flag the input
+    carries. The screen runs on both sides of the
+    gist because the gist works on the screened text
+    and the stored text is the screened output — a
+    credential-shaped span reaches the store by
+    neither path. The gist is the route's standing
+    extractive clause condenser unless a condenser
+    is named (the model condenser, where a caller
+    engages it)."""
     screened_in, hit_in = screen(raw)
-    condensed = condense(screened_in)
+    flags = ambiguous_flags(screened_in)
+    condensed = gist_line(screened_in, gist)
     body, hit_out = screen(condensed)
     screened = tuple(
         name for name, _ in SCREEN_CLASSES
         if name in hit_in or name in hit_out
     )
-    return ProcessedText(
-        body=body, flags=ambiguous_flags(body), screened=screened)
+    return ProcessedText(body=body, flags=flags, screened=screened)
