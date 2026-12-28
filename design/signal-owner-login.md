@@ -14,10 +14,39 @@ the gate this document states.
 ## The gate
 
 The one signal App carries the login. Its landed
-registration stands **Callback URL: none, Device
-Flow: on** — no web-flow callback exists to redirect
-to, so the gate stands on the device flow, the App's
-enabled form:
+registration stands **Callback URL: the serve's
+`/auth/callback`, at the serve's standing front
+(https://vincentv-laptop.tail34b98c.ts.net/auth/callback),
+Device Flow: on** — the gate stands on both of the
+App's enabled forms: the web flow where a browser
+redirect can complete, and the device flow where it
+cannot. One gate, one attestation, one session form
+behind both.
+
+The web flow:
+
+1. The page sends the browser to the serve
+   (`GET /auth/authorize`); the serve answers with a
+   redirect to GitHub's authorize address, carrying
+   the App's client id and a state nonce. The nonce
+   stands held by the serve — single-use,
+   short-lived — and the browser carries only a
+   pending cookie, the same form the device flow's
+   grant stands behind.
+2. The owner approves at GitHub, and GitHub returns
+   the browser to the registered callback
+   (`GET /auth/callback`) with a code and the state.
+3. The serve refuses a state that does not stand
+   held, exchanges the code for the token
+   server-side under the App's secret, and verifies
+   the token is the owner's, minted by
+   `gameright-signal` — the surface registry's own
+   attestation, the same check the surface legs
+   stand on. An approval by anyone else stands no
+   session.
+
+The device flow, for where no browser redirect can
+complete:
 
 1. The page asks the serve to begin
    (`POST /auth/device/start`); the serve opens a
@@ -29,15 +58,15 @@ enabled form:
 3. The page polls (`POST /auth/device/poll`); the
    serve polls GitHub in step, and on the grant's
    completion verifies the issued token is the
-   owner's, minted by `gameright-signal` — the
-   surface registry's own attestation, the same check
-   the surface legs stand on. An approval by anyone
-   else kills the grant and stands no session.
-4. The serve holds the session: the token record
-   stands in the serve's process, renewed from its
-   refresh token as it expires, and the browser
-   holds only an opaque session cookie. A serve
-   restart ends every session.
+   owner's under the same attestation. An approval
+   by anyone else kills the grant and stands no
+   session.
+
+Whichever flow brought her in, the serve holds the
+session: the token record stands in the serve's
+process, renewed from its refresh token as it
+expires, and the browser holds only an opaque
+session cookie. A serve restart ends every session.
 
 The gated surfaces refuse the unauthenticated:
 the intake write and read below. What stays public

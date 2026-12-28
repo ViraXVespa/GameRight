@@ -1,8 +1,9 @@
 """The gate's standing state (GR #2338): the pending
-device grants and the held owner sessions, in the
-serve's process alone.
+device grants, the web flow's held states, and the
+held owner sessions, in the serve's process alone.
 
 A pending grant holds its device code server-side;
+a web pending holds its state nonce the same way;
 the browser holds only the pending id. A session
 holds the owner's token record server-side; the
 browser holds only the session id. Nothing here is
@@ -22,12 +23,18 @@ import time
 #: user-token span, mirrored.
 SESSION_SPAN = 8 * 3600
 
+#: A web flow's held state stands this long: the
+#: browser's round trip to GitHub and back, with
+#: room — and no longer.
+WEB_STATE_SPAN = 600
+
 
 class OwnerSessions:
     def __init__(self, clock=time.time):
         self._clock = clock
         self._lock = threading.Lock()
         self._pending: dict[str, dict] = {}
+        self._web_pending: dict[str, dict] = {}
         self._sessions: dict[str, dict] = {}
 
     # -- pending grants ---------------------------------------------
@@ -71,12 +78,45 @@ class OwnerSessions:
         with self._lock:
             self._pending.pop(pending_id or "", None)
 
+    # -- pending web states -------------------------------------------
+
+    def add_web_pending(self, state: str) -> str:
+        pending_id = secrets.token_urlsafe(32)
+        with self._lock:
+            self._web_pending[pending_id] = {
+                "state": state,
+                "expires_at": self._clock() + WEB_STATE_SPAN}
+        return pending_id
+
+    def take_web_pending(self, pending_id: str, state: str) -> bool:
+        """The one use of a held state: it stands only
+        for the browser its pending id names, only
+        inside its span, and only for the state it
+        holds. The asking consumes it — a match, a
+        mismatch and an expiry alike end it, so a
+        state never completes twice and a guessed
+        state burns the true one with it."""
+        with self._lock:
+            record = self._web_pending.pop(pending_id or "", None)
+        if record is None:
+            return False
+        if record["expires_at"] <= self._clock():
+            return False
+        return secrets.compare_digest(record["state"], state or "")
+
     # -- sessions -----------------------------------------------------
 
     def establish(self, pending_id: str, token: dict, owner: str) -> str:
-        session_id = secrets.token_urlsafe(32)
         with self._lock:
             self._pending.pop(pending_id or "", None)
+        return self.establish_session(token, owner)
+
+    def establish_session(self, token: dict, owner: str) -> str:
+        """Stand one session for the owner over an
+        attested token — the one session form both
+        flows end in."""
+        session_id = secrets.token_urlsafe(32)
+        with self._lock:
             self._sessions[session_id] = {
                 "owner": owner, "token": dict(token)}
         return session_id
