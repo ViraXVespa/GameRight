@@ -31,9 +31,10 @@ row, form ``flag-revival``, written through
 transaction with the wake notice fired inside it,
 its refs carrying the hold's whole record — the
 stop's id, its species, the act it blocked, its
-tree, the clearance's form, the stop's and the
-clearance's moments — and its subject in plain
-words. The wake panel's standing derivation routes
+tree, the clearance's form and, where it stands,
+the record that the owner's word was given, the
+stop's and the clearance's moments — and its
+subject in plain words. The wake panel's standing derivation routes
 the row to the seat's owning desk by the class's own
 branch; no routing amendment stands here. Dedupe is
 the outbox's standing read: one undisposed
@@ -86,7 +87,7 @@ class RevivalConsumer(WakeReread):
         rows = self._rows(
             "SELECT f.id, f.worker_id, f.worker_name,"
             " f.species, f.act, f.tree, f.stopped_at,"
-            " f.cleared_at, f.clearance"
+            " f.cleared_at, f.clearance, f.owner_word"
             " FROM standing_flag_stops f"
             " JOIN workers w ON w.id = f.worker_id"
             " WHERE f.hold_state = 'cleared'"
@@ -120,22 +121,35 @@ class RevivalConsumer(WakeReread):
             return
         name = str(row["worker_name"])
         clearance = str(row["clearance"] or "")
+        owner_word = str(row["owner_word"] or "")
+        # The clearance's record in words (GR #2277):
+        # its form where a form stands, and the record
+        # that the owner's word was given where that
+        # record stands — the authority the clearance
+        # answers to, never a form of its own.
+        record = clearance
+        if owner_word:
+            record = (f"{record}; the owner's word given"
+                      if record else "the owner's word given")
         subject = (
             f"{name} stands cleared of its flag stop"
-            f" ({clearance}) — its revival stands to"
+            f" ({record}) — its revival stands to"
             " land (GR #2253)")
+        refs = {"form": "flag-revival",
+                "flag_stop_id": stop_id,
+                "species": str(row["species"] or ""),
+                "act": str(row["act"] or ""),
+                "tree": str(row["tree"] or ""),
+                "clearance": clearance,
+                "stopped_at": _moment(row["stopped_at"]),
+                "cleared_at": _moment(row["cleared_at"])}
+        if owner_word:
+            refs["owner_word"] = owner_word
         wake_id = domainwake.record_wake(
             self.db, domainwake.KIND_WORKER_STOPPED,
             subject,
             worker_id=int(row["worker_id"]),
-            refs={"form": "flag-revival",
-                  "flag_stop_id": stop_id,
-                  "species": str(row["species"] or ""),
-                  "act": str(row["act"] or ""),
-                  "tree": str(row["tree"] or ""),
-                  "clearance": clearance,
-                  "stopped_at": _moment(row["stopped_at"]),
-                  "cleared_at": _moment(row["cleared_at"])})
+            refs=refs)
         # The wake notice fires inside the write's own
         # transaction, delivered at its commit — the
         # write side's discipline, carried by the
