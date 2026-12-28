@@ -36,7 +36,6 @@ def _register_1(registry: Registry) -> None:
         "serve_cmd",
         args=(
             Arg("deployment", help="Deployment directory (reads its deployment.json)."),
-            Arg("tokens", help="Token file path (without --deployment)."),
             Arg("webhook-secret", help="GitHub webhook secret (without --deployment)."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
             Arg("host", help="Endpoint host (default 127.0.0.1)."),
@@ -46,7 +45,7 @@ def _register_1(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "publish",
-        "Publish one movement event to a deployment endpoint (--url + --token): the serve writes it to the domain layer and answers with the writes it performed.",
+        "Publish one movement event to a deployment endpoint under the configured surface's credential: the serve writes it to the domain layer and answers with the writes it performed.",
         "publish_cmd",
         args=(
             Arg("type", kind="positional", help="Event type, e.g. worker.started."),
@@ -60,8 +59,8 @@ def _register_1(registry: Registry) -> None:
             Arg("worker", help="The worker the movement names — for a direction event, the worker the Author directed, where the direction was aimed at one."),
             Arg("source-key", help="The source record's identity (default: a CLI-stamped key)."),
             Arg("ingress", help="Ingress name the event carries (default: cli)."),
-            Arg("url", help="Deployment endpoint base URL (with --token)."),
-            Arg("token", help="The deployment's one publish token (with --url). Surfaces share it and name themselves with --desk and --worker."),
+            Arg("url", help="Deployment endpoint base URL (default: the surface configuration's)."),
+            Arg("surface", help="The surface configuration to sign with (default: the one configured)."),
         ), access="write", posture=stand_down(
         "The signal publish surface", "its event publish to the deployment's endpoint"
     ),

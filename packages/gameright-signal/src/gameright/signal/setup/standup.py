@@ -6,8 +6,9 @@ from pathlib import Path
 from gameright.core.found import Found
 from ..envelope import configure_display_tz
 from ..journal import journal_backend_for
-from ..tokens import TokenStore
-from .vocabulary import DSN_ENV, GUIDED_LOCAL_AGENT, ONE_TOKEN_REASON, mask_dsn
+from gameright.core.surfacecredential import write_private
+from ..surfaceauth.registry import FILENAME
+from .vocabulary import DSN_ENV, GUIDED_LOCAL_AGENT, mask_dsn
 from .record import _deployment_config
 from .report import _setup_report
 
@@ -46,7 +47,7 @@ def run_setup(
     domain_init: bool = False,
 ) -> Found:
     """Lay a domain deployment down (GR #2037): the deployment
-    record (the Postgres DSN under "domain"), the token file,
+    record (the Postgres DSN under "domain"), the surfaces file,
     the command inbox — after the deployment's database has
     answered a plain probe. The journal deployment form stands
     archived with its stores: a stand-up that does not declare
@@ -59,20 +60,16 @@ def run_setup(
     The stand-up stands no schema and lands no corpus
     (GR #1834): initialization is the operator's populate act,
     named in the report as the remaining setup step."""
-    # One publish token per deployment (GR #1659). Naming more
-    # than one agent is the per-surface issue path: refuse it
-    # before anything is laid down, and name the reason.
-    if len(agents) > 1:
-        return Found(
-            lines=[ONE_TOKEN_REASON],
-            status="FAIL",
-            fields={"ok": False, "reason": "one publish token per deployment"},
-        )
-    bearer = agents[0] if agents else (
-        GUIDED_LOCAL_AGENT if guided else "orchestrator"
-    )
+    agents = list(agents) or ([GUIDED_LOCAL_AGENT] if guided else [])
+    from ..surfaceadapter import driver_setup
+    try:
+        for agent in agents:
+            driver_setup(agent)
+    except ValueError as exc:
+        return Found(lines=[f"refused: {exc}"], status="FAIL",
+                     fields={"ok": False, "reason": "unknown surface"})
     base = Path(root)
-    tokens_path = base / "tokens.json"
+    surfaces_path = base / FILENAME
     inbox_path = base / "inbox.jsonl"
     config_path = base / "deployment.json"
 
@@ -149,31 +146,12 @@ def run_setup(
                     "reason": "domain database did not answer"})
 
     base.mkdir(parents=True, exist_ok=True)
-    tokens = TokenStore(tokens_path)
-    # The one bearer (GR #1659). Unnamed, the standing form
-    # uses orchestrator and the guided form uses muse — the
-    # name the serve stamps as ingress, not a surface. A
-    # surface names itself with --desk and --worker.
-    issued = {bearer: tokens.issue(bearer)}
-
-    # The guided form places that one token beside the
-    # deployment, in a file its readers read (GR #1556): the
-    # hash store above stays the verification record, and the
-    # placed file is the deployment's copy — the shape the
-    # house's deployments already keep — so no operator
-    # transcribes a token out of this output by hand.
-    placed: dict[str, Path] = {}
-    if guided:
-        for agent, token in issued.items():
-            token_path = base / f"{agent}.token"
-            token_path.write_text(token + "\n", encoding="utf-8")
-            token_path.chmod(0o600)
-            placed[agent] = token_path
+    write_private(surfaces_path, {"surfaces": {}})
 
     inbox_path.write_text("", encoding="utf-8")
     webhook_secret = secrets.token_urlsafe(32)
     config = _deployment_config(
-        dsn=dsn, tokens_path=tokens_path,
+        dsn=dsn, surfaces_path=surfaces_path,
         inbox_path=inbox_path, repos=repos, display_tz=display_tz,
         flag_receiver=flag_receiver, host=host, port=port,
         webhook_secret=webhook_secret,
@@ -183,15 +161,15 @@ def run_setup(
     lines: list[str] = []
     _setup_report(
         lines, base=base, dsn=dsn,
-        tokens_path=tokens_path, inbox_path=inbox_path,
+        surfaces_path=surfaces_path, inbox_path=inbox_path,
         config_path=config_path, host=host, port=port, repos=repos,
-        issued=issued, placed=placed, webhook_secret=webhook_secret,
+        agents=agents, webhook_secret=webhook_secret,
         guided=guided,
     )
     return Found(
         lines=lines,
         status="PASS",
-        fields={"ok": True, "agents": sorted(issued),
+        fields={"ok": True, "agents": sorted(agents),
                 "root": str(base), "guided": guided,
                 "domain_init": True},
     )

@@ -24,9 +24,9 @@ class DomainHandlerReads:
         if self.path == "/state" or self.path.startswith("/state?"):
             # Two reads (GR #2301). The signaling page's
             # domain-life shape goes to a reader without
-            # the publish token: the members that life and
+            # a surface credential: the members that life and
             # its render read, and nothing else. A reader
-            # presenting the token the write routes check
+            # presenting the credential the write routes check
             # receives the prepared document (GR #1769),
             # panels whole (GR #1732). The sample lands in
             # the samples table either way; marked repos'
@@ -95,9 +95,9 @@ class DomainHandlerReads:
             # The outbox read on the domain deliveries
             # table (GR #1769): the rows standing
             # undelivered for one desk — the wake form's
-            # one question. Token-gated.
+            # one question. Gated on the surface's credential.
             if self._agent() is None:
-                self._send(401, {"error": "a valid per-agent publish token is required"})
+                self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             query = urllib.parse.parse_qs(
                 urllib.parse.urlparse(self.path).query)
@@ -117,7 +117,7 @@ class DomainHandlerReads:
             # repo standing under the deployment's
             # privacy marks contributes no claim rows.
             if self._agent() is None:
-                self._send(401, {"error": "a valid per-agent publish token is required"})
+                self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             try:
                 claims = self.__class__._serve.domain.claims()
@@ -136,7 +136,7 @@ class DomainHandlerReads:
             return
         if self.path.startswith("/tail"):
             if self._agent() is None:
-                self._send(401, {"error": "a valid per-agent publish token is required"})
+                self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             # The tail is the retired journal layer's
             # read (GR #1769) — see the feed's refusal.

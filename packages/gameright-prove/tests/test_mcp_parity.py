@@ -141,7 +141,7 @@ class LegFourSpecimenTests(unittest.TestCase):
     def test_the_standing_answer_forms_pass(self):
         outcomes = {
             "status orient": ("contract", ""),
-            "signal token": ("params", ""),
+            "signal surface": ("params", ""),
             "signal serve": ("refused", ""),
             "signal census": ("plain-refusal", "name a deployment ..."),
         }

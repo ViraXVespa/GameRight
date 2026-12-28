@@ -22,10 +22,13 @@ are its work.
   `gameright signal observe` against the serve. The
   serve base a cloud surface can reach is the
   Tailscale Funnel front
-  (`https://vincentv-laptop.tail34b98c.ts.net`); the
-  surface's own publish token stands in
-  `GAMERIGHT_PUBLISH_TOKEN`. Its branches and pull
-  requests also stand through the GitHub ingress.
+  (`https://vincentv-laptop.tail34b98c.ts.net`). Its
+  driver (`clouddriver`) declares the `cloud-oidc`
+  credential: each request carries a short-lived
+  identity token the platform mints for that serve
+  ([signal-surface-auth.md](signal-surface-auth.md)).
+  Its branches and pull requests also stand through
+  the GitHub ingress.
 - **Receiving:** deliveries addressed to its desk
   identity, read while running (`GET /deliveries`,
   acknowledged only after the work stands accepted).
@@ -53,12 +56,24 @@ says ViraXVespa; the token's acts say the integration.
 
 1. Fresh clone of `ViraXVespa/GameRight` on the run's
    image; GameRight installed from the clone.
-2. Config loaded: the serve base (the Funnel front),
-   `GAMERIGHT_PUBLISH_TOKEN` carrying the surface's
-   own token — issued house-side into the serve's
-   token config at setup; its value stands in no
-   corpus and no clone — `GAMERIGHT_SURFACE` set to
-   `grok-build-cloud`, and the desk identity above.
+2. Surface configured from its driver:
+
+       gameright signal surface-setup --surface grok-build-cloud \
+         --serve-url https://vincentv-laptop.tail34b98c.ts.net
+
+   This writes the surface configuration (identity,
+   Cloud shape, desk, serve, `cloud-oidc`) and prints
+   the enrolment the deployment's host runs once:
+
+       gameright signal surface enroll --deployment <dir> \
+         --surface grok-build-cloud --subject user:<id> \
+         --audience https://vincentv-laptop.tail34b98c.ts.net \
+         --repos github.com/ViraXVespa/GameRight
+
+   No secret is stored on the agent's machine. Where
+   an image offers no identity socket, `--credential
+   github-device --client-id <App client ID>` selects
+   the GitHub device sign-in instead.
 3. Read `AGENTS.md`, classify by shape (Cloud), and
    take `protocol/surface-cloud.md`; the outside-
    ingress walk (`docs/signal-grok-self-setup.md`)
@@ -75,4 +90,4 @@ says ViraXVespa; the token's acts say the integration.
 Its opening commission, once the setup proves the
 three images, is GR #2291: the platform tests.
 
-Refs: GR #2286, GR #2291, GR #2053.
+Refs: GR #2286, GR #2291, GR #2053, GR #2322.

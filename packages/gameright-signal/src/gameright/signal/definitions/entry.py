@@ -7,6 +7,7 @@ from .board import _register_3
 from .measures import _register_4
 from .queues import _register_5
 from .grokbot import _register_6
+from .surface import _register_7
 
 
 def register(registry: Registry) -> None:
@@ -17,3 +18,4 @@ def register(registry: Registry) -> None:
     _register_4(registry)
     _register_5(registry)
     _register_6(registry)
+    _register_7(registry)

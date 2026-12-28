@@ -8,14 +8,13 @@ def _setup_report(
     *,
     base: Path,
     dsn: str,
-    tokens_path: Path,
+    surfaces_path: Path,
     inbox_path: Path,
     config_path: Path,
     host: str,
     port: int,
     repos: list[str],
-    issued: dict[str, str],
-    placed: dict[str, Path],
+    agents: list[str],
     webhook_secret: str,
     guided: bool,
 ) -> None:
@@ -25,17 +24,19 @@ def _setup_report(
     # home, and the report names it as the domain's
     # (GR #1837) — not as the journal it does not stand as.
     lines.append(f"  domain:   {mask_dsn(dsn)} (PostgreSQL — the domain layer's database, the record itself)")
-    lines.append(f"  tokens:   {tokens_path} (hashes only, mode 0600)")
+    lines.append(f"  surfaces: {surfaces_path} (mode 0600)")
     lines.append(f"  inbox:    {inbox_path}")
     lines.append(f"  config:   {config_path}")
     lines.append(f"  endpoint: http://{host}:{port} — serve reads host/port from deployment.json")
     lines.append(f"  repos watched: {', '.join(repos) if repos else '(none declared)'}")
     lines.append("")
-    lines.append("Publish token — shown ONCE, now; store it where its readers read it:")
-    for agent, token in issued.items():
-        lines.append(f"  {agent}: {token}")
-    for agent, path in placed.items():
-        lines.append(f"  {agent}'s token is placed at {path} (mode 0600), where its reader reads it.")
+    lines.append("Surfaces: enrol each one before it writes (GR #2322):")
+    from ..surfaceadapter import driver_setup
+
+    for agent in agents or ["<surface>"]:
+        if not agents or driver_setup(agent)["credential"] == "github-device":
+            lines.append(f"  gameright signal surface app --surface {agent}")
+        lines.append(f"  gameright signal surface enroll --deployment {base} --surface {agent} ...")
     lines.append(f"GitHub webhook secret (register it on each watched repo): {webhook_secret}")
     lines.append(f"Webhook events: issues, issue_comment, pull_request, pull_request_review_comment, check_run, issue_dependencies, sub_issues, push")
     lines.append(f"Self-test: the deployment's database answered at {mask_dsn(dsn)} "
@@ -60,7 +61,7 @@ def _setup_report(
     lines.append(f"  gameright signal populate --deployment {base}")
     lines.append("The serve then polls the state the initialization stood.")
     if guided:
-        first = GUIDED_LOCAL_AGENT if GUIDED_LOCAL_AGENT in issued else sorted(issued)[0]
+        first = GUIDED_LOCAL_AGENT if GUIDED_LOCAL_AGENT in agents else agents[0]
         lines.append("")
         lines.append("Guided stand-up — the walk's next steps, in order")
         lines.append("(docs/signal-setup-guide.md walks each of these):")
@@ -71,16 +72,19 @@ def _setup_report(
         lines.append(f"       gameright signal serve --deployment {base}")
         lines.append(f"     Check it answers:  GET http://{host}:{port}/health")
         lines.append('       ->  {"tables_standing": N, "presentation_generation": N}')
-        lines.append(f"  3. Enroll your Muse: '{first}' is this deployment's first agent, and")
-        lines.append(f"     its publish token stands in {placed[first]} — your Muse reads")
-        lines.append("     it there. Its first movement, published under its own name:")
+        lines.append(f"  3. Enrol your Muse: register '{first}'s GitHub App, enrol it here,")
+        lines.append("     and sign the surface in:")
+        lines.append(f"       gameright signal surface app --surface {first}")
+        lines.append(f"       gameright signal surface enroll --deployment {base} --surface {first}")
+        lines.append("         --client-id <id> --client-secret-file <file> --owner <your GitHub login>")
+        lines.append(f"       gameright signal surface-setup --surface {first} --serve-url http://{host}:{port}")
+        lines.append("         --client-id <id>")
+        lines.append("     Its first movement, published under its own name:")
         lines.append(f"       gameright signal publish worker.started --summary \"Standing up the chain\"")
-        lines.append(f"         --line \"<its own line, at most 15 words>\" --desk {first}")
-        lines.append(f"         --worker {first}-setup --url http://{host}:{port} --token <{first}'s token>")
+        lines.append(f"         --line \"<its own line, at most 15 words>\" --worker {first}-setup --surface {first}")
         lines.append("     and its finish, when the work is done:")
         lines.append(f"       gameright signal publish worker.finished --summary \"The chain stands\"")
-        lines.append(f"         --line \"<its own line>\" --desk {first} --worker {first}-setup")
-        lines.append(f"         --url http://{host}:{port} --token <{first}'s token>")
+        lines.append(f"         --line \"<its own line>\" --worker {first}-setup --surface {first}")
         lines.append(f"  4. See the chain on its page:  http://{host}:{port}/")
         lines.append("Next: gameright signal serve --deployment " + str(base))
     else:

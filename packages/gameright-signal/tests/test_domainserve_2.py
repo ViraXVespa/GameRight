@@ -70,7 +70,7 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
 
         from gameright.signal import domainread, domainschema
         from gameright.signal.githubadapter import AdapterConfig
-        from gameright.signal.tokens import TokenStore
+        from surfaceauthkit import registry
 
         self.db = psycopg.connect(self.dsn)
         self.db.execute("DROP SCHEMA public CASCADE")
@@ -81,8 +81,8 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
 
         self.domain = publish.DomainServe(self.dsn)
         self._tmp = tempfile.TemporaryDirectory()
-        tokens = TokenStore(os.path.join(self._tmp.name, "tokens.json"))
-        self.token = tokens.issue("gameright")
+        tokens, signed = registry(self._tmp.name)
+        self.signed = signed["gameright"]
         handler = publish.make_domain_handler(
             self.domain, tokens, "test-secret", AdapterConfig())
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -118,7 +118,7 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
             return err.code, self._json.loads(err.read().decode("utf-8"))
 
     def _auth(self):
-        return {"Authorization": f"Bearer {self.token}",
+        return {**self.signed,
                 "Content-Type": "application/json"}
 
     # -- the mode's acts --

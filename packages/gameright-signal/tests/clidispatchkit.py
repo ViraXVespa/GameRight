@@ -19,13 +19,6 @@ def _run(argv: list[str], log_root: Path) -> tuple[int, str]:
     return code, stream.getvalue()
 
 
-def _token_from_output(out: str, agent: str) -> str:
-    for line in out.splitlines():
-        if line.strip().startswith(f"{agent}:"):
-            return line.split(":", 1)[1].strip()
-    raise AssertionError(f"no token line for {agent} in CLI output")
-
-
 def _free_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))

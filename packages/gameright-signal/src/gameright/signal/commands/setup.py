@@ -6,9 +6,10 @@ from ..githubadapter import AdapterConfig
 from ..privacy import MARKS_FILENAME, derive_marks, write_marks
 from ..publish import serve_domain
 from ..setup import (
-    ONE_TOKEN_REASON, SETUP_STEPS, guided_root, load_deployment, run_setup,
+    SETUP_STEPS, guided_root, load_deployment, run_setup,
 )
 from .common import _emit, _split
+from .surface import registry_path
 
 
 def setup_cmd(ctx) -> tuple[str, dict]:
@@ -142,7 +143,7 @@ def serve_cmd(ctx) -> tuple[str, dict]:
     # since — and this start takes no step beyond the
     # state poll the serve answers from. The declaration
     # chooses the composition; it commissions no work here.
-    serve_domain(config["domain"], config["tokens"],
+    serve_domain(config["domain"], str(registry_path(deployment, config)),
                  config["webhook_secret"], config["host"],
                  int(config["port"]), adapter_config,
                  view_scope=tuple(config.get("view_scope") or ()) or None,

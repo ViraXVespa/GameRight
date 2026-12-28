@@ -30,31 +30,83 @@ class SurfaceMonitor(SurfaceEvents):
     cursor and hands it back each poll. ``sub_contacts``
     maps a lineage root's agent id to its desk's name
     where a deployment declares one; an undeclared lineage
-    stands under its presence key (GR #1323). A sink with
-    the journal's shape (any object carrying
-    ``append(event)``) may be attached; poll() then appends
-    every event it derives and still returns them."""
+    stands under its presence key (GR #1323). A store that
+    is one surface's own may instead name its desk once,
+    as ``desk`` — every lineage in it stands under it, a
+    ``sub_contacts`` entry still overriding — the form
+    for a store whose session ids are minted per session,
+    where no declaration can name a root in advance
+    (GR #2327). ``root_workers`` states the store's shape
+    for its parentless sessions: where a root is a desk
+    contact whose lifecycle another path carries, they
+    derive nothing; where the roots are the surface's own
+    work units, they derive their own standing as its
+    rows. A sink with the journal's shape (any object
+    carrying ``append(event)``) may be attached; poll()
+    then appends every event it derives and still
+    returns them."""
 
     name = "surfacemonitor"
 
-    def __init__(self, driver=None, *, sub_contacts=None, sink=None):
+    def __init__(self, driver=None, *, sub_contacts=None, sink=None,
+                 desk=None, root_workers=False, cursor=None):
         self.driver = driver
         self.sub_contacts = dict(sub_contacts or {})
         self.sink = sink
+        self.desk = desk or None
+        self.root_workers = bool(root_workers)
         self._cursor = None
         self._baseline = False
         self._sessions: dict[str, _Session] = {}
         self._handoffs: dict[str, dict] = {}
         self._derived: set[str] = set()
+        if cursor:
+            self._restore(cursor)
 
     # -- the kept frontier --
 
     def frontier(self):
-        """The driver cursor as the Monitor keeps it: the
-        state a process persists beside its deployment and
-        hands back at start, so a restart resumes the read
-        where it stopped."""
-        return self._cursor
+        """The state a process persists beside its
+        deployment and hands back at start, so a restart
+        resumes the derivation where it stopped: the
+        driver cursor, and beside it the scaffolding it
+        stands on (each session's birth, join, label and
+        last movement, the handoffs' finishes, the
+        movements already derived) — the agent feed's
+        frontier form, so a finish landing after a
+        restart still derives for a worker spawned
+        before it."""
+        return {
+            "driver": self._cursor,
+            "baseline": self._baseline,
+            "sessions": {
+                sid: {
+                    "created_at": s.created_at,
+                    "parent": s.parent,
+                    "label": s.label,
+                    "last_item_at": s.last_item_at,
+                    "finish": s.finish,
+                }
+                for sid, s in self._sessions.items()
+            },
+            "handoffs": self._handoffs,
+            "derived": sorted(self._derived),
+        }
+
+    def _restore(self, frontier) -> None:
+        if not isinstance(frontier, dict):
+            return
+        self._cursor = frontier.get("driver")
+        self._baseline = bool(frontier.get("baseline"))
+        for sid, state in (frontier.get("sessions") or {}).items():
+            session = self._session(str(sid))
+            session.created_at = state.get("created_at")
+            session.parent = state.get("parent") or ""
+            session.label = state.get("label") or ""
+            session.last_item_at = state.get("last_item_at") or 0.0
+            session.finish = state.get("finish")
+        self._handoffs = dict(frontier.get("handoffs") or {})
+        self._derived = set(frontier.get("derived") or [])
 
     # -- the scaffolding --
 
@@ -72,6 +124,12 @@ class SurfaceMonitor(SurfaceEvents):
         if record.get("type") == "session_header":
             if session.created_at is None:
                 session.created_at = _epoch_of(record.get("created_at"))
+            label = record.get("label")
+            if label and not session.label:
+                # The header's stated title: a root's label
+                # until a spawn's brief names its work (the
+                # join overwrites it).
+                session.label = str(label)
             return
         if record.get("type") != "item":
             return
@@ -135,7 +193,8 @@ class SurfaceMonitor(SurfaceEvents):
 
     def _desk_of(self, session: _Session) -> str:
         root = self._root_of(session)
-        return self.sub_contacts.get(root) or presence_key(root)
+        return self.sub_contacts.get(root) or self.desk \
+            or presence_key(root)
 
     def _record(self, session: _Session, *, state: str,
                 finished_at: float | None = None) -> WorkerRecord:

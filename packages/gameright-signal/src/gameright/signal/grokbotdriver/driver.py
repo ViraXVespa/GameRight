@@ -34,6 +34,6 @@ def factory(
     )
 
 
-register_driver(SURFACE, factory)
+register_driver(SURFACE, factory, shape="cloud", desk="Grok")
 
 __all__ = ["SURFACE", "factory"]

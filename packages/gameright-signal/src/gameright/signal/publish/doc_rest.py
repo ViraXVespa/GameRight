@@ -26,7 +26,7 @@ initialization run by the setup act through domaininit —
 never at a serve start, GR #1834) and runs this serve; there
 is no other serve form. :class:`DomainServe` carries its
 standing: the webhook intake writes through the domain write
-side; the token publications route to the domain writers by
+side; the surface publications route to the domain writers by
 type, their answer naming the writes and any unmapped type;
 ``/state`` answers the read layer's prepared document;
 ``/pr-verdict`` composes from the read layer; ``/claims``
@@ -44,7 +44,7 @@ The journal serve stood as the prior generation's own process
 GR #2024 retired it on the Author's ruling (2026-12-26): the
 serve supports domain deployments only. What the two
 compositions shared stands in this one still — the viewer
-window, the receipt latch, the served page, the token store —
+window, the receipt latch, the served page, the surface registry —
 the small mode-less instruments they always were: tools, not
 systems.
 """

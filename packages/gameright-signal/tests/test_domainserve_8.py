@@ -102,19 +102,18 @@ class CancelledCompositionRouteTests(unittest.TestCase):
     it. The door is never silent."""
 
     def setUp(self):
-        import os
         import tempfile
         import threading
         from http.server import ThreadingHTTPServer
 
         from gameright.signal import publish
         from gameright.signal.githubadapter import AdapterConfig
-        from gameright.signal.tokens import TokenStore
+        from surfaceauthkit import registry
 
         self._tmp = tempfile.TemporaryDirectory()
-        tokens = TokenStore(os.path.join(self._tmp.name, "tokens.json"))
+        surfaces, _ = registry(self._tmp.name)
         handler = publish.make_domain_handler(
-            _CancelledDomain(), tokens, "test-secret", AdapterConfig())
+            _CancelledDomain(), surfaces, "test-secret", AdapterConfig())
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         self.port = self.server.server_address[1]
         self._thread = threading.Thread(

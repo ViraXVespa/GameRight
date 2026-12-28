@@ -24,7 +24,6 @@ def register_cases(registry: Registry) -> None:
                 Arg("timeout", type="int", default=120, help="Seconds allowed per selftest (default 120)."),
             ),
             access="read",
-            coverage_reason="Discovery and verdict classification are unit-tested in gameright-prove's test_prove.py (SelftestsTests, including the malformed-output refusal), and the generated CI workflow's prove-prove run composes selftests over this tree on every PR. The handler adapts argv to the runner.",
         )
     )
     registry.register(

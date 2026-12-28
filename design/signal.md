@@ -10,7 +10,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 
 - **Excludable package**: ships as `gameright-signal`; `gameright-core` never imports it. An install without it simply omits the `signal` group.
 - **Domain system only (GR #2024)**: `gameright signal serve` runs the domain composition on Postgres (`signal setup --domain-init`, `signal populate`, `signal serve`). Non-domain deployments are refused. Journal-generation siblings below stand as historical records of what the domain layer replaced.
-- **Two movement doors**: `signal publish` is the outside HTTP/CLI door (`POST /events` with bearer token, `--desk`, `--worker`); `signal emit` is the deployment-local wrapper appending to the shared-disk emissions file.
+- **Two movement doors**: `signal publish` is the outside HTTP/CLI door (`POST /events` under a surface's credential, `--worker`); `signal emit` is the deployment-local wrapper appending to the shared-disk emissions file.
 - **The adapter boundary**: what is one is the layer's side of the boundary — the normalization, the sink, the notice shape; the surface's side of its adapter is shaped by where the surface lives (a local surface reads its own machine's store directly; a cloud surface has no local store to read, and its records move by the remote form — signed egress and the serve's observation route). Stated in the Surface Adapter piece, the Surface Monitor piece, and the reported-path-only ingress piece.
 - **The Author is the owner, not an actor in the chain**: the Author is the GitHub user and repo owner. Her acts — comments, merges, closures, rulings — enter the chain through the GitHub ingress as the owner's acts. She is not a desk, not a worker, and not a wake consumer, and no derivation routes work to her as a queue; her authority stands outside the chain's form taxonomy — a form may answer to her word, it never enumerates it as one of its values. Escalations terminate at main as her router, and what reaches her reaches her as the owner's ruling, complete, never as a desk's blocked traffic.
 - **One-shot setup guides** live outside the harness in `docs/`: [signal-setup-guide.md](../docs/signal-setup-guide.md), [signal-grok-build-setup.md](../docs/signal-grok-build-setup.md), [signal-grok-self-setup.md](../docs/signal-grok-self-setup.md).
@@ -24,8 +24,8 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | Board Doors And Grouping (part2) | [signal-board-doors-and-grouping-part2.md](signal-board-doors-and-grouping-part2.md) |
 | Board Views | [signal-board-views.md](signal-board-views.md) |
 | Board Views (part2) | [signal-board-views-part2.md](signal-board-views-part2.md) |
-| The checks carriage (GR #1852) | [signal-checks-carriage.md](signal-checks-carriage.md) |
-| Claiming at the trigger (GR #1729) | [signal-claiming-at-the-trigger.md](signal-claiming-at-the-trigger.md) |
+| The checks carriage (GR #1852) | `signal-checks-carriage.md` |
+| Claiming at the trigger (GR #1729) | `signal-claiming-at-the-trigger.md` |
 | Consumption | [signal-consumption-wake-and-reread.md](signal-consumption-wake-and-reread.md) |
 | The conventions | [signal-conventions.md](signal-conventions.md) |
 | Corpus population at initialization (GR #1772) | [signal-corpus-population.md](signal-corpus-population.md) |
@@ -68,6 +68,7 @@ Multi-agent movement signaling for teams running several seats at once. Signal w
 | Surface registration, display, and triage (GR #2053) | [signal-surface-registration.md](signal-surface-registration.md) |
 | The Surface Adapter (GR #1723) | [signal-surface-adapter.md](signal-surface-adapter.md) |
 | Adapter shapes and configurations | `signal-surface-adapter-shapes-and-configurations.md` |
+| Surface authentication (GR #2322) | `signal-surface-auth.md` |
 | The Surface Realizer (GR #1725) | [signal-surface-realizer.md](signal-surface-realizer.md) |
 | Trigger Census | [signal-trigger-census.md](signal-trigger-census.md) |
 | Trigger Census (part2) | [signal-trigger-census-part2.md](signal-trigger-census-part2.md) |

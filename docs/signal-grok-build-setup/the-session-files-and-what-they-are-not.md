@@ -20,15 +20,10 @@ do not use an eight-hex id. Those forms are seat ids. A
 seat id with no Muse session is a standing worker the
 seat check cannot find.
 
-The door is `signal publish` with `--url` and `--token`.
-The token is the deployment's publish token, the one the
-serve already accepts. A new agent surface does not get
-its own. Do not use `signal emit`, and do not publish
-with `--deployment` alone: that write does not stamp the
-agent from a token. The server stamps `ingress` from the
-token it accepted. The page's desk is `--desk`. Pass
-`--desk "Grok Build"` every time. Omit it and the page
-uses the token's name.
+The door is `signal publish --surface grok-build`. Do not
+use `signal emit`. The server stamps `ingress` from the
+surface it verified, and the page's desk is the surface
+configuration's desk, Grok Build.
 
 The `--line` is this desk's own line, at most 15 words.
 Over the limit the publish is refused, never trimmed.

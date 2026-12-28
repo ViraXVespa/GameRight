@@ -346,7 +346,21 @@ WHERE so.state <> 'finished'
         # naming a divergence, not a death) — keyed on
         # the observed feed joined to the course, where
         # the set's other worker conditions key on the
-        # reported row. The retired record classes
+        # reported row. A further branch
+        # (GR #2326): a desk_queue take standing past
+        # the hour with no finish stands as
+        # stranded-take — the course's claim in the
+        # queue's own table, in the silence family's
+        # terms (a take standing past its bound, not a
+        # session ended; no store the layer reads
+        # states one), pictured under its own kind
+        # beside stranded-worktree and
+        # stranded-resource: the take path derives no
+        # worker row for the pass to fire on, and a
+        # take is not a seat stop to escalate — its
+        # consumer is the desk by reading, its cure
+        # the desk's own acts, the finish or the hold.
+        # The retired record classes
         # (GR #2184 — seat-unrefilled, claim-refused)
         # stand outside the branch: their rows are
         # records, complete as written, and do not age

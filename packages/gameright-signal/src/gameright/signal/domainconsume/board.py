@@ -30,6 +30,8 @@ class BoardRouter(WakeReread):
 
     CHANNELS = (DOMAIN, CLAIMS)
 
+    CONNECTION_NAME = "consumer-router"
+
     # -- the derivation's reads --
 
     def _owning_desk(self, repository_id):

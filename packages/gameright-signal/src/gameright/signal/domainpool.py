@@ -248,6 +248,17 @@ class DomainPool:
         finished by the release act, then stand the pool
         back at its configured size — the act the
         deployment's runner stands on its interval."""
+        # The pool's standing connection carries its
+        # name (GR #1692, domainconn's form): the
+        # cycle is the standing form's act — the
+        # runner stands on it, the command acts read
+        # state and never cycle — so the naming
+        # stands here, only where the name does not
+        # already.
+        from .domainconn import connection_name, name_connection
+
+        if connection_name(self.db) != "pool":
+            name_connection(self.db, "pool")
         self.config.repo(repo)
         reaped: list[dict] = []
         refused: list[dict] = []

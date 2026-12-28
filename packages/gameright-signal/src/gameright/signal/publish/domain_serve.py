@@ -24,7 +24,7 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
     :func:`serve_domain`): the GitHub webhook intake writes
     through ``domainwrite``'s webhook writer (a push
     delivery's design documents enriched by the intake's
-    own read before the write, GR #1883), the token
+    own read before the write, GR #1883), the surface
     publications route to the domain writers by type,
     ``/state`` answers ``domainread``'s prepared document,
     ``/pr-verdict`` composes from the read layer, and the
@@ -75,7 +75,14 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
         self._psycopg = psycopg
         self._dsn = dsn
         self._write_lock = threading.Lock()
-        self._write_db = psycopg.connect(dsn)
+        # The serve's connections carry their names
+        # from their birth (GR #1692): the standing
+        # write connection as serve-write, each
+        # per-act read connection as serve-read —
+        # the read layer's bound branch reads the
+        # names off the server's own activity.
+        self._write_db = psycopg.connect(
+            dsn, application_name="serve-write")
         self._writer = DomainWriter(self._write_db)
         self._refresher_thread: threading.Thread | None = None
 
@@ -107,8 +114,16 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth):
         The refresher's ear is the one unbounded
         caller (``bound=False``): its poll is a driver
         wait, not a statement, and the composition it
-        drives is bounded by its own cycle forms."""
-        db = self._psycopg.connect(self._dsn)
+        drives is bounded by its own cycle forms.
+
+        Every connection this seam makes carries the
+        serve-read name from its birth (GR #1692):
+        the read layer's bound branch reads the
+        name off the server's own activity, the
+        refresher's stand renaming its own to
+        serve-refresh."""
+        db = self._psycopg.connect(
+            self._dsn, application_name="serve-read")
         if bound:
             db.execute(_READ_BOUND)
         return db

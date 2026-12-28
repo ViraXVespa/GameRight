@@ -34,10 +34,27 @@ Read when: signal — The pieces: the Surface Monitor's domain landing (GR #1957
   truth, a slow backstop cycle behind both, the first
   cycle a silent baseline. The Grok driver's domain
   form is ``build_grok_monitor`` (GR #2256), riding
-  the same sink. The local surface's main session is
-  the author's contact. The Monitor observes the
-  subagents that session spawns; a session with no
-  parent is not a worker. Egress is the domain
+  the same sink, and its runner form is
+  ``grokmonitor``'s (GR #2327): the feed runner's
+  shape over the whole-store read, its frontier —
+  the driver cursor and the derivation's scaffolding
+  beside it — persisted at the deployment's standing
+  place and handed back whole at a restart. That
+  store is one surface's own: every lineage in it
+  stands under the surface's registered desk, which
+  the build carries — session ids there are minted
+  per session, so no declaration can name a lineage
+  root in advance, and a ``sub_contacts`` entry for a
+  named root still overrides. Its root sessions are
+  the surface's work units under the converted feed —
+  the local surface's main session, the author's
+  contact, and the queue's headless sessions alike —
+  and they derive their own standing (started,
+  activity, screen; the store states no end for a
+  root, and none is inferred) as the surface's rows,
+  under the summary's own title; a session a spawn
+  joins derives as its worker, its finish from the
+  parent's handoff, exactly as it stood. Egress is the domain
   consumer on ``gameright_domain`` and the wake
   channel: a NOTIFY wakes a re-read. The desk route
   raises a delivery addressed to this surface's own
