@@ -27,40 +27,49 @@ cases:
   starter-on-platform:
     covers: [setup]
     why: "setup starter finishes on this platform"
+    known: ["macos=ViraXVespa/GameRight#2295"]
     tests: [tests/platform_checks.py::Starter]
   affected-ci-on-platform:
     covers: [affected-selection]
     why: "affected-tests --emit-ci answers in the RESULT grammar for this platform"
+    known: ["macos=ViraXVespa/GameRight#2368"]
     tests: [tests/platform_checks.py::AffectedCi]
   default-fonts:
     covers: [media-books, media-clips]
     why: "default media fonts resolve on this platform"
+    known: ["macos=ViraXVespa/GameRight#2364"]
     tests: [tests/platform_checks.py::Fonts]
   caption:
     covers: [media-clips]
     why: "a caption draws with this platform's ffmpeg"
+    known: ["macos=ViraXVespa/GameRight#2365"]
     tests: [tests/platform_checks.py::Caption]
     needs: [ffmpeg]
   frame-extraction:
     covers: [media-clips]
     why: "frames extract with this platform's ffmpeg"
+    known: ["macos=ViraXVespa/GameRight#2366"]
     tests: [tests/platform_checks.py::Frames]
     needs: [ffmpeg]
   process-table:
     covers: [sweep]
     why: "retirement verification reads this platform's process table"
+    known: ["macos=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2367"]
     tests: [tests/platform_checks.py::ProcessTable]
   heavy-queue-stamp:
     covers: [root-suite]
     why: "the heavy-job queue reads a process start stamp on this platform"
+    known: ["macos=ViraXVespa/GameRight#2370"]
     tests: [tests/platform_checks.py::HeavyQueue]
   macos-export:
     covers: [godot-prove, godot-ship]
     why: "prove release exports a macOS preset in a format Godot accepts"
+    known: ["linux=ViraXVespa/GameRight#2369", "windows=ViraXVespa/GameRight#2369", "macos=ViraXVespa/GameRight#2369"]
     tests: [tests/platform_checks.py::MacExport]
   starter:
     covers: [setup]
     why: "the starter lays down a working tree on this platform"
+    known: ["macos=ViraXVespa/GameRight#2295"]
     tests:
       - packages/gameright-core/tests/test_starter_1.py
       - packages/gameright-core/tests/test_starter_2.py
@@ -73,6 +82,7 @@ cases:
   setup-facts:
     covers: [setup]
     why: "platform, engine, scenario and posture records are written and read"
+    known: ["macos=ViraXVespa/GameRight#2295"]
     tests:
       - packages/gameright-core/tests/test_platformfact_1.py
       - packages/gameright-core/tests/test_platformfact_2.py
@@ -100,6 +110,7 @@ cases:
   routes-and-skills:
     covers: [agent-routes, skills]
     why: "route drift and skill placement hold on a laid-down tree"
+    known: ["macos=ViraXVespa/GameRight#2295"]
     tests:
       - packages/gameright-core/tests/test_routedrift_1.py
       - packages/gameright-core/tests/test_routedrift_2.py
@@ -133,6 +144,7 @@ cases:
   retirement:
     covers: [sweep]
     why: "retirement verification and its act judge worktrees"
+    known: ["macos=ViraXVespa/GameRight#2367", "windows=ViraXVespa/GameRight#2367"]
     tests:
       - packages/gameright-core/tests/test_sweepretire_1.py
       - packages/gameright-core/tests/test_sweepretire_2.py
@@ -140,6 +152,7 @@ cases:
   media-clips:
     covers: [media-clips]
     why: "clip edits and composed edits render with this platform's ffmpeg"
+    known: ["macos=ViraXVespa/GameRight#2365", "macos=ViraXVespa/GameRight#2364"]
     needs: [ffmpeg]
     tests:
       - packages/gameright-media/tests/test_media_clip.py
@@ -157,6 +170,7 @@ cases:
   media-frames:
     covers: [media-clips, media-review]
     why: "frame extraction and freeze scans read clips with this platform's ffmpeg"
+    known: ["macos=ViraXVespa/GameRight#2366"]
     needs: [ffmpeg]
     tests:
       - packages/gameright-media/tests/test_media_frames.py
@@ -166,6 +180,7 @@ cases:
   media-books:
     covers: [media-books, media-animatic]
     why: "panel books and animatics render with this platform's fonts"
+    known: ["macos=ViraXVespa/GameRight#2364"]
     needs: [ffmpeg]
     tests:
       - packages/gameright-media/tests/test_panelbook.py
@@ -193,6 +208,7 @@ cases:
   godot-ship:
     covers: [godot-ship]
     why: "ship checks and exports run on this platform"
+    known: ["macos=ViraXVespa/GameRight#2371"]
     tests:
       - packages/gameright-godot/tests/test_ship_atomicity.py
       - packages/gameright-godot/tests/test_ship_check.py
