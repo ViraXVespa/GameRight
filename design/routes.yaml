@@ -248,6 +248,9 @@ doors:
       static-checks: docs/prove/static-checks.md
       load-audit: docs/prove/static-checks.md
       selection: docs/prove/affected-tests.md
+      selection-declaration-and-derivation: docs/prove/affected-tests-declaration-and-derivation.md
+      selection-modes-and-run-plan: docs/prove/affected-tests-modes-and-run-plan.md
+      selection-shards-and-standing-verdicts: docs/prove/affected-tests-shards-and-standing-verdicts.md
       cases: docs/prove/cases.md
       platform: docs/prove/platform.md
       triage: docs/prove/triage.md
