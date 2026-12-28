@@ -224,12 +224,13 @@ doors:
   core:
     file: docs/core.md
     read_when: the core package, the registry, or core's own commands
-    systems: [gameright-core, changelog, mcp, generation, deps]
+    systems: [gameright-core, changelog, tests-allocation, mcp, generation, deps]
     jobs:
       changelog: docs/core/changelog.md
       mcp: docs/core/mcp.md
       generation: docs/core/generate.md
       deps: docs/core/deps.md
+      adding-a-command: docs/core/adding-a-command.md
   doc:
     file: docs/doc.md
     read_when: the doc group or the design-document system
@@ -248,6 +249,9 @@ doors:
       static-checks: docs/prove/static-checks.md
       load-audit: docs/prove/static-checks.md
       selection: docs/prove/affected-tests.md
+      selection-declaration-and-derivation: docs/prove/affected-tests-declaration-and-derivation.md
+      selection-modes-and-run-plan: docs/prove/affected-tests-modes-and-run-plan.md
+      selection-shards-and-standing-verdicts: docs/prove/affected-tests-shards-and-standing-verdicts.md
       cases: docs/prove/cases.md
       platform: docs/prove/platform.md
       triage: docs/prove/triage.md
@@ -319,7 +323,7 @@ doors:
   signal:
     file: design/signal.md
     read_when: the signaling module, domain serve, the journal, or movement signals
-    systems: [gameright-signal, journal, adapters, runtime, router, reconciler, domain layer, surface adapter, landing, staffing, resources, page and publish]
+    systems: [gameright-signal, journal, adapters, runtime, router, reconciler, domain layer, surface adapter, landing, staffing, resources, page and publish, owner login]
     jobs:
       authors-ingress-route: design/signal-authors-ingress-route.md
       board-doors-and-grouping: design/signal-board-doors-and-grouping.md
@@ -370,6 +374,7 @@ doors:
       surface-registration: design/signal-surface-registration.md
       surface-adapter: design/signal-surface-adapter.md
       surface-auth: design/signal-surface-auth.md
+      owner-login: design/signal-owner-login.md
       surface-adapter-shapes: design/signal-surface-adapter-shapes-and-configurations.md
       surface-realizer: design/signal-surface-realizer.md
       trigger-census: design/signal-trigger-census.md
@@ -499,11 +504,6 @@ doors:
       prove: docs/job-cycle.md
       finish: docs/job-cycle.md
       context: docs/job-cycle.md
-  adding-a-command:
-    file: docs/adding-a-command.md
-    read_when: adding a command to a toolset
-    # jobs: none — one procedure, taken whole — the parts it touches stand under their own doors.
-    jobs: {}
   publishing:
     file: docs/publishing.md
     read_when: publishing the distributions to PyPI

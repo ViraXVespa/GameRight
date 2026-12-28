@@ -35,6 +35,7 @@ METHODS = (GITHUB_DEVICE, CLOUD_OIDC)
 SHAPES = ("local", "cloud", "chat-only")
 DEVICE_CODE_URL = "https://github.com/login/device/code"
 ACCESS_TOKEN_URL = "https://github.com/login/oauth/access_token"
+AUTHORIZE_URL = "https://github.com/login/oauth/authorize"
 _NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 

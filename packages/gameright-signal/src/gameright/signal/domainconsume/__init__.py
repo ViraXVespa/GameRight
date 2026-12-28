@@ -48,6 +48,7 @@ from .notices import (
     NoticeListener,  # noqa: F401
     WakeReread,  # noqa: F401
 )
+from .ownernotes import OwnerHomingResult, OwnerNotesConsumer  # noqa: F401
 from .reconcile import DomainReconciler  # noqa: F401
 from .refill import RefillConsumer  # noqa: F401
 from .revival import RevivalConsumer  # noqa: F401

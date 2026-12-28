@@ -131,7 +131,7 @@ Godot-specific tooling:
 
 ## Contributing and project records
 
-- [adding-a-command.md](adding-a-command.md) — define once,
+- [adding-a-command.md](core/adding-a-command.md) — define once,
   generate every surface: how a command is added to a toolset.
 - [publishing.md](publishing.md) — how the ten distributions
   reach PyPI (trusted publishing, manual dispatch).

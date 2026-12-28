@@ -3,11 +3,11 @@
 Status: current plan  
 Read when: the design of the doors that bring a project into the harness and carry it to release
 
-Seven doors span a project's life with the harness: its commands extended, its adoption, its setup for a game, its install on any engine, and its release. Their shared design: **each door is one act in the lifecycle, taken whole, with its record kept as data.**
+Six doors span a project's life with the harness: its adoption, its setup for a game, its install on any engine, and its release. Their shared design: **each door is one act in the lifecycle, taken whole, with its record kept as data.**
 
-## Adding-a-command
+## Adding a command: a section of the core manual, not a door
 
-`docs/adding-a-command.md` — one procedure, taken whole (`jobs: {}`): a command is defined once in its owning package, registered through the federation, and the generated surfaces (catalog, job index, MCP list) are generated from the definition at the merge, in landing order, and render at the Pages publish — never in-branch (the decoupling design). The parts the procedure touches stand under their own doors; the door itself is the sequence, and its design is that there is no second way to add a command — a command that bypasses the registry is invisible to every surface the registry feeds.
+Adding a command is a procedure, not a door (GR #1647). It stands as a section of the core manual, the command surface of the tool a command extends: `docs/core/adding-a-command.md`, named by the core door's `adding-a-command` job. The procedure, taken whole: a command is defined once in its owning package, registered through the federation, and the generated surfaces (catalog, job index, MCP list) are generated from the definition at the merge, in landing order, and render at the Pages publish — never in-branch (the decoupling design). The parts the procedure touches stand under their own doors; the procedure itself is the sequence, and its design is that there is no second way to add a command — a command that bypasses the registry is invisible to every surface the registry feeds.
 
 ## Publishing
 

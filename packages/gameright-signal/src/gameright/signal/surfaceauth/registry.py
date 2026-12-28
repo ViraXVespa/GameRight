@@ -145,6 +145,18 @@ class SurfaceRegistry:
     def desk(self, key: str) -> str:
         return self.rows.get(key)["desk"]
 
+    def app(self) -> dict | None:
+        """The one App's configuration as this serve
+        holds it (client ID, secret, owner), or None
+        where no App stands configured."""
+        return load_app(self.app_file)
+
+    def owner_attested(self, token: str) -> bool:
+        """The token is the owner's, minted by the
+        signal App — the attestation the owner gate
+        (GR #2338) stands its sessions on."""
+        return self._owner_attested(token, self._clock())
+
     def _owner_attested(self, token: str, now: float) -> bool:
         app = load_app(self.app_file)
         if app is None:
