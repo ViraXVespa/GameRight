@@ -4,17 +4,30 @@ Status: current plan
 Read when: signal — the worktree queue: the mechanical prepper for the GUIP lifecycle
 
 The worktree queue is the signal chain's mechanical
-prepper for the whole GUIP lifecycle: when a job
-comes in it preps the repo(s) and protocol docs the
-worker(s) will require, and as the job moves
-through its phases (the loop in
-[guip.md](../protocol/guip.md)) it re-preps the
-worktree at every phase change, keeps the job's
-flags, and at the end cleans the tree and releases
-its slot. No worker assembles its own ground: the
-queue is the one mechanical hand on a job's file
-and repo state, and workers meet each phase already
-prepared.
+prepper for the whole GUIP lifecycle (the loop in
+[guip.md](../protocol/guip.md)): when a job comes
+in it preps the repo(s) and protocol docs the
+worker(s) will require, re-preps the worktree at
+every phase change, keeps the job's flags, and at
+the end cleans the tree and releases its slot. No
+worker assembles its own ground: the queue is the
+one mechanical hand on a job's file and repo state.
+
+The pool's premise (the Author's correction,
+2026-12-27): "I feel like TMPDIR is the wrong way.
+The standing pool of worktrees per repo should stay
+fixed to whatever seat arrangement a surface has,
+so there's no waste leftover to worry about." The
+pool per repo is fixed to the surface's seat
+arrangement: each seat's slot is a standing dir
+holding the seat's own storage — scratch and venvs
+live inside the slot, cleaned in place between
+phases by the queue's own acts, never created per
+act, never left behind. The slots stand on the
+home volume because the pool stands there: the
+ground the per-act TMPDIR form cured — a small /tmp
+that heavy builds outgrow — is preserved
+structurally, not re-cured per act.
 
 ## The design, in the Author's words
 
@@ -47,9 +60,9 @@ flags the queue — the job needs a worktree with its
 required configurations — and the worker subscribes
 to NOTIFY on the worktree queue. The queue reads
 the supplied requirements against the available
-static worktree dirs for the repo(s), assigns the
-worktree(s), updates all components to latest main,
-and configures the first phase's protocols.
+static worktree dirs, assigns the worktree(s),
+updates all components to latest main, and
+configures the first phase's protocols.
 
 **The cut follows the role.** Where the job's flow
 has a predetermined role — an Audit, a Document, a
@@ -60,9 +73,9 @@ the role; the cut is mechanical, never the worker's
 own assembly.
 
 **The flags.** Three flags stand on the job's
-queue item in the domain layer, and every change
-fires the item's NOTIFY — workers listen; nothing
-polls. `ready` (0/1): the worktree stands prepared
+queue item in the domain layer; every change fires
+the item's NOTIFY — workers listen, nothing polls.
+`ready` (0/1): the worktree stands prepared
 for the phase the item names. `in_use` (0/1): a
 worker stands in the tree. `job_phase`: the job's
 place in its lifecycle, incremented at each phase
@@ -75,15 +88,15 @@ worker prepares `session-plan.md` and
 `session-context.md` in the worktree root for the
 main worker (the slice machinery's files,
 [slice.md](../protocol/slice.md)). On Gather's
-termination the queue preps the worktree again: the
-Gather protocols swapped for the UIP protocols, and
-any Before media or measurements the Prove step
-will need organized, before `ready` swaps back to
-1. The UIP worker advances `job_phase` as
-it progresses from U to I to P; on its exit the
-queue preps the Document phase in the same form,
-and the Document worker works from the session-plan
-doc to update the state docs and issue cards.
+termination the queue preps the worktree again —
+Gather protocols swapped for UIP protocols, any
+Before media or measurements the Prove step will
+need organized — before `ready` swaps back to 1.
+The UIP worker advances `job_phase` from U to I to
+P; on its exit the queue preps the Document phase
+in the same form, and the Document worker works
+from the session-plan doc to update state docs and
+issue cards.
 
 **Cleanup and release.** When the last phase
 finishes, the flags fire, the queue sets the slot
@@ -115,8 +128,8 @@ course) the assignment draw
 oldest prepared tree that verifies — a tree whose
 reset cannot be verified is quarantined in the
 act — moving it in git's registry to the course's
-path, creating the course's branch at the tree's
-head, and writing the binding through the write
+path and branch (created at the tree's head), and
+writing the binding through the write
 side (`domainwrite.worktree_bound`), in one
 transaction: the queue row re-keyed to the course,
 standing `taken` with the take stamped, linked to
@@ -124,11 +137,11 @@ the holding worker's open Job where one stands.
 Where no prepared tree stands, dispatch-born
 creation is the named fallback and the cycle
 refills the stock behind it. Refusals are plain and
-final for the act, and the emission stands first,
-so a refused dispatch is still a dispatch on the
-record; a repeated dispatch for a course whose tree
-stands reads its own earlier act back and creates
-nothing. A taken row returns by the pool's release
+final for the act; the emission stands first, so a
+refused dispatch is still a dispatch on the record,
+and a repeated dispatch for a course whose tree
+stands reads its own act back and creates nothing.
+A taken row returns by the pool's release
 on the holder's finish; the reconciler's stranded
 class carries takes whose holder vanished. No
 lease stands on a tree — a take's age is its row's
@@ -142,8 +155,8 @@ The pool stood live at GR #2137's registration
 three desks with the take unbound. The slice
 carries none of the full form's phase work: no
 per-phase preparation, no protocol cutting, no
-session preparation of its own, no flag choreography
-beyond the take, no merge-beneath flag. The course
+session preparation, no flag choreography beyond
+the take, no merge-beneath flag. The course
 from this slice to the full form stages from the
 workflow above — the lifecycle's phases as its
 slices — and files against this document; the
