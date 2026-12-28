@@ -80,8 +80,38 @@ entry writes nothing and fires nothing: the standing
 row is that entry's record, and reprocessing is not a
 route act.
 
-What this build does not carry: the live stream and
-the live deployment — the cutover (GR #1769) stood the
-new layer up live, and wiring this route into the
-livestream work's own machinery is beyond this build,
-untouched.
+The consumption (slice C) stands at the serve. The
+prepared state is composed without a viewing state,
+and the livestream mode is one — stored nowhere, set
+by nothing in the layer — so the texts do not stand
+inside the composed document: the serve's
+credentialed state answer carries them as a sibling
+member, `texts`, joined at the send beside the
+document as the samples series stands, read through
+this route's display read under the viewing state the
+reader states (`livestream=on` in the read's own
+query, stated by a surface that already holds the
+credential the write routes check). Off means the
+member does not stand — absent, not empty. The
+conditional read's validator versions the prepared
+document, not the mode-stated answer, so a mode-on
+read is never answered by a mode-off validator. The
+public document never carries the bodies: it is the
+stored projection, its member list closed, and a
+public read naming the parameter behaves exactly as
+one that does not — no switch stands on the public
+read in any form, and no control surface stands
+anywhere in this course; the gist route feeds the
+livestream's display, and control remains forbidden
+on the page in every form. The page's own drawing of
+the member — the ticker, the flourish effects — is
+the page course's act under the reimagining
+(GR #2020), fed by this layer half and not pre-drawn
+by it; the per-tool display forms (slice D) stand
+unforeclosed.
+
+What this build does not carry: the live deployment
+— the deployment's own cycle adopts the landed code
+in its standing form, and the live acceptance reads
+the layer through the serve's reads as the earlier
+slices' did.

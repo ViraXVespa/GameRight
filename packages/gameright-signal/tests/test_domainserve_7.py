@@ -108,6 +108,12 @@ class DomainServePostgres_part4:
         # against its dropped source view answers
         # named too.
         self.db.execute("DROP MATERIALIZED VIEW presentation_state")
+        # The public leg's source drops with it (GR
+        # #2420, slice 3): the stored public document's
+        # table is the read the unauthenticated /state
+        # below makes, and the re-application window
+        # takes the read layer's objects whole.
+        self.db.execute("DROP TABLE presentation_public_state")
         self.db.commit()
         status, answer = self._request("GET", "/state")
         self.assertEqual(status, 503)
