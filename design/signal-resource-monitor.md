@@ -101,3 +101,17 @@ record, so no refused row is derived from its records;
 a spilled job stands non-terminal in the read until its
 record reaches its terminal through the spill result,
 exactly as its own queue reads it.
+
+**The composition's one form (GR #2470, struck whole
+GR #2482).** A queue publication carries its job in the
+one nested form both queues publish — the job's declared
+kind, its submitter, its submit's own stamp — and the
+serve composes the row from the job alone. A publication
+carrying no job is refused at composition, named in the
+answer (`resource.no_job`), writing nothing: no row is
+composed from an event's flat refs, and no empty kind is
+carried into the checked table. The crossing form that
+composed the job from a job-less event's worker and flat
+refs stood for the held outbox's flat population (GR
+#2470) and was struck when that population stood drained;
+the rows it landed stand as written history, untouched.
