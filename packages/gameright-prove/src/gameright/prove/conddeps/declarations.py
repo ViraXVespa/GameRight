@@ -155,13 +155,8 @@ def repo_prefixes(dists: list[Distribution]) -> dict[str, str]:
 
 
 def deps_toml_modules(root: Path) -> dict[str, set[str]]:
-    """Distribution key -> the import names the tree's
-    deps manifests declare for it: every manifest's
-    python-module entries state their dep's module outright
-    (issue #96), keyed by the entry's own name. A package's
-    set stands as fragments under ``data/deps/`` (issue
-    #2388) or as a bundled ``data/deps.toml`` — both forms
-    are read, as they stand."""
+    """Distribution key -> the import names its deps manifests
+    declare (issue #96); both forms read (issue #2388)."""
     modules: dict[str, set[str]] = {}
     if tomllib is None:
         return modules
@@ -179,9 +174,8 @@ def deps_toml_modules(root: Path) -> dict[str, set[str]]:
                 continue
             module = entry.get("module")
             if module:
-                modules.setdefault(dep_key(entry_name), set()).add(
-                    str(module).split(".")[0]
-                )
+                key = dep_key(entry_name)
+                modules.setdefault(key, set()).add(str(module).split(".")[0])
     return modules
 
 
