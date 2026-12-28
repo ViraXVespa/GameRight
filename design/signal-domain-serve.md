@@ -70,3 +70,19 @@ beside the layer's standing. No route drops a
 connection unnamed, and no answer carries an empty
 document a consumer could mistake for an empty
 world.
+
+The reads are bounded in time as well as named in
+failure (GR #1642, the door-silence cure): every
+statement on a connection the serve's read seam
+hands out carries a thirty-second
+`statement_timeout`, set at the connection's
+opening. A statement that runs past the bound — a
+pathological view, a composition stuck at a busy
+head — is cancelled by the store and refused in
+the same named form, inside the bound; the door's
+other paths keep answering through the window. A
+statement past the bound is a defect to name, not
+a wait to extend. The presentation refresher's ear
+stands outside the bound: its poll is a driver
+wait, not a statement, and the composition it
+drives is bounded by its own cycle forms.
