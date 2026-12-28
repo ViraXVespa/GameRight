@@ -7,9 +7,10 @@ from domainservekit import DSN_ENV
 from test_domainserve_3 import DomainServePostgres_part2
 from test_domainserve_4 import DomainServePostgres_part3
 from test_domainserve_7 import DomainServePostgres_part4
+from test_domainserve_8 import DomainServePostgres_part5
 
 
-class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, DomainServePostgres_part3, DomainServePostgres_part4):
+class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, DomainServePostgres_part3, DomainServePostgres_part4, DomainServePostgres_part5):
     """The domain mode end to end over a real Postgres
     server, in the domain suites' standing form: the class
     stands only where ``GAMERIGHT_TEST_POSTGRES_DSN``
