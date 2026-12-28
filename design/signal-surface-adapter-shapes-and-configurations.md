@@ -66,6 +66,32 @@ configuration is supported in the same standing as
 any other: its drivers registered, its desk identity
 on the layer, its work handed through the inbox.
 
+**A desk's work stands as a pull-queue (GR #2304).**
+A desk's triaged feed stands in the layer as
+`desk_queue` rows — one per item, in the triaged
+order, addressed by desk identity in the deliveries'
+text form — and the desk takes its work from the
+queue: `signal desk-queue` stands an item (held
+where its staging has not landed, released when it
+does), takes the head queued item (a taken item
+re-reads as the desk's current work), and finishes
+it on its outcome, the finish naming the next
+standing. The queue, not a push, is the standing
+source of work: a delivery is a notice, consumed
+when its listener relays it, and a desk fed only by
+notices idles when the notice runs out — the defect
+this form cures. Movement reports through the
+layer: the rows are the record. The feeding driver
+— the machinery that hands a taken item to the
+surface as a prompt its session acts on — is the
+desk function's listener form, standing beside the
+egress in the same configuration: listen, derive,
+and hand are the desk function's acts, and an
+inbox line a human carries into a session is the
+handoff's form without the handoff. What the
+session does once fed is the surface's own setup's
+charge, under its own brief.
+
 **Author-primary.** A different configuration, and
 the local surface's own: when the Author is on this
 surface, her ownership and design authority come
