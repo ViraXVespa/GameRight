@@ -94,6 +94,16 @@ class SurfaceRows:
                          " WHERE key = %s AND enrolled_at IS NULL",
                          (verifier_hash, key), fetch=False) > 0
 
+    def enroll_first_claims(self, key: str, *, subject: str, audience: str, repos) -> bool:
+        """Store an OIDC row's claims at its first verified
+        presentation (GR #2406): the store lands only while
+        the row stands unenrolled, so a race's loser stores
+        nothing and its token is checked against the
+        winner's recorded claims."""
+        return self._run("UPDATE surfaces SET subject = %s, audience = %s, repos = %s,"
+                         " enrolled_at = now() WHERE key = %s AND enrolled_at IS NULL",
+                         (subject, audience, list(repos), key), fetch=False) > 0
+
     def revoke(self, key: str) -> bool:
         return self._run("UPDATE surfaces SET verifier_hash = NULL, subject = NULL, audience = NULL,"
                          " repos = '{}', enrolled_at = NULL WHERE key = %s AND enrolled_at IS NOT NULL",
@@ -206,5 +216,20 @@ class SurfaceRegistry:
             ok = bool(verifier) and hmac.compare_digest(verifier_hash(verifier), row["verifier_hash"] or "")
             return row if ok else None
         if not row.get("enrolled"):
-            return None
+            # Enrolment at first verified presentation
+            # (GR #2406): the token verifies on its own proof
+            # — signature, issuer, a managed runtime, its
+            # lifetime — and the serve records the subject,
+            # audience and repositories it carries. The
+            # request then answers under the just-recorded
+            # claims, checked by the standing act below like
+            # any later one; a token that does not verify, or
+            # carries no claims to record, enrols nothing.
+            claims = oidc.recordable(token, self._keys, now)
+            if claims is None:
+                return None
+            self.rows.enroll_first_claims(surface, **claims)
+            row = self.rows.get(surface)
+            if row is None or not row.get("enrolled"):
+                return None
         return row if oidc.verify(row, token, self._keys, now) > now else None
