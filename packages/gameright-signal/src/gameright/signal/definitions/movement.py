@@ -50,11 +50,12 @@ def _register_2(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "worktrees",
-        "The worktree assignment pool's fill (issues #1731, #1958): prepared worktrees standing in the domain layer's worktree_queue for the assignment draw to take — prepare a repo's slots to their configured arrangement (the slot form, issue #2361: a standing dir per seat, holding its tree, its install, and its scratch, the scratch cleaned in place by the fill's acts), release a taken tree by the reset act, run one cycle (reap the takes whose Job stands finished, stand the pool back up), or list the queue's standing rows, never git's registry. The assignment itself is the draw's act (the assignment act, issue #1766), not this command's.",
+        "The worktree assignment pool's fill (issues #1731, #1958): prepared worktrees standing in the domain layer's worktree_queue for the assignment draw to take — prepare a repo's slots to their configured arrangement (the slot form, issue #2361: a standing dir per seat, holding its tree, its install, and its scratch, the scratch cleaned in place by the fill's acts), release a taken tree by the reset act, run one cycle (reap the takes whose Job stands finished, stand the pool back up, and take the queue's prep turn for the taken rows standing at a phase boundary), move a taken row's phase flags (the phase choreography, issue #2361: enter stands a worker in the tree, advance increments its job_phase within its phase, exit clears in_use and ready and increments job_phase at the boundary — each change firing the item's NOTIFY on the domain channel), or list the queue's standing rows, never git's registry. The assignment itself is the draw's act (the assignment act, issue #1766), not this command's.",
         "worktrees_cmd",
         args=(
-            Arg("action", kind="positional", default="list", help="The act: prepare | release | cycle | list (default list)."),
+            Arg("action", kind="positional", default="list", help="The act: prepare | release | cycle | list | enter | advance | exit (default list)."),
             Arg("repo", help="The repo whose pool the act serves, in the domain's full name (owner/name; every act but list names one)."),
+            Arg("course", help="The course whose taken row a phase act moves (enter | advance | exit)."),
             Arg("worker", help="The worker whose taken tree a release returns (release; the path names it instead when the worker is unnamed)."),
             Arg("path", help="The tree a release returns (release)."),
             Arg("config", help="Pool config file (JSON: repos -> clone, pool_root, size, seats). Without one, the standing shape: every repo cloned at the workspace root pools under worktrees/<repo>."),

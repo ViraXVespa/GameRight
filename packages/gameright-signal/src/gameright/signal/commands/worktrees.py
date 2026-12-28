@@ -37,12 +37,16 @@ def _pool_connect(ctx):
 def worktrees_cmd(ctx) -> tuple[str, dict]:
     """The worktree assignment pool (issues #1731,
     #1958): one act of the pool's fill — prepare,
-    release, cycle — or its standing state read off the
-    domain layer's worktree_queue. The acts run the git
-    substrate and write what stands through the write
-    side's bridge; the assignment itself is the draw's
-    act (domainassign), not this command's. The list
-    reads rows and touches nothing."""
+    release, cycle — one of the phase choreography's
+    worker acts (issue #2361: enter, advance, exit,
+    moving a taken row's ready / in_use / job_phase
+    flags through the write side), or its standing
+    state read off the domain layer's worktree_queue.
+    The fill acts run the git substrate and write what
+    stands through the write side's bridge; the
+    assignment itself is the draw's act (domainassign),
+    not this command's. The list reads rows and
+    touches nothing."""
     from dataclasses import replace as _replace
 
     from ..domainpool import DomainPool
@@ -84,7 +88,10 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                         lines.append(
                             f"{row['repo']} {row['path']} — "
                             f"taken by {row['worker'] or 'a Job'}"
-                            f" (job {row['job_id']})")
+                            f" (job {row['job_id']}) — "
+                            f"phase {row['job_phase']}, "
+                            f"{'ready' if row['ready'] else 'awaiting prep'}, "
+                            f"{'in use' if row['in_use'] else 'no worker in the tree'}")
                     else:
                         total_free += 1
                         lines.append(
@@ -99,6 +106,61 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                     "free": total_free,
                     "held": total_held,
                 }))
+        if action in ("enter", "advance", "exit"):
+            from ..domainwrite import DomainWriter
+
+            course = getattr(args, "course", None) or ""
+            if not course:
+                return _emit(ctx, Found(
+                    lines=[f"the {action} act names its course "
+                           f"(--course, the taken row's name)"],
+                    status="FAIL", fields={"ok": False}))
+            writer = DomainWriter(db)
+            act = {
+                "enter": writer.worktree_phase_entered,
+                "advance": writer.worktree_phase_advanced,
+                "exit": writer.worktree_phase_exited,
+            }[action]
+            writes = act(course)
+            stood = {
+                "worktree.phase_entered":
+                    f"entered {course}: a worker stands "
+                    f"in the tree",
+                "worktree.phase_advanced":
+                    f"advanced {course}: the job's phase "
+                    f"stands incremented",
+                "worktree.phase_exited":
+                    f"exited {course}: the phase boundary "
+                    f"stands — in_use and ready cleared, "
+                    f"the phase incremented, the queue's "
+                    f"prep woken",
+            }.get(writes[0] if writes else "")
+            if stood is not None:
+                return _emit(ctx, Found(
+                    lines=[stood], status="PASS",
+                    fields={"writes": writes, "course": course}))
+            miss = {
+                "worktree.phase_no_take":
+                    f"no taken row stands under the course "
+                    f"{course}: the act names a course the "
+                    f"dispatch bound",
+                "worktree.phase_not_ready":
+                    f"{course}'s tree does not stand ready: "
+                    f"no worker enters before the queue's "
+                    f"prep stands it ready",
+                "worktree.phase_in_use":
+                    f"a worker already stands in "
+                    f"{course}'s tree",
+                "worktree.phase_not_in_use":
+                    f"no worker stands in {course}'s tree: "
+                    f"the {action} act is a standing "
+                    f"worker's own movement",
+            }.get(writes[0] if writes else "",
+                  f"the {action} act did not stand for "
+                  f"{course}")
+            return _emit(ctx, Found(
+                lines=[miss], status="FAIL",
+                fields={"ok": False, "writes": writes}))
         if not repo:
             return _emit(ctx, Found(
                 lines=[f"the {action} act names its repo "
@@ -131,6 +193,8 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 f"reaped {len(result['reaped'])} finished "
                 f"take(s); prepared "
                 f"{len(result['prepared'])} tree(s); "
+                f"phase-prepped "
+                f"{len(result['phase_prepped'])} item(s); "
                 f"{len(result['standing'])} standing",
             ]
             lines += [
@@ -142,14 +206,16 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 fields={
                     "reaped": len(result["reaped"]),
                     "prepared": len(result["prepared"]),
+                    "phase_prepped": len(result["phase_prepped"]),
                     "refused": len(result["refused"]),
                     "standing": len(result["standing"]),
                 }))
         return _emit(ctx, Found(
             lines=[
                 f"no pool act is named {action!r}: the acts "
-                f"are prepare, release, cycle, list — the "
-                f"assignment itself is the draw's act "
+                f"are prepare, release, cycle, list, and "
+                f"the phase acts enter, advance, exit — "
+                f"the assignment itself is the draw's act "
                 f"(domainassign), not the pool's",
             ],
             status="FAIL", fields={"ok": False}))

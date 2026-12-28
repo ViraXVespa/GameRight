@@ -85,7 +85,47 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     # moment its standing run of failures began.
     "ALTER TABLE deployment_cycle_standings"
     " ADD COLUMN IF NOT EXISTS failed_since TIMESTAMPTZ",
+    # The phase choreography's flags (GR #2361), on a
+    # database that already stands, in the same form:
+    # a taken worktree_queue row is a job's item, and
+    # its course stands on the row — ready, in_use,
+    # job_phase. On a fresh database the spec already
+    # stated them, checks and all; a standing table
+    # gains the columns by these ensures and the
+    # checks by the guarded pair in apply's order (a
+    # column ensure cannot carry a check onto a table
+    # that already stands).
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS ready SMALLINT NOT NULL DEFAULT 0",
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS in_use SMALLINT NOT NULL DEFAULT 0",
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS job_phase BIGINT NOT NULL DEFAULT 0",
 )
+
+
+#: The phase flags' checks on a standing database
+#: (GR #2361), in the relay reference's guarded form:
+#: the ensure above adds the columns, and a check
+#: joins a table that already stands only as a named
+#: constraint — guarded, so an ensure against a fresh
+#: database (whose spec already carries the checks)
+#: changes nothing that stands.
+_WORKTREE_PHASE_CHECKS = """DO $$
+BEGIN
+    ALTER TABLE worktree_queue
+        ADD CONSTRAINT worktree_queue_ready_check
+        CHECK (ready IN (0, 1));
+    ALTER TABLE worktree_queue
+        ADD CONSTRAINT worktree_queue_in_use_check
+        CHECK (in_use IN (0, 1));
+    ALTER TABLE worktree_queue
+        ADD CONSTRAINT worktree_queue_job_phase_check
+        CHECK (job_phase >= 0);
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END;
+$$"""
 
 
 _TWIN_COLUMN_ENSURES: tuple[str, ...] = (
