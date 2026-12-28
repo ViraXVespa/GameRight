@@ -69,7 +69,7 @@ def app_registration() -> list[str]:
         "The signal system's GitHub App (https://github.com/settings/apps/new):",
         f"  GitHub App name: {APP_NAME}",
         "  Homepage URL: https://github.com/ViraXVespa/GameRight",
-        "  Callback URL: none",
+        "  Callback URL: https://vincentv-laptop.tail34b98c.ts.net/auth/callback",
         "  Expire user authorization tokens: on",
         "  Enable Device Flow: on",
         "  Webhook Active: off",
