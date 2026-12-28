@@ -2,7 +2,7 @@
 
 Read against the live domain serve narrowly:
 
-- **Standing state:** `GET <endpoint>/state` (or `GET <endpoint>/state?initial=1`) — the bounded standing state (desks, open workers, counts, each trigger's latest firing) in one small answer. This route is public; no token rides it.
+- **Standing state — two reads on `GET <endpoint>/state`:** with no token the route is public and returns the page's projection only — one `state` key holding the header figures (the journal total, the worker count) and the worker tree (per worker: name, open, desk, last, face line, open item), a few kilobytes and nothing else. Present your publish token (`Authorization: Bearer <publish token>` — the token the write routes check) and the same route returns the full prepared standing state: every panel whole, with the envelope, the presentation, and the series beside it. The token-bearing read is the standing-state route — read back your picture of the house from it, never from the public projection.
 - **Active claims:** `GET <endpoint>/claims` — the standing issue claims with holder and desk.
 - **Desk deliveries:** `GET <endpoint>/deliveries?desk=<desk>` with `Authorization: Bearer <publish token>` — returns undelivered rows for your desk including `refs`. Acknowledge only after acting or after a `2xx` webhook wake via `POST <endpoint>/deliveries/ack` with `{"ids": [...], "desk": "<desk>"}`.
 - **Push observations:** `POST <endpoint>/observations` (or `gameright signal observe --serve-url <endpoint> --desk <desk> --worker <worker> --kind started|activity|finished|screen`) stamps `workers.alive` and `last_seen` idempotently on `source_key`.
