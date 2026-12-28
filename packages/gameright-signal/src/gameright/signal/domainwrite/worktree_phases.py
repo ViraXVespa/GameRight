@@ -40,7 +40,17 @@ class WorktreePhaseWrites:
     beneath_conflict through the two acts at this
     class's end — each one transaction firing the
     item's NOTIFY, each naming its miss where the
-    row, the take, or the flag does not stand."""
+    row, the take, or the flag does not stand. The
+    routing variable (slice 6) stands here in the
+    same form: where a row carries a declared
+    routing, the queue's prep act stands the derived
+    phase's role on the row in the prep's own act —
+    ``worktree_phase_prepared`` writes the role it
+    is handed beside ``ready`` — and the course's
+    completion act (``worktree_routing_measured``)
+    writes the finishing worker's stated token cost
+    onto the routing measure's record against the
+    course's row and its Job."""
 
     def _taken_phase_row(self, course: str):
         """The taken row standing under a course's
@@ -145,7 +155,8 @@ class WorktreePhaseWrites:
 
         return self._transact(act)
 
-    def worktree_phase_prepared(self, row_id: int) -> list[str]:
+    def worktree_phase_prepared(self, row_id: int,
+                                role: str = "") -> list[str]:
         """The queue's prep act for one item: the row
         stands at a boundary (taken, ``ready`` 0,
         ``in_use`` 0) and the queue has prepped its
@@ -153,7 +164,14 @@ class WorktreePhaseWrites:
         ``ready`` stands 1 again and the NOTIFY wakes
         the worker waiting on it. The pool's prep turn
         calls it by row — the queue works its rows,
-        where a worker names its course."""
+        where a worker names its course. Where the
+        turn hands the act the phase's role (GR #2361,
+        slice 6: the role the row's declared routing
+        derives for the standing phase), the role
+        stands on the row in the same act — the
+        boundary's role statement, made by the queue
+        from the declared routing. Unhanded, the
+        standing role carries, exactly as before."""
 
         def act() -> list[str]:
             row = self.db.execute(
@@ -166,13 +184,73 @@ class WorktreePhaseWrites:
             if str(row[2]) != "taken" or int(row[3]) != 0 \
                     or int(row[4]) != 0:
                 return ["worktree.phase_not_at_boundary"]
-            self.db.execute(
-                "UPDATE worktree_queue SET ready = 1"
-                " WHERE id = %s",
-                (int(row[0]),),
-            )
+            if role:
+                self.db.execute(
+                    "UPDATE worktree_queue SET ready = 1,"
+                    " role = %s"
+                    " WHERE id = %s",
+                    (str(role), int(row[0])),
+                )
+            else:
+                self.db.execute(
+                    "UPDATE worktree_queue SET ready = 1"
+                    " WHERE id = %s",
+                    (int(row[0]),),
+                )
             self._note("worktree_queue", int(row[0]), str(row[1]))
             return ["worktree.phase_prepared"]
+
+        return self._transact(act)
+
+    def worktree_routing_measured(self, course: str,
+                                  token_cost: int) -> list[str]:
+        """The course's completion act (GR #2361,
+        slice 6, the routing variable): the finishing
+        worker states its course's token cost, and the
+        cost stands on the routing measure's record —
+        one row against the course's queue row and
+        its Job, under the routing the row carries —
+        in one transaction firing the item's NOTIFY.
+        The measure is by routing: a course under no
+        declared routing accumulates none, and the
+        miss names it. One course completes once: a
+        measure already standing for the course
+        returns its standing and writes nothing — a
+        restated cost records nothing twice."""
+
+        def act() -> list[str]:
+            row = self.db.execute(
+                "SELECT id, path, routing, job_id"
+                " FROM worktree_queue"
+                " WHERE name = %s AND state = 'taken'"
+                " ORDER BY taken_at DESC LIMIT 1",
+                (str(course),),
+            ).fetchone()
+            if row is None:
+                return ["worktree.routing_no_take"]
+            if int(token_cost) < 0:
+                return ["worktree.routing_bad_cost"]
+            routing = str(row[2] or "")
+            if not routing:
+                return ["worktree.routing_undeclared"]
+            standing = self.db.execute(
+                "SELECT id FROM routing_measures"
+                " WHERE worktree_queue_id = %s",
+                (int(row[0]),),
+            ).fetchone()
+            if standing is not None:
+                return ["worktree.routing_measure_standing"]
+            self.db.execute(
+                "INSERT INTO routing_measures"
+                " (routing, worktree_queue_id, job_id,"
+                " token_cost)"
+                " VALUES (%s, %s, %s, %s)",
+                (routing, int(row[0]),
+                 int(row[3]) if row[3] is not None else None,
+                 int(token_cost)),
+            )
+            self._note("worktree_queue", int(row[0]), str(row[1]))
+            return ["worktree.routing_measured"]
 
         return self._transact(act)
 

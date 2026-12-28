@@ -174,12 +174,14 @@ def run_emit(args) -> Found:
                         "course": course})
         slot = str(tree.get("slot") or "")
         tree_role = str(tree.get("role") or "")
+        tree_routing = str(tree.get("routing") or "")
         lines.append(
             f"dispatch tree: {tree['path']} on {tree['branch']} "
             f"({'created' if tree['created'] else 'standing, read back'})"
             f"{' — the pool\'s prepared tree, bound to the course' if tree.get('took') else ''}"
             f"{f' — slot {slot}' if slot else ''}"
             f"{f' — cut to the {tree_role} role' if tree_role else ''}"
+            f"{f' — routing {tree_routing} stands on the row' if tree_routing else ''}"
             f"{' — session documents prepared' if tree.get('session') else ''}"
             f"{' — the merge-beneath flag stands on the row' if tree.get('merge_beneath') else ''}"
             f" — the queue row records the take")
@@ -189,6 +191,7 @@ def run_emit(args) -> Found:
                   "took": bool(tree.get("took")),
                   "slot": slot, "role": tree_role,
                   "merge_beneath": bool(tree.get("merge_beneath")),
+                  "routing": tree_routing,
                   "session": bool(tree.get("session"))}
     return Found(
         lines=lines,
@@ -240,7 +243,8 @@ def _dispatch_tree(args, course: str, worker_id: str,
             role=str(getattr(args, "role", "") or ""),
             address=str(getattr(args, "door", "") or ""),
             merge_beneath=bool(
-                getattr(args, "merge_beneath", False)))
+                getattr(args, "merge_beneath", False)),
+            routing=str(getattr(args, "routing", "") or ""))
     except DispatchRefusal as refusal:
         db.rollback()
         return None, f"refused: {refusal}"

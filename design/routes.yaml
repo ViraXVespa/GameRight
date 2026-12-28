@@ -334,6 +334,31 @@ worktree_roles:
     - protocol/slice-cycle.md
     - design/signal-conventions.md
 
+# worktree_routings: the routing variable's declared
+# groupings (issue #2361, slice 6) — a routing maps
+# to its workers in order, each worker keyed by the
+# role it runs under (a role worktree_roles above
+# declares) and mapped to the steps it carries. The
+# phase-to-worker assignment is a variable, not a
+# fixed shape: the queue's prepper serves whichever
+# routing a job's configuration declares, a phase
+# boundary standing wherever the routing puts a
+# worker's edge, and routings accumulate their
+# measured cost (token cost per completed job) on
+# the record for the comparison read. The first
+# routing below is the design's worked example —
+# Gather separate, UIP combined, Document separate;
+# the second runs the same steps under one worker.
+# A routing this section does not declare is a
+# routing the queue does not serve.
+worktree_routings:
+  gather-uip-document:
+    gather: [gather]
+    uip: [understand, implement, prove]
+    document: [document]
+  whole-course:
+    build: [gather, understand, implement, prove, document]
+
 gates:
   refactorer:
     file: protocol/surface-cloud.md

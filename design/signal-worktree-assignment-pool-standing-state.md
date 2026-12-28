@@ -242,19 +242,117 @@ pool's first commit-creating act; its merge
 stands under the tree's repo configuration
 identity — the substrate adds none.
 
+The routing variable stands on the taken row
+(slice 6, the course's last): the row carries
+`routing`, the name of the routing its course
+runs under — the phase-to-worker grouping the
+dispatch's configuration declared. The
+declarations stand in the corpus's
+declared-configuration home beside the roles
+table: the taken tree's `design/routes.yaml`,
+its `worktree_routings` section — a routing's
+name mapped to its workers in declaration order,
+each worker keyed by the role it runs under and
+mapped to the steps it carries. The corpus's own
+file declares two routings over the GUIPD steps:
+the worked example (`gather-uip-document` —
+gather carries [gather], uip carries
+[understand, implement, prove], document carries
+[document]) and a single-worker routing over the
+same steps (`whole-course` — build carries all
+five). The declaration is the dispatch's: `signal
+emit started --routing <name>`, carried through
+the take's binding on both take paths, as the
+role and the flag are; the assignment draw writes
+no routing, as it writes no role and no flag.
+Where a routing stands declared, the take's role
+is the routing's first worker's role — the
+binding writes it, the take cuts to it, and the
+Gather session preparation follows where that
+role is the Gather role — and a role stated
+beside a routing that names a different first
+worker refuses the dispatch: the declaration is
+judged whole, never silently overridden. The
+routing is verified whole before the binding
+stands, on both take paths: the routing declared
+in the tree's corpus, every worker carrying its
+steps under a role the corpus declares, and every
+worker's role's cut set verified whole against
+the tree — a defect refuses the dispatch in plain
+words and no course stands. A standing database
+gains the column by a live-column ensure; no
+check joins it — the corpus's declared table
+judges the name, as it judges the role's — and
+the table stands untwinned.
+
+The prepper serves the declared routing: in the
+cycle's prep turn, a taken row carrying a routing
+has its standing phase's worker derived from the
+routing the tree's own corpus declares — the
+workers' step runs flattened in declaration
+order, `job_phase` naming the step the phase
+stands at, the worker whose run contains it the
+phase's worker. The turn cuts and prepares for
+the derived role in the standing form, and the
+derived role stands on the row in the prep act
+itself, beside `ready`. A derivation the corpus
+refuses — the routing no longer declared in the
+tree's corpus, a worker's role undeclared —
+leaves the row unready, its refusal named in the
+turn's acts (`routing_refused`) beside the cut's
+and the session's. Where the standing phase
+stands past the routing's last step, no worker
+derives: the course stands at its end, the turn
+leaves the row for the reap, and nothing is
+prepped for a phase the routing does not carry.
+An exit under a routing states no role — the
+routing puts the worker's edge — and an exit's
+role statement under a declared routing does not
+move the derivation; the statement stands as the
+unrouted course's act, and governs where no
+routing stands.
+
+The measure stands on its own record:
+`routing_measures`, one row per completed job —
+the routing's name, the course's queue row
+(unique: one course completes once, and the
+measure is that completion's), the Job it
+completed as it stood linked on the row, the
+token cost, and the moment recorded. The cost is
+the finishing worker's own statement, made by the
+completion act beside the phase acts: `signal
+worktrees measure --course <course> --cost
+<tokens>`, one transaction firing the item's
+NOTIFY, standing while the course stands taken.
+An unrouted course accumulates no measure (the
+miss `worktree.routing_undeclared`); a measure
+already standing for a course writes nothing
+twice (`worktree.routing_measure_standing`). The
+comparison read — `signal worktrees measures` —
+reads the record by routing: the completed jobs
+counted, their token costs summed, and the cost
+per completed job, the measure the sweet spot is
+adopted on. The table is new whole in the spec;
+the schema adoption stands it on a standing
+database as it stands every table the spec
+names, and no column ensures are owed for it.
+
 The pool stood live at GR #2137's registration
 (2026-12-27); the dispatch binding landed with GR
 #2246, after eight hours of dispatching across
 three desks with the take unbound; the slot form
 landed as the course's first slice under GR
 #2361, the phase choreography as its second, the
-protocol cutting as its third, and the session
-documents as its fourth, and the merge-beneath
-flag as its fifth. The landed slices still
-carry none of the rest of the prep's content: no
-routing variable — slice 6, staged on the card. The
-course from these slices to the full form stages
-from the workflow above — the lifecycle's phases
-as its slices — and files against this document;
-the desk's gap statement stands on GR #2246's
+protocol cutting as its third, the session
+documents as its fourth, the merge-beneath flag
+as its fifth, and the routing variable as its
+sixth and last. The course stands whole: a job
+runs its whole course through the queue's
+preparation, under the routing its configuration
+declares, its measure standing on the record.
+The course from these slices to the full form
+stages from the workflow above — the lifecycle's
+phases as its slices — and files against this
+document; the desk's gap statement stands on GR
+#2246's
 face.

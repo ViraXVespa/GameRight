@@ -132,6 +132,29 @@ job (``domainpool``'s pull turn) and informs the
 worker where a conflict has appeared. A dispatch
 declaring no flag takes its row unflagged, exactly
 as before this slice.
+
+The routing at the take (GR #2361, slice 6, the
+routing variable): where the dispatch declares a
+routing — the emission's ``--routing``, the
+phase-to-worker grouping the course runs under —
+the binding writes it on the row on both take
+paths, and the take's role is the routing's first
+worker's role: the routing is derived whole from
+the tree's own declared table
+(``worktreepool.routings``) and every worker's
+role's cut set verified whole against the tree
+before the binding stands, as the role's set is,
+so a routing the corpus does not declare, a
+worker carrying no steps, a worker under an
+undeclared role, or a set naming a file the tree
+does not carry refuses the dispatch in plain
+words. A role stated beside a routing that names
+a different first worker refuses the same way —
+the declaration judged whole, never silently
+overridden. The take's return names the routing,
+as the read-back carries the row's own standing.
+A dispatch declaring no routing takes its course
+exactly as before this slice.
 """
 
 from __future__ import annotations
@@ -145,6 +168,9 @@ from .worktreepool import (
 )
 from .worktreepool.cuts import (
     CUT_DIRNAME, CutRefusal, apply_cut, cut_set,
+)
+from .worktreepool.routings import (
+    RoutingRefusal, routing_workers,
 )
 from .worktreepool.sessiondocs import (
     CONTEXT_NAME, GATHER_ROLE, PLAN_NAME, SessionRefusal,
@@ -203,6 +229,7 @@ def create_course_tree(db, *, repo: str, course: str,
                        role: str = "",
                        address: str = "",
                        merge_beneath: bool = False,
+                       routing: str = "",
                        ) -> dict:
     """The dispatch act: the course's tree stands
     ready — taken from the pool and bound where a
@@ -223,7 +250,12 @@ def create_course_tree(db, *, repo: str, course: str,
     dispatch declares the merge-beneath flag
     (slice 5), the binding writes it on the row and
     the return names it as ``merge_beneath``, as the
-    read-back carries the row's own standing."""
+    read-back carries the row's own standing. Where
+    the dispatch declares a routing (slice 6), the
+    binding writes it on the row, the take's role is
+    the routing's first worker's role, and the
+    return names it as ``routing``, as the read-back
+    carries the row's own standing."""
     if config is None:
         root = workspace or str(Path.home() / "workspace")
         config = load_config(None, root)
@@ -236,11 +268,12 @@ def create_course_tree(db, *, repo: str, course: str,
 
     def movement(action: str, base: str = "",
                  move_role: str = "",
-                 move_merge: bool = False) -> None:
+                 move_merge: bool = False,
+                 move_routing: str = "") -> None:
         writer.worktree_movement(PoolChange(
             action=action, repo=key, path=path,
             worker=worker, base=base, role=move_role,
-            merge_beneath=move_merge,
+            merge_beneath=move_merge, routing=move_routing,
             at=at))
 
     taken = _taken_row(db, course)
@@ -259,6 +292,7 @@ def create_course_tree(db, *, repo: str, course: str,
                     "slot": _slot_of(pool, held),
                     "role": taken["role"],
                     "merge_beneath": taken["merge_beneath"],
+                    "routing": taken["routing"],
                     "session": taken["role"] == GATHER_ROLE
                     and session_files(held) == [
                         PLAN_NAME, CONTEXT_NAME]}
@@ -288,7 +322,7 @@ def create_course_tree(db, *, repo: str, course: str,
             f"land and delete the standing one first")
     bound = _take_prepped(
         db, writer, ops, key, course, branch, worker, at,
-        role, address, merge_beneath)
+        role, address, merge_beneath, routing)
     if bound is not None:
         return bound
     if not ops.add_tree_on_branch(path, branch, "origin/main"):
@@ -303,6 +337,13 @@ def create_course_tree(db, *, repo: str, course: str,
             f"the tree at {path} could not be verified "
             f"on {branch} standing clean: it stands "
             f"removed, and no dispatch stands for it")
+    if routing:
+        try:
+            role = _routing_first_role(path, routing, role)
+        except DispatchRefusal:
+            ops.remove_tree(path)
+            ops.delete_branch(branch)
+            raise
     if role:
         try:
             cut_set(path, role)
@@ -341,14 +382,15 @@ def create_course_tree(db, *, repo: str, course: str,
         session = True
     movement("prepared", base=base)
     movement("assigned", move_role=role,
-             move_merge=merge_beneath)
+             move_merge=merge_beneath, move_routing=routing)
     if role:
         apply_cut(path, role, 0)
     return {"repo": key, "course": course,
             "branch": branch, "path": path,
             "created": True, "took": False, "slot": "",
             "role": role, "session": session,
-            "merge_beneath": merge_beneath}
+            "merge_beneath": merge_beneath,
+            "routing": routing}
 
 
 def _slot_of(pool, path: str) -> str:
@@ -359,12 +401,46 @@ def _slot_of(pool, path: str) -> str:
     return pool.slot_dir(n) if n is not None else ""
 
 
+def _routing_first_role(tree: str, routing: str,
+                        stated_role: str) -> str:
+    """The role a routed take stands its first phase
+    under (GR #2361, slice 6): the routing's first
+    worker's role, derived whole from the tree's
+    declared table — the routing declared, every
+    worker carrying its steps under a declared role —
+    and judged against the dispatch's stated role
+    where one stands: a stated role naming a
+    different first worker refuses, the declaration
+    judged whole, never silently overridden. The
+    derivation judges; the caller verifies each
+    worker's cut set against its own tree in its own
+    form."""
+    try:
+        workers = routing_workers(tree, routing)
+    except RoutingRefusal as refusal:
+        raise DispatchRefusal(
+            f"the dispatch declares the routing "
+            f"{routing!r}, and {refusal}") from refusal
+    first = workers[0][0]
+    if stated_role and stated_role != first:
+        raise DispatchRefusal(
+            f"the dispatch declares the routing "
+            f"{routing!r}, whose first worker runs "
+            f"under the role {first!r}, and states the "
+            f"role {stated_role!r} beside it: the "
+            f"declaration is judged whole, and the "
+            f"two statements name different first "
+            f"phases")
+    return first
+
+
 def _take_prepped(db, writer: DomainWriter,
                   ops: WorktreeOps, key: str, course: str,
                   branch: str, worker: str,
                   at: float, role: str = "",
                   address: str = "",
-                  merge_beneath: bool = False) -> dict | None:
+                  merge_beneath: bool = False,
+                  routing: str = "") -> dict | None:
     """The take: the repo's oldest prepared tree that
     verifies is bound to the course in its slot — the
     course's branch checked out in the tree where it
@@ -404,6 +480,26 @@ def _take_prepped(db, writer: DomainWriter,
                 action="quarantined", repo=key, path=stock,
                 at=at))
             continue
+        if routing:
+            # The routing's declaration is the corpus's,
+            # the same at every candidate (slice 6, in
+            # slice 3's form): derived whole against the
+            # synced stock tree — the routing declared,
+            # its first worker the take's role, and
+            # every worker's role's set verified whole —
+            # and a defect refuses the dispatch in plain
+            # words rather than trying the next tree.
+            role = _routing_first_role(stock, routing, role)
+            try:
+                for worker_role, _steps in routing_workers(
+                        stock, routing):
+                    cut_set(stock, worker_role)
+            except CutRefusal as refusal:
+                raise DispatchRefusal(
+                    f"the dispatch declares the routing "
+                    f"{routing!r}, and {refusal}: the tree "
+                    f"stands in the pool, and no dispatch "
+                    f"stands for the course") from refusal
         if role:
             try:
                 cut_set(stock, role)
@@ -461,7 +557,8 @@ def _take_prepped(db, writer: DomainWriter,
         writes = writer.worktree_bound(
             row["id"], name=course, path=stock,
             worker=worker, role=role,
-            merge_beneath=merge_beneath, at=at)
+            merge_beneath=merge_beneath, routing=routing,
+            at=at)
         if not writes:
             ops.sync(stock)
             ops.delete_branch(branch)
@@ -479,6 +576,7 @@ def _take_prepped(db, writer: DomainWriter,
                 "slot": _slot_of(ops.pool, stock),
                 "role": role,
                 "merge_beneath": merge_beneath,
+                "routing": routing,
                 "session": session}
     return None
 
@@ -513,13 +611,16 @@ def _taken_row(db, course: str) -> dict | None:
     with the role the take declared (GR #2361,
     slice 3), which the read-back carries as it
     stands — and the merge-beneath flag (slice 5),
-    carried the same way."""
+    carried the same way — and the routing the take
+    declared (slice 6), carried the same way."""
     rows = db.execute(
-        "SELECT path, role, merge_beneath FROM worktree_queue"
+        "SELECT path, role, merge_beneath, routing"
+        " FROM worktree_queue"
         " WHERE name = %s AND state = 'taken'"
         " ORDER BY taken_at DESC LIMIT 1",
         (course,),
     ).fetchall()
     return {"path": str(rows[0][0]),
             "role": str(rows[0][1] or ""),
-            "merge_beneath": bool(rows[0][2])} if rows else None
+            "merge_beneath": bool(rows[0][2]),
+            "routing": str(rows[0][3] or "")} if rows else None
