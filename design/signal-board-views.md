@@ -133,3 +133,55 @@ empty, and a row of zeroes would read a stillness into
 silence. Neither the view nor the figures adds an
 emission or a field — both are reads of the record as it
 stands.
+
+The **reimagining requirements** (the Author's,
+2026-12-28, recorded on GR #2020) govern what the
+graph must be able to draw, and the presentation
+layer must carry what they need before any drawing
+of them is designed:
+
+**Modes and gatherings stand in their own forms.**
+A Covening, a surface standing in co-orchestrator
+mode, and a surface standing as a pseudo desk are
+each represented on the graph **in their own form**
+— a surface drawn in the mode it stands in, not
+only in its home shape. A Covening is a gathering's
+own form, not a desk with more members. The mode
+forms' ground is the shapes corpus (GR #2286: the
+surfaces' shapes — Local · Cloud · Chat-only — with
+orchestration as a mode) and the purview
+amendment's carried form (PR #2273: a surface's
+purview follows the mode it stands in). What the
+layer must carry for a surface's standing mode and
+a gathering's standing to be drawable at all —
+the exit derivation; rows 178/182's absent labels;
+the presentation leg's lag; row 7's actor residue
+— stands among the reimagining course's first
+reads, beside these requirements.
+
+**The actual Surface art stands at the Surface
+entry points.** Each surface's own art (the
+Author's naming: Muse, Build, Bot logos) is
+carried at its entry point on the graph, in place
+of generic glyphs. The requirement records the
+place and the form; the art's sources are named on
+the record when the course takes it up.
+
+**Users stand on the graph as moving presences in
+livestream mode.** The Author's figure, and any
+user's, stands on the graph at the surface they
+are interacting with and moves as their interaction
+moves, in real time — the graph showing where its
+people are, not only where its workers are. The
+Author is drawn as a **user presence, never a desk
+or a worker**: she stands in the chain as the
+GitHub user and repo owner (her correction,
+2026-12-27), and the graph's form for her carries
+that standing, not a seat's. What the layer must
+carry for a user's current interaction to be
+drawable at all — the presence fact, its source,
+and its freshness — stands among the course's
+first reads beside the mode and gathering bearings:
+the course reads what presence signal the standing
+machinery holds or can hold before it designs the
+moving form.
