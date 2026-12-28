@@ -42,7 +42,12 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
     moving a taken row's ready / in_use / job_phase
     flags through the write side; exit also stating
     the next phase's role where it runs under another,
-    slice 3), or its standing state read off the
+    slice 3), its course-completion act (measure: the
+    finishing worker states its course's token cost,
+    standing on the routing measure's record, slice 6),
+    its comparison read (measures: the routing
+    measure read by routing, slice 6), or its
+    standing state read off the
     domain layer's worktree_queue. The cycle also
     carries the merge-beneath turn (slice 5): a main
     merge beneath a flagged job is pulled in the act,
@@ -53,7 +58,7 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
     The list reads rows and touches nothing."""
     from dataclasses import replace as _replace
 
-    from ..domainpool import DomainPool
+    from ..domainpool import DomainPool, read_routing_measures
     from ..worktreepool import PoolRefusal, load_config
 
     args = ctx.args
@@ -97,6 +102,7 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                             f"{'ready' if row['ready'] else 'awaiting prep'}, "
                             f"{'in use' if row['in_use'] else 'no worker in the tree'}"
                             f"{' — role ' + row['role'] if row['role'] else ''}"
+                            f"{' — routing ' + row['routing'] if row['routing'] else ''}"
                             f"{' — merge-beneath' if row['merge_beneath'] else ''}"
                             f"{' — a main merge conflict stands: ' + row['beneath_conflict'] if row['beneath_conflict'] else ''}")
                     else:
@@ -174,6 +180,74 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
             return _emit(ctx, Found(
                 lines=[miss], status="FAIL",
                 fields={"ok": False, "writes": writes}))
+        if action == "measures":
+            measures = read_routing_measures(db, repo)
+            lines = [
+                f"{m['routing']}: {m['jobs']} completed "
+                f"job(s), {m['token_cost']} tokens, "
+                f"{m['cost_per_job']:g} per completed job"
+                for m in measures
+            ] or ["no routing measure stands on the record"]
+            return _emit(ctx, Found(
+                lines=lines, status="PASS",
+                fields={"measures": measures}))
+        if action == "measure":
+            from ..domainwrite import DomainWriter
+
+            course = getattr(args, "course", None) or ""
+            if not course:
+                return _emit(ctx, Found(
+                    lines=["the measure act names its course "
+                           "(--course, the taken row's name)"],
+                    status="FAIL", fields={"ok": False}))
+            cost = getattr(args, "cost", None)
+            if cost is None:
+                return _emit(ctx, Found(
+                    lines=["the measure act states its cost "
+                           "(--cost, the course's token cost "
+                           "in tokens)"],
+                    status="FAIL", fields={"ok": False}))
+            if int(cost) < 0:
+                return _emit(ctx, Found(
+                    lines=[f"a course's token cost is a "
+                           f"non-negative count; this one "
+                           f"states {cost}"],
+                    status="FAIL", fields={"ok": False}))
+            writer = DomainWriter(db)
+            writes = writer.worktree_routing_measured(
+                course, int(cost))
+            if writes == ["worktree.routing_measured"]:
+                return _emit(ctx, Found(
+                    lines=[f"measured {course}: {cost} tokens "
+                           f"stand on the routing measure's "
+                           f"record"],
+                    status="PASS",
+                    fields={"writes": writes, "course": course,
+                            "cost": int(cost)}))
+            miss = {
+                "worktree.routing_no_take":
+                    f"no taken row stands under the course "
+                    f"{course}: the act names a course the "
+                    f"dispatch bound",
+                "worktree.routing_undeclared":
+                    f"{course} runs under no declared "
+                    f"routing: the measure is by routing, "
+                    f"and an unrouted course accumulates "
+                    f"none",
+                "worktree.routing_measure_standing":
+                    f"a measure already stands for "
+                    f"{course}: one course completes once, "
+                    f"and its measure is that completion's",
+                "worktree.routing_bad_cost":
+                    f"a course's token cost is a "
+                    f"non-negative count; this one states "
+                    f"{cost}",
+            }.get(writes[0] if writes else "",
+                  f"the measure act did not stand for "
+                  f"{course}")
+            return _emit(ctx, Found(
+                lines=[miss], status="FAIL",
+                fields={"ok": False, "writes": writes}))
         if not repo:
             return _emit(ctx, Found(
                 lines=[f"the {action} act names its repo "
@@ -218,6 +292,8 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 f"{len(result['cut_refused'])} item(s); "
                 f"session-refused "
                 f"{len(result['session_refused'])} item(s); "
+                f"routing-refused "
+                f"{len(result['routing_refused'])} item(s); "
                 f"{len(result['standing'])} standing",
             ]
             lines += [
@@ -244,6 +320,11 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 f"{r['refusal']}"
                 for r in result["session_refused"]
             ]
+            lines += [
+                f"routing refused: {r['path']} — "
+                f"{r['refusal']}"
+                for r in result["routing_refused"]
+            ]
             return _emit(ctx, Found(
                 lines=lines, status="PASS",
                 fields={
@@ -258,14 +339,18 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                     "cut_refused": len(result["cut_refused"]),
                     "session_refused":
                         len(result["session_refused"]),
+                    "routing_refused":
+                        len(result["routing_refused"]),
                     "refused": len(result["refused"]),
                     "standing": len(result["standing"]),
                 }))
         return _emit(ctx, Found(
             lines=[
                 f"no pool act is named {action!r}: the acts "
-                f"are prepare, release, cycle, list, and "
-                f"the phase acts enter, advance, exit — "
+                f"are prepare, release, cycle, list, the "
+                f"phase acts enter, advance, exit, the "
+                f"completion act measure, and the read "
+                f"measures — "
                 f"the assignment itself is the draw's act "
                 f"(domainassign), not the pool's",
             ],

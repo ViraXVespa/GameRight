@@ -1,0 +1,19 @@
+{
+ "baseline": "design/file-cap-baseline.json",
+ "kind": "bank",
+ "key": {
+  "path": "packages/gameright-signal/tests/test_domainpool_routings.py"
+ },
+ "entry": {
+  "path": "packages/gameright-signal/tests/test_domainpool_routings.py",
+  "bytes": 26229,
+  "raises": [
+   {
+    "from": null,
+    "to": 26229,
+    "reason": "The routing variable's growth (GR #2361, slice 6): the declared routing on the taken row, the prepper serving it, the routing measure's record and its comparison read, the new suite",
+    "issue": "#2361"
+   }
+  ]
+ }
+}

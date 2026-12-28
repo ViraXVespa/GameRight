@@ -137,7 +137,11 @@ class WorktreeWrites:
         # take likewise writes the merge-beneath flag
         # where the dispatch declared it (slice 5):
         # the queue pulls main beneath the job while
-        # the flag stands.
+        # the flag stands. And it writes the job's
+        # declared routing where the dispatch stated
+        # one (slice 6, the routing variable): the
+        # grouping the queue derives each phase's
+        # worker by.
         self.db.execute(
             "UPDATE worktree_queue SET state = 'taken', taken_at = %s,"
             " ready = 1, in_use = 0, job_phase = 0"
@@ -150,6 +154,13 @@ class WorktreeWrites:
                 "UPDATE worktree_queue SET role = %s"
                 " WHERE id = %s",
                 (role, row_id),
+            )
+        routing = str(_field(change, "routing") or "")
+        if routing:
+            self.db.execute(
+                "UPDATE worktree_queue SET routing = %s"
+                " WHERE id = %s",
+                (routing, row_id),
             )
         if _field(change, "merge_beneath"):
             self.db.execute(
@@ -178,6 +189,7 @@ class WorktreeWrites:
                        path: str, worker: str = "",
                        role: str = "",
                        merge_beneath: bool = False,
+                       routing: str = "",
                        at: float | None = None) -> list[str]:
         """The dispatch take's binding (GR #2246): the
         prepped row the take drew, re-keyed to its
@@ -199,7 +211,11 @@ class WorktreeWrites:
         one: the role the first phase runs under. And
         it writes the merge-beneath flag (slice 5)
         where the dispatch declared it: the queue pulls
-        main beneath the job while the flag stands. A
+        main beneath the job while the flag stands. And
+        it writes the job's declared routing (slice 6,
+        the routing variable) where the dispatch
+        declared one: the grouping the queue derives
+        each phase's worker by. A
         row that no longer stands prepped binds
         nothing: the take raced another take, and the
         empty return names it for the caller's refusal."""
@@ -211,11 +227,12 @@ class WorktreeWrites:
                 "UPDATE worktree_queue SET name = %s,"
                 " path = %s, state = 'taken', taken_at = %s,"
                 " ready = 1, in_use = 0, job_phase = 0,"
-                " role = %s, merge_beneath = %s"
+                " role = %s, merge_beneath = %s, routing = %s"
                 " WHERE id = %s AND state = 'prepped'"
                 " RETURNING id",
                 (name, path, stamp, str(role),
-                 1 if merge_beneath else 0, int(row_id)),
+                 1 if merge_beneath else 0, str(routing),
+                 int(row_id)),
             ).fetchone()
             if row is None:
                 return []

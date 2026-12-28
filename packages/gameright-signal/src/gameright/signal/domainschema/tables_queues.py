@@ -43,6 +43,17 @@ _TABLES_PART_2 = (
         # conflict's account, cleared by the pull or
         # the worker's own merge that resolves it.
         # Stock carries no flag, as it carries no job.
+        # The row also carries the job's declared
+        # routing (GR #2361, slice 6, the routing
+        # variable): the name of the routing its
+        # course runs under — the phase-to-worker
+        # grouping the dispatch's configuration
+        # declared, under which the queue's prep turn
+        # derives each phase's worker from the tree's
+        # own declared table. No check stands on it:
+        # the corpus's declared table judges the
+        # name, as it judges the role's. Stock
+        # carries no routing, as it carries no job.
         "name": "worktree_queue",
         "columns": (
             ("id", _IDENTITY),
@@ -58,6 +69,7 @@ _TABLES_PART_2 = (
             ("in_use", "SMALLINT NOT NULL DEFAULT 0"),
             ("job_phase", "BIGINT NOT NULL DEFAULT 0"),
             ("role", "TEXT NOT NULL DEFAULT ''"),
+            ("routing", "TEXT NOT NULL DEFAULT ''"),
             ("merge_beneath", "SMALLINT NOT NULL DEFAULT 0"),
             ("beneath_head", "TEXT NOT NULL DEFAULT ''"),
             ("beneath_conflict", "TEXT NOT NULL DEFAULT ''"),
@@ -97,6 +109,36 @@ _TABLES_PART_2 = (
             # request — exactly one.
             "CHECK (num_nonnulls(issue_id, pull_request_id) = 1)",
             "CHECK ((finished_at IS NULL) = (outcome IS NULL))",
+        ),
+        "twin": False,
+    },
+    {
+        # The routing variable's measure (GR #2361,
+        # slice 6): one row per completed job — the
+        # routing it ran under and the token cost its
+        # finishing worker stated at its completion,
+        # accumulated on the record for the
+        # comparison read the sweet spot is adopted
+        # on. Append-shaped like work_records: a
+        # measure is never edited, only read. One
+        # course completes once, and the measure is
+        # that completion's — the unique queue row
+        # states it in the table's shape. The Job it
+        # completed stands as it stood linked on the
+        # course's row. No twin: the record is its
+        # rows, as the Job's is.
+        "name": "routing_measures",
+        "columns": (
+            ("id", _IDENTITY),
+            ("routing", "TEXT NOT NULL"),
+            ("worktree_queue_id", "BIGINT NOT NULL REFERENCES worktree_queue(id)"),
+            ("job_id", "BIGINT REFERENCES work_records(id)"),
+            ("token_cost", "BIGINT NOT NULL"),
+            ("recorded_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": (
+            "UNIQUE (worktree_queue_id)",
+            "CHECK (token_cost >= 0)",
         ),
         "twin": False,
     },

@@ -164,12 +164,15 @@ from .worktreepool import (
     PoolChange, PoolConfig, PoolRefusal, WorktreeOps,
 )
 from .worktreepool.cuts import CutRefusal, apply_cut
+from .worktreepool.routings import (
+    RoutingRefusal, role_at_phase, routing_workers,
+)
 from .worktreepool.sessiondocs import (
     GATHER_ROLE, SessionRefusal, prepare_session_documents,
     standing_address,
 )
 
-__all__ = ["DomainPool", "read_queue"]
+__all__ = ["DomainPool", "read_queue", "read_routing_measures"]
 
 
 def _split_repo(repo: str) -> tuple[str, str]:
@@ -192,14 +195,18 @@ def read_queue(db, repo: str) -> list[dict]:
     stands), and its merge-beneath record (slice 5:
     the flag the dispatch declared, the head last
     pulled beneath, and a standing conflict's
-    account, each at its default where none stands)."""
+    account, each at its default where none stands),
+    and its declared routing (slice 6: the routing
+    its course runs under, the empty string where
+    none stands)."""
     owner, name = _split_repo(repo)
     rows = db.execute(
         "SELECT q.id, q.name, q.path, q.state, q.job_id,"
         " q.prepped_at, q.taken_at, w.name,"
         " wr.finished_at, q.ready, q.in_use, q.job_phase,"
         " q.role, wr.door,"
-        " q.merge_beneath, q.beneath_head, q.beneath_conflict"
+        " q.merge_beneath, q.beneath_head, q.beneath_conflict,"
+        " q.routing"
         " FROM worktree_queue q"
         " JOIN repositories r ON r.id = q.repository_id"
         " LEFT JOIN work_records wr ON wr.id = q.job_id"
@@ -229,8 +236,43 @@ def read_queue(db, repo: str) -> list[dict]:
             "merge_beneath": int(r[14]),
             "beneath_head": str(r[15] or ""),
             "beneath_conflict": str(r[16] or ""),
+            "routing": str(r[17] or ""),
         }
         for r in rows
+    ]
+
+
+def read_routing_measures(db, repo: str = "") -> list[dict]:
+    """The routing measure's comparison read
+    (GR #2361, slice 6): the record read by routing —
+    for each routing, the completed jobs counted,
+    their token costs summed, and the cost per
+    completed job (the measure the design names,
+    token cost per completed job, by routing) — the
+    evidence the sweet spot is adopted on. Narrowed
+    to one repository where one is named, through
+    the course rows the measures stand against."""
+    query = (
+        "SELECT m.routing, COUNT(*),"
+        " COALESCE(SUM(m.token_cost), 0)"
+        " FROM routing_measures m"
+        " JOIN worktree_queue q ON q.id = m.worktree_queue_id"
+        " JOIN repositories r ON r.id = q.repository_id"
+    )
+    params: list = []
+    if repo:
+        owner, name = _split_repo(repo)
+        query += " WHERE r.owner = %s AND r.name = %s"
+        params = [owner, name]
+    query += " GROUP BY m.routing ORDER BY m.routing"
+    return [
+        {
+            "routing": str(r[0]),
+            "jobs": int(r[1]),
+            "token_cost": int(r[2]),
+            "cost_per_job": int(r[2]) / int(r[1]),
+        }
+        for r in db.execute(query, params).fetchall()
     ]
 
 
@@ -479,7 +521,21 @@ class DomainPool:
         where one stands), and the write
         side stands ``ready``
         again, its NOTIFY waking the worker that waits
-        on it. A row whose tree does not stand is left
+        on it. Where the row carries a declared
+        routing (slice 6, the routing variable), the
+        phase's worker is derived from the routing the
+        tree's own corpus declares — the worker whose
+        step run contains the standing ``job_phase`` —
+        and the prep serves that worker: the cut to
+        its role, the session documents where its role
+        is the Gather role, and the derived role
+        standing on the row in the prep act itself. A
+        derivation the corpus refuses leaves the row
+        unready, its refusal named in the turn's acts
+        beside the cut's; a row standing past its
+        routing's last step stands at its course's
+        end and is left for the reap, nothing prepped
+        for a phase the routing does not carry. A row whose tree does not stand is left
         standing as it is (the stranded class's ground,
         not the prep's); a row whose cut the corpus
         refuses is left unready, its refusal named in
@@ -500,19 +556,37 @@ class DomainPool:
             if not Path(path).exists() \
                     or not ops.current_branch(path):
                 continue
-            if row["role"]:
+            role = row["role"]
+            if row["routing"]:
                 try:
-                    apply_cut(path, row["role"],
+                    workers = routing_workers(
+                        path, row["routing"])
+                except RoutingRefusal as refusal:
+                    acts.append({
+                        "action": "routing_refused",
+                        "path": path,
+                        "routing": row["routing"],
+                        "job_phase": row["job_phase"],
+                        "refusal": str(refusal)})
+                    continue
+                derived = role_at_phase(
+                    workers, row["job_phase"])
+                if derived is None:
+                    continue
+                role = derived
+            if role:
+                try:
+                    apply_cut(path, role,
                               row["job_phase"])
                 except CutRefusal as refusal:
                     acts.append({
                         "action": "cut_refused",
                         "path": path,
-                        "role": row["role"],
+                        "role": role,
                         "job_phase": row["job_phase"],
                         "refusal": str(refusal)})
                     continue
-            if row["role"] == GATHER_ROLE:
+            if role == GATHER_ROLE:
                 standing = standing_address(path)
                 if standing is not None:
                     door, job = standing
@@ -534,7 +608,7 @@ class DomainPool:
                             "refusal": str(refusal)})
                         continue
             writes = self.writer.worktree_phase_prepared(
-                row["id"])
+                row["id"], role if row["routing"] else "")
             if writes == ["worktree.phase_prepared"]:
                 acts.append({"action": "phase_prepped",
                              "path": path,
@@ -682,6 +756,8 @@ class DomainPool:
                        if a["action"] == "cut_refused"]
         session_refused = [a for a in prep_turns
                            if a["action"] == "session_refused"]
+        routing_refused = [a for a in prep_turns
+                           if a["action"] == "routing_refused"]
         result = {
             "repo": repo, "reaped": reaped,
             "refused": refused, "prepared": prepared,
@@ -691,6 +767,7 @@ class DomainPool:
             "phase_prepped": phase_prepped,
             "cut_refused": cut_refused,
             "session_refused": session_refused,
+            "routing_refused": routing_refused,
             "standing": self.state(repo),
         }
         self.db.commit()

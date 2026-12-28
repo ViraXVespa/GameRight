@@ -125,6 +125,21 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     # the corpus's declared table judges the name.
     "ALTER TABLE worktree_queue"
     " ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT ''",
+    # The declared routing (GR #2361, slice 6, the
+    # routing variable), on a database that already
+    # stands, in the same form: a taken
+    # worktree_queue row carries the routing its
+    # course runs under, the name the queue derives
+    # each phase's worker by. On a fresh database
+    # the spec already stated it. No check joins
+    # it: the corpus's declared table judges the
+    # name. (The routing measure's table is new
+    # whole in the spec — the adoption's CREATE
+    # TABLE IF NOT EXISTS stands it, and no column
+    # ensures are owed for a table that does not
+    # yet stand.)
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS routing TEXT NOT NULL DEFAULT ''",
     # The merge-beneath flag and its record on a
     # database that already stands (GR #2361,
     # slice 5): a taken worktree_queue row carries
