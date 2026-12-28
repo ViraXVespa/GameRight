@@ -201,27 +201,30 @@ class DomainServeReads:
     def deliveries(self, desk: str | None) -> list[dict]:
         """The outbox rows standing undelivered, for one
         desk or every desk — the wake form's one question,
-        on the domain deliveries table."""
+        on the domain deliveries table. Each row carries
+        its ask whole (GR #2448): what the delivery asks
+        its addressed surface to take up, or None in the
+        notice form, a delivery that asks for nothing."""
         db = self._connect()
         try:
             if desk:
                 rows = db.execute(
-                    "SELECT id, desk, kind, summary, refs, created_at"
+                    "SELECT id, desk, kind, summary, ask, refs, created_at"
                     " FROM deliveries WHERE desk = %s"
                     " AND delivered_at IS NULL ORDER BY id",
                     (desk,)).fetchall()
             else:
                 rows = db.execute(
-                    "SELECT id, desk, kind, summary, refs, created_at"
+                    "SELECT id, desk, kind, summary, ask, refs, created_at"
                     " FROM deliveries WHERE delivered_at IS NULL"
                     " ORDER BY id").fetchall()
         finally:
             db.close()
         return [
             {"id": row_id, "desk": desk_name, "kind": kind,
-             "summary": summary, "refs": _decode_refs(refs),
+             "summary": summary, "ask": ask, "refs": _decode_refs(refs),
              "created_at": created_at.timestamp() if created_at else None}
-            for row_id, desk_name, kind, summary, refs, created_at in rows
+            for row_id, desk_name, kind, summary, ask, refs, created_at in rows
         ]
 
     def ack_deliveries(self, ids: list[int], desk: str | None = None) -> int:

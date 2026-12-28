@@ -14,12 +14,19 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     route was a hand-written row. The row's shape
     is the consumers' own; the read layer's
     presentation trigger wakes the addressed
-    desk's listener on the insert. The DSN comes
+    desk's listener on the insert. --ask carries
+    what the delivery asks its addressed surface
+    to take up, in plain words (issue #2448); no
+    --ask carries the notice form — the delivery
+    asks for nothing and is filed quietly by
+    design — and the write's answer names the
+    form the row stands in. The DSN comes
     from --dsn, from a deployment that declares
     the domain layer, or from the DSN environment
     variable; it is never printed."""
     desk = str(getattr(ctx.args, "desk", "") or "").strip()
     summary = str(getattr(ctx.args, "summary", "") or "").strip()
+    ask = str(getattr(ctx.args, "ask", "") or "").strip() or None
     kind = str(getattr(ctx.args, "kind", "") or "").strip() \
         or "desk.notice"
     if not desk or not summary:
@@ -53,18 +60,21 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     try:
         from ..domainwrite.deliveries import write_delivery
 
-        row = write_delivery(db, desk, kind, summary, refs)
+        row = write_delivery(db, desk, kind, summary, refs, ask)
         db.commit()
+        form = "ask carried" if row[4] else "notice form, no ask"
         return _emit(ctx, Found(
             lines=[f"the delivery stands addressed: "
                    f"row {row[0]} to desk {row[1]}, "
-                   f"kind {row[2]} — standing in its "
+                   f"kind {row[2]}, {form} — standing in its "
                    f"pending set until its listener's "
                    f"ack marks it delivered"],
             status="PASS",
             fields={"ok": True, "delivery_id": row[0],
                     "desk": row[1], "kind": row[2],
-                    "delivered_at": row[5]}))
+                    "ask": row[4],
+                    "form": "ask" if row[4] else "notice",
+                    "delivered_at": row[6]}))
     except Exception as exc:
         return _emit(ctx, Found(
             lines=[f"the delivery write failed: {exc}"],

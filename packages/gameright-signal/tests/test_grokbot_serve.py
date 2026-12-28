@@ -50,10 +50,10 @@ class _MemDomainDB:
                 row["alive"] = bool(alive)
                 row["last_seen"] = ts
             return _MemCursor(rowcount=1)
-        if s.startswith("SELECT id, desk, kind, summary, refs, created_at FROM deliveries"):
+        if s.startswith("SELECT id, desk, kind, summary, ask, refs, created_at FROM deliveries"):
             desk = params[0] if params else None
             rows = [
-                (d["id"], d["desk"], d["kind"], d["summary"], d["refs"], d["created_at"])
+                (d["id"], d["desk"], d["kind"], d["summary"], d.get("ask"), d["refs"], d["created_at"])
                 for d in self.deliveries
                 if d["delivered_at"] is None and (desk is None or d["desk"] == desk)
             ]
@@ -94,6 +94,7 @@ class TestDomainServeObservationsAndDeliveries(unittest.TestCase):
         now = datetime.datetime(2026, 12, 27, 13, 0, tzinfo=datetime.timezone.utc)
         db.deliveries = [
             {"id": 1, "desk": "signal", "kind": "wake", "summary": "check PR",
+             "ask": "Take up the PR and answer on its card.",
              "refs": {"pr": 2250}, "created_at": now, "delivered_at": None},
             {"id": 2, "desk": "other", "kind": "wake", "summary": "other desk",
              "refs": '{"issue":9}', "created_at": now, "delivered_at": None},
@@ -154,6 +155,10 @@ class TestDomainServeObservationsAndDeliveries(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertEqual(len(body["deliveries"]), 1)
                 self.assertEqual(body["deliveries"][0]["refs"], {"pr": 2250})
+                # The read carries the row's ask whole (GR #2448)
+                self.assertEqual(
+                    body["deliveries"][0]["ask"],
+                    "Take up the PR and answer on its card.")
 
                 # Desk-scoped ack ignores rows belonging to another desk
                 status, ack = client.call("POST", "/deliveries/ack", {"ids": [1, 2], "desk": "signal"})

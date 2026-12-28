@@ -19,7 +19,12 @@ from the rows the machinery derives, and the
 read layer's presentation trigger wakes the
 listener on the insert as it does on any
 deliveries change. The caller owns the
-transaction."""
+transaction. The write carries the delivery's
+ask (GR #2448): what the delivery asks its
+addressed surface to take up, in plain words —
+no ask carries the notice form, a delivery that
+asks for nothing and is filed quietly by
+design."""
 
 import json
 
@@ -29,27 +34,31 @@ import json
 #: JSON — the consumers' insert, standing as the
 #: write side's own act.
 _DELIVERY_WRITE = (
-    "INSERT INTO deliveries (desk, kind, summary, refs)"
-    " VALUES (%s, %s, %s, %s) RETURNING id"
+    "INSERT INTO deliveries (desk, kind, summary, ask, refs)"
+    " VALUES (%s, %s, %s, %s, %s) RETURNING id"
 )
 
 
 def write_delivery(db, desk: str, kind: str, summary: str,
-                   refs):
+                   refs, ask: str | None = None):
     """Write one addressed delivery and read the
     row back as the act's evidence: (id, desk,
-    kind, summary, refs, delivered_at) — the
+    kind, summary, ask, refs, delivered_at) — the
     row standing in the addressed desk's pending
     set, delivered_at None until its listener's
-    ack marks it. The caller owns the transaction
-    — the write stands or falls with the caller's
-    commit, in the write side's standing form."""
+    ack marks it. The ask is what the delivery
+    asks its addressed surface to take up, in
+    plain words; None carries the notice form.
+    The caller owns the transaction — the write
+    stands or falls with the caller's commit, in
+    the write side's standing form."""
     row = db.execute(
         _DELIVERY_WRITE,
-        (desk, kind, summary, json.dumps(refs, sort_keys=True)),
+        (desk, kind, summary, ask,
+         json.dumps(refs, sort_keys=True)),
     ).fetchone()
     return db.execute(
-        "SELECT id, desk, kind, summary, refs, delivered_at"
+        "SELECT id, desk, kind, summary, ask, refs, delivered_at"
         " FROM deliveries WHERE id = %s",
         (row[0],),
     ).fetchone()

@@ -64,13 +64,20 @@ _TABLES_PART_3 = (
         # marked delivered, deletable. Built because the
         # design's settled mechanism names it; it stands
         # questioned with its two siblings on the card's
-        # face, as the module head records.
+        # face, as the module head records. The ask
+        # (GR #2448): what the delivery asks its
+        # addressed surface to take up, in plain words —
+        # NULL carries the notice form, a delivery that
+        # asks for nothing and is filed quietly by
+        # design; standing rows stand ask-less as
+        # history.
         "name": "deliveries",
         "columns": (
             ("id", _IDENTITY),
             ("desk", "TEXT NOT NULL"),
             ("kind", "TEXT NOT NULL"),
             ("summary", "TEXT NOT NULL DEFAULT ''"),
+            ("ask", "TEXT"),
             ("refs", "JSONB NOT NULL DEFAULT '{}'::jsonb"),
             ("created_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
             ("delivered_at", "TIMESTAMPTZ"),
