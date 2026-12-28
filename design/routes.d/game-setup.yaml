@@ -4,3 +4,7 @@ jobs:
   new-project: docs/game-setup/brand-new-project.md
   godot-side: docs/game-setup/godot-side.md
   boundaries: docs/game-setup/where-depthdriver-begins.md
+  install-toolsets: docs/game-setup/install-toolsets.md
+  repo-carries: docs/game-setup/game-repo-carries.md
+  changelog-machinery: docs/game-setup/changelog-machinery.md
+  not-provided: docs/game-setup/not-provided.md

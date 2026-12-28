@@ -20,9 +20,13 @@ class AddressedDeliverySenderPostgresTests(unittest.TestCase):
     in the delivery row — a surfaces-table key,
     resolved against the surfaces table by the write
     and refused whole when the key does not stand
-    enrolled; a write naming no sender stands as it
-    did before the sender stood. Against one scratch
-    database, in the domain suites' form."""
+    enrolled; a write naming no sender stands
+    sender-less. The family's writes stand addressed
+    since the crossing's end (GR #2271, slice 4):
+    their sender cases stand beside an enrolled
+    address, the desk in each row the address's
+    resolution. Against one scratch database, in
+    the domain suites' form."""
 
     _scratch = "gr_delivery_test_sender"
 
@@ -70,6 +74,34 @@ class AddressedDeliverySenderPostgresTests(unittest.TestCase):
             ("0" * 64, key))
         self.db.commit()
 
+    def _enroll_oidc(self, key):
+        # The cloud-oidc row's enrolled form: its
+        # claims standing beside the stamp, as the
+        # check's second alternative requires.
+        self.db.execute(
+            "UPDATE surfaces SET enrolled_at = now(),"
+            " subject = 'user:1', audience = 'serve',"
+            " repos = ARRAY['ViraXVespa/GameRight']"
+            " WHERE key = %s",
+            (key,))
+        self.db.commit()
+
+    def _enroll_personas_of(self, host):
+        # The host's personas enrol by the registry's
+        # own act — the stamp verify fires on the
+        # host's verified presentation.
+        import psycopg
+
+        from gameright.signal.surfaceauth.registry import (
+            SurfaceRows)
+
+        rows = SurfaceRows(lambda: psycopg.connect(self.dsn))
+        return rows.enroll_personas(host)
+
+    def _address_refactorer(self):
+        self._enroll("grok-bot")
+        self.assertTrue(self._enroll_personas_of("grok-bot"))
+
     def _rows(self):
         return self.db.execute(
             "SELECT id, desk, sender FROM deliveries"
@@ -77,10 +109,11 @@ class AddressedDeliverySenderPostgresTests(unittest.TestCase):
 
     def test_a_write_with_an_enrolled_sender_stands(self):
         self._enroll("muse")
+        self._address_refactorer()
         row = write_delivery(
-            self.db, "Refactorer", "desk.notice",
+            self.db, "desk.notice",
             "The direct talk, in its cured form.", {},
-            sender="muse")
+            sender="muse", addressee="refactorer")
         self.db.commit()
         self.assertEqual(row[6], "muse")
         self.assertEqual(self._rows(), [(row[0], "Refactorer", "muse")])
@@ -96,12 +129,15 @@ class AddressedDeliverySenderPostgresTests(unittest.TestCase):
                 return psycopg.connect(self.dsn)
 
         self._enroll("muse")
+        self._address_refactorer()
         write_delivery(
-            self.db, "Refactorer", "desk.notice",
-            "Who spoke stands on the row.", {}, sender="muse")
+            self.db, "desk.notice",
+            "Who spoke stands on the row.", {},
+            sender="muse", addressee="refactorer")
         write_delivery(
-            self.db, "Refactorer", "desk.notice",
-            "A crossing-form row, sender-less.", {})
+            self.db, "desk.notice",
+            "A row standing sender-less.", {},
+            addressee="refactorer")
         self.db.commit()
         pending = _Reads().deliveries("Refactorer")
         self.assertEqual(
@@ -113,18 +149,19 @@ class AddressedDeliverySenderPostgresTests(unittest.TestCase):
         # does not.
         with self.assertRaises(UnenrolledSender):
             write_delivery(
-                self.db, "Refactorer", "desk.notice",
+                self.db, "desk.notice",
                 "Speech in an unenrolled name.", {},
-                sender="grok-cli")
+                sender="grok-cli", addressee="refactorer")
         self.db.rollback()
         self.assertEqual(self._rows(), [])
 
     def test_a_key_with_no_surfaces_row_is_refused_whole(self):
         with self.assertRaises(UnenrolledSender):
             write_delivery(
-                self.db, "Refactorer", "desk.notice",
+                self.db, "desk.notice",
                 "Speech in a name that stands nowhere.", {},
-                sender="no-such-surface")
+                sender="no-such-surface",
+                addressee="refactorer")
         self.db.rollback()
         self.assertEqual(self._rows(), [])
 
@@ -136,15 +173,18 @@ class AddressedDeliverySenderPostgresTests(unittest.TestCase):
         self.db.commit()
         with self.assertRaises(UnenrolledSender):
             write_delivery(
-                self.db, "Refactorer", "desk.notice",
-                "Speech after revocation.", {}, sender="muse")
+                self.db, "desk.notice",
+                "Speech after revocation.", {}, sender="muse",
+                addressee="refactorer")
         self.db.rollback()
         self.assertEqual(self._rows(), [])
 
-    def test_a_write_without_a_sender_stands_as_it_did(self):
+    def test_a_write_without_a_sender_stands_sender_less(self):
+        self._enroll_oidc("grok-build")
         row = write_delivery(
-            self.db, "Grok Build", "desk.notice",
-            "The crossing's form, unchanged.", {})
+            self.db, "desk.notice",
+            "Addressed, and sender-less.", {},
+            addressee="grok-build")
         self.db.commit()
         self.assertIsNone(row[6])
         self.assertEqual(self._rows(), [(row[0], "Grok Build", None)])
@@ -180,8 +220,10 @@ class AddressedDeliverySenderPostgresTests(unittest.TestCase):
         # an enrolled sender writes, a ghost is
         # refused by the reference.
         self._enroll("muse")
+        self._address_refactorer()
         row = write_delivery(
-            self.db, "Refactorer", "desk.notice",
-            "The standing schema, cured whole.", {}, sender="muse")
+            self.db, "desk.notice",
+            "The standing schema, cured whole.", {},
+            sender="muse", addressee="refactorer")
         self.db.commit()
         self.assertEqual(row[6], "muse")

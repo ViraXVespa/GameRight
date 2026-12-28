@@ -86,11 +86,10 @@ own: a delivery addressed to the original sender,
 the original delivery's id in its refs, presented
 in the addressed surface's pending set as a
 delivery — the card post remains the public record
-of an exchange, no longer its channel. Until the
-course's slices land, the desk-addressed write
-stands as the crossing's form; the crossing's end
-retires it — no two forms of one system maintained
-in parallel. **The course's first slice stands
+of an exchange, no longer its channel. The
+desk-addressed write stood as the crossing's form
+until the crossing's end retired it — no two forms
+of one system maintained in parallel. **The course's first slice stands
 landed**: the sender stands in the delivery row —
 the write resolves a named sender against the
 surfaces table and refuses a key that does not
@@ -169,8 +168,29 @@ undelivered rows standing in a persona's name,
 read by that name — so Bot's routines take
 deliveries addressed to their personas in the
 personas' own names. The crossing's end (the
-fourth slice) stands as priced above, unstained
-by this landing.
+fourth slice) stands landed in its own statement
+below.
+
+**The course's fourth slice stands landed — the
+crossing's end**: the write takes its address
+alone. `write_delivery` names no desk: a write
+names an enrolled addressee or answers a standing
+delivery, the desk derived at the write from the
+address's own row, and a write naming neither
+refuses whole under its named refusal — the desk
+is the address's resolution, never its substitute.
+The standing write takes `--to` or `--reply-to`
+and refuses a call naming neither in plain words;
+the retired `--desk` argument stands nowhere in
+the registry. The one machinery derivation that
+rode the addressed write writes its discharge
+notice by its own insert in the consumers' shape,
+its rows standing exactly as they stood. Standing
+rows written address-less before the address stood
+stand as history, read by the desk they carry.
+Every standing caller of the write stands in the
+address form; the retired form stands nowhere in
+the write, the command, or the specimens.
 
 **The delivery form's ask (GR #2448).**
 A delivery carries its ask: what the delivery
@@ -249,12 +269,10 @@ The desk route reads the deliveries addressed to this
 surface's own desk, Grok CLI, or to a layer desk it
 is sitting: GameRight, DepthDriver, WhatDwellsBelow.
 Main routes, and the owner is not a desk. That read
-is the direct-address form's routing resolution
-standing in its crossing shape: the settled address
-is the enrolled surface or persona key, and the
-desk read is how the address resolves to this
-surface's standing listener until the crossing's
-end (the direct-address passage above). The
+is the direct-address form's routing resolution:
+the settled address is the enrolled surface or
+persona key, and the desk read is how the address
+resolves to this surface's standing listener. The
 exception route reads the wakes addressed to the owner
 by name, and its purview is the workers and cards in
 this surface's own observations.

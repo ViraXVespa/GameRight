@@ -14,8 +14,24 @@ from __future__ import annotations
   Named here so the family's silence is a stated form,
   not an oversight.
 """
+import json
+
 from .. import claiming, domainwake
-from .deliveries import write_delivery
+
+
+#: The discharge's notice, in the consumers' own
+#: insert form (GR #2271, slice 4): the discharge
+#: is a derivation, not an addressed write — its
+#: notice stands addressed to the waiting desk the
+#: wake's refs name, in the same shape its sibling
+#: derivations (the board, refill, and wiring
+#: passes) write their rows, and the addressed
+#: write holds only addressed writes since the
+#: crossing's end retired the desk-addressed form.
+_DISCHARGE_NOTICE = (
+    "INSERT INTO deliveries (desk, kind, summary, refs)"
+    " VALUES (%s, %s, %s, %s) RETURNING id"
+)
 
 
 def _refs_dict(refs) -> dict:
@@ -217,12 +233,17 @@ class WakeDischargeWrites:
                 member_ref = (f"{repo}#{number}"
                               if repo and number is not None
                               else str(member))
-                write_delivery(
-                    self.db, desk, "desk.notice",
-                    f"{member_ref} can proceed: it stood blocked"
-                    f" by {blocker_ref}, which {ending}",
-                    {"issue": member_ref, "blocker": blocker_ref,
-                     "cleared_by": how})
+                self.db.execute(
+                    _DISCHARGE_NOTICE,
+                    (desk, "desk.notice",
+                     f"{member_ref} can proceed: it stood"
+                     f" blocked by {blocker_ref}, which"
+                     f" {ending}",
+                     json.dumps(
+                         {"issue": member_ref,
+                          "blocker": blocker_ref,
+                          "cleared_by": how},
+                         sort_keys=True)))
                 writes.append("delivery.block-cleared")
             domainwake.dispose_wake_in(
                 self.db, int(wake_id), "acted", reason=reason)
