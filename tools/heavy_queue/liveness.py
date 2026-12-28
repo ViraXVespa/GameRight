@@ -4,7 +4,7 @@ import sys
 
 
 def _stamp_supported():
-    return sys.platform.startswith("linux") or os.name == "nt"
+    return sys.platform.startswith("linux") or sys.platform == "darwin" or os.name == "nt"
 
 
 def _proc_stamp(pid):
@@ -18,7 +18,29 @@ def _proc_stamp(pid):
             return None
     if os.name == "nt":
         return _win_creation_stamp(pid)
+    if sys.platform == "darwin":
+        info = _mac_info(pid)
+        return None if info is None else info[1]
     return None
+
+
+def _mac_info(pid):  # pragma: no cover - macOS only
+    """(status, start in microseconds) from libproc's
+    proc_bsdinfo, or None when the process is not there."""
+    import ctypes
+    import struct
+
+    try:
+        lib = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+    except OSError:
+        return None
+    buf = ctypes.create_string_buffer(136)
+    # The argument 1 asks libproc to answer for zombies too.
+    if lib.proc_pidinfo(pid, 3, ctypes.c_uint64(1), buf, 136) != 136:
+        return None
+    status = struct.unpack_from("=I", buf, 4)[0]
+    sec, usec = struct.unpack_from("=QQ", buf, 120)
+    return status, sec * 1_000_000 + usec
 
 
 def _proc_state(pid):
@@ -102,6 +124,9 @@ def _stands_dead(pid):
         return _proc_state(pid) in ("Z", "X")
     if os.name == "nt":
         return _win_exited(pid)
+    if sys.platform == "darwin":
+        info = _mac_info(pid)
+        return info is not None and info[0] == 5
     return False
 
 

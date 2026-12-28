@@ -5,7 +5,7 @@ import sys
 import time
 from pathlib import Path
 from . import home
-from .home import CLASSES, all_jobs, die, load_job, locked, new_job_id, now_iso, save_job
+from .home import CLASSES, all_jobs, die, load_job, locked, new_job_id, now_iso, queue_order, save_job
 from .journal import _hands_name, age_text
 from .needs import cancel_jobs, landing_selection
 from .runner import ensure_runner, spawn_run_one
@@ -60,6 +60,8 @@ def submit(args):
     if desk:
         job["desk"] = desk
     with locked():
+        job["created_at"] = now_iso()
+        job["seq"] = max((j.get("seq", 0) for j in all_jobs()), default=0) + 1
         save_job(job)
     print(job["id"])
     if settings["enforcement"] == "off":
@@ -139,7 +141,7 @@ def status(args):
     if not running:
         print("running: none")
     waiting = [j for j in jobs if j.get("status") == "waiting"]
-    waiting.sort(key=lambda j: (j["created_at"], j["id"]))
+    waiting.sort(key=queue_order)
     print(f"waiting ({len(waiting)}):")
     for i, j in enumerate(waiting, 1):
         waited = f"— waiting {age_text(j['created_at'])}"
