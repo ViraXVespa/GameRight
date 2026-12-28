@@ -128,16 +128,26 @@ Read when: signal — The verification state (GR #1579)
   An issue carrying none stands under pool
   `unsorted` — the absence pictured, never
   defaulted into a method its labels did not
-  name. **The finding the slice states:** no
-  card on the board carries a method label yet,
-  in any form — the labels are set at issue
+  name. **The finding the slice states, and
+  its cure:** no card on the board carried a
+  method label when the slice read it, in any
+  form — the labels are set at issue
   creation/update under the triage
-  configuration, and their adoption there is
+  configuration, and their adoption there was
   that configuration's act, named here as the
-  pools' standing remainder; until it stands,
-  the live derivation reads every in-verification
-  issue as unsorted, which is the truth it
-  should read. `signal verify pools` reads the
+  pools' standing remainder. The adoption
+  stands landed (this card's remainder, in the
+  clearing batch of 2026-12-28): the filing
+  form states the family
+  (`protocol/filing-fields.md` — the
+  verification family, beside the posture
+  family), and the three labels stand on the
+  board in the families' standing form. The
+  derivation now reads what triage sets; an
+  in-verification issue carrying no method
+  label still reads unsorted — the absence
+  pictured, which is the truth it should
+  read. `signal verify pools` reads the
   pools as they stand, narrowed by repo or pool.
 
   **The triage-mistake record** — the house's
