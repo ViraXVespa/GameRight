@@ -37,18 +37,15 @@ cases:
   default-fonts:
     covers: [media-books, media-clips]
     why: "default media fonts resolve on this platform"
-    known: ["macos=ViraXVespa/GameRight#2364"]
     tests: [tests/platform_checks.py::Fonts]
   caption:
     covers: [media-clips]
     why: "a caption draws with this platform's ffmpeg"
-    known: ["macos=ViraXVespa/GameRight#2365"]
     tests: [tests/platform_checks.py::Caption]
     needs: [ffmpeg]
   frame-extraction:
     covers: [media-clips]
     why: "frames extract with this platform's ffmpeg"
-    known: ["macos=ViraXVespa/GameRight#2366", "windows=ViraXVespa/GameRight#2366"]
     tests: [tests/platform_checks.py::Frames]
     needs: [ffmpeg]
   process-table:
@@ -153,7 +150,6 @@ cases:
   media-clips:
     covers: [media-clips]
     why: "clip edits and composed edits render with this platform's ffmpeg"
-    known: ["macos=ViraXVespa/GameRight#2365"]
     needs: [ffmpeg]
     tests:
       - packages/gameright-media/tests/test_media_clip.py
@@ -171,7 +167,6 @@ cases:
   media-frames:
     covers: [media-clips, media-review]
     why: "frame extraction and freeze scans read clips with this platform's ffmpeg"
-    known: ["macos=ViraXVespa/GameRight#2366", "windows=ViraXVespa/GameRight#2366"]
     needs: [ffmpeg]
     tests:
       - packages/gameright-media/tests/test_media_frames.py
@@ -181,7 +176,6 @@ cases:
   media-books:
     covers: [media-books, media-animatic]
     why: "panel books and animatics render with this platform's fonts"
-    known: ["macos=ViraXVespa/GameRight#2364"]
     needs: [ffmpeg]
     tests:
       - packages/gameright-media/tests/test_panelbook.py

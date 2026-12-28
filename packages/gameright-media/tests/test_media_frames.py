@@ -63,7 +63,7 @@ class TestFramesCommand(unittest.TestCase):
         subprocess.run(
             ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
              "-i", str(self.vid), "-vf", "select='eq(n\\,10)'",
-             "-vsync", "vfr", "-frames:v", "1", str(direct)],
+             "-fps_mode", "vfr", "-frames:v", "1", str(direct)],
             check=True, capture_output=True, text=True,
         )
         self.assertEqual(digest(self.out / "vid-mid.png"), digest(direct))
