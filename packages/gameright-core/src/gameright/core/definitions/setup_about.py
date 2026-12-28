@@ -113,3 +113,7 @@ def register_setup_about(registry: Registry) -> None:
             posture=read_form((("check", True),), "the hook check", specimens=({}, {"check": True})),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_setup_about

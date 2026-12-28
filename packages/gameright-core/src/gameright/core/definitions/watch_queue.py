@@ -42,3 +42,7 @@ def register_watch_queue(registry: Registry) -> None:
     ),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_watch_queue

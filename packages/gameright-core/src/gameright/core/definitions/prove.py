@@ -66,3 +66,7 @@ def register_prove(registry: Registry) -> None:
             ),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_prove

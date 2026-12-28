@@ -47,3 +47,7 @@ def register_status_friction_scrape(registry: Registry) -> None:
         "the scrape, without its records", specimens=({"record": "hit"}, {})),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_status_friction_scrape

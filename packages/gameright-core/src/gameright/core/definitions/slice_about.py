@@ -80,3 +80,7 @@ def register_slice_about(registry: Registry) -> None:
             posture=stand_down("The slice plan surface", "its card writes"),
         )
     )
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_slice_about

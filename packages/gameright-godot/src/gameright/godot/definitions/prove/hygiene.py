@@ -105,3 +105,12 @@ def register_release(registry: Registry) -> None:
             access="read",
         )
     )
+
+def register(registry: Registry) -> None:
+    """The definitions composition entry (GR #2460): this
+    module's own register functions, in the order the retired
+    chain called them."""
+    _register_hygiene(registry)
+    register_chunk_finish(registry)
+    register_release(registry)
+

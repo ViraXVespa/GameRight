@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry, DRY, DRY_FORM, flag, read_form, stand_down, value
+from gameright.core.registry import Arg, Command, Registry, DRY, DRY_FORM, flag, module_registrars, read_form, stand_down, value
 
 from gameright.core.definitions import register_about
-
-from .definitions_book import register_panelbook
-from .definitions_capture import register_capture
 
 root_arg = Arg("root", help="Tree to look in (default: the working directory's project tree).")
 
@@ -129,10 +126,12 @@ def register(registry: Registry) -> None:
     posture=stand_down(
         "The media composite surface", "its composite build", specimens=({}, {"verify": "still.png"}))))
 
-    register_capture(registry); register_panelbook(registry)
-
-    from gameright.media.definitions_verify import register_verify
-
-    register_verify(registry, root_arg)
+    # The sibling definitions modules compose by discovery
+    # (GR #2207's ledger, entry 7; GR #2460): every
+    # ``definitions_*`` module in this package exposing
+    # ``register`` is composed in module-name order; the
+    # hand-kept call list retired with that build.
+    for module_register in module_registrars(__package__, prefix="definitions_"):
+        module_register(registry)
 
     register_about(registry, "media")

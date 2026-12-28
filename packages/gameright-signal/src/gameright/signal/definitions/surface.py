@@ -43,3 +43,7 @@ def _register_7(registry: Registry) -> None:
         "The signal surface enrolment", "its surface enrolment and revocation",
         specimens=({"action": "enroll"}, {"action": "list"})),
     ))
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = _register_7
