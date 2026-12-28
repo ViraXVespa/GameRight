@@ -219,5 +219,14 @@ class ConnectionNamingPostgresTests(unittest.TestCase):
         read = serve._connect()
         self._conns.append(read)
         self.assertEqual(self._server_name(read), "serve-read")
-        PresentationRefresher(read)
-        self.assertEqual(self._server_name(read), "serve-refresh")
+        # The refresher's ear is the unbounded caller
+        # (GR #1642): a bounded read connection
+        # carries its bound statement in an open
+        # transaction, and the refresher's autocommit
+        # stand refuses it — the specimen takes the
+        # ear in its production form.
+        ear = serve._connect(bound=False)
+        self._conns.append(ear)
+        self.assertEqual(self._server_name(ear), "serve-read")
+        PresentationRefresher(ear)
+        self.assertEqual(self._server_name(ear), "serve-refresh")
