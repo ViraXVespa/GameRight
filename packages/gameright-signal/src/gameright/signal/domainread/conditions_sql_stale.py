@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .conditions_declare import FIRED, Branch
 
 
 _STALE_COURSE_BRANCH = """SELECT 'stale-course', 'pull_requests', pr.id,
@@ -78,3 +79,12 @@ WHERE pr.state = 'open' AND pr.head <> ''
        AND pr.updated_at
            < clock_timestamp() - interval '30 minutes')
   )"""
+
+
+#: This module's declaration (GR #2356): the stale
+#: course's kind and posture, stated once here; the
+#: composition in conditions_sql discovers it, and
+#: the reconciler's firing set composes from it.
+BRANCHES = (
+    Branch("stale-course", _STALE_COURSE_BRANCH, FIRED),
+)

@@ -1,4 +1,6 @@
 from __future__ import annotations
+from datetime import timedelta
+from .conditions_declare import FIRED, Branch
 
 
 # The board's own red, as a condition (GR #2201): a
@@ -104,3 +106,16 @@ FROM (
     HAVING count(*) >= 3
 ) g
 JOIN repositories r ON r.id = g.repository_id"""
+
+
+#: This module's declaration (GR #2356): the board
+#: red's kind and posture, stated once here; the
+#: composition in conditions_sql discovers it, and
+#: the reconciler's firing and escalation sets
+#: compose from it — the escalation's lead-in is
+#: zero, the since being the stop itself (GR
+#: #2254).
+BRANCHES = (
+    Branch("systemic-red", _BOARD_RED_BRANCH, FIRED,
+           escalate_lead=timedelta(0)),
+)

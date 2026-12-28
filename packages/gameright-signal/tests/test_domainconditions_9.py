@@ -5,7 +5,7 @@ from gameright.signal import domainconsume, domainread, domainschema
 from gameright.signal.domainconn import name_connection
 from gameright.signal.domainread import conditions_sql
 from gameright.signal.domainread.conditions_sql_connections import (
-    _CONNECTION_BOUNDS, _connections_branch)
+    _CONNECTION_BOUNDS, _CONNECTIONS_BRANCH, _connections_branch)
 from domainconditionskit import DSN
 
 
@@ -114,7 +114,7 @@ class ConnectionBoundPostgresTests(unittest.TestCase):
     def _reapply_view(self, **scaled):
         branch = _connections_branch(**scaled)
         view = conditions_sql._CONDITIONS_VIEW.replace(
-            conditions_sql._CONNECTIONS_BRANCH, branch)
+            _CONNECTIONS_BRANCH, branch)
         assert view != conditions_sql._CONDITIONS_VIEW
         self.db.execute(view)
         self.db.commit()

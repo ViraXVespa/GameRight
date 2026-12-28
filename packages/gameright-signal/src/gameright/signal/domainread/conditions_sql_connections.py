@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .conditions_declare import FIRED, Branch
 
 
 #: The connection bound (GR #1692): every standing
@@ -156,3 +157,14 @@ def _connections_branch(bounds=None,
 #: The branch as the view carries it, built from
 #: the module's own constants at import.
 _CONNECTIONS_BRANCH = _connections_branch()
+
+
+#: This module's declaration (GR #2356): the
+#: connection bound's kind and posture, stated
+#: once here; the composition in conditions_sql
+#: discovers it, and the reconciler's firing set
+#: composes from it.
+BRANCHES = (
+    Branch("consumer-connection-bound", _CONNECTIONS_BRANCH,
+           FIRED),
+)

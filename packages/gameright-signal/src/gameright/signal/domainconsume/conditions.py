@@ -7,8 +7,11 @@ from .. import (claiming, domainassign, domainorder,
 class ConditionFiring:
     def _fire_conditions(self, result):
         # The firing set is stated once, on the
-        # reconciler (DomainReconciler._FIRING_CONDITIONS,
-        # GR #2046): this list is read from it, never
+        # conditions' own declarations (GR #2046's
+        # discipline; the declarations' home since
+        # GR #2356), composed onto the reconciler
+        # (DomainReconciler._FIRING_CONDITIONS):
+        # this list is read from it, never
         # restated here — the set stood stated twice,
         # one statement dead, until the pass read its
         # own.
@@ -126,7 +129,8 @@ class ConditionFiring:
         # generation of the tier stands): the desk leg
         # fires in the act, above; a stop in the
         # escalation set (DomainReconciler.
-        # _ESCALATING_CONDITIONS, stated once there)
+        # _ESCALATING_CONDITIONS, composed there from
+        # the kinds' declared lead-ins)
         # still standing past the standing hour — the
         # wake fabric's own unclaimed bound, the one
         # wake-undisposed pictures (GR #2134), derived
