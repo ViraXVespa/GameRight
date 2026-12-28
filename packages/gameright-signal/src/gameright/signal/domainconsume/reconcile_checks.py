@@ -116,7 +116,28 @@ class ReconcileChecks:
         transaction, the observed end as the ground.
         No desk hand and no seat act stands in the
         path; an end the member has not observed is
-        not this correction's to invent."""
+        not this correction's to invent.
+
+        The condition carries a second evidence leg
+        (GR #2298): the board's own close. The
+        Monitor's stamp can never observe a foreground
+        seat (GR #2285's ground), so the observed leg
+        alone left every such seat's end outside the
+        derivation's reach; the journal generation's
+        derivation (GR #1419) keyed on the item the
+        board showed closed, and this leg restores
+        that evidence in the domain form — the seat's
+        current engagement's item stands closed, the
+        close and the seat's row both a full hour
+        standing (a seat working its landing tail is
+        never closed mid-tail), no flag stop holding
+        the seat, and no later or still-open
+        engagement standing against it. The correction
+        is one form over both legs: the Job closes at
+        the condition's ``since`` — the observed end
+        on the first leg, the board's close on the
+        second — and the ground on the correction's
+        record states which evidence stood."""
         rows = self._rows(
             "SELECT row_id, key, ground, since"
             " FROM standing_conditions"
@@ -145,7 +166,8 @@ class ReconcileChecks:
                     " WHERE id = %s",
                     (row["since"],
                      "closed by the reconciler from the"
-                     " observed end (GR #1951)",
+                     " unclosed-end condition (GR #1951,"
+                     " GR #2298)",
                      int(job["id"])),
                 )
                 self._note("work_records", int(job["id"]),
