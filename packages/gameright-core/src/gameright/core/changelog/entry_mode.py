@@ -60,6 +60,15 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
         base_by_name = {entry.name: entry for entry in cs.base_pending}
         counted: list[Entry] = []
         for entry in cs.touched:
+            if entry.name in renames and renames[entry.name].unlabelled:
+                # A standing working entry the landing act
+                # numbered, claimed by the renames (GR #2325):
+                # the pool's carried entry, not the change's
+                # own, so the one-entry count does not read it
+                # as a second entry. A labelled removal's rename
+                # target keeps counting as it always has — that
+                # correction is its change's entry.
+                continue
             if entry.name in cs.added_names:
                 counted.append(entry)
                 continue
