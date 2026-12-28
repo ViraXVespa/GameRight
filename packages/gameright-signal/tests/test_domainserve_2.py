@@ -8,9 +8,10 @@ from test_domainserve_3 import DomainServePostgres_part2
 from test_domainserve_4 import DomainServePostgres_part3
 from test_domainserve_7 import DomainServePostgres_part4
 from test_domainserve_8 import DomainServePostgres_part5
+from test_domainserve_next_texts import DomainServePostgres_part_next_texts
 
 
-class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, DomainServePostgres_part3, DomainServePostgres_part4, DomainServePostgres_part5):
+class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, DomainServePostgres_part3, DomainServePostgres_part4, DomainServePostgres_part5, DomainServePostgres_part_next_texts):
     """The domain mode end to end over a real Postgres
     server, in the domain suites' standing form: the class
     stands only where ``GAMERIGHT_TEST_POSTGRES_DSN``
@@ -155,6 +156,16 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
             if record is not None:
                 break
         self.assertIsNotNone(record)
+        # The public document composes at the refresh,
+        # in the serve loop's form (GR #2420, slice 3):
+        # the public leg answers from the stored
+        # projection the composer maintains, so the
+        # composition stands before the public read.
+        from gameright.signal.publish.domain_serve_health import (
+            PublicDocumentComposer)
+
+        PublicDocumentComposer().compose(conn, record)
+        conn.commit()
         status, public = self._request("GET", "/state")
         self.assertEqual(status, 200)
         self.assertIsInstance(public["state"]["workers"], list)

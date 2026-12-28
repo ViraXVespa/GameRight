@@ -275,6 +275,30 @@ class WorktreeOps:
                    tree=path)
         return out.returncode == 0 and not out.stdout.strip()
 
+    def clean_except(self, path: str, *names: str) -> bool:
+        """Clean beside the named untracked dirs at the
+        tree's root: every status entry an untracked
+        entry under one of them, and nothing else
+        standing. The queue's prepared dirs (the
+        protocol cut, GR #2361) stand in a taken tree
+        as the queue's own content, not as the holder's
+        work — a read that must judge the holder's
+        standing (the dispatch's read-back of its own
+        take) reads the tree clean beside them, while
+        any tracked change or any other untracked entry
+        still reads unclean."""
+        out = _git(self.pool.clone, "status", "--porcelain",
+                   tree=path)
+        if out.returncode != 0:
+            return False
+        for line in out.stdout.splitlines():
+            if not line.startswith("?? "):
+                return False
+            entry = line[3:].strip().strip('"')
+            if entry.split("/")[0] not in names:
+                return False
+        return True
+
     def sync(self, path: str) -> bool:
         """The reset act: the tree cleaned and back at
         origin/main, verified — the checkout detached

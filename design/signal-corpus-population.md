@@ -136,6 +136,55 @@ Where every row stands dated the leg asks nothing
 and the manifest states so — the class cannot stand
 silently again.
 
+The catch-up carries the divergence leg beside the
+heal (GR #2478). The watermark form bounds the gap
+by the standing corpus's newest stamp, and a
+delivery lost while the serve stands dead defeats
+exactly that bound: its transition's stamp is older
+than the standing maximum the moment any later
+delivery lands, so no `since` the catch-up can ask
+ever returns it — and the close is the one
+transition that draws no further delivery to carry
+it in behind. The specimen stood on GR #2388: its
+close answered 502 from the dead serve, the layer
+held its item open, and no standing derivation
+could see a state that had never entered it — the
+domain reconciler holds no GitHub reader by design,
+and the catch-up, run by hand, could not reach the
+loss. The leg therefore reads the divergence
+itself rather than asking under a bound: the
+board's open set (the issues endpoint asked for the
+open state alone, read whole) against the standing
+rows. A number is divergent where the board holds
+it open and the tables hold no row for it, or a row
+whose `updated_at` the board's record has moved
+past; or where the tables hold it open — in either
+corpus table — and the board's open set does not
+carry it. Eligibility is read off the tables and
+the set, never guessed. The divergent land in the
+catch-up's one populate, through the standing
+landing: the board-open divergent from the set's
+own records, the standing-open divergent re-read by
+number in the undated heal's read form (a number
+the platform positively states absent is named and
+lands nothing), and a landed pull request's issues
+row — where a comment delivery stood one — is
+completed through the write side's issue upsert
+where it still stands open against the closed
+record. The manifest states the leg with its own
+reconciliation in the heal's form: the standings
+read, the divergent by number, the healed by
+number, the absent named, and any remainder stated
+by number — read off the tables again after the
+landing, by the same read that chose the landings.
+Where nothing stands divergent the leg lands
+nothing and states so. The leg is the catch-up's,
+an operator's act like the rest of the form; a
+standing cadence for it is a deployment act beyond
+this design's statement, and the full re-pull
+stands behind it as the reconciliation of last
+resort for what it names as its remainder.
+
 Initialization is the setup act's (GR #1834). Where
 a deployment declares `domain_init` in its
 deployment.json, its stand-up names the act as the

@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domaininit/populate.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domaininit/populate.py",
+    "bytes": 13003,
+    "raises": [
+      {
+        "from": null,
+        "to": 13003,
+        "reason": "the divergence leg's own growth: the catch-up's open-set read and reconciliation in domaininit, its specimen file, and the design passage",
+        "issue": "#2478"
+      }
+    ]
+  }
+}

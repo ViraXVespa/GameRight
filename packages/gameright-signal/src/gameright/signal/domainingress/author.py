@@ -26,10 +26,15 @@ class AuthorIngress:
     commit) — and a failure rolls the whole act back, so
     an input lands whole or not at all. The connection
     is the caller's; this module stands no store of its
-    own over it (the write side's form)."""
+    own over it (the write side's form). The route's
+    gist condenser may be named at the stand: the
+    model condenser, where a caller engages a model;
+    unnamed, the processing runs the route's standing
+    extractive clause condenser."""
 
-    def __init__(self, db):
+    def __init__(self, db, gist=None):
         self.db = db
+        self.gist = gist
 
     def receive(self, source_ref: str, raw_text: str) -> IngressReceipt:
         """One piece of her input through the route: the
@@ -41,7 +46,7 @@ class AuthorIngress:
         receipt and writes nothing: the row is the record
         of that entry's processing, and a redelivery is
         not a second processing."""
-        processed = process_text(raw_text)
+        processed = process_text(raw_text, self.gist)
         try:
             row = self.db.execute(
                 "SELECT id, flags FROM sanitized_texts"

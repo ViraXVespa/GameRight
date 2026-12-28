@@ -115,6 +115,16 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     " ADD COLUMN IF NOT EXISTS in_use SMALLINT NOT NULL DEFAULT 0",
     "ALTER TABLE worktree_queue"
     " ADD COLUMN IF NOT EXISTS job_phase BIGINT NOT NULL DEFAULT 0",
+    # The declared role (GR #2361, slice 3, the
+    # protocol cutting), on a database that already
+    # stands, in the same form: a taken worktree_queue
+    # row carries the role its standing phase runs
+    # under, the name the queue cuts the tree's
+    # protocol and skill set to. On a fresh database
+    # the spec already stated it. No check joins it:
+    # the corpus's declared table judges the name.
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT ''",
 )
 
 

@@ -129,13 +129,24 @@ class WorktreeWrites:
         # #2361, the phase choreography): the tree
         # stands prepared by the act that hands it
         # over, so the row stands ready at phase 0,
-        # no worker in it yet.
+        # no worker in it yet. The take also writes
+        # the job's declared role where the dispatch
+        # stated one (slice 3, the protocol cutting):
+        # the role the first phase runs under, the
+        # name the queue cuts the tree's set to.
         self.db.execute(
             "UPDATE worktree_queue SET state = 'taken', taken_at = %s,"
             " ready = 1, in_use = 0, job_phase = 0"
             " WHERE id = %s",
             (_ts(float(at)) if at else datetime.now(timezone.utc), row_id),
         )
+        role = str(_field(change, "role") or "")
+        if role:
+            self.db.execute(
+                "UPDATE worktree_queue SET role = %s"
+                " WHERE id = %s",
+                (role, row_id),
+            )
         worker = str(_field(change, "worker") or "")
         if worker:
             job = self.db.execute(
@@ -155,6 +166,7 @@ class WorktreeWrites:
 
     def worktree_bound(self, row_id: int, *, name: str,
                        path: str, worker: str = "",
+                       role: str = "",
                        at: float | None = None) -> list[str]:
         """The dispatch take's binding (GR #2246): the
         prepped row the take drew, re-keyed to its
@@ -170,7 +182,10 @@ class WorktreeWrites:
         the phase choreography): the take verified the
         tree prepared before it bound, so the row
         stands ``ready`` at phase 0, no worker in it
-        yet — the flags' start every take writes. A
+        yet — the flags' start every take writes. And
+        it writes the job's declared role (slice 3,
+        the protocol cutting) where the dispatch stated
+        one: the role the first phase runs under. A
         row that no longer stands prepped binds
         nothing: the take raced another take, and the
         empty return names it for the caller's refusal."""
@@ -181,10 +196,11 @@ class WorktreeWrites:
             row = self.db.execute(
                 "UPDATE worktree_queue SET name = %s,"
                 " path = %s, state = 'taken', taken_at = %s,"
-                " ready = 1, in_use = 0, job_phase = 0"
+                " ready = 1, in_use = 0, job_phase = 0,"
+                " role = %s"
                 " WHERE id = %s AND state = 'prepped'"
                 " RETURNING id",
-                (name, path, stamp, int(row_id)),
+                (name, path, stamp, str(role), int(row_id)),
             ).fetchone()
             if row is None:
                 return []

@@ -30,7 +30,7 @@ class ActivitySummaryTests(unittest.TestCase):
         self.assertEqual(
             activity_summary({"name": "muse.read",
                               "arguments": json.dumps({"path": "a/b.md"})}),
-            "muse.read: a/b.md")
+            "read b.md")
         self.assertEqual(
             activity_summary({"name": "muse.exec", "arguments": "{}"}),
             "muse.exec")
@@ -88,7 +88,7 @@ class ScreenTests(unittest.TestCase):
         self.assertEqual(screen.occurred_at, T0 + 30)
         self.assertEqual(screen.source_key,
                          f"runtime:{WORKER}:screen:2")
-        self.assertEqual(screen.summary, "muse.read: design/signal.md")
+        self.assertEqual(screen.summary, "read signal.md")
         self.assertEqual(screen.refs["screen_status"], "standing")
         self.assertEqual(screen.refs["parent"], ROOT)
         # And the showing stands: a quiet poll fires none.
@@ -115,7 +115,7 @@ class ScreenTests(unittest.TestCase):
         self.assertEqual(len(screens), 1)
         self.assertEqual(screens[0].refs["screen_status"], "finished")
         self.assertEqual(screens[0].summary,
-                         "muse.exec: make the thing")
+                         "make the thing")
         # The chain stands in source order: the screen
         # stands at its call's own moment, before the
         # finish it precedes in the thread's life.

@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "design/signal-corpus-population.md"
+  },
+  "entry": {
+    "path": "design/signal-corpus-population.md",
+    "bytes": 10233,
+    "raises": [
+      {
+        "from": null,
+        "to": 10233,
+        "reason": "the divergence leg's own growth: the catch-up's open-set read and reconciliation in domaininit, its specimen file, and the design passage",
+        "issue": "#2478"
+      }
+    ]
+  }
+}

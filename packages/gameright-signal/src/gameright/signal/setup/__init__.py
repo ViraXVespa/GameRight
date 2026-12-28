@@ -10,9 +10,10 @@ the whole stand-up:
    configuration (repos watched, endpoint host/port, the webhook
    secret, and the deployment's database — the domain layer's
    home, a Postgres DSN recorded under "domain");
-2. names the surfaces to enrol — each is enrolled with
-   `signal surface enroll` and verified by its own credential
-   (GR #2322);
+2. names the surfaces the deployment stands rows for — each
+   declares its row by configuration and enrols at its first
+   verified presentation, verified by its own credential
+   (GR #2322, GR #2406);
 3. generates the deployment's webhook secret;
 4. proves the deployment's database answers — a plain connect
    and close, standing no schema and landing no corpus — before

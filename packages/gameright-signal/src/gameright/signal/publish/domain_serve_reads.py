@@ -71,6 +71,33 @@ class DomainServeReads:
         finally:
             db.close()
 
+    def read_texts(self, livestream_running: bool) -> list[dict]:
+        """The author's-ingress texts for one state
+        answer (GR #2422, slice C): the route's stored
+        gists, read through the route's own display read
+        (domainingress.display_texts) under the viewing
+        state the caller states. Like the series, the
+        texts ride the answer beside the composed
+        document, never inside it: the prepared state is
+        composed without a viewing state, and the
+        livestream mode is one — stored nowhere, set by
+        nothing here (design/signal-livestream-mode.md).
+        Off means absent: with the mode off the read
+        returns nothing, and the answer carries no
+        member in its place. A failed texts read fails
+        the read that asked for it, named at the serve:
+        where the mode stands stated the texts are the
+        answer's substance, not a decoration the answer
+        can silently lose."""
+        from .. import domainingress
+
+        db = self._connect()
+        try:
+            return domainingress.display_texts(
+                db, livestream_running=livestream_running)
+        finally:
+            db.close()
+
     def pr_verdict(self, owner: str, name: str, number: int) -> dict:
         from .. import domainread
 

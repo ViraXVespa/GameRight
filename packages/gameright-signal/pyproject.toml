@@ -43,6 +43,13 @@ capture = ["playwright>=1.40", "Pillow>=10"]
 # the backstop alone, the absence named. The Monitor's runner names
 # this extra when the accelerator does not stand.
 watch = ["watchdog>=4"]
+# The model gist's engine (GR #2422 slice B): torch and
+# transformers carry the model a receive names under
+# --gist-model. Optional like the Postgres driver — the
+# route's standing condenser is the extractive clause
+# route, which needs neither; the model loader names this
+# extra when the engine is absent.
+gist = ["torch>=2", "transformers>=4.30"]
 
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to add the

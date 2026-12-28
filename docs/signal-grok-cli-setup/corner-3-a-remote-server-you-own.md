@@ -13,8 +13,10 @@ handed two things:
 
 Run `gameright signal surface-setup --surface grok-cli`
 on this PC with the handed URL as `--serve-url` and that
-client ID, enrol the printed verifier hash on that host,
-then publish the same pair as corner 1.
+client ID, then publish the same pair as corner 1. The
+printed verifier hash needs no act on that host: it
+enrols at this desk's first verified presentation, the
+serve storing the hash from the presentation itself.
 
 GitHub, only if the chain on that host reads GitHub
 outward (the setup, catch-up, and direct-through-host

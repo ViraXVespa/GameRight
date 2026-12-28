@@ -131,8 +131,12 @@ class ReconcileChecks:
         close and the seat's engagement both a full
         hour standing (a seat working its landing
         tail is never closed mid-tail), no flag stop
-        holding the seat, and no later or still-open
-        engagement standing against it. The hour
+        holding the seat, and no other engagement
+        standing against it — the later-engagement
+        scan ranges over the seat's other engagements
+        only (GR #2469): the judged engagement itself,
+        even one begun after its item closed, is the
+        evidence, not a bar to it. The hour
         reads the engagement's own start, not the
         worker row's current version (GR #2469): a
         row rewrite — a redelivered start's re-open,

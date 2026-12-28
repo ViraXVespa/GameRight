@@ -271,6 +271,69 @@ skills:
   list_xref: .grok/skills/list-xref/SKILL.md
   show_func: .grok/skills/show-func/SKILL.md
 
+# worktree_roles: the protocol cutting's declared sets
+# (issue #2361, slice 3) — the roles a worktree queue
+# job's phases run under, each mapped to exactly the
+# protocol and skill files its work reads. The queue
+# cuts a taken tree's set to the declared role's list
+# at the take and at every phase boundary, assembled
+# in the tree's protocol-cut dir; the corpus itself
+# stands whole in the tree. Every role carries the
+# standing trunk (protocol/worker.md and
+# protocol/slice-cycle.md — the path every surface's
+# route continues to) plus its own charter files, as
+# the corpus states them: the loop's phases and the
+# build read the GUIP and slice forms; Document's
+# form stands in guip-document.md; the Specimen's in
+# guip-specimen.md; Audit's posture stands in the
+# filing family (its investigation clause) and the
+# signal conventions; the Census's form and the
+# blind run's input-quarantined posture stand in the
+# conventions. A role this section does not declare
+# is a role the queue does not cut for.
+worktree_roles:
+  gather:
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - protocol/guip.md
+    - protocol/slice.md
+  uip:
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - protocol/guip.md
+    - protocol/slice.md
+  build:
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - protocol/guip.md
+    - protocol/slice.md
+  document:
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - protocol/guip.md
+    - protocol/guip-document.md
+    - protocol/slice.md
+  specimen:
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - protocol/guip.md
+    - protocol/guip-specimen.md
+    - protocol/slice.md
+  audit:
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - protocol/filing.md
+    - protocol/filing-fields.md
+    - design/signal-conventions.md
+  census:
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - design/signal-conventions.md
+  blind:
+    - protocol/worker.md
+    - protocol/slice-cycle.md
+    - design/signal-conventions.md
+
 gates:
   refactorer:
     file: protocol/surface-cloud.md

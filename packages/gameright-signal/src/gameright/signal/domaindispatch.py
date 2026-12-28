@@ -78,6 +78,48 @@ earlier act read back: the leg names it as standing
 and returns it; a taken row whose tree does not so
 stand refuses, the row standing on the queue's
 record for the desk to read.
+
+The protocol cutting at the take (GR #2361,
+slice 3): where the dispatch declares the course's
+role — the role its first phase runs under, stated
+in the course's configuration on the emission —
+the binding writes the role on the row, and the
+act stands the first phase's cut in the bound tree
+(``worktreepool.cuts``: exactly the files the
+tree's corpus declares for the role, assembled in
+the tree's ``protocol-cut/`` dir, the corpus itself
+untouched). The set is verified whole before the
+binding stands — against the synced stock tree on
+the pool take, against the created tree on the
+fallback — and a role the corpus does not declare,
+or a set naming a file the tree does not carry,
+refuses the dispatch in plain words: no half-cut
+course stands. A dispatch declaring no role takes
+its tree uncut, exactly as before this slice.
+
+The session documents at the take (GR #2361,
+slice 4): where the declared role is the Gather
+role (``worktreepool.sessiondocs``' ``gather`` —
+the role whose set carries the session machinery's
+own charter), the act also stands the phase's
+session documents in the bound tree —
+``session-plan.md`` seeded by the slice machinery's
+mechanical seed, ``session-context.md`` its packet
+built from the card's index — addressed by the
+dispatch's stated door (the emission's ``--door``,
+in door or ``door.job`` form). Where an address is
+stated, it is judged against the tree's carried
+map before the binding stands, in the cut's form,
+and the documents themselves stand before the
+binding too (in the stock tree on the pool take,
+in the created tree on the fallback), so a stated
+address the map does not resolve refuses the
+dispatch whole: no half-prepared course stands.
+Where no address is stated, the take stands with
+no session preparation — the preparation follows
+the address declaration as the cut follows the
+role declaration. A dispatch under any other role,
+or none, takes no session preparation.
 """
 
 from __future__ import annotations
@@ -88,6 +130,14 @@ from pathlib import Path
 from .domainwrite import DomainWriter
 from .worktreepool import (
     PoolChange, PoolConfig, WorktreeOps, load_config,
+)
+from .worktreepool.cuts import (
+    CUT_DIRNAME, CutRefusal, apply_cut, cut_set,
+)
+from .worktreepool.sessiondocs import (
+    CONTEXT_NAME, GATHER_ROLE, PLAN_NAME, SessionRefusal,
+    address_refusal, prepare_session_documents,
+    session_files, split_address,
 )
 
 __all__ = ["DispatchRefusal", "create_course_tree", "dispatch_dsn"]
@@ -138,6 +188,8 @@ def create_course_tree(db, *, repo: str, course: str,
                        worker: str, at: float,
                        workspace: str = "",
                        config: PoolConfig | None = None,
+                       role: str = "",
+                       address: str = "",
                        ) -> dict:
     """The dispatch act: the course's tree stands
     ready — taken from the pool and bound where a
@@ -145,8 +197,16 @@ def create_course_tree(db, *, repo: str, course: str,
     fallback where none does — and the queue row
     records the take. Returns what stands: the branch,
     the path, whether the act created the tree or read
-    its own earlier act back, and whether the tree
-    came from the pool."""
+    its own earlier act back, whether the tree
+    came from the pool, and the role the take declared
+    (GR #2361, slice 3 — the empty string where none
+    stands, the read-back carrying the row's own).
+    Where the declared role is the Gather role and
+    an address is stated, the session documents
+    stand in the tree addressed by
+    ``address`` — the dispatch's stated door, in door
+    or ``door.job`` form (slice 4) — and the return
+    names their standing as ``session``."""
     if config is None:
         root = workspace or str(Path.home() / "workspace")
         config = load_config(None, root)
@@ -157,21 +217,31 @@ def create_course_tree(db, *, repo: str, course: str,
     path = str(Path(pool.pool_root) / course)
     writer = DomainWriter(db)
 
-    def movement(action: str, base: str = "") -> None:
+    def movement(action: str, base: str = "",
+                 move_role: str = "") -> None:
         writer.worktree_movement(PoolChange(
             action=action, repo=key, path=path,
-            worker=worker, base=base, at=at))
+            worker=worker, base=base, role=move_role,
+            at=at))
 
     taken = _taken_row(db, course)
     if taken is not None:
         held = taken["path"]
+        clean_names = [CUT_DIRNAME]
+        if taken["role"] == GATHER_ROLE:
+            clean_names += [PLAN_NAME, CONTEXT_NAME]
         if Path(held).exists() \
                 and ops.current_branch(held) == branch \
-                and ops.clean(held):
+                and (ops.clean(held)
+                     or ops.clean_except(held, *clean_names)):
             return {"repo": key, "course": course,
                     "branch": branch, "path": held,
                     "created": False, "took": False,
-                    "slot": _slot_of(pool, held)}
+                    "slot": _slot_of(pool, held),
+                    "role": taken["role"],
+                    "session": taken["role"] == GATHER_ROLE
+                    and session_files(held) == [
+                        PLAN_NAME, CONTEXT_NAME]}
         raise DispatchRefusal(
             f"the course {course} already stands taken "
             f"at {held}, and the tree there does not "
@@ -197,7 +267,8 @@ def create_course_tree(db, *, repo: str, course: str,
             f"{key}: name the course's own branch, or "
             f"land and delete the standing one first")
     bound = _take_prepped(
-        db, writer, ops, key, course, branch, worker, at)
+        db, writer, ops, key, course, branch, worker, at,
+        role, address)
     if bound is not None:
         return bound
     if not ops.add_tree_on_branch(path, branch, "origin/main"):
@@ -212,11 +283,50 @@ def create_course_tree(db, *, repo: str, course: str,
             f"the tree at {path} could not be verified "
             f"on {branch} standing clean: it stands "
             f"removed, and no dispatch stands for it")
+    if role:
+        try:
+            cut_set(path, role)
+        except CutRefusal as refusal:
+            ops.remove_tree(path)
+            ops.delete_branch(branch)
+            raise DispatchRefusal(
+                f"the dispatch declares the role "
+                f"{role!r}, and {refusal}: the tree "
+                f"stands removed, and no dispatch "
+                f"stands for the course") from refusal
+    session = False
+    if role == GATHER_ROLE and address:
+        refusal_text = address_refusal(path, address)
+        if refusal_text is not None:
+            ops.remove_tree(path)
+            ops.delete_branch(branch)
+            raise DispatchRefusal(
+                f"the dispatch declares the role "
+                f"{role!r}, and {refusal_text}: the "
+                f"tree stands removed, and no dispatch "
+                f"stands for the course")
+        door, job = split_address(address)
+        try:
+            prepare_session_documents(
+                path, door, job, area=course)
+        except SessionRefusal as refusal:
+            ops.remove_tree(path)
+            ops.delete_branch(branch)
+            raise DispatchRefusal(
+                f"the dispatch declares the role "
+                f"{role!r}, and the session preparation "
+                f"refused: {refusal}: the tree stands "
+                f"removed, and no dispatch stands for "
+                f"the course") from refusal
+        session = True
     movement("prepared", base=base)
-    movement("assigned")
+    movement("assigned", move_role=role)
+    if role:
+        apply_cut(path, role, 0)
     return {"repo": key, "course": course,
             "branch": branch, "path": path,
-            "created": True, "took": False, "slot": ""}
+            "created": True, "took": False, "slot": "",
+            "role": role, "session": session}
 
 
 def _slot_of(pool, path: str) -> str:
@@ -230,7 +340,8 @@ def _slot_of(pool, path: str) -> str:
 def _take_prepped(db, writer: DomainWriter,
                   ops: WorktreeOps, key: str, course: str,
                   branch: str, worker: str,
-                  at: float) -> dict | None:
+                  at: float, role: str = "",
+                  address: str = "") -> dict | None:
     """The take: the repo's oldest prepared tree that
     verifies is bound to the course in its slot — the
     course's branch checked out in the tree where it
@@ -242,7 +353,22 @@ def _take_prepped(db, writer: DomainWriter,
     cannot be verified is quarantined in the act and
     the next is tried; an act that fails after the
     branch stands resets the tree to the pool before
-    it refuses."""
+    it refuses. Where the dispatch declares a role
+    (GR #2361, slice 3), its cut's set is verified
+    whole against the synced stock tree before the
+    branch stands — the defect is the declaration's
+    against the corpus, the same at every candidate,
+    so the dispatch refuses on it in plain words
+    rather than trying the next tree — and the cut
+    stands in the bound tree in the act. Where the
+    declared role is the Gather role (slice 4), the
+    session documents stand in the stock tree before
+    the branch stands, on the same ground: the
+    address judged against the synced stock tree's
+    carried map, the preparation itself stood there,
+    so a refusal leaves the tree in the pool with
+    nothing of the course in it — the binding then
+    carries the documents as it carries the tree."""
     rows = _prepped_rows(db, key)
     for row in rows:
         stock = row["path"]
@@ -255,15 +381,53 @@ def _take_prepped(db, writer: DomainWriter,
                 action="quarantined", repo=key, path=stock,
                 at=at))
             continue
+        if role:
+            try:
+                cut_set(stock, role)
+            except CutRefusal as refusal:
+                raise DispatchRefusal(
+                    f"the dispatch declares the role "
+                    f"{role!r}, and {refusal}: the tree "
+                    f"stands in the pool, and no dispatch "
+                    f"stands for the course") from refusal
+        session = False
+        if role == GATHER_ROLE and address:
+            refusal_text = address_refusal(stock, address)
+            if refusal_text is not None:
+                raise DispatchRefusal(
+                    f"the dispatch declares the role "
+                    f"{role!r}, and {refusal_text}: the "
+                    f"tree stands in the pool, and no "
+                    f"dispatch stands for the course")
+            door, job = split_address(address)
+            try:
+                prepare_session_documents(
+                    stock, door, job, area=course)
+            except SessionRefusal as refusal:
+                ops.sync(stock)
+                raise DispatchRefusal(
+                    f"the dispatch declares the role "
+                    f"{role!r}, and the session "
+                    f"preparation refused: {refusal}: "
+                    f"the tree stands reset in the pool, "
+                    f"and no dispatch stands for the "
+                    f"course") from refusal
+            session = True
         ok, err = ops.checkout_branch(stock, branch)
         if not ok:
+            if session:
+                ops.sync(stock)
             raise DispatchRefusal(
                 f"the course's branch could not stand "
                 f"in the prepared tree at {stock}: "
                 f"{err} — the tree stands in the pool, "
                 f"and no dispatch stands for the course")
         if ops.current_branch(stock) != branch \
-                or not ops.clean(stock):
+                or not (ops.clean(stock)
+                        or (session
+                            and ops.clean_except(
+                                stock, PLAN_NAME,
+                                CONTEXT_NAME))):
             ops.sync(stock)
             ops.delete_branch(branch)
             raise DispatchRefusal(
@@ -273,7 +437,7 @@ def _take_prepped(db, writer: DomainWriter,
                 f"and no dispatch stands for it")
         writes = writer.worktree_bound(
             row["id"], name=course, path=stock,
-            worker=worker, at=at)
+            worker=worker, role=role, at=at)
         if not writes:
             ops.sync(stock)
             ops.delete_branch(branch)
@@ -283,10 +447,14 @@ def _take_prepped(db, writer: DomainWriter,
                 f"it in the act: the tree stands reset "
                 f"in the pool, and this dispatch takes "
                 f"nothing")
+        if role:
+            apply_cut(stock, role, 0)
         return {"repo": key, "course": course,
                 "branch": branch, "path": stock,
                 "created": True, "took": True,
-                "slot": _slot_of(ops.pool, stock)}
+                "slot": _slot_of(ops.pool, stock),
+                "role": role,
+                "session": session}
     return None
 
 
@@ -316,11 +484,15 @@ def _taken_row(db, course: str) -> dict | None:
     """The taken row standing under a course's name,
     or None: the binding re-keys its row to the
     course, and the read-back leg finds the course's
-    take by that name, wherever its tree stands."""
+    take by that name, wherever its tree stands —
+    with the role the take declared (GR #2361,
+    slice 3), which the read-back carries as it
+    stands."""
     rows = db.execute(
-        "SELECT path FROM worktree_queue"
+        "SELECT path, role FROM worktree_queue"
         " WHERE name = %s AND state = 'taken'"
         " ORDER BY taken_at DESC LIMIT 1",
         (course,),
     ).fetchall()
-    return {"path": str(rows[0][0])} if rows else None
+    return {"path": str(rows[0][0]),
+            "role": str(rows[0][1] or "")} if rows else None

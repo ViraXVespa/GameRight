@@ -126,6 +126,15 @@ class DomainServePostgres_part2:
         # envelope's head-seq field; the domain answers
         # carry no seq for it to hold, and the field does
         # not stand in them as a standing null.
+        # The public document stands composed first, in
+        # the serve loop's form (GR #2420, slice 3): the
+        # public leg answers from the stored projection.
+        from gameright.signal.publish.domain_serve_health import (
+            PublicDocumentComposer)
+
+        PublicDocumentComposer().compose(
+            self.db, {"deferred": False})
+        self.db.commit()
         status, answer = self._request("GET", "/state")
         self.assertEqual(status, 200)
         self.assertNotIn("latest", answer)

@@ -22,12 +22,11 @@ $ gameright signal surface-setup --surface muse \
 `surface-setup` writes the surface configuration and
 prints a device code. Approve it at
 https://github.com/login/device. Setup then generates
-Muse's verifier and prints its hash. Enrol that hash:
-
-```console
-$ gameright signal surface enroll --deployment ~/signal-deployment \
-    --surface muse --verifier-hash <hash>
-```
+Muse's verifier and prints its hash. Nothing follows
+on the host: enrolment completes at Muse's first
+verified presentation — the serve stores that hash when
+Muse's first signed publish verifies under it, which
+is the pair this step hands it next.
 
 Hand your Muse these
 commands. At the start of a piece of work, it publishes a
