@@ -100,6 +100,18 @@ firing that cannot reach the endpoint stands in its
 producer's outbox and lands with its true time. Cyclic
 triggers' failures fire at the moment, off-cadence.
 
+**A trigger that has never succeeded is a defect
+standing** (GR #2014): a row carrying failed firings
+and no success — its route broken, or its producer a
+relic that can only record failures — is pictured by
+the read layer's `trigger-never-succeeded` condition,
+with its ground (the failed count and the last fire's
+moment), until the route is cured or the relic
+retired. A retired producer's row does not stand as
+the table's memory: the deployment's act removes it,
+producers first, so no route remains that can
+resurrect it.
+
 **Every trigger's fire condition names its scope**
 (GR #1498, the Author's rule: triggers are scoped so
 everything only fires under scoped circumstances), and

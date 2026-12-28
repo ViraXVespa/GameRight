@@ -19,7 +19,7 @@ instance: systemic-red, consumer-connection-bound,
 heavy-job-overrun, open-course-silence, deployment-cycle-stale,
 deployment-cycle-failing, delivery-unactuated, seat-held,
 stale-course, census-disagreement, quiet-seat-residue,
-closed-without-verification.
+trigger-never-succeeded, closed-without-verification.
 
 **Corrected by the pass**, no wake — the machinery is the
 response: stale-claim, orphaned-job, stranded-worktree,
@@ -50,7 +50,14 @@ ask-carrying delivery standing acked past the
 standing hour with no started observation
 naming it — the ack stands at machinery speed,
 the uptake never began under the surface's own
-firing, and the wake is the naming. The escalation
+firing, and the wake is the naming.
+trigger-never-succeeded (GR #2014) is a trigger
+carrying failed firings and no success — its
+route broken, or its producer a relic that can
+only record failures (the emit-route row: 32
+failed fires, last success never) — pictured
+with its ground until the route is cured or the
+relic retired and its row removed. The escalation
 set's tiers are stated in the standing-condition
 slices.
 
