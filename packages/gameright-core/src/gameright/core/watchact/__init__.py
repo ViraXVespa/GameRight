@@ -229,6 +229,12 @@ from .landing import (  # noqa: F401
     standing_changes_requested,
 )
 from .landingact import land_command, run_land  # noqa: F401
+from .compose import (  # noqa: F401
+    COMPOSITION_SUBJECT,
+    STATEMENT_HEAD as COMPOSE_STATEMENT_HEAD,
+    judge_composition,
+)
+from .composeact import compose_command, run_compose  # noqa: F401
 from .union import (
     _append_ledger_records_text,  # noqa: F401
     _union_baseline,  # noqa: F401
