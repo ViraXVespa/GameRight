@@ -187,7 +187,7 @@ class TranscriptRead:
             refs={"surface": SURFACE, "agent": raw["agent"],
                   "session": raw["session"], "record_type": record_type,
                   "item_type": item_type},
-            summary=f"Grok Build session {raw['session'][:8]} record "
+            summary=f"Grok CLI session {raw['session'][:8]} record "
                     f"{record_type}"
                     + (f" ({item_type})" if item_type else ""),
         )

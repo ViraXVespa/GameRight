@@ -1,6 +1,6 @@
 """The guided setup form (GR #1556): the defaults the guide
 states, made by the act — the local surface enrolled when no
-agents are named, the surfaces file laid down, and the walk's next steps printed
+agents are named, and the walk's next steps printed
 in order. The guided form declares the domain layer itself
 (GR #2037 — the one deployment form that stands); the
 database probe is stubbed here, the specimens' subject being
@@ -11,7 +11,6 @@ is the domainserve suite's ground.
 
 from __future__ import annotations
 
-import stat
 import sys
 import unittest
 from pathlib import Path
@@ -21,9 +20,8 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import commands  # noqa: E402
-from gameright.signal.setup import load_deployment, run_setup  # noqa: E402
+from gameright.signal.setup import run_setup  # noqa: E402
 from gameright.signal.setup import standup as standup_mod  # noqa: E402
-from gameright.signal.surfaceauth import SurfaceRegistry  # noqa: E402
 
 import tempfile
 
@@ -47,15 +45,12 @@ class GuidedSetupTests(unittest.TestCase):
         self._probe.stop()
         self._tmpdir.cleanup()
 
-    def test_guided_names_the_local_surface_and_lays_the_surfaces_file(self):
+    def test_guided_names_the_local_surface(self):
         root = self.tmp_path / "deployment"
         found = run_setup(str(root), [R], [], guided=True, journal_dsn=DSN)
         assert found.status == "PASS" and found.fields["ok"]
         assert found.fields["agents"] == ["muse"] and found.fields["guided"]
-        surfaces = root / "surfaces.json"
-        assert stat.S_IMODE(surfaces.stat().st_mode) == 0o600
-        assert SurfaceRegistry(surfaces).entries() == {}
-        assert load_deployment(str(root))["surfaces"] == "surfaces.json"
+        assert (root / "deployment.json").is_file()
         # The walk's next steps print in order, naming the
         # deployment they were laid down for.
         text = "\n".join(found.lines)
@@ -68,11 +63,11 @@ class GuidedSetupTests(unittest.TestCase):
 
     def test_setup_prepares_every_named_surface(self):
         root = self.tmp_path / "deployment"
-        found = run_setup(str(root), [R], ["grok-bot", "grok-build"], guided=True, journal_dsn=DSN)
+        found = run_setup(str(root), [R], ["grok-bot", "grok-cli"], guided=True, journal_dsn=DSN)
         assert found.status == "PASS"
-        assert found.fields["agents"] == ["grok-bot", "grok-build"]
+        assert found.fields["agents"] == ["grok-bot", "grok-cli"]
         text = "\n".join(found.lines)
-        assert "--surface grok-bot" in text and "--surface grok-build" in text
+        assert "--surface grok-bot" in text and "--surface grok-cli" in text
 
     def test_the_journal_form_is_refused(self):
         # The standing form's old shape — a stand-up with
@@ -97,7 +92,6 @@ class GuidedSetupTests(unittest.TestCase):
             status, fields = commands.setup_cmd(ctx)
         assert status == "PASS" and fields["ok"]
         assert (default / "deployment.json").is_file()
-        assert (default / "surfaces.json").is_file()
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from gameright.signal.grokdriver import GrokBuildDriver
+from gameright.signal.grokdriver import GrokCliDriver
 from gameright.signal.surfaceadapter import adapter_for
 from gameright.signal.surfacemonitor import SurfaceMonitor
 from grokdriverkit import (  # noqa: E402
@@ -94,7 +94,7 @@ class GrokDriverConformancePostgresTests(unittest.TestCase):
         """The Monitor path whole — baseline, spawn,
         completion — then the Adapter path over the
         same store, every derived event routed."""
-        monitor = SurfaceMonitor(GrokBuildDriver(self.store),
+        monitor = SurfaceMonitor(GrokCliDriver(self.store),
                                  sink=sink)
         monitor.poll(T0 + 10)  # the baseline: silent
         meta_path = self._spawn_child()
@@ -106,7 +106,7 @@ class GrokDriverConformancePostgresTests(unittest.TestCase):
         meta["completed_at"] = grok_iso(T0 + 590)
         meta_path.write_text(json.dumps(meta), encoding="utf-8")
         monitor.poll(T0 + 700)
-        app = adapter_for("grok-build", root=str(self.store),
+        app = adapter_for("grok-cli", root=str(self.store),
                           journal=sink)
         app.poll(T0 + 700)
 

@@ -221,11 +221,11 @@ def build_grok_monitor(db, root, *, sub_contacts=None):
     its own rule skips a session with no parent.
     ``sub_contacts`` maps a lineage root to the
     desk's name, where the deployment declares one."""
-    from .grokdriver import GrokBuildDriver
+    from .grokdriver import GrokCliDriver
     from .surfacemonitor import SurfaceMonitor
 
     return SurfaceMonitor(
-        GrokBuildDriver(root),
+        GrokCliDriver(root),
         sub_contacts=sub_contacts,
         sink=DomainSurfaceSink(db),
     )

@@ -49,7 +49,7 @@ def grok_bot_setup_cmd(ctx) -> tuple[str, dict]:
         f"HMAC secret {secret_note}: {result['secret_file']}",
     ]
     lines.append(f"sign in on the Grok Bot machine: gameright signal surface-setup "
-                 f"--surface {SURFACE} --serve-url {serve_url} --desk \"{desk}\" --client-id <App client ID>")
+                 f"--surface {SURFACE} --serve-url {serve_url} --client-id <gameright-signal client ID>")
     if not result["webhook_configured"]:
         lines.append(
             "next: set house_relay_target.webhook_url once the Grok Bot "
@@ -80,7 +80,6 @@ def observe_cmd(ctx) -> tuple[str, dict]:
     except cred.CredentialProblem as exc:
         return _emit(ctx, Found(lines=[str(exc)], status="FAIL", fields={"ok": False}))
     serve_url = serve_url or config["serve_url"]
-    desk = desk or config["desk"]
     summary = str(getattr(ctx.args, "summary", None) or "")
     label = str(getattr(ctx.args, "label", None) or "")
     source_key = str(getattr(ctx.args, "source_key", None) or "")

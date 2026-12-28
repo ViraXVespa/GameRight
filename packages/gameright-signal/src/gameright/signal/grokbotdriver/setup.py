@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from gameright.core.surfacecredential import SURFACE_HEADER
+from gameright.core.surfacecredential import SURFACE_HEADER, VERIFIER_HEADER
 from ..deliveries import wake_prompt
 from .helpers import SIGNATURE_HEADER, SURFACE, normalize_observation
 
@@ -57,8 +57,9 @@ def build_setup_bundle(
             "state_url": f"{base}/state",
             "claims_url": f"{base}/claims",
             "surface_header": SURFACE_HEADER,
+            "verifier_header": VERIFIER_HEADER,
             "credential": credential,
-            "sign_in": f"gameright signal surface-setup --surface {SURFACE} --serve-url {base} --desk \"{desk}\"",
+            "sign_in": f"gameright signal surface-setup --surface {SURFACE} --serve-url {base} --client-id <gameright-signal client ID>",
         },
         "grok_bot_routine": {
             "trigger": {"type": "webhook"},
@@ -159,7 +160,7 @@ def build_observation_payload(
         "desk": event.sub_contact,
         "summary": event.summary,
         "label": event.label,
-        "source_key": event.source_key,
+        "source_key": event.source_key if (source_key or desk) else "",
         "occurred_at": event.occurred_at,
         "refs": event.refs,
     }

@@ -11,7 +11,7 @@ your machine, and it is not yours.
 ```console
 $ gameright signal publish worker.started \
     --summary "Taking up the Grok ingress live trial" \
-    --line "Grok takes up the live trial" \
+    --line "Grok Bot takes up the live trial" \
     --worker grok-1390 \
     --issue-ref GameRight#1390 \
     --source-key grok:1390:started \
@@ -19,7 +19,7 @@ $ gameright signal publish worker.started \
 
 $ gameright signal publish worker.finished \
     --summary "Trial complete — PR #NNNN merged, checks green" \
-    --line "Grok finished the live trial" \
+    --line "Grok Bot finished the live trial" \
     --worker grok-1390 \
     --issue-ref GameRight#1390 \
     --source-key grok:1390:finished \
@@ -37,8 +37,8 @@ that matter:
   at the moment of movement. Over the limit the publish
   is refused, never trimmed — shorten it and send again.
 - **--surface** — your surface configuration. It supplies
-  the endpoint, your credential and your desk, `Grok`.
-  Your workers stand under that desk.
+  the endpoint and your credential. The serve takes your
+  desk, `Grok Bot`, from your row in the layer.
 - **--worker** — the worker id, stable across the pair.
 - **--issue-ref** — the work's reference, `Owner/Repo#NNN`.
 - **--source-key** — the event's dedupe identity: the
@@ -54,12 +54,13 @@ that matter:
 $ curl -X POST <endpoint>/events \
     -H "Authorization: Bearer <credential>" \
     -H "X-GameRight-Surface: grok-bot" \
+    -H "X-GameRight-Verifier: <verifier>" \
     -H "Content-Type: application/json" \
     -d '{"type": "worker.started",
          "source_key": "grok:1390:started",
          "summary": "Taking up the Grok ingress live trial",
-         "line": "Grok takes up the live trial",
-         "sub_contact": "Grok",
+         "line": "Grok Bot takes up the live trial",
+         "sub_contact": "Grok Bot",
          "worker": "grok-1390",
          "refs": {"issue_ref": "GameRight#1390"}}'
 ```

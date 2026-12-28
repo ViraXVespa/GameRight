@@ -1,3 +1,3 @@
 {
-  "produces": "This machine's surface configuration, declared from the selected driver and signed in with the credential that driver declares."
+  "produces": "This machine's surface configuration, signed in, with the verifier whose hash the deployment enrols."
 }

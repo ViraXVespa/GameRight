@@ -1,9 +1,9 @@
-# The Grok Build driver's conformance (GR #1851)
+# The Grok CLI driver's conformance (GR #1851)
 
 Status: current plan
-Read when: signal — The Grok Build driver's conformance (GR #1851)
+Read when: signal — The Grok CLI driver's conformance (GR #1851)
 
-The Grok Build driver (`gameright.signal.grokdriver`)
+The Grok CLI driver (`gameright.signal.grokdriver`)
 runs nowhere in the live system — no runner, unit, or
 charge in the deployment wires it, on either
 consumption path. The conformance leg

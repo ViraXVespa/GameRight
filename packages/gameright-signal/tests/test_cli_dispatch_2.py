@@ -42,8 +42,8 @@ class CliDispatch_part2:
                 ["signal", "publish", "worker.started",
                  "--summary", "domain answer",
                  "--url", f"http://127.0.0.1:{port}",
-                 "--surface", signed_in(self.tmp_path, "grok-build"),
-                 "--source-key", "grok-build:1853:started"],
+                 "--surface", signed_in(self.tmp_path, "grok-cli"),
+                 "--source-key", "grok-cli:1853:started"],
                 self.tmp_path / "_logs",
             )
         finally:

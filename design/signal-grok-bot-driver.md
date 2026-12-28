@@ -9,7 +9,7 @@ Grok Bot environments run outside the house disk, so they cannot be observed thr
 
 - `GrokBotIngestion(IngestionDriver)` (`surface = "grok-bot"`) reads cursor-tracked JSONL observation feeds (`started`, `finished`, `activity`, `screen`) and normalizes each record through `normalize_observation`.
 - The domain serve exposes an authenticated `POST /observations` endpoint accepting a single observation object, a JSON list, or `{"observations": [...]}`. It validates through `normalize_observation` and writes directly through `DomainSurfaceSink.append(...)`, stamping `workers.alive` and `last_seen` idempotently on `source_key` (`ON CONFLICT (source_key) DO NOTHING`).
-- `gameright signal observe` provides a thin CLI helper that pushes observations to `POST /observations` under the configured surface's credential (`--surface`, else the one configured), taking the serve URL and desk from that configuration. The serve stamps each observation with the verified surface.
+- `gameright signal observe` provides a thin CLI helper that pushes observations to `POST /observations` under the configured surface's credential (`--surface`, else the one configured), taking the serve URL from that configuration. The serve takes the desk from the surface's row in the layer. The serve stamps each observation with the verified surface.
 
 ## Egress (`GrokBotRealization` and `deliveries`)
 
@@ -25,8 +25,8 @@ Grok Bot environments run outside the house disk, so they cannot be observed thr
 `gameright signal grok-bot-setup --desk <desk> --serve-url <url> [--webhook-url <url>] [--out-dir <dir>] [--secret-file <path>]` generates:
 
 1. A `0600` HMAC signing secret file (preserved if already present; never printed to stdout or written into the JSON bundle).
-2. `grok-bot-driver.json`, carrying the serve URLs (`/observations`, `/events`, `/deliveries`, `/deliveries/ack`, `/state`, `/claims`), the Grok Bot webhook routine spec, the surface header and sign-in command, and the house-side relay target config.
-3. The sign-in step for the Grok Bot machine: `gameright signal surface-setup --surface grok-bot --serve-url <url> --desk <desk> --client-id <App client ID>`, which signs in with Grok Bot's own GitHub App ([signal-surface-auth.md](signal-surface-auth.md)).
+2. `grok-bot-driver.json`, carrying the serve URLs (`/observations`, `/events`, `/deliveries`, `/deliveries/ack`, `/state`, `/claims`), the Grok Bot webhook routine spec, the surface and verifier headers and sign-in command, and the house-side relay target config.
+3. The sign-in step for the Grok Bot machine: `gameright signal surface-setup --surface grok-bot --serve-url <url> --client-id <gameright-signal client ID>`, which signs in with the `gameright-signal` App and generates Grok Bot's verifier ([signal-surface-auth.md](signal-surface-auth.md)).
 
 The HMAC secret stands apart from surface authentication: it signs the house's outbound POSTs in Grok Bot's own format.
 

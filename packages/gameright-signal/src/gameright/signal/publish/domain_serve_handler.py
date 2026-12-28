@@ -10,8 +10,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .. import privacy, prverdict, statefold
 from ..githubadapter import AdapterConfig
 from ..page import PAGE_HTML
-from gameright.core.surfacecredential import SURFACE_HEADER
+from gameright.core.surfacecredential import SURFACE_HEADER, VERIFIER_HEADER
 from ..surfaceauth import SurfaceRegistry
+from ..surfaceauth.registry import SurfaceRows
 from .domain_serve import DomainServe
 from .receipts import ReceiptLatch, ViewerWindow
 from .domain_handler_reads import DomainHandlerReads
@@ -54,7 +55,7 @@ def make_domain_handler(domain: DomainServe, surfaces: SurfaceRegistry, webhook_
     return type("Handler", (DomainHandler,), {"_serve": serve})
 
 
-def serve_domain(dsn: str, surfaces_path: str, webhook_secret: str, host: str, port: int,
+def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: int,
                  config: AdapterConfig | None = None,
                  view_scope: tuple[str, ...] | None = None,
                  privacy_marks_path: str | None = None) -> None:
@@ -72,7 +73,7 @@ def serve_domain(dsn: str, surfaces_path: str, webhook_secret: str, host: str, p
     deployment's declaration, made at the command
     surface, and this process contains no road back."""
     domain = DomainServe(dsn)
-    surfaces = SurfaceRegistry(surfaces_path)
+    surfaces = SurfaceRegistry(SurfaceRows(domain._connect), app_file)
     # The privacy marks (GR #1471): a MarksFile over the
     # deployment's derived marks, re-read as the census
     # refresh rewrites it.
@@ -136,19 +137,21 @@ class DomainHandler(BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWri
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", f"Authorization, Content-Type, {SURFACE_HEADER}")
+        self.send_header("Access-Control-Allow-Headers", f"Authorization, Content-Type, {SURFACE_HEADER}, {VERIFIER_HEADER}")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
     def _agent(self) -> str | None:
         header = self.headers.get("Authorization", "")
+        self._surface = None
         if header.startswith("Bearer "):
-            return self.__class__._serve.surfaces.verify(
-                self.headers.get(SURFACE_HEADER, "").strip(), header[len("Bearer "):].strip())
-        return None
+            self._surface = self.__class__._serve.surfaces.verify(
+                self.headers.get(SURFACE_HEADER, "").strip(), header[len("Bearer "):].strip(),
+                self.headers.get(VERIFIER_HEADER, "").strip())
+        return self._surface["key"] if self._surface else None
 
     def _desk(self, agent: str) -> str:
-        return self.__class__._serve.surfaces.desk(agent)
+        return self._surface["desk"]
 
     def _viewer_identity(self) -> str:
         # The source identity the transport forwards:

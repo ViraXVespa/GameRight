@@ -1,4 +1,4 @@
-"""Verify a GitHub App user token against the surface's own App."""
+"""Ask GitHub whether a user token is the owner's, minted by the signal App."""
 from __future__ import annotations
 
 import base64

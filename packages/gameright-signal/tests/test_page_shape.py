@@ -141,7 +141,7 @@ class ServedStateTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         tokens, signed = registry(self._tmp.name)
-        self.signed = signed["gameright"]
+        self.signed = signed["muse"]
         handler = publish.make_domain_handler(
             self.domain, tokens, "test-secret", AdapterConfig())
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
