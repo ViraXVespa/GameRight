@@ -138,7 +138,7 @@ def render_toolset(key: str) -> str | None:
 # registry's own source marker (see the surface detection): only the
 # registry's source tree carries the surfaces and their generator
 # together, so no adopter tree ever renders them.
-TREE_RENDER_SURFACES = ("registry",)
+TREE_RENDER_SURFACES = ("registry", "protocol")
 
 
 # The renderable surfaces whose render is the tree's own script,
@@ -163,6 +163,15 @@ SCRIPT_RENDER_COMMANDS = {
 WORKFLOWS_RENDER_SURFACES = ("workflows",)
 
 
+# Each tree render's own runner, for the report lines that
+# name it: the registry renders by the tree's generator, the
+# protocol docs by the tree's protocolsrc (GR #2493).
+TREE_RENDER_DISPLAY = {
+    "registry": "gameright.core.generate (the tree's own code)",
+    "protocol": "gameright.core.protocolsrc (the tree's own code)",
+}
+
+
 def render_display(key: str) -> str:
     """One renderable surface's render command, for the report
     lines that name the renders: a CLI render by its argv words
@@ -170,7 +179,7 @@ def render_display(key: str) -> str:
     render by the command a person would type, a tree render by
     the tree's own generator that runs it."""
     if key in TREE_RENDER_SURFACES:
-        return "gameright.core.generate (the tree's own code)"
+        return TREE_RENDER_DISPLAY[key]
     if key in SCRIPT_RENDER_COMMANDS:
         return f"python3 {SCRIPT_RENDER_COMMANDS[key]}"
     if key in WORKFLOWS_RENDER_SURFACES:

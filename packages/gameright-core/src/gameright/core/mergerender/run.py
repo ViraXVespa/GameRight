@@ -137,9 +137,9 @@ def merge_render_run(root: Path, *, commit: bool = False) -> Found:
         return Found(
             lines=[
                 "This tree carries no publish-rendered surface "
-                "(no registry, code map, roadmap or showcase "
-                "stands in it), so the render stands down: "
-                "nothing was rendered."
+                "(no registry, protocol, code map, roadmap or "
+                "showcase stands in it), so the render stands "
+                "down: nothing was rendered."
             ],
             status="PASS",
             fields=base_fields,

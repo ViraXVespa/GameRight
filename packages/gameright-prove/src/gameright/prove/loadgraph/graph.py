@@ -19,6 +19,7 @@ from .status import _ROUTE_REF_RE
 from .index import _bucket_fails
 from .agreement import _index_agreement
 from .statusproblems import _status_vocabulary_problems
+from gameright.core import protocolsrc
 
 
 # This check's default ruleset entry (GR #2474): the failure
@@ -105,9 +106,28 @@ def load_graph(root: Path) -> Found:
             door_files[target] = name
 
     referenced = set(_ROUTE_REF_RE.findall(text))
+    protocol_templates = (
+        set(protocolsrc.tree_template_names(root))
+        if protocolsrc.carries_source(root)
+        else set()
+    )
     for rel in sorted(referenced):
-        if not (root / rel).is_file():
-            fails.append(f"routes names a doc that is not in the tree: {rel}")
+        if (root / rel).is_file():
+            continue
+        if (
+            rel.startswith("protocol/")
+            and rel[len("protocol/"):] in protocol_templates
+        ):
+            # The render's source stands in the tree (GR
+            # #2493): the protocol docs render at the publish
+            # and stand unversioned, so a referenced render
+            # whose template stands in a tree carrying the
+            # protocol source resolves to its source form —
+            # the code-map surface's rule (a tree whose map
+            # stands only as its source still carries the
+            # surface) carried to the reference.
+            continue
+        fails.append(f"routes names a doc that is not in the tree: {rel}")
 
     for rel in docs:
         if rel not in referenced:

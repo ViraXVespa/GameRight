@@ -13,7 +13,7 @@ from ..ciworkflow import (
     surface_command,
     unwired_surfaces,
 )
-from .. import generate, platformfact, scenarioprofile
+from .. import generate, platformfact, protocolsrc, scenarioprofile
 from ..found import Found, _git, _missing_root, _root, _subset_scan_problem, _walk, code_roots, file_types, git_stand_down, github_stand_down, parse_routes, read_routes
 from ..doclayout import tree_path
 from .doc_2 import BASELINE_RELS, CHANGELOG_REL, CLAIMS_SWEEP_CONFIG_REL, CODE_MAP_REL, CODE_MAP_ROWS_REL, DEPS_REL, ISSUE_SORT_CONFIG_REL, PROVE_RULES_REL, ROADMAP_REL, ROUTES_REL, SHOWCASE_SCRIPT_REL, SHOWCASE_SITE_REL, STATUS_CONFIG_REL, SWEEP_CONFIG_REL, TASKS_REL, UNRELEASED_REL, WORKFLOW_REL, baseline_records_stand
@@ -197,5 +197,15 @@ def detect_surfaces(root: Path) -> tuple[list[str], list[str]]:
     # folder without it earns nothing.
     if generate.carries_source(root):
         surfaces.add("registry")
+
+    # The protocol surface (GR #2493): detected only in the
+    # protocol source's own tree, by the same witness rule —
+    # the templates render at the publish and stand
+    # unversioned, so the source alone earns the surface; no
+    # adopter tree carries it (the starter renders their
+    # protocol docs at the starter act, and no surface
+    # stands for them here).
+    if protocolsrc.carries_source(root):
+        surfaces.add("protocol")
 
     return [key for key in SURFACE_ORDER if key in surfaces], problems

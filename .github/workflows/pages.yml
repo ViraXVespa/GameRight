@@ -12,17 +12,18 @@
 # what is deployed here is always a fresh generation of the
 # landed tree, proved clean and settled before upload.
 #
-# The publish is also the render act for the four
+# The publish is also the render act for the five
 # publish-rendered surfaces (GR #2027, the settled form): the
-# registry surfaces, the code map, the roadmap and the
-# showcase render here, from the landed tree, by the standing
-# on-demand render (`gameright setup merge-render`, installed
-# from this checkout). The document renders publish inside
-# this artifact at their repo-relative paths — generated/,
-# design/code-map.md, ROADMAP.md, roadmap-badge.json — so
-# every pointer of the form site-root + the path the file
-# stood at resolves; the sources are the single source of
-# truth and no committed copy stands in the tree.
+# registry surfaces, the code map, the roadmap, the showcase
+# and the protocol docs (GR #2493) render here, from the
+# landed tree, by the standing on-demand render (`gameright
+# setup merge-render`, installed from this checkout). The
+# document renders publish inside this artifact at their
+# repo-relative paths — generated/, design/code-map.md,
+# ROADMAP.md, roadmap-badge.json, protocol/ — so every
+# pointer of the form site-root + the path the file stood at
+# resolves; the sources are the single source of truth and
+# no committed copy stands in the tree.
 #
 # The deploy step lists this run's artifacts once, and that list
 # can miss a github-pages artifact this job just uploaded
@@ -85,10 +86,11 @@ jobs:
         run: python3 tools/showcase.py --check
       - name: Copy the document renders into the artifact
         run: |
-          mkdir -p site/generated site/design
+          mkdir -p site/generated site/design site/protocol
           cp generated/catalog.md generated/jobs.md generated/mcp_tools.json site/generated/
           cp design/code-map.md site/design/code-map.md
           cp ROADMAP.md roadmap-badge.json site/
+          cp protocol/*.md site/protocol/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

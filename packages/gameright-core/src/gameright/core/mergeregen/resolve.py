@@ -4,7 +4,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from .. import generate
+from .. import generate, protocolsrc
 from ..cisetup import (
     BASELINE_RELS,
     RENDER_COMMANDS,
@@ -34,6 +34,9 @@ def run_surface_render(root: Path, key: str) -> tuple[int, str]:
     """
     if key == "registry":
         ok, lines = generate.run_tree_generate(root)
+        return (0 if ok else 1), "\n".join(lines)
+    if key == "protocol":
+        ok, lines = protocolsrc.run_tree_protocol_sync(root)
         return (0 if ok else 1), "\n".join(lines)
     if key == "workflows":
         ok, lines = run_tree_workflows(root)

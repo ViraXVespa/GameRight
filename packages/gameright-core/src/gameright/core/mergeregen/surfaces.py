@@ -2,7 +2,7 @@ from __future__ import annotations
 import fnmatch
 from pathlib import Path
 from typing import NamedTuple
-from .. import generate
+from .. import generate, protocolsrc
 from ..cisetup import (
     BASELINE_RELS,
     RENDER_COMMANDS,
@@ -79,7 +79,7 @@ SHOWCASE_SCRIPT_REL = "tools/showcase.py"
 # baselines, whose derivation banks claims a branch
 # records, and the workflows, whose own trigger cannot
 # render itself into being — keep the branch placement.
-PUBLISH_RENDER_KEYS = ("registry", "code-map", "roadmap", "showcase")
+PUBLISH_RENDER_KEYS = ("registry", "protocol", "code-map", "roadmap", "showcase")
 
 
 class GeneratedSurface(NamedTuple):
@@ -160,6 +160,22 @@ def surface_generated(root: Path) -> tuple[dict[str, GeneratedSurface], list[str
             )
             declared[key] = GeneratedSurface(
                 key, paths, paths, ("packages/",), placement=placement
+            )
+        elif key == "protocol":
+            paths = tuple(
+                f"protocol/{name}"
+                for name in protocolsrc.tree_template_names(root)
+            )
+            declared[key] = GeneratedSurface(
+                key,
+                paths,
+                paths,
+                (
+                    protocolsrc.TEMPLATES_DIR_REL + "/",
+                    protocolsrc.SOURCE_MODULE_REL,
+                    ROUTES_REL,
+                ),
+                placement=placement,
             )
         elif key == "roadmap":
             paths = (ROADMAP_DOC_REL, ROADMAP_BADGE_REL)

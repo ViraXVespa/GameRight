@@ -52,7 +52,7 @@ DOC = DOC_0 + DOC_1 + DOC_2
 
 # Surface keys in job order, in the workflow and the report.
 SURFACE_ORDER = (
-    "changelog", "roadmap", "registry", "code-map", "showcase",
+    "changelog", "roadmap", "registry", "protocol", "code-map", "showcase",
     "baselines",
     "contracts", "load-graph", "routes", "claims", "decisions",
     "gates", "tasks", "file-cap", "floor-check", "script-cap", "deps", "prove",
@@ -99,6 +99,13 @@ SURFACE_ORDER = (
 # own generated workflow
 # (.github/workflows/gameright-issue-sort.yml), so no
 # job for them stands here either.
+# protocol (GR #2493): the protocol docs are renders of
+# the packaged templates — derived state that renders at
+# the Pages publish under the decoupling's settled form
+# (GR #2027), standing unversioned in the tree, so no
+# PR-time job judges a copy that does not stand; a
+# materialized render's drift is the load-graph's
+# boot-ownership read, over the renders that stand.
 # baselines (issue #873): the prove size baselines are
 # derived global state — each is a pure function of the
 # landed tree's measurements and its recorded claims — so
@@ -110,7 +117,7 @@ SURFACE_ORDER = (
 # A PR-time job taxing a change for its branch copy's
 # freshness would tax every landing's movement on every
 # open branch — the churn this surface exists to end.
-NO_JOB_SURFACES = ("deps", "registry", "showcase", "baselines", "workflows", "pr-sweep", "claims-sweep", "issue-sort")
+NO_JOB_SURFACES = ("deps", "registry", "protocol", "showcase", "baselines", "workflows", "pr-sweep", "claims-sweep", "issue-sort")
 
 
 # The comment the generated workflow carries where the deps

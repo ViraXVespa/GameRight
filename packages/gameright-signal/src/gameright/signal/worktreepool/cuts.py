@@ -51,6 +51,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from gameright.core import protocolsrc
 from gameright.core.found import parse_routes
 
 __all__ = [
@@ -95,7 +96,13 @@ def cut_set(tree, role: str) -> list[str]:
     whole against the tree: every named file stands
     in the tree, or the cut refuses in plain words
     and nothing is derived. The derivation judges;
-    it assembles nothing."""
+    it assembles nothing — with one named exception:
+    a declared protocol render missing in a tree that
+    carries the protocol source is materialized from
+    the tree's own templates in the act (the renders
+    stand unversioned there, GR #2493), as the prep
+    materializes the session documents, and the set
+    then verifies whole."""
     roles = declared_roles(tree)
     if role not in roles:
         named = ", ".join(sorted(roles)) or "none"
@@ -111,6 +118,25 @@ def cut_set(tree, role: str) -> list[str]:
             f"the cut is the declared set, read as it "
             f"stands")
     root = Path(tree)
+    missing = [
+        entry
+        for entry in files
+        if isinstance(entry, str) and not (root / entry).is_file()
+    ]
+    if missing and protocolsrc.carries_source(root) and all(
+        entry.startswith("protocol/")
+        and entry[len("protocol/"):]
+        in protocolsrc.tree_template_names(root)
+        for entry in missing
+    ):
+        ok, lines = protocolsrc.run_tree_protocol_sync(root)
+        if not ok:
+            raise CutRefusal(
+                f"the role {role!r}'s cut names protocol "
+                f"renders the tree does not carry, and "
+                f"rendering them from the tree's own "
+                f"templates failed: "
+                f"{lines[-1] if lines else 'the tree render did not answer'}")
     for entry in files:
         if not isinstance(entry, str) \
                 or not (root / entry).is_file():
