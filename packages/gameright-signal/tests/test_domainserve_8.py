@@ -51,6 +51,24 @@ class DomainServePostgres_part5:
         self.assertLess(elapsed, 45.0)
 
 
+def _cancelled() -> Exception:
+    """The store's cancellation, as the layer surfaces
+    it: psycopg's QueryCanceled where the driver
+    stands, and — in a tier without the postgres
+    extra — an exception carrying the cancellation's
+    own words. The route cannot tell them apart,
+    which is the route's contract: every failure of
+    the read is refused the same named way."""
+    try:
+        import psycopg
+
+        return psycopg.errors.QueryCanceled(
+            "canceling statement due to statement timeout")
+    except ImportError:
+        return Exception(
+            "canceling statement due to statement timeout")
+
+
 class _CancelledDomain:
     """The layer whose composition the store cancelled
     at the bound: its state read raises the
@@ -60,10 +78,7 @@ class _CancelledDomain:
     refused named, and the door keeps answering."""
 
     def read_state(self):
-        import psycopg
-
-        raise psycopg.errors.QueryCanceled(
-            "canceling statement due to statement timeout")
+        raise _cancelled()
 
     def read_series(self, now):
         return {"t0": (now - 600.0) * 1000.0,
