@@ -10,7 +10,17 @@ _TABLES_PART_2 = (
         # job_id reference joins work_records after both
         # tables stand (the two name each other: a Job
         # carries the worktree it was sent to, the entry
-        # carries the Job that took it).
+        # carries the Job that took it). The phase flags
+        # (GR #2361, the phase choreography): a taken
+        # entry is a job's item, and its course stands
+        # on the row — ready (the tree stands prepared
+        # for the phase job_phase names), in_use (a
+        # worker stands in the tree), job_phase (the
+        # job's place in its lifecycle, incremented at
+        # each phase boundary). Stock standing prepped
+        # carries no job: its flags stand at their
+        # defaults, and the take writes the first
+        # phase's standing.
         "name": "worktree_queue",
         "columns": (
             ("id", _IDENTITY),
@@ -22,10 +32,16 @@ _TABLES_PART_2 = (
             ("job_id", "BIGINT"),
             ("prepped_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
             ("taken_at", "TIMESTAMPTZ"),
+            ("ready", "SMALLINT NOT NULL DEFAULT 0"),
+            ("in_use", "SMALLINT NOT NULL DEFAULT 0"),
+            ("job_phase", "BIGINT NOT NULL DEFAULT 0"),
         ),
         "constraints": (
             "CHECK (state IN ('prepped', 'taken', 'spent'))",
             "CHECK (state = 'prepped' OR taken_at IS NOT NULL)",
+            "CHECK (ready IN (0, 1))",
+            "CHECK (in_use IN (0, 1))",
+            "CHECK (job_phase >= 0)",
         ),
         "twin": False,
     },

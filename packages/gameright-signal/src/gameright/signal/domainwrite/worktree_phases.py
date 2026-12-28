@@ -1,0 +1,147 @@
+from __future__ import annotations
+
+
+class WorktreePhaseWrites:
+    """The phase choreography's write acts (GR #2361,
+    slice 2 of the worktree queue's full form): the
+    three flags on a taken ``worktree_queue`` row —
+    ``ready``, ``in_use``, ``job_phase`` — moved by
+    the acts the design names, each act one
+    transaction whose commit fires the item's NOTIFY
+    on the domain channel (the write side's standing
+    ``_note``), so a worker waiting on a flag change
+    is woken by the change itself and nothing polls.
+
+    The take writes the flags' start (``ready`` at
+    phase 0 — the binding acts in ``worktrees.py``
+    and the draw's statement). What stands here is
+    the course that follows: a worker enters a tree
+    that stands ready, advances the phase as its work
+    progresses within the phase, and exits at the
+    phase boundary — the exit clearing ``in_use`` and
+    ``ready`` and incrementing ``job_phase`` in the
+    same act. The queue's prep act then stands
+    ``ready`` again for the phase the row now names,
+    once the queue has prepped the tree (the pool's
+    turn, ``domainpool``'s cycle). An act whose
+    precondition does not stand writes nothing and
+    returns the named miss, in the write side's
+    standing form: the flags move only in their
+    designed order, and a caller reads why its act
+    did not stand."""
+
+    def _taken_phase_row(self, course: str):
+        """The taken row standing under a course's
+        name, with its flags — the binding re-keys its
+        row to the course, so a course names its item
+        the way the dispatch's read-back finds it."""
+        return self.db.execute(
+            "SELECT id, path, ready, in_use, job_phase"
+            " FROM worktree_queue"
+            " WHERE name = %s AND state = 'taken'"
+            " ORDER BY taken_at DESC LIMIT 1",
+            (str(course),),
+        ).fetchone()
+
+    def worktree_phase_entered(self, course: str) -> list[str]:
+        """A worker stands in the tree: ``in_use``
+        0 → 1, gated on the tree standing ready and
+        unheld — a worker starts up on the ``ready``
+        flag's change, per the design's workflow."""
+
+        def act() -> list[str]:
+            row = self._taken_phase_row(course)
+            if row is None:
+                return ["worktree.phase_no_take"]
+            if int(row[2]) != 1:
+                return ["worktree.phase_not_ready"]
+            if int(row[3]) != 0:
+                return ["worktree.phase_in_use"]
+            self.db.execute(
+                "UPDATE worktree_queue SET in_use = 1"
+                " WHERE id = %s",
+                (int(row[0]),),
+            )
+            self._note("worktree_queue", int(row[0]), str(row[1]))
+            return ["worktree.phase_entered"]
+
+        return self._transact(act)
+
+    def worktree_phase_advanced(self, course: str) -> list[str]:
+        """The worker advances ``job_phase`` within
+        its phase — the design's U → I → P progression
+        — the flags otherwise untouched: a change of
+        the job's place, fired on the item's NOTIFY
+        like every flag change."""
+
+        def act() -> list[str]:
+            row = self._taken_phase_row(course)
+            if row is None:
+                return ["worktree.phase_no_take"]
+            if int(row[3]) != 1:
+                return ["worktree.phase_not_in_use"]
+            self.db.execute(
+                "UPDATE worktree_queue"
+                " SET job_phase = job_phase + 1 WHERE id = %s",
+                (int(row[0]),),
+            )
+            self._note("worktree_queue", int(row[0]), str(row[1]))
+            return ["worktree.phase_advanced"]
+
+        return self._transact(act)
+
+    def worktree_phase_exited(self, course: str) -> list[str]:
+        """The phase boundary: the terminating
+        worker's exit clears ``in_use`` and ``ready``
+        and increments ``job_phase`` in one act — the
+        design's sentence as one update, its NOTIFY
+        the wake the queue's prep turn and the next
+        worker's wait both stand on."""
+
+        def act() -> list[str]:
+            row = self._taken_phase_row(course)
+            if row is None:
+                return ["worktree.phase_no_take"]
+            if int(row[3]) != 1:
+                return ["worktree.phase_not_in_use"]
+            self.db.execute(
+                "UPDATE worktree_queue SET in_use = 0,"
+                " ready = 0, job_phase = job_phase + 1"
+                " WHERE id = %s",
+                (int(row[0]),),
+            )
+            self._note("worktree_queue", int(row[0]), str(row[1]))
+            return ["worktree.phase_exited"]
+
+        return self._transact(act)
+
+    def worktree_phase_prepared(self, row_id: int) -> list[str]:
+        """The queue's prep act for one item: the row
+        stands at a boundary (taken, ``ready`` 0,
+        ``in_use`` 0) and the queue has prepped its
+        tree for the phase ``job_phase`` names, so
+        ``ready`` stands 1 again and the NOTIFY wakes
+        the worker waiting on it. The pool's prep turn
+        calls it by row — the queue works its rows,
+        where a worker names its course."""
+
+        def act() -> list[str]:
+            row = self.db.execute(
+                "SELECT id, path, state, ready, in_use"
+                " FROM worktree_queue WHERE id = %s",
+                (int(row_id),),
+            ).fetchone()
+            if row is None:
+                return ["worktree.phase_no_row"]
+            if str(row[2]) != "taken" or int(row[3]) != 0 \
+                    or int(row[4]) != 0:
+                return ["worktree.phase_not_at_boundary"]
+            self.db.execute(
+                "UPDATE worktree_queue SET ready = 1"
+                " WHERE id = %s",
+                (int(row[0]),),
+            )
+            self._note("worktree_queue", int(row[0]), str(row[1]))
+            return ["worktree.phase_prepared"]
+
+        return self._transact(act)
