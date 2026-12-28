@@ -146,7 +146,13 @@ def run_shards(
 ) -> tuple[int, list[str]]:
     """Run ``modules`` of one suite in concurrent shards;
     returns (exit, per-shard output texts in shard order), the
-    exit 0 only when every shard passed. Each shard is a
+    exit 0 only when every shard passed. Each shard's text
+    is headed by a membership line naming the modules that
+    shard ran (issue #2520), so a log carrying the texts
+    records which modules stood in which shard — the board
+    re-earn prices a module by the shard it sat in, and a
+    record that names only per-shard totals cannot say.
+    Each shard is a
     suiterun modules-form child with its own summary files;
     the summaries append, in shard order, to the caller's
     GAMERIGHT_FAILURE_SUMMARY / GITHUB_STEP_SUMMARY targets
@@ -200,6 +206,8 @@ def run_shards(
     for idx in range(len(parts)):
         text = (tmp / f"out-{idx}.txt").read_text(
             encoding="utf-8", errors="replace")
+        text = (f"Shard modules {idx + 1}/{len(parts)}: "
+                f"{' '.join(parts[idx])}\n" + text)
         if idx in stopped:
             text += (f"\nthe shard's run exceeded {timeout}s and "
                      "was stopped.\n")
