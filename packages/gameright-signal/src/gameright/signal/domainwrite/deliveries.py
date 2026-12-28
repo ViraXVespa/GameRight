@@ -28,7 +28,12 @@ from the caller's enrolled identity by the
 caller, and resolved against the surfaces
 table here, refused whole when the key does
 not stand enrolled. A write naming no sender
-stands sender-less, the crossing's form."""
+stands sender-less, the crossing's form. The
+write carries the delivery's ask (GR #2448):
+what the delivery asks its addressed surface
+to take up, in plain words — no ask carries
+the notice form, a delivery that asks for
+nothing and is filed quietly by design."""
 
 import json
 
@@ -44,13 +49,13 @@ class UnenrolledSender(ValueError):
 
 
 #: The addressed delivery's write: the desk it
-#: addresses, the kind, the summary, the refs as
-#: JSON, and the sender where one stands — the
-#: consumers' insert, standing as the write
+#: addresses, the kind, the summary, the ask, the
+#: refs as JSON, and the sender where one stands
+#: — the consumers' insert, standing as the write
 #: side's own act.
 _DELIVERY_WRITE = (
-    "INSERT INTO deliveries (desk, kind, summary, refs, sender)"
-    " VALUES (%s, %s, %s, %s, %s) RETURNING id"
+    "INSERT INTO deliveries (desk, kind, summary, ask, refs, sender)"
+    " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id"
 )
 
 
@@ -64,15 +69,16 @@ _SENDER_ENROLLED = (
 
 
 def write_delivery(db, desk: str, kind: str, summary: str,
-                   refs, sender: str | None = None):
+                   refs, sender: str | None = None,
+                   ask: str | None = None):
     """Write one addressed delivery and read the
     row back as the act's evidence: (id, desk,
-    kind, summary, refs, delivered_at, sender) —
-    the row standing in the addressed desk's
-    pending set, delivered_at None until its
-    listener's ack marks it. The caller owns the
-    transaction — the write stands or falls with
-    the caller's commit, in the write side's
+    kind, summary, refs, delivered_at, sender,
+    ask) — the row standing in the addressed
+    desk's pending set, delivered_at None until
+    its listener's ack marks it. The caller owns
+    the transaction — the write stands or falls
+    with the caller's commit, in the write side's
     standing form.
 
     The sender (GR #2271, slice 1) stands in the
@@ -83,7 +89,10 @@ def write_delivery(db, desk: str, kind: str, summary: str,
     UnenrolledSender before any row stands.
     Where none is named the write stands as it
     did before the sender stood — the crossing's
-    form, its row sender-less."""
+    form, its row sender-less. The ask (GR
+    #2448) is what the delivery asks its
+    addressed surface to take up, in plain words;
+    None carries the notice form."""
     if sender is not None:
         enrolled = db.execute(
             _SENDER_ENROLLED, (sender,)).fetchone()
@@ -96,11 +105,11 @@ def write_delivery(db, desk: str, kind: str, summary: str,
                 "refuses whole and no row stands")
     row = db.execute(
         _DELIVERY_WRITE,
-        (desk, kind, summary, json.dumps(refs, sort_keys=True),
-         sender),
+        (desk, kind, summary, ask,
+         json.dumps(refs, sort_keys=True), sender),
     ).fetchone()
     return db.execute(
         "SELECT id, desk, kind, summary, refs, delivered_at,"
-        " sender FROM deliveries WHERE id = %s",
+        " sender, ask FROM deliveries WHERE id = %s",
         (row[0],),
     ).fetchone()

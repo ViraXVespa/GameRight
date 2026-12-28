@@ -111,6 +111,23 @@ to the host surface; the premise points at the
 former, and the build brief carries the decision's
 ground.
 
+**The delivery form's ask (GR #2448).**
+A delivery carries its ask: what the delivery
+asks its addressed surface to take up, in plain
+words, standing in the row as `ask` beside the
+summary. The ask is stated by the write —
+`signal deliver`'s `--ask` — and the write's
+answer names the form the row stands in: ask
+carried, or notice. A row carrying no ask stands
+in the notice form: it asks for nothing and is
+filed quietly by design, and standing rows stand
+ask-less as history. The reads carry the ask
+whole — the serve's `GET /deliveries` answer and
+the relay's webhook payload carry it beside the
+fields they already carry — so what is being
+asked stands in the row itself, never left to
+the summary's prose to imply.
+
 **Surfaces are classified by shape**, **orchestration is a mode, not a shape**, the full support configuration (a local surface as a desk for a cloud surface), and **Author-primary** stand in [surface shapes and configurations](signal-surface-adapter-shapes-and-configurations.md).
 
 **The wake form: NOTIFY is the given.** The layer's
