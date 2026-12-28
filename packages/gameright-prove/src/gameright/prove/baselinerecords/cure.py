@@ -140,7 +140,7 @@ def cure_forks(root: Path, rel: str) -> tuple[list[str], str]:
         target = folder / filename
         if not target.is_file():
             target.write_text(
-                json.dumps(record, indent=2) + "\n", encoding="utf-8"
+                json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n"
             )
             written.append(f"{records_dir_rel(rel, root)}/{filename}")
     return written, ""

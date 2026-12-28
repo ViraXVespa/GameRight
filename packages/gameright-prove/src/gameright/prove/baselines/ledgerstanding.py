@@ -168,7 +168,7 @@ def _append_ledger_records(root: Path, appended: list[dict]) -> None:
         # A declared ledger standing empty, in whatever
         # spacing its declaration chose: written whole.
         target.write_text(
-            "[\n" + joined + "\n]\n", encoding="utf-8"
+            "[\n" + joined + "\n]\n", encoding="utf-8", newline="\n"
         )
         return
     if not stripped.endswith("]"):
@@ -179,5 +179,5 @@ def _append_ledger_records(root: Path, appended: list[dict]) -> None:
         raise ValueError(f"{GROWTH_LEDGER} does not end with its bracket")
     head = stripped[:-1].rstrip()
     target.write_text(
-        head + ",\n" + joined + "\n]\n", encoding="utf-8"
+        head + ",\n" + joined + "\n]\n", encoding="utf-8", newline="\n"
     )
