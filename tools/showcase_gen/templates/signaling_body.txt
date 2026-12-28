@@ -55,42 +55,18 @@ agent(s) to begin!</p>
 </div>
 </div>
 <div id="settingspanel" hidden>
-<p class="setgroup">What the graph shows</p>
-<div class="setrow depthset"><span class="setlabel">How much of the house
-<span class="setnote">Muse alone, the desks too, or the workers
-as well</span></span>
-<div class="depthbar" role="group"
-  aria-label="How much of the house the graph shows">
-<button type="button" data-depth="1"
-  aria-label="Main Chat">Main Chat</button>
-<button type="button" data-depth="2"
-  aria-label="Main Chat plus desks">+ desks</button>
-<button type="button" data-depth="3" class="on"
-  aria-label="Main Chat plus desks plus workers">+ workers</button>
+<div class="setrow depthset"><span class="setlabel">Depth
+<span class="setvalue" id="depthname">+ workers</span></span>
+<div class="depthctl">
+<input type="range" id="depthslider" min="0" max="5" step="1"
+  value="2" aria-label="Depth — how much of the house the graph shows">
+<div class="depthticks" aria-hidden="true"><span></span><span></span>
+<span></span><span></span><span></span><span></span></div>
 </div></div>
-<label class="setrow"><span class="setlabel">Trigger points
-<span class="setnote">The marks where signals fire — in the desks,
-in the lane, off the root</span></span>
-<input type="checkbox" id="trigswitch" role="switch"></label>
-<label class="setrow"><span class="setlabel">The GPU lane
-<span class="setnote">The lane&rsquo;s own block, standing beside
-the tree</span></span>
-<input type="checkbox" id="laneswitch" role="switch" checked></label>
-<label class="setrow"><span class="setlabel">The GPU chain
-<span class="setnote">The chain drawn inside the GPU lane</span></span>
-<input type="checkbox" id="gpuswitch" role="switch"></label>
-<label class="setrow"><span class="setlabel">Job holders
-<span class="setnote">Machinery standing in for work waiting in
-the queue</span></span>
-<input type="checkbox" id="holderswitch" role="switch"></label>
-<p class="setgroup">How the scene moves</p>
-<label class="setrow"><span class="setlabel">Animations
-<span class="setnote">The breathing, the pops, the travellers in
-flight</span></span>
+<label class="setrow"><span class="setlabel">Animations</span>
 <input type="checkbox" id="animswitch" role="switch"></label>
 <div class="setact">
 <button type="button" id="resetview" class="navreset">Reset view</button>
-<span class="setnote">Back to the view the page opened with</span>
 </div>
 </div>
 <div class="monitorbar" id="monitorbar">
@@ -1642,8 +1618,6 @@ function movementFigures(events, now) {
   }));
 }
 function setDepth(n, scroll) {
-  document.querySelectorAll(".depthbar button").forEach(b =>
-    b.classList.toggle("on", parseInt(b.dataset.depth, 10) === n));
   depthLevel = n;
   const main = document.getElementById("main");
   main.classList.remove("depth-1", "depth-2", "depth-3");
@@ -7230,8 +7204,9 @@ function resolveLive(items, folded) {
 // controls, and the findings give those controls their
 // standing form — the bottom row carries the monitor
 // widget and the gear alone, and the gear's surface
-// houses the animations switch and the depth buttons
-// (#1080's chrome, housed). The legend stands behind
+// houses the animations switch and the depth slider
+// (#1080's chrome, housed; the slider's form is the
+// reduction's, GR #2020). The legend stands behind
 // its ? toggle at the top left, not in the dock and no
 // longer in the scene. No header stands on the page: the
 // feed's status stands as the tiny indicator in the top
@@ -7241,53 +7216,105 @@ function resolveLive(items, folded) {
 // the #1400 cure housed here was the control's third
 // form, and her correction of 2026-12-19 took the
 // control off the page whole — the surface carries
-// the animations switch and the depth buttons alone.
-document.querySelectorAll(".depthbar button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    setDepth(parseInt(btn.dataset.depth, 10), false);
-    storePageSettings();
+// the animations switch and the depth slider alone.
+// The depth slider (the reduction, GR #2020, on the
+// Author's verdict of 2026-12-28 — "Too many controls
+// and words" — and her form for the cure: "Depth should
+// be a slider like on the Theoviralogy graph (but
+// better)"): one range control whose stops compose the
+// standing set. The four layer switches (GR #1344) stood
+// beside the old depth bar as its peers; priced against
+// their wiring, they are the depth axis's own detail —
+// job holders draw only inside the workers' dealing,
+// every trigger point home stands at the workers'
+// depth, and the GPU lane and its chain stand in series
+// as one region at two depths — so their governances
+// compose the stops below instead of standing as
+// switches. Each stop names what it adds; the standing
+// stop's name stands on the control's own row, and the
+// scene answers on input as the slider moves.
+const DEPTH_STOPS = [
+  { name: "Main Chat", depth: 1, standing: [],
+    layers: { triggers: false, lanes: false,
+      gpu: false, holders: false } },
+  { name: "+ desks", depth: 2, standing: ["desks"],
+    layers: { triggers: false, lanes: false,
+      gpu: false, holders: false } },
+  { name: "+ workers", depth: 3,
+    standing: ["desks", "workers"],
+    layers: { triggers: false, lanes: true,
+      gpu: false, holders: false } },
+  { name: "+ holders", depth: 3,
+    standing: ["desks", "workers", "holders"],
+    layers: { triggers: false, lanes: true,
+      gpu: false, holders: true } },
+  { name: "+ GPU lane", depth: 3,
+    standing: ["desks", "workers", "holders", "gpu"],
+    layers: { triggers: false, lanes: true,
+      gpu: true, holders: true } },
+  { name: "+ trigger points", depth: 3,
+    standing: ["desks", "workers", "holders",
+      "gpu", "triggers"],
+    layers: { triggers: true, lanes: true,
+      gpu: true, holders: true } },
+];
+const depthSlider = document.getElementById("depthslider");
+const depthName = document.getElementById("depthname");
+function applyDepthStop(i, store) {
+  const stop = DEPTH_STOPS[i];
+  layerOn.triggers = stop.layers.triggers;
+  layerOn.lanes = stop.layers.lanes;
+  layerOn.gpu = stop.layers.gpu;
+  layerOn.holders = stop.layers.holders;
+  depthSlider.value = String(i);
+  depthName.textContent = stop.name;
+  setDepth(stop.depth, false);
+  if (store) storePageSettings();
+}
+depthSlider.addEventListener("input", () => {
+  applyDepthStop(parseInt(depthSlider.value, 10), true);
+});
+// The stop a stored composition stands at: the
+// greatest stop whose standing classes the stored
+// values wholly stand. A stored off is never
+// overridden by the reading — an on ordered above a
+// stored off yields to the off.
+function depthStopFor(depth, layers) {
+  const standing = new Set();
+  if (depth >= 2) standing.add("desks");
+  if (depth >= 3) standing.add("workers");
+  if (depth >= 2 && layers.lanes && layers.gpu) {
+    standing.add("gpu");
+  }
+  if (depth >= 3 && layers.holders) {
+    standing.add("holders");
+  }
+  if (depth >= 3 && layers.triggers) {
+    standing.add("triggers");
+  }
+  let best = 0;
+  DEPTH_STOPS.forEach((stop, i) => {
+    if (stop.standing.every(c => standing.has(c))) {
+      best = i;
+    }
   });
-});
+  return best;
+}
 
-// The layer switches (GR #1344) stand in the settings
-// surface beside the depth bar, in the surface's switch
-// form: the triggers switch governs every trigger point
-// as a class — in its desk home, in the lane, off the
-// root — the lanes switch governs the GPU lane's block,
-// the GPU chain's own switch governs the chain within
-// the lanes layer, and the job holders switch governs
-// the holders' drawing. The desk tier carries no switch
-// (GR #1818, the truth pass): the boards switch that
-// governed the desk nodes' standing stands retired with
-// the layer it governed. A switch changes the standing
-// set, so the scene re-renders from the last feed and
-// the dealing re-forms around what remains; the header's
-// counts are untouched (a hidden class is hidden, not
-// finished).
-const trigSwitch = document.getElementById("trigswitch");
-trigSwitch.addEventListener("change", () => {
-  layerOn.triggers = trigSwitch.checked;
-  storePageSettings();
-  if (lastFeed) render(lastFeed);
-});
-const laneSwitch = document.getElementById("laneswitch");
-laneSwitch.addEventListener("change", () => {
-  layerOn.lanes = laneSwitch.checked;
-  storePageSettings();
-  if (lastFeed) render(lastFeed);
-});
-const gpuSwitch = document.getElementById("gpuswitch");
-gpuSwitch.addEventListener("change", () => {
-  layerOn.gpu = gpuSwitch.checked;
-  storePageSettings();
-  if (lastFeed) render(lastFeed);
-});
-const holderSwitch = document.getElementById("holderswitch");
-holderSwitch.addEventListener("change", () => {
-  layerOn.holders = holderSwitch.checked;
-  storePageSettings();
-  if (lastFeed) render(lastFeed);
-});
+// The layer classes themselves (GR #1344) keep their
+// governances whole — the triggers class every trigger
+// point as a class, in its desk home, in the lane, off
+// the root; the lanes and GPU classes in series over
+// the lane's block and the chain within it; the holders
+// class the holders' drawing — but their switches stand
+// retired into the depth slider's stops (above): a stop
+// changes the standing set, so the scene re-renders
+// from the last feed and the dealing re-forms around
+// what remains; the header's counts are untouched (a
+// hidden class is hidden, not finished). The desk tier
+// carries no switch (GR #1818, the truth pass): the
+// boards switch that governed the desk nodes' standing
+// stands retired with the layer it governed.
 
 // The settings surface (§6.5's form rule, #1207, as
 // corrected by the witness findings, #1219): settings
@@ -7357,12 +7384,14 @@ animSwitch.addEventListener("change", () => {
   storePageSettings();
 });
 // The settings that keep the Author's choice (GR #1495).
-// The census is the controls standing on the surface:
-// the animations switch, the depth, and the four layer
-// switches. (A stored setting carrying the retired
-// boards key is read past: nothing applies it, and the
-// next store writes the surface as it stands.) Reset
-// view is an act, not a choice. The
+// The census is the keys the surface stores: the
+// animations switch, and the depth slider's composed
+// depth and four layer values — the layer switches
+// stand retired into the slider's stops and the stored
+// shape is unchanged. (A stored setting carrying the
+// retired boards key is read past: nothing applies it,
+// and the next store writes the surface as it stands.)
+// Reset view is an act, not a choice. The
 // first view, with nothing stored, leaves the shipped
 // defaults standing and writes nothing. Livestream mode
 // is not a control and is not stored.
@@ -7394,16 +7423,22 @@ function applyPageSettings() {
     document.body.classList.toggle("noanim", !animOn);
     document.body.classList.toggle("noflow", !flowOn);
   }
-  if (data.depth === 1 || data.depth === 2 || data.depth === 3) {
-    setDepth(data.depth, false);
-  }
-  const pairs = [
-    ["triggers", trigSwitch], ["lanes", laneSwitch],
-    ["gpu", gpuSwitch], ["holders", holderSwitch]];
-  for (const [key, input] of pairs) {
-    if (typeof data[key] !== "boolean") continue;
-    layerOn[key] = data[key];
-    input.checked = data[key];
+  // The depth and the layer keys read together: the
+  // stored composition stands at its stop (depthStopFor)
+  // and the stop's composition applies whole.
+  const layerKeys = ["triggers", "lanes", "gpu", "holders"];
+  const hasDepth = data.depth === 1 || data.depth === 2 ||
+    data.depth === 3;
+  const hasLayers = layerKeys.some(
+    k => typeof data[k] === "boolean");
+  if (hasDepth || hasLayers) {
+    const layers = {};
+    for (const k of layerKeys) {
+      layers[k] = typeof data[k] === "boolean"
+        ? data[k] : layerOn[k];
+    }
+    applyDepthStop(depthStopFor(
+      hasDepth ? data.depth : depthLevel, layers), false);
   }
 }
 applyPageSettings();

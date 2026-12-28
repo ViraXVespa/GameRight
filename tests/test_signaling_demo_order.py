@@ -128,7 +128,7 @@ class SignalingDemoOrderTests(SignalingPageFixture):
         self.assertIn('id="animswitch"', settings)
         self.assertNotIn('id="liveswitch"', settings)
         self.assertNotIn('id="liveswitch"', page)
-        self.assertIn('class="depthbar"', settings)
+        self.assertIn('id="depthslider"', settings)
         self.assertIn('aria-label="Settings"', dock)
         self.assertNotIn('id="animtoggle"', dock)
         self.assertNotIn('id="monitorstoggle"', dock)
