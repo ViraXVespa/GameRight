@@ -143,10 +143,34 @@ written before the address stood stand address-less
 as history. The five personas the corpus names —
 Refactorer, GraphPaw, Piper, Toolio, Bottie Boop —
 stand declared in the layer's seed on their host
-Grok Bot, at the relay desk the drive proved. The
-reply as a delivery (the third slice) and the
-crossing's end (the fourth) stand as priced above,
-unstained by this landing.
+Grok Bot, at the relay desk the drive proved.
+**The course's third slice stands landed**: the
+reply stands as a delivery — the write derives a
+reply's address from the original delivery's row,
+its sender resolved through the standing address
+path at reply time, and stands the original's id
+in the reply's refs under the `reply_to` key; the
+replier's own sender stands as the first slice
+built it, and its ask as the ask's passage below
+states. An original standing as no row, an
+original standing sender-less, and an address
+named beside the reply that disagrees with the
+derived address each refuse the write whole: a
+reply to a sender-less row is not a form the
+layer carries — speech to its desk stands in the
+desk form, and is not a reply. The standing write
+takes the reply form through `--reply-to`. The
+serve's pending-set read presents the reply as a
+delivery, its sender, addressee, ask, and refs
+standing in the answer as they stand for every
+row; and the egress's pending relay carries the
+address-keyed read beside its desk read — the
+undelivered rows standing in a persona's name,
+read by that name — so Bot's routines take
+deliveries addressed to their personas in the
+personas' own names. The crossing's end (the
+fourth slice) stands as priced above, unstained
+by this landing.
 
 **The delivery form's ask (GR #2448).**
 A delivery carries its ask: what the delivery

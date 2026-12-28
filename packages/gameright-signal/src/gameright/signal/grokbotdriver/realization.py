@@ -207,6 +207,7 @@ def deliver_pending(
     signature_header: str = SIGNATURE_HEADER,
     timeout: float = 10.0,
     opener=None,
+    addressee: str | None = None,
 ) -> dict:
     """Relay undelivered deliveries rows for desk to its webhook.
 
@@ -214,14 +215,34 @@ def deliver_pending(
     delivered in deliveries ONLY after a 2xx HTTP response. The posted
     delivery carries the row's ask whole (GR #2448): what the delivery
     asks the addressed surface to take up, or None in the notice form.
+
+    Keyed by a persona's address (GR #2271, slice 3), the read
+    stands beside its desk form: with addressee named, the rows
+    read are the undelivered rows standing in that persona's
+    name — their addressee the key, at the desk the write
+    resolved them to — so a routine taking deliveries addressed
+    to its persona reads them in the persona's own name, the
+    desk read standing as the routing resolution it reads
+    through. The desk-keyed read stands unchanged where no
+    address is named.
     """
-    rows = db.execute(
-        "SELECT id, desk, kind, summary, ask, refs, created_at,"
-        " addressee"
-        " FROM deliveries WHERE desk = %s AND delivered_at IS NULL"
-        " ORDER BY id",
-        (desk,),
-    ).fetchall()
+    if addressee is not None:
+        rows = db.execute(
+            "SELECT id, desk, kind, summary, ask, refs, created_at,"
+            " addressee"
+            " FROM deliveries WHERE addressee = %s"
+            " AND delivered_at IS NULL"
+            " ORDER BY id",
+            (addressee,),
+        ).fetchall()
+    else:
+        rows = db.execute(
+            "SELECT id, desk, kind, summary, ask, refs, created_at,"
+            " addressee"
+            " FROM deliveries WHERE desk = %s AND delivered_at IS NULL"
+            " ORDER BY id",
+            (desk,),
+        ).fetchall()
     realizer = GrokBotRealization(
         desk=desk,
         webhook_url=webhook_url,

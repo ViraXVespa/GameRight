@@ -104,16 +104,18 @@ the desk's webhook routine. That was the arrangement
 the drive's actuations proved, and the crossing's
 first half: the direct-address build (GR #2271's
 course; the Surface Adapter piece's direct-address
-passage) has since landed its first two slices — the
-sender stands in the delivery row, and the personas
+passage) has since landed its first three slices — the
+sender stands in the delivery row, the personas
 stand as rows in the layer in the persona shape,
 addressable by any enrolled surface directly, their
 addresses resolving through the relay desk, which
-stands demoted to exactly that resolution. The
+stands demoted to exactly that resolution, and the
+reply stands as a delivery addressed back to the
+surface that spoke, its egress read keyed by the
+persona's address beside its desk's. The
 drive's actuations still ride the desk form while
-the crossing stands — the reply as a delivery and
-the desk form's retirement are the course's third
-and fourth slices — and the two statements read as
+the crossing stands — the desk form's retirement
+is the course's fourth slice — and the two statements read as
 one design at two times, not as a contradiction. A
 surface listening for deliveries under its own desk
 identity alone hears nothing of the drive; a surface

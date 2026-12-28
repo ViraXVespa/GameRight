@@ -45,7 +45,19 @@ delivery's ask (GR #2448): what the delivery
 asks its addressed surface to take up, in plain
 words — no ask carries the notice form, a
 delivery that asks for nothing and is filed
-quietly by design."""
+quietly by design.
+
+The row may stand as a reply (GR #2271,
+slice 3: the reply is a delivery): a return
+addressed to the original delivery's sender,
+carrying the original delivery's id in its refs
+under the ``reply_to`` key — the answer standing
+as its own delivery in the layer, presented in
+the addressed surface's pending set as a
+delivery, the card post the public record of an
+exchange and no longer its channel. The reply's
+address is derived here, from the original row,
+never chosen by the reply's writer."""
 
 import json
 
@@ -70,6 +82,20 @@ class UnenrolledAddress(ValueError):
     resolution disagrees with a desk named beside
     it, is refused whole: no row is written. The
     refusal names the key as it was given."""
+
+
+class UnanswerableDelivery(ValueError):
+    """A reply's original delivery names no
+    surface to answer to (GR #2271, slice 3): the
+    reply stands addressed to the original
+    delivery's sender, derived from its row — and
+    an original standing as no row, or standing
+    sender-less (the crossing's form, carrying no
+    surface to answer to), or an address named
+    beside the reply that disagrees with the
+    derived address, is refused whole: no row is
+    written. A desk-form write to the original's
+    desk is speech to the desk, not a reply."""
 
 
 #: The addressed delivery's write: the desk it
@@ -103,10 +129,20 @@ _ADDRESS_RESOLUTION = (
 )
 
 
+#: The reply's derivation (GR #2271, slice 3):
+#: the original delivery's sender, read in the
+#: write's own transaction — the reply's address
+#: is the surface that spoke, standing on its row.
+_ORIGINAL_SENDER = (
+    "SELECT sender FROM deliveries WHERE id = %s"
+)
+
+
 def write_delivery(db, desk: str | None, kind: str, summary: str,
                    refs, sender: str | None = None,
                    ask: str | None = None,
-                   addressee: str | None = None):
+                   addressee: str | None = None,
+                   reply_to: int | None = None):
     """Write one addressed delivery and read the
     row back as the act's evidence: (id, desk,
     kind, summary, refs, delivered_at, sender,
@@ -145,7 +181,70 @@ def write_delivery(db, desk: str | None, kind: str, summary: str,
     stands. Where no address is named the write
     addresses its desk directly, as it did before
     the address stood — the crossing's form, its
-    row address-less."""
+    row address-less.
+
+    The reply (GR #2271, slice 3) stands where
+    reply_to names the delivery being answered:
+    the original row is read in the write's own
+    transaction and its sender becomes the
+    reply's address, resolved by the standing
+    address path above — the replier answers the
+    surface that spoke, in its own name (its
+    sender standing as slice 1 built it), and
+    the refs the write is given gain the link:
+    the ``reply_to`` key carrying the original's
+    id, the derived value standing over a
+    caller-given value for that key. An original
+    standing as no row, an original standing
+    sender-less, and an address named beside the
+    reply that disagrees with the derived address
+    each raise UnanswerableDelivery before any
+    row stands; refs standing in a non-object
+    form beside a named reply refuse whole, a
+    named key needing the object form."""
+    if reply_to is not None:
+        original = db.execute(
+            _ORIGINAL_SENDER, (int(reply_to),)).fetchone()
+        if original is None:
+            raise UnanswerableDelivery(
+                f"the reply answers delivery "
+                f"{int(reply_to)}, which stands as no "
+                "row: a reply is addressed to the "
+                "original delivery's sender, and a "
+                "delivery that does not stand names no "
+                "surface to answer to — the write "
+                "refuses whole and no row stands")
+        derived = original[0]
+        if derived is None:
+            raise UnanswerableDelivery(
+                f"the reply answers delivery "
+                f"{int(reply_to)}, which stands "
+                "sender-less: the crossing's form "
+                "carries no surface to answer to, and "
+                "a desk-form write to its desk is "
+                "speech to the desk, not a reply — "
+                "the write refuses whole and no row "
+                "stands")
+        if addressee is not None and addressee != derived:
+            raise UnanswerableDelivery(
+                f"the reply answers delivery "
+                f"{int(reply_to)}, whose sender "
+                f"{derived!r} is its address, and the "
+                f"write names the address {addressee!r} "
+                "beside it: the reply's address is "
+                "derived from the original row, never "
+                "chosen — the write refuses whole and "
+                "no row stands")
+        if not isinstance(refs, dict):
+            raise UnanswerableDelivery(
+                "the reply's refs stand in a "
+                "non-object form, and the reply's link "
+                "— the answered delivery's id under "
+                "the reply_to key — stands in the "
+                "refs' object form: the write refuses "
+                "whole and no row stands")
+        refs = {**refs, "reply_to": int(reply_to)}
+        addressee = derived
     if sender is not None:
         enrolled = db.execute(
             _SENDER_ENROLLED, (sender,)).fetchone()

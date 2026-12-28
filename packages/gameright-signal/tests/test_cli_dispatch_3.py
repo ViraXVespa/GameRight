@@ -128,6 +128,22 @@ class CliDispatch_part3:
         self.assertEqual(code, 1, out)
         self.assertIn("PostgreSQL: name its DSN", out)
 
+    def test_deliver_refuses_a_non_integer_reply_to_via_cli(self):
+        """GR #2271 slice 3's reply guard: --reply-to
+        carries the answered delivery's id, a whole
+        number, and text that does not parse as one is
+        refused whole in plain words — before any
+        connection is attempted, so no reply can land
+        half-formed. (The reply write itself is proved
+        against a scratch database in the
+        domaindelivery suite.)"""
+        logs = self.tmp_path / "logs"
+        code, out = _run(
+            ["signal", "deliver", "--summary", "an answer",
+             "--reply-to", "not-a-number"], logs)
+        self.assertEqual(code, 1, out)
+        self.assertIn("does not parse as one", out)
+
     def test_deliver_refuses_unparseable_refs_via_cli(self):
         """GR #2269's refs guard: --refs carries JSON,
         the form the deliveries rows stand in, and text
