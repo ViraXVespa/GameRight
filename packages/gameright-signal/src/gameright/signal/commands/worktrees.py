@@ -43,7 +43,10 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
     flags through the write side; exit also stating
     the next phase's role where it runs under another,
     slice 3), or its standing state read off the
-    domain layer's worktree_queue. The fill acts run
+    domain layer's worktree_queue. The cycle also
+    carries the merge-beneath turn (slice 5): a main
+    merge beneath a flagged job is pulled in the act,
+    its outcome named on the cycle's line. The fill acts run
     the git substrate and write what stands through
     the write side's bridge; the assignment itself is
     the draw's act (domainassign), not this command's.
@@ -93,7 +96,9 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                             f"phase {row['job_phase']}, "
                             f"{'ready' if row['ready'] else 'awaiting prep'}, "
                             f"{'in use' if row['in_use'] else 'no worker in the tree'}"
-                            f"{' — role ' + row['role'] if row['role'] else ''}")
+                            f"{' — role ' + row['role'] if row['role'] else ''}"
+                            f"{' — merge-beneath' if row['merge_beneath'] else ''}"
+                            f"{' — a main merge conflict stands: ' + row['beneath_conflict'] if row['beneath_conflict'] else ''}")
                     else:
                         total_free += 1
                         lines.append(
@@ -201,6 +206,12 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 f"reaped {len(result['reaped'])} finished "
                 f"take(s); prepared "
                 f"{len(result['prepared'])} tree(s); "
+                f"main-pulled "
+                f"{len(result['main_pulled'])} item(s); "
+                f"merge-conflict "
+                f"{len(result['merge_conflict'])} item(s); "
+                f"merge-deferred "
+                f"{len(result['merge_deferred'])} item(s); "
                 f"phase-prepped "
                 f"{len(result['phase_prepped'])} item(s); "
                 f"cut-refused "
@@ -212,6 +223,17 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
             lines += [
                 f"refused: {r['path']} — {r['refusal']}"
                 for r in result["refused"]
+            ]
+            lines += [
+                f"merge conflict: {r['path']} — main at "
+                f"{r['head']} conflicts on "
+                f"{', '.join(r['files'])}"
+                for r in result["merge_conflict"]
+            ]
+            lines += [
+                f"merge deferred: {r['path']} — "
+                f"{r['refusal']}"
+                for r in result["merge_deferred"]
             ]
             lines += [
                 f"cut refused: {r['path']} — {r['refusal']}"
@@ -227,6 +249,11 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 fields={
                     "reaped": len(result["reaped"]),
                     "prepared": len(result["prepared"]),
+                    "main_pulled": len(result["main_pulled"]),
+                    "merge_conflict":
+                        len(result["merge_conflict"]),
+                    "merge_deferred":
+                        len(result["merge_deferred"]),
                     "phase_prepped": len(result["phase_prepped"]),
                     "cut_refused": len(result["cut_refused"]),
                     "session_refused":

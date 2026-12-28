@@ -133,7 +133,11 @@ class WorktreeWrites:
         # the job's declared role where the dispatch
         # stated one (slice 3, the protocol cutting):
         # the role the first phase runs under, the
-        # name the queue cuts the tree's set to.
+        # name the queue cuts the tree's set to. The
+        # take likewise writes the merge-beneath flag
+        # where the dispatch declared it (slice 5):
+        # the queue pulls main beneath the job while
+        # the flag stands.
         self.db.execute(
             "UPDATE worktree_queue SET state = 'taken', taken_at = %s,"
             " ready = 1, in_use = 0, job_phase = 0"
@@ -146,6 +150,12 @@ class WorktreeWrites:
                 "UPDATE worktree_queue SET role = %s"
                 " WHERE id = %s",
                 (role, row_id),
+            )
+        if _field(change, "merge_beneath"):
+            self.db.execute(
+                "UPDATE worktree_queue SET merge_beneath = 1"
+                " WHERE id = %s",
+                (row_id,),
             )
         worker = str(_field(change, "worker") or "")
         if worker:
@@ -167,6 +177,7 @@ class WorktreeWrites:
     def worktree_bound(self, row_id: int, *, name: str,
                        path: str, worker: str = "",
                        role: str = "",
+                       merge_beneath: bool = False,
                        at: float | None = None) -> list[str]:
         """The dispatch take's binding (GR #2246): the
         prepped row the take drew, re-keyed to its
@@ -185,7 +196,10 @@ class WorktreeWrites:
         yet — the flags' start every take writes. And
         it writes the job's declared role (slice 3,
         the protocol cutting) where the dispatch stated
-        one: the role the first phase runs under. A
+        one: the role the first phase runs under. And
+        it writes the merge-beneath flag (slice 5)
+        where the dispatch declared it: the queue pulls
+        main beneath the job while the flag stands. A
         row that no longer stands prepped binds
         nothing: the take raced another take, and the
         empty return names it for the caller's refusal."""
@@ -197,10 +211,11 @@ class WorktreeWrites:
                 "UPDATE worktree_queue SET name = %s,"
                 " path = %s, state = 'taken', taken_at = %s,"
                 " ready = 1, in_use = 0, job_phase = 0,"
-                " role = %s"
+                " role = %s, merge_beneath = %s"
                 " WHERE id = %s AND state = 'prepped'"
                 " RETURNING id",
-                (name, path, stamp, str(role), int(row_id)),
+                (name, path, stamp, str(role),
+                 1 if merge_beneath else 0, int(row_id)),
             ).fetchone()
             if row is None:
                 return []

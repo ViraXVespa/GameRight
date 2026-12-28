@@ -126,6 +126,31 @@ refusal (``session_refused``) beside
 documents as they stand — the phases behind
 Gather read them, and the release's reset
 removes them whole when the tree returns.
+
+The merge-beneath flag (GR #2361, slice 5): a
+taken row may carry the flag (``merge_beneath`` —
+declared by the dispatch at the take, written by
+the binding acts), and where it stands the cycle
+carries the pull turn, between the fill and the
+prep turn, on the fill's fresh refs. Per flagged
+taken row whose Job stands open, the turn pulls
+origin/main into the tree's branch where main has
+moved beneath the job: a clean pull stands as a
+merge in the tree, the pulled head recorded on
+the row (``beneath_head``) through the write
+side's act, its NOTIFY informing the worker in
+the act; a conflicting pull is aborted whole —
+the tree stands as it stood — with the conflicted
+paths recorded on the row (``beneath_conflict``)
+until a pull or the worker's own resolving merge
+clears them; a pull git refuses for another cause
+defers, untouched, its refusal named on the
+cycle's line. Where main already stands merged,
+no pull runs, but the row's record is brought to
+the standing where it disagrees. The turn is the
+one cycle act that touches a taken tree's
+contents, and only under the flag: an unflagged
+row is never pulled.
 """
 
 
@@ -164,13 +189,17 @@ def read_queue(db, repo: str) -> list[dict]:
     where none stands), and its Job's door (slice 4:
     the prep turn's seed address where no card
     stands, the empty string where no Job or door
-    stands)."""
+    stands), and its merge-beneath record (slice 5:
+    the flag the dispatch declared, the head last
+    pulled beneath, and a standing conflict's
+    account, each at its default where none stands)."""
     owner, name = _split_repo(repo)
     rows = db.execute(
         "SELECT q.id, q.name, q.path, q.state, q.job_id,"
         " q.prepped_at, q.taken_at, w.name,"
         " wr.finished_at, q.ready, q.in_use, q.job_phase,"
-        " q.role, wr.door"
+        " q.role, wr.door,"
+        " q.merge_beneath, q.beneath_head, q.beneath_conflict"
         " FROM worktree_queue q"
         " JOIN repositories r ON r.id = q.repository_id"
         " LEFT JOIN work_records wr ON wr.id = q.job_id"
@@ -197,6 +226,9 @@ def read_queue(db, repo: str) -> list[dict]:
             "job_phase": int(r[11]),
             "role": str(r[12] or ""),
             "job_door": str(r[13] or ""),
+            "merge_beneath": int(r[14]),
+            "beneath_head": str(r[15] or ""),
+            "beneath_conflict": str(r[16] or ""),
         }
         for r in rows
     ]
@@ -509,13 +541,87 @@ class DomainPool:
                              "job_phase": row["job_phase"]})
         return acts
 
+    def pull_main_beneath(self, repo: str,
+                          now: float) -> list[dict]:
+        """The queue's merge-beneath turn (GR #2361,
+        slice 5): per taken row carrying the flag
+        whose Job stands open, pull origin/main into
+        the tree's branch where a main merge has
+        landed beneath the job. The turn runs on the
+        fill's fresh refs, before the prep turn, so
+        the prep works the pulled tree. Three outcomes
+        stand named in the turn's acts: ``main_pulled``
+        (the merge stands, or the record was brought
+        to a standing the tree already carried — the
+        act's ``pulled`` says which), ``merge_conflict``
+        (the pull conflicted and was aborted whole;
+        the account stands on the row), and
+        ``merge_deferred`` (git refused for another
+        cause; nothing written, the next cycle
+        retries). A tree missing or standing on no
+        branch is passed by — the stranded class's
+        ground, not this turn's. An unflagged row is
+        never pulled. ``now`` is accepted for the
+        acts' standing signature; the write stamps
+        its own moment."""
+        pool = self.config.repo(repo)
+        ops = WorktreeOps(pool)
+        acts: list[dict] = []
+        head = ops.main_head()
+        for row in self.state(repo):
+            if row["state"] != "taken" \
+                    or not row["merge_beneath"] \
+                    or row["job_finished"]:
+                continue
+            path = row["path"]
+            if not Path(path).exists() \
+                    or not ops.current_branch(path):
+                continue
+            if ops.main_merged(path):
+                if row["beneath_head"] != head \
+                        or row["beneath_conflict"]:
+                    self.writer.worktree_main_pulled(
+                        row["id"], head)
+                    acts.append({
+                        "action": "main_pulled",
+                        "path": path, "pulled": False,
+                        "head": head})
+                continue
+            outcome, account = ops.pull_main(path)
+            if outcome == "pulled":
+                self.writer.worktree_main_pulled(
+                    row["id"], head)
+                acts.append({
+                    "action": "main_pulled",
+                    "path": path, "pulled": True,
+                    "head": head})
+            elif outcome == "conflict":
+                standing = ", ".join(account)
+                if row["beneath_conflict"] != standing:
+                    self.writer.worktree_merge_conflicted(
+                        row["id"], standing)
+                acts.append({
+                    "action": "merge_conflict",
+                    "path": path, "head": head,
+                    "files": account})
+            else:
+                acts.append({
+                    "action": "merge_deferred",
+                    "path": path, "head": head,
+                    "refusal": (account[0] if account
+                                else "git refused the merge")})
+        return acts
+
     def cycle(self, repo: str, now: float) -> dict:
         """One pool cycle: reap the takes whose Job stands
         finished by the release act, stand the pool
-        back at its configured size, and take the
-        queue's prep turn for the taken rows standing
-        at a phase boundary (GR #2361) — the act the
-        deployment's runner stands on its interval."""
+        back at its configured size, take the
+        merge-beneath turn for the flagged taken rows
+        (GR #2361, slice 5 — on the fill's fresh refs,
+        before the prep), and take the queue's prep
+        turn for the taken rows standing at a phase
+        boundary — the act the deployment's runner
+        stands on its interval."""
         # The pool's standing connection carries its
         # name (GR #1692, domainconn's form): the
         # cycle is the standing form's act — the
@@ -539,6 +645,13 @@ class DomainPool:
                     refused.append({"path": row["path"],
                                     "refusal": str(refusal)})
         prepared = self.prepare(repo, now)
+        beneath_turns = self.pull_main_beneath(repo, now)
+        main_pulled = [a for a in beneath_turns
+                       if a["action"] == "main_pulled"]
+        merge_conflict = [a for a in beneath_turns
+                          if a["action"] == "merge_conflict"]
+        merge_deferred = [a for a in beneath_turns
+                          if a["action"] == "merge_deferred"]
         prep_turns = self.phase_prep(repo, now)
         phase_prepped = [a for a in prep_turns
                          if a["action"] == "phase_prepped"]
@@ -549,6 +662,9 @@ class DomainPool:
         return {
             "repo": repo, "reaped": reaped,
             "refused": refused, "prepared": prepared,
+            "main_pulled": main_pulled,
+            "merge_conflict": merge_conflict,
+            "merge_deferred": merge_deferred,
             "phase_prepped": phase_prepped,
             "cut_refused": cut_refused,
             "session_refused": session_refused,
