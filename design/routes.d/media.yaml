@@ -7,3 +7,4 @@ jobs:
   books: docs/media/panel-books-and-sfx.md
   animatic: docs/media/animatic-and-composite.md
   review: docs/media/verification-group.md
+  slice-push: docs/media/slice-push.md
