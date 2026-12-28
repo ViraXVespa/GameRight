@@ -176,13 +176,15 @@ class DomainServePostgres_part2:
             if record is not None:
                 break
         self.assertIsNotNone(record)
-        status, answer = self._request("GET", "/state")
+        status, answer = self._request(
+            "GET", "/state", headers=self._auth())
         self.assertEqual(status, 200)
         self.assertIn("series", answer)
         rows = self.db.execute(
             "SELECT desks, workers FROM samples").fetchall()
         self.assertEqual(rows, [(1, 1)])
-        status, answer = self._request("GET", "/state")
+        status, answer = self._request(
+            "GET", "/state", headers=self._auth())
         self.assertEqual(status, 200)
         pts = answer["series"]["pts"]
         self.assertEqual(len(pts), 1)

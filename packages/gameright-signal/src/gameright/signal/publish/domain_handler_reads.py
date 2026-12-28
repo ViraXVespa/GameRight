@@ -3,6 +3,7 @@ import time
 import urllib.parse
 import urllib.request
 from .. import privacy, prverdict, statefold
+from .page_shape import project_page_state
 from .receipts import PAGE_ORIGIN
 
 
@@ -21,11 +22,13 @@ class DomainHandlerReads:
             self._send_page()
             return
         if self.path == "/state" or self.path.startswith("/state?"):
-            # The prepared document (GR #1769), served
-            # as it stands — the panels hold it whole
-            # and discriminate by its shape (GR #1732).
-            # The sample lands in the samples table;
-            # marked repos' titles are withheld below.
+            # Two reads (GR #2301). The page's shape goes
+            # to a reader without the publish token. A
+            # reader presenting the token the write routes
+            # check receives the prepared document
+            # (GR #1769), panels whole (GR #1732). The
+            # sample lands in the samples table either
+            # way; marked repos' titles are withheld below.
             served_at = time.time()
             watching = self.__class__._serve.viewers.note(
                 self._viewer_identity(), served_at)
@@ -69,6 +72,11 @@ class DomainHandlerReads:
                 "series": self.__class__._serve.domain.read_series(served_at),
             }
             self.__class__._serve.domain.note_sample(served_at, watching, document)
+            if self._agent() is None:
+                self._send(200, {
+                    "state": project_page_state(payload["state"]),
+                }, cors_origin=PAGE_ORIGIN)
+                return
             self._send(200, payload, cors_origin=PAGE_ORIGIN)
             return
         if self.path == "/feed" or self.path.startswith("/feed?"):
