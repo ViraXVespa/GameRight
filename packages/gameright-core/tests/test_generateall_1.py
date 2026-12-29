@@ -135,10 +135,12 @@ class IgnoredOutputTests(unittest.TestCase):
         if "prove baselines" not in ids:
             self.skipTest("prove toolset not installed in this environment")
         # The baselines fixture's start, plus the showcase
-        # generator and its ignored site. The file-cap sweep
-        # measures the showcase script too (a .py standing in
-        # the tree), so the bank carries its entry at its
-        # standing size — recorded, not drift.
+        # generator and its ignored site. The bank carries
+        # big.py alone: the file-cap sweep's universe is
+        # the declared code roots (issue #1989), the
+        # fixture's routes name src alone, and the showcase
+        # script stands outside them — not measured, so no
+        # entry stands for it in a settled bank.
         baseline = json.dumps(
             [
                 {
@@ -148,18 +150,6 @@ class IgnoredOutputTests(unittest.TestCase):
                         {
                             "from": None,
                             "to": 150,
-                            "reason": "fixture start",
-                            "issue": "#1",
-                        }
-                    ],
-                },
-                {
-                    "path": "tools/showcase.py",
-                    "bytes": len(SHOWCASE_SCRIPT.encode("utf-8")),
-                    "raises": [
-                        {
-                            "from": None,
-                            "to": len(SHOWCASE_SCRIPT.encode("utf-8")),
                             "reason": "fixture start",
                             "issue": "#1",
                         }

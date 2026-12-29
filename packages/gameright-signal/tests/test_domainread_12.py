@@ -108,10 +108,14 @@ class DomainReadPostgres_part11:
         self.assertEqual(verdict["state"], "green")
         self.assertEqual(verdict["status"], "PASS")
         # The derived entry stands in the record with
-        # its ground, stamped at the re-read.
+        # its ground, stamped at the re-read — under
+        # its suite's slot (GR #2593: the record keys
+        # a name's runs by suite, and the re-read
+        # names the run's suite, so the lone standing
+        # slot takes that key).
         fact = self.db.execute(
             "SELECT checks -> 'tests' FROM pull_requests"
-            " WHERE id = %s", (self.pr,)).fetchone()[0]
+            " WHERE id = %s", (self.pr,)).fetchone()[0]["55"]
         self.assertEqual(fact["derived"], "staleness re-read")
         self.assertEqual(fact["updated_at"], "2026-12-22T10:26:00Z")
         self.assertEqual(fact["state"], "completed")

@@ -35,7 +35,7 @@ def _protocol_index(plan: _Plan) -> str:
         ("protocol/release.md", "The release procedure, on GameRight's changelog scheme", "open"),
     ]
     if plan.cloud:
-        rows.append(("protocol/refactorer.md", "The Refactorer constitution: the Cloud route's maintenance charter — the chartered cutter role, its job table of goal statements, and the per-job report format", "open"))
+        rows.append(("protocol/maintenance.md", "The Maintenance constitution: the Cloud route's maintenance charter — the chartered cutter role, its job table of goal statements, and the per-job report format", "open"))
     for route in plan.routes:
         rows.append((plan.route_file(route.name), routegen.route_covers(route), "open"))
     for profile in plan.profiles:

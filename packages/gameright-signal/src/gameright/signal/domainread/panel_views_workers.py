@@ -133,7 +133,14 @@ worker_prs AS (
     SELECT w2.id AS worker_id, p.id AS pr_id, p.repository_id,
            p.number, p.updated_at,
            (p.checks <> '{}'::jsonb AND NOT EXISTS (
-               SELECT 1 FROM jsonb_each(p.checks) e
+               SELECT 1 FROM jsonb_each(p.checks) n
+               CROSS JOIN LATERAL jsonb_each(
+                   CASE WHEN jsonb_typeof(n.value)
+                             = 'object'
+                             AND n.value ? 'state'
+                        THEN jsonb_build_object(
+                                 '', n.value)
+                        ELSE n.value END) e
                WHERE e.value->>'state' IS DISTINCT
                      FROM 'completed')) AS settled
     FROM workers w2
@@ -212,7 +219,8 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
                JOIN repositories r2 ON r2.id = i.repository_id
                WHERE j.worker_id = w.id AND j.finished_at IS NULL
                ORDER BY j.started_at DESC LIMIT 1), '')
-       END AS quiet_object
+       END AS quiet_object,
+       w.door
 FROM workers w
 JOIN roots r ON r.worker_id = w.id
 JOIN workers d ON d.id = r.desk_id

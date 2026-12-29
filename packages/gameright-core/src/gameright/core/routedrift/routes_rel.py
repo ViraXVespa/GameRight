@@ -18,7 +18,7 @@ from ..starter import (
     STARTER_END,
     _Plan,
     _agents_section,
-    _refactorer_doc,
+    _maintenance_doc,
     _route_files,
 )
 
@@ -26,7 +26,7 @@ from ..starter import (
 ROUTES_REL = "design/routes.yaml"
 
 
-REFACTORER_REL = "protocol/refactorer.md"
+MAINTENANCE_REL = "protocol/maintenance.md"
 
 
 def _effective_routes(

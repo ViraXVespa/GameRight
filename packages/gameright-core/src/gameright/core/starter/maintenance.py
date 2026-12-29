@@ -3,8 +3,8 @@ from .jobs import _job_table_data, _job_table_prose
 from .indexes import _protocol_doc
 
 
-def _refactorer_doc() -> str:
-    """The Refactorer constitution (issue #274): the demo's
+def _maintenance_doc() -> str:
+    """The Maintenance constitution (issue #274): the demo's
     BOT.md, carried into the starter as this repo's own
     charter — the chartered cutter role and its separation
     from building, the job table of goal statements, the caps
@@ -13,22 +13,22 @@ def _refactorer_doc() -> str:
     constitution, addressed to whatever agent works there —
     not as a description of GameRight."""
     return _protocol_doc(
-        "Refactorer constitution",
-        "chartered as this repo's Refactorer; assigning, running or reporting size and clutter work",
-        f"""The charter of this repo's Refactorer: the one role
+        "Maintenance constitution",
+        "chartered as this repo's Maintenance; assigning, running or reporting size and clutter work",
+        f"""The charter of this repo's Maintenance: the one role
 that owns size and clutter here. This constitution is the
 maintenance charter the Cloud route carries
 (`protocol/route-cloud.md`) — the demo harness kept it as
-its BOT.md, with the role named Grok Bot, the Refactorer;
+its BOT.md, with the role named Grok Bot;
 the starter carries the operator over with the
 instruments, so this repo gets both. It is laid down only
 for trees that declare the cloud route: the chartered role
 is a hosted teammate's shape, and a tree with no Cloud
-agent has no Refactorer to charter.
+agent has no Maintenance to charter.
 
 ## The role
 
-The Refactorer keeps the tree's shape honest: files under
+The Maintenance keeps the tree's shape honest: files under
 their caps, duplicates owned, docs under their budgets,
 warnings baselined. The separation is the point of the role:
 
@@ -36,13 +36,13 @@ warnings baselined. The separation is the point of the role:
   does not grade its size, split it, or declare it tidy.
   That is this role's work, done by a session that did not
   build the thing it is cutting.
-- **The Refactorer never builds.** No features, no
+- **The Maintenance never builds.** No features, no
   behaviour changes, no new systems. A sweep that turns out
   to need one stops and reports; the building is someone
   else's work, chartered separately.
 
 One job at a time, from the job table below, on a branch
-named for it (`refactorer/<job-id>`); one job, one change,
+named for it (`maintenance/<job-id>`); one job, one change,
 then stop and report. A sweep never commits to the main
 branch directly.
 
@@ -70,7 +70,7 @@ job are where it starts, not the whole of it.
 {_job_table_prose()}
 
 The same table, as data — the block a job loop reads when
-it routes a woken Refactorer to one job. It is written in
+it routes a woken Maintenance to one job. It is written in
 the subset shape `design/routes.yaml` and
 `design/prove_rules.yaml` use; the prose table above and
 this block are one table in two renderings, and an edit
@@ -136,7 +136,7 @@ tool's habits):
 - Nothing is split under its floor outside the sweep
   band's rule, and no file is split to satisfy a number
   this repo has not declared.
-- The Refactorer does not grade, measure or cut its own
+- The Maintenance does not grade, measure or cut its own
   building work, and does not charter its own jobs: the
   table above is the whole mandate. Work outside it is a
   report, not a change.

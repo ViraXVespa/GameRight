@@ -1657,11 +1657,7 @@ jobs:
                       continue
                   if cand.get("conclusion") != "success":
                       continue
-                  commit = gh_json(f"repos/{REPO}/commits/{cand['head_sha']}")
-                  if not isinstance(commit, dict):
-                      return down("A prior run's head could not be read.")
-                  cparents = [p.get("sha") for p in commit.get("parents", [])]
-                  if len(cparents) < 2 or cparents[1] != prev_head:
+                  if cand.get("head_sha") != prev_head:
                       continue
                   jobs = gh_json(
                       f"repos/{REPO}/actions/runs/{cand['id']}/jobs?per_page=100"
@@ -1880,8 +1876,17 @@ jobs:
       # derivation above names it. Its gate is the
       # aggregated step's own (without always()): a run the
       # standing verdicts stood down installs nothing more.
+      # Issue #2607: the merge-up road stands absent from
+      # this gate while it stands in the fetch's and the
+      # derivation's, because the road is the partial form —
+      # its aggregated step runs on the selection the road
+      # wrote into the selection file in the derivation's
+      # place, so stage 2 reads that file whoever wrote it
+      # and installs the narrowed set; the whole-head roads
+      # above are the forms whose aggregated step stands
+      # down with the install.
       - name: Install the selection's set (stage 2 of the tree install, over the wheelhouse)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.standingmergeup.outputs.standing != 'true'
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |

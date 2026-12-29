@@ -98,6 +98,46 @@ a new view, the new build carries the view's
 declaration with it, and the cycle's restart is the
 moment the two meet.
 
+The public document's composition has an owner
+(GR #2580): the layer, exercised through its marks.
+The composer stands named — the serve's refresher
+partner (GR #2420, slice 3) — and any serve stood
+against the layer composes, so ownership cannot
+ride on which serve it is: a specimen, a second
+deployment, a debugging stand-up all reach the same
+stored row. What makes the composition the layer's
+is the marks it composes under. The marked set
+stands as the layer's own record —
+`presentation_privacy_marks`, one row per repo the
+derivation read, with its privacy and the
+derivation's read moment — written by the
+derivation (`signal privacy`, the census rhythm's
+act) beside the marks file whenever the deployment
+declares the layer, and read by every composer
+from the layer at compose time. A composer's own
+deployment marks file never governs the shared
+document. The record is the derivation's, replaced
+whole at each derivation in the marks file's own
+form: every repo read stands on it and only the
+private entries censor, so a repo the Author makes
+public leaves the marked set at the next derivation
+and the recomposition serves it whole, with no data
+cure; a change in the record forces the refresh
+that recomposes under it, as a change in the file
+forces it today. Where a public document already
+stands and the layer's record does not — the table
+absent on an un-adopted layer, or no derivation has
+written — the composer does not compose over the
+standing document: the panels refresh, the document
+stands as last composed, and the composer asks
+again next cycle. Where no document stands yet,
+composition proceeds; there is nothing to
+un-compose. The credentialed read's marks pass
+stands apart from the composition: it is the
+serve's own answer to a verified surface, taken at
+the serve under its deployment's marks file, and
+this ownership reaches the shared document alone.
+
 The reads are bounded in time as well as named in
 failure (GR #1642, the door-silence cure): every
 statement on a connection the serve's read seam

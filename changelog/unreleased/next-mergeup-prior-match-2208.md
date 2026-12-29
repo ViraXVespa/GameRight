@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+The merge-up road's prior-run judge matches the prior run by its head standing equal to the previous head (issue #2208) — the branch-head form the Actions API carries for a pull_request run — instead of requiring the run's head commit to carry the previous head as its second parent, a form no genuine run presents: a branch head is the previous head, with its fork as its only parent, so the match could never fire and the road stood down on every genuine merge-up head, its defect found by the road's own positive specimen (the re-stage staged on this card). Every other leg stands exactly as it stood — conclusion success, the aggregated step actually run and passed, and the no-hunting rule, a matched prior whose step stood down closing the road. The cure also removes the per-candidate commit read the dead match paid for every non-matching run. The design record already stated the road's condition in the branch-head form; the judge's code was its only carrier in the synthetic form.

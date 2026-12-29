@@ -40,7 +40,7 @@ local route in operator voice.
 **Grok is the worked example.** The Grok-specific material
 the demo repo carries — the x.ai setup steps, the `.grok/`
 config and hooks, the `bot/<flow>` branch naming, the
-Refactorer persona — is profile data for two profiles
+Maintenance persona — is profile data for two profiles
 (Grok Build over Local, Grok Bot over Cloud), never
 template text: the route protocols are written once, in
 generic capability language, and the generation renders

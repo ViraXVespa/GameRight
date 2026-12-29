@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+Stage 2 of the tree install reads the selection file whoever wrote it (issue #2607): the merge-up road's clause comes out of its step gate, so on a merge-up road run — the partial form, whose aggregated step runs on the narrowed selection the road wrote into the selection file in the derivation's place — stage 2 stands and installs the selection's own set, instead of standing down and leaving the narrowed suites to execute against stage 1's derivation set alone (gameright-core and gameright-prove). The defect was found by the merge-up road's own positive specimen (GR #2208's re-stage on the cured judge): the road stood and narrowed correctly, and the narrowed run then failed on the partial install's shape — the look suite's CLI-subprocess tests dispatching through a registry holding no look commands, a two-distribution catalog census, a missing signal distribution. The gate is now the aggregated step's own, as its comment always claimed: the whole-head roads' clauses stand untouched, their aggregated step standing down with the install, and the saving the gate was written for stands whole on the runs that execute no suite.

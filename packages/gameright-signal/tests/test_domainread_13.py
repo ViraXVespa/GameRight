@@ -50,6 +50,72 @@ class DomainReadRefreshShapeTests(unittest.TestCase):
                 f"DROP MATERIALIZED VIEW IF EXISTS {name} CASCADE",
                 flat)
 
+    def test_the_current_set_stands_on_the_prepared_observations_panel(self):
+        # GR #2551, the workers leg: the current set
+        # joins the prepared observations panel, never
+        # the observations view — the Monitor's
+        # derivation stands paid once, in its own
+        # panel, and the workers panel reads the
+        # prepared rows, as the composition reads the
+        # panels.
+        flat = list(domainread.READ_STATEMENTS)
+        view = next(
+            statement for statement in flat
+            if statement.startswith(
+                "CREATE OR REPLACE VIEW standing_current_workers"))
+        self.assertIn("presentation_surface_observations", view)
+        self.assertNotIn(
+            "standing_surface_observations",
+            view.replace(
+                "presentation_surface_observations", ""))
+        doors = next(
+            statement for statement in flat
+            if statement.startswith(
+                "CREATE OR REPLACE VIEW standing_doors"))
+        # GR #2617: the doors axis stands on the
+        # prepared workers panel in its turn — the
+        # current set's derivation stands paid
+        # once, in the workers panel, and the axis
+        # reads the prepared rows.
+        self.assertIn("FROM presentation_workers", doors)
+        self.assertNotIn("standing_current_workers", doors)
+
+    def test_the_observations_panel_stands_before_its_consumers(self):
+        # The acts' order and the panels' order both
+        # carry the dependency (GR #2551, the workers
+        # leg): the observations panel's build stands
+        # before the current set's view — a view that
+        # reads a panel stands after it — and before
+        # the workers panel's build; the panels
+        # refresh in the same order, the composed
+        # state last.
+        flat = list(domainread.READ_STATEMENTS)
+        panel_build = next(
+            statement for statement in flat
+            if statement.startswith(
+                "CREATE MATERIALIZED VIEW IF NOT EXISTS"
+                " presentation_surface_observations "))
+        view = next(
+            statement for statement in flat
+            if statement.startswith(
+                "CREATE OR REPLACE VIEW standing_current_workers"))
+        workers_build = next(
+            statement for statement in flat
+            if statement.startswith(
+                "CREATE MATERIALIZED VIEW IF NOT EXISTS"
+                " presentation_workers "))
+        self.assertLess(
+            flat.index(panel_build), flat.index(view))
+        self.assertLess(
+            flat.index(view), flat.index(workers_build))
+        names = [name for name, _, _ in domainread.PANELS]
+        self.assertLess(
+            names.index("presentation_surface_observations"),
+            names.index("presentation_workers"))
+        self.assertLess(
+            names.index("presentation_workers"),
+            names.index("presentation_state"))
+
 
 class DomainReadPostgres_part14:
     def test_a_scoped_refresh_moves_only_the_panels_its_keys_reach(self):
@@ -143,3 +209,46 @@ class DomainReadPostgres_part14:
         self.assertNotIn(
             other,
             {i["id"] for i in domainread.read_panel(db, "issues")})
+
+    def test_the_workers_panel_pictures_the_prepared_observations(self):
+        # GR #2551, the workers leg: the workers panel
+        # stands on the prepared observations panel —
+        # an observation written to the base table
+        # stands outside the workers panel's picture
+        # until the observations panel refreshes, and
+        # a cycle naming the observations table
+        # refreshes that panel first, so the workers
+        # panel in the same cycle pictures the new
+        # generation whole.
+        refresher = self._refresher()
+        db = self.db
+        seat = "gr-1767-read-seat"
+        self._observe(seat, "started", 30, desk="GameRight",
+                      label="GameRight #2551 — the workers leg",
+                      issue_ref="GameRight#2551")
+        self._observe(seat, "screen", 5,
+                      summary="the first act")
+        db.commit()
+        domainread.refresh_presentation(refresher.db)
+
+        def pictured_act():
+            panel = domainread.read_panel(db, "workers")
+            row = next(w for w in panel if w["name"] == seat)
+            return row["current_act"]
+
+        self.assertEqual(pictured_act(), "the first act")
+        self._observe(seat, "screen", 1,
+                      summary="the second act")
+        db.commit()
+        # A cycle the observations table does not
+        # drive: the workers panel refreshes and
+        # keeps the prepared generation's picture.
+        domainread.refresh_presentation(
+            refresher.db, ["workers"])
+        self.assertEqual(pictured_act(), "the first act")
+        # The observations cycle: its panel stands
+        # first in the cycle, and the workers panel
+        # pictures the new act in the same cycle.
+        domainread.refresh_presentation(
+            refresher.db, ["surface_observations"])
+        self.assertEqual(pictured_act(), "the second act")

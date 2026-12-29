@@ -82,6 +82,15 @@ from .conditions_declare import FIRED, PICTURED, Branch
 #   ground claims a take standing past its bound,
 #   never a session ended — no store the layer
 #   reads states one.
+#
+# The silence legs read the prepared workers
+# panel for the seat's quiet ground (GR #2617):
+# the legs picture only open workers, and every
+# open worker stands in the current set with
+# its ground on the prepared row — the legs
+# picture the workers panel's generation, as
+# the conditions panel's other prepared reads
+# picture theirs.
 _COURSE_SILENCE_BRANCH = """SELECT 'open-course-silence', 'workers', w.id, w.name,
        'the seat ' || w.name || ' stands observed standing, '
        || 'its last act at ' || w.last_seen::text
@@ -91,7 +100,7 @@ _COURSE_SILENCE_BRANCH = """SELECT 'open-course-silence', 'workers', w.id, w.nam
        || 'silence, not on any death (GR #2182)',
        w.last_seen
 FROM workers w
-JOIN standing_workers sw ON sw.id = w.id
+JOIN presentation_workers sw ON sw.id = w.id
 JOIN LATERAL (
     SELECT r.owner || '/' || r.name || '#' || i.number AS ref
     FROM work_records j
@@ -124,7 +133,7 @@ SELECT 'open-course-silence', 'workers', w.id, w.name,
        || '(GR #2182, #2285)',
        lower(w.sys_period)
 FROM workers w
-JOIN standing_workers sw ON sw.id = w.id
+JOIN presentation_workers sw ON sw.id = w.id
 JOIN LATERAL (
     SELECT r.owner || '/' || r.name || '#' || i.number AS ref
     FROM work_records j

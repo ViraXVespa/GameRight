@@ -11,7 +11,7 @@ each incorporation path a profile declares, the placed skills
 a profile's skills placement renders (issue #947 — whole
 renderings, compared by their bytes, and found as leftovers
 by the claim of origin in their provenance comment), the
-Refactorer constitution when a Cloud-preset route is
+Maintenance constitution when a Cloud-preset route is
 declared, and the router rows those declarations add inside
 the AGENTS.md starter section. This module is the audit the
 design's §3
@@ -59,6 +59,6 @@ not emptiness.
 from __future__ import annotations
 from .check_route_drift import check_route_drift  # noqa: F401
 from .routes_rel import (
-    REFACTORER_REL,  # noqa: F401
+    MAINTENANCE_REL,  # noqa: F401
     ROUTES_REL,  # noqa: F401
 )

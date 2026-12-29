@@ -367,12 +367,19 @@ class ServedStateTests(unittest.TestCase):
 
 class PublicDocumentComposerTests(unittest.TestCase):
     def test_compose_stores_the_projection_under_its_generation(self):
+        # The marks are the layer's record (GR #2580):
+        # the composer reads them from the layer at
+        # compose time, and the stored projection stands
+        # under them.
         marks = PrivacyMarks(["ViraXVespa/GameRight"])
-        composer = PublicDocumentComposer(lambda: marks)
+        composer = PublicDocumentComposer()
         stored = []
         with mock.patch.object(
-                domainread, "read_state",
-                return_value=_composition()), \
+                domainread, "read_layer_marks",
+                return_value=(marks, 100.0)), \
+                mock.patch.object(
+                    domainread, "read_state",
+                    return_value=_composition()), \
                 mock.patch.object(
                     domainread, "store_public_state",
                     side_effect=lambda db, generation, public:
@@ -384,19 +391,100 @@ class PublicDocumentComposerTests(unittest.TestCase):
         self.assertEqual(public["presentation"], {"generation": 7})
         self.assertEqual(public["state"]["issues"][0]["title"], "")
         self.assertNotIn("body", public["state"]["issues"][0])
-        self.assertFalse(composer.marks_changed())
+        with mock.patch.object(
+                domainread, "read_layer_marks",
+                return_value=(marks, 100.0)):
+            self.assertFalse(composer.marks_changed(object()))
 
     def test_a_marks_change_reports_changed_after_composition(self):
-        standing = [PrivacyMarks()]
-        composer = PublicDocumentComposer(lambda: standing[0])
+        standing = [(PrivacyMarks(), 100.0)]
+        composer = PublicDocumentComposer()
         with mock.patch.object(
-                domainread, "read_state",
-                return_value=_composition()), \
+                domainread, "read_layer_marks",
+                side_effect=lambda db: standing[0]), \
+                mock.patch.object(
+                    domainread, "read_state",
+                    return_value=_composition()), \
                 mock.patch.object(domainread, "store_public_state"):
             composer.compose(object(), {"deferred": False})
-        self.assertFalse(composer.marks_changed())
-        standing[0] = PrivacyMarks(["ViraXVespa/GameRight"])
-        self.assertTrue(composer.marks_changed())
+        with mock.patch.object(
+                domainread, "read_layer_marks",
+                side_effect=lambda db: standing[0]):
+            self.assertFalse(composer.marks_changed(object()))
+            standing[0] = (
+                PrivacyMarks(["ViraXVespa/GameRight"]), 200.0)
+            self.assertTrue(composer.marks_changed(object()))
+
+    def test_a_second_serve_composes_the_same_censorship(self):
+        # GR #2580's specimen in unit form: the composing
+        # serve carries nothing into the composition — a
+        # second serve stood against the same layer reads
+        # the same record and stores the same withheld
+        # document the first serve stored.
+        marks = PrivacyMarks(["ViraXVespa/GameRight"])
+        stored = []
+        for _ in range(2):
+            composer = PublicDocumentComposer()
+            with mock.patch.object(
+                    domainread, "read_layer_marks",
+                    return_value=(marks, 100.0)), \
+                    mock.patch.object(
+                        domainread, "read_state",
+                        return_value=_composition()), \
+                    mock.patch.object(
+                        domainread, "store_public_state",
+                        side_effect=lambda db, generation, public:
+                            stored.append(public)):
+                composer.compose(object(), {"deferred": False})
+        self.assertEqual(len(stored), 2)
+        for public in stored:
+            self.assertEqual(
+                public["state"]["issues"][0]["title"], "")
+
+    def test_no_record_and_a_standing_document_composes_nothing(self):
+        # The refusal at the seam (GR #2580): a document
+        # stands and the layer's marks record does not —
+        # composing would store an unmarked composition
+        # over it, so the composer stores nothing.
+        composer = PublicDocumentComposer()
+        with mock.patch.object(
+                domainread, "read_layer_marks", return_value=None), \
+                mock.patch.object(
+                    domainread, "read_public_state",
+                    return_value={"state": {}}), \
+                mock.patch.object(
+                    domainread, "read_state",
+                    side_effect=AssertionError(
+                        "the refusal read the document")), \
+                mock.patch.object(
+                    domainread, "store_public_state",
+                    side_effect=AssertionError(
+                        "the refusal stored")):
+            composer.compose(object(), {"deferred": False})
+
+    def test_no_record_and_no_document_composes_under_no_marks(self):
+        # A fresh layer: no document stands, so there is
+        # nothing to un-compose — the first composition
+        # proceeds under no marks, titles standing.
+        composer = PublicDocumentComposer()
+        stored = []
+        with mock.patch.object(
+                domainread, "read_layer_marks", return_value=None), \
+                mock.patch.object(
+                    domainread, "read_public_state",
+                    return_value=None), \
+                mock.patch.object(
+                    domainread, "read_state",
+                    return_value=_composition()), \
+                mock.patch.object(
+                    domainread, "store_public_state",
+                    side_effect=lambda db, generation, public:
+                        stored.append(public)):
+            composer.compose(object(), {"deferred": False})
+        self.assertEqual(len(stored), 1)
+        self.assertEqual(
+            stored[0]["state"]["issues"][0]["title"],
+            "a standing issue")
 
     def test_a_deferred_refresh_composes_nothing(self):
         composer = PublicDocumentComposer()
@@ -407,7 +495,12 @@ class PublicDocumentComposerTests(unittest.TestCase):
                     domainread, "store_public_state",
                     side_effect=AssertionError("a deferred cycle stored")):
             composer.compose(object(), {"deferred": True})
-        self.assertTrue(composer.marks_changed())
+        with mock.patch.object(
+                domainread, "read_layer_marks", return_value=None), \
+                mock.patch.object(
+                    domainread, "read_public_state",
+                    return_value=None):
+            self.assertTrue(composer.marks_changed(object()))
 
 
 class _FakeCursor:

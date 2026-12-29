@@ -165,10 +165,12 @@ class DomainWritePostgres_part2:
         self.assertEqual(writes, ["pull_request.checks"])
         checks = self._one(
             "SELECT checks FROM pull_requests WHERE number = 1771")[0]
-        self.assertEqual(checks, {"prove": {
+        self.assertEqual(checks, {"prove": {"": {
             "state": "completed", "conclusion": "success",
             "updated_at": "2026-12-22T08:20:00Z",
-            "head_sha": "abc1234"}})
+            "head_sha": "abc1234",
+            "started_at": "2026-12-22T08:10:00Z",
+            "suite": None, "run_id": None}}})
         # Redelivery: the same fact in place, no error,
         # and a second run's fact merges beside the first.
         self.writer.github_webhook("check_run", payload)
@@ -178,7 +180,7 @@ class DomainWritePostgres_part2:
         checks = self._one(
             "SELECT checks FROM pull_requests WHERE number = 1771")[0]
         self.assertEqual(sorted(checks), ["floor", "prove"])
-        self.assertEqual(checks["floor"]["conclusion"], "failure")
+        self.assertEqual(checks["floor"][""]["conclusion"], "failure")
         self.assertEqual(self._count("pull_requests"), 1)
 
     def test_check_run_fact_lands_by_head_after_the_merge(self):
@@ -207,10 +209,12 @@ class DomainWritePostgres_part2:
         self.assertEqual(writes, ["pull_request.checks"])
         checks = self._one(
             "SELECT checks FROM pull_requests WHERE number = 1771")[0]
-        self.assertEqual(checks, {"prove": {
+        self.assertEqual(checks, {"prove": {"": {
             "state": "completed", "conclusion": "success",
             "updated_at": "2026-12-22T08:20:00Z",
-            "head_sha": "abc1234"}})
+            "head_sha": "abc1234",
+            "started_at": "2026-12-22T08:10:00Z",
+            "suite": None, "run_id": None}}})
         # A delivery whose head no standing row carries,
         # naming no target, writes nothing.
         run2 = dict(run, name="floor", head_sha="0000ffff")

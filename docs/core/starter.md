@@ -38,9 +38,9 @@ replaces it afterwards.
 
 The core also carries the operating layer the demo's BOT.md
 chartered and the harness audit found missing (issue #274):
-`protocol/refactorer.md`, the Refactorer constitution — the
+`protocol/maintenance.md`, the Maintenance constitution — the
 chartered cutter role (builders never measure; the
-Refactorer never builds), its job table stated as goal
+Maintenance never builds), its job table stated as goal
 statements with the serving tools named under each job, in
 prose and as a machine-readable data block in the
 routes/prove-rules subset shape for the job loop that

@@ -74,8 +74,8 @@ def _starter_author(s: _Run) -> Found | None:
                 s.rel = _rel(s.root_path, s.path)
                 if s.rel not in s.authored:
                     s.standing.add(s.rel)
-        if not s.plan.cloud and (s.protocol_dir / "refactorer.md").is_file():
-            s.standing.add(relocate_rel(s.root_path, "protocol/refactorer.md"))
+        if not s.plan.cloud and (s.protocol_dir / "maintenance.md").is_file():
+            s.standing.add(relocate_rel(s.root_path, "protocol/maintenance.md"))
         # Module docs an earlier selection laid down that this
         # plan does not render — a module deselected, or (issue
         # #556) a scenario change to a profile that does not

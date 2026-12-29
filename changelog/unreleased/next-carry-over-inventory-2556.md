@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: added
+
+The design-docs carry-over inventory stands written (issue #2556). Two records join the design corpus under the doc system's facade: `design/doc-system-carry-over.md` — the design-doc carry-over gap set against the system tonight (the Design Database layout carried late by the restoration, the doc machinery carried, the data homes and catalogues carried in other forms, the reuse brief absent in its source, and the conduit premise missed), with the Design Inbox consumer's requirement stated as its standing specification — and `design/doc-system-carry-over-checks.md` — the demo's twenty-six check and gate surfaces set against the current machinery: sixteen present, six carried in another form, four deliberately not carried on cited rulings, and the missed set empty. The scaffolding command refused this tree's routes form and named hand-routing as its fallback; the records stand routed by hand in that form (the routes registry, the topic index, and the facade's Jobs table), with the load-graph check run over the result.

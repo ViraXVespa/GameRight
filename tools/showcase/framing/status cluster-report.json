@@ -1,4 +1,4 @@
 {
   "package": "gameright-prove",
-  "produces": "The Refactorer constitution's per-cluster report format, as data: the report skeleton to fill in (the change and its job id, every file cut with its bytes before and after, the changelog entry's path, what still stands over the floor, the next job, the rough edges) \u2014 and, with --check, a verdict on a filled report against the format and the tree's own job table."
+  "produces": "The Maintenance constitution's per-cluster report format, as data: the report skeleton to fill in (the change and its job id, every file cut with its bytes before and after, the changelog entry's path, what still stands over the floor, the next job, the rough edges) \u2014 and, with --check, a verdict on a filled report against the format and the tree's own job table."
 }

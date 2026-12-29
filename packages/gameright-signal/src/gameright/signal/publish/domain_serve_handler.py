@@ -94,12 +94,17 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
     server = ThreadingHTTPServer((host, port), handler)
     stop = threading.Event()
     # The public document's composer (GR #2420,
-    # slice 3): the refresher's partner, holding the
-    # deployment's marks — each whole refresh composes
-    # the public document under them, and a change in
-    # them forces the refresh that recomposes it.
+    # slice 3): the refresher's partner. It holds no
+    # marks of this serve's own (GR #2580): each whole
+    # refresh composes the public document under the
+    # layer's marks record, read from the layer at
+    # compose time, and a change in that record forces
+    # the refresh that recomposes it. The MarksFile
+    # above stands for the credentialed read's pass —
+    # this serve's own answers, not the shared
+    # document.
     domain.start_refresher(
-        stop, public_composer=PublicDocumentComposer(marks))
+        stop, public_composer=PublicDocumentComposer())
     # The standing sampler (GR #2010): the series'
     # writer on its own cadence, beside the refresher —
     # the viewer count is the handler's standing window,

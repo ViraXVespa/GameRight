@@ -106,7 +106,7 @@ surface_config:
     size_enforcement: false
   cloud:
     size_enforcement: true
-  refactorer:
+  maintenance:
     size_enforcement: true
     inherits: cloud
   grok-build:
@@ -176,6 +176,8 @@ indexes:
   doc-system-design-docs: design/doc-system-design-docs.md
   doc-system-roadmap: design/doc-system-roadmap.md
   doc-system-code-map-and-guards: design/doc-system-code-map-and-guards.md
+  doc-system-carry-over: design/doc-system-carry-over.md
+  doc-system-carry-over-checks: design/doc-system-carry-over-checks.md
   prove: design/prove.md
   prove-baselines-and-sizes: design/prove-baselines-and-sizes.md
   prove-cases: design/prove-cases.md
@@ -361,9 +363,9 @@ worktree_routings:
     build: [gather, understand, implement, prove, document]
 
 gates:
-  refactorer:
+  maintenance:
     file: protocol/surface-cloud.md
-    when: a refactorer job runs over this tree
+    when: a maintenance job runs over this tree
   pc-offload:
     file: protocol/pc-offload.md
     when: a Local session picks its tool workflow

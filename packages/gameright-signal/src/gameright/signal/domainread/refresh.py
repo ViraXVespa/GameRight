@@ -112,6 +112,7 @@ def _layer_census_stands(db) -> bool:
     expected.update({name: "m" for name, _, _ in PANELS})
     expected["presentation_refreshes"] = "r"
     expected["presentation_public_state"] = "r"
+    expected["presentation_privacy_marks"] = "r"
     expected["read_layer_standings"] = "r"
     found = dict(db.execute(
         "SELECT u.n, c.relkind"

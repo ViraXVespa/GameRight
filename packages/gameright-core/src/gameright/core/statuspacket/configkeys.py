@@ -100,7 +100,7 @@ _CONFIG_KEYS = (
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
     "dispatch", "signal", "claims", "decisions", "landing",
     "receipts", "claims_mode", "claims_form", "claims_domain",
-    "seat_spans",
+    "seat_spans", "stand_downs",
 )
 
 
@@ -108,7 +108,7 @@ _PROFILE_KEYS = (
     "mode", "repos", "read", "db", "deadlines", "checkpoint", "bullets",
     "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
     "landing", "receipts", "claims_mode", "claims_form",
-    "claims_domain", "seat_spans",
+    "claims_domain", "seat_spans", "stand_downs",
 )
 
 
@@ -216,6 +216,7 @@ class Profile:
     claims_form: str = ""
     claims_domain: dict = field(default_factory=dict)
     seat_spans: str = ""
+    stand_downs: str = ""
 
 
 @dataclass
@@ -242,5 +243,6 @@ class Config:
     claims_form: str = ""
     claims_domain: dict = field(default_factory=dict)
     seat_spans: str = ""
+    stand_downs: str = ""
     claims_modes: dict[str, str] = field(default_factory=dict)
     claims_forms: dict[str, str] = field(default_factory=dict)

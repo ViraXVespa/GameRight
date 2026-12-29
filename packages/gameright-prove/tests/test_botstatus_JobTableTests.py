@@ -18,7 +18,7 @@ from gameright.prove.botstatus import bot_status, read_job_table
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
-CONSTITUTION = """# Refactorer constitution
+CONSTITUTION = """# Maintenance constitution
 
 Status: open
 Read when: test fixture
@@ -162,14 +162,14 @@ class JobTableTests(unittest.TestCase):
             self.assertEqual(found.status, "FAIL")
             self.assertEqual(found.fields["error"], "job-table-unusable")
             text = "\n".join(found.lines)
-            self.assertIn("protocol/refactorer.md", text)
+            self.assertIn("protocol/maintenance.md", text)
             self.assertIn("gameright setup starter", text)
             self.assertFalse((root / "design" / "bot-status.json").exists())
 
     def test_table_comes_from_the_tree_not_a_builtin_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write(root, "protocol/refactorer.md", CONSTITUTION)
+            write(root, "protocol/maintenance.md", CONSTITUTION)
             jobs, problem = read_job_table(root)
             self.assertEqual(problem, "")
             self.assertEqual([job_id for job_id, _g, _t in jobs],
@@ -179,7 +179,7 @@ class JobTableTests(unittest.TestCase):
     def test_unknown_job_reports_unmeasured_not_silence(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write(root, "protocol/refactorer.md", CONSTITUTION)
+            write(root, "protocol/maintenance.md", CONSTITUTION)
             found = bot_status(root, dry_run=True)
             text = "\n".join(found.lines)
             self.assertIn("frobnicate: not measured", text)
@@ -190,7 +190,7 @@ class JobTableTests(unittest.TestCase):
             root = Path(tmp)
             write(
                 root,
-                "protocol/refactorer.md",
+                "protocol/maintenance.md",
                 "# Constitution\n\n```yaml\njobs:\n  size-sweep:\n"
                 "    tools: [gameright prove file-cap]\n```\n",
             )
@@ -201,7 +201,7 @@ class JobTableTests(unittest.TestCase):
     def test_constitution_without_a_data_block_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write(root, "protocol/refactorer.md", "# Constitution\n\nProse only.\n")
+            write(root, "protocol/maintenance.md", "# Constitution\n\nProse only.\n")
             found = bot_status(root)
             self.assertEqual(found.status, "FAIL")
             self.assertIn("no parseable job table", "\n".join(found.lines))

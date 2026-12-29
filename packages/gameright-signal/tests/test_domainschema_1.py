@@ -30,6 +30,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "surface_observations", "pushes",
                 "schema_standings", "deployment_cycle_standings", "surfaces",
                 "owner_notes",
+                "chains", "chain_legs", "chain_joints",
             },
         )
 
@@ -75,7 +76,8 @@ class DomainSchemaShapeTests(unittest.TestCase):
         self.assertEqual(
             set(domainschema.TWINNED),
             {"workers", "issues", "pull_requests", "assignments",
-             "assignment_shadow"},
+             "assignment_shadow",
+             "chains", "chain_legs", "chain_joints"},
         )
 
     def test_the_standing_record_stands_untwinned(self):
