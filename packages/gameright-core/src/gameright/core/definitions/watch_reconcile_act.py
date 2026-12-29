@@ -101,6 +101,79 @@ def register_watch_compose(registry: Registry) -> None:
         )
     )
 
+def register_watch_open(registry):
+    """`watch open`: the opening act — the claim
+    read and effected in the board's own form, the
+    body composed with its closing pair, the PR
+    created, auto-merge armed in the same act, and
+    the PR registered with the watcher."""
+    registry.register(Command(
+        name="open",
+        group="watch",
+        help="Open a pull request as one act: the "
+             "claim first, in the board's own form — "
+             "the board's claims carriage is read "
+             "from its declarations (the repo's own "
+             "claims settings where the board "
+             "carries its own bot; else the status "
+             "config's claims form for the repo). "
+             "The opener's live claim proceeds; a "
+             "claimable issue is claimed in that "
+             "form in the act; another holder, or an "
+             "issue gated, blocked or closed, "
+             "refuses before anything is created — "
+             "and on an assignment-form board the "
+             "act reads the derived hold and refuses "
+             "if none stands, manufacturing none. "
+             "The body is composed with Closes #N "
+             "beside the standalone Refs #N line at "
+             "its head, the opener's own prose "
+             "carried under the pair. The PR is "
+             "created through the API and auto-merge "
+             "is armed in the same act, the arming "
+             "read back from the board: an arming "
+             "failure fails the act loudly with the "
+             "PR named — an opening never returns "
+             "success standing unarmed. The opened "
+             "PR is registered with the watcher "
+             "under the act's own destination "
+             "(watch-open; watch unregister reverses "
+             "it). The branch stands pushed before "
+             "the act runs; the serve layer owns no "
+             "part of the opening.",
+        handler="gameright.core.watchact:open_command",
+        args=(
+            Arg("repo", help="Repository as OWNER/REPO."),
+            Arg("issue", type="int",
+                help="The issue the opening claims and closes."),
+            Arg("branch",
+                help="The branch the PR opens from, as it stands on the board."),
+            Arg("agent",
+                help="The claiming identity, in the board's claim form."),
+            Arg("title",
+                help="The PR's title — the opener's, carried as given."),
+            Arg("body",
+                help="The opener's prose for the body; the act stands the closing pair at its head."),
+            Arg("base",
+                help="The base branch (default: the repo's default branch)."),
+            Arg("batch",
+                help="The Row key the standing claim act requires on a board whose Row form names one (comment form only)."),
+            Arg("root",
+                help="The watching tree: holds design/status.yaml — the claims form declarations (default: found upward)."),
+            Arg("requester",
+                help="The status packet's requester name (default: the packet default)."),
+            Arg("state",
+                help="Watch state file (default: ~/.gameright/watch.json)."),
+            Arg("sink",
+                help="Append the opening's event as JSONL to this file."),
+        ),
+        access="write",
+        posture=stand_down(
+            "The opening act",
+            "its claim and pull request on the board"),
+    ))
+
+
 def register(registry: Registry) -> None:
     """The definitions composition entry (GR #2460): this
     module's own register functions, in the order the retired
@@ -108,4 +181,5 @@ def register(registry: Registry) -> None:
     register_watch_reconcile_act(registry)
     register_watch_land(registry)
     register_watch_compose(registry)
+    register_watch_open(registry)
 

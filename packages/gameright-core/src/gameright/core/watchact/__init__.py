@@ -235,6 +235,8 @@ from .compose import (  # noqa: F401
     judge_composition,
 )
 from .composeact import compose_command, run_compose  # noqa: F401
+from .open import bot_hold, claim_comment, compose_body, latest_act  # noqa: F401
+from .openact import open_command, run_open  # noqa: F401
 from .union import (
     _append_ledger_records_text,  # noqa: F401
     _union_baseline,  # noqa: F401

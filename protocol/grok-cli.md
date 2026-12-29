@@ -102,6 +102,12 @@ this page can start:
   `gameright status claim`. The act and the row record it
   requires are [status.md](../docs/status.md) ("The claim act").
   Skip an issue that is already claimed, blocked, or gated.
+  Open the pull request with `gameright watch open`: the
+  opening act reads the claim in the board's own form (and
+  effects it where the form allows), composes the body with
+  its closing pair, arms auto-merge in the same act, and
+  registers the PR with the watcher — an opening never
+  stands claim-less or unarmed.
   When the card in your hand is blocked, record the wait
   instead of sitting:
   `gameright signal blocked --issue OWNER/REPO#N --by OWNER/REPO#M --desk "Grok Build"`.
