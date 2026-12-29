@@ -137,18 +137,34 @@ def build_cm_check(root: Path) -> Found:
 
 def build_check(root: Path) -> Found:
     """Diff the tree's live code files (.gd, .py) against the map's ticks."""
+    found, _unplaceable, _ambiguous = build_check_sets(root)
+    return found
+
+
+def build_check_sets(
+    root: Path,
+) -> tuple[Found, frozenset, frozenset]:
+    """``build_check`` with the drift sets it judged beside the
+    Found: the unplaceable scripts (an UNMAPPED finding in a
+    folder no row claims) and the ambiguous scripts (an
+    UNMAPPED finding in a folder two rows claim), as path sets.
+    The command boundary shapes its served body from these
+    (codemap/bodyform.py, issue #2720); the Found itself —
+    lines and fields — is the machine record and stands whole
+    for the API's readers. Every refusal and the CM-grammar
+    form return with both sets empty."""
     if not root.is_dir():
-        return _missing_root(root, "a code-map check")
+        return _missing_root(root, "a code-map check"), frozenset(), frozenset()
     try:
         loaded = _load_rows(root)
     except _MapUnreadable as exc:
-        return _unreadable_map(root, "check", str(exc))
+        return _unreadable_map(root, "check", str(exc)), frozenset(), frozenset()
     except _RowsRefused as exc:
-        return _refused_map(root, "check", str(exc))
+        return _refused_map(root, "check", str(exc)), frozenset(), frozenset()
     if loaded is None:
         if (tree_path(root, CM_MAP_REL)).is_file():
-            return build_cm_check(root)
-        return _missing_map(root, "check")
+            return build_cm_check(root), frozenset(), frozenset()
+        return _missing_map(root, "check"), frozenset(), frozenset()
     rows, _text = loaded
     roots, problem = code_roots(root)
     if problem:
@@ -164,7 +180,7 @@ def build_check(root: Path) -> Found:
             ],
             status="FAIL",
             fields={"action": "check", "found": 0, "error": "code-roots-unreadable"},
-        )
+        ), frozenset(), frozenset()
     scripts = live_code(root, roots)
     unmapped, missing, dupes = _coverage(rows, scripts, root)
     unplaceable = unplaceable_scripts(rows, unmapped, roots)
@@ -267,9 +283,17 @@ def build_check(root: Path) -> Found:
             "tree-relative directories); without a declaration the "
             "roots are scripts/ and tools/data/.",
         ]
-        return Found(lines=lines, status="INFO", fields=fields)
-    return Found(
-        lines=lines,
-        status="FAIL" if failed else "PASS",
-        fields=fields,
+        return (
+            Found(lines=lines, status="INFO", fields=fields),
+            frozenset(unplaceable),
+            frozenset(s for s, _owners in ambiguous),
+        )
+    return (
+        Found(
+            lines=lines,
+            status="FAIL" if failed else "PASS",
+            fields=fields,
+        ),
+        frozenset(unplaceable),
+        frozenset(s for s, _owners in ambiguous),
     )
