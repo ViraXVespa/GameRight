@@ -59,7 +59,7 @@ class ConsumerAgreementTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "protocol").mkdir()
-            (root / "protocol" / "refactorer.md").write_text(
+            (root / "protocol" / "maintenance.md").write_text(
                 "# Constitution\n\n```yaml\n" + block + "```\n", encoding="utf-8"
             )
             jobs, problem = read_job_table(root)

@@ -6,7 +6,7 @@ The starter takes them as plan inputs
 (`--route local --agent grok-build`) and renders the
 agent-facing files — route protocols, per-profile files,
 each profile's placed skills in its agent's native skill
-location (issue #947), the Cloud route's Refactorer
+location (issue #947), the Cloud route's Maintenance
 charter — and `setup starter --check` audits them against
 the declaration. [routes.md](../routes.md) gives the full
 account.

@@ -23,7 +23,7 @@ class LayDown_part2:
         # The constitution is laid down under the cloud route
         # (issue #557 S2: it is the Cloud route's charter).
         build_starter(self.root, routes=["cloud"])
-        text = (self.root / "documentation/protocol/refactorer.md").read_text(encoding="utf-8")
+        text = (self.root / "documentation/protocol/maintenance.md").read_text(encoding="utf-8")
         self.assertIn("## The job table", text)
         self.assertIn("Builders never measure", text)
         blocks = [
@@ -99,7 +99,7 @@ class LayDown_part2:
         # --force replaces it deliberately. (The constitution
         # rides the cloud route since issue #557 S2.)
         build_starter(self.root, routes=["cloud"])
-        for rel in ("documentation/protocol/refactorer.md", "documentation/design/prove_rules.yaml"):
+        for rel in ("documentation/protocol/maintenance.md", "documentation/design/prove_rules.yaml"):
             target = self.root / rel
             original = target.read_text(encoding="utf-8")
             target.write_text(original + "\nThe adopter's own line.\n", encoding="utf-8")

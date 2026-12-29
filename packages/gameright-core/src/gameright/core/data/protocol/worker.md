@@ -1,7 +1,7 @@
 # Shared worker protocol
 
 Status: settled
-Read when: every agent surface (Local, Cloud, Web, Refactorer, desks) before editing or proposing work
+Read when: every agent surface (Local, Cloud, Web, Maintenance, desks) before editing or proposing work
 
 The agent implements requested work; {{owner}} owns design and scope. Inside a settled design an agent decides freely; anything unsettled is asked first and waits, on every surface, desks too.
 

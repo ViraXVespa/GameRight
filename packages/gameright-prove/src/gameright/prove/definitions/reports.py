@@ -32,7 +32,7 @@ def register_reports(registry: Registry) -> None:
         Command(
             name="cluster-report",
             group="status",
-            help="The Refactorer constitution's per-cluster report format, as data: print the report skeleton (the change and its job id, every file cut with its bytes before and after, the changelog entry's path, what still stands over the floor, the next job the punch list names, the rough edges), or with --check validate a filled report against the format and the tree's own job table.",
+            help="The Maintenance constitution's per-cluster report format, as data: print the report skeleton (the change and its job id, every file cut with its bytes before and after, the changelog entry's path, what still stands over the floor, the next job the punch list names, the rough edges), or with --check validate a filled report against the format and the tree's own job table.",
             handler="gameright.prove.clusterreport:cluster_report_cmd",
             args=(
                 prove_root,
@@ -46,7 +46,7 @@ def register_reports(registry: Registry) -> None:
         Command(
             name="bot-status",
             group="status",
-            help="The Refactorer's standing worklist for a tree: read the job table its constitution (protocol/refactorer.md) lays down, measure every job's punch list with the checks the table names (over-floor files and the sweep band, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline), surface the tree's open task queue (design/tasks/) beside the jobs, report whether main moved since the last measurement, and name the next job — one job, one change, then stop.",
+            help="The Maintenance's standing worklist for a tree: read the job table its constitution (protocol/maintenance.md) lays down, measure every job's punch list with the checks the table names (over-floor files and the sweep band, unconfessed duplicates, unmapped files, over-budget docs, the warnscan baseline), surface the tree's open task queue (design/tasks/) beside the jobs, report whether main moved since the last measurement, and name the next job — one job, one change, then stop.",
             handler="gameright.prove.botstatus:bot_status_cmd",
             args=(
                 prove_root,

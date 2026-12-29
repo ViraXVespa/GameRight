@@ -57,7 +57,7 @@ EXAMPLE_PROFILES: dict[str, dict] = {
     "grok-bot": {
         "route": "cloud",
         "boot": (
-            "Read protocol/refactorer.md, run the project's status "
+            "Read protocol/maintenance.md, run the project's status "
             "command, then open one job file: one flow, one branch, "
             "one pull request, then stop and report"
         ),

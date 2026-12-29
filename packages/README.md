@@ -79,7 +79,7 @@ importable without the `gameright` CLI or the rest of this repo.
 - `gameright-prove/` — the prove toolset's generic half: the
   engine-free static checks (`prove contracts` / `catalogs` /
   `load-graph` / `docs-size` / `selftests` / `file-cap`), the
-  diff-driven `prove` umbrella, and the status group's Refactorer
+  diff-driven `prove` umbrella, and the status group's Maintenance
   half (`status bot-status` / `cluster-report` — the tree's own
   worklist and the checker for its reports; the status group's
   coordinator half ships in `gameright-core`), registered through
