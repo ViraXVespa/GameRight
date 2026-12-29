@@ -103,7 +103,13 @@ class LandingBaselineTests(LandingBaselineTestsBase):
             (self.root / self.DOCS_BASELINE).read_bytes(), before
         )
         # Under an allowance the move lands, recorded on the
-        # entry beside both landings' own records.
+        # entry beside both landings' records as the landing
+        # derivation composes them (issue #2100): the landed
+        # main's record whole, then the landing branch's
+        # record re-saved against the merged state — from
+        # main's end, carrying its own reason and issue —
+        # never the two sides' records standing parallel
+        # from the same point.
         found = self._docs_save(
             landing_with="MERGE_HEAD",
             allow_raise=("the merge combined both growths", "#661"),
@@ -116,15 +122,15 @@ class LandingBaselineTests(LandingBaselineTestsBase):
             [
                 {
                     "from": 12_500,
-                    "to": 13_000,
-                    "reason": "branch A growth",
-                    "issue": "#111",
-                },
-                {
-                    "from": 12_500,
                     "to": 12_800,
                     "reason": "branch B growth",
                     "issue": "#222",
+                },
+                {
+                    "from": 12_800,
+                    "to": 13_000,
+                    "reason": "branch A growth",
+                    "issue": "#111",
                 },
                 {
                     "from": 13_000,
