@@ -19,8 +19,8 @@ instance: systemic-red, consumer-connection-bound,
 consumer-down, heavy-job-overrun, open-course-silence,
 deployment-cycle-stale, deployment-cycle-failing,
 delivery-unactuated, seat-held, pr-green-unlanded,
-pr-red-standing, claim-check-red, pr-unarmed, stale-course,
-census-disagreement, quiet-seat-residue,
+pr-red-standing, claim-check-red, pr-unarmed, pr-undated,
+stale-course, census-disagreement, quiet-seat-residue,
 trigger-never-succeeded, closed-without-verification.
 
 **Corrected by the pass**, no wake — the machinery is the
@@ -91,6 +91,19 @@ red's cause; it judges in the verdict's form,
 so a red standing on transitional facts (no
 head named) pictures here where stale-course's
 head-keyed aggregate cannot see it.
+pr-undated (GR #2583) is the standing record's
+own completeness, minded: a pull request's row
+standing without its opened_at past thirty
+minutes from its earliest standing fact — the
+check write's bare ensure row outliving the
+delivery race, a dark window, and the catch-up's
+heal pass, which is to say a lost pull-request
+delivery standing unnamed. While the record
+stands undated the window reads of its repo
+cannot count it; the wake is the layer naming
+its own malformed record, and the heal is the
+catch-up's standing machinery the wake's reader
+checks.
 consumer-down (GR #2535) is a consumer's
 silence pictured: no backend standing under
 the composition consumer's name on the layer's

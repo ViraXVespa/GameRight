@@ -171,7 +171,27 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     about the head and leaves the standing one.
 
     The window moments (GR #1845) land with the state.
-    ``opened_at`` is kept once it stands. ``merged_at``
+    ``opened_at`` is kept once it stands — and a record
+    carrying no ``created_at`` is refused here, before
+    any write (GR #2583): every pull request has an
+    opening moment and the record's consumers require
+    it (the packet's window read refuses a repo whose
+    standing record lacks it), so a record silent on
+    its opening would manufacture a malformed standing
+    row, where the fold's discipline elsewhere — a
+    record carrying no fact states nothing — is sound
+    only for facts a delivery may legitimately not
+    state. Every standing caller carries the field
+    (the webhook's PR object, the corpus landing's
+    item, the derived landing's live read), so the
+    refusal prices no standing path; it makes the one
+    silent write loud at the write itself. The check
+    write's bare ensure row is the other undated form:
+    it states nothing about the PR beyond its standing,
+    its delivery carries no opening moment to land,
+    and the read layer names its span (the pr-undated
+    condition) until a PR record lands and this fold
+    fills the moment in. ``merged_at``
     follows a delivery that speaks about the merge — a
     carried ``merged_at``, a nested ``pull_request``
     object, or a ``merged`` flag — and is left standing
@@ -222,7 +242,14 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     state = "merged" if merged else str(pr.get("state", "open"))
     if state == "open":
         merged_at = None
-    opened_at = _timestamptz(pr.get("created_at"))
+    opened_at = _timestamptz(pr.get("created_at")) or _timestamptz(
+        nested.get("created_at")
+    )
+    if opened_at is None:
+        raise ValueError(
+            f"pull request #{int(pr['number'])} carries no"
+            " created_at — a standing record is not written"
+            " without its opened_at (GR #2583)")
     head = str((pr.get("head") or {}).get("sha", "") or pr.get("head_sha", ""))
     turnover = None
     if head:
