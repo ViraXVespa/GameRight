@@ -72,21 +72,31 @@
   derivation writes the landed baseline.
 - `gate: off` — docs-size / file-cap / script-cap only: the
   check's gate stood down by configuration (issue #1751).
-  The check still runs everywhere it ran and reports in
-  full — measurement stays on — and its failure fails no
-  run: the umbrella carries it apart from its tally and
-  names it on the verdict line, the standalone commands
-  report it as measured-not-blocking, the baselines read
-  carries a stood-down member's non-currency the same way,
-  and `gameright setup ci` wires the check's plain job as
+  The key is the fallback form: it governs only a tree
+  that declares no `surface_config` in
+  `design/routes.yaml`. Where a tree declares
+  surface_config, that declaration governs enforcement
+  per surface (issue #1942), and a surface it leaves
+  unenforcing stands the check's gate down in the forms
+  this entry describes. A stood-down check still runs
+  everywhere it ran and reports in full — measurement
+  stays on — and its failure fails no run: the umbrella
+  carries it apart from its tally and names it on the
+  verdict line, the standalone commands report it as
+  measured-not-blocking, the baselines read carries a
+  stood-down member's non-currency the same way, and
+  `gameright setup ci` wires the check's plain job as
   continue-on-error under a comment naming the
-  declaration. It is the temporary form, declared for a
-  window the tree names (a design recreation, say):
-  standing the gate back up is the flip to `gate: on` (or
-  removing the key) and a regeneration. A defect — the
-  check unable to judge at all — still fails: the setting
-  stands down size verdicts, not the instrument. This tree
-  declares `gate: off` for all three checks for the design
-  recreation's window (the Author's direction, 2026-12-21);
-  its own ruleset header carries the window's terms and
-  the re-enable.
+  declaration — the wiring, like the verdicts, follows
+  the governing declaration, so a tree under
+  surface_config wires no tree-wide stand-down. A
+  defect — the check unable to judge at all — still
+  fails: the setting stands down size verdicts, not the
+  instrument. This tree declares surface_config and no
+  `gate:` keys: its size enforcement stands per surface,
+  and the tree-wide stand-down the key carried for the
+  design recreation's window (the Author's direction,
+  2026-12-21) ended on her word that the recreation
+  stands finished (2026-12-29), the window's flip
+  mechanics struck with it (issue #1751's closure
+  course; the per-surface form is issue #1942's).

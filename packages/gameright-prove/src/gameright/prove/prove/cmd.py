@@ -91,7 +91,7 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
             allow_rel=getattr(ctx.args, "allow", None) or DOC_DUPES_ALLOW,
         )
         if gate_off(_root(ctx), "docs-size"):
-            dupes = measured_not_blocking(dupes, "docs-size")
+            dupes = measured_not_blocking(dupes, "docs-size", _root(ctx))
         return _emit(ctx, dupes)
     if save_baseline:
         # A size baseline records debt judged under the tree's
@@ -157,7 +157,7 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
         change_base=getattr(ctx.args, "change_base", None) or None,
     )
     if gate_off(_root(ctx), "docs-size"):
-        found = measured_not_blocking(found, "docs-size")
+        found = measured_not_blocking(found, "docs-size", _root(ctx))
     return _emit(ctx, found)
 
 
@@ -201,7 +201,7 @@ def file_cap_cmd(ctx) -> tuple[str, dict]:
     # A save is an act, not a gate: the gate-off wrap stands
     # only on the read form (issue #1751).
     if not save_baseline and gate_off(_root(ctx), "file-cap"):
-        found = measured_not_blocking(found, "file-cap")
+        found = measured_not_blocking(found, "file-cap", _root(ctx))
     return _emit(ctx, found)
 
 

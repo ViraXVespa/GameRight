@@ -17,6 +17,7 @@ from .entry import _rules_entry  # noqa: F401
 from .prove import (
     SIZE_CHECKS,  # noqa: F401
     gate_off,  # noqa: F401
+    gate_off_by,  # noqa: F401
     measured_not_blocking,  # noqa: F401
     prove_ruleset,  # noqa: F401
 )

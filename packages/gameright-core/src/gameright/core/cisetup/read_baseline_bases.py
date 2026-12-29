@@ -129,19 +129,57 @@ def read_change_bases(root: Path) -> tuple[dict[str, str], list[str]]:
     return bases, problems
 
 
+def _surface_config_declared(root: Path) -> bool:
+    """Whether the tree declares `surface_config` in
+    design/routes.yaml with at least one surface's
+    size_enforcement stated — the prove package's
+    surfacegate read, mirrored here on the same subset
+    parse (core stands below prove in the stack, so this
+    read cannot ride the prove package's own). An
+    unreadable routes file declares nothing the
+    generation can read, and the fallback keys stand."""
+    path = tree_path(root, "design/routes.yaml")
+    if not path.is_file():
+        return False
+    try:
+        data = parse_routes(path.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    block = data.get("surface_config") if isinstance(data, dict) else None
+    if not isinstance(block, dict):
+        return False
+    return any(
+        isinstance(spec, dict) and "size_enforcement" in spec
+        for spec in block.values()
+    )
+
+
 def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
     """(gate-off checks, problems) for a tree: the size
-    checks the surface_config declaration in
-    design/routes.yaml stands down as gates (issue
-    #1751), read on read_change_bases' terms —
-    the subset parse of the same file the prove package's
-    ruleset reader validates, and a declaration in a shape
-    that parse cannot carry (a gate on a check that carries
-    none, a value that is not on or off) stands as a problem
-    in plain words, never silently dropped from the
-    generated workflow: a dropped declaration would wire a
-    blocking job the tree declared non-blocking. A tree
-    with no ruleset file stands no gate down."""
+    checks the tree's prove ruleset stands down as gates
+    through its `gate:` keys (issue #1751), read on
+    read_change_bases' terms — the subset parse of the
+    same file the prove package's ruleset reader
+    validates, and a declaration in a shape that parse
+    cannot carry (a gate on a check that carries none, a
+    value that is not on or off) stands as a problem in
+    plain words, never silently dropped from the
+    generated workflow: a dropped declaration would wire
+    a blocking job the tree declared non-blocking. A tree
+    with no ruleset file stands no gate down.
+
+    The keys are the fallback form (issue #1942): where
+    the tree declares `surface_config` in
+    design/routes.yaml, that declaration governs the
+    size checks' enforcement per surface — the run-time
+    read (gameright.prove.ruleset.gate_off) consults the
+    keys only where no surface_config stands — so the
+    generation wires no tree-wide stand-down either, and
+    the offs read empty: each check's own verdict carries
+    the surface form at run time. A malformed gate
+    declaration stands as a problem either way — the
+    ruleset loader refuses it whichever declaration
+    governs."""
     checks, problems = _ruleset_checks(root)
     offs: set[str] = set()
     for name, spec in checks.items():
@@ -162,4 +200,6 @@ def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
             )
         elif raw.strip().lower() == "off":
             offs.add(name)
+    if _surface_config_declared(root):
+        offs = set()
     return frozenset(offs), problems

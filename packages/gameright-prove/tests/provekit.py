@@ -35,7 +35,7 @@ from gameright.prove.prove import (
     prove_ruleset,
     selftests_run,
 )
-from gameright.prove.ruleset import gate_off, measured_not_blocking
+from gameright.prove.ruleset import gate_off, gate_off_by, measured_not_blocking
 
 
 def _full_surface() -> bool:
