@@ -54,6 +54,77 @@ def _member_lines(check: str, rel: str, found: Found, verdict: str, counts) -> l
     return lines
 
 
+_SCRIPT_CAP_POPULATION = ("OVER\t", "BAND\t", "DUPE\t", "STRAY\t")
+
+
+def _population_row(check: str, line: str) -> bool:
+    """One of the owning check's population rows — the rows
+    GR #2718's bodyform holds back in the size commands' own
+    served bodies, named here for this report's diff form:
+    file-cap's and docs-size's predicates are bodyform's own,
+    read across the seam; script-cap's rows stand in the same
+    tab form (its OVER / BAND / DUPE / STRAY rows)."""
+    from ..prove.bodyform import _DOC_ROW_RE, _FILE_CAP_POPULATION
+
+    if check == "file-cap":
+        return line.startswith(_FILE_CAP_POPULATION)
+    if check == "docs-size":
+        return bool(_DOC_ROW_RE.search(line)) or line.startswith(
+            "COMPONENT\t"
+        )
+    if check == "script-cap":
+        return line.startswith(_SCRIPT_CAP_POPULATION)
+    return False
+
+
+def _member_diff_lines(
+    check: str, rel: str, found: Found, verdict: str, counts
+) -> tuple[list[str], int]:
+    """The diff form of one member's lines (GR #2721), and the
+    count of movement lines it held back. The Author's output
+    principle: the default body is the verdict — the head, the
+    count headers (the standing population as counts), and the
+    change set as counts per movement kind; the per-record
+    movement lines stand behind --all, and one member's behind
+    --check. A defect or unjudged member's lines stand minus
+    its population rows: its own prose is the failure's detail
+    and stands; its population listing is not the defect's
+    explanation."""
+    head = _HEADS[verdict].format(
+        check=check,
+        rel=rel,
+        standing=counts["standing"],
+        stale=counts["stale"],
+        growth=counts["growth"],
+    )
+    if verdict in ("defect", "unjudged"):
+        return [head] + [
+            line for line in found.lines if not _population_row(check, line)
+        ], 0
+    headers: list[str] = []
+    movement: dict[str, int] = {}
+    for line in found.lines:
+        if line.startswith(
+            ("baseline: ", "baseline dupes: ", "baseline components: ")
+        ):
+            headers.append(line)
+            continue
+        for prefix in _judge_mod.MOVEMENT_PREFIXES:
+            if line.startswith(prefix):
+                movement[prefix] = movement.get(prefix, 0) + 1
+                break
+    lines = [head] + headers
+    held = sum(movement.values())
+    if movement:
+        parts = [
+            f"{prefix.rstrip(chr(9))} {movement[prefix]}"
+            for prefix in _judge_mod.MOVEMENT_PREFIXES
+            if prefix in movement
+        ]
+        lines.append("movement: " + ", ".join(parts))
+    return lines, held
+
+
 def _judge_currency(root: Path) -> tuple[dict, str | None]:
     """(fields, line) — the judging install's currency
     against the tree at root, for the read's RESULT: the
