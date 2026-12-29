@@ -165,7 +165,7 @@ class CitationCheckTests(TreeCase):
         self.assertEqual(self.roadmap("render").status, "PASS")
         found = self.roadmap("check")
         self.assertEqual(found.status, "PASS")
-        listed = self.roadmap("list")
+        listed = self.roadmap("list", all=True)
         self.assertIn(
             "open: hand — Hand (in-progress)", "\n".join(listed.lines)
         )

@@ -27,7 +27,7 @@ gameright doc roadmap set --id hand-kept --status done [--root <tree>]   # a man
 gameright doc roadmap set --id programme --ahead "two of three batches landed; the issue closes with the last" [--root <tree>]   # state a cited item's ahead state
 gameright doc roadmap render [--sync-stored] [--root <tree>]
 gameright doc roadmap check [--root <tree>]
-gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read
+gameright doc roadmap issues [--repo owner/name] [--root <tree>]   # read-only drift read: the summary by default (counts per kind and per group), one group's drift under --milestone/--pillar <id>, every drift line under --all
 gameright doc roadmap sync [--dry-run] [--repo owner/name] [--root <tree>]   # pull GitHub state into the source
 gameright doc roadmap milestones [--dry-run] [--repo owner/name] [--root <tree>]   # adopt the groups as native GitHub milestones
 ```

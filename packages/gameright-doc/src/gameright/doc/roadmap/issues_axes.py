@@ -132,8 +132,11 @@ def _milestone_claims(rm: Roadmap) -> dict[int, tuple[str, str]]:
 
 def _row_door_drift(
     root: Path, repo: str, rm: Roadmap, known: dict,
-) -> tuple[list[str], str | None]:
-    drift: list[str] = []
+) -> tuple[list[tuple[str, int]], str | None]:
+    """The row/door drift lines, each paired with the cited
+    issue number it was judged from — the read attributes a
+    line to a group through the item citing that issue."""
+    drift: list[tuple[str, int]] = []
     # The row axis's derivation misses (#465 as re-keyed): a
     # prediction a measurement contradicts, the `row:` cache
     # label disagreeing with — or standing without — its
@@ -149,7 +152,10 @@ def _row_door_drift(
         )
         evidence = _row_evidence(repo, cited_nums, known, map_rows, prs)
         for num in cited_nums:
-            drift += roadmap_rows.miss_lines(evidence[num], valid)
+            drift += [
+                (line, num)
+                for line in roadmap_rows.miss_lines(evidence[num], valid)
+            ]
         # The door axis's derivation misses (#469), judged
         # from the same evidence: a record naming a door the
         # routes file does not declare.
@@ -160,9 +166,12 @@ def _row_door_drift(
             )
             valid_doors = {door.name for door in door_list}
             for num in cited_nums:
-                drift += roadmap_doors.door_miss_lines(
-                    door_evidence[num], valid_doors
-                )
+                drift += [
+                    (line, num)
+                    for line in roadmap_doors.door_miss_lines(
+                        door_evidence[num], valid_doors
+                    )
+                ]
         if prs is None:
             row_note = (
                 "note: the merged-PR read could not be read on "

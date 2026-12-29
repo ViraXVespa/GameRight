@@ -24,7 +24,12 @@ the README block and the badge stay at summary granularity.
 a **read-only drift read**: through the `gh` CLI (the repo is
 `--repo owner/name`, or inferred from the tree's git origin)
 it reads the issues carrying group labels and the issues items
-name, and reports, in plain words, every disagreement — an
+name, and reports every disagreement. The default report is
+the summary — the drift counted per kind and per group, the
+taxonomy and milestone-field kinds counted but not split by
+group; `--milestone <id>` (or `--pillar <id>`) serves one
+group's disagreements with that group's own verdict, and
+`--all` serves every disagreement in plain words — an
 issue carrying a group label no roadmap item claims, an item
 naming an issue that does not carry its group's label, and the
 two board-vs-fallback state disagreements: a closed issue

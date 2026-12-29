@@ -22,11 +22,12 @@ from .derive import Derivation
 from .constants import ROADMAP_REL, STATE_LABELS, _Refused
 from .render_readme import _by_suffix, _pct, _pen_phrase, _pen_split, _subgroups
 from .derived_state import _counts, _group_counts, _group_state, pace_lines
+from .list_summary import _summary_lines
 from .triage import _issue_suffix, _resource_markers, _status_word
 from .model import _truthy
 
 
-def _do_list(root: Path, d: Derivation, today: date) -> Found:
+def _do_list(root: Path, d: Derivation, today: date, opts: dict) -> Found:
     # `deriv` because the group-summary loop below binds `d` to a
     # done-count; the label layer reads the derivation throughout.
     deriv = d
@@ -48,6 +49,19 @@ def _do_list(root: Path, d: Derivation, today: date) -> Found:
     elif stretch:
         header += ", stretch phase"
     lines = [header + ")"]
+    # The default read is the summary (its composition stands
+    # in list_summary.py); the whole read — every open item,
+    # the pen and stretch items named — stands behind --all,
+    # byte-identical to the standing rendering.
+    if not opts.get("all"):
+        lines += _summary_lines(
+            rm, counted, groups, pen_open, pen_done, stretch, today
+        )
+        return _pass(
+            lines, milestones=len(rm.milestones),
+            pillars=len(rm.pillars), items=total, done=done,
+            pen=pen_open, pen_done=pen_done,
+        )
     for g in groups:
         items = rm.items_of_group(g.id)
         d, t = _group_counts(rm, items)

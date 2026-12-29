@@ -48,18 +48,34 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
     sweep_gap = _taxonomy_sweep(repo, known)
     claimed = _claimed_by_issue(named)
     claimed_any = _claimed_by_citation(rm.items)
-    drift = _label_drift(rm, known, claimed, claimed_any, prefix, noun)
-    drift += _state_drift(rm, known, unreadable)
-    row_drift, row_note = _row_door_drift(root, repo, rm, known)
-    drift += row_drift
+    declared = {g.id for g in rm.groups()}
+    label_lines, taxonomy_lines, mismatch_lines = _label_drift(
+        rm, known, claimed, claimed_any, prefix, noun
+    )
+    state_lines, layer_lines = _state_drift(rm, known, unreadable)
+    row_pairs, row_note = _row_door_drift(root, repo, rm, known)
+    # A row/door line attributes through the item citing its
+    # issue — the first claimant in source order, over the
+    # whole citation (the field and the prose alike).
+    cite_group: dict[int, str] = {}
+    for it in rm.items:
+        gid = rm.group_id_of(it)
+        if gid in declared:
+            for num in it.cited_issues:
+                cite_group.setdefault(num, gid)
+    row_lines = [
+        (line, cite_group.get(num)) for line, num in row_pairs
+    ]
+    unreadable_lines = []
     for it in unreadable:
         what = _citation_what(it)
-        drift.append(
+        gid = rm.group_id_of(it)
+        unreadable_lines.append((
             f"item {it.id} names {what}, which could not be "
-            f"read on {repo} — the issue may not exist"
-        )
-    milestone_drift, milestone_note = _milestone_drift(repo, rm, known, noun)
-    drift += milestone_drift
+            f"read on {repo} — the issue may not exist",
+            gid if gid in declared else None,
+        ))
+    milestone_lines, milestone_note = _milestone_drift(repo, rm, known, noun)
     sweep_note = None
     if sweep_gap is not None:
         sweep_note = (
@@ -67,27 +83,100 @@ def _do_issues(root: Path, rm: Roadmap, opts: dict) -> Found:
             f"({sweep_gap}) — issues carrying only lane:/desk:/state: "
             "labels may be missing from this report"
         )
-    if drift:
-        lines = [f"{len(drift)} roadmap/GitHub drift item(s) against {repo}:"]
-        lines += [f"- {d}" for d in drift]
-        if sweep_note:
-            lines.append(sweep_note)
-        if row_note:
-            lines.append(row_note)
-        if milestone_note:
-            lines.append(milestone_note)
-        return _fail(lines, repo=repo, issues=len(known), drift=len(drift))
-    pass_lines = [
-        f"roadmap issues ok: {len(known)} issue(s) read from {repo} — "
-        f"{noun} labels, citations and states all agree"
+    notes = [
+        note for note in (sweep_note, row_note, milestone_note)
+        if note is not None
     ]
-    if sweep_note:
-        pass_lines.append(sweep_note)
-    if row_note:
-        pass_lines.append(row_note)
-    if milestone_note:
-        pass_lines.append(milestone_note)
-    return _pass(
-        pass_lines,
-        repo=repo, issues=len(known), drift=0,
+    # The kinds, in the read's standing order. The taxonomy and
+    # milestone-field kinds name no declared group and are not
+    # split by group; every other kind attributes at generation.
+    kinds: list[tuple[str, list[tuple[str, str | None]], bool]] = [
+        (f"unclaimed {noun} labels", label_lines, True),
+        ("unclaimed taxonomy labels",
+         [(line, None) for line in taxonomy_lines], False),
+        ("label mismatches on claimed issues", mismatch_lines, True),
+        ("state drift", state_lines, True),
+        ("label-layer drift", layer_lines, True),
+        ("row and door drift", row_lines, True),
+        ("unreadable citations", unreadable_lines, True),
+        ("milestone-field drift",
+         [(line, None) for line in milestone_lines], False),
+    ]
+    whole = [line for _name, lines, _split in kinds for line, _g in lines]
+    if not whole:
+        pass_lines = [
+            f"roadmap issues ok: {len(known)} issue(s) read from {repo} — "
+            f"{noun} labels, citations and states all agree"
+        ]
+        pass_lines += notes
+        return _pass(
+            pass_lines,
+            repo=repo, issues=len(known), drift=0,
+        )
+    total = len(whole)
+    scope = str(opts.get("milestone") or opts.get("pillar") or "")
+    if scope and scope not in declared:
+        ids = ", ".join(g.id for g in rm.groups()) or "none declared"
+        return _fail([
+            f"no {noun} {scope} stands in this roadmap — the "
+            f"declared {noun}s are: {ids}"
+        ], repo=repo, issues=len(known), drift=total)
+    if opts.get("all"):
+        lines = [f"{total} roadmap/GitHub drift item(s) against {repo}:"]
+        lines += [f"- {d}" for d in whole]
+        lines += notes
+        return _fail(lines, repo=repo, issues=len(known), drift=total)
+    unsplit = sum(
+        len(lines) for _name, lines, split in kinds if not split
     )
+    if scope:
+        scoped = [
+            line for _name, lines, split in kinds if split
+            for line, gid in lines if gid == scope
+        ]
+        header = (
+            f"{len(scoped)} roadmap/GitHub drift item(s) against "
+            f"{repo} in {noun} {scope}:"
+        )
+        closing = (
+            f"the whole read stands at {total} drift item(s); the "
+            f"kinds a {noun} scope cannot hold (taxonomy labels, "
+            f"the milestone field) stand at {unsplit}; every drift "
+            "line: gameright doc roadmap issues --all"
+        )
+        if not scoped:
+            return _pass(
+                [f"roadmap issues ok in {noun} {scope}: no drift "
+                 f"names this {noun}"] + notes + [closing],
+                repo=repo, issues=len(known), drift=0,
+            )
+        return _fail(
+            [header] + [f"- {d}" for d in scoped] + notes + [closing],
+            repo=repo, issues=len(known), drift=len(scoped),
+        )
+    lines = [f"{total} roadmap/GitHub drift item(s) against {repo}:"]
+    for name, section, _split in kinds:
+        if section:
+            lines.append(f"  {name}: {len(section)}")
+    group_counts: dict[str, int] = {}
+    for _name, section, split in kinds:
+        if split:
+            for _line, gid in section:
+                if gid is not None:
+                    group_counts[gid] = group_counts.get(gid, 0) + 1
+    for g in rm.groups():
+        if group_counts.get(g.id):
+            lines.append(f"  {noun} {g.id}: {group_counts[g.id]}")
+    if unsplit:
+        lines.append(
+            "  (the taxonomy and milestone-field kinds are not "
+            f"split by {noun})"
+        )
+    lines += notes
+    scope_arg = "milestone" if rm.mode == "milestones" else "pillar"
+    lines.append(
+        f"one {noun}'s drift: gameright doc roadmap issues "
+        f"--{scope_arg} <id>; every drift line: gameright doc "
+        "roadmap issues --all"
+    )
+    return _fail(lines, repo=repo, issues=len(known), drift=total)
