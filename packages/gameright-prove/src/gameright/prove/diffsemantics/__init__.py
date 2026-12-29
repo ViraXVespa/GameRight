@@ -90,3 +90,4 @@ from .diff import (
     diff_stale,  # noqa: F401
 )
 from .drift import diff_drift  # noqa: F401
+from .dependents import _load_diff  # noqa: F401

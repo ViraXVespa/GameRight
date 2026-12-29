@@ -136,7 +136,8 @@ def _drift_hits(diff: _Diff, gone: _Gone, allow: set) -> list[str]:
 
 
 def diff_drift(
-    root: Path, *, range_spec: str | None = None, allow: tuple = ()
+    root: Path, *, range_spec: str | None = None, allow: tuple = (),
+    diff: _Diff | None = None,
 ) -> Found:
     """Removed names a surviving file still names (class: drift).
 
@@ -150,7 +151,8 @@ def diff_drift(
     confession's own text is the exemption declaring itself,
     not a naming (issue #2019). A change set that removed
     nothing nameable is a PASS that says so."""
-    diff = _load_diff(root, range_spec, "diff-drift")
+    if diff is None:
+        diff = _load_diff(root, range_spec, "diff-drift")
     if isinstance(diff, Found):
         return diff
     gones = _gones(diff)

@@ -173,5 +173,70 @@ class DiffUmbrellaTests(DiffRepoTests):
         self.assertNotIn("line(s) omitted", whole)
 
 
+class SharedReadingTests(DiffRepoTests):
+    """GR #2668: one prove act takes its change-set reading once
+    and threads it to the diff-semantic detectors standing
+    selected. A reading is a pure function of the root and the
+    range — a reading per detector re-read the identical change
+    set at the spawn price (a construction's four spawns, plus
+    the lazy reads the instance's caches would have carried)."""
+
+    def _drift_repo(self) -> None:
+        write(
+            self.root,
+            "lib_mod.py",
+            "def helper_token():\n    return 1\n\n\ndef keep_me():\n    return 2\n",
+        )
+        write(
+            self.root,
+            "user_mod.py",
+            "import lib_mod\n\n\nVALUE = lib_mod.helper_token()\n",
+        )
+        self.commit()
+        write(self.root, "lib_mod.py", "def keep_me():\n    return 2\n")
+
+    def test_one_prove_act_constructs_the_reading_once(self):
+        # The drift repo's change is a .py change: drift, claim,
+        # and stale all stand selected in the one act.
+        self._drift_repo()
+        standing = prove_diff(self.root, timeout=60)
+        import gameright.prove.diffsemantics.dependents as dependents
+
+        real = dependents._Diff
+        count = [0]
+
+        class Counting(real):
+            def __init__(self, *args, **kwargs):
+                count[0] += 1
+                super().__init__(*args, **kwargs)
+
+        dependents._Diff = Counting
+        self.addCleanup(setattr, dependents, "_Diff", real)
+        threaded = prove_diff(self.root, timeout=60)
+        self.assertEqual(count[0], 1)
+        self.assertEqual(threaded.status, standing.status)
+        self.assertEqual(threaded.lines, standing.lines)
+        self.assertEqual(threaded.fields, standing.fields)
+
+    def test_a_threaded_detector_judges_the_shared_reading(self):
+        from gameright.core.found import Found
+        from gameright.prove.diffsemantics import (
+            _load_diff,
+            diff_claim,
+            diff_drift,
+            diff_stale,
+        )
+
+        self._drift_repo()
+        shared = _load_diff(self.root, None, "diff")
+        self.assertNotIsInstance(shared, Found)
+        for detector in (diff_drift, diff_claim, diff_stale):
+            own = detector(self.root)
+            threaded = detector(self.root, diff=shared)
+            self.assertEqual(threaded.status, own.status)
+            self.assertEqual(threaded.lines, own.lines)
+            self.assertEqual(threaded.fields, own.fields)
+
+
 if __name__ == "__main__":
     unittest.main()
