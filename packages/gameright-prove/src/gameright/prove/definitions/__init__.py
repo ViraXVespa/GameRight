@@ -12,7 +12,7 @@ group's ``about``), while the Godot toolset's
 ``deps`` command is core's own definition, not this group's.
 
 This package also registers the status group's ``bot-status``: the
-Refactorer job loop's measurements are this package's own checks
+Maintenance job loop's measurements are this package's own checks
 (file-cap, docs-size, the prove ruleset) plus its lazy reads of the
 Godot and doc toolsets, so the loop lives where its measurements
 do — the status group's other command (``packet``) and its

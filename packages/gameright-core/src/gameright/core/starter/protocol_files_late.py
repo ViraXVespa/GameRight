@@ -1,7 +1,7 @@
 from __future__ import annotations
 from .plan import _Plan
 from .indexes import _protocol_doc
-from .refactorer import _refactorer_doc
+from .maintenance import _maintenance_doc
 
 
 def _protocol_files_late(plan: _Plan) -> dict[str, str]:
@@ -68,7 +68,7 @@ defaults in full, so the selection this tree runs is the
 selection it can read.""",
     )
     if plan.cloud:
-        files["protocol/refactorer.md"] = _refactorer_doc()
+        files["protocol/maintenance.md"] = _maintenance_doc()
     files["protocol/tools.md"] = _protocol_doc(
         "Tools",
         "picking, running, adding or documenting a tool",

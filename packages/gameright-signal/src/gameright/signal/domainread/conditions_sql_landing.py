@@ -1,0 +1,173 @@
+from __future__ import annotations
+from .conditions_declare import FIRED, Branch
+
+
+#: The verdict/landing exceptions, pictured (GR
+#: #2535, leg C): a landing is machinery — a
+#: settled-green armed pull request lands without a
+#: hand, and a red standing is a desk's read, not a
+#: seat's discovery — so the two standings that
+#: break the form picture themselves here, in the
+#: delivery-unactuated branch's form: FIRED, with no
+#: escalation lead (the instance's consumer is the
+#: desk's uptake through the wake, not a decision
+#: forced on the Author). Both branches judge as
+#: pr_verdict judges (GR #1899's carried set: the
+#: facts naming the standing head, or naming none —
+#: the transitional form), so a verdict the serve
+#: can compose is a standing these branches can
+#: picture, in the same facts.
+
+
+#: The green half: an open, non-draft pull request
+#: whose judged set stands settled and green, with
+#: arming standing, pictured thirty minutes past
+#: its settlement. The bound stands beside
+#: stale-course's thirty minutes, the family's
+#: pull-request movement bound: a clean landing's
+#: whole open-to-merge span runs in single minutes,
+#: so a settled, armed, green pull request standing
+#: unlanded thirty minutes past its settlement is
+#: past any ordinary landing — the merge movement
+#: lost, the landing consumer down, or the arming
+#: read false, each a desk's exception to read. The
+#: arming requirement is load-bearing: an unarmed
+#: green standing open is a hand's hold, not
+#: machinery's miss, and the unarmed standing
+#: already pictures as pr-unarmed (GR #2534). The
+#: draft exclusion mirrors that branch's
+#: discipline: the house's standing form opens
+#: drafts and holds them across check-in spans, and
+#: a draft's settlement lands nothing. `since` is
+#: the settlement — the latest judged fact's stamp,
+#: the moment the landing was owed from.
+_GREEN_UNLANDED_BRANCH = """SELECT 'pr-green-unlanded', 'pull_requests',
+       m.pr_id,
+       m.owner || '/' || m.name || '#' || m.number::text,
+       'the pull request stands settled green on '
+       || 'its head — every judged check completed, '
+       || 'none failing — with auto-merge armed, and '
+       || 'the landing the machinery owes it has not '
+       || 'stood in the thirty minutes since its '
+       || 'settlement at ' || m.settled_at::text
+       || ': a settled-green armed pull request '
+       || 'lands as machinery in minutes; standing '
+       || 'open past the bound, the landing is the '
+       || 'exception, and it names itself (GR #2535)',
+       m.settled_at
+FROM (
+    SELECT p.id AS pr_id, p.number,
+           r.owner AS owner, r.name AS name,
+           count(*) AS judged,
+           bool_and(e.value ->> 'state' = 'completed')
+               AS settled,
+           bool_or(e.value ->> 'state' = 'completed'
+               AND COALESCE(e.value ->> 'conclusion',
+                            '')
+                   NOT IN ('success', 'skipped',
+                           'neutral')
+           ) AS any_failing,
+           max(NULLIF(e.value ->> 'updated_at', '')
+               ::timestamptz) AS settled_at
+    FROM pull_requests p
+    JOIN repositories r ON r.id = p.repository_id
+    CROSS JOIN LATERAL jsonb_each(p.checks) AS e
+    WHERE p.state = 'open' AND p.head IS NOT NULL
+      AND p.head <> ''
+      AND p.draft IS NOT TRUE
+      AND p.armed IS TRUE
+      AND COALESCE(e.value ->> 'head_sha', '')
+          IN ('', p.head)
+    GROUP BY p.id, p.number, r.owner, r.name
+) m
+WHERE m.judged > 0 AND m.settled AND NOT m.any_failing
+  AND m.settled_at IS NOT NULL
+  AND m.settled_at
+      < clock_timestamp() - interval '30 minutes'"""
+
+
+#: The red half: an open pull request whose judged
+#: set stands settled with a failing conclusion,
+#: pictured one hour past the latest failing fact's
+#: completion. stale-course's red leg already
+#: pictures a settled red at thirty minutes — over
+#: the facts that name the standing head, its
+#: ground the course gone quiet. This branch judges
+#: in the verdict's own form, so it also pictures
+#: the reds stale-course's aggregate cannot count:
+#: the transitional facts, carrying no head, which
+#: pr_verdict judges and the head-keyed aggregate
+#: never sees. Its bound is the standing hour, the
+#: family's bound for a standing that wakes a hand
+#: (delivery-unactuated, claim-check-red and
+#: pr-unarmed all price it): inside the hour a red
+#: is a seat's ordinary cure in flight; past it,
+#: with no movement answering it, the red stands
+#: unread and names itself. The seam with the
+#: protocol-cure course stands as GR #2535's
+#: Understanding names it: claim-check-red prices a
+#: red's cause where the signature is claim-check;
+#: this branch prices the standing itself, any red,
+#: regardless of cause — the two compose. A failing
+#: fact carrying no stamp carries no age: where no
+#: failing fact stands stamped, the branch is
+#: silent (GR #2446's discipline). `since` is the
+#: latest failing fact's completion — the moment
+#: the red stood in its current shape.
+_RED_STANDING_BRANCH = """SELECT 'pr-red-standing', 'pull_requests',
+       m.pr_id,
+       m.owner || '/' || m.name || '#' || m.number::text,
+       'the pull request stands settled red on its '
+       || 'head — ' || m.failing_names
+       || ' failing, the red complete at '
+       || m.red_completed::text
+       || ' — and the standing hour since the red '
+       || 'stood has passed with nothing curing or '
+       || 'answering it: the red stands unread, and '
+       || 'it names itself (GR #2535)',
+       m.red_completed
+FROM (
+    SELECT p.id AS pr_id, p.number,
+           r.owner AS owner, r.name AS name,
+           bool_and(e.value ->> 'state' = 'completed')
+               AS settled,
+           string_agg(e.key, ', ' ORDER BY e.key)
+               FILTER (
+               WHERE e.value ->> 'state' = 'completed'
+                 AND COALESCE(e.value ->> 'conclusion',
+                              '')
+                     NOT IN ('success', 'skipped',
+                             'neutral')
+           ) AS failing_names,
+           max(NULLIF(e.value ->> 'updated_at', '')
+               ::timestamptz) FILTER (
+               WHERE e.value ->> 'state' = 'completed'
+                 AND COALESCE(e.value ->> 'conclusion',
+                              '')
+                     NOT IN ('success', 'skipped',
+                             'neutral')
+           ) AS red_completed
+    FROM pull_requests p
+    JOIN repositories r ON r.id = p.repository_id
+    CROSS JOIN LATERAL jsonb_each(p.checks) AS e
+    WHERE p.state = 'open' AND p.head IS NOT NULL
+      AND p.head <> ''
+      AND COALESCE(e.value ->> 'head_sha', '')
+          IN ('', p.head)
+    GROUP BY p.id, p.number, r.owner, r.name
+) m
+WHERE m.settled AND m.failing_names IS NOT NULL
+  AND m.red_completed IS NOT NULL
+  AND m.red_completed
+      < clock_timestamp() - interval '1 hour'"""
+
+
+#: This module's declarations (GR #2356): each
+#: branch's kind and posture, stated once here;
+#: the composition discovers them, and the
+#: reconciler's firing and escalation sets
+#: compose from them.
+BRANCHES = (
+    Branch("pr-green-unlanded", _GREEN_UNLANDED_BRANCH, FIRED),
+    Branch("pr-red-standing", _RED_STANDING_BRANCH, FIRED),
+)

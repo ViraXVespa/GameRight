@@ -74,9 +74,9 @@ class TaskQueueTests(unittest.TestCase):
         """The measured-quiet adoption of RoutingTests, plus a
         tasks folder (contents stubbed, the folder is the fact
         bot-status reads adoption from)."""
-        from gameright.core.starter import _refactorer_doc
+        from gameright.core.starter import _maintenance_doc
 
-        write(root, "protocol/refactorer.md", _refactorer_doc())
+        write(root, "protocol/maintenance.md", _maintenance_doc())
         # The starter constitution is over the protocol sub-page
         # budget; these fixtures judge quietness, not doc budgets.
         write(root, "design/prove_rules.yaml", "checks:\n  docs-size:\n    limit: 20000\n")
@@ -147,17 +147,17 @@ class DogfoodTests(unittest.TestCase):
     the starter's one source cannot drift apart."""
 
     @unittest.skipUnless(
-        (REPO_ROOT / "protocol" / "refactorer.md").is_file(),
+        (REPO_ROOT / "protocol" / "maintenance.md").is_file(),
         "needs the repo tree (the package's own checkout)",
     )
     def test_repo_constitution_matches_the_starter_table(self):
-        from gameright.core.starter import REFACTORER_JOBS
+        from gameright.core.starter import MAINTENANCE_JOBS
 
         jobs, problem = read_job_table(REPO_ROOT)
         self.assertEqual(problem, "")
         self.assertEqual(
             [(job_id, goal) for job_id, goal, _t in jobs],
-            [(job_id, goal) for job_id, goal, _t in REFACTORER_JOBS],
+            [(job_id, goal) for job_id, goal, _t in MAINTENANCE_JOBS],
         )
 
 

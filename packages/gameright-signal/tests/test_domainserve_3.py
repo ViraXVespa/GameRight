@@ -67,8 +67,13 @@ class DomainServePostgres_part2:
             await_state(["gr-loop-seat"])
             # The panel drops under the standing ear:
             # a cycle defers, its record naming the form.
+            # The drop carries the cascade (GR #2551):
+            # the composition stands on the panels, so
+            # the lost panel takes the composition and
+            # its panel with it, and the re-application
+            # stands all three again.
             self.db.execute(
-                "DROP MATERIALIZED VIEW presentation_workers")
+                "DROP MATERIALIZED VIEW presentation_workers CASCADE")
             self.db.commit()
             self.db.execute(
                 "INSERT INTO workers (name, kind, parent_id)"

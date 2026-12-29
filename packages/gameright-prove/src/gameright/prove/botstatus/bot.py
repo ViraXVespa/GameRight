@@ -16,7 +16,7 @@ from .measurequeue import _measure_task_queue
 
 
 def bot_status(root: Path, *, dry_run: bool = False) -> Found:
-    """The Refactorer's standing worklist for one tree: the wake
+    """The Maintenance's standing worklist for one tree: the wake
     line, the next job routed by the tree's own job table, and
     every job's measured punch list."""
     if not root.is_dir():
@@ -54,7 +54,7 @@ def bot_status(root: Path, *, dry_run: bool = False) -> Found:
     if next_id:
         lines.append(
             f"next job: {next_id} — one job, one change, on a branch "
-            f"named refactorer/{next_id}, then stop and report"
+            f"named maintenance/{next_id}, then stop and report"
         )
         lines.append(f"  goal: {goals[next_id]}")
         lines.append(f"  first item: {measures[next_id].items[0]}")

@@ -35,7 +35,7 @@ def _classification_rows(plan: _Plan) -> list[tuple[str, str, str]]:
     ]
     if plan.cloud:
         rows.append((
-            "protocol/refactorer.md", "authored",
+            "protocol/maintenance.md", "authored",
             "the project — amended by decision, never by drift; its job table's data block is the part a job loop reads",
         ))
     for route in plan.routes:

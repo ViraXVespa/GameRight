@@ -25,7 +25,7 @@ ROUTES = (
     "  local:\n    size_enforcement: false\n"
     "  web:\n    size_enforcement: false\n"
     "  cloud:\n    size_enforcement: true\n"
-    "  refactorer:\n    size_enforcement: true\n"
+    "  maintenance:\n    size_enforcement: true\n"
 )
 RULES = (
     "checks:\n"
@@ -64,7 +64,7 @@ class SurfaceReadTests(SurfaceCase):
     def test_the_named_surface_and_the_branch_decide(self):
         for head, surface, enforces in (
             ("bot/size", "cloud", True),
-            ("refactorer/pass", "refactorer", True),
+            ("maintenance/pass", "maintenance", True),
             ("grok/ui", "local", False),
             ("slice/ui", "local", False),
             ("grok-build-w3", "local", False),

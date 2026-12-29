@@ -22,11 +22,11 @@ from ..starter import (
     STARTER_END,
     _Plan,
     _agents_section,
-    _refactorer_doc,
+    _maintenance_doc,
     _route_files,
 )
 from ..doclayout import relocate_rel, relocate_text, tree_path
-from .routes_rel import REFACTORER_REL, ROUTES_REL, _agents_section_drift, _effective_routes, _undeclared
+from .routes_rel import MAINTENANCE_REL, ROUTES_REL, _agents_section_drift, _effective_routes, _undeclared
 from .rendered_files_drift import _rendered_files_drift
 
 
@@ -125,8 +125,8 @@ def check_route_drift(root) -> Found:
             f"the {profile_name} profile's placed {member_label}"
         )
     if plan.cloud:
-        expected[REFACTORER_REL] = _refactorer_doc()
-        why[REFACTORER_REL] = "the Cloud route's maintenance charter"
+        expected[MAINTENANCE_REL] = _maintenance_doc()
+        why[MAINTENANCE_REL] = "the Cloud route's maintenance charter"
     frame_paths = {
         path for profile in profiles for path, _what in profile.files
     }

@@ -45,11 +45,11 @@ starter renders:
   placement names its profile, so one path carries one
   profile's placement, and the starter refuses the join
   in plain words;
-- the **Refactorer constitution** when — and only when —
+- the **Maintenance constitution** when — and only when —
   the tree declares the Cloud route: the constitution is
   the Cloud preset's maintenance charter, absorbed from
   the starter's old unconditional fixture. A tree that
-  does not declare Cloud receives no Refactorer doc, row
+  does not declare Cloud receives no Maintenance doc, row
   or gate.
 
 Generated files are written under the starter's standing

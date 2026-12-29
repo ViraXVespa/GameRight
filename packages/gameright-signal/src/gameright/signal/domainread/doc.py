@@ -14,12 +14,17 @@ Does python not have MVVM or something?"):
   runs at read time over the live tables, so it cannot
   go stale and there is nothing to maintain. This is
   the form the Author directed in December and the
-  journal system retired: ``standing_state`` composing
-  workers, items (their claim state read off the issue
-  rows), pull requests, triggers, flag stops, the
-  finished Jobs, the resource panel, and figures in
-  one SELECT, with per-panel views beneath it where a
-  panel reads alone.
+  journal system retired: the per-panel views
+  composing workers, items (their claim state read
+  off the issue rows), pull requests, triggers, flag
+  stops, the finished Jobs, the resource panel, and
+  figures from the tables, each panel reading alone
+  where a panel reads alone. The whole-state
+  composition stands on the prepared side of the
+  line (GR #2551, stated with the refresh below):
+  ``standing_state`` aggregates the prepared panels
+  in one SELECT, so the document a surface draws is
+  one refresh's generation whole.
 - **The prepared presentation state is what a surface
   draws from.** The ViewModel in the pattern's terms:
   materialized views over the composition, held ready

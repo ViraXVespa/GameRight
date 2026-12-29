@@ -29,7 +29,7 @@ def _register_hygiene(registry: Registry) -> None:
         Command(
             name="extract",
             group="prove",
-            help="Judge one named extraction (the Refactorer's gated flow): a dupes cluster key plus a receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates. Read-only — it rules on the proposal and moves nothing.",
+            help="Judge one named extraction (the Maintenance's gated flow): a dupes cluster key plus a receiving owner, ruled on by the measured-duplication, do-not-merge and owner-floor gates. Read-only — it rules on the proposal and moves nothing.",
             handler="gameright.godot.prove:extract_cmd",
             args=(
                 prove_root,

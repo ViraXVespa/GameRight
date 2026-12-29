@@ -106,7 +106,94 @@ class DomainServeReads:
             answer = domainread.pr_verdict(db, owner, name, number)
         finally:
             db.close()
-        return self._cure_stale_verdict(owner, name, number, answer)
+        answer = self._cure_stale_verdict(owner, name, number, answer)
+        return self._cure_lagging_verdict(owner, name, number, answer)
+
+    def _cure_lagging_verdict(self, owner: str, name: str,
+                              number: int, answer: dict) -> dict:
+        """The verdict lag's cure (GR #2535), standing
+        in the layer at the serve beside the staleness
+        cure: where the composed verdict cannot settle
+        because the pull request's own carriage lags —
+        its row names no head past the lag bound
+        (600 seconds from the row's first standing
+        movement), its row does not stand at all, or
+        its verdict stands settled green while its row
+        still reads open past the bound from the
+        settlement — the layer re-reads that one pull
+        request live once, through the standing live
+        route, and lands the record as a derived
+        record on the row, then composes the verdict
+        again from the cured record. The cure fires
+        once per lag: the landed record carries the
+        head and the state as they stand, so the next
+        reader composes from the record as it stands.
+        A failed live read, or a row that cured itself
+        meanwhile, leaves the composed verdict
+        untouched — the cure degrades to the record's
+        own word, never to a fabricated one. The
+        seat's route does not change: serve first, as
+        before."""
+        import time
+
+        from .. import domainread
+
+        lag = ""
+        if answer.get("state") == "unknown" \
+                and "pr_state" not in answer:
+            # No bound can stand on an absent row: the
+            # read itself is the asking, and the live
+            # read either lands the row or confirms
+            # the absence.
+            lag = "no row stands in the read layer for it"
+        elif answer.get("state") == "unknown" \
+                and not answer.get("head"):
+            if not domainread.headless_stale(
+                    answer.get("checks") or [],
+                    answer.get("opened_at"),
+                    answer.get("updated_at"), time.time()):
+                return answer
+            lag = ("its row names no head past the lag "
+                   "bound (10 minutes) from the row's "
+                   "first standing movement")
+        elif answer.get("state") == "green" \
+                and answer.get("pr_state") == "open":
+            if not domainread.state_stale(
+                    answer.get("checks") or [], time.time()):
+                return answer
+            lag = ("its verdict stands settled green "
+                   "while its row still reads open past "
+                   "the lag bound (10 minutes) from the "
+                   "settlement")
+        else:
+            return answer
+        from ..github_live import GhCliSource
+
+        record = GhCliSource().pull_for(f"{owner}/{name}", number)
+        if record is None:
+            return answer
+        with self._write_lock:
+            landed = self._writer.land_derived_pull(
+                f"{owner}/{name}", number, record, time.time())
+        if not landed:
+            return answer
+        db = self._connect()
+        try:
+            cured = domainread.pr_verdict(db, owner, name, number)
+        finally:
+            db.close()
+        cured = self._cure_stale_verdict(owner, name, number, cured)
+        cured["lines"] = [
+            *cured["lines"],
+            "PR verify: "
+            f"{owner}/{name}#{number}'s verdict could "
+            f"not settle from the record — {lag} — so "
+            "the layer re-read the pull request live "
+            "once and landed the record as a derived "
+            "record (GR #2535); this verdict composes "
+            "from the cured record.",
+        ]
+        return cured
 
     def _cure_stale_verdict(self, owner: str, name: str,
                             number: int, answer: dict) -> dict:

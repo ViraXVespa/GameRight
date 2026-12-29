@@ -26,7 +26,7 @@ into a target tree:
 - the code map, the tunables facade, the refs and benchmarks
   conventions, and the core protocol docs (working law, work
   cycle, handoff, prove, tools, doc library, release);
-- the Refactorer constitution, ``protocol/refactorer.md`` —
+- the Maintenance constitution, ``protocol/maintenance.md`` —
   the operating layer the demo's BOT.md chartered and the
   harness audit found missing (issue #274): the chartered
   cutter role (builders never measure), its job table stated
@@ -37,7 +37,7 @@ into a target tree:
   programme (issue #557, slice S2) the constitution is the
   Cloud route's maintenance charter: it is laid down only
   when the tree declares the cloud route — a tree that does
-  not declare Cloud receives no Refactorer fixture;
+  not declare Cloud receives no Maintenance fixture;
 - the agent routes and profiles the run is given
   (``--route`` / ``--agent``, issue #557 slice S2): one
   ``protocol/route-<route>.md`` per declared route, rendered
