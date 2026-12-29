@@ -133,7 +133,14 @@ worker_prs AS (
     SELECT w2.id AS worker_id, p.id AS pr_id, p.repository_id,
            p.number, p.updated_at,
            (p.checks <> '{}'::jsonb AND NOT EXISTS (
-               SELECT 1 FROM jsonb_each(p.checks) e
+               SELECT 1 FROM jsonb_each(p.checks) n
+               CROSS JOIN LATERAL jsonb_each(
+                   CASE WHEN jsonb_typeof(n.value)
+                             = 'object'
+                             AND n.value ? 'state'
+                        THEN jsonb_build_object(
+                                 '', n.value)
+                        ELSE n.value END) e
                WHERE e.value->>'state' IS DISTINCT
                      FROM 'completed')) AS settled
     FROM workers w2

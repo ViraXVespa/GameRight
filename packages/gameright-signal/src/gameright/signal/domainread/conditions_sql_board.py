@@ -75,7 +75,7 @@ FROM (
                       ORDER BY completed_at))[3] AS since
     FROM (
         SELECT p.id AS pr_id, p.repository_id, p.number,
-               array_agg(e.key ORDER BY e.key) FILTER (
+               array_agg(DISTINCT n.key ORDER BY n.key) FILTER (
                    WHERE e.value ->> 'state' = 'completed'
                      AND COALESCE(e.value ->> 'conclusion',
                                   '')
@@ -93,7 +93,12 @@ FROM (
                                  'neutral')
                ) AS completed_at
         FROM pull_requests p
-        CROSS JOIN LATERAL jsonb_each(p.checks) AS e
+        CROSS JOIN LATERAL jsonb_each(p.checks) AS n
+        CROSS JOIN LATERAL jsonb_each(
+            CASE WHEN jsonb_typeof(n.value) = 'object'
+                      AND n.value ? 'state'
+                 THEN jsonb_build_object('', n.value)
+                 ELSE n.value END) AS e
         WHERE p.state = 'open' AND p.head IS NOT NULL
           AND p.head <> ''
           AND COALESCE(e.value ->> 'head_sha', '')

@@ -40,8 +40,8 @@ JOIN LATERAL (
                   ('success', 'skipped', 'neutral'))
             AS red_count,
         string_agg(
-            f.key || ' (' || (f.value ->> 'conclusion')
-            || ')', ', ' ORDER BY f.key) FILTER (
+            n.key || ' (' || (f.value ->> 'conclusion')
+            || ')', ', ' ORDER BY n.key) FILTER (
             WHERE f.value ->> 'head_sha' = pr.head
               AND f.value ->> 'state' = 'completed'
               AND f.value ->> 'conclusion' NOT IN
@@ -51,7 +51,12 @@ JOIN LATERAL (
             ::timestamptz) FILTER (
             WHERE f.value ->> 'head_sha' = pr.head)
             AS last_movement
-    FROM jsonb_each(pr.checks) AS f
+    FROM jsonb_each(pr.checks) AS n
+    CROSS JOIN LATERAL jsonb_each(
+        CASE WHEN jsonb_typeof(n.value) = 'object'
+                  AND n.value ? 'state'
+             THEN jsonb_build_object('', n.value)
+             ELSE n.value END) AS f
 ) agg ON true
 LEFT JOIN LATERAL (
     SELECT r2.owner || '/' || r2.name || '#'

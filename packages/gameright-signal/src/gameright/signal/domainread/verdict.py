@@ -1,5 +1,7 @@
 from __future__ import annotations
+from gameright.core.statusprjudge.clusters import _judge_clusters
 from gameright.core.watchverdict import GREEN_CONCLUSIONS
+from ..domainwrite.checks_fold import flatten_checks
 from ..githubadapter import parse_ts
 from .reads import _dict_rows
 
@@ -97,7 +99,7 @@ def headless_stale(checks, opened_at, updated_at,
     any fact lands — carries no age and never reads
     stale: the cure fires on a proved age, never on
     a missing one."""
-    facts = (checks or {}).values() \
+    facts = flatten_checks(checks) \
         if isinstance(checks, dict) else (checks or [])
     stamps = [
         _stamp_epoch(fact.get("updated_at"))
@@ -169,12 +171,40 @@ def stale_pending(runs, now: float,
     return stale
 
 
+def _started_epoch(value):
+    """One run's start as an epoch, or None where
+    the record carries no readable start: the
+    cluster rule places a run by its start, and a
+    start is never fabricated — an unstamped run
+    stands as its suite's only evidence, judged
+    as it stands."""
+    stamp = _stamp_epoch(value)
+    return stamp if stamp > 0.0 else None
+
+
+def _describe_run(fact: dict) -> str:
+    """One judged run's identity, as the verdict
+    names it — the file form's words (its
+    ``_describe``): the check's name with its run
+    and suite where the record carries them."""
+    text = str(fact["name"])
+    if fact.get("run_id") is not None:
+        text += f" (run {fact['run_id']}"
+        if fact.get("suite") is not None:
+            text += f", suite {fact['suite']}"
+        text += ")"
+    elif fact.get("suite") is not None:
+        text += f" (suite {fact['suite']})"
+    return text
+
+
 def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     """One pull request's verdict, composed from its
     row in this layer: the per-run facts the write side
-    lands on the row's ``checks`` (check name -> state,
-    conclusion, updated_at, and the head the run ran
-    on — the design's form: checks live on the pull
+    lands on the row's ``checks`` (check name -> check
+    suite -> the run's state, conclusion, updated_at,
+    the head it ran on, its start, its suite, and its
+    run id — the design's form: checks live on the pull
     request row, there is no checks table), judged
     with the house's green vocabulary.
 
@@ -190,6 +220,30 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     attributed to a head is a verdict about nothing
     that stands, and the row never reads green by
     default.
+
+    The head's runs are judged by the cluster rule
+    (GR #2593) — the same rule the file form judges
+    by, imported from the core judge so the two
+    forms agree by construction: per name, the
+    newest cluster within a suite stands; across
+    suites a settled failure dominates, the judged
+    set carrying the failing and unsettled clusters
+    with the settled-green clusters set aside in a
+    contest the lines name; where no suite fails,
+    the newest cluster across suites rules. The
+    record holds one standing run per (name,
+    suite) — the fold resolved each suite's
+    recency at landing — so the composition judges
+    the slots' standings: every standing run is
+    judged, or set aside in a contest the lines
+    name; none is dropped in silence, which is
+    the file form's loss discipline in the stored
+    shape. Before the fold carried the suite
+    (GR #2593), this composition judged the
+    name-keyed map entry by entry, and a settled
+    failing run overwritten by name in the fold was
+    absent from the set judged here — the
+    divergence probe P5b (GR #2584) caught standing.
 
     The verdict's states, in the standing words: a PR
     the layer holds no row for is ``unknown`` — no
@@ -245,14 +299,20 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     checks = row["checks"] or {}
     carried = [
         {
-            "name": check_name,
+            "name": str(fact.get("name") or ""),
             "state": str(fact.get("state", "")),
             "conclusion": fact.get("conclusion"),
             "updated_at": str(fact.get("updated_at", "")),
             "head_sha": str(fact.get("head_sha") or ""),
+            "started_at": str(fact.get("started_at") or ""),
+            "suite": fact.get("suite"),
+            "run_id": fact.get("run_id"),
         }
-        for check_name, fact in sorted(checks.items())
+        for fact in flatten_checks(checks)
     ]
+    carried.sort(key=lambda run: (
+        run["name"], run["started_at"],
+        str(run["suite"] if run["suite"] is not None else "")))
     if not head:
         return {
             "state": "unknown",
@@ -286,10 +346,24 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
                 "carries cannot be attributed to one."
             ],
         }
-    runs = [
+    head_runs = [
         run for run in carried
         if not run["head_sha"] or run["head_sha"] == head
     ]
+    facts = [
+        {
+            "name": run["name"],
+            "status": run["state"],
+            "conclusion": run["conclusion"],
+            "started": _started_epoch(run["started_at"]),
+            "suite": run["suite"],
+            "run_id": run["run_id"],
+            "carried": run,
+        }
+        for run in head_runs
+    ]
+    kept, contests = _judge_clusters(facts)
+    runs = [fact["carried"] for fact in kept]
     pending = [run["name"] for run in runs if run["state"] != "completed"]
     failing = [
         run["name"]
@@ -318,6 +392,26 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     else:
         verdict = "green"
         line = f"PR verify: {ref} stands green — {len(runs)} runs settled."
+    lines = [line]
+    for contest in contests:
+        judged = ", ".join(
+            f"{_describe_run(fact['carried'])} "
+            f"({fact['conclusion'] or fact['status']})"
+            for fact in contest["judged"]
+        )
+        aside = ", ".join(
+            f"{_describe_run(fact['carried'])} "
+            f"({fact['conclusion'] or fact['status']})"
+            for fact in contest["aside"]
+        )
+        lines.append(
+            f"PR verify: '{contest['name']}' stands in more than "
+            "one check suite on this head and the suites "
+            f"disagree — the verdict judges {judged}; set aside: "
+            f"{aside}. Where clusters disagree a failure "
+            "dominates: the newest cluster alone never carries "
+            "a name over a failure standing in another suite."
+        )
     table = ["PR verify: judged checks: name, status, conclusion"]
     for run in runs:
         conclusion = run["conclusion"]
@@ -346,5 +440,5 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "pending": len(pending),
             "failing": len(failing),
         },
-        "lines": [line],
+        "lines": lines,
     }

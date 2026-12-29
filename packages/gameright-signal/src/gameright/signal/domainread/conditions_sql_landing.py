@@ -16,7 +16,22 @@ from .conditions_declare import FIRED, Branch
 #: facts naming the standing head, or naming none —
 #: the transitional form), so a verdict the serve
 #: can compose is a standing these branches can
-#: picture, in the same facts.
+#: picture, in the same facts. The record's shape is
+#: name -> suite -> fact since GR #2593 (a bare fact
+#: standing is the pre-cure form, read as the name's
+#: suite-less standing); the branches flatten both
+#: levels and judge per entry over the per-suite
+#: standings. One corner parts an aggregate from
+#: the verdict's cluster rule — an older suite's
+#: unsettled entry beside a newer suite's settled
+#: green, no failure standing, where the rule lets
+#: the newest cluster rule and the verdict reads
+#: green: the branches read the older entry as
+#: standing, so they can stay silent there, and
+#: never picture a standing the verdict contradicts
+#: in the failing direction — wherever a failure
+#: stands, the failing entries are the judged
+#: set's own.
 
 
 #: The green half: an open, non-draft pull request
@@ -71,7 +86,12 @@ FROM (
                ::timestamptz) AS settled_at
     FROM pull_requests p
     JOIN repositories r ON r.id = p.repository_id
-    CROSS JOIN LATERAL jsonb_each(p.checks) AS e
+    CROSS JOIN LATERAL jsonb_each(p.checks) AS n
+    CROSS JOIN LATERAL jsonb_each(
+        CASE WHEN jsonb_typeof(n.value) = 'object'
+                  AND n.value ? 'state'
+             THEN jsonb_build_object('', n.value)
+             ELSE n.value END) AS e
     WHERE p.state = 'open' AND p.head IS NOT NULL
       AND p.head <> ''
       AND p.draft IS NOT TRUE
@@ -131,7 +151,7 @@ FROM (
            r.owner AS owner, r.name AS name,
            bool_and(e.value ->> 'state' = 'completed')
                AS settled,
-           string_agg(e.key, ', ' ORDER BY e.key)
+           string_agg(DISTINCT n.key, ', ' ORDER BY n.key)
                FILTER (
                WHERE e.value ->> 'state' = 'completed'
                  AND COALESCE(e.value ->> 'conclusion',
@@ -149,7 +169,12 @@ FROM (
            ) AS red_completed
     FROM pull_requests p
     JOIN repositories r ON r.id = p.repository_id
-    CROSS JOIN LATERAL jsonb_each(p.checks) AS e
+    CROSS JOIN LATERAL jsonb_each(p.checks) AS n
+    CROSS JOIN LATERAL jsonb_each(
+        CASE WHEN jsonb_typeof(n.value) = 'object'
+                  AND n.value ? 'state'
+             THEN jsonb_build_object('', n.value)
+             ELSE n.value END) AS e
     WHERE p.state = 'open' AND p.head IS NOT NULL
       AND p.head <> ''
       AND COALESCE(e.value ->> 'head_sha', '')

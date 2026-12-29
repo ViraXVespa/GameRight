@@ -3,14 +3,16 @@ from __future__ import annotations
 """- ``pull_request`` — the pull request row (title, state
   — ``merged`` where the delivery states the merge —
   and head), upserted on its natural key.
-- ``check_run`` — the run's fact merged onto each
-  standing pull request's ``checks`` jsonb, keyed by the
-  run's name: check name -> state, conclusion,
-  updated_at, and the head the run ran on (GR #1899 —
-  the verdict judges the set against the row's standing
+- ``check_run`` — the run's fact folded onto each
+  standing pull request's ``checks`` jsonb under its
+  (name, suite) slot: check name -> check suite ->
+  state, conclusion, updated_at, the head the run ran
+  on, its start, its suite, and its run id — the fold
+  and its replacement rule stand in
+  :mod:`.checks_fold` (GR #2593; GR #1899 — the
+  verdict judges the set against the row's standing
   head, and a delivery moving that head turns the set
-  over in the pull-request upsert), updated in place by
-  the delivery. Its
+  over in the pull-request upsert). Its
   targets are derived from the delivery's own facts in
   two forms (GR #1852): the delivery's named targets,
   and the standing rows in its repository whose head
@@ -69,6 +71,7 @@ from ..githubadapter import (
     iso_ts,
     parse_ts,
 )
+from .checks_fold import fold_derived, fold_run
 from .documents import design_paths_changed, ensure_pull_request, remove_repo_document, upsert_repo_document
 from .upsert import ensure_repository, upsert_pull_request
 
@@ -182,25 +185,33 @@ class GitHubPullWrites:
             (owner, name, number)).fetchone()
         if row is None or str(row[1] or "") != head:
             return []
-        facts = {}
-        for run in runs:
-            run_name = str(run.get("name") or "")
-            if not run_name:
-                continue
-            facts[run_name] = {
+        facts = [
+            (str(run.get("name") or ""), {
                 "state": str(run.get("status") or ""),
                 "conclusion": run.get("conclusion"),
                 "updated_at": iso_ts(at),
                 "head_sha": head,
+                "started_at": str(run.get("started_at") or ""),
+                "suite": run.get("suite"),
+                "run_id": run.get("id"),
                 "derived": "staleness re-read",
-            }
+            })
+            for run in runs
+            if str(run.get("name") or "")
+        ]
         if not facts:
             return []
         pr_id = int(row[0])
+        standing = self.db.execute(
+            "SELECT checks FROM pull_requests WHERE id = %s",
+            (pr_id,)).fetchone()
+        checks = (standing[0] if standing else None) or {}
+        for run_name, fact in facts:
+            checks = fold_derived(checks, run_name, fact)
         self.db.execute(
-            "UPDATE pull_requests SET checks = checks || %s::jsonb"
+            "UPDATE pull_requests SET checks = %s::jsonb"
             " WHERE id = %s",
-            (json.dumps(facts), pr_id),
+            (json.dumps(checks), pr_id),
         )
         self._note("pull_requests", pr_id, f"{repo}#{number}")
         return ["pull_request.checks.derived"]
@@ -255,7 +266,8 @@ class GitHubPullWrites:
             return []
         repo, repo_id = self._gh_repo_id(payload)
         head_sha = str(run.get("head_sha") or "")
-        fact = {name: {
+        suite = run.get("check_suite")
+        fact = {
             "state": str(run.get("status", "")),
             "conclusion": run.get("conclusion"),
             "updated_at": str(run.get("completed_at")
@@ -266,7 +278,18 @@ class GitHubPullWrites:
             # and a fact that cannot name its head
             # cannot be told from another head's run.
             "head_sha": head_sha,
-        }}
+            # The run's start, its suite, and its own
+            # id (GR #2593): the record keys the run
+            # by its suite and the verdict judges the
+            # standing runs by their starts — a fact
+            # carrying neither cannot be told from
+            # another suite's run of the same name,
+            # which is the overwrite this cures.
+            "started_at": str(run.get("started_at") or ""),
+            "suite": suite.get("id") if isinstance(
+                suite, dict) else None,
+            "run_id": run.get("id"),
+        }
         # The targets are derived from the delivery's
         # own facts, in two forms (GR #1852): the
         # delivery's named targets, and the standing
@@ -300,10 +323,16 @@ class GitHubPullWrites:
         writes = []
         for number in sorted(targets):
             pr_id = targets[number]
+            standing = self.db.execute(
+                "SELECT checks FROM pull_requests WHERE id = %s",
+                (pr_id,)).fetchone()
+            checks = fold_run(
+                (standing[0] if standing else None) or {},
+                name, fact)
             self.db.execute(
-                "UPDATE pull_requests SET checks = checks || %s::jsonb"
+                "UPDATE pull_requests SET checks = %s::jsonb"
                 " WHERE id = %s",
-                (json.dumps(fact), pr_id),
+                (json.dumps(checks), pr_id),
             )
             self._note("pull_requests", pr_id, f"{repo}#{number}")
             writes.append("pull_request.checks")
