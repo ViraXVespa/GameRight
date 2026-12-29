@@ -116,7 +116,7 @@ def queue_run_cmd(ctx) -> tuple[str, dict]:
         return _emit(ctx, Found(lines=lines, status="PASS",
                                 fields={"admitted": started}))
     interval = float(getattr(ctx.args, "interval", 2.0) or 2.0)
-    ctx.out.append(f"runner standing on {queue.entry.name} (interval {interval}s)")
+    ctx.out.line(f"runner standing on {queue.entry.name} (interval {interval}s)")
     try:
         while True:
             queue.admit()
