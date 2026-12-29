@@ -41,7 +41,8 @@ class DomainReadShapeTests(unittest.TestCase):
             set(domainread.NOTIFIED_TABLES),
             {
                 "repositories", "workers", "issues", "issue_labels",
-                "pull_requests", "assignments", "resource_queue",
+                "pull_requests", "assignments", "chains", "chain_legs",
+                "chain_joints", "resource_queue",
                 "worktree_queue", "work_records", "triggers",
                 "trigger_fires", "flag_stops", "sanitized_texts",
                 "deliveries", "reconciler_corrections",

@@ -7,6 +7,7 @@ jobs:
   board-doors-and-grouping-part2: design/signal-board-doors-and-grouping-part2.md
   board-views: design/signal-board-views.md
   board-views-part2: design/signal-board-views-part2.md
+  chain-record: design/signal-chain-record.md
   checks-carriage: design/signal-checks-carriage.md
   claiming: design/signal-claiming-at-the-trigger.md
   domain-consume: design/signal-consumption-wake-and-reread.md
