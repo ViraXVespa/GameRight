@@ -202,6 +202,7 @@ def compose_command(ctx) -> tuple[str, dict]:
             "Nothing stands on the branch.")
         return "FAIL", fields
     if reason in ("function-refused", "merge-conflict",
+                  "tip-unfetchable",
                   "work-over-composition",
                   "composition-unreadable", "reset-refused",
                   "commit-refused"):

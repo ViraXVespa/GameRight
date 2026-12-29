@@ -1,4 +1,5 @@
 from __future__ import annotations
+import json
 import shutil
 import subprocess
 import tempfile
@@ -194,6 +195,77 @@ class ActFixture(unittest.TestCase):
             face=self._face, record=self._record,
             perform=self._perform(steps or self._steps_ok))
 
+    # -- the baseline divergence (GR #2540) --
+
+    def _main_commit(self, rel, text, message):
+        """One commit on the seed's main, pushed; the
+        tip moves to it and is returned."""
+        _git(self.seed, "checkout", "main")
+        _write(self.seed, rel, text)
+        _git(self.seed, "add", "-A")
+        _git(self.seed, "commit", "-m", message)
+        _git(self.seed, "push", "origin", "main")
+        sha = _git(self.seed, "rev-parse", "HEAD")
+        _git(self.seed, "checkout", "feature")
+        self.tip = sha
+        return sha
+
+    def _branch_commit(self, rel, text, message):
+        """One commit on the branch, made in the
+        act's own checkout and pushed, as a seat's
+        push stands."""
+        _write(self.work, rel, text)
+        _git(self.work, "add", "-A")
+        _git(self.work, "commit", "-m", message)
+        _git(self.work, "push", "origin", "feature")
+        return _git(self.work, "rev-parse", "HEAD")
+
+    def _stand_baseline_base(self, entries):
+        """The baseline's base version stands on
+        main and on the branch (merged in clean), so
+        the two sides' later edits diverge from it."""
+        text = _baseline_text(entries)
+        self._main_commit(
+            "design/docs-baseline.json", text,
+            "the baseline's base")
+        _git(self.work, "fetch", "origin")
+        _git(self.work, "merge", "--no-edit", "origin/main")
+        _git(self.work, "push", "origin", "feature")
+
+
+def _baseline_text(entries):
+    return json.dumps(entries, indent=1) + "\n"
+
+
+_BASELINE_BASE = [
+    {"path": "a.txt", "bytes": 100,
+     "raises": [{"from": 90, "to": 100, "reason": "r1",
+                 "issue": "#1"}]},
+    {"path": "base.txt", "bytes": 50, "raises": []},
+]
+
+_BASELINE_BRANCH = [
+    {"path": "a.txt", "bytes": 120,
+     "raises": [{"from": 90, "to": 100, "reason": "r1",
+                 "issue": "#1"},
+                {"from": 100, "to": 120, "reason": "r2",
+                 "issue": "#2"}]},
+    {"path": "base.txt", "bytes": 50, "raises": []},
+    {"path": "branch.txt", "bytes": 70,
+     "raises": [{"from": None, "to": 70, "reason": "r3",
+                 "issue": "#3"}]},
+]
+
+_BASELINE_MAIN = [
+    {"path": "a.txt", "bytes": 110,
+     "raises": [{"from": 90, "to": 100, "reason": "r1",
+                 "issue": "#1"},
+                {"from": 100, "to": 110, "reason": "r4",
+                 "issue": "#4"}]},
+    {"path": "base.txt", "bytes": 50, "raises": []},
+    {"path": "main.txt", "bytes": 60, "raises": []},
+]
+
 
 def _read(root, rel):
     target = Path(root) / rel
@@ -292,6 +364,134 @@ class ActTests(ActFixture):
                     "origin/feature")
         self.assertIn("work2.txt", tree)
         self.assertIn("derived.txt", tree)
+
+
+class FoldTests(ActFixture):
+    """The merge step's fold (GR #2540): a conflict
+    confined to the generated baseline surfaces
+    composes as a fold over the merged claims; the
+    work's own files refuse as they always have."""
+
+    def test_a_baseline_confined_conflict_composes_as_a_fold(self):
+        self._stand_baseline_base(_BASELINE_BASE)
+        self._branch_commit(
+            "design/docs-baseline.json",
+            _baseline_text(_BASELINE_BRANCH),
+            "the branch's claims")
+        self._main_commit(
+            "design/docs-baseline.json",
+            _baseline_text(_BASELINE_MAIN),
+            "the landing's claims")
+        events, outcome = self.act()
+        self.assertTrue(outcome["acted"])
+        folded = json.loads(_git(
+            self.work, "show",
+            "origin/feature:design/docs-baseline.json"))
+        by_path = {row["path"]: row for row in folded}
+        # Every entry either side carries stands.
+        self.assertEqual(
+            sorted(by_path),
+            ["a.txt", "base.txt", "branch.txt", "main.txt"])
+        # The crossing entry stands at the larger
+        # banked size with both sides' raise records —
+        # no side taken whole.
+        self.assertEqual(by_path["a.txt"]["bytes"], 120)
+        self.assertEqual(
+            [r["issue"] for r in by_path["a.txt"]["raises"]],
+            ["#1", "#2", "#4"])
+        self.assertEqual(by_path["branch.txt"]["bytes"], 70)
+        self.assertEqual(by_path["main.txt"]["bytes"], 60)
+        self.assertEqual(by_path["base.txt"]["bytes"], 50)
+        self.assertEqual(events[0]["transition"],
+                         "standing-composition")
+
+    def test_a_work_file_conflict_refuses_as_today(self):
+        head = self._branch_commit(
+            "src.txt", "the branch's words\n", "the work")
+        self._main_commit(
+            "src.txt", "main's other words\n", "the landing")
+        events, outcome = self.act()
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "merge-conflict")
+        self.assertIn("src.txt", outcome["ground"])
+        self.assertEqual(self._remote_head("feature"), head)
+        self.assertEqual(len(self.records), 1)
+        self.assertIn("the act refuses", self.records[0])
+
+    def test_a_mixed_conflict_refuses(self):
+        self._stand_baseline_base(_BASELINE_BASE)
+        self._branch_commit(
+            "design/docs-baseline.json",
+            _baseline_text(_BASELINE_BRANCH),
+            "the branch's claims")
+        _write(self.work, "src.txt", "the branch's words\n")
+        _git(self.work, "add", "-A")
+        _git(self.work, "commit", "-m", "the work")
+        _git(self.work, "push", "origin", "feature")
+        head = self._remote_head("feature")
+        self._main_commit(
+            "design/docs-baseline.json",
+            _baseline_text(_BASELINE_MAIN),
+            "the landing's claims")
+        self._main_commit(
+            "src.txt", "main's other words\n", "the landing")
+        events, outcome = self.act()
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "merge-conflict")
+        self.assertEqual(self._remote_head("feature"), head)
+        # Nothing folded stands on the branch: its
+        # baseline is the branch's own side, whole.
+        standing = json.loads(_git(
+            self.work, "show",
+            "origin/feature:design/docs-baseline.json"))
+        self.assertEqual(
+            {row["path"] for row in standing},
+            {"a.txt", "base.txt", "branch.txt"})
+
+    def test_a_baseline_shape_the_fold_cannot_take_refuses(self):
+        self._stand_baseline_base(_BASELINE_BASE)
+        self._branch_commit(
+            "design/docs-baseline.json",
+            json.dumps({"not": "the baseline shape"}) + "\n",
+            "the branch's rewrite")
+        self._main_commit(
+            "design/docs-baseline.json",
+            _baseline_text(_BASELINE_MAIN),
+            "the landing's claims")
+        head = self._remote_head("feature")
+        events, outcome = self.act()
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "merge-conflict")
+        self.assertIn("cannot recompute", outcome["ground"])
+        self.assertEqual(self._remote_head("feature"), head)
+
+    def test_an_absent_tip_is_fetched_in_the_ground_preparation(self):
+        # Main moves after the act's checkout stands;
+        # no fetch is run for the fixture — the act's
+        # own ground preparation stands the tip.
+        tip = self._move_main("the landing beneath")
+        self.tip = tip
+        events, outcome = composeact.run_compose(
+            self.state, self.entry, checkout=self.work,
+            board=self._board(), face=self._face,
+            record=self._record,
+            perform=self._perform(self._steps_ok))
+        self.assertTrue(outcome["acted"])
+
+    def test_a_tip_that_cannot_be_stood_refuses_in_its_own_words(self):
+        events, outcome = composeact.run_compose(
+            self.state, self.entry, checkout=self.work,
+            board=self._board(tip_sha="e" * 40),
+            face=self._face, record=self._record,
+            perform=self._perform(self._steps_ok))
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "tip-unfetchable")
+        self.assertEqual(self._remote_head("feature"),
+                         self.feature_sha)
+        self.assertEqual(len(self.records), 1)
+        self.assertIn("the act refuses", self.records[0])
+        self.assertNotIn("work's own files",
+                         outcome["ground"])
 
 
 if __name__ == "__main__":
