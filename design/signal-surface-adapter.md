@@ -46,12 +46,13 @@ The surface's side of its adapter is shaped by where
 the surface lives: a local surface reads its own
 machine's store directly; a cloud surface has no local
 store to read, and its records move by the remote form
-— signed egress and the serve's observation route. **No
-direct database access stands in a cloud surface's
-form**: the cloud surface reaches the layer through
-the serve's routes and the relay, never through the
-layer's own DSN — database credentials in a cloud
-surface's vault are not its design. A
+— signed egress and the serve's observation route. **One
+operational instruction stands in the cloud surfaces'
+setup material, from a 2026-12-28 correction, and it
+is setup material, not architecture**: Bot does not
+get the database — a cloud surface is not handed the
+layer's DSN for its vault; its channels are the
+signed routes, the serve's routes and the relay. A
 difference on the surface's side is its design working,
 not a second dialect of the layer's side. The local
 form stands in the Surface Monitor piece; the cloud

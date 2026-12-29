@@ -12,17 +12,18 @@ LISTEN form, and it works in checkouts on that
 machine — the machine may be the Author's or a hosted
 one; the directly-read store is what makes it local.
 **Cloud:** the surface holds no store a driver can
-read and no database reach; its records move by the
-remote form, its receiving stands in the support
+read; its records move by the remote form, its
+receiving stands in the support
 configuration below or in deliveries it reads while
 running, and its wake is its platform's subscriptions
 standing as the cloud form of the listener
-configuration. No direct database access stands in
-this shape's form, stated as an exclusion: the surface
-reaches the layer through the serve's routes and the
-relay, never through the layer's own DSN — credentials
-for the layer's database in a cloud surface's vault
-are not its design. **Chat-only:** the surface cannot write
+configuration. One operational instruction stands in
+this shape's setup material, from a 2026-12-28
+correction, and it is setup material, not a shape's
+form: Bot does not get the database — a cloud surface
+is not handed the layer's DSN for its vault; its
+channels are the signed routes, the serve's routes
+and the relay. **Chat-only:** the surface cannot write
 the repository at all; its work moves by the Author's
 hand. Each shape's ingress, egress, wake, and
 identity forms stand in its protocol path
