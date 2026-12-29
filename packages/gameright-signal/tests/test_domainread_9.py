@@ -5,6 +5,15 @@ from gameright.signal import domainread  # noqa: E402
 
 class DomainReadPostgres_part8:
     # -- the observed current set (GR #2177) -------------
+    #
+    # The current set's observation member stands on
+    # the prepared observations panel (GR #2551, the
+    # workers leg): an observation written to the base
+    # table stands outside the set's picture until a
+    # refresh prepares it. Each specimen below drives
+    # its observations through that refresh — the
+    # refresher the kit carries — before it reads, and
+    # judges the pictured set (GR #2623).
 
     def _observe(self, worker, kind, minutes_ago, summary="",
                  label="", desk="", issue_ref=""):
@@ -42,6 +51,10 @@ class DomainReadPostgres_part8:
         self.assertIsNone(self.db.execute(
             "SELECT id FROM workers WHERE name = %s",
             (agent,)).fetchone())
+        # The refresh prepares the observations'
+        # generation; the reads below judge the
+        # pictured set.
+        self._await_refresh(refresher)
         row = self._current_row(agent)
         self.assertIsNotNone(row)
         (row_id, _name, _kind, standing, current_item,
@@ -58,9 +71,9 @@ class DomainReadPostgres_part8:
         self.assertEqual(current_act,
                          "muse.exec: reading the read layer")
 
-        # The page's own read: the composed document and
-        # the prepared panel carry the seat alike.
-        self._await_refresh(refresher)
+        # The page's own read, on the same generation:
+        # the composed document and the prepared panel
+        # carry the seat alike.
         drawn = domainread.read_state(self.db)
         by_name = {w["name"]: w
                    for w in drawn["state"]["workers"]}
@@ -76,11 +89,13 @@ class DomainReadPostgres_part8:
         # started, no finished — stands as observed, its
         # current act the newest movement's.
         agent = "2177aaaa-0000-4000-8000-000000000002"
+        refresher = self._refresher()
         self._observe(agent, "activity", 20,
                       summary="muse.exec: an earlier act")
         self._observe(agent, "activity", 2,
                       summary="muse.read: the newest act")
         self.db.commit()
+        self._await_refresh(refresher)
         row = self._current_row(agent)
         self.assertIsNotNone(row)
         self.assertTrue(row[8])
@@ -94,11 +109,13 @@ class DomainReadPostgres_part8:
         # row — the join is by name, and the seat stands
         # once, its own fields (its id, its parent, its
         # desk) whole.
+        refresher = self._refresher()
         self._observe("gr-1767-read-seat", "started", 40,
                       desk="GameRight")
         self._observe("gr-1767-read-seat", "screen", 3,
                       summary="muse.exec: the seat at work")
         self.db.commit()
+        self._await_refresh(refresher)
         rows = self.db.execute(
             "SELECT id, parent_id, desk_name, observed,"
             " surface_state, current_act"
@@ -120,11 +137,17 @@ class DomainReadPostgres_part8:
         # whose newest lifecycle row is a finish stands
         # nowhere in the current set.
         agent = "2177aaaa-0000-4000-8000-000000000003"
+        refresher = self._refresher()
         self._observe(agent, "started", 90, desk="GameRight")
         self._observe(agent, "activity", 80,
                       summary="muse.exec: its last act")
         self._observe(agent, "finished", 70)
         self.db.commit()
+        # The refresh prepares the finish's generation,
+        # so the absence below judges the pictured set:
+        # the derivation reads the finish as the seat's
+        # lifecycle state, and the set excludes it.
+        self._await_refresh(refresher)
         self.assertIsNone(self._current_row(agent))
 
     def test_a_finished_row_with_an_unfinished_observation(self):
@@ -133,6 +156,7 @@ class DomainReadPostgres_part8:
         # observation stands unfinished surfaces on the
         # observed branch — the row's finish is the
         # reported path's claim.
+        refresher = self._refresher()
         worker = self._seat_worker("gr-2177-returned-seat")
         self.db.execute(
             "UPDATE workers SET standing = 'finished'"
@@ -142,6 +166,7 @@ class DomainReadPostgres_part8:
         self._observe("gr-2177-returned-seat", "activity", 1,
                       summary="muse.exec: writing again")
         self.db.commit()
+        self._await_refresh(refresher)
         row = self._current_row("gr-2177-returned-seat")
         self.assertIsNotNone(row)
         self.assertIsNone(row[0])  # the observed branch's row
