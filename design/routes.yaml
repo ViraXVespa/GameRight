@@ -437,7 +437,7 @@ boot_budgets:
     CONVENTIONS.md: 8192
     docs/README.md: 8192
     design/code-map-rows.md: 32768
-    protocol/worker.md: 8192
+    protocol/worker.md: 9216
     protocol/slice-cycle.md: 8192
     protocol/handoff.md: 8192
     protocol/surface-local.md: 8192
