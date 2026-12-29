@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/watchact/composeperform.py"
+  },
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/watchact/composeperform.py",
+    "bytes": 18508,
+    "raises": [
+      {
+        "from": null,
+        "to": 18508,
+        "reason": "GR #2540: the composition merge step learns the fold; the design account and specimens grow with it",
+        "issue": "#2540"
+      }
+    ]
+  }
+}
