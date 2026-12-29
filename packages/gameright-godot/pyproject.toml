@@ -38,6 +38,7 @@ look-godot = "gameright.godot.definitions.look:register"
 prove-godot = "gameright.godot.definitions.prove:register"
 lint = "gameright.godot.definitions.lint:register"
 ship = "gameright.godot.definitions.ship:register"
+bench = "gameright.godot.definitions.bench:register"
 
 # The folded godot_qa kit keeps its standalone command line (the
 # imglib fold kept the library import-only because imglib never had

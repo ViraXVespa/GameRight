@@ -1,0 +1,7 @@
+[xdotool]
+kind = "program"
+required = false
+find = ["xdotool"]
+version_args = ["--version"]
+needed_by = "gameright bench desktop — the desktop form walks an exported build's phases with OS-level keys under Xvfb; without it the command prints a plain-words note instead of running"
+get = "Install xdotool and Xvfb from your distribution's packages (e.g. `apt install xdotool xvfb`)."
