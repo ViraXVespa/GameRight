@@ -125,3 +125,29 @@ class MacExport(_Scratch):
             run.prove_release(self.tmp, Path("godot"), cfg)
         target = next(c[-1] for c in seen if "--export-release" in c)
         self.assertTrue(target.endswith((".zip", ".app", ".dmg")), target)
+
+
+
+class _StubDist:
+    """A distribution reduced to its direct_url.json text."""
+
+    def __init__(self, text):
+        self._text = text
+
+    def read_text(self, name):
+        return self._text
+
+
+class JudgeDrive(unittest.TestCase):
+    def test_a_windows_drive_file_url_names_the_drives_path(self):
+        import json as _json
+        from gameright.core import judge
+
+        text = _json.dumps({"url": "file:///C:/Users/Vira/tree",
+                            "dir_info": {"editable": True}})
+        found = judge._editable_root(_StubDist(text))
+        self.assertIsNotNone(found)
+        self.assertEqual(found.parts[-3:], ("Users", "Vira", "tree"))
+        if os.name == "nt":
+            self.assertEqual(found.drive, "C:")
+            self.assertTrue(judge._is_under(found / "packages" / "x.py", found))
