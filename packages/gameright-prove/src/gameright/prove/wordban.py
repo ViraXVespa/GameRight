@@ -84,8 +84,13 @@ class WordClass:
     reports: tuple[str, ...] = ()
     reason: str = ""
 
-    def count(self, text: str) -> int:
-        low = text.lower()
+    def count(self, text: str, lowered: str | None = None) -> int:
+        """The class's hits in ``text``. A caller that already
+        holds the text's lowering threads it as ``lowered``
+        (the census lowers each file once for every class);
+        the count then stands from the threaded lowering and
+        derives no second one."""
+        low = text.lower() if lowered is None else lowered
         return sum(low.count(needle) for needle in self.needles)
 
 
@@ -254,8 +259,9 @@ def word_ban(root: Path, config_arg: str | None) -> Found:
     failed_classes: list[WordClass] = []
     for rel, text in files:
         file_judged = False
+        lowered = text.lower()
         for entry in classes:
-            hits = entry.count(text)
+            hits = entry.count(text, lowered)
             if not hits:
                 continue
             if _matches(rel, entry.reports):

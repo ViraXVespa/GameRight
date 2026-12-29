@@ -70,7 +70,7 @@ re-founded page removed instead of relocating (the
 Author's missing-75% term on #1351, 2026-12-19),
 enumerated from the page's own history — the interim
 page's sections before the #1207 rebuild: **Open
-issues** (the journal's open issue items standing as
+issues** (the layer's open issue items standing as
 their own view, newest work movement first), **Recently
 closed** (the retired Landed in the last hour under her
 name for the view: terminal items whose last work

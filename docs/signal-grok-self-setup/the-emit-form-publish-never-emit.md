@@ -3,7 +3,7 @@
 Your door is **`signal publish` / `POST /events`**, the
 outside form. The other form, `signal emit`, is a
 deployment-local wrapper that appends to a file on the
-deployment's own disk — it cannot reach the journal from
+deployment's own disk — it cannot reach the layer from
 your machine, and it is not yours.
 
 ### With the CLI
@@ -42,7 +42,7 @@ that matter:
 - **--worker** — the worker id, stable across the pair.
 - **--issue-ref** — the work's reference, `Owner/Repo#NNN`.
 - **--source-key** — the event's dedupe identity: the
-  journal dedupes on `type|source_key`, so one stable
+  layer dedupes on `type|source_key`, so one stable
   key per source record makes a re-sent publish a
   no-op instead of a duplicate. The form above —
   `grok:<work>:<act>` — is the house's; any stable,

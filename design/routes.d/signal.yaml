@@ -9,7 +9,6 @@ jobs:
   board-views-part2: design/signal-board-views-part2.md
   chain-record: design/signal-chain-record.md
   checks-carriage: design/signal-checks-carriage.md
-  claiming: design/signal-claiming-at-the-trigger.md
   domain-consume: design/signal-consumption-wake-and-reread.md
   conventions: design/signal-conventions.md
   corpus-population: design/signal-corpus-population.md
@@ -22,17 +21,11 @@ jobs:
   grok-build: design/signal-grok-build.md
   grok-cli-driver-conformance: design/signal-grok-cli-driver-conformance.md
   house-order: design/signal-house-order.md
-  journal: design/signal-journal-record.md
   livestream-mode: design/signal-livestream-mode.md
-  merge-regen: design/signal-merge-event-regeneration.md
   open-questions-of-the-locked-design: design/signal-open-questions-of-the-locked-design.md
   open-texture-of-the-locked-design: design/signal-open-texture-of-the-locked-design.md
   panel-system: design/signal-panel-system.md
-  adapters: design/signal-pieces-adapters-and-runtime.md
   pieces-flag-stop-gpu-and-review: design/signal-pieces-flag-stop-gpu-and-review.md
-  pieces-flags-and-unclosed-workers: design/signal-pieces-flags-and-unclosed-workers.md
-  router: design/signal-pieces-router-reconciler-measures.md
-  staffing: design/signal-pieces-staffing-and-board-reconciler.md
   surface-monitor: design/signal-pieces-surface-monitor.md
   surface-monitor-stores: design/signal-pieces-surface-monitor-stores.md
   surface-monitor-domain-landing: design/signal-pieces-surface-monitor-domain-landing.md
@@ -47,18 +40,12 @@ jobs:
   resource: design/signal-resource-monitor.md
   setup-shipped-surface: design/signal-setup-shipped-surface.md
   shadow-discipline: design/signal-shadow-discipline.md
-  page: design/signal-standing-state.md
-  page-part2: design/signal-standing-state-part2.md
   surface-registration: design/signal-surface-registration.md
   surface-adapter: design/signal-surface-adapter.md
   surface-auth: design/signal-surface-auth.md
   owner-login: design/signal-owner-login.md
   surface-adapter-shapes: design/signal-surface-adapter-shapes-and-configurations.md
-  surface-realizer: design/signal-surface-realizer.md
-  trigger-census: design/signal-trigger-census.md
-  trigger-census-part2: design/signal-trigger-census-part2.md
   triggers: design/signal-triggers.md
-  typed-store: design/signal-typed-store.md
   verification-state: design/signal-verification-state.md
   wake-surface: design/signal-wake-surface.md
   worktree-pool: design/signal-worktree-assignment-pool.md
@@ -67,5 +54,3 @@ jobs:
   worktree-pool-routing-and-scope: design/signal-worktree-assignment-pool-routing-and-scope.md
   worktree-pool-standing-state: design/signal-worktree-assignment-pool-standing-state.md
   domain-write: design/signal-write-side.md
-  runtime: design/signal-pieces-adapters-and-runtime.md
-  measures: design/signal-pieces-router-reconciler-measures.md

@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "gameright-core" / "src"))
 
-from gameright.prove.wordban import load_config, word_ban
+from gameright.prove.wordban import WordClass, load_config, word_ban
 
 # The stem, in pieces. No assembled form stands in this file.
 STEM = "den" + "ominat"
@@ -33,6 +33,13 @@ CONFIG = (
     f'name = "{CLASS_NAME}"\n'
     'needles = [["den", "ominat"]]\n'
     'reports = ["packages/*/tests/*", "docs/manual.md"]\n'
+)
+
+OTHER = "speci" + "ated"
+TWO_CLASS_CONFIG = CONFIG + (
+    "\n[[class]]\n"
+    'name = "the flagged buzzword"\n'
+    'needles = [["speci", "ated"]]\n'
 )
 
 
@@ -146,6 +153,58 @@ class CensusTests(unittest.TestCase):
         found = word_ban(self.root, None)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "config-invalid")
+
+
+class ThreadedLoweringTests(unittest.TestCase):
+    """The census lowers each file once and threads the one
+    lowering to every class (GR #2682). The per-class count
+    used to lower its text fresh on every call — a second
+    derivation of an identical product, discarded the moment
+    its class's count was taken."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_tree(Path(self._tmp.name), TWO_CLASS_CONFIG)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_census_threads_one_lowering_per_file(self):
+        write(self.root, "tests/test_a.py", f"# the record {PAST} the supply\n")
+        write(self.root, "docs/guide.md", f"# {PAST.upper()} and {OTHER}\n")
+        write(self.root, "docs/plain.md", "# nothing stands here\n")
+        plain = word_ban(self.root, None)
+        calls = []
+        real_count = WordClass.count
+
+        def recording(owner, text, lowered=None):
+            calls.append((text, lowered))
+            if lowered is None:
+                return real_count(owner, text)
+            return real_count(owner, text, lowered)
+
+        WordClass.count = recording
+        try:
+            wrapped = word_ban(self.root, None)
+        finally:
+            WordClass.count = real_count
+        self.assertEqual(wrapped.status, plain.status)
+        self.assertEqual(wrapped.fields, plain.fields)
+        self.assertEqual(wrapped.lines, plain.lines)
+        self.assertTrue(calls)
+        self.assertTrue(all(lowered is not None for _, lowered in calls))
+        by_text: dict[int, set[int]] = {}
+        for text, lowered in calls:
+            by_text.setdefault(id(text), set()).add(id(lowered))
+        self.assertEqual(len(by_text), plain.fields["checked"])
+        self.assertTrue(all(len(ids) == 1 for ids in by_text.values()))
+        self.assertEqual(len(calls), plain.fields["checked"] * 2)
+
+    def test_count_stands_from_the_threaded_lowering(self):
+        entry = WordClass("a class", needles=("abc",))
+        self.assertEqual(entry.count("zzz", lowered="abc abc"), 2)
+        self.assertEqual(entry.count("ABC", lowered="zzz"), 0)
+        self.assertEqual(entry.count("ABC"), 1)
 
 
 class ConfigTests(unittest.TestCase):
