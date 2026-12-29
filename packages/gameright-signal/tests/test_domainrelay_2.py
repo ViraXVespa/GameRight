@@ -106,7 +106,13 @@ class DomainRelayPostgresTests(unittest.TestCase, DomainRelayPostgres_part2, Dom
         ).fetchone()[0]
 
     def _prepared(self):
-        domainread.refresh_presentation(self.refresh_db, ["relay_entries"])
+        # The relay acts write the entry and the
+        # worker's flag together; the refresh names
+        # both tables, the keys the channel itself
+        # would carry for the act (GR #2551: the
+        # refresh scopes to its keys).
+        domainread.refresh_presentation(
+            self.refresh_db, ["relay_entries", "workers"])
         return domainread.read_state(self.refresh_db)["state"]
 
     def _waiter(self, entry_id, asker=SEAT, timeout=30.0):

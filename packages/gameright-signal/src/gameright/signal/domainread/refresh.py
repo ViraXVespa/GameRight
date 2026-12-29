@@ -1,7 +1,7 @@
 from __future__ import annotations
 import re
 import uuid
-from .notify import CHANNEL
+from .notify import CHANNEL, NOTIFIED_TABLES
 from .panels import PANELS, READ_ACTS, READ_STATEMENTS, _PANEL_VIEWS
 
 
@@ -387,9 +387,76 @@ def apply_read_layer(db) -> dict:
             # way
 
 
+#: The panels' dependency closure, read from the
+#: database's own dependency graph (GR #2551): for
+#: each prepared panel, the base tables its stored
+#: query reaches, through every view between — the
+#: walk the refresh scopes itself by. The graph is
+#: the layer's own record of what each panel reads;
+#: no hand-kept table list stands beside it to drift
+#: as the views evolve (the form GR #2486 cured to).
+_PANEL_CLOSURE = """
+WITH RECURSIVE walk(panel, rel) AS (
+    SELECT c.relname, c.oid
+    FROM pg_class c
+    WHERE c.relname = ANY(%s) AND c.relkind = 'm'
+    UNION
+    SELECT w.panel, d.refobjid
+    FROM pg_depend d
+    JOIN pg_rewrite r
+      ON d.classid = 'pg_rewrite'::regclass
+     AND d.objid = r.oid
+    JOIN walk w ON r.ev_class = w.rel
+    WHERE d.refobjid <> w.rel
+)
+SELECT w.panel, c.relname
+FROM walk w
+JOIN pg_class c ON c.oid = w.rel AND c.relkind = 'r'
+"""
+
+
+def _refresh_scope(db, keys: list) -> list:
+    """The panels this cycle's keys reach, in the
+    panels' standing order (GR #2551): a panel stands
+    in the scope when a table its stored query reaches
+    — read from the database's own dependency graph,
+    above — is among the keys, and the composed state
+    stands in it when any panel does, its composition
+    reading the panels themselves. The whole set
+    stands in the scope, exactly as the refresh ran
+    before the scoping, when no keys are named, when
+    a key names no notified table (the marks a stand
+    lays down, or a name this layer does not know —
+    the fail-closed form: an unread key recomposes
+    whole rather than guess), or when the graph
+    itself cannot be read. A key naming a notified
+    table no panel reaches scopes to nothing: the
+    prepared state cannot have moved through it, and
+    the cycle stands as its record alone."""
+    whole = [name for name, _, _ in PANELS]
+    if not keys or any(key not in NOTIFIED_TABLES for key in keys):
+        return whole
+    try:
+        rows = db.execute(_PANEL_CLOSURE, (whole,)).fetchall()
+    except Exception:
+        try:
+            db.rollback()
+        except Exception:
+            pass  # a lost connection has nothing to roll
+            # back; the whole set is the scope either way
+        return whole
+    keyset = set(keys)
+    reached = {panel for panel, table in rows if table in keyset}
+    if not reached:
+        return []
+    reached.add("presentation_state")
+    return [name for name in whole if name in reached]
+
+
 def refresh_presentation(db, keys=()) -> dict:
-    """Refresh the prepared state whole, and record the
-    refresh: every materialized view recomputed by the
+    """Refresh the prepared state, and record the
+    refresh: the panels the cycle's keys reach (see
+    :func:`_refresh_scope`), each recomputed by the
     database from its own definition — concurrently, so
     a draw never waits on the refresh — the panels
     first and the composed state last, then the
@@ -420,7 +487,10 @@ def refresh_presentation(db, keys=()) -> dict:
     keys = sorted({str(key) for key in keys})
     form = "concurrent"
     deferred: list[str] = []
+    scope = _refresh_scope(db, keys)
     for name, _, _ in PANELS:
+        if name not in scope:
+            continue
         try:
             db.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {name}")
         except Exception as exc:
