@@ -22,6 +22,7 @@ from .derive import Derivation
 from .constants import ROADMAP_REL, STATE_LABELS, _Refused
 from .render_readme import _by_suffix, _pct, _pen_phrase, _pen_split, _subgroups
 from .derived_state import _counts, _group_counts, _group_state, pace_lines
+from .list_summary import _summary_lines
 from .triage import _issue_suffix, _resource_markers, _status_word
 from .model import _truthy
 
@@ -48,33 +49,19 @@ def _do_list(root: Path, d: Derivation, today: date, opts: dict) -> Found:
     elif stretch:
         header += ", stretch phase"
     lines = [header + ")"]
-    # The default read is the summary: the standing state in
-    # figures (the header, the counts per state, one line per
-    # group, the pen and the stretch set as counts, the pace).
-    # The whole read — every open item, the pen and stretch
-    # items named — stands behind --all, byte-identical.
-    whole = bool(opts.get("all"))
-    if not whole:
-        state_counts: dict[str, int] = {}
-        for it in counted:
-            state_counts[it.status] = state_counts.get(it.status, 0) + 1
-        order = (
-            ("planned", "Planned"), ("audited", "Audited"),
-            ("in-progress", "In Progress"),
-            ("pending-verification", "Pending Verification"),
-            ("done", "Done"),
+    # The default read is the summary (its composition stands
+    # in list_summary.py); the whole read — every open item,
+    # the pen and stretch items named — stands behind --all,
+    # byte-identical to the standing rendering.
+    if not opts.get("all"):
+        lines += _summary_lines(
+            rm, counted, groups, pen_open, pen_done, stretch, today
         )
-        parts = [
-            f"{label} {state_counts[s]}"
-            for s, label in order if state_counts.get(s)
-        ]
-        parts += [
-            f"{s} {state_counts[s]}"
-            for s in sorted(state_counts)
-            if s not in {status for status, _label in order}
-        ]
-        if parts:
-            lines.append("by state: " + ", ".join(parts))
+        return _pass(
+            lines, milestones=len(rm.milestones),
+            pillars=len(rm.pillars), items=total, done=done,
+            pen=pen_open, pen_done=pen_done,
+        )
     for g in groups:
         items = rm.items_of_group(g.id)
         d, t = _group_counts(rm, items)
@@ -82,8 +69,6 @@ def _do_list(root: Path, d: Derivation, today: date, opts: dict) -> Found:
         lines.append(
             f"{g.id} — {g.title}: {d} of {t} done ({state}){_by_suffix(g)}"
         )
-        if not whole:
-            continue
         open_items = [
             it for it in items if it.status != "done" and it in counted
         ]
@@ -103,43 +88,25 @@ def _do_list(root: Path, d: Derivation, today: date, opts: dict) -> Found:
                         f"({_status_word(deriv, it)}){_issue_suffix(it)}"
                     )
     if pen:
-        if whole:
-            lines.append("Holding pen")
-            for it in pen:
-                tag = "done" if it.status == "done" else "open"
-                lines.append(
-                    f"  {tag}: {it.id} — {it.title} "
-                    f"({_status_word(deriv, it)}){_issue_suffix(it)}"
-                )
-        else:
+        lines.append("Holding pen")
+        for it in pen:
+            tag = "done" if it.status == "done" else "open"
             lines.append(
-                f"Holding pen: {pen_open} open, {pen_done} done"
+                f"  {tag}: {it.id} — {it.title} "
+                f"({_status_word(deriv, it)}){_issue_suffix(it)}"
             )
     if stretch and not rm.stretch_phase():
-        if whole:
-            lines.append("Stretch — beyond the plan")
-            for it in stretch:
-                tag = "done" if it.status == "done" else "open"
-                lines.append(
-                    f"  {tag}: {it.id} — {it.title} "
-                    f"({_status_word(deriv, it)}){_issue_suffix(it)}"
-                )
-        else:
-            st_open = sum(1 for it in stretch if it.status != "done")
+        lines.append("Stretch — beyond the plan")
+        for it in stretch:
+            tag = "done" if it.status == "done" else "open"
             lines.append(
-                f"Stretch — beyond the plan: {st_open} open, "
-                f"{len(stretch) - st_open} done"
+                f"  {tag}: {it.id} — {it.title} "
+                f"({_status_word(deriv, it)}){_issue_suffix(it)}"
             )
     pace = pace_lines(rm, today)
     if pace:
         lines.append("Pace (estimate)")
         lines += [f"  {ln}" for ln in pace]
-    if not whole:
-        lines.append(
-            "one group or item in full: gameright doc roadmap "
-            "show --id <id>; every open item: gameright doc "
-            "roadmap list --all"
-        )
     return _pass(
         lines, milestones=len(rm.milestones), pillars=len(rm.pillars),
         items=total, done=done, pen=pen_open, pen_done=pen_done,
