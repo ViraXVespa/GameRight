@@ -60,7 +60,10 @@ class SignalingFit35Tests(SignalingFitFixture):
         # the prepared poll landed. The scene's present
         # is the standing set at work: the stale seats
         # stand nowhere in it, while the live own-root
-        # seat stands under its own name.
+        # seat stands in the root's band (GR #2680: the
+        # scene's desk tier is the declared set, and a
+        # placed worker naming no declared desk stands
+        # at the root, under no desk node of its own).
         triggers = PREPARED_DOCUMENT["state"]["triggers"] + [
             {"config": {}, "failed_fires": 0, "id": 2,
              "last_fire_at": "2026-12-22T12:17:27.783311+00:00",
@@ -138,6 +141,7 @@ class SignalingFit35Tests(SignalingFitFixture):
             self.assertIn("worker:w4", facts["nodes"])
             self.assertNotIn("worker:w7", facts["nodes"])
             self.assertNotIn("worker:w8", facts["nodes"])
-            self.assertEqual(len(facts["nodes"]), 10)
+            self.assertNotIn("desk:gr-live-root", facts["nodes"])
+            self.assertEqual(len(facts["nodes"]), 9)
         finally:
             page.close()
