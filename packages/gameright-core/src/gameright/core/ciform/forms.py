@@ -12,6 +12,9 @@ COUPLING_TOOL_REL = "tools/coupling.py"
 GUARD_TOOL_REL = "tools/affected_tests.py"
 
 
+AFFECTED_REL = "design/affected.yaml"
+
+
 # The interpreter the generated jobs run when the tree
 # declares no version of its own: the standing default the
 # published form has always emitted.

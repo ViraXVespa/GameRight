@@ -1,7 +1,8 @@
 from __future__ import annotations
 import tomllib
 from pathlib import Path
-from .forms import COUPLING_REL, COUPLING_TOOL_REL, CiForm, CoupledForm, DEFAULT_PYTHON, GUARD_TOOL_REL, HomeForm, _GUARD_BLOCK_RE, _GUARD_KEY_RE, _PYTHON_RE, _package_dist, _repository_slug
+from .forms import AFFECTED_REL, COUPLING_REL, COUPLING_TOOL_REL, CiForm, CoupledForm, DEFAULT_PYTHON, GUARD_TOOL_REL, HomeForm, _GUARD_BLOCK_RE, _GUARD_KEY_RE, _PYTHON_RE, _package_dist, _repository_slug
+from ..found import _subset_scan_problem, parse_routes
 
 
 def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
@@ -136,14 +137,54 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
     )
 
 
+def _declared_guards(root: Path) -> tuple[frozenset[str] | None, str]:
+    """(guard names, problem) — the registry a tree's
+    affected declaration names (issue #2112): the ``guards:``
+    mapping of ``design/affected.yaml``, read in the form
+    the prove judge takes it (the subset grammar
+    ``parse_routes`` reads, the scan naming a line it
+    cannot use). None names when the declaration does not
+    stand, or stands without a guards mapping — the
+    registry then stands wherever it stood before, in the
+    guard tool's own text. A declaration that stands but
+    cannot be read is the problem, in plain words."""
+    path = root / AFFECTED_REL
+    if not path.is_file():
+        return None, ""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return None, (
+            f"{AFFECTED_REL} could not be read ({exc}), so "
+            "the guards it declares cannot be told."
+        )
+    problem = _subset_scan_problem(text, "affected", lambda line: line[:80])
+    if problem:
+        return None, f"{AFFECTED_REL} is not readable: {problem}."
+    guards = parse_routes(text).get("guards")
+    if not isinstance(guards, dict) or not guards:
+        return None, ""
+    return frozenset(str(name) for name in guards), ""
+
+
 def _read_guards(root: Path) -> tuple[frozenset[str], list[str]]:
     """The guard names a tree's guard registry declares.
 
-    The registry is read from the guard tool's text: the
-    generator never imports the tree's code. A tree with no
-    guard tool declares no guards; a guard tool whose
-    registry no read can find is a broken declaration.
+    The registry's home is the tree's affected declaration
+    where the tree carries one (issue #2112): its
+    ``guards:`` mapping names each guard, in the form the
+    prove judge reads. A tree that has not adopted the
+    declaration declares its registry in the guard tool's
+    text, read as it always was: the generator never
+    imports the tree's code. A tree with no guard tool
+    declares no guards; a guard tool whose registry no
+    read can find is a broken declaration.
     """
+    declared, problem = _declared_guards(root)
+    if problem:
+        return frozenset(), [problem]
+    if declared is not None:
+        return declared, []
     path = root / GUARD_TOOL_REL
     if not path.is_file():
         return frozenset(), []
