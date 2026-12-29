@@ -31,12 +31,26 @@ the three never held a row in the live system
 components registry held fifteen). They stand in
 the design marked as questioned, for a design act
 to strike or keep on that ground — not as settled
-parts of it. One of the three has since been
-decided: the components registry is struck — it
+parts of it. All three have since been
+decided. The components registry is struck — it
 does not stand in the recreated design (the Author's
 ruling, 2026-12-27, recorded on GR #1760's face) —
-and no document names it as a shelf; deliveries and
-evaluations stand questioned as before.
+and no document names it as a shelf. Evaluations
+is struck the same way (the Author's ruling,
+2026-12-29, recorded on GR #1760's face: "Strike
+both — record the ruling on items 18–19."): it
+does not stand in the design, and no document may
+name it as a design member — nothing of it was
+ever constructed, so the strike is the record's
+act. Deliveries is struck as a design member by
+the same ruling — its questioned standing is
+discharged by the strike. The outbox function and
+the deliveries table the delivery machinery stands
+on are not struck: they stand as the mechanism's
+own (GR #1764's outbox function), recorded as the
+mechanism's, not as the trio member vindicated.
+The trio stands struck whole: none of the three
+stands in the design as a member.
 
 **The inefficiency note.** The reconciler and the
 wiring consumer "sound like programmatic
