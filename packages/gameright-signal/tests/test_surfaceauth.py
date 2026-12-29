@@ -79,13 +79,22 @@ class RegistryTests(_Tmp):
         self.assertIsNone(reg.verify("muse", "ghu_owner", "v-grok-bot"))
         self.assertIsNone(reg.verify("unknown", "ghu_owner", "v-grok-bot"))
 
-    def test_github_attests_the_owner_before_the_row_is_read(self):
+    def test_the_app_check_refuses_before_the_row_is_read(self):
+        # The separated checks (GR #2766): the App check
+        # attests the token's login before the row is
+        # read — a foreign App's token is refused there,
+        # whoever it attests — and the identity check
+        # then reads the attested login against the
+        # row's recorded login alone, so a stranger's
+        # token, minted by the one App for another
+        # GitHub user, is refused against the row.
         reg, _ = registry(self.root, "grok-bot")
-        reg.github.tokens["ghu_other"] = ("Iv1.signal", "stranger")
         reg.github.tokens["ghu_foreign"] = ("Iv1.foreign", "owner")
         with mock.patch.object(reg.rows, "get", side_effect=AssertionError("row read")):
-            self.assertIsNone(reg.verify("grok-bot", "ghu_other", "v-grok-bot"))
             self.assertIsNone(reg.verify("grok-bot", "ghu_foreign", "v-grok-bot"))
+        reg.github.tokens["ghu_other"] = ("Iv1.signal", "stranger")
+        self.assertIsNone(reg.verify("grok-bot", "ghu_other", "v-grok-bot"))
+        self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
 
     def test_the_retired_token_never_reaches_github(self):
         reg, _ = registry(self.root, "grok-bot")
@@ -528,7 +537,7 @@ class ClientTests(_Tmp):
             self.assertIsNotNone(reg.rows.get("grok-bot")["confirmed_at"])
             listing = _ctx(action="list", deployment=str(self.root))
             surface_cmd(listing)
-            self.assertIn("grok-bot: cloud, desk Grok Bot, github-device, enrolled", listing.out)
+            self.assertIn("grok-bot: cloud, desk Grok Bot, github-device, enrolled, type grok-bot", listing.out)
             self.assertEqual(surface_cmd(_ctx(action="revoke", deployment=str(self.root),
                                               surface="grok-bot"))[0], "PASS")
 

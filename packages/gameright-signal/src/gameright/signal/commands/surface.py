@@ -80,11 +80,31 @@ def surface_cmd(ctx) -> tuple[str, dict]:
         return _app(ctx, deployment)
     if not deployment:
         return _fail(ctx, "name the deployment (--deployment DIR)")
-    if action not in ("enroll", "revoke", "list"):
-        return _fail(ctx, "action is enroll, revoke, list or app")
+    if action not in ("enroll", "revoke", "list", "coverage"):
+        return _fail(ctx, "action is enroll, revoke, list, coverage or app")
     config = load_deployment(deployment)
     try:
         registry = _registry(deployment, config)
+        if action == "coverage":
+            entries = registry.rows.coverage()
+            lines = []
+            for entry in entries:
+                head = entry["display_name"] or entry["key"]
+                lines.append(f"{entry['key']} ({head}, type"
+                             f" {entry['type'] or 'unnamed'}, desk {entry['desk']}):")
+                for element in entry["elements"]:
+                    if element[0] == "routes":
+                        for form, standing in element[1].items():
+                            state = ("taken up" if standing[0] else
+                                     "open" if standing[0] is not None else "underivable")
+                            lines.append(f"  route {form}: {state} — {standing[1]}")
+                    else:
+                        state = "taken up" if element[1] else "open"
+                        lines.append(f"  {element[0]}: {state} — {element[2]}")
+            return _emit(ctx, Found(lines=lines or ["no surfaces configured"],
+                                    status="INFO",
+                                    fields={"surfaces": ", ".join(
+                                        e["key"] for e in entries)}))
         if action == "enroll":
             if _arg(ctx, "verifier_hash") or _arg(ctx, "subject") or _arg(ctx, "audience") or _arg(ctx, "repos"):
                 return _fail(ctx, "enroll takes no binding: a hash or claims offered to it enrol"
@@ -92,7 +112,19 @@ def surface_cmd(ctx) -> tuple[str, dict]:
                                   " surface's first verified presentation (GR #2406)")
             row = registry.enroll(
                 surface, shape=_arg(ctx, "shape"), desk=_arg(ctx, "desk"),
-                credential=_arg(ctx, "credential"), host=_arg(ctx, "host"))
+                credential=_arg(ctx, "credential"), host=_arg(ctx, "host"),
+                type_name=_arg(ctx, "type"), display_name=_arg(ctx, "display_name"),
+                login=_arg(ctx, "login"),
+                bundle=bool(_arg(ctx, "bundle_taken_up")), cadence=_arg(ctx, "cadence"))
+            if _arg(ctx, "bundle_taken_up") or _arg(ctx, "cadence"):
+                stated = []
+                if row["uptake_bundle_at"]:
+                    stated.append("bundle taken up")
+                if row["uptake_cadence"]:
+                    stated.append(f"cadence: {row['uptake_cadence']}")
+                return _emit(ctx, Found(lines=[f"{surface}: uptake stated ({'; '.join(stated)})"],
+                                        status="PASS", fields={"ok": True, "surface": surface,
+                                                                "uptake": "; ".join(stated)}))
             if row["enrolled"]:
                 return _emit(ctx, Found(lines=[f"confirmed {surface} ({row['credential']}, desk {registry.desk(surface)})"],
                                         status="PASS", fields={"ok": True, "surface": surface, "confirmed": True}))
@@ -111,6 +143,9 @@ def surface_cmd(ctx) -> tuple[str, dict]:
         return _fail(ctx, str(exc))
     lines = [f"{r['key']}: {r['shape']}, desk {r['desk']}, {r['credential']}, "
              f"{'enrolled' if r['enrolled'] else 'not enrolled'}"
+             + (f", type {r['type']}" if r.get('type') else "")
+             + (f", name {r['display_name']}"
+                if r.get('display_name') and r['display_name'] != r['desk'] else "")
              + (f", host {r['host']}" if r.get('host') else "") for r in rows]
     return _emit(ctx, Found(lines=lines or ["no surfaces configured"], status="INFO",
                             fields={"surfaces": ", ".join(r["key"] for r in rows)}))
