@@ -17,7 +17,7 @@ from test_domainread_11 import DomainReadPostgres_part10
 from test_domainread_12 import DomainReadPostgres_part11
 from test_domainread_next_publicdoc import DomainReadPostgres_part12
 from test_domainread_next_historywindow import DomainReadPostgres_part13
-from test_domainread_13 import DomainReadPostgres_part14
+from test_domainread_next_refreshshape import DomainReadPostgres_part14
 from domainreadfixtures import DomainReadFixtures
 
 
