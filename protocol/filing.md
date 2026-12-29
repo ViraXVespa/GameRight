@@ -32,5 +32,6 @@ See [filing-fields.md](filing-fields.md) for families, waits, grouping, posture,
 | The filing act: a filing leaves its desk's hand with its board state set in the same act — nothing about its state is cured later | [the-filing-act.md](filing/the-filing-act.md) |
 | The Acceptance head: a filing carries its done-when as a required Acceptance head in the body, checked at birth | [the-acceptance-head.md](filing/the-acceptance-head.md) |
 | The comment form: a comment carries its fact, its evidence's address, and its consequence — proofs cited, never pasted whole; one comment per act | [the-comment-form.md](filing/the-comment-form.md) |
+| The kind formats: one format per kind — the fixed field header each kind carries above its first heading, and the standard body sections under it | [the-kind-formats.md](filing/the-kind-formats.md) |
 | Board fields: families, waits, grouping, posture, and severity stand as native fields and labels | [filing-fields.md](filing-fields.md) |
 | Prose substitutes: the flagged prose substitutes and what flags them | [filing-prose-substitutes.md](filing-prose-substitutes.md) |

@@ -4,7 +4,8 @@ Part of [practice.md](../practice.md). This page is the
 worked walk; the form's definition stands in
 [filing.md](../../protocol/filing.md) and its family —
 the filing act, the Acceptance head, the comment form,
-the fields — and is not restated here. Where the walk and
+the kind formats, the fields — and is not restated
+here. Where the walk and
 the definition diverge, the divergence is a finding, not
 a choice in the text; one stands named at this page's
 end.
@@ -31,11 +32,21 @@ finished when it was filed.
    the reads: every fact it asserts carries its evidence,
    with exact addresses, and anything not read is marked
    unread in the filing, never smoothed over.
-2. **Write the body: the present state and the ground.**
-   What stands, what is wrong or missing, and the
-   evidence's addresses. Quote the words a filing rests
-   on verbatim; a filing filed from a gloss files the
-   gloss.
+2. **Write the body: the header first, then the
+   present state and the ground.** The body opens with
+   its kind's field header — `key: value` lines above
+   the first `## ` heading, in the form
+   [the-kind-formats.md](../../protocol/filing/the-kind-formats.md)
+   states: `kind:` and `owner:` on every filing, plus
+   the kind's own fields — a work order's `done-when:`
+   carried up from the Acceptance head's first line, a
+   bug's `repro:` / `expected:` / `actual:`, an audit's
+   `scope:` and `bound:`, and the rest per kind. Under
+   the header, the ground: what stands, what is wrong
+   or missing, and the evidence's addresses, in the
+   kind's standard sections. Quote the words a filing
+   rests on verbatim; a filing filed from a gloss files
+   the gloss.
 3. **State the build or the ask.** What the work is, its
    scope in both directions — what it covers and what it
    expressly does not — and, where a design carries it,
@@ -112,6 +123,24 @@ Each is flagged by the board-state reconciler by form
   an open filing past the grace window whose body carries
   no head, or an empty one. The filing act is not
   complete until the head stands.
+- **The kind defects.** The reconciler's kind axis
+  reads the header's `kind:` line and the `kind:` label
+  as a pair (the formats stand in
+  [the-kind-formats.md](../../protocol/filing/the-kind-formats.md)):
+  `filing-no-kind` — neither the header line nor the
+  label stands, past grace; `filing-kind-mismatch` —
+  the pair disagree, or the header's `done-when:`
+  differs from the Acceptance head's first line it
+  carries up. Per kind, a missing or empty load-bearing
+  field is the same class of defect:
+  `filing-no-done-when` (work-order),
+  `filing-bug-no-repro` (bug — any of repro, expected,
+  actual missing), `filing-audit-no-bound` (audit),
+  `filing-census-no-population` (census),
+  `filing-pricing-no-question` (pricing),
+  `filing-design-no-home` (design-question),
+  `filing-parent-no-close` (parent),
+  `filing-specimen-no-reads` (specimen).
 - **The untriaged filing** (`untriaged-filing`): an open
   filing past the grace window carrying no triage state
   at all — no label of any kind and no native link.
