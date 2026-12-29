@@ -15,6 +15,18 @@ class SignalingDemoPageBatchTests(SignalingPageFixture):
         self.assertIn(
             'if (w.standing !== "open") continue;', page)
 
+    def test_the_domain_adapter_states_the_rows_door(self):
+        # GR #2011: the domain worker record's stated
+        # door is the door the served row states — the
+        # fold the journal life takes from its
+        # lifecycles — never the hardcoded empty string
+        # that starved the scene's banding. The phase
+        # stays unstated: no phase stands in the domain
+        # supply.
+        page = self._page()
+        self.assertIn('statedDoor: w.door || ""', page)
+        self.assertNotIn('statedPhase: "", statedDoor: ""', page)
+
     def test_a_stale_seats_state_word_is_its_stale_standing(self):
         # GR #1950: the state word the card's head prints
         # and the desk's state derives from is the stale

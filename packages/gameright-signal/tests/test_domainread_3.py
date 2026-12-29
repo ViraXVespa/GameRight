@@ -9,7 +9,8 @@ class DomainReadPostgres_part2:
         state = rows[0][1]
         self.assertEqual(
             set(state),
-            {"workers", "issues", "groupings", "pull_requests", "triggers",
+            {"workers", "issues", "groupings", "doors", "pull_requests",
+             "triggers",
              "flag_stops", "work_records", "resources", "figures",
              "relations", "conditions", "corrections",
              "relay_entries", "wake_entries", "surface_observations"},
