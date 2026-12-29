@@ -1,5 +1,11 @@
 {
   "departments": {
+    "bench": {
+      "docs": "docs/godot/bench.md",
+      "package": "gameright-godot",
+      "situation": 4,
+      "who": "For Godot games whose performance work needs the same machinery on every tree \u2014 declared bench subjects, one environment contract, baselines that compare honestly \u2014 instead of a bench script per project. The bench group ships in gameright-godot, with the other Godot toolsets."
+    },
     "doc": {
       "docs": "docs/doc.md",
       "package": "gameright-doc",

@@ -55,9 +55,21 @@ class TimelineStageTests(unittest.TestCase):
     by the new mode, its frames and manifest checked against the
     contract, a second capture byte-identical to the first."""
 
-    def _tree(self, td_, **over):
+    def _tree(self, td_, imported=False, **over):
         root = Path(td_) / "stage"
         (root / "tools" / "data").mkdir(parents=True)
+        if imported:
+            # The fixture stands imported by construction: the
+            # .godot/imported dir the handler's preflight checks
+            # for, stood up empty. The stage run writes the same
+            # frames on a never-imported tree (measured, issue
+            # #2630: byte-identical, sha256 per frame), so the
+            # refusal tests below — which judge the recording
+            # against the declaration, never the import pass's
+            # note — do not pay the pass's editor startup. The
+            # capture test keeps the fresh-tree form, where the
+            # pass fires as a real first capture's does.
+            (root / ".godot" / "imported").mkdir(parents=True)
         (root / "project.godot").write_text(
             'config_version=5\n\n[application]\n\nconfig/name="Timeline Fixture"\n'
             'run/main_scene="res://stage.tscn"\n\n[display]\n\n'
@@ -110,18 +122,20 @@ class TimelineStageTests(unittest.TestCase):
 
     def test_declared_count_mismatch_refuses(self):
         with tempfile.TemporaryDirectory() as td_:
-            root = self._tree(td_, frames=5)
+            root = self._tree(td_, imported=True, frames=5)
             code, out = self._run(root, "--frames-only")
             self.assertEqual(code, 1, out)
+            self.assertNotIn("ran a Godot import pass", out)
             self.assertIn("the stage wrote 6 frame(s); the timeline declares 5", out)
             kept = list((root / "_logs" / "timeline" / "stage" / "frames").glob("f*.png"))
             self.assertEqual(len(kept), 6)
 
     def test_declared_size_mismatch_refuses(self):
         with tempfile.TemporaryDirectory() as td_:
-            root = self._tree(td_, width=640)
+            root = self._tree(td_, imported=True, width=640)
             code, out = self._run(root, "--frames-only")
             self.assertEqual(code, 1, out)
+            self.assertNotIn("ran a Godot import pass", out)
             self.assertIn("frames are 320x180; the timeline declares 640x180", out)
 
 

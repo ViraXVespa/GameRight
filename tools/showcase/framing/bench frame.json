@@ -1,0 +1,5 @@
+{
+  "produces": "A declared frame subject's own bench run, reduced: the present line, the hitch shapes against the refresh interval, the sustained clusters, the per-key medians, the slowest hitches — judged by the 99% fps bar, on the desktop leg or the web leg.",
+  "package": "gameright-godot",
+  "docs": "docs/godot/bench.md"
+}

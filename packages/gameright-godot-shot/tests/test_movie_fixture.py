@@ -166,6 +166,10 @@ class MovieFixtureTests(unittest.TestCase):
     def _tree(self, td):
         root = Path(td) / "fixture"
         (root / "tools" / "data").mkdir(parents=True)
+        # Imported by construction (issue #2635): the
+        # .godot/imported dir the preflight checks for —
+        # the run passes whole unimported, measured.
+        (root / ".godot" / "imported").mkdir(parents=True)
         (root / "project.godot").write_text(
             'config_version=5\n\n[application]\n\nconfig/name="Gate Fixture"\n'
             'run/main_scene="res://boot.tscn"\n\n'
@@ -221,6 +225,10 @@ class MovieFixtureTests(unittest.TestCase):
             self.assertEqual(len(run_logs), 1)
             self.assertIn(f"engine log: {engines[0].name}",
                           run_logs[0].read_text(encoding="utf-8"))
+            # The pass stands un-fired by name (issue #2635).
+            state = [str(p.relative_to(root))
+                     for p in (root / ".godot").rglob("*")]
+            self.assertEqual(state, [".godot/imported"])
 
 
 if __name__ == "__main__":

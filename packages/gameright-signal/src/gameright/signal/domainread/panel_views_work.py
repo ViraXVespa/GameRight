@@ -331,13 +331,25 @@ WHERE so.state <> 'finished'
         # board's banding is: two desks may carry a
         # door of the same name, and each band is its
         # own row.
+        #
+        # The axis stands on the prepared workers
+        # panel (GR #2617): its standing-at read
+        # takes the current set from the panel, not
+        # the live view, so the current set's
+        # derivation stands paid once, in the
+        # workers panel's own refresh, and this
+        # view reads the prepared rows — the panel's
+        # generation is the cycle's own, the workers
+        # panel standing before the doors panel in
+        # the panels' order, as the current set's
+        # generation is for the workers panel.
         "standing_doors",
         """CREATE OR REPLACE VIEW standing_doors AS
 WITH standing_at AS (
     SELECT w.id AS worker_id, w.desk_id, w.desk_name,
            w.door, w.name AS worker_name,
            (w.direction_relay_id IS NOT NULL) AS parked
-    FROM standing_current_workers w
+    FROM presentation_workers w
     WHERE w.door IS NOT NULL AND w.door <> ''
 ),
 open_jobs AS (

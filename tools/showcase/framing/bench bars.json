@@ -1,0 +1,5 @@
+{
+  "produces": "The two bars' measurement record: cold and cached sample series for the shell's landing bar and the game's loader bar, with the label/fill/freeze flags raised.",
+  "package": "gameright-godot",
+  "docs": "docs/godot/bench.md"
+}
