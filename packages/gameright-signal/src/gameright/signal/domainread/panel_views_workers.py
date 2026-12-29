@@ -212,7 +212,8 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
                JOIN repositories r2 ON r2.id = i.repository_id
                WHERE j.worker_id = w.id AND j.finished_at IS NULL
                ORDER BY j.started_at DESC LIMIT 1), '')
-       END AS quiet_object
+       END AS quiet_object,
+       w.door
 FROM workers w
 JOIN roots r ON r.worker_id = w.id
 JOIN workers d ON d.id = r.desk_id

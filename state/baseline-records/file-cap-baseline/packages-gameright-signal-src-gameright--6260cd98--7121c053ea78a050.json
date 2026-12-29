@@ -1,0 +1,31 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread/panels.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainread/panels.py",
+    "bytes": 12615,
+    "raises": [
+      {
+        "from": null,
+        "to": 10666,
+        "reason": "GR #2420 slice 3: the public document composed at refresh \u2014 the composition, its serve legs and its specimens",
+        "issue": "#2420"
+      },
+      {
+        "from": 10666,
+        "to": 12383,
+        "reason": "the read layer's refresh takes its priced shape: the scoped refresh and the panel composition grow refresh.py on GR #2551's course",
+        "issue": "#2551"
+      },
+      {
+        "from": 12383,
+        "to": 12615,
+        "reason": "#2011",
+        "issue": "#2011"
+      }
+    ]
+  }
+}

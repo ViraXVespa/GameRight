@@ -21,7 +21,10 @@ from __future__ import annotations
 _WORKER_FIELDS = (
     "id", "name", "standing", "parent_id", "desk_name",
     "current_item", "last_movement", "stale", "stale_since",
-    "quiet_kind", "quiet_object",
+    "quiet_kind", "quiet_object", "door",
+)
+_DOOR_FIELDS = (
+    "door", "desk_name", "workers", "parked", "jobs", "seat_cap",
 )
 _ISSUE_FIELDS = (
     "id", "state", "is_claimed", "claimed_by", "claimed_by_name",
@@ -52,6 +55,7 @@ _POINT_FIELDS = ("t", "desks", "workers", "users")
 
 _ROW_PANELS = (
     ("workers", _WORKER_FIELDS),
+    ("doors", _DOOR_FIELDS),
     ("issues", _ISSUE_FIELDS),
     ("pull_requests", _PR_FIELDS),
     ("flag_stops", _STOP_FIELDS),
