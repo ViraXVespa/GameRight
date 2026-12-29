@@ -2,19 +2,20 @@
 
 The serve answers ``/`` (and ``/page``) with this page: a
 small, self-contained viewer that reads the deployment's own
-``/state`` and renders the chain it serves — the journal's
+``/state`` and renders the chain it serves — the record's
 standing, the desks and the workers standing under them, and
-the latest movement with its lines. It is the page the guided
-setup's walk ends on: a new
-operator's chain, rendered by their own deployment, with no
-house surface and no other install in the path.
+the latest movement with its lines. It is the page a new
+operator's setup ends on (the shipped-surface account,
+``design/signal-setup-shipped-surface.md``): a new operator's
+chain, rendered by their own deployment, with no house
+surface and no other install in the path.
 
 The page carries no deployment fact of its own — no endpoint
 URL, no desk population, no timezone: everything it shows it
 fetches from the record the serve composes, relative to its
 own origin, so the same page serves any deployment as it
-stands. It polls the bounded initial state on a slow cadence;
-the diagnostic surface a house grows over a standing chain
+stands. It polls the standing state on a slow cadence; the
+diagnostic surface a house grows over a standing chain
 (the repo's ``site/signaling``) is a different, larger thing,
 and this page does not pretend to be it.
 """
@@ -45,7 +46,7 @@ PAGE_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <h1>Signal</h1>
-<p id="health">reading the journal&hellip;</p>
+<p id="health">reading the record&hellip;</p>
 <h2>Desks and workers</h2>
 <div id="desks"><p class="quiet">nothing read yet</p></div>
 <h2>Latest movement</h2>
@@ -66,43 +67,55 @@ function when(ts) {
                                               minute: "2-digit"});
 }
 function workerLine(w) {
-  if (w.face && w.face.line) return w.face.line;
-  if (w.openItem) return "";
-  return "";
+  return w.current_item || "";
+}
+function shapeFailure() {
+  document.getElementById("health").textContent =
+    "The serve answered in a shape this page does not read" +
+    " — nothing here is current.";
+  document.getElementById("desks").innerHTML =
+    '<p class="quiet">not current</p>';
+  document.getElementById("movement").innerHTML =
+    '<li class="quiet">not current</li>';
 }
 function render(envelope) {
   var rec = envelope.state || {};
-  var journal = rec.journal || {};
-  var counts = rec.counts || {};
-  var total = journal.total != null ? journal.total
-              : (rec.windowEvents || 0);
+  var rows = rec.workers;
+  if (!Array.isArray(rows)) { shapeFailure(); return; }
+  var atWork = rows.filter(function (w) {
+    return !!w.current_item;
+  }).length;
   document.getElementById("health").textContent =
-    total + " events in the journal · " +
-    (counts.workers || 0) + " worker(s) at work";
-  var workers = rec.workers || {};
-  var desks = rec.desks || {};
+    rows.length + " worker(s) in the record · " +
+    atWork + " at work";
+  var desks = rows.filter(function (w) { return w.kind === "desk"; });
+  desks.sort(function (a, b) {
+    return String(a.name).localeCompare(String(b.name));
+  });
   var html = "";
-  Object.keys(desks).sort().forEach(function (name) {
-    var keys = desks[name].workers || [];
-    var mine = keys.map(function (k) { return workers[k]; })
-                   .filter(function (w) { return !!w; });
-    if (!mine.length) return;
-    html += '<div class="desk"><h3>' + esc(name) + "</h3>";
+  desks.forEach(function (desk) {
+    var mine = rows.filter(function (w) {
+      return w.parent_id === desk.id;
+    });
+    html += '<div class="desk"><h3>' + esc(desk.name) + "</h3>";
+    if (!mine.length) {
+      html += '<p class="worker quiet">' +
+        "no worker stands under this desk yet</p>";
+    }
     mine.forEach(function (w) {
       var line = workerLine(w);
       html += '<p class="worker">' + esc(w.name) +
-        (w.open ? " — at work" : " — finished") +
         (line ? ': <span class="line">' + esc(line) + "</span>" : "") +
         "</p>";
     });
     html += "</div>";
   });
   document.getElementById("desks").innerHTML = html ||
-    '<p class="quiet">no worker stands in the record yet</p>';
-  var movers = Object.keys(workers).map(function (k) {
-    return workers[k];
-  }).filter(function (w) { return w && w.last; });
-  movers.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
+    '<p class="quiet">no desk stands in the record yet</p>';
+  var movers = rows.filter(function (w) { return !!w.last_movement; });
+  movers.sort(function (a, b) {
+    return Date.parse(b.last_movement) - Date.parse(a.last_movement);
+  });
   var moveEl = document.getElementById("movement");
   if (!movers.length) {
     moveEl.innerHTML = '<li class="quiet">no movement recorded yet</li>';
@@ -110,9 +123,9 @@ function render(envelope) {
   }
   moveEl.innerHTML = movers.slice(0, 12).map(function (w) {
     var line = workerLine(w);
-    return "<li>" + esc(w.desk) + " / " + esc(w.name) +
+    return "<li>" + esc(w.desk_name) + " / " + esc(w.name) +
       (line ? " — " + esc(line) : "") +
-      ' <span class="when">' + esc(when(w.last)) + "</span></li>";
+      ' <span class="when">' + esc(when(w.last_movement)) + "</span></li>";
   }).join("");
 }
 function read() {
@@ -121,7 +134,7 @@ function read() {
     .then(render)
     .catch(function () {
       document.getElementById("health").textContent =
-        "the journal does not answer right now";
+        "the record does not answer right now";
     });
 }
 read();
