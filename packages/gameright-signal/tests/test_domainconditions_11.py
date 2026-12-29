@@ -66,7 +66,7 @@ class CompositionTests(unittest.TestCase):
              "trigger-never-succeeded",
              "claim-check-red", "pr-unarmed",
              "pr-green-unlanded", "pr-red-standing",
-             "consumer-down"})
+             "consumer-down", "pr-undated"})
 
     def test_the_firing_set_composes_from_the_declarations(self):
         fired = {"heavy-job-overrun", "census-disagreement",
@@ -80,7 +80,7 @@ class CompositionTests(unittest.TestCase):
                  "trigger-never-succeeded",
                  "claim-check-red", "pr-unarmed",
                  "pr-green-unlanded", "pr-red-standing",
-                 "consumer-down"}
+                 "consumer-down", "pr-undated"}
         self.assertEqual(set(conditions_sql._FIRED_KINDS), fired)
         self.assertEqual(
             set(DomainReconciler._FIRING_CONDITIONS), fired)
