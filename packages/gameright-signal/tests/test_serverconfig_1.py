@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gameright.signal import serverconfig  # noqa: E402
+from gameright.signal import serverapply, serverconfig  # noqa: E402
 
 
 class ServerConfigShapeTests(unittest.TestCase):
@@ -91,7 +91,23 @@ class ServerConfigPostgres_part1:
             raise unittest.SkipTest(
                 "no restart route stands named for this server — "
                 "the from-bare apply owes a restart by construction")
-        result = serverconfig.apply_server_config(
+        # The specimen stands its own bare state: the
+        # declared line reset and the server restarted
+        # onto it, so neither the pending nor the running
+        # value carries an earlier specimen's act.
+        conn = self._connect()
+        conn.execute(
+            "ALTER SYSTEM RESET shared_preload_libraries")
+        conn.close()
+        restart()
+        conn = self._connect()
+        bare = conn.execute(
+            "SELECT setting FROM pg_settings"
+            " WHERE name = 'shared_preload_libraries'"
+        ).fetchone()[0]
+        conn.close()
+        self.assertEqual(bare, "")
+        result = serverapply.apply_server_config(
             self._connect, self._declared(), restart=restart)
         self.assertEqual(len(result.changed), 3, result.changed)
         self.assertTrue(result.restart_taken)
@@ -117,7 +133,7 @@ class ServerConfigPostgres_part1:
                 "the lines do not stand — the from-bare specimen "
                 "did not run on this server")
         calls: list[int] = []
-        result = serverconfig.apply_server_config(
+        result = serverapply.apply_server_config(
             self._connect, self._declared(),
             restart=lambda: calls.append(1))
         self.assertEqual(result.changed, [])
@@ -135,12 +151,12 @@ class ServerConfigPostgres_part1:
         conn.close()
         restart()
         with self.assertRaises(serverconfig.ServerConfigRefusal) as caught:
-            serverconfig.apply_server_config(
+            serverapply.apply_server_config(
                 self._connect, self._declared(), restart=None)
         self.assertIn("restart is owed", str(caught.exception))
         # The applied line stands applied, as the refusal
         # states; the routed apply completes the act and
         # leaves the server as the class found it whole.
-        result = serverconfig.apply_server_config(
+        result = serverapply.apply_server_config(
             self._connect, self._declared(), restart=restart)
         self.assertTrue(result.restart_taken)

@@ -20,7 +20,7 @@ def server_config_cmd(ctx) -> tuple[str, dict]:
     it is the rehearsal form. The admin credential
     comes from the deployment's credential store; it
     is never printed."""
-    from .. import serverconfig
+    from .. import serverapply, serverconfig
     from ..setup import load_deployment
 
     deployment = getattr(ctx.args, "deployment", None)
@@ -77,7 +77,7 @@ def server_config_cmd(ctx) -> tuple[str, dict]:
                     "the restart stands owed")
 
     try:
-        result = serverconfig.apply_server_config(
+        result = serverapply.apply_server_config(
             connect, declared, restart=restart)
     except serverconfig.ServerConfigRefusal as refused:
         return _emit(ctx, Found(
