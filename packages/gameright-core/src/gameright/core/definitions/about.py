@@ -129,7 +129,7 @@ def register_about(registry: Registry, group: str) -> None:
             group=group,
             help=(
                 f"List the {group} commands; --all: whole, "
-                "a name: one full text."
+                "name: one text."
             ),
             handler="gameright.core.definitions:about",
             args=args,
