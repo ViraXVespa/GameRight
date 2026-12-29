@@ -55,6 +55,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `godot-gates.md` | current plan | the prove group's Godot half — checks executed inside the real project, and the baselines they ratchet against |
 | `godot-lint.md` | current plan | the lint group's design — the GDScript restructuring writers, and why they live in the Godot package |
 | `godot-qa-kit.md` | current plan | the folded hygiene kit's design — its registry, its Report grammar, and its one-way dependency |
+| `godot-ship.md` | current plan | the ship group's design — the tree's declaration, the targets, and the stamp |
 | `godot-shot-capture.md` | current plan | how the shot group drives a game, surveys a project's shot coverage, and records the modes beyond the still capture |
 | `godot-shot-images.md` | current plan | the shot group's image work after capture — and why it stands on its own PNG codec |
 | `godot-shot-protocol.md` | current plan | the shot protocol's design — the contract between the tool and a game it captures |
