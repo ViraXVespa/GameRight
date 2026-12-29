@@ -21,7 +21,7 @@ def gate_off_by(root: Path, name: str) -> str | None:
     surface does not enforce, "ruleset" where the tree
     declares no surface_config and the entry's `gate: off`
     stands it down, None where the gate stands. The one
-    composition gate_off decides by and the verdict lines
+    composition the gate-off decision reads by and the verdict lines
     that name the configuration read by, so a naming never
     diverges from the decision it names."""
     if name not in SIZE_CHECKS:
@@ -54,7 +54,8 @@ def gate_off(root: Path, name: str) -> bool:
     that consult this helper keep their standing verdicts
     and simply never stand a gate down they cannot read).
     Where the tree declares surface_config, that declaration
-    decides instead (issue #1942) — gate_off_by states which
+    decides instead (issue #1942) — the companion read
+    above states which
     declaration stands the gate down."""
     return gate_off_by(root, name) is not None
 
@@ -69,7 +70,7 @@ def measured_not_blocking(found: Found, name: str, root: Path) -> Found:
     configuration that stands the gate down, so the green
     reads as off-by-configuration, never as a pass the check
     earned or a failure skipped by hand. The naming reads
-    through gate_off_by: where the surface_config
+    through the companion read above: where the surface_config
     declaration stood the gate down it is named, and only
     where the ruleset's own key did is the key named — a
     surface-governed stand-down never cites a key that did

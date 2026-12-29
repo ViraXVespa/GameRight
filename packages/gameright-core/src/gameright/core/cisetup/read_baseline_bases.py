@@ -158,7 +158,7 @@ def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
     """(gate-off checks, problems) for a tree: the size
     checks the tree's prove ruleset stands down as gates
     through its `gate:` keys (issue #1751), read on
-    read_change_bases' terms — the subset parse of the
+    the change-bases read's terms — the subset parse of the
     same file the prove package's ruleset reader
     validates, and a declaration in a shape that parse
     cannot carry (a gate on a check that carries none, a
@@ -172,7 +172,7 @@ def read_gate_offs(root: Path) -> tuple[frozenset[str], list[str]]:
     the tree declares `surface_config` in
     design/routes.yaml, that declaration governs the
     size checks' enforcement per surface — the run-time
-    read (gameright.prove.ruleset.gate_off) consults the
+    read (the prove ruleset's gate-off read) consults the
     keys only where no surface_config stands — so the
     generation wires no tree-wide stand-down either, and
     the offs read empty: each check's own verdict carries
