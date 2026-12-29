@@ -1,7 +1,7 @@
 file: protocol/filing.md
 read_when: filing an issue — the board's filing form: families, waits, grouping, and the Acceptance head
 jobs:
-  families: protocol/filing-fields.md
-  waits: protocol/filing-fields.md
-  grouping: protocol/filing-fields.md
+  families: protocol/filing-fields/families-stand-as-sub-issue-membership.md
+  waits: protocol/filing-fields/waits-stand-as-blocked-by-links.md
+  grouping: protocol/filing-fields/grouping-stands-in-the-milestone-field.md
   acceptance: protocol/filing/the-acceptance-head.md
