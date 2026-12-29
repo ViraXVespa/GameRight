@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+Prove, for a surface a person looks at, now includes looking (GR #2756). The loop's Prove passage in the protocol template (guip.md) states the form: where a course's deliverable is a surface a person looks at — a page, a scene, a capture, an image — Prove is not complete on counts, derivations, or checklists; the proof includes the seat looking at the whole render and judging it against the surface's purpose — glanceable, legible at the size the viewer reads it (the Author's screen target, 720x1600, where the Author is the viewer), and every drawn element explainable by the viewer it is drawn for. The judged look is stated on the landing record as a judgment, beside the counts it does not replace; the landing-record practice walk carries that carriage and names the counts standing as a page's whole proof as a defect form. GR #2680's landing is the type case named in both: its capture's figures all true against the document and the scene still nonsense as a picture, because no seat looked at it.
