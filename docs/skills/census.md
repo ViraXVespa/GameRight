@@ -13,7 +13,7 @@ than sampled or summarized, a member doing what its
 record prescribes is the design standing and not a
 finding however wrong it looks, and an absence is
 proved by an instrument that can see the ground —
-never inferred from a check that cannot. Every
+never inferred from a check that cannot. Where the class is an artefact's readers, the record that governs it is the artefact's consumers — every path by which the artefact is consumed: standing reads, test-time builds, suites reading it as data, derivations that take it as input — and the readers are derived from those consumers, not enumerated from the standing reads alone; a consumer class the census did not derive stands stated on its face as uncovered ground, and a census that cannot state its coverage has not finished. The binding is hardest on a census taken for a removal or a re-pointing, where a missed reader becomes a board red priced in cycles. Every
 finding is verified against the live source before
 it files, because a wrong stated form files noise
 onto the board and every later census pays to
