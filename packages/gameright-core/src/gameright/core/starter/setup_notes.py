@@ -34,8 +34,8 @@ def _setup_notes(plan: _Plan) -> str:
         roots_line = "none declared — the checkers' default roots apply"
     surfaces_line = ", ".join(f"`{name}`" for name in plan.surfaces)
     if plan.cloud:
-        operating_line = """- The operating layer: `protocol/refactorer.md`, the
-  Refactorer constitution (the chartered cutter role, its
+        operating_line = """- The operating layer: `protocol/maintenance.md`, the
+  Maintenance constitution (the chartered cutter role, its
   job table of goal statements, and the per-job report
   format), and `design/prove_rules.yaml` — the prove
   umbrella's selection declared as this tree's own data,
@@ -54,7 +54,7 @@ def _setup_notes(plan: _Plan) -> str:
         )
         if plan.cloud:
             routes_block += (
-                " The Cloud route carries the Refactorer "
+                " The Cloud route carries the Maintenance "
                 "constitution as its maintenance charter."
             )
         for profile in plan.profiles:

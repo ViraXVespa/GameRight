@@ -15,7 +15,7 @@ from gameright.core.found import (
 from gameright.core.doclayout import tree_path
 
 
-CONSTITUTION_REL = "protocol/refactorer.md"
+CONSTITUTION_REL = "protocol/maintenance.md"
 
 
 STATE_REL = "design/bot-status.json"
@@ -54,7 +54,7 @@ def read_job_table(root: Path) -> tuple[list[tuple[str, str, tuple[str, ...]]], 
     """(jobs, problem) for the tree's laid-down job table.
 
     Jobs are (id, goal, tools) in the table's own order, read from
-    the data block of ``protocol/refactorer.md`` — the fenced
+    the data block of ``protocol/maintenance.md`` — the fenced
     block ``gameright.core.found.parse_routes`` reads that
     carries a top-level ``jobs`` mapping. A tree with no
     constitution, an unreadable one, or one whose table cannot
@@ -65,7 +65,7 @@ def read_job_table(root: Path) -> tuple[list[tuple[str, str, tuple[str, ...]]], 
     path = tree_path(root, CONSTITUTION_REL)
     if not path.is_file():
         return [], (
-            f"no Refactorer constitution at {CONSTITUTION_REL} under "
+            f"no Maintenance constitution at {CONSTITUTION_REL} under "
             f"{root}: the job table bot-status routes by lives there. "
             "Lay the starter down (`gameright setup starter`) to adopt "
             "it. Nothing was measured and nothing was recorded."
@@ -88,8 +88,8 @@ def read_job_table(root: Path) -> tuple[list[tuple[str, str, tuple[str, ...]]], 
     table = _jobs_table(text)
     if table is None:
         # The constitution's job table may stand on its topic page
-        # beside the front page, protocol/refactorer/the-job-table.md.
-        topic = path.parent / "refactorer" / "the-job-table.md"
+        # beside the front page, protocol/maintenance/the-job-table.md.
+        topic = path.parent / "maintenance" / "the-job-table.md"
         if topic.is_file():
             try:
                 table = _jobs_table(topic.read_text(encoding="utf-8-sig"))
@@ -110,7 +110,7 @@ def read_job_table(root: Path) -> tuple[list[tuple[str, str, tuple[str, ...]]], 
             return [], (
                 f"the constitution's job table names {job_id!r} as "
                 f"{entry!r}, not a mapping of goal and tools. Fix the "
-                "table in protocol/refactorer.md. Nothing was measured."
+                "table in protocol/maintenance.md. Nothing was measured."
             )
         goal = entry.get("goal")
         tools = entry.get("tools")

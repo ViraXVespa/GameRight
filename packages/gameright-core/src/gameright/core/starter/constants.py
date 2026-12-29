@@ -150,7 +150,7 @@ _STARTER_PATH_RES = tuple(re.compile(p) for p in (
     r"state/benchmarks/README\.md",
     r"design/refs/README\.md",
     r"protocol/(README|agent-protocol|work-cycle|handoff|prove|tools|doc-library|release"
-    r"|refactorer|load-graph|worker|refactor|media-generation|coverage|freeze|automation|skills)\.md",
+    r"|maintenance|load-graph|worker|refactor|media-generation|coverage|freeze|automation|skills)\.md",
     r"protocol/(session|language|machine|tools)-[a-z0-9][a-z0-9-]*\.md",
     r"protocol/worker-jobs/README\.md",
     r"protocol/route-[a-z0-9][a-z0-9-]*\.md",

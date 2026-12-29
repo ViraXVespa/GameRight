@@ -96,7 +96,7 @@ report, not a change.
 ## The chartered maintenance role
 
 Size and clutter work runs under the tree's chartered
-maintenance role: `protocol/refactorer.md`. The
+maintenance role: `protocol/maintenance.md`. The
 constitution binds whoever does the cutting, human or
 agent — if you built it, you do not cut it.
 

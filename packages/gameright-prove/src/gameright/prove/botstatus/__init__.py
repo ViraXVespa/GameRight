@@ -1,17 +1,17 @@
-"""``gameright status bot-status``: the Refactorer's standing worklist.
+"""``gameright status bot-status``: the Maintenance's standing worklist.
 
 The demo harness had a job loop (its ``tools/bot_status.py``, work
 in ``bot_punch_list.py``): CI woke the Bot when main moved, the Bot
 read a punch list — the caps' own over-floor counts, the staged
 reuse brief, the open task queue — took the top job, shipped one
 PR, and stopped. The constitution GameRight's starter lays down
-(``protocol/refactorer.md``, issue #274) charters the jobs as goal
+(``protocol/maintenance.md``, issue #274) charters the jobs as goal
 statements in a table rendered twice from one source — prose, and a
 data block in the routes subset shape. This command is the loop
 that routes by that table (issue #275): it reads the tree's OWN
 laid-down table (never a hardcoded copy), measures every job's
 punch list with the checks the table names, and prints the one
-answer a woken Refactorer needs first — the next job, its goal
+answer a woken Maintenance needs first — the next job, its goal
 quoted from the table, and its first item.
 
 The measurements are the checks' own, never re-derived here:

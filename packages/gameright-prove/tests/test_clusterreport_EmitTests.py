@@ -16,7 +16,7 @@ from gameright.prove.clusterreport import check_report, emit_template, render_te
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
-CONSTITUTION = """# Refactorer constitution
+CONSTITUTION = """# Maintenance constitution
 
 Status: open
 Read when: test fixture
@@ -68,7 +68,7 @@ def write(root: Path, rel: str, text: str) -> Path:
 
 def make_tree(root: Path, constitution: bool = True) -> Path:
     if constitution:
-        write(root, "protocol/refactorer.md", CONSTITUTION)
+        write(root, "protocol/maintenance.md", CONSTITUTION)
     write(root, "changelog/unreleased/0.2.2-big-split.md", "bump: patch\n")
     return root
 
@@ -103,4 +103,4 @@ class EmitTests(unittest.TestCase):
             found = emit_template(root)
             self.assertEqual(found.status, "FAIL")
             self.assertEqual(found.fields["error"], "job-table-unusable")
-            self.assertIn("protocol/refactorer.md", "\n".join(found.lines))
+            self.assertIn("protocol/maintenance.md", "\n".join(found.lines))
