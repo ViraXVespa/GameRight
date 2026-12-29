@@ -33,86 +33,15 @@ import sys
 import time
 from pathlib import Path
 
-INIT = r"""
-(() => {
-  const W = window.__wp = {frames: {}, marks: {}, errors: [], wasm: [], heap: [],
-    loadMs: null, phases: [], cur: null, stallDropped: 0};
-  const now = () => performance.now();
-  function loop(ts) {
-    if (W.cur) {
-      const p = W.phases[W.cur];
-      if (p.last != null) {
-        const dt = ts - p.last;
-        if (dt > 1500) { W.stallDropped++; }
-        else p.dts.push(dt);
-      }
-      p.last = ts;
-    }
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-  W.begin = (name) => {
-    W.phases[name] = {dts: [], last: null, t0: now()};
-    W.cur = name;
-    W.marks[name + ':begin'] = now();
-  };
-  W.end = (name) => { W.marks[name + ':end'] = now(); if (W.cur === name) W.cur = null; };
-  W.mark = (name) => { W.marks[name] = now(); };
-  const cw = WebAssembly.compile, ci = WebAssembly.instantiate;
-  WebAssembly.compile = function(...a) { const t = now(); return cw.apply(this, a).then(r => { W.wasm.push(['compile', now() - t]); return r; }); };
-  WebAssembly.instantiate = function(...a) { const t = now(); return ci.apply(this, a).then(r => { W.wasm.push(['instantiate', now() - t]); return r; }); };
-  setInterval(() => {
-    const e = {t: now()};
-    if (performance.memory) e.heap = performance.memory.usedJSHeapSize / 1048576;
-    W.heap.push(e);
-  }, 500);
-  const oe = console.error;
-  console.error = function(...a) { W.errors.push(a.map(String).join(' ').slice(0, 300)); return oe.apply(this, a); };
-  window.addEventListener('error', (e) => W.errors.push('window: ' + String(e.message).slice(0, 300)));
-  new MutationObserver(() => {
-    const boot = document.getElementById(window.__wpBootId || 'wdb-boot');
-    if (boot) W.seen = true;
-    if (W.seen && !boot && W.loadMs == null) W.loadMs = now();
-  }).observe(document.documentElement, {childList: true, subtree: true});
-})();
-"""
 
-AUDIO = r"""
-async () => {
-  const g = window[window.__wpMusicGlobal || 'wdbMusic'];
-  if (!g || !g.ctx) return {ok: false, why: 'no music context global'};
-  const ctx = g.ctx;
-  try {
-    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([`
-      class T extends AudioWorkletProcessor {
-        constructor() { super(); this.last = 0; this.gaps = 0; this.maxGap = 0; this.frames = 0;
-          this.port.onmessage = (e) => { if (e.data === 'read') this.port.postMessage({gaps: this.gaps, maxGap: this.maxGap, frames: this.frames}); }; }
-        process(inputs) {
-          const inp = inputs[0];
-          if (inp && inp[0]) {
-            let silent = true;
-            for (let i = 0; i < inp[0].length; i++) if (inp[0][i] !== 0) { silent = false; break; }
-            if (this.last === 2 && silent) { this.gaps++; }
-            this.last = silent ? (this.last === 1 ? 2 : this.last) : 1;
-            if (!silent) this.last = 1;
-            this.frames += inp[0].length;
-          }
-          return true;
-        }
-      }
-      registerProcessor('wp-tap', T);
-    `], {type: 'application/javascript'})));
-    const node = new AudioWorkletNode(ctx, 'wp-tap');
-    const src = ctx.createBufferSource();
-    src.buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    src.loop = true;
-    src.connect(node);
-    src.start();
-    return {ok: true, rate: ctx.sampleRate, state: ctx.state,
-      read: () => new Promise((res) => { node.port.onmessage = (e) => res(e.data); node.port.postMessage('read'); })};
-  } catch (e) { return {ok: false, why: String(e)}; }
-}
-"""
+def _data(name: str) -> str:
+    from importlib.resources import files
+
+    return (files("gameright.godot.bench") / "data" / name).read_text(encoding="utf-8")
+
+INIT = _data("init.js")
+
+AUDIO = _data("audio.js")
 
 UNCAP = ["--disable-frame-rate-limit", "--disable-gpu-vsync", "--disable-software-rasterizer",
          "--enable-unsafe-swiftshader", "--mute-audio"]

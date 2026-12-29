@@ -1,10 +1,5 @@
-"""Tests for the bench machinery's offline forms (issue
-#1360): the environment contract, the declaration form, the
-row reduction, the report assembly, the baseline comparison,
-the health form, the desktop derivations, the load parse, the
-bars checks, and the hitch sink. The live specimen (a fixture
-subject run through the frame form) stands in
-test_bench_live.py."""
+"""The bench machinery's offline forms (issue #1360).
+The live specimen stands in test_bench_live.py."""
 from __future__ import annotations
 
 import json
@@ -208,7 +203,7 @@ class HitchTests(unittest.TestCase):
 
 
 class RegistryTests(unittest.TestCase):
-    def test_the_bench_group_stands_with_its_five_commands(self):
+    def test_the_bench_group_stands_with_five_commands(self):
         from gameright.core.registry import Registry
         from gameright.godot.definitions import bench
 
