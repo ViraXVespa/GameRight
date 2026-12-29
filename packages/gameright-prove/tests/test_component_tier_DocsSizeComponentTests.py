@@ -154,9 +154,12 @@ class ComponentReportTests(unittest.TestCase):
         found = baselines_report(self.root)
         self.assertEqual(found.status, "FAIL", found.lines)
         self.assertEqual(found.fields["file_cap"], "raise")
+        # The per-record movement lines stand behind --all
+        # since the diff-form cure (issue #2721).
+        whole = baselines_report(self.root, detail=True)
         self.assertTrue(
-            any(line.startswith("COMPONENT-GREW") for line in found.lines),
-            found.lines,
+            any(line.startswith("COMPONENT-GREW") for line in whole.lines),
+            whole.lines,
         )
         saved = baselines_report(
             self.root,
@@ -171,9 +174,10 @@ class ComponentReportTests(unittest.TestCase):
         sized(self.root, "src/b.py", 40)
         found = baselines_report(self.root)
         self.assertEqual(found.fields["file_cap"], "bankable")
+        whole = baselines_report(self.root, detail=True)
         self.assertTrue(
-            any(line.startswith("COMPONENT-STALE") for line in found.lines),
-            found.lines,
+            any(line.startswith("COMPONENT-STALE") for line in whole.lines),
+            whole.lines,
         )
 
 

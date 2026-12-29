@@ -41,12 +41,16 @@ class BandFlowTests(TreeTests):
         sized(self.root, "src/signals.py", 549)
         found = baselines_report(self.root)
         self.assertEqual(found.fields["file_cap"], "raise")
+        # The per-record movement lines stand behind --all
+        # since the diff-form cure (issue #2721); the whole
+        # form carries this record.
+        whole = baselines_report(self.root, detail=True)
         self.assertTrue(
             any(
                 line.startswith("GREW\t") and "420" in line
-                for line in found.lines
+                for line in whole.lines
             ),
-            found.lines,
+            whole.lines,
         )
         refused = baselines_report(self.root, save=True)
         self.assertEqual(refused.status, "FAIL", refused.lines)
@@ -75,13 +79,14 @@ class BandFlowTests(TreeTests):
         sized(self.root, "src/signals.py", 300)
         found = baselines_report(self.root)
         self.assertEqual(found.fields["file_cap"], "bankable")
+        whole = baselines_report(self.root, detail=True)
         self.assertTrue(
             any(
                 line.startswith("STALE\t")
                 and "now stands at 300 bytes" in line
-                for line in found.lines
+                for line in whole.lines
             ),
-            found.lines,
+            whole.lines,
         )
 
 

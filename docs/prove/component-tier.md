@@ -75,8 +75,13 @@ baseline that stands in a tree in one read — file-cap
 bare, docs-size under the ruleset's tiers, script-cap
 through the Godot toolset — and classifies each as
 CURRENT, BANKABLE, RAISE, DEFECT or UNJUDGED from the
-owning check's own fields, printing the check's own
-baseline rows under each verdict. With `--save` it
+owning check's own fields. The read's default body is
+the diff form (issue #2721): each member's head and
+count headers — the standing population as counts — and
+its change set as counts per movement kind; `--all`
+serves the whole record set, and `--check NAME` one
+member's block whole, its per-record movement lines
+standing behind those flags. With `--save` it
 performs the protocol through the checks' own saves —
 a raise saved only under the `--allow-raise` /
 `--raise-issue` pair, without which the owning save runs

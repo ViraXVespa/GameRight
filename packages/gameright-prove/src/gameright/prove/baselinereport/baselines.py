@@ -12,7 +12,13 @@ from ..baselines import (
     ledger_base_problems,
 )
 from ..ruleset import gate_off, PROVE_RULES_FILE, prove_ruleset
-from .ledger import _judge_currency, _ledger_report, _member_lines, _recorded_count
+from .ledger import (
+    _judge_currency,
+    _ledger_report,
+    _member_diff_lines,
+    _member_lines,
+    _recorded_count,
+)
 
 
 def baselines_report(
@@ -24,6 +30,8 @@ def baselines_report(
     assemble_ledger: str | None = None,
     ledger_base: str | None = None,
     render: bool = False,
+    detail: bool = False,
+    only: str | None = None,
 ) -> Found:
     """The re-save operation over a tree's standing baselines:
     classify every one, and under --save bank what is bankable,
@@ -42,6 +50,11 @@ def baselines_report(
             root, assemble_ref=assemble_ledger, base_ref=ledger_base
         )
     standing = _judge_mod.standing_members(root)
+    if only is not None:
+        # The scoped read (GR #2721): the named member's block
+        # whole, under its own verdict. The handler validated
+        # the name against this same standing set.
+        standing = [member for member in standing if member[0] == only]
     if not standing:
         currency_fields, currency_line = _judge_currency(root)
         lines = [
@@ -61,6 +74,9 @@ def baselines_report(
     fields: dict = {"baselines": len(standing)}
     if landing_with is not None:
         fields["landing_with"] = landing_with
+    if only is not None:
+        fields["check"] = only
+    held_movement = 0
     # The members whose owning check's gate the tree's
     # ruleset stands down (issue #1751): their bankable /
     # raise verdicts are measured, not blocking, in the
@@ -84,7 +100,19 @@ def baselines_report(
         tally[verdict] += 1
         key = check.replace("-", "_")
         fields[key] = verdict
-        lines += _member_lines(check, rel, judged, verdict, counts)
+        if not save and not detail and only is None:
+            # The read's default body is the diff form
+            # (GR #2721): the verdict, the population as
+            # counts, the change set as counts per kind. The
+            # whole form (--all) and the scoped form (--check)
+            # compose the member's lines whole.
+            member_lines, held = _member_diff_lines(
+                check, rel, judged, verdict, counts
+            )
+            lines += member_lines
+            held_movement += held
+        else:
+            lines += _member_lines(check, rel, judged, verdict, counts)
         if not save:
             standing_claims, claims_problem = baselinerecords.claims_standing(
                 root, rel
@@ -263,5 +291,11 @@ def baselines_report(
         lines.append(
             f"{tally['raise']} baseline(s) read RAISE: the read is "
             "not a PASS while a baseline is not current."
+        )
+    if held_movement:
+        lines.append(
+            "population: the whole record set stands behind "
+            "--all; one member's movement stands behind "
+            "--check <name>."
         )
     return Found(lines=lines, status=status, fields=fields)
