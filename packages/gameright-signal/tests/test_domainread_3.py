@@ -17,12 +17,16 @@ class DomainReadPostgres_part2:
         state = rows[0][1]
         self.assertEqual(
             set(state),
-            {"workers", "issues", "groupings", "doors", "pull_requests",
-             "triggers",
+            {"workers", "issues", "groupings", "chains", "doors",
+             "pull_requests", "triggers",
              "flag_stops", "work_records", "resources", "figures",
              "relations", "conditions", "corrections",
              "relay_entries", "wake_entries", "surface_observations"},
         )
+        # The chains member stands in the document
+        # (GR #2575); the fixtures author no chain,
+        # so it carries the empty array over them.
+        self.assertEqual(state["chains"], [])
         grouping = state["groupings"][0]
         self.assertEqual(grouping["number"], 1950)
         self.assertTrue(grouping["ready"])
