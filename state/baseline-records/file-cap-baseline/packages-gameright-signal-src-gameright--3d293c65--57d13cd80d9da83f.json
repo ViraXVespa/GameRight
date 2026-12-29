@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/upsert.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/upsert.py",
+    "bytes": 11641,
+    "raises": [
+      {
+        "from": null,
+        "to": 11641,
+        "reason": "file-cap",
+        "issue": "#2534"
+      }
+    ]
+  }
+}
