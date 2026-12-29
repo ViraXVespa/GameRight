@@ -36,7 +36,6 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | Doc | Kind | Read when |
 | --- | --- | --- |
 | `code-map-rows.md` | index | authoring a system's placement — the rows are decisions |
-| `code-map.md` | index | authoring a system's placement — the rows are decisions |
 | `constraints.md` | current plan | before making architectural, tooling, or documentation changes |
 | `core-platform-changelog.md` | current plan | the changelog machinery's design — entries, the pool, the derivation modes, and landing assignment |
 | `core-platform-registry-and-mcp.md` | current plan | the federated command registry, the generated catalog and job index, or the MCP server's design |
