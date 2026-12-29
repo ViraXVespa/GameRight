@@ -7994,9 +7994,35 @@ function domainToRecord(state, data) {
   }
   let openWorkers = 0;
   for (const k of Object.keys(workers)) openWorkers += 1;
+  // The bar's Desks figure is the layer's declared desk
+  // set (GR #2669): the standing rows of kind desk, the
+  // set the assignments name — never this record's desk
+  // map's size, whose keys are every root name the
+  // standing rows carry (a seat standing as its own root
+  // keys a desk of its own name, and the map's size
+  // counts seats as desks). The scene's map stands as
+  // it is — the drawing places roots as roots
+  // (GR #2008); the count is the declared set, in
+  // GR #1436's form, the same set the serve's samples
+  // count, so the bar and the series agree because both
+  // read the layer's record. A document whose layer
+  // carries the kind field on no row reads the map's
+  // size, as it stood before the field landed — the
+  // boundary this adapter states for every layer field
+  // it consumes.
+  let declaredDesks = 0;
+  let kindCarried = false;
+  for (const w of state.workers || []) {
+    if (!("kind" in w)) continue;
+    kindCarried = true;
+    if (w.standing === "open" && w.kind === "desk") {
+      declaredDesks += 1;
+    }
+  }
   return { items, workers, desks, gpu,
     counts: { workers: openWorkers,
-      desks: Object.keys(desks).length },
+      desks: kindCarried ? declaredDesks
+        : Object.keys(desks).length },
     triggers: { fired, webhooks: {}, reported: null,
       rows: standingRows },
     figures: state.figures || {},
