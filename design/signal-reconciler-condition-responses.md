@@ -18,8 +18,9 @@ per kind, as it stands.
 instance: systemic-red, consumer-connection-bound,
 heavy-job-overrun, open-course-silence, deployment-cycle-stale,
 deployment-cycle-failing, delivery-unactuated, seat-held,
-stale-course, census-disagreement, quiet-seat-residue,
-trigger-never-succeeded, closed-without-verification.
+claim-check-red, pr-unarmed, stale-course, census-disagreement,
+quiet-seat-residue, trigger-never-succeeded,
+closed-without-verification.
 
 **Corrected by the pass**, no wake — the machinery is the
 response: stale-claim, orphaned-job, stranded-worktree,
@@ -57,7 +58,21 @@ route broken, or its producer a relic that can
 only record failures (the emit-route row: 32
 failed fires, last success never) — pictured
 with its ground until the route is cured or the
-relic retired and its row removed. The escalation
+relic retired and its row removed.
+claim-check-red (GR #2534) is the claim form's
+red, minded: an open pull request standing
+settled red on claim-check past the standing
+hour — the cure is one claim, one body edit and
+one push for a seat that has been woken, and
+the wake is the waking; the census's reds stood
+eleven to fourteen hours because nothing woke
+anyone. pr-unarmed (GR #2534) is its sibling:
+an open, non-draft pull request standing
+unarmed past the standing hour from its
+opening, the arming the opening act itself
+carries never landed — drafts stand outside it
+by design, the house's own form holding them
+unarmed across their check-in spans. The escalation
 set's tiers are stated in the standing-condition
 slices.
 
