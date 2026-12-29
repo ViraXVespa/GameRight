@@ -76,7 +76,7 @@ FROM (
            r.owner AS owner, r.name AS name,
            bool_and(e.value ->> 'state' = 'completed')
                AS settled,
-           bool_or(e.key = 'claim-check'
+           bool_or(n.key = 'claim-check'
                AND e.value ->> 'state' = 'completed'
                AND COALESCE(e.value ->> 'conclusion',
                             '')
@@ -85,7 +85,7 @@ FROM (
            ) AS claim_failing,
            max(NULLIF(e.value ->> 'updated_at', '')
                ::timestamptz) FILTER (
-               WHERE e.key = 'claim-check'
+               WHERE n.key = 'claim-check'
                  AND e.value ->> 'state' = 'completed'
                  AND COALESCE(e.value ->> 'conclusion',
                               '')
@@ -94,7 +94,12 @@ FROM (
            ) AS claim_completed
     FROM pull_requests p
     JOIN repositories r ON r.id = p.repository_id
-    CROSS JOIN LATERAL jsonb_each(p.checks) AS e
+        CROSS JOIN LATERAL jsonb_each(p.checks) AS n
+        CROSS JOIN LATERAL jsonb_each(
+            CASE WHEN jsonb_typeof(n.value) = 'object'
+                      AND n.value ? 'state'
+                 THEN jsonb_build_object('', n.value)
+                 ELSE n.value END) AS e
     WHERE p.state = 'open' AND p.head IS NOT NULL
       AND p.head <> ''
       AND COALESCE(e.value ->> 'head_sha', '')

@@ -233,6 +233,45 @@ class LandingConditionsPostgresTests(unittest.TestCase):
         })
         self.assertEqual(self._pictured("pr-red-standing"), [])
 
+    # -- the cured record's shape (GR #2593) --
+
+    def _cured_fact(self, *, suite, run_id, **kw):
+        fact = self._fact(**kw)
+        fact["started_at"] = fact["updated_at"]
+        fact["suite"] = suite
+        fact["run_id"] = run_id
+        return fact
+
+    def test_twins_picture_red_and_never_green_unlanded(self):
+        # The record's cured shape: one name standing
+        # in two suites — the older suite's settled
+        # failure beside the newer suite's settled
+        # green. The verdict judges the failure
+        # (the cluster rule: a failure dominates), so
+        # the green branch must not picture the pull
+        # request as settled green, and the red
+        # branch pictures it with the name standing.
+        pr = self._pr(armed=True, checks={"tests": {
+            "111": self._cured_fact(
+                suite=111, run_id=2002, conclusion="failure"),
+            "222": self._cured_fact(
+                suite=222, run_id=2003, conclusion="success"),
+        }})
+        self.assertEqual(self._pictured("pr-green-unlanded"), [])
+        rows = self._pictured("pr-red-standing")
+        self.assertEqual([row[0] for row in rows], [pr])
+        self.assertIn("tests", rows[0][2])
+
+    def test_a_cured_green_record_pictures_unlanded(self):
+        pr = self._pr(armed=True, checks={
+            "tests": {"111": self._cured_fact(
+                suite=111, run_id=2002)},
+            "prove": {"111": self._cured_fact(
+                suite=111, run_id=2003)},
+        })
+        rows = self._pictured("pr-green-unlanded")
+        self.assertEqual([row[0] for row in rows], [pr])
+
     # -- consumer-down --
 
     def _refresh_stands(self):

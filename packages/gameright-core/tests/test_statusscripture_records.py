@@ -86,20 +86,26 @@ class CleanAndCandidateTests(unittest.TestCase):
 
     def test_a_missing_cited_source_is_named(self):
         root = _tree(self)
+        # The cited date predates the house's memory (its
+        # earliest standing note is 2026-12-15), so its
+        # daily note stands at no leg of the resolution —
+        # not in this tree, in no root, and not in the
+        # home the memory files live in: the cited source
+        # stands missing on every machine.
         surface = _write(
             root,
             "gates.md",
             "# Approval Gates\n\n"
             "## G-1 · The dated gate\n"
             '- **Her word:** "A sentence she said." '
-            "(Vira, 2026-12-25)\n"
+            "(Vira, 2026-12-05)\n"
             "- **State:** WAITING.\n",
         )
         found, section = run_scripture_check([surface], now=NOW)
         self.assertEqual(found.status, "FAIL")
         (candidate,) = section["surfaces"][0]["candidates"]
         self.assertEqual(candidate["kind"], "unresolved-source")
-        self.assertIn("2026-12-25", candidate["detail"])
+        self.assertIn("2026-12-05", candidate["detail"])
 
     def test_an_unread_surface_is_unverified_never_a_pass(self):
         root = _tree(self)

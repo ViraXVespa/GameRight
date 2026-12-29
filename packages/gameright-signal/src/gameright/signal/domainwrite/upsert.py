@@ -12,6 +12,7 @@ carries:
 """
 import json
 from datetime import datetime, timezone
+from .checks_fold import turn_over
 from .payload import _stamp
 
 
@@ -259,11 +260,11 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
             (repository_id, int(pr["number"])),
         ).fetchone()
         if standing is not None and standing[0] and standing[0] != head:
-            turnover = {
-                check_name: fact
-                for check_name, fact in (standing[1] or {}).items()
-                if str(fact.get("head_sha") or "") == head
-            }
+            # The turnover judges per suite slot
+            # (GR #2593): a name keeps the slots whose
+            # fact names the new head, in the record's
+            # own shape.
+            turnover = turn_over(standing[1] or {}, head)
     row = db.execute(
         "INSERT INTO pull_requests (repository_id, number, title, state,"
         " head, opened_at, merged_at, updated_at, draft, armed, armed_at)"
