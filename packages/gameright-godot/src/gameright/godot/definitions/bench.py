@@ -15,7 +15,7 @@ consumer tree; nothing here certifies a product benchmark.
 """
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry, read_form
+from gameright.core.registry import Arg, Command, Registry, stand_down
 
 BENCH = "gameright.godot.bench.commands"
 
@@ -27,6 +27,8 @@ COMMANDS = (
         "declared export in a headed browser, the frame cap kept on). Judged by the "
         "report form and the 99% fps bar.",
         handler=f"{BENCH}:frame_command",
+        access="write",
+        posture=stand_down("The bench frame surface", "its run"),
         args=(
             Arg("subject", kind="positional", help="the declaration's frame subject name."),
             Arg("leg", default="desktop", choices=("desktop", "web"),
@@ -37,7 +39,6 @@ COMMANDS = (
             Arg("site", help="web leg: an already-exported site folder instead of exporting."),
             Arg("root", help="the tree to read (default: the tree the working directory stands in)."),
         ),
-        access=read_form,
     ),
     Command(
         "web", "bench",
@@ -46,6 +47,8 @@ COMMANDS = (
         "table. Advisory by default; a flow assert always fails, --strict fails a "
         "WORSE diff or a STUCK shot pair. An INVALID run never enters a baseline.",
         handler=f"{BENCH}:web_command",
+        access="write",
+        posture=stand_down("The bench web surface", "its run"),
         args=(
             Arg("flows", help="comma-separated flow names (default: every declared flow)."),
             Arg("site", help="the export site folder (default _out/web)."),
@@ -64,7 +67,6 @@ COMMANDS = (
             Arg("mbps", type="float", help="throttle the network to this rate."),
             Arg("root", help="the tree to read (default: the tree the working directory stands in)."),
         ),
-        access=read_form,
     ),
     Command(
         "desktop", "bench",
@@ -74,6 +76,8 @@ COMMANDS = (
         "runs, load seconds derived against the next phase's median. A comparison "
         "instrument, not a gate.",
         handler=f"{BENCH}:desktop_command",
+        access="write",
+        posture=stand_down("The bench desktop surface", "its run"),
         args=(
             Arg("builds", help="comma-separated build names (default: every declared build)."),
             Arg("runs", type="int", default=2, help="runs per build; the read is the median."),
@@ -84,7 +88,6 @@ COMMANDS = (
             Arg("godot", help="the Godot binary for --export."),
             Arg("root", help="the tree to read (default: the tree the working directory stands in)."),
         ),
-        access=read_form,
     ),
     Command(
         "load", "bench",
@@ -93,6 +96,8 @@ COMMANDS = (
         "named. Fails on a timeout, a non-zero exit, script errors, or a missing "
         "total/ok.",
         handler=f"{BENCH}:load_command",
+        access="write",
+        posture=stand_down("The bench load surface", "its run"),
         args=(
             Arg("leg", kind="positional", help="the declaration's load leg name."),
             Arg("decl", help="the bench declaration file, relative to the tree "
@@ -100,7 +105,6 @@ COMMANDS = (
             Arg("godot", help="the Godot binary (default: $GODOT_BIN, PATH, the pinned install)."),
             Arg("root", help="the tree to read (default: the tree the working directory stands in)."),
         ),
-        access=read_form,
     ),
     Command(
         "bars", "bench",
@@ -109,6 +113,8 @@ COMMANDS = (
         "profile; flags a 100% label over a short fill, a backwards fill, and a "
         "frozen gap over 0.6 s. The shell's element ids are the declaration's.",
         handler=f"{BENCH}:bars_command",
+        access="write",
+        posture=stand_down("The bench bars surface", "its run"),
         args=(
             Arg("site", help="the export site folder (default _out/web)."),
             Arg("mbps", type="float", default=3.0, help="the cold run's throttle rate."),
@@ -116,7 +122,6 @@ COMMANDS = (
                              "(default tools/data/bench.json)."),
             Arg("root", help="the tree to read (default: the tree the working directory stands in)."),
         ),
-        access=read_form,
     ),
 )
 
