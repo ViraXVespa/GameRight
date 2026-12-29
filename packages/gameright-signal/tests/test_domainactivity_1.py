@@ -56,6 +56,7 @@ class DomainActivityPostgresTests(unittest.TestCase):
         import psycopg
 
         self.db = psycopg.connect(self.dsn)
+        self.db.execute("SET TIME ZONE 'America/New_York'")
         self.db.execute("DROP SCHEMA public CASCADE")
         self.db.execute("CREATE SCHEMA public")
         self.db.commit()
@@ -87,7 +88,8 @@ class DomainActivityPostgresTests(unittest.TestCase):
     def _plant(self):
         self.db.execute(
             "UPDATE surfaces SET enrolled_at ="
-            " '2026-12-28T01:46:00-05:00'::timestamptz"
+            " '2026-12-28T01:46:00-05:00'::timestamptz,"
+            " verifier_hash = repeat('a', 64)"
             " WHERE key = 'grok-bot'")
         # Bot's observations: two personas' acts under
         # the host's prefix, and one act naming no
