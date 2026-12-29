@@ -1,6 +1,7 @@
 from __future__ import annotations
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
-from .check import build_check
+from .bodyform import drift_body
+from .check import build_check_sets
 from .patch import build_patch
 from .row import build_row
 from .sweep import build_sweep
@@ -22,7 +23,13 @@ def code_map(ctx) -> tuple[str, dict]:
     action = str(getattr(ctx.args, "action", "") or "")
     root = _root(ctx)
     if action == "check":
-        found = build_check(root)
+        found, unplaceable, ambiguous = build_check_sets(root)
+        # The served body is the drift form (GR #2720); --all
+        # serves the judge's whole listing, as it always has.
+        if not bool(getattr(ctx.args, "all", False)):
+            found = drift_body(
+                found, unplaceable=unplaceable, ambiguous=ambiguous
+            )
     elif action == "sync":
         # codemapsync builds on this module's core, so the import
         # is lazy — the same shape cisetup's autorender dispatch
