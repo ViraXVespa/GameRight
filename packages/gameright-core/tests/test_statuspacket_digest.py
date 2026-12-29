@@ -11,8 +11,6 @@ build over fixtures proves the write."""
 import json
 import unittest
 from pathlib import Path
-from gameright.core import statuspacket
-from gameright.core.statuspacket import digest_for_packet
 from statuspacketkit import (
     CONFIG,
     NOW,
@@ -21,6 +19,8 @@ from statuspacketkit import (
     run_packet,
     seed_state,
 )
+from gameright.core import statuspacket
+from gameright.core.statuspacket import digest_for_packet
 
 
 def _planted_packet():
