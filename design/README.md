@@ -75,7 +75,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `media.md` | current plan | the media toolset's design — the non-generative media utilities, their shape, and their seams |
 | `one-breath-loop.md` | current plan | a design change's landing, the design documents as source of truth, the re-triage signal, the state document check |
 | `overview.md` | current plan | you need the project vision, architecture, package map, or four-folder layout |
-| `prove-baselines-and-sizes.md` | current plan | the size baselines' design — the records, the claim form, the size checks, the component tier, and the weekly consolidation act |
+| `prove-baselines-and-sizes.md` | current plan | the size baselines' design — the records, the claim form, the size checks, the component tier, the weekly consolidation act, and its finding leg |
 | `prove-cases.md` | current plan | prove cases' design — cases as data, their derivation, execution, ledger, coverage, and reach |
 | `prove-platform.md` | current plan | the platform sweep's design — what it holds, how it runs, and how tests move into it |
 | `prove-selection-budgets.md` | current plan | what a change class may cost, on either path, and how the figures are kept honest |
