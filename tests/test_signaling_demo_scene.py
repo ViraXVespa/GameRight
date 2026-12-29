@@ -130,7 +130,10 @@ class SignalingDemoSceneTests(SignalingPageFixture):
         self.assertIn("openItems: ownItems.filter(itemOpen)", page)
         self.assertIn("function itemShortForm", page)
         self.assertIn('"tlabel deskitem"', page)
-        self.assertIn("{ desks: standingDesks, workers: workerTotal }",
+        # GR #2680 restates the counts literal: the board
+        # figure rides it into the monitors.
+        self.assertIn("{ desks: standingDesks, workers: workerTotal,\n"
+                      "      board: servedCounts &&",
                       page)
         self.assertIn("desks: counts.desks", page)
 
