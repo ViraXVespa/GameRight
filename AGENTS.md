@@ -14,7 +14,7 @@ Surfaces are classified by shape, never by product (GR #2286; the classification
 | Surface | Recognize | Path |
 |---------|-----------|------|
 | **Local** | A driver on your own machine reads your store directly; you work in checkouts on that machine | `protocol/surface-local.md` |
-| **Cloud** | Hosted infrastructure; no store a driver can read, no database reach | `protocol/surface-cloud.md` |
+| **Cloud** | Hosted infrastructure; no store a driver can read | `protocol/surface-cloud.md` |
 | **Chat-only** | You cannot write the repo directly | `protocol/surface-web.md` -> `protocol/web-phases.md` + `protocol/worker.md` |
 
 Instances: Grok CLI and Muse main with its desks are Local; Grok Bot and Grok Build are Cloud. Orchestration is a mode, not a shape: every surface is its own orchestrator outside pseudo-desk mode. Unsure: ask, then default to **Chat-only**.
