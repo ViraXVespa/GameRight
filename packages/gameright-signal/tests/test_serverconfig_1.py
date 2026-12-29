@@ -66,16 +66,22 @@ class ServerConfigPostgres_part1:
     The class's runner (test_serverconfig_2) stands the
     scratch database and the grant's scratch role; the
     restart specimens stand only where the run names a
-    restart route for the server it spends."""
+    restart route for the server it spends. The
+    declared extension is the one the house's scratch
+    server carries (its bundled build carries no
+    contrib, pg_stat_statements among it): the
+    mechanics are the subject here — pg_stat_statements'
+    own install stands proved on the live deployment
+    by the window's act, on GR #2420's face."""
 
     DECLARED = None  # built by each specimen from the scratch role
 
     def _declared(self):
         return serverconfig.DeclaredServer(
             service="specimen",
-            settings={"shared_preload_libraries": "pg_stat_statements"},
+            settings={"shared_preload_libraries": "vector"},
             extensions=(serverconfig.DeclaredExtension(
-                name="pg_stat_statements",
+                name="vector",
                 grants=((self.READER, "pg_read_all_stats"),)),),
         )
 
@@ -90,8 +96,13 @@ class ServerConfigPostgres_part1:
         self.assertEqual(len(result.changed), 3, result.changed)
         self.assertTrue(result.restart_taken)
         self.assertEqual(
-            result.settings["shared_preload_libraries"], "pg_stat_statements")
-        self.assertEqual(result.extensions["pg_stat_statements"], "1.10")
+            result.settings["shared_preload_libraries"], "vector")
+        conn = self._connect()
+        expected = conn.execute(
+            "SELECT default_version FROM pg_available_extensions"
+            " WHERE name = 'vector'").fetchone()[0]
+        conn.close()
+        self.assertEqual(result.extensions["vector"], expected)
         self.assertEqual(
             result.grants, [(self.READER, "pg_read_all_stats", True)])
 
@@ -99,7 +110,7 @@ class ServerConfigPostgres_part1:
         conn = self._connect()
         row = conn.execute(
             "SELECT extversion FROM pg_extension"
-            " WHERE extname = 'pg_stat_statements'").fetchone()
+            " WHERE extname = 'vector'").fetchone()
         conn.close()
         if row is None:
             raise unittest.SkipTest(
