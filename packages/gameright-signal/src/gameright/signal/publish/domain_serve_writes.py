@@ -159,14 +159,17 @@ class DomainServeWrites:
         committed on success; a refusal rolls the
         transaction back whole, so no half-row stands.
         The answer carries the stood row in the read's
-        form."""
+        form. Empty terms stand as the direct form's
+        unnamed terms (None), in the write's own
+        vocabulary."""
         from ..domainwrite.deliveries import write_delivery as _write
 
         with self._write_lock:
             try:
                 row = _write(
                     self._write_db, kind, summary, refs,
-                    sender=sender, ask=ask, addressee=addressee,
+                    sender=sender or None, ask=ask or None,
+                    addressee=addressee or None,
                     reply_to=reply_to)
                 self._write_db.commit()
             except Exception:
