@@ -126,9 +126,12 @@ class ProveRulesetTests(ProveRulesetTestsBase):
 
     def test_gate_off_reads_the_declaration(self):
         self.assertFalse(gate_off(self.root, "file-cap"))
+        self.assertIsNone(gate_off_by(self.root, "file-cap"))
         self._rules("checks:\n  file-cap:\n    gate: off\n")
         self.assertTrue(gate_off(self.root, "file-cap"))
+        self.assertEqual(gate_off_by(self.root, "file-cap"), "ruleset")
         self.assertFalse(gate_off(self.root, "docs-size"))
+        self.assertIsNone(gate_off_by(self.root, "docs-size"))
 
     def test_measured_not_blocking_wraps_a_measured_failure(self):
         found = Found(
@@ -136,7 +139,7 @@ class ProveRulesetTests(ProveRulesetTestsBase):
             status="FAIL",
             fields={"checked": 3},
         )
-        wrapped = measured_not_blocking(found, "file-cap")
+        wrapped = measured_not_blocking(found, "file-cap", self.root)
         self.assertEqual(wrapped.status, "PASS")
         self.assertEqual(wrapped.fields["gate"], "off")
         self.assertEqual(wrapped.fields["measured_status"], "FAIL")

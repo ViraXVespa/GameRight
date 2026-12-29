@@ -12,7 +12,7 @@ from unittest import mock
 
 from gameright.core.found import Found
 from gameright.prove.diffprove import prove_diff
-from gameright.prove.ruleset import gate_off
+from gameright.prove.ruleset import gate_off, gate_off_by, measured_not_blocking
 from gameright.prove.surfacegate import (
     current_surface,
     quiet_for_surface,
@@ -89,6 +89,36 @@ class SurfaceReadTests(SurfaceCase):
         for surface, quiet in (("local", True), ("web", True), ("cloud", False), ("default", False)):
             with self.subTest(surface=surface), self.on(surface=surface):
                 self.assertIs(surface_quiet(self.root), quiet)
+
+
+class WrapNamingTests(SurfaceCase):
+    """The stood-down verdict line names the declaration
+    that stood the gate down (issues #1751, #1942): under
+    surface_config the surface declaration is named, never
+    a ruleset key that did not stand it down."""
+
+    def _found(self):
+        return Found(
+            lines=["OVER\tsrc/big.py\t200 over the cap"],
+            status="FAIL",
+            fields={"over": 1},
+        )
+
+    def test_an_unenforcing_surface_is_named(self):
+        with self.on(surface="local"):
+            self.assertEqual(gate_off_by(self.root, "file-cap"), "surface")
+            wrapped = measured_not_blocking(self._found(), "file-cap", self.root)
+        self.assertEqual(wrapped.status, "PASS")
+        self.assertIn(
+            "surface_config declaration in design/routes.yaml",
+            wrapped.lines[-1],
+        )
+        self.assertNotIn("prove ruleset declares", wrapped.lines[-1])
+
+    def test_an_enforcing_surface_stands_no_gate_down(self):
+        with self.on(surface="cloud"):
+            self.assertIsNone(gate_off_by(self.root, "file-cap"))
+            self.assertFalse(gate_off(self.root, "file-cap"))
 
 
 class StandaloneTests(SurfaceCase):

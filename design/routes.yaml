@@ -93,7 +93,12 @@ boot:
 # surface_config: per-surface enforcement settings. Size-cap
 # enforcement stands enabled only for the surfaces declared
 # below (today the Cloud shape's standing instances) and is
-# never shown to Local or Chat-only sessions. A surface named
+# never shown to Local or Chat-only sessions. This
+# declaration governs the size checks' enforcement wherever
+# it stands — the prove ruleset's `gate:` key (design/
+# prove_rules.yaml) is the fallback for a tree that declares
+# no surface_config, and decides nothing where this
+# declaration stands (issues #1942, #1751). A surface named
 # here that is not a boot path is an instance: its entry
 # carries inherits: naming the surface whose configured
 # protocol set it runs (issue #2049 — the derivation and its

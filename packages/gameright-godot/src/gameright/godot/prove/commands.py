@@ -54,7 +54,7 @@ def script_cap_cmd(ctx) -> tuple[str, dict]:
     # A save is an act, not a gate: the gate-off wrap stands
     # only on the read form (issue #1751).
     if not save_baseline and gate_off(_root(ctx), "script-cap"):
-        found = measured_not_blocking(found, "script-cap")
+        found = measured_not_blocking(found, "script-cap", _root(ctx))
     return _emit(ctx, found)
 
 

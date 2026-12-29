@@ -14,6 +14,34 @@ from .rules import _prove_rules_problem
 from .entry import _rules_entry
 
 
+def gate_off_by(root: Path, name: str) -> str | None:
+    """Which declaration stands check ``name``'s gate down
+    (issues #1751, #1942): "surface" where the tree's
+    surface_config declaration governs and this run's
+    surface does not enforce, "ruleset" where the tree
+    declares no surface_config and the entry's `gate: off`
+    stands it down, None where the gate stands. The one
+    composition the gate-off decision reads by and the verdict lines
+    that name the configuration read by, so a naming never
+    diverges from the decision it names."""
+    if name not in SIZE_CHECKS:
+        return None
+    from ..surfacegate import surface_enforces
+
+    enforces = surface_enforces(Path(root))
+    if enforces is not None:
+        # Per-surface enforcement (issue #1942): the
+        # surface_config declaration decides, and the
+        # tree-wide gate key stands only where no
+        # surface_config is declared.
+        return None if enforces else "surface"
+    rules, problem = prove_ruleset(root)
+    if problem or rules is None:
+        return None
+    entry = rules.get(name)
+    return "ruleset" if entry and entry.get("gate") == "off" else None
+
+
 def gate_off(root: Path, name: str) -> bool:
     """Whether the tree's ruleset stands check ``name``'s gate
     down (issue #1751): the entry's declared `gate: off`, read
@@ -24,34 +52,29 @@ def gate_off(root: Path, name: str) -> bool:
     blocking, never toward silence (the umbrella refuses over
     an unreadable ruleset outright; the standalone surfaces
     that consult this helper keep their standing verdicts
-    and simply never stand a gate down they cannot read)."""
-    if name in SIZE_CHECKS:
-        from ..surfacegate import surface_enforces
-
-        enforces = surface_enforces(Path(root))
-        if enforces is not None:
-            # Per-surface enforcement (issue #1942): the
-            # surface_config declaration decides, and the
-            # tree-wide gate key stands only where no
-            # surface_config is declared.
-            return not enforces
-    rules, problem = prove_ruleset(root)
-    if problem or rules is None:
-        return False
-    entry = rules.get(name)
-    return bool(entry and entry.get("gate") == "off")
+    and simply never stand a gate down they cannot read).
+    Where the tree declares surface_config, that declaration
+    decides instead (issue #1942) — the companion read
+    above states which
+    declaration stands the gate down."""
+    return gate_off_by(root, name) is not None
 
 
 SIZE_CHECKS = ("file-cap", "docs-size", "script-cap")
 
 
-def measured_not_blocking(found: Found, name: str) -> Found:
+def measured_not_blocking(found: Found, name: str, root: Path) -> Found:
     """``found`` with check ``name``'s gate stood down (issue
     #1751): the check's lines stand whole — the measurement
     is the record — and a closing line names the
     configuration that stands the gate down, so the green
     reads as off-by-configuration, never as a pass the check
-    earned or a failure skipped by hand. The status becomes
+    earned or a failure skipped by hand. The naming reads
+    through the companion read above: where the surface_config
+    declaration stood the gate down it is named, and only
+    where the ruleset's own key did is the key named — a
+    surface-governed stand-down never cites a key that did
+    not stand it down. The status becomes
     PASS and the fields carry the measured verdict beside
     the gate's state. A found that did not fail stands as it
     is: there is no failure for the gate to stand down. A
@@ -61,12 +84,22 @@ def measured_not_blocking(found: Found, name: str) -> Found:
     cannot judge at all still fails."""
     if found.status != "FAIL" or "error" in found.fields:
         return found
+    if gate_off_by(root, name) == "surface":
+        naming = (
+            "the surface_config declaration in "
+            "design/routes.yaml leaves this run's surface "
+            f"unenforcing for {name}"
+        )
+    else:
+        naming = (
+            "the tree's prove ruleset declares "
+            f"gate: off for {name} ({PROVE_RULES_FILE})"
+        )
     return Found(
         lines=[
             *found.lines,
             f"{name}: the failure above is measured, not "
-            f"blocking — the tree's prove ruleset declares "
-            f"gate: off for {name} ({PROVE_RULES_FILE}), so "
+            f"blocking — {naming}, so "
             "the check stands off by configuration, not "
             "skipped by hand; its measurements stand as "
             "reported.",
