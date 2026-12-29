@@ -18,10 +18,10 @@ Do not copy the owner's `gh` login onto your machine, and
 do not copy yours onto their host. Their GitHub access
 stays on their host. Your publish does not need it.
 
-Verify: the publish answers — a `seq` from a journal
-serve, or the writes from a domain serve.
+Verify: the publish answers — the writes from the domain
+serve.
 `GET <endpoint>/state?initial=1` shows your desk and your
 worker. You have no copy of their login, and no file from
 their deployment directory. If the event is not in
 the state answer, stop. Do not publish further into a
-journal you cannot read back.
+chain you cannot read back.

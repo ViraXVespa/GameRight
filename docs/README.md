@@ -12,7 +12,7 @@ server does is in [core.md](core.md).
 
 ## Start here
 
-- [signal-setup-guide.md](signal-setup-guide.md), [signal-grok-cli-setup.md](signal-grok-cli-setup.md), [signal-grok-self-setup.md](signal-grok-self-setup.md) — Signal setup guides.
+- [signal-grok-cli-setup.md](signal-grok-cli-setup.md), [signal-grok-self-setup.md](signal-grok-self-setup.md) — Signal setup guides.
 
 - [what-is-gameright.md](what-is-gameright.md) — what
   GameRight is, and why it exists: the concept in one page.

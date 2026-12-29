@@ -15,7 +15,7 @@ The signal system is one shared surface the surfaces inhabit, interacting howeve
 - **Two movement doors**: `signal publish` is the outside HTTP/CLI door (`POST /events` under a surface's credential, `--worker`); `signal emit` is the deployment-local wrapper appending to the shared-disk emissions file.
 - **The adapter boundary**: what is one is the layer's side of the boundary — the normalization, the sink, the notice shape; the surface's side of its adapter is shaped by where the surface lives (a local surface reads its own machine's store directly; a cloud surface has no local store to read, and its records move by the remote form — signed egress and the serve's observation route).
 - **The Author is the owner, not an actor in the chain**: the Author is the GitHub user and repo owner. Her acts — comments, merges, closures, rulings — enter the chain through the GitHub ingress as the owner's acts. She is not a desk, not a worker, and not a wake consumer, and no derivation routes work to her as a queue; her authority stands outside the chain's form taxonomy — a form may answer to her word, it never enumerates it as one of its values. Escalations terminate at main as her router, and what reaches her reaches her as the owner's ruling, complete, never as a desk's blocked traffic.
-- **One-shot setup guides** live outside the harness in `docs/`: [signal-setup-guide.md](../docs/signal-setup-guide.md), [signal-grok-cli-setup.md](../docs/signal-grok-cli-setup.md), [signal-grok-self-setup.md](../docs/signal-grok-self-setup.md).
+- **One-shot setup guides** live outside the harness in `docs/`: [signal-grok-cli-setup.md](../docs/signal-grok-cli-setup.md), [signal-grok-self-setup.md](../docs/signal-grok-self-setup.md).
 
 ## Jobs
 

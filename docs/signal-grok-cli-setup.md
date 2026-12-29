@@ -1,14 +1,15 @@
 # Signal: Grok CLI on your own chain
 
-The signal system a new setup stands up is the domain system,
-the current generation; the journal form is the prior
-generation, standing for deployments that have not cut over.
-Corner 2, the one corner that stands a chain up, says which
-is which.
+The signal system a new setup stands up is the domain
+system. Corner 2 is the one corner that stands a chain up,
+in that form.
 
-For a Grok CLI desk joining a signal chain. This page is
-the local-agent sibling of
-[signal-setup-guide.md](signal-setup-guide.md). It is not
+For a Grok CLI desk joining a signal chain. The stand-up
+corner 2 walks follows the setup command's own printed
+steps (`gameright signal setup` with no arguments prints
+them); the shipped surface's account stands in
+[signal-setup-shipped-surface.md](../design/signal-setup-shipped-surface.md).
+It is not
 [signal-grok-self-setup.md](signal-grok-self-setup.md).
 That page is Grok Bot: an outside actor, reported-path-only,
 no session files the house can read. CLI and Bot are two

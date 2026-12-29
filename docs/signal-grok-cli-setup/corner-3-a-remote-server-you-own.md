@@ -33,8 +33,8 @@ one is needed. This desk's sign-in and the GitHub access
 token are different things. The publish does not use the
 GitHub access token.
 
-Verify: each publish answers — a `seq` from a journal
-serve, or the writes from a domain serve.
+Verify: each publish answers — the writes from the
+domain serve.
 `GET <endpoint>/state?initial=1` (no credential; the route is
 public) shows desk Grok CLI and worker
 `grok-cli-enroll`. On the host, if you installed the
