@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+The signal page now states a stale seat as stale (issue #1950). The worker rows the serve composes have carried the stale standing — the flag, its moment, the quiet's kind and object — since the layer learned to state it, and the scene's node dimmed for it; but the worker's state word, which the card's head prints and the desk's state derives from, read "working" for every open worker, and the worker's card named flag stops, job holders, and read-only workers while never stating the stale standing in its own lines. The state word for a stale open worker is now "stale", in the same class the node's own state already used; the card states the standing in the flag stop's paragraph form — the quiet's duration from its stamp and the quiet's ground, or the ground's absence stated plainly where the row carries none; and the Work panel's standing list states the stale standing beside the seat's name in the same form. A desk of quiet seats no longer reads as working, on the card, in the panel, or in the desk's derived state.
