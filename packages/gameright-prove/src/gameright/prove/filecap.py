@@ -59,19 +59,24 @@ from .baselines import (
 
 
 def _typed_files(root: Path, roots: list[str], exts: tuple[str, ...]) -> list[Path]:
-    """Files of one type the repository carries, sorted.
+    """Files of one type under the tree's code roots, sorted.
 
-    Every carried file of the type counts, wherever it lives
-    (tools/, benchmarks/, a root tests/), and an ignored file
-    such as a build copy never does (issue #1942). Where git
+    The universe is the code roots, full stop (issue #1989):
+    where git can list the tree, the carried files inside the
+    roots stand as the enumeration — an ignored file such as a
+    build copy never counts (issue #1942) — and a carried file
+    outside the roots is not this check's to judge. Where git
     cannot list the tree, the walk over the code roots stands
     as before."""
     carried = repo_files(root)
     if carried is not None:
+        prefixes = tuple(rel_root.strip("/") + "/" for rel_root in roots)
         return sorted(
             root / rel
             for rel in carried
-            if rel.lower().endswith(exts) and (root / rel).is_file()
+            if rel.lower().endswith(exts)
+            and rel.startswith(prefixes)
+            and (root / rel).is_file()
         )
     out: list[Path] = []
     for rel_root in roots:
