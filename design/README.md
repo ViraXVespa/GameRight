@@ -47,6 +47,8 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `decoupling-the-surfaces.md` | current plan | how each generated surface decouples — what its PR carries, where its generation is performed, and the one named exception |
 | `decoupling.md` | current plan | why a pull request carries no generated global state, where generated surfaces are produced, and what a landing may and may not pay for — the generated-surfaces architecture |
 | `doc-refactor.md` | current plan | splitting or refolding an oversized design doc; migrating a legacy manual from `docs/` into `design/`; updating `design/README.md` or `design/routes.yaml` |
+| `doc-system-carry-over.md` | record | the design-docs carry-over inventory — the design-doc gap half, and what the Design Inbox consumer requires |
+| `doc-system-carry-over-checks.md` | record | the carry-over inventory's first half — the demo's checks and gates set against the current machinery |
 | `doc-system-code-map-and-guards.md` | current plan | the code map's design, the bounded write batch, the drift guard, or log pruning |
 | `doc-system-design-docs.md` | current plan | the design database's own form — facades and siblings, scaffolding, tasks, and tunables |
 | `doc-system-roadmap.md` | current plan | the roadmap system's design — its source file, modes, axes, renders, and diagnosis |

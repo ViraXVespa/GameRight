@@ -28,3 +28,5 @@ One member of the group is not this package's: `gameright doc changelog` is core
 | The design-document system | [doc-system-design-docs.md](doc-system-design-docs.md) |
 | The roadmap machinery | [doc-system-roadmap.md](doc-system-roadmap.md) |
 | The code map and the guards | [doc-system-code-map-and-guards.md](doc-system-code-map-and-guards.md) |
+| The design-docs carry-over inventory | [doc-system-carry-over.md](doc-system-carry-over.md) |
+| The carry-over inventory: the demo's checks and gates | [doc-system-carry-over-checks.md](doc-system-carry-over-checks.md) |
