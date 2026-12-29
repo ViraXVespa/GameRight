@@ -75,25 +75,25 @@ class PublicDocumentComposer:
 
 class DomainServeHealth:
     def note_sample(self, at: float, viewers: int, document: dict) -> None:
-        """One state read's sample row, in the domain
-        samples table's form (the view's series restarts
-        at the cut; the old series stands in the archived
-        store). A failed sample never fails the read.
+        """One sample row, in the domain samples table's
+        form (the view's series restarts at the cut; the
+        old series stands in the archived store). A
+        failed sample never fails its caller.
 
         The figures are the standing figures the
         monitors state (GR #1818, the truth pass): the
-        workers standing open under a parent, and the
-        desks they stand under — the same set the page's
-        own counts bind — not the document's whole-table
-        extents. (Rows written before that cure carry
-        the extents they were written with; the series
-        shows the correction as the step it was.)"""
+        workers standing open, and the desks they stand
+        under — the same set the page's own counts bind
+        (GR #2008: the standing set, roots placed as
+        roots) — not the document's whole-table extents.
+        (Rows written before those cures carry the
+        figures they were written with; the series shows
+        the corrections as the steps they were.)"""
         state = document.get("state") or {}
         workers = state.get("workers") or []
-        placed = [row for row in workers
-                  if row.get("standing") == "open"
-                  and row.get("parent_id") is not None]
-        desks = {row.get("desk_name") for row in placed
+        standing = [row for row in workers
+                    if row.get("standing") == "open"]
+        desks = {row.get("desk_name") for row in standing
                  if row.get("desk_name")}
         try:
             db = self._connect()
@@ -101,7 +101,7 @@ class DomainServeHealth:
                 db.execute(
                     "INSERT INTO samples (at, viewers, desks, workers,"
                     " users) VALUES (to_timestamp(%s), %s, %s, %s, %s)",
-                    (at, viewers, len(desks), len(placed), viewers))
+                    (at, viewers, len(desks), len(standing), viewers))
                 db.commit()
             finally:
                 db.close()
