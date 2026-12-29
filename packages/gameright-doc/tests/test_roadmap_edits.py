@@ -97,7 +97,7 @@ class EditTests(TreeCase):
         self.assertNotIn(b"\n", raw.replace(b"\r\n", b""))
 
     def test_list_and_show(self):
-        found = self.roadmap("list")
+        found = self.roadmap("list", all=True)
         self.assertEqual(found.status, "PASS")
         self.assertIn("M1 — Core: the foundation: 1 of 1 done (Done)", found.lines)
         self.assertTrue(any("second-piece" in ln for ln in found.lines))

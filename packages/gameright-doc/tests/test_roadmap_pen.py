@@ -115,8 +115,9 @@ class PenCountTests(TreeCase):
         self.assertIn("2 in the holding pen (1 done)", listed.lines[0])
         self.assertEqual(listed.fields["pen"], 2)
         self.assertEqual(listed.fields["pen_done"], 1)
-        # The list's pen enumeration still shows every item.
-        self.assertIn("  done: pen-done — Pen done (done)", listed.lines)
+        # The whole list's pen enumeration still shows every item.
+        whole = self.roadmap("list", all=True)
+        self.assertIn("  done: pen-done — Pen done (done)", whole.lines)
 
         shown = self.roadmap("show")
         self.assertIn("holding pen: 2 open (1 done)", shown.lines)

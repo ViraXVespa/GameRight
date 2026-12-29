@@ -3,7 +3,8 @@
 Read before you write:
 
 ```bash
-gameright doc roadmap list          # the whole plan, groups and items
+gameright doc roadmap list          # the standing summary: counts per state, one line per group, the pen and stretch as counts
+gameright doc roadmap list --all    # the whole plan, groups and every open item
 gameright doc roadmap show --id first-piece   # one item or group, in full
 gameright doc roadmap show          # the roadmap itself: mode, counts, pace
 gameright doc roadmap check         # source valid? renders current?

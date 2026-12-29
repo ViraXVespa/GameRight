@@ -87,8 +87,8 @@ class StretchTests(TreeCase):
         remains = doc.split("## What remains", 1)[1].split("## Stretch", 1)[0]
         self.assertNotIn("Bonus piece", remains)
         # list: header counts the plan, stretch named in the header
-        # and listed in its own section.
-        listed = self.roadmap("list")
+        # and listed in its own section in the whole read.
+        listed = self.roadmap("list", all=True)
         self.assertIn("2 items, 0 done, 3 stretch beyond the plan",
                       listed.lines[0])
         self.assertIn("Stretch — beyond the plan", listed.lines)
