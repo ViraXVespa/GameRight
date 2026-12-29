@@ -1657,11 +1657,7 @@ jobs:
                       continue
                   if cand.get("conclusion") != "success":
                       continue
-                  commit = gh_json(f"repos/{REPO}/commits/{cand['head_sha']}")
-                  if not isinstance(commit, dict):
-                      return down("A prior run's head could not be read.")
-                  cparents = [p.get("sha") for p in commit.get("parents", [])]
-                  if len(cparents) < 2 or cparents[1] != prev_head:
+                  if cand.get("head_sha") != prev_head:
                       continue
                   jobs = gh_json(
                       f"repos/{REPO}/actions/runs/{cand['id']}/jobs?per_page=100"
