@@ -34,6 +34,15 @@ direction that costs the next seat its read.
    cites it. A remainder is named standing, with its
    ground; a clause the landing does not meet is named
    unmet, never smoothed into the summary.
+   Where the deliverable is a surface a person looks
+   at, the record carries the judged look: the seat's
+   judgment of the whole render against the surface's
+   purpose — glanceable, legible at the size its viewer
+   reads it, every drawn element explainable by that
+   viewer — stated as a judgment beside the counts and
+   specimens it does not replace. The form's definition
+   stands in the loop's Prove passage
+   ([guip.md](../../protocol/guip.md)).
 3. **The gates and the verdict route, stated exactly.**
    The cheap half run locally (the static gates, from the
    seat's slot install) and the heavy half read on the
@@ -84,6 +93,14 @@ record, its acceptance met whole, clause by clause.
   every later reader, and stale the moment the tree
   moves. The comment carries the address; the proof
   stands at it.
+- **The counts standing as a page's proof.** A visual
+  landing whose record reports the figures — the counts
+  against the document, the specimens green — and no
+  judgment of the picture: the proof read the numbers
+  and never looked, and the surface's failure reaches
+  the Author's eyeball unpriced. GR #2680's landing is
+  the type case: every figure true, the scene nonsense
+  as a picture, no seat having looked.
 - **The drip.** An act's record split across a drip of
   partial comments — the pricing in one, the landing in
   another, the correction in a third — so no single read
