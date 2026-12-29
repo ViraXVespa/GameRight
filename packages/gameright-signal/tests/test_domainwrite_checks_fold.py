@@ -150,6 +150,31 @@ class FoldDerivedTests(unittest.TestCase):
         self.assertEqual(
             record["tests"]["555"]["conclusion"], "success")
 
+    def test_an_entry_never_adopts_a_known_suite_slot(self):
+        # The P5b re-run's first read (GR #2593): the
+        # record's lone standing slot is the dispatch
+        # suite's queued run; the re-read's entry for
+        # the name is the first suite's settled run.
+        # The entry lands in its own slot — the
+        # standing run's slot, id, and start are not
+        # its to take.
+        record = fold_run({}, "tests", _fact(
+            state="queued", conclusion=None, suite=222,
+            run_id=2003, started="2026-12-29T08:54:48Z",
+            updated="2026-12-29T08:54:48Z"))
+        record = fold_derived(record, "tests", {
+            "state": "completed", "conclusion": "failure",
+            "updated_at": "2026-12-29T09:14:40Z",
+            "head_sha": "a907baf68", "started_at": "",
+            "suite": 111, "run_id": None,
+            "derived": "staleness re-read"})
+        self.assertEqual(sorted(record["tests"]), ["111", "222"])
+        standing = record["tests"]["222"]
+        self.assertEqual(standing["state"], "queued")
+        self.assertEqual(standing["run_id"], 2003)
+        self.assertEqual(
+            record["tests"]["111"]["conclusion"], "failure")
+
     def test_a_stale_derived_entry_is_refused(self):
         record = fold_run({}, "tests", _fact(
             updated="2026-12-29T07:40:00Z"))
