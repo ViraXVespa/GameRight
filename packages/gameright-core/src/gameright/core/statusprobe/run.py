@@ -19,7 +19,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..found import Found, _root
-from . import execute, records
+from . import claimsprobes, execute, records
+from .flight import Flight
 
 
 def _iso(moment: datetime) -> str:
@@ -35,8 +36,8 @@ def _cli() -> str:
 
 
 _RUNNERS = {
-    "P1": execute.run_p1,
-    "P2": execute.run_p2,
+    "P1": claimsprobes.run_p1,
+    "P2": claimsprobes.run_p2,
     "P3": execute.run_p3,
     "P4": execute.run_p4,
 }
@@ -78,7 +79,7 @@ def run_probes(
         and (not wanted or probe["id"] in wanted)
         and (probe["id"] != "P5" or pr_number)
     ]
-    flight = execute.Flight(
+    flight = Flight(
         root, requester,
         deployment or Path("."), agent, worker,
     )
