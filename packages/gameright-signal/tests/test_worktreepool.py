@@ -159,6 +159,15 @@ class SlotFormTests(unittest.TestCase):
         self.assertEqual(config.repo("GameRight").seats, 5)
         self.assertEqual(config.repo("GameRight").stock, 5)
 
+    def test_a_missing_workspace_root_refuses_in_plain_words(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "no-such-workspace"
+            with self.assertRaises(
+                    worktreepool.PoolRefusal) as raised:
+                worktreepool.load_config(None, missing)
+        self.assertIn(str(missing), str(raised.exception))
+        self.assertIn("--workspace", str(raised.exception))
+
 
 class CarriedPoolTests(unittest.TestCase):
     def setUp(self):

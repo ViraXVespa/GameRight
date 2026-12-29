@@ -102,6 +102,13 @@ def default_config(workspace: str | Path) -> PoolConfig:
     primary clone at the workspace root pools under
     the library bucket ``worktrees/<repo>``."""
     root = Path(workspace).expanduser()
+    if not root.is_dir():
+        raise PoolRefusal(
+            f"the workspace root {root} does not stand: "
+            f"there is no directory there to pool clones "
+            f"from — name a standing workspace root (the "
+            f"--workspace flag on the calling command), or "
+            f"create the directory first")
     repos: dict[str, RepoPool] = {}
     for clone in sorted(root.iterdir()):
         if clone.is_dir() and (clone / ".git").exists():
