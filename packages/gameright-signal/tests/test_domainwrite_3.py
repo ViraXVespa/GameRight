@@ -82,6 +82,75 @@ class DomainWritePostgres_part2:
             "merged")
         self.assertEqual(self._count("pull_requests"), 1)
 
+    def test_pull_request_opening_standings_fold_from_the_read(self):
+        """GR #2534, leg 2's write leg: the draft and
+        armed standings fold from the record the
+        upsert already consumes — the delivery's own
+        draft, the read's auto_merge — and the armed
+        fact carries the instant it was read standing,
+        so a later disarm reads as its own movement
+        against it."""
+        pr = self._pr()
+        pr["draft"] = True
+        pr["auto_merge"] = None
+        self.writer.github_webhook(
+            "pull_request", _payload("opened", pull_request=pr))
+        row = self._one(
+            "SELECT draft, armed, armed_at FROM pull_requests"
+            " WHERE number = 1771")
+        self.assertEqual(row, (True, False, None))
+        # The arming lands on a later read: the armed
+        # standing stands, stamped with the record's
+        # own moment.
+        pr = self._pr()
+        pr["auto_merge"] = {"enabled_by": {"login": "seat"}}
+        pr["updated_at"] = "2026-12-22T09:05:00Z"
+        self.writer.github_webhook(
+            "pull_request", _payload("synchronize", pull_request=pr))
+        row = self._one(
+            "SELECT draft, armed, armed_at FROM pull_requests"
+            " WHERE number = 1771")
+        self.assertEqual(row[0], False)
+        self.assertEqual(row[1], True)
+        self.assertEqual(
+            row[2].strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "2026-12-22T09:05:00Z")
+        # The disarm: the standing falls, the instant
+        # it last stood stands — the movement reads
+        # against it, not over it.
+        pr = self._pr()
+        pr["auto_merge"] = None
+        pr["updated_at"] = "2026-12-22T11:05:00Z"
+        self.writer.github_webhook(
+            "pull_request", _payload("synchronize", pull_request=pr))
+        row = self._one(
+            "SELECT armed, armed_at FROM pull_requests"
+            " WHERE number = 1771")
+        self.assertEqual(row[0], False)
+        self.assertEqual(
+            row[1].strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "2026-12-22T09:05:00Z")
+
+    def test_a_record_carrying_neither_fact_leaves_the_standings(self):
+        """A read that states nothing about the draft
+        or the arming — the issues endpoint's item is
+        the standing shape — manufactures no standing:
+        both facts stand where the last stating read
+        left them."""
+        pr = self._pr()
+        pr["draft"] = True
+        pr["auto_merge"] = {"enabled_by": {"login": "seat"}}
+        self.writer.github_webhook(
+            "pull_request", _payload("opened", pull_request=pr))
+        bare = self._pr()
+        del bare["draft"]
+        self.writer.github_webhook(
+            "pull_request", _payload("synchronize", pull_request=bare))
+        row = self._one(
+            "SELECT draft, armed FROM pull_requests"
+            " WHERE number = 1771")
+        self.assertEqual(row, (True, True))
+
     def test_check_run_fact_merges_onto_the_pr_row(self):
         self.writer.github_webhook(
             "pull_request", _payload("opened", pull_request=self._pr()))
