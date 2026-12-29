@@ -186,11 +186,18 @@ def run_suite(
     stream=None,
     environ: dict[str, str] | None = None,
     modules: list[str] | None = None,
+    module_times: bool = False,
 ) -> int:
     """Run one suite in a fresh discover child; on failure, emit
     the summary last. Returns the child's exit code (0 pass; a
     signal death reports as 1). With ``modules``, the child runs
-    those modules instead, its directory on the path."""
+    those modules instead, its directory on the path. With
+    ``module_times`` the modules child is the timing form
+    (``gameright.core.suiteshardchild``), which prints each
+    module's seconds after the run — the record the board
+    re-earn's seconds form prices from (issue #2539); the
+    run's grammar and exit form are unittest's own either
+    way."""
     if stream is None:
         stream = sys.stderr
     if environ is None:
@@ -208,7 +215,11 @@ def run_suite(
                 stream.write(f"{label}: every module is held by the platform sweep.\n")
                 return 0
     if modules is not None:
-        argv = [sys.executable, "-m", "unittest", *modules]
+        if module_times:
+            argv = [sys.executable, "-m",
+                    "gameright.core.suiteshardchild", *modules]
+        else:
+            argv = [sys.executable, "-m", "unittest", *modules]
         child_env = dict(environ)
         prior = child_env.get("PYTHONPATH", "")
         child_env["PYTHONPATH"] = start_dir + (os.pathsep + prior if prior else "")
@@ -345,6 +356,13 @@ def main(argv: list[str] | None = None) -> int:
         help="a file naming one module of the suite per line; "
         "run those, not discovery",
     )
+    parser.add_argument(
+        "--module-times",
+        action="store_true",
+        help="with --modules-from, run the modules through "
+        "the timing child, which prints each module's "
+        "seconds after the run (issue #2539)",
+    )
     args = parser.parse_args(argv)
     if not Path(args.start_dir).is_dir():
         print(
@@ -361,6 +379,7 @@ def main(argv: list[str] | None = None) -> int:
         top_level_dir=args.top_level_dir,
         label=args.label,
         modules=modules,
+        module_times=args.module_times,
     )
 
 

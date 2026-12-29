@@ -32,6 +32,7 @@ from gameright.core.suiteshard import (
 from gameright.core.suiteshardemit import (
     board_shard_lines,
     board_shard_membership,
+    board_shard_module_seconds,
     emit_weights,
     emit_weights_from_board,
 )
@@ -249,6 +250,26 @@ class RunShardsTests(unittest.TestCase):
             self.assertTrue(texts[2].startswith(
                 "Shard modules 3/3: test_two\n"))
 
+    def test_each_shards_text_carries_its_modules_seconds(self):
+        # Issue #2539: the shard child is the timing form, so
+        # each shard's text carries one seconds line per
+        # module it ran — the record the board re-earn's
+        # seconds form prices per module from, where the
+        # membership line alone could price only the pile.
+        with tempfile.TemporaryDirectory() as tmp:
+            suite = self._suite(tmp)
+            exit_code, texts = run_shards(
+                str(suite),
+                ["test_one", "test_two", "test_three"],
+                3, {}, label="fixture", environ=self._environ(tmp),
+            )
+            self.assertEqual(exit_code, 1)
+            joined = "".join(texts)
+            self.assertEqual(joined.count("Shard module seconds:"), 3)
+            self.assertIn("Shard module seconds: test_one ", texts[0])
+            self.assertIn("Shard module seconds: test_three ", texts[1])
+            self.assertIn("Shard module seconds: test_two ", texts[2])
+
     def test_details_directory_passes_through_to_the_shards(self):
         # Issue #2107: a caller-named details directory reaches
         # the shard children untouched — the failing shard's
@@ -334,6 +355,34 @@ def _board_log_with_membership(shards, suite: str = "pkg") -> str:
             f"2026-01-01T00:02:00.0000000Z Ran {tests} tests "
             f"in {seconds}s")
         lines.append("2026-01-01T00:02:00.1000000Z OK")
+    lines.append("2026-01-01T00:03:00.0000000Z ##[endgroup]")
+    return "\n".join(lines)
+
+
+def _board_log_with_seconds(shards, suite: str = "pkg") -> str:
+    """A board log whose sharded group carries, after each
+    shard's Ran line, that shard's module seconds lines
+    (issue #2539): shards are (modules, tests, seconds,
+    module_seconds) quadruples in shard order, the seconds
+    lines in the timing child's sorted order."""
+    lines = [
+        f"2026-01-01T00:01:00.0000000Z ##[group]Suite: {suite} "
+        f"(packages/{suite}/tests) — sharded (ran concurrently)",
+    ]
+    total = len(shards)
+    for idx, (modules, tests, seconds, module_seconds) in enumerate(shards):
+        lines.append(
+            "2026-01-01T00:01:30.0000000Z "
+            f"Shard modules {idx + 1}/{total}: {' '.join(modules)}")
+        lines.append(
+            f"2026-01-01T00:02:00.0000000Z Ran {tests} tests "
+            f"in {seconds}s")
+        lines.append("2026-01-01T00:02:00.1000000Z OK")
+        for module in sorted(module_seconds):
+            lines.append(
+                "2026-01-01T00:02:00.2000000Z "
+                f"Shard module seconds: {module} "
+                f"{module_seconds[module]}")
     lines.append("2026-01-01T00:03:00.0000000Z ##[endgroup]")
     return "\n".join(lines)
 
@@ -555,6 +604,136 @@ class BoardEmitTests(unittest.TestCase):
                 "test_three": 60.0})
             table = json.loads(out.read_text(encoding="utf-8"))
             self.assertNotIn("shard membership", table["source"])
+
+    def test_board_shard_module_seconds_reads_the_group(self):
+        log = _board_log_with_seconds([
+            (["test_two"], 9, 150.0, {"test_two": 10.0}),
+            (["test_one", "test_three"], 5, 25.0,
+             {"test_one": 60.0, "test_three": 30.0}),
+        ])
+        self.assertEqual(
+            board_shard_module_seconds(log, "pkg"),
+            [{"test_two": 10.0},
+             {"test_one": 60.0, "test_three": 30.0}])
+        self.assertEqual(
+            board_shard_module_seconds(log, "other"), [])
+        # A group whose seconds lines stand in only one
+        # shard's segment is a partial record: no record
+        # for this form.
+        partial = _board_log_with_seconds([
+            (["test_two"], 9, 150.0, {"test_two": 10.0}),
+            (["test_one", "test_three"], 5, 25.0, {}),
+        ])
+        self.assertEqual(board_shard_module_seconds(partial, "pkg"), [])
+
+    def test_emit_from_board_prices_modules_by_their_own_seconds(self):
+        # Issue #2539: test_two's pile ran 150s, but its own
+        # seconds are 10 — the seconds form prices the
+        # module, not the pile (the membership form on the
+        # same log prices test_two at 150.0). The member
+        # seconds total the dealt total (100), so the
+        # normalization is 1 and the prices are the seconds
+        # themselves.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_seconds([
+                    (["test_two"], 9, 150.0, {"test_two": 10.0}),
+                    (["test_one", "test_three"], 5, 25.0,
+                     {"test_one": 60.0, "test_three": 30.0}),
+                ]))])
+            self.assertEqual(weights, {
+                "test_one": 60.0, "test_two": 10.0,
+                "test_three": 30.0})
+            table = json.loads(out.read_text(encoding="utf-8"))
+            self.assertIn("module seconds", table["source"])
+            self.assertIn("run-a", table["source"])
+            self.assertEqual(table["board_suite_seconds"], 100.0)
+
+    def test_emit_from_board_seconds_normalize_to_the_tables_total(self):
+        # The log's mass is twice the table's: every price
+        # is the module's seconds at the table's scale.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_seconds([
+                    (["test_two"], 9, 300.0, {"test_two": 20.0}),
+                    (["test_one", "test_three"], 5, 50.0,
+                     {"test_one": 120.0, "test_three": 60.0}),
+                ]))])
+            self.assertEqual(weights, {
+                "test_one": 60.0, "test_two": 10.0,
+                "test_three": 30.0})
+
+    def test_emit_from_board_seconds_average_geometrically(self):
+        # A module priced from two logs takes the geometric
+        # mean of its normalized seconds in each.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_seconds([
+                    (["test_two"], 9, 150.0, {"test_two": 10.0}),
+                    (["test_one", "test_three"], 5, 25.0,
+                     {"test_one": 60.0, "test_three": 30.0}),
+                ])),
+                 ("run-b", _board_log_with_seconds([
+                     (["test_two"], 9, 90.0, {"test_two": 30.0}),
+                     (["test_one", "test_three"], 5, 40.0,
+                      {"test_one": 20.0, "test_three": 10.0}),
+                 ]))])
+            # Run-b's member seconds total 60 against the
+            # dealt 100: test_two sqrt(10 * 50), test_one
+            # sqrt(60 * 100/3), test_three sqrt(30 * 50/3).
+            self.assertEqual(weights, {
+                "test_one": 44.7, "test_two": 22.4,
+                "test_three": 22.4})
+
+    def test_emit_from_board_seconds_outsider_line_unpriced(self):
+        # A seconds line naming a module outside the shard's
+        # membership stands in the record unpriced, and a
+        # member the lines never name keeps its prior price.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_seconds([
+                    (["test_two"], 9, 150.0,
+                     {"test_two": 10.0, "test_outside": 500.0}),
+                    (["test_one", "test_three"], 5, 25.0,
+                     {"test_one": 60.0}),
+                ]))])
+            # The priced seconds total 70 against the dealt
+            # 100; test_three stands at its prior 20.0.
+            self.assertEqual(weights, {
+                "test_one": 85.7, "test_two": 14.3,
+                "test_three": 20.0})
+
+    def test_emit_from_board_partial_seconds_price_from_membership(self):
+        # Seconds lines in one shard's segment only: the
+        # seconds form stands aside and the membership form
+        # prices the log, exactly as a log printed before
+        # the lines stood.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture(tmp)
+            out = root / "shard-weights.json"
+            weights = emit_weights_from_board(
+                str(root / "tests"), out,
+                [("run-a", _board_log_with_seconds([
+                    (["test_two"], 9, 150.0, {"test_two": 10.0}),
+                    (["test_one", "test_three"], 5, 25.0, {}),
+                ]))])
+            self.assertEqual(weights, {
+                "test_one": 17.9, "test_two": 150.0,
+                "test_three": 7.1})
+            table = json.loads(out.read_text(encoding="utf-8"))
+            self.assertIn("shard membership", table["source"])
 
 
 if __name__ == "__main__":
