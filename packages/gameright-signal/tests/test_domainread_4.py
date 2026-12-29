@@ -163,7 +163,13 @@ class DomainReadPostgres_part3:
         # grounds, and the census counts the conditions
         # by class.
         refresher = self._refresher()
-        domainread.refresh_presentation(refresher.db, ["workers"])
+        # The refresh names the tables this specimen's
+        # writes touched — the keys the channel itself
+        # would carry for them (GR #2551: the refresh
+        # scopes to its keys).
+        domainread.refresh_presentation(
+            refresher.db,
+            ["workers", "assignments", "reconciler_corrections"])
         drawn = domainread.read_state(self.db)
         self.assertEqual(
             {(c["condition"], c["key"])
