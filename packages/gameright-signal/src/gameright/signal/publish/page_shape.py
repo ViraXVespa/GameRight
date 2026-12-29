@@ -19,7 +19,7 @@ public read is that row and a send.
 from __future__ import annotations
 
 _WORKER_FIELDS = (
-    "id", "name", "standing", "parent_id", "desk_name",
+    "id", "name", "kind", "standing", "parent_id", "desk_name",
     "current_item", "last_movement", "stale", "stale_since",
     "quiet_kind", "quiet_object", "door",
 )

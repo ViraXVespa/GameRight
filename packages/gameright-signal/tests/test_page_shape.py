@@ -132,7 +132,8 @@ class PageShapeTests(unittest.TestCase):
         self.assertEqual(projected["envelope"], "signaling-state/1")
         self.assertEqual(projected["presentation"], {"generation": 7})
         self.assertEqual(projected["state"]["workers"], [{
-            "id": 1, "name": "seat-1", "standing": "open",
+            "id": 1, "name": "seat-1", "kind": "seat",
+            "standing": "open",
             "parent_id": 2, "desk_name": "GameRight",
         }])
         self.assertEqual(projected["state"]["issues"], [{
@@ -154,7 +155,6 @@ class PageShapeTests(unittest.TestCase):
             "groupings", "relations", "journal", "desks",
         ):
             self.assertNotIn(panel, projected["state"])
-        self.assertNotIn("kind", projected["state"]["workers"][0])
         self.assertNotIn("body", projected["state"]["issues"][0])
 
     def test_a_missing_answer_projects_to_an_empty_state(self):
@@ -211,7 +211,12 @@ class ServedStateTests(unittest.TestCase):
         self.assertEqual(body["envelope"], "signaling-state/1")
         self.assertNotIn("wake_entries", body["state"])
         self.assertNotIn("worktrees", body["state"].get("resources", {}))
-        self.assertNotIn("kind", body["state"]["workers"][0])
+        # The worker row's kind stands in the page shape
+        # (GR #2669): the layer's desk fact, which the
+        # page's Desks figure reads — carried deliberately,
+        # where the credentialed read carries it beside
+        # the panels the public shape withholds.
+        self.assertEqual(body["state"]["workers"][0]["kind"], "seat")
         self.assertNotIn("body", body["state"]["issues"][0])
         self.assertEqual(self.domain.samples, 1)
 
