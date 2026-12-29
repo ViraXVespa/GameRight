@@ -42,9 +42,7 @@ class _MetadataLessDist:
 
     @property
     def metadata(self):
-        import importlib.metadata as metadata_module
-
-        raise metadata_module.MetadataNotFound(
+        raise judge._MetadataNotFound(
             "No package metadata was found."
         )
 
@@ -89,7 +87,7 @@ class DistRecordMergeTests(unittest.TestCase):
 
     def test_a_metadata_less_sighting_does_not_break_the_census(self):
         # A metadata-less dist-info standing on the path — the
-        # shape test_judge_4's moved-landscape test plants — must
+        # shape the moved-landscape specimen plants — must
         # not break the census whole on Python 3.15, where the
         # metadata read raises instead of returning an empty
         # message: the sighting names no candidate and is

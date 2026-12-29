@@ -46,6 +46,7 @@ from .records import (
     ABOUT_HANDLER,  # noqa: F401
     DistRecord,  # noqa: F401
     Judge,  # noqa: F401
+    _MetadataNotFound,  # noqa: F401
     _direct_url_root,  # noqa: F401
     _editable_root,  # noqa: F401
     _is_under,  # noqa: F401
