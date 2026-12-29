@@ -1,5 +1,0 @@
-bump: patch
-ship: yes
-kind: fixed
-
-The signal page now places every standing worker (issue #2008). The page's domain fold, its prepared counts, and its Work panel each skipped every worker whose row names no parent, so the page drew only the parented seats and stated their count — on the live record of the filing's evening, six stale seats and DESKS 1, while some fifty live root seats stood invisible. The contract question the card posed is answered in the fold's form: the serve already composes the desk tier where the layer carries parentage, and the projection already carries the desk name and the parent id the placement derives from — a root is a standing worker whose parent the record does not name, and the page now places it at the desk its own row names, as a root of that desk, inventing no parentage. The fold, the counts, and the Work panel admit open root workers, and the counts state the standing set the fold places. Rows whose desk attach never landed in the layer stand at the desks their own rows name — the record's statement, drawn as it stands.
