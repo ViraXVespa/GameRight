@@ -12,7 +12,7 @@ This page is a human overview only; it is not a second rule book. The operative 
 
 ## At a glance
 
-- **Gather**: read the assignment once and expand the slice packet (`gameright slice expand`). Trust the code when the Approach disagrees, and keep the index current with `gameright slice adjust`.
+- **Gather**: **Q0** opens the cycle — the opening look, reference and bounds questions, asked before the one gather (an answered task needs no repeated questionnaire; ask only for what is missing). Then read the assignment once and expand the slice packet (`gameright slice expand`). Trust the code when the Approach disagrees, and keep the index current with `gameright slice adjust`.
 - **Implement**: build the named outcome, keep helpers inside one system, ask the owner before cross-system or unsettled design changes, and run the project's load check.
 - **Context breaks**: stop at a safe boundary with the plan current and wait for the owner to compact or say continue.
 - **Verify**: run the cheapest falsifying check (`gameright prove`), read results once via `gameright look summary`, and report "gates pass", never "proved".

@@ -7,3 +7,4 @@ jobs:
   plan: protocol/slice.md
   adjust: protocol/slice.md
   expand: protocol/slice.md
+  simulate: docs/slice-startup-simulation.md
