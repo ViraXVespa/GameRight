@@ -152,6 +152,16 @@ def run_emit(args) -> Found:
     if kind in ("flag-stopped", "flag-cleared"):
         record["flag"] = flag
         record["at"] = now
+    course = str(getattr(args, "course", "") or "")
+    tree = None
+    if kind == "started" and course:
+        tree, refusal = _dispatch_tree(args, course, worker_id, now)
+        if refusal is not None:
+            return Found(
+                lines=[refusal], status="FAIL",
+                fields={"ok": False,
+                        "reason": "dispatch tree refused",
+                        "course": course})
     target = Path(path)
     with target.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(record, sort_keys=True) + "\n")
@@ -162,16 +172,7 @@ def run_emit(args) -> Found:
         lines.append(door_note)
     fields = {"ok": True, "kind": kind, "worker": worker_id,
               "file": str(target), "door": door}
-    course = str(getattr(args, "course", "") or "")
-    if kind == "started" and course:
-        tree, refusal = _dispatch_tree(args, course, worker_id, now)
-        if refusal is not None:
-            lines.append(refusal)
-            return Found(
-                lines=lines, status="FAIL",
-                fields={**fields, "ok": False,
-                        "reason": "dispatch tree refused",
-                        "course": course})
+    if tree is not None:
         slot = str(tree.get("slot") or "")
         tree_role = str(tree.get("role") or "")
         tree_routing = str(tree.get("routing") or "")
@@ -240,6 +241,7 @@ def _dispatch_tree(args, course: str, worker_id: str,
         tree = create_course_tree(
             db, repo=repo, course=course,
             worker=worker_id, at=now,
+            workspace=str(getattr(args, "workspace", "") or ""),
             role=str(getattr(args, "role", "") or ""),
             address=str(getattr(args, "door", "") or ""),
             merge_beneath=bool(

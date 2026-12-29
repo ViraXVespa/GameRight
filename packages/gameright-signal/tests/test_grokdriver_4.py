@@ -241,6 +241,22 @@ class GrokRunnerTests(unittest.TestCase):
         # And nothing already landed derives twice.
         self.assertEqual(_landed(db2, "started", CHILD), [])
 
+    def test_no_emissions_path_stands_no_intake(self):
+        runner = build_grok_runner(
+            _FakeDB(), self.store, log=lambda *_: None)
+        self.assertIsNone(runner.intake)
+
+    def test_a_named_emissions_path_stands_the_intake(self):
+        emissions = Path(self.tmp.name) / "emissions.jsonl"
+        runner = build_grok_runner(
+            _FakeDB(), self.store, emissions_path=emissions,
+            log=lambda *_: None)
+        self.assertIsNotNone(runner.intake)
+        # The first cycle is the intake's baseline: a
+        # file that does not stand yet lands nothing
+        # and refuses nothing.
+        self.assertEqual(runner.cycle(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

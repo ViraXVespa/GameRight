@@ -164,7 +164,8 @@ from pathlib import Path
 
 from .domainwrite import DomainWriter
 from .worktreepool import (
-    PoolChange, PoolConfig, WorktreeOps, load_config,
+    PoolChange, PoolConfig, PoolRefusal, WorktreeOps,
+    load_config,
 )
 from .worktreepool.cuts import (
     CUT_DIRNAME, CutRefusal, apply_cut, cut_set,
@@ -258,7 +259,10 @@ def create_course_tree(db, *, repo: str, course: str,
     carries the row's own standing."""
     if config is None:
         root = workspace or str(Path.home() / "workspace")
-        config = load_config(None, root)
+        try:
+            config = load_config(None, root)
+        except PoolRefusal as refusal:
+            raise DispatchRefusal(str(refusal)) from refusal
     key = _resolve_repo(config, repo)
     pool = config.repo(key)
     ops = WorktreeOps(pool)

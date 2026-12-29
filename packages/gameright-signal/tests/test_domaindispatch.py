@@ -283,6 +283,57 @@ class DispatchEmissionTests(WorktreeQueueWorld):
         self.assertEqual(rows[0][2], "taken")
         self.assertIn('"started"', emissions.read_text())
 
+    def test_a_missing_workspace_root_refuses_and_emits_nothing(self):
+        bare = Path(self._tmpdir.name) / "bare-home"
+        bare.mkdir()
+        os.environ["HOME"] = str(bare)
+        emissions = Path(self._tmpdir.name) / "emissions.jsonl"
+        stream = io.StringIO()
+        code = cli.main(
+            ["signal", "emit", "started",
+             "--worker", "seat-a", "--issue", "GameRight#2324",
+             "--desk", "GameRight",
+             "--line", "a specimen dispatch",
+             "--course", "lost-course",
+             "--file", str(emissions)],
+            stream=stream, log_root=Path(self._tmpdir.name))
+        out = stream.getvalue()
+        self.assertNotEqual(code, 0, out)
+        self.assertIn(str(bare / "workspace"), out)
+        self.assertFalse(emissions.exists())
+        self.assertEqual(self._queue_rows(), [])
+
+    def test_a_named_workspace_root_binds_its_tree(self):
+        other = Path(self._tmpdir.name) / "other-workspace"
+        other.mkdir()
+        (other / "worktrees").mkdir()
+        _git("clone", str(self.origin), str(other / "GameRight"),
+             cwd=Path(self._tmpdir.name))
+        emissions = Path(self._tmpdir.name) / "emissions.jsonl"
+        stream = io.StringIO()
+        code = cli.main(
+            ["signal", "emit", "started",
+             "--worker", "seat-a", "--issue", "GameRight#2324",
+             "--desk", "GameRight",
+             "--line", "a specimen dispatch",
+             "--course", "elsewhere-course",
+             "--workspace", str(other),
+             "--file", str(emissions)],
+            stream=stream, log_root=Path(self._tmpdir.name))
+        out = stream.getvalue()
+        self.assertEqual(code, 0, out)
+        tree = other / "worktrees" / "GameRight" \
+            / "elsewhere-course"
+        self.assertTrue(tree.is_dir())
+        branch = _git("branch", "--show-current", cwd=tree)
+        self.assertEqual(branch.stdout.strip(),
+                         "seat/elsewhere-course")
+        rows = self._queue_rows()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0], "elsewhere-course")
+        self.assertEqual(rows[0][2], "taken")
+        self.assertIn('"started"', emissions.read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
