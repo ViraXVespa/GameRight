@@ -87,6 +87,7 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
             dsn, application_name="serve-write")
         self._writer = DomainWriter(self._write_db)
         self._refresher_thread: threading.Thread | None = None
+        self._sampler_thread: threading.Thread | None = None
 
     def _connect(self, *, bound: bool = True):
         """One short-lived connection off the serve's

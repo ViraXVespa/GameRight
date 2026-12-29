@@ -1,5 +1,14 @@
 from __future__ import annotations
 import threading
+import time
+
+
+#: The standing sampler's interval (GR #2010): one
+#: sample per thirty seconds — fine against the series'
+#: six-hundred-second window (twenty points stand in it
+#: at the cadence) and cheap against the store (one
+#: bounded read and one row per interval).
+SAMPLE_INTERVAL_SECONDS = 30.0
 
 
 class PublicDocumentComposer:
@@ -75,25 +84,25 @@ class PublicDocumentComposer:
 
 class DomainServeHealth:
     def note_sample(self, at: float, viewers: int, document: dict) -> None:
-        """One state read's sample row, in the domain
-        samples table's form (the view's series restarts
-        at the cut; the old series stands in the archived
-        store). A failed sample never fails the read.
+        """One sample row, in the domain samples table's
+        form (the view's series restarts at the cut; the
+        old series stands in the archived store). A
+        failed sample never fails its caller.
 
         The figures are the standing figures the
         monitors state (GR #1818, the truth pass): the
-        workers standing open under a parent, and the
-        desks they stand under — the same set the page's
-        own counts bind — not the document's whole-table
-        extents. (Rows written before that cure carry
-        the extents they were written with; the series
-        shows the correction as the step it was.)"""
+        workers standing open, and the desks they stand
+        under — the same set the page's own counts bind
+        (GR #2008: the standing set, roots placed as
+        roots) — not the document's whole-table extents.
+        (Rows written before those cures carry the
+        figures they were written with; the series shows
+        the corrections as the steps they were.)"""
         state = document.get("state") or {}
         workers = state.get("workers") or []
-        placed = [row for row in workers
-                  if row.get("standing") == "open"
-                  and row.get("parent_id") is not None]
-        desks = {row.get("desk_name") for row in placed
+        standing = [row for row in workers
+                    if row.get("standing") == "open"]
+        desks = {row.get("desk_name") for row in standing
                  if row.get("desk_name")}
         try:
             db = self._connect()
@@ -101,12 +110,57 @@ class DomainServeHealth:
                 db.execute(
                     "INSERT INTO samples (at, viewers, desks, workers,"
                     " users) VALUES (to_timestamp(%s), %s, %s, %s, %s)",
-                    (at, viewers, len(desks), len(placed), viewers))
+                    (at, viewers, len(desks), len(standing), viewers))
                 db.commit()
             finally:
                 db.close()
         except Exception:
             pass
+
+    def start_sampler(self, stop: threading.Event,
+                      viewers=None) -> None:
+        """The standing sampler (GR #2010): one sample
+        per interval, written from the standing document
+        through :meth:`note_sample`'s own derivation —
+        a wall-clock writer for the series' wall-clock
+        window. It stands because the read-triggered
+        writer starved the window: a sample landed only
+        on a full state read, the page's polls are
+        answered conditionally (GR #2420) while the
+        generation stands, and the window emptied to the
+        last reader's own point. The sampler reads the
+        standing document on the interval whatever any
+        reader does, so the window carries the standing
+        figures at the cadence whatever the traffic.
+
+        The loop survives its cycles in the refresher's
+        form: a cycle's failure closes the cycle, never
+        the thread, and a failed sample never fails the
+        serve — :meth:`note_sample` already swallows its
+        own. The sample rows accumulate at this bounded
+        cadence; their retention stands under
+        GR #1760's open history question, which this
+        build does not decide."""
+        from .. import domainread
+
+        def run() -> None:
+            while not stop.is_set():
+                try:
+                    db = self._connect()
+                    try:
+                        document = domainread.read_state(db)
+                    finally:
+                        db.close()
+                    count = viewers() if viewers is not None else 0
+                    self.note_sample(
+                        time.time(), count, document)
+                except Exception:
+                    pass
+                stop.wait(SAMPLE_INTERVAL_SECONDS)
+
+        self._sampler_thread = threading.Thread(
+            target=run, daemon=True, name="signal-samples-sampler")
+        self._sampler_thread.start()
 
     def health(self) -> dict:
         """The domain layer's standing for the health

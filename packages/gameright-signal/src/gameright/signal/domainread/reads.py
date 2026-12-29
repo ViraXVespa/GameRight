@@ -93,10 +93,12 @@ def read_series(db, now: float, window_seconds: float = 600.0) -> dict:
     the ``samples`` table (GR #1818, the truth pass): the
     sibling read with its own cadence — not a panel of
     the composed state, and no part of ``read_state``'s
-    document. The serve writes one sample row at every
-    state read (the figures the monitors state: the
-    open, parented workers and their desks, at the
-    read's moment); this read answers the standing
+    document. The serve's standing sampler writes one
+    sample row per interval from the standing document
+    (GR #2010; the figures the monitors state: the
+    workers standing open and their desks — the
+    standing set, GR #2008); a full state read notes
+    its own sample beside it. This read answers the standing
     window's rows in the journal series' standing shape
     (``t0``, ``t1``, ``pts`` of ``t``/``desks``/
     ``workers``/``users``), striding past the bound so
