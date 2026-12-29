@@ -101,7 +101,6 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `signal-board-views.md` | current plan | signal — Board Views |
 | `signal-chain-record.md` | current plan | signal — The chain record (GR #2575) |
 | `signal-checks-carriage.md` | current plan | signal — The checks carriage (GR #1852) |
-| `signal-claiming-at-the-trigger.md` | record | signal — Claiming at the trigger (GR #1729) |
 | `signal-consumption-wake-and-reread.md` | current plan | signal — Consumption: wake-and-reread (GR #1768) |
 | `signal-conventions.md` | current plan | signal — The conventions |
 | `signal-corpus-population.md` | current plan | signal — Corpus population at initialization (GR #1772) |
@@ -114,18 +113,12 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `signal-grok-build.md` | current plan | signal — Grok Build's surface record: its name and desk identity, reporting path, receiving form and wake, identity split, and setup |
 | `signal-grok-cli-driver-conformance.md` | current plan | signal — The Grok CLI driver's conformance (GR #1851) |
 | `signal-house-order.md` | current plan | signal — The house order (GR #1558) |
-| `signal-journal-record.md` | record | signal — The journal is the record |
 | `signal-livestream-mode.md` | current plan | signal — Livestream Mode |
-| `signal-merge-event-regeneration.md` | record | signal — The merge-event regeneration |
 | `signal-open-questions-of-the-locked-design.md` | current plan | signal — The locked design's open questions (GR #1760, GR #2035) |
 | `signal-open-texture-of-the-locked-design.md` | current plan | signal — the locked design's open texture: the questioned trio, the inefficiency note, the design's own hedges, the ingress set's openness |
 | `signal-owner-login.md` | current plan | signal — the repo owner's own login on the signal page, the gate behind her writes, and the design-note intake |
 | `signal-panel-system.md` | current plan | signal — Panel System |
-| `signal-pieces-adapters-and-runtime.md` | record | signal — The pieces |
 | `signal-pieces-flag-stop-gpu-and-review.md` | current plan | signal — The pieces: the flag stop, the GPU lane's account and the review capture |
-| `signal-pieces-flags-and-unclosed-workers.md` | record | signal — The pieces: flags as journal events and the unclosed-worker cures |
-| `signal-pieces-router-reconciler-measures.md` | record | signal — The pieces: the router, the reconciler, the measures and derived signals |
-| `signal-pieces-staffing-and-board-reconciler.md` | record | signal — The pieces: the staffing runner and the board-state reconciler |
 | `signal-pieces-surface-monitor-domain-landing.md` | current plan | signal — The pieces: the Surface Monitor's domain landing (GR #1957) |
 | `signal-pieces-surface-monitor-stores.md` | current plan | signal — The pieces: the Surface Monitor's store shapes, the Muse derivation, and the silence and death legs |
 | `signal-pieces-surface-monitor.md` | current plan | signal — The pieces: the Surface Monitor |
@@ -140,17 +133,11 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `signal-resource-monitor.md` | current plan | signal — The Resource Monitor: one resource queue system (GR #1726) |
 | `signal-setup-shipped-surface.md` | current plan | signal — Setup is a shipped surface |
 | `signal-shadow-discipline.md` | current plan | signal — The shadow discipline and the assignment record (GR #1187) |
-| `signal-standing-state-part2.md` | record | signal — The standing state, journal form (the prior generation) (continued) |
-| `signal-standing-state.md` | record | signal — The standing state, journal form (the prior generation) |
 | `signal-surface-adapter-shapes-and-configurations.md` | current plan | signal — the Surface Adapter: surface shapes, orchestration as a mode, the support configuration, and Author-primary |
 | `signal-surface-adapter.md` | current plan | signal — The Surface Adapter (GR #1723) |
 | `signal-surface-auth.md` | current plan | signal — how a surface declares its identity and how the domain serve verifies it |
-| `signal-surface-realizer.md` | record | signal — The Surface Realizer (GR #1725) |
 | `signal-surface-registration.md` | current plan | signal — surface registration, per-surface display configurations, triage assignment, the Orchestrator-to-Surface rename |
-| `signal-trigger-census-part2.md` | record | signal — Trigger Census (continued) |
-| `signal-trigger-census.md` | record | signal — Trigger Census |
 | `signal-triggers.md` | current plan | signal — Triggers |
-| `signal-typed-store.md` | record | signal — The typed store (GR #1565) |
 | `signal-verification-state.md` | current plan | signal — The verification state (GR #1579) |
 | `signal-wake-surface.md` | current plan | signal — The wake surface (GR #1855) |
 | `signal-worktree-assignment-pool-author-design.md` | current plan | signal — the worktree queue: the Author's statement of the design, carried whole |
