@@ -22,8 +22,8 @@ this shape's setup material, from a 2026-12-28
 correction, and it is setup material, not a shape's
 form: Bot does not get the database — a cloud surface
 is not handed the layer's DSN for its vault; its
-channels are the signed routes, the serve's routes
-and the relay. What forms this shape's reach may
+channels are the signed routes and the
+serve's routes. What forms this shape's reach may
 take beyond the signed routes stands open as
 design, its candidates the direct forms: public
 read routes on the database's face, and
@@ -107,7 +107,7 @@ on the layer, its work handed through the inbox.
 Grok Bot's personas stood as desk-shaped identities
 on its side, and the drive addressed its deliveries
 to the relay desk — **Refactorer** — the personas
-riding the delivery's summary and refs, Bot's egress
+riding the delivery's summary and refs, the egress
 reading the relay desk's rows and POSTing them to
 the desk's webhook routine. That was the arrangement
 the drive's actuations proved, and the crossing's
