@@ -39,7 +39,7 @@ relation events: `issue_dependencies` writes and clears
 `blocked_by`, `sub_issues` writes and clears
 `parent_id`, each delivery carrying both issue ids, so
 no outbound query stands anywhere on the relations'
-path. Claims arrive as the same signals the journal
+path. Claims arrive as the same signals the layer
 derives from — one derivation judges both layers — and
 land as the claim columns' one conditional update: a
 take never displaces a live hold, a release acts only

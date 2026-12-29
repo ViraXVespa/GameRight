@@ -42,13 +42,13 @@ replacing the map. The forms are `comment` (the standing
 behaviour above, and the default: a board with no form
 declared is read exactly as before) and `assignment`. On
 an assignment board the claim stands in the issue's
-**assignment field** and in the **journal's claim
+**assignment field** and in the **layer's claim
 derivation** (GR #1729): the field carries THAT the issue
 is held — it names the acting account, never the holder —
 and the derivation is the only holder record: a claim is
-effected programmatically when the journal event that
+effected programmatically when the layer event that
 triggers work on the issue lands (the worker's start),
-and stands in the journal's own projection until the
+and stands in the layer's own projection until the
 worker's finish, departure or death releases it. No
 claim comment is posted, no claim label is applied, and
 no hand act appends a claim event on such a board.

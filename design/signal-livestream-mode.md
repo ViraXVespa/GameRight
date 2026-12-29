@@ -6,7 +6,7 @@ Read when: signal — Livestream Mode
 The board's **livestream mode** (#1082, the Author's ask:
 off by default, hers alone; while on, the page
 carries her direction as events, never raw chat text)
-stands on a journal event of its own: the **direction
+stands on a layer event of its own: the **direction
 event**, `principal.directed`. The deployment's declared
 principal — the Author — directs a desk or a worker at a
 piece of work, and the event states who she directed
@@ -19,19 +19,19 @@ receiving**, in the viewer line's own discipline — at
 most 15 words of plain language — and it is never raw
 chat text and never extracted from chat text by a model:
 a direction no desk has stated in summary form is not in
-the journal at all. The form is enforced in the envelope
+the layer at all. The form is enforced in the envelope
 at every door: a direction event naming no directed
 party, carrying no work reference, or carrying no
 authored summary is refused in plain words rather than
 recorded half-stated. A desk records a direction through
 the publish route (`gameright signal publish
 principal.directed --desk ... --issue-ref ... --line
-"..."`, to an endpoint or straight into a journal) or
+"..."`, to an endpoint or straight into the layer) or
 through its deployment's emit form, whose directed act
-the deployment's poller carries into the journal under
+the deployment's poller carries into the layer under
 the desk's own name. One standing is named plainly: the
 live deployment's readers run the published package, so
-a direction record's journal carry rides the
+a direction record's carry into the layer rides the
 deployment's package upgrade in the release flow
 (#1139), the gate the phase and door carries ride — the
 record itself stands in the deployment's emissions file
@@ -39,7 +39,7 @@ from the act of recording.
 
 **Recording is not gated by the mode.** A direction is
 recorded when it is received, whether or not any page is
-watching: the journal is the house's record, and its
+watching: the layer is the house's record, and its
 completeness does not depend on a viewing state. The
 mode gates only the page's carrying, and **no control
 on the page sets it**: no button, no parameter, no
@@ -74,7 +74,7 @@ reads it, and a value a browser still holds under it
 sets nothing. Nothing else turns the mode on — no
 event, no default, no link, and no other surface does.
 The mode is a viewing state, not a lock, and the
-naming claims no more for it: the journal and
+naming claims no more for it: the layer and
 its feed stand as they already stand, public as the
 plan states. While the mode stands on, the page
 carries direction events **live**: an event stands in
@@ -100,9 +100,9 @@ The app screen's text joins the board through the
 runtime's activity records — the store the Muse app's own
 activity screen reads — on a named five-minute
 cadence. The poller reads, for each worker standing in
-the journal, the screen's newest action: its generated
+the layer, the screen's newest action: its generated
 title, and its thread's status title. The join key is the
-journal's own worker id, exactly — the activity record's
+layer's own worker id, exactly — the activity record's
 agent id is that id, and no lineage mapping stands
 between them. The carriage is one event, **`worker.screen`**,
 published through the deployment's publish route under
@@ -115,7 +115,7 @@ the action's status; its source record carries the
 action's and thread's own fields. The text is the
 runtime's **generated presentation** of the work, stated
 as such wherever it stands: it is not the worker's
-authored line, and it is not the journal's own
+authored line, and it is not the layer's own
 `worker.activity` — the session reader's tool-call
 supply, which stands untouched beside it. On the board
 the screen text joins at the pop-up's text supply
@@ -126,14 +126,14 @@ poll cycles — it takes the place of the fallback supplies
 summary) and never the place of an authored line, the
 movement's or the worker's, which is the worker's own
 word for its movement. The worker's flyout carries it as
-its own line, beside the authored line and the journal's
+its own line, beside the authored line and the layer's
 activity. Past its freshness window the text ages out
 rather than standing as current: the pop-up falls back to
 the standing supply, and the flyout's screen line stands
 down. Delivery follows the pollers' discipline: a
 durable outbox before delivery, per-desk tokens, state
 advancing only after the outbox stands, delivery verified
-by reading the journal back. The poll itself is an agent
+by reading the layer back. The poll itself is an agent
 act on a schedule, because the record's inspection
 surface is agent-mediated — no script-shaped read route
 stands, and the naming claims none.

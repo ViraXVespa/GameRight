@@ -57,7 +57,7 @@ plainly. The live deployment's carry rides its package
 upgrade in the release flow (#1139), the gate the phase
 field's carry rides: the desks' emit form writes the
 door into the emissions record now, and the deployment's
-readers pass it into the journal once the envelope they
+readers pass it into the layer once the envelope they
 run holds the field.
 
 The board draws the groupings the supply names (#1162,
@@ -102,9 +102,9 @@ extras; the banding itself is a place, not text, and
 stands at every scale, as do the names, the number tags,
 and the PR/CI discs the floor protects. A grouped
 worker's flyout names its door in plain words. The doors
-standing in the live journal under the first supply's
+standing in the layer under the first supply's
 form are the record's history — batch names, carried as
 they were stated; the resolved form rides the release
 flow from #1229's build, and the groupings draw under
 the map's doors as the resolved supply reaches the
-journal.
+layer.

@@ -21,7 +21,7 @@ document; the package ships the house's two entries in
 `data/resource-queues.json`) declares each resource as an
 entry: its name, its state directory, its cap (one by
 default), its enforcement setting, the job classes it
-accepts, and the journal its lifecycle is carried into.
+accepts, and the layer its lifecycle is carried into.
 The GPU resource and the heavy-CPU resource are two entries
 of the one design; nothing in the engine knows either one's
 name. The design itself is the two house queues' shared
@@ -54,7 +54,7 @@ is neither on nor off refuses submits, never silently
 defaults.
 
 **The carriage is the system's own.** A queue standing in
-this system journals its lifecycle as it moves — `resource.job_queued`,
+this system records its lifecycle in the layer as it moves — `resource.job_queued`,
 `resource.job_started`, `resource.job_finished`, `resource.job_failed`,
 `resource.job_refused`, ingress `resource-monitor` — instead of
 an outside poller deriving the same movements later. The
@@ -75,8 +75,8 @@ queues are not cut over — the laptop queue and the heavy-job
 queue keep running their own machinery, and the GPU queue
 adapter above remains the read path for the laptop queue's
 movements until a cutover is commissioned as its own act.
-The shipped entries declare no journal; a deployment's own
-config names the journal its queues are carried into.
+The shipped entries declare no layer; a deployment's own
+config names the layer its queues are carried into.
 
 **The heavy-CPU leg (GR #2047).** The domain layer's
 carriage of the queues' movements — `resource_queue`'s
