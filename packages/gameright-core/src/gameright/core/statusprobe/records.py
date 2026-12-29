@@ -49,7 +49,7 @@ PROBES: list[dict] = [
         "injection": (
             "a marked probe issue on ViraXVespa/DepthDriver "
             "(its body carries a derivation record — "
-            "`Row (predicted): Repo tooling`, the claim "
+            "`Row (predicted): repo-tooling`, the claim "
             "act's precondition), then `status claim` for "
             "agent probe-963, then `status claim --release`"
         ),

@@ -144,7 +144,7 @@ class Flight:
             # terrain a claim on the house's tooling
             # exercises, named here so the record is the
             # source a reader can check.
-            body += "\n\nRow (predicted): Repo tooling"
+            body += "\n\nRow (predicted): repo-tooling"
         number, problem = acts.gh_issue_create(
             repo,
             f"{token} reporting-chain probe item — bounded, self-cleaning",
