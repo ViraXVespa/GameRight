@@ -4,4 +4,4 @@ jobs:
   families: protocol/filing-fields.md
   waits: protocol/filing-fields.md
   grouping: protocol/filing-fields.md
-  acceptance: protocol/filing.md
+  acceptance: protocol/filing/the-acceptance-head.md
