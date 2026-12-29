@@ -2,7 +2,11 @@
 
 Machine setup is half of it; a new project also needs the
 design/protocol system the tools read, and `gameright setup
-starter` lays it down in one run: the minimal core — the slim
+starter` lays it down in one run: the starting set — an
+example setup, not a standard to conform to (an adopter
+takes it, adapts it, or departs from it; the tree's own
+`design/routes.yaml` declaration and the schema are what
+govern) — the slim
 `AGENTS.md` router section, the design index and first design
 docs, the `design/routes.yaml` skeleton, the code map and
 tunables starter surfaces, the core protocol docs, and
@@ -26,7 +30,7 @@ to cut the file, never to raise the number or the baseline
 behind it. [prove.md](../prove.md) states the doctrine.
 
 ```
-gameright setup starter                       # the minimal core
+gameright setup starter                       # the starting set — the example
 gameright setup starter --module graph --module worker --language python
 gameright setup starter --scenario shared     # the coordination profile
 gameright setup starter --scenario solo       # the lean core, skips recorded

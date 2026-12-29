@@ -18,7 +18,8 @@ is carried in GameRight 0.1.6 and later; an older pin
 gameright setup starter --root .
 ```
 
-The minimal core it writes: the slim `AGENTS.md` router
+The starting set it writes — an example setup, not a
+standard: the slim `AGENTS.md` router
 section (actor paths, the boot set, the need-to-file table —
 merged into an existing root file between markers, never
 blindly replaced); the design index (`design/README.md`, the
