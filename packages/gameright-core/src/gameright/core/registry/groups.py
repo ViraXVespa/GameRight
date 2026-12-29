@@ -18,7 +18,7 @@ GROUPS: tuple[tuple[str, str], ...] = (
     ("flow", "The declared job cycle: GUIP steps as data — declare, toggle, and check the pipeline before it runs."),
     ("watch", "The PR watcher: register a PR and receive one event when its CI settles green or red, instead of polling."),
     ("sweep", "Sweep a repo's public surfaces for a banned text class: enumerate the hits, excise the blocks that stand alone, queue the rest for judgement."),
-    ("signal", "Movement signaling: the append-only journal over the systems of record, its adapters, router, reconciler and measures. An excludable module — adopted per repo, never required by core."),
+    ("signal", "Movement signaling: the domain layer over the systems of record — its append-only record of movement, its adapters, router, reconciler and measures. An excludable module — adopted per repo, never required by core."),
     ("slice", "The worker protocol: a slice's session-plan card seeded from the carried map, its tool-maintained context index, and the packet built from the index."),
 )
 

@@ -103,7 +103,7 @@ def _serve_verdict(ctx, serve: str) -> tuple[str, dict]:
     ask the signal serve, print its composition in the
     standing output form, and return its standing. The
     asking spends no GitHub API — the serve composes
-    from the journal, through the one judge."""
+    from the layer's record, through the one judge."""
     repo = str(getattr(ctx.args, "repo", "") or "").strip()
     pr_raw = str(getattr(ctx.args, "pr", "") or "").strip()
     issue_raw = str(getattr(ctx.args, "issue", "") or "").strip()

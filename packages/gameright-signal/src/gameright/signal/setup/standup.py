@@ -40,7 +40,7 @@ def run_setup(
     host: str = "127.0.0.1",
     display_tz: str = "UTC",
     flag_receiver: str = "flag-desk",
-    journal_dsn: str = "",
+    domain_dsn: str = "",
     guided: bool = False,
     domain_init: bool = False,
 ) -> Found:
@@ -82,18 +82,18 @@ def run_setup(
                 "only — the journal deployment form stands "
                 "archived (GR #2037). Declare the domain layer "
                 "(--domain-init) with the deployment's Postgres "
-                "DSN (--journal-dsn, or the "
+                "DSN (--domain-dsn, or the "
                 f"{DSN_ENV} environment variable).",
             ],
             status="FAIL",
             fields={"ok": False, "reason": "domain layer not declared"})
 
-    dsn = journal_dsn or os.environ.get(DSN_ENV, "")
+    dsn = domain_dsn or os.environ.get(DSN_ENV, "")
     if not dsn:
         return Found(
             lines=[
                 "refused: the domain deployment needs its Postgres "
-                "DSN: --journal-dsn, or the "
+                "DSN: --domain-dsn, or the "
                 f"{DSN_ENV} environment variable.",
             ],
             status="FAIL",
@@ -114,7 +114,7 @@ def run_setup(
                 "PostgreSQL, and a file reference names a store "
                 "that stands archived (GR #2037); setup does not "
                 "lay down a declaration it cannot honour. Name "
-                "the Postgres DSN (--journal-dsn), or drop "
+                "the Postgres DSN (--domain-dsn), or drop "
                 "--domain-init.",
             ],
             status="FAIL",
