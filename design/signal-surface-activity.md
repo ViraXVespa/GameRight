@@ -46,9 +46,16 @@ One row per (surface, instance, route), carrying:
   key's second segment. Last act is the latest
   `observed_at`.
 - **deliveries ack** — `deliveries` rows addressed
-  to the surface (the addressee naming the
-  surface's key or one of its persona keys) with
-  `delivered_at` standing; `pending` counts the
+  to the surface with `delivered_at` standing, in
+  the layer's two address forms: the direct form
+  (the addressee naming the surface's key or one
+  of its persona keys) and the desk form the
+  standing population mostly stands in (the
+  addressee empty, the desk naming a desk the
+  surface or its personas carry — a persona desk
+  shared by the host's personas attributes to the
+  host at its own instance, the split being no
+  surface's to derive). `pending` counts the
   addressed rows still undelivered, stated beside
   the ack because an unacked delivery standing is
   the shape a footprint question asks about first.

@@ -121,13 +121,22 @@ class DomainActivityPostgresTests(unittest.TestCase):
         self._delivery(addressee="grok-bot",
                        created_at="2026-12-29T09:30:00-05:00",
                        delivered_at="2026-12-29T09:40:00-05:00")
-        self._delivery(sender="muse",
+        self._delivery(desk="GameRight", sender="muse",
                        created_at="2026-12-29T07:00:00-05:00")
-        self._delivery(sender="muse",
+        self._delivery(desk="GameRight", sender="muse",
                        created_at="2026-12-29T07:05:00-05:00")
-        self._delivery(sender="graphpaw",
+        self._delivery(desk="GameRight", sender="graphpaw",
                        created_at="2026-12-29T11:35:00-05:00")
-        self._delivery(created_at="2026-12-29T06:00:00-05:00")
+        self._delivery(desk="GameRight",
+                       created_at="2026-12-29T06:00:00-05:00")
+        # The desk form: rows at a persona desk with
+        # no addressee attribute to the host at its
+        # own instance; a row at a surface's own desk
+        # attributes to that surface.
+        self._delivery(created_at="2026-12-29T08:15:00-05:00",
+                       delivered_at="2026-12-29T08:15:00-05:00")
+        self._delivery(desk="Grok Build",
+                       created_at="2026-12-29T08:20:00-05:00")
         self.db.commit()
 
     # -- the read, against hand reads ---------------
@@ -164,18 +173,25 @@ class DomainActivityPostgresTests(unittest.TestCase):
         self.assertEqual((row[1], row[3]), (1, 1))
         self.assertEqual(str(row[2]), "2026-12-29 10:45:00-05:00")
         row = self._view_row("grok-bot", "grok-bot", "deliveries-ack")
-        self.assertEqual((row[1], row[3]), (1, 0))
+        self.assertEqual((row[1], row[3]), (2, 0))
+        self.assertEqual(str(row[2]), "2026-12-29 09:40:00-05:00")
+        row = self._view_row("grok-build", "grok-build",
+                             "deliveries-ack")
+        self.assertEqual((row[1], row[3]), (0, 1))
         row = self._view_row("grok-bot", "graphpaw", "deliveries-written")
         self.assertEqual(row[1], 1)
         row = self._view_row("muse", "muse", "deliveries-written")
         self.assertEqual(row[1], 2)
         self.assertEqual(str(row[2]), "2026-12-29 07:05:00-05:00")
-        # The hand read: every addressed row at the
-        # family's addresses, delivered or standing.
+        # The hand read, both address forms: every
+        # row at the family's addresses, and every
+        # desk-form row at the family's desks,
+        # delivered or standing.
         hand = self.db.execute(
             "SELECT count(*) FROM deliveries"
             " WHERE addressee IN ('grok-bot', 'graphpaw',"
             " 'refactorer', 'piper', 'toolio', 'bottie-boop')"
+            " OR (addressee IS NULL AND desk = 'Refactorer')"
         ).fetchone()[0]
         view = self.db.execute(
             "SELECT sum(acts + pending)"

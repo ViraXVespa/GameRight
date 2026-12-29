@@ -19,13 +19,20 @@ from __future__ import annotations
 #:   in the key's second segment, so the host's row
 #:   and the persona's instance row both count them.
 #: - deliveries-ack: ``deliveries`` rows addressed
-#:   to the surface (the addressee naming the
-#:   surface's key or one of its persona keys) with
-#:   ``delivered_at`` standing; ``pending`` counts
-#:   the addressed rows still undelivered, stated
-#:   beside the ack because an unacked delivery
-#:   standing is the shape a footprint question
-#:   asks about first.
+#:   to the surface with ``delivered_at`` standing,
+#:   in the layer's two address forms: the direct
+#:   form (the addressee naming the surface's key
+#:   or one of its persona keys) and the desk form
+#:   the standing population mostly stands in (the
+#:   addressee empty, the desk naming a desk the
+#:   surface or its personas carry — a persona
+#:   desk shared by the host's personas attributes
+#:   to the host at its own instance, the split
+#:   being no surface's to derive). ``pending``
+#:   counts the addressed rows still undelivered,
+#:   stated beside the ack because an unacked
+#:   delivery standing is the shape a footprint
+#:   question asks about first.
 #: - deliveries-written: ``deliveries`` rows whose
 #:   sender names the surface's key or a persona
 #:   key — a surface's delivery writes, the reply
@@ -90,18 +97,33 @@ obs AS (
     GROUP BY s.key, COALESCE(p.key, s.key)
 ),
 ack AS (
-    SELECT COALESCE(p.host, d.addressee) AS surface,
-           d.addressee AS instance,
+    SELECT a.surface, a.instance,
            count(*) FILTER (
-               WHERE d.delivered_at IS NOT NULL) AS acts,
-           max(d.delivered_at) AS last_act,
+               WHERE a.delivered_at IS NOT NULL) AS acts,
+           max(a.delivered_at) AS last_act,
            count(*) FILTER (
-               WHERE d.delivered_at IS NULL) AS pending
-    FROM deliveries d
-    LEFT JOIN surfaces p
-      ON p.key = d.addressee AND p.shape = 'persona'
-    WHERE d.addressee IN (SELECT key FROM surfaces)
-    GROUP BY COALESCE(p.host, d.addressee), d.addressee
+               WHERE a.delivered_at IS NULL) AS pending
+    FROM (
+        SELECT d.delivered_at,
+               COALESCE(p.host, sf.key, pd.host,
+                        sd.key) AS surface,
+               COALESCE(p.key, sf.key, pd.host,
+                        sd.key) AS instance
+        FROM deliveries d
+        LEFT JOIN surfaces p
+          ON p.shape = 'persona' AND p.key = d.addressee
+        LEFT JOIN surfaces sf
+          ON sf.shape <> 'persona' AND sf.key = d.addressee
+        LEFT JOIN (
+            SELECT DISTINCT desk, host FROM surfaces
+            WHERE shape = 'persona'
+        ) pd ON pd.desk = d.desk AND d.addressee IS NULL
+        LEFT JOIN surfaces sd
+          ON sd.shape <> 'persona' AND sd.desk = d.desk
+         AND d.addressee IS NULL
+    ) a
+    WHERE a.surface IS NOT NULL
+    GROUP BY a.surface, a.instance
 ),
 written AS (
     SELECT COALESCE(p.host, d.sender) AS surface,
