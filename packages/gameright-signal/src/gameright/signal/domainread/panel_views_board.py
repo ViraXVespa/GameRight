@@ -397,4 +397,168 @@ WHERE EXISTS (
     SELECT 1 FROM issue_labels l
     WHERE l.issue_id = o.id AND l.label = 'house-order')""",
     ),
+    (
+        # The chain record's standing form (GR #2575):
+        # the composition stands authored in chains /
+        # chain_legs / chain_joints — no upstream
+        # record carries a chain's order, so unlike
+        # the two views above this one derives no
+        # composition, only state: each leg's state
+        # from the records the leg itself produces
+        # (its refs read against issues and
+        # pull_requests — terminal when the issue
+        # stands closed or the PR stands merged or
+        # closed; an open ref claimed reads the leg
+        # in course; a ref the layer does not carry
+        # stands unresolved in the read, named, never
+        # silently landed), and the chain's state
+        # from its legs in stated order — clear when
+        # every leg stands landed, its current leg
+        # the first not landed. One row per chain
+        # carrying the whole chain as its document:
+        # the read a surface takes the chain up whole
+        # by. No state stands on the authored tables;
+        # this view is the state's only home.
+        "standing_chains",
+        """CREATE OR REPLACE VIEW standing_chains AS
+WITH leg_refs AS (
+    SELECT l.id AS leg_id,
+           ref.value AS ref,
+           CASE ref.value ->> 'kind'
+               WHEN 'issue' THEN (
+                   SELECT i.state FROM issues i
+                   JOIN repositories r
+                     ON r.id = i.repository_id
+                   WHERE r.owner || '/' || r.name
+                         = ref.value ->> 'repo'
+                     AND i.number
+                         = (ref.value ->> 'number')::int)
+               WHEN 'pull_request' THEN (
+                   SELECT p.state FROM pull_requests p
+                   JOIN repositories r
+                     ON r.id = p.repository_id
+                   WHERE r.owner || '/' || r.name
+                         = ref.value ->> 'repo'
+                     AND p.number
+                         = (ref.value ->> 'number')::int)
+           END AS standing,
+           CASE ref.value ->> 'kind'
+               WHEN 'issue' THEN (
+                   SELECT i.claimed_by IS NOT NULL
+                   FROM issues i
+                   JOIN repositories r
+                     ON r.id = i.repository_id
+                   WHERE r.owner || '/' || r.name
+                         = ref.value ->> 'repo'
+                     AND i.number
+                         = (ref.value ->> 'number')::int)
+               WHEN 'pull_request' THEN (
+                   SELECT p.worker_id IS NOT NULL
+                   FROM pull_requests p
+                   JOIN repositories r
+                     ON r.id = p.repository_id
+                   WHERE r.owner || '/' || r.name
+                         = ref.value ->> 'repo'
+                     AND p.number
+                         = (ref.value ->> 'number')::int)
+               ELSE FALSE
+           END AS claimed
+    FROM chain_legs l
+    CROSS JOIN LATERAL
+        jsonb_array_elements(l.refs) AS ref(value)
+),
+leg_states AS (
+    SELECT l.id, l.chain_id, l.position, l.name,
+           l.subject, l.refs,
+           count(fr.standing) AS resolved,
+           count(fr.ref) AS total,
+           count(*) FILTER (
+               WHERE (fr.ref ->> 'kind' = 'issue'
+                      AND fr.standing = 'closed')
+                  OR (fr.ref ->> 'kind' = 'pull_request'
+                      AND fr.standing IN ('merged', 'closed'))
+           ) AS terminal,
+           count(*) FILTER (
+               WHERE fr.claimed AND NOT (
+                   (fr.ref ->> 'kind' = 'issue'
+                    AND fr.standing = 'closed')
+                   OR (fr.ref ->> 'kind' = 'pull_request'
+                       AND fr.standing IN ('merged', 'closed')))
+           ) AS claimed_open,
+           COALESCE(jsonb_agg(jsonb_build_object(
+               'kind', fr.ref ->> 'kind',
+               'repo', fr.ref ->> 'repo',
+               'number', (fr.ref ->> 'number')::int,
+               'standing',
+                   COALESCE(fr.standing, 'unresolved'),
+               'terminal', COALESCE(
+                   (fr.ref ->> 'kind' = 'issue'
+                    AND fr.standing = 'closed')
+                   OR (fr.ref ->> 'kind' = 'pull_request'
+                       AND fr.standing IN ('merged', 'closed')),
+                   FALSE)
+           ) ORDER BY fr.ref ->> 'kind',
+                      (fr.ref ->> 'number')::int)
+           FILTER (WHERE fr.ref IS NOT NULL), '[]'::jsonb)
+               AS ref_standings
+    FROM chain_legs l
+    LEFT JOIN leg_refs fr ON fr.leg_id = l.id
+    GROUP BY l.id, l.chain_id, l.position, l.name,
+             l.subject, l.refs
+),
+legs AS (
+    SELECT s.*,
+           CASE
+               WHEN s.total > 0 AND s.terminal = s.total
+                   THEN 'landed'
+               WHEN s.terminal > 0 OR s.claimed_open > 0
+                   THEN 'in-course'
+               ELSE 'unstarted'
+           END AS state
+    FROM leg_states s
+)
+SELECT c.id, c.name, c.desk, c.done_condition,
+       c.source_ref, c.authored_at,
+       (count(g.id))::integer AS legs_total,
+       (count(g.id) FILTER (WHERE g.state = 'landed'))::integer
+           AS legs_landed,
+       CASE
+           WHEN count(g.id) > 0
+                AND count(g.id) FILTER (
+                    WHERE g.state = 'landed') = count(g.id)
+               THEN 'clear'
+           WHEN count(g.id) FILTER (
+                    WHERE g.state IN ('landed', 'in-course')) > 0
+               THEN 'in-course'
+           ELSE 'unstarted'
+       END AS state,
+       (SELECT jsonb_build_object(
+            'position', cur.position, 'name', cur.name)
+        FROM legs cur
+        WHERE cur.chain_id = c.id AND cur.state <> 'landed'
+        ORDER BY cur.position LIMIT 1) AS current_leg,
+       COALESCE((
+           SELECT jsonb_agg(jsonb_build_object(
+               'position', g.position,
+               'name', g.name,
+               'subject', g.subject,
+               'state', g.state,
+               'refs', g.ref_standings)
+               ORDER BY g.position)
+           FROM legs g WHERE g.chain_id = c.id
+       ), '[]'::jsonb) AS legs,
+       COALESCE((
+           SELECT jsonb_agg(jsonb_build_object(
+               'from_position', j.from_position,
+               'to_position', j.to_position,
+               'kind', j.kind,
+               'carries', j.carries)
+               ORDER BY j.from_position, j.to_position, j.id)
+           FROM chain_joints j WHERE j.chain_id = c.id
+       ), '[]'::jsonb) AS joints
+FROM chains c
+LEFT JOIN legs g ON g.chain_id = c.id
+GROUP BY c.id, c.name, c.desk, c.done_condition,
+         c.source_ref, c.authored_at""",
+    ),
 )
