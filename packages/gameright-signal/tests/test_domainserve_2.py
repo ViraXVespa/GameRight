@@ -9,9 +9,10 @@ from test_domainserve_4 import DomainServePostgres_part3
 from test_domainserve_7 import DomainServePostgres_part4
 from test_domainserve_8 import DomainServePostgres_part5
 from test_domainserve_next_texts import DomainServePostgres_part_next_texts
+from test_domainserve_next_marks import DomainServePostgres_part_next_marks
 
 
-class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, DomainServePostgres_part3, DomainServePostgres_part4, DomainServePostgres_part5, DomainServePostgres_part_next_texts):
+class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, DomainServePostgres_part3, DomainServePostgres_part4, DomainServePostgres_part5, DomainServePostgres_part_next_texts, DomainServePostgres_part_next_marks):
     """The domain mode end to end over a real Postgres
     server, in the domain suites' standing form: the class
     stands only where ``GAMERIGHT_TEST_POSTGRES_DSN``
