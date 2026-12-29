@@ -31,7 +31,7 @@ from gameright.signal.landingcheck import (  # noqa: E402
     OPEN, SWEEP, UNREADABLE, ScrapRecord, emit_landing_flags,
     judge_scraps, merged_standing_flag,
 )
-from gameright.signal.router import ORCHESTRATOR  # noqa: E402
+from gameright.signal.signals import ORCHESTRATOR  # noqa: E402
 
 R = "ViraXVespa/GameRight"
 DD = "ViraXVespa/DepthDriver"

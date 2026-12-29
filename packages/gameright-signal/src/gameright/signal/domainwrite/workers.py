@@ -40,8 +40,8 @@ writes on ``workers`` and ``work_records``:
   never a derivation, as the board's grouping rule
   bars one.
 """
-from .. import claiming, domainwake
-from ..statefold import desk_name
+from .. import domainwake
+from ..statevocabulary import desk_name
 from .payload import _field, _ts
 from .upsert import ensure_repository, ensure_worker
 from .documents import issue_id_for
@@ -133,11 +133,10 @@ class WorkerWrites:
     def _desk_parent_id(self, event, name: str) -> int | None:
         """The worker's desk root, derived from the event's
         own ``sub_contact`` where the event names no parent
-        of its own (GR #1817): the fold's derivation
-        (``statefold.desk_for`` — the event's sub_contact
+        of its own (GR #1817): the event's sub_contact
         first, a stamp in a retired name read as the
-        standing name through ``desk_name``) carried into
-        the writer, so one derivation judges both layers.
+        standing name through ``desk_name`` (the served
+        state's vocabulary, ``statevocabulary``).
         The flat emission form carries no parent field;
         every publication carries its desk, and the desk
         join must not depend on the field one standing

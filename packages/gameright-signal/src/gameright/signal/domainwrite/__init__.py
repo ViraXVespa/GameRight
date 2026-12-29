@@ -22,8 +22,7 @@ constraints.
 commit, never before — on the design's channels: one
 channel for state changes (:data:`DOMAIN_CHANNEL`), the
 claims movement carried on the claims channel
-(``claiming.CLAIMS_CHANNEL``), as the journal's two
-channels stood. The payload is a key, never the record:
+(``CLAIMS_CHANNEL``) — the design's two channels. The payload is a key, never the record:
 a compact JSON object naming the table, the row, and
 the row's natural name — a woken consumer re-reads
 current state, exactly as the design states the notice's
@@ -46,6 +45,7 @@ from .documents import (
     upsert_repo_document,  # noqa: F401
 )
 from .payload import (
+    CLAIMS_CHANNEL,  # noqa: F401
     DOMAIN_CHANNEL,  # noqa: F401
     RESOURCE_QUEUES,  # noqa: F401
     claim_payload,  # noqa: F401

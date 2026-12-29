@@ -29,7 +29,7 @@ from gameright.signal.roadmapcheck import (  # noqa: E402
     FORM_CITED_DONE, FORM_CITED_STALE, FORM_UNCITED, KIND,
     emit_roadmap_flags, roadmap_flags,
 )
-from gameright.signal.router import ORCHESTRATOR  # noqa: E402
+from gameright.signal.signals import ORCHESTRATOR  # noqa: E402
 
 R = "ViraXVespa/GameRight"
 DD = "ViraXVespa/DepthDriver"

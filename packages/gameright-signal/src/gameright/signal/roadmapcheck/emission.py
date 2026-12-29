@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from ..envelope import Event, make_event
-from ..router import ORCHESTRATOR, Signal
+from ..signals import ORCHESTRATOR, Signal
 from ..sustained import Condition, Sample, observe
 from .flags import INGRESS, KIND, RoadmapFlag
 

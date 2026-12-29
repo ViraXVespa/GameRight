@@ -46,7 +46,6 @@ from .setup import (
     serve_cmd,  # noqa: F401
     setup_cmd,  # noqa: F401
 )
-from .workers import wake_script_cmd  # noqa: F401
 from .worktrees import worktrees_cmd  # noqa: F401
 from .grokbot import (
     grok_bot_setup_cmd,  # noqa: F401

@@ -112,7 +112,7 @@ from pathlib import Path
 
 from .envelope import make_event
 from .runtime_source import presence_key
-from .statefold.vocabulary import STALE_AGE_SECONDS
+from .statevocabulary import STALE_AGE_SECONDS
 from .surfacemonitor.digests import _TYPE_ORDER, _screen_digest
 
 __all__ = [

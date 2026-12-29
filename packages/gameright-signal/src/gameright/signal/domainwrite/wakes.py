@@ -12,7 +12,7 @@ from __future__ import annotations
   A discharge with no staged grouping behind it
   lands no wake and clears nothing here.
 """
-from .. import claiming, domainwake
+from .. import domainwake
 from .upsert import ensure_repository, upsert_issue
 
 

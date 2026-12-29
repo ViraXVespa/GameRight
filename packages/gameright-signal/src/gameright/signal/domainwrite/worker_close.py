@@ -42,7 +42,7 @@ from __future__ import annotations
 - ``worker.activity`` writes nothing: an activity line
 """
 import time
-from .. import claiming, domainwake
+from .. import domainwake
 from .payload import _field, _ts
 from .upsert import ensure_repository, ensure_worker
 from .documents import issue_id_for

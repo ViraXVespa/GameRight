@@ -40,7 +40,7 @@ from __future__ import annotations
   in-transaction form
 """
 import json
-from .. import (claiming, domainassign, domainorder,
+from .. import (domainassign, domainorder,
                domainshadow)
 from .results import PRIORITY_LABELS, Unfilled
 

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from surfaceauthkit import signed_in
 from gameright.signal.commands.grokbot import grok_bot_setup_cmd, observe_cmd
-from gameright.signal.deliveries import actuator_prompt, wake_prompt
+from gameright.signal.grokbotdriver.setup import actuator_prompt
 from gameright.signal.grokbotdriver import (
     BUNDLE_FILENAME,
     build_setup_bundle,
@@ -204,11 +204,6 @@ class TestActuatorPrompt(unittest.TestCase):
         # No ask: the notice form, filed quietly.
         self.assertIn("carrying no ask is a notice", prompt)
         self.assertIn("file it quietly", prompt)
-
-    def test_the_desk_wake_prompt_stands_untouched(self):
-        prompt = wake_prompt("GameRight")
-        self.assertIn("notification, not a dispatch", prompt)
-        self.assertNotIn("yours to act on in this firing", prompt)
 
 
 if __name__ == "__main__":

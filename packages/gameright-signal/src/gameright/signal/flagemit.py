@@ -70,7 +70,7 @@ from dataclasses import dataclass, field
 
 from .boardstate import BoardPlan, Flag
 from .envelope import Event, make_event
-from .router import ORCHESTRATOR, Signal
+from .signals import ORCHESTRATOR, Signal
 from .sustained import Condition, Sample, observe
 
 #: The firing's journal event type and signal kind — one name

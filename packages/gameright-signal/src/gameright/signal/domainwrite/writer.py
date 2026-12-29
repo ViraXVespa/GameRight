@@ -18,8 +18,8 @@ from __future__ import annotations
   revival rule read it there — until a revival or a
   desk act resolves it.
 """
-from .. import claiming, domainwake
-from .payload import DOMAIN_CHANNEL, claim_payload, domain_payload
+from .. import domainwake
+from .payload import CLAIMS_CHANNEL, DOMAIN_CHANNEL, claim_payload, domain_payload
 from .github_issues import GitHubIssuesWrites
 from .github_pulls import GitHubPullWrites
 from .wakes import WakeWrites
@@ -74,7 +74,7 @@ class DomainWriter(GitHubIssuesWrites, GitHubPullWrites, WakeWrites, WorkerWrite
     def _note_claim(self, repo: str, number: int, worker: str,
                     action: str, at: float) -> None:
         self._notices.append(
-            (claiming.CLAIMS_CHANNEL,
+            (CLAIMS_CHANNEL,
              claim_payload(repo, number, worker, action, at)))
 
     def _note_wake(self, wake_id: int, key: str) -> None:

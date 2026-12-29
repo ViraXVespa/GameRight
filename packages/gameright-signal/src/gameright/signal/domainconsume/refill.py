@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .. import (claiming, domainassign, domainorder,
+from .. import (domainassign, domainorder,
                domainshadow, domainwake)
 from .notices import DOMAIN, WakeReread
 from .results import RefillResult, Refilled

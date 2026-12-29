@@ -2,7 +2,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 from ..envelope import Event, make_event
-from ..router import ORCHESTRATOR, Signal
+from ..signals import ORCHESTRATOR, Signal
 from ..sustained import Condition, Sample, observe
 from .scraps import FORM_MERGED_STANDING, INGRESS, KIND, ScrapRecord
 

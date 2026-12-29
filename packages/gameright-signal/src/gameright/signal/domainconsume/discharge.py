@@ -37,7 +37,7 @@ from __future__ import annotations
   capacity is where its absence was felt, not a
   condition of its firing.
 """
-from .. import (claiming, domainassign, domainorder,
+from .. import (domainassign, domainorder,
                domainshadow, domainwake)
 from .results import WakeDisposition
 

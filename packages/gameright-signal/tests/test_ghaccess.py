@@ -28,8 +28,6 @@ from gameright.signal.ghaccess import (  # noqa: E402
     GitHubAccessRefused, read_access, render_access, run_gh,
 )
 from gameright.signal.setup import SETUP_STEPS  # noqa: E402
-from gameright.signal.typedstore import COMPONENT_SEED  # noqa: E402
-from faketypedstorekit import FakeTypedStore  # noqa: E402
 
 REPO = "ViraXVespa/GameRight"
 OTHER = "ViraXVespa/DepthDriver"
@@ -167,24 +165,6 @@ class DelegationTests(unittest.TestCase):
 
 
 class RegistryAndSetupTests(unittest.TestCase):
-    def test_the_seed_carries_the_component_beside_the_store_and_the_serve(self):
-        names = [name for name, _kind, _detail in COMPONENT_SEED]
-        self.assertIn("github-access-token", names)
-        kinds = {name: kind for name, kind, _detail in COMPONENT_SEED}
-        self.assertEqual(kinds["github-access-token"], "credential")
-        self.assertLess(names.index("journal-store"),
-                        names.index("github-access-token"))
-        self.assertLess(names.index("signal-serve"),
-                        names.index("github-access-token"))
-
-    def test_a_seeded_store_carries_the_component_row(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            store = FakeTypedStore()
-            store.seed_components()
-            rows = {row["name"]: row for row in store.components()}
-        self.assertIn("github-access-token", rows)
-        self.assertEqual(rows["github-access-token"]["kind"], "credential")
-
     def test_the_setup_route_names_the_token_in_exactly_one_step(self):
         naming = [step for step in SETUP_STEPS if "gh-access" in step]
         self.assertEqual(len(naming), 1)

@@ -11,9 +11,19 @@ from ..githubadapter import (
 
 #: The domain layer's state-change channel: one channel
 #: for state changes, the claims movement carried on the
-#: claims channel beside it — the journal's two-channel
-#: pattern, surviving by name as the design states.
+#: claims channel beside it — the design's two-channel
+#: pattern, stated by name.
 DOMAIN_CHANNEL = "gameright_domain"
+
+
+#: The claims channel: the channel claim movements
+#: NOTIFY on, as the write side fires them and the
+#: consumers stand on them. Its payload is
+#: :func:`claim_payload`'s stated form. (The channel's
+#: constant stood in the retired claiming derivation
+#: until GR #2699 re-homed it here, beside the state
+#: channel it stands paired with.)
+CLAIMS_CHANNEL = "gameright_claims"
 
 
 #: The resource queues the schema stands: the Resource
@@ -38,8 +48,8 @@ def claim_payload(repo: str, number: int, worker: str,
     """The stated NOTIFY payload for one claim
     movement on the domain layer: the issue, the worker,
     the action, and the movement's moment — the claims
-    channel's own form (``claiming.notice_payload``),
-    minus the journal seq this layer does not carry: its
+    channel's own form, minus the sequence number the
+    retired derivation carried and this layer does not: its
     movements are rows, and the notice names the row's
     movement so a woken consumer re-reads the row."""
     return json.dumps(

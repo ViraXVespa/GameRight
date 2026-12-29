@@ -8,9 +8,9 @@ face):
 import json
 import time
 from dataclasses import dataclass, field
-from .. import (claiming, domainassign, domainorder,
+from .. import (domainassign, domainorder,
                domainshadow, domainwake)
-from ..domainwrite import DOMAIN_CHANNEL, domain_payload
+from ..domainwrite import CLAIMS_CHANNEL, DOMAIN_CHANNEL, domain_payload
 
 
 #: The design's channels the consumers stand on: the
@@ -19,7 +19,7 @@ from ..domainwrite import DOMAIN_CHANNEL, domain_payload
 DOMAIN = DOMAIN_CHANNEL
 
 
-CLAIMS = claiming.CLAIMS_CHANNEL
+CLAIMS = CLAIMS_CHANNEL
 
 
 class BoardRouteRefused(Exception):

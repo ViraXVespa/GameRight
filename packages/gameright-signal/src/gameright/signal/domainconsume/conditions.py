@@ -1,6 +1,6 @@
 from __future__ import annotations
 from datetime import datetime, timedelta, timezone
-from .. import (claiming, domainassign, domainorder,
+from .. import (domainassign, domainorder,
                domainshadow, domainwake)
 
 

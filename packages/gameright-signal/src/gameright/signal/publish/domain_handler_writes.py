@@ -7,7 +7,7 @@ import time
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from .. import privacy, prverdict, statefold
+from .. import privacy
 from ..githubadapter import AdapterConfig
 from ..page import PAGE_HTML
 from .domain_serve import DomainServe

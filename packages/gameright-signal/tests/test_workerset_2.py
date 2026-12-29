@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from gameright.signal.flagemit import KIND  # noqa: E402
 from fakejournalkit import FakeJournal  # noqa: E402
-from gameright.signal.router import ORCHESTRATOR  # noqa: E402
+from gameright.signal.signals import ORCHESTRATOR  # noqa: E402
 from gameright.signal.workerset import (  # noqa: E402
     DESK_NO_JOURNAL, GRACE_SECONDS, OUT_OF_ORDER_FILL, REPORTED_STALL,
     SEAT_DUPLICATED, SEAT_NO_RECORD, STANDING_NO_SEAT, DeclaredOrder,

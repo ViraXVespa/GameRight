@@ -9,10 +9,46 @@ import urllib.request
 from pathlib import Path
 
 from gameright.core.surfacecredential import SURFACE_HEADER, VERIFIER_HEADER
-from ..deliveries import actuator_prompt
 from .helpers import SIGNATURE_HEADER, SURFACE, normalize_observation
 
 BUNDLE_FILENAME = "grok-bot-driver.json"
+
+
+def actuator_prompt(desk: str) -> str:
+    """The Grok Bot routine's own instruction for one
+    desk (GR #2448): the prompt intent the setup bundle
+    hands the routine as its contract's standing term.
+    (Carried here from the retired deliveries module,
+    GR #2699: the bundle's setup is the prompt's only
+    caller, and the prompt is the routine's own term,
+    not a delivery form.) The routine is the surface's
+    own firing, so the delivery it carries is addressed
+    to the routine itself, and a delivery carrying an
+    ask is the routine's to take up in the firing that
+    received it."""
+    return (
+        f"You are the {desk} desk's routine, and this firing "
+        "is your own act: the deliveries the webhook carries "
+        "are addressed to you. Each delivery names its kind, "
+        "its summary in plain words, its refs, and — where "
+        "the write stated one — its ask: what the delivery "
+        "asks you to take up, in plain words. A delivery "
+        "carrying an ask is yours to act on in this firing: "
+        "begin the work it asks for, and as you begin, write "
+        "your started observation naming the delivery — "
+        "kind started, its source key in the standing form "
+        "grok-bot:<your name>:delivery:<the delivery's "
+        "id>:started — so the uptake stands on the record "
+        "beside the ack. Stand your answer as your return "
+        "on the record the delivery names — the issue, "
+        "card, or thread its refs name — as that record's "
+        "own form directs. A delivery carrying no ask is a "
+        "notice: it asks for nothing, and you file it "
+        "quietly — read it, keep what it carries, take "
+        "nothing up. The ack stands at receipt, before any "
+        "of this; it is not the uptake, and the work does "
+        "not wait on a further word to begin."
+    )
 
 
 def ensure_hmac_secret(secret_file: str | Path) -> tuple[Path, bool]:
