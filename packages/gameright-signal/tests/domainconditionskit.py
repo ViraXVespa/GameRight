@@ -1,12 +1,11 @@
 from __future__ import annotations
 import os
 
+from domainscratchkit import scratch_dsn
+
 
 DSN = os.environ.get("GAMERIGHT_TEST_POSTGRES_DSN", "")
 
 
 def _scratch_dsn() -> str:
-    from urllib.parse import urlsplit, urlunsplit
-
-    parts = urlsplit(DSN)
-    return urlunsplit(parts._replace(path="/gr_conditions_test"))
+    return scratch_dsn(DSN, "gr_conditions_test")

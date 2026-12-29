@@ -1,18 +1,13 @@
 from __future__ import annotations
 from domainconsumekit import *  # noqa: F401,F403
+from domainscratchkit import create_scratch, drop_scratch, scratch_dsn
 import json
 import os
 import unittest
-from urllib.parse import urlsplit, urlunsplit
 from gameright.signal import domainconsume, domainread, domainschema
 
 
 DSN = os.environ.get("GAMERIGHT_TEST_POSTGRES_DSN", "")
-
-
-def _scratch_dsn() -> str:
-    parts = urlsplit(DSN)
-    return urlunsplit(parts._replace(path="/gr_consume_test11"))
 
 
 def _checks(head, *, tests="success", prove="success",
@@ -38,26 +33,12 @@ class LandingConsumerPostgresTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        import psycopg
-        from psycopg import sql
-
-        cls.dsn = _scratch_dsn()
-        maint = psycopg.connect(DSN, autocommit=True)
-        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
-        create = sql.SQL("CREATE DATABASE {}")
-        maint.execute(drop.format(sql.Identifier(cls._scratch)))
-        maint.execute(create.format(sql.Identifier(cls._scratch)))
-        maint.close()
+        cls.dsn = scratch_dsn(DSN, cls._scratch)
+        create_scratch(DSN, cls._scratch)
 
     @classmethod
     def tearDownClass(cls):
-        import psycopg
-        from psycopg import sql
-
-        maint = psycopg.connect(DSN, autocommit=True)
-        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
-        maint.execute(drop.format(sql.Identifier(cls._scratch)))
-        maint.close()
+        drop_scratch(DSN, cls._scratch)
 
     def setUp(self):
         import psycopg
