@@ -181,7 +181,25 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
 
     The record's own ``updated_at`` lands with it, held
     monotonically, on the issue upsert's form
-    (GR #1802)."""
+    (GR #1802).
+
+    The opening's two standings land with it too
+    (GR #2534, leg 2's write leg): the draft standing
+    and the armed standing, read off the record the
+    upsert already consumes — the delivery's own
+    ``draft``, the read's ``auto_merge`` (standing
+    where the platform's object stands, absent where
+    the arming does not). A record carrying a fact
+    states it; a record carrying neither key states
+    nothing about it and leaves the standing fact
+    untouched — the fold manufactures no standing,
+    on the ``merged_at`` discipline above. The armed
+    fact carries its instant: ``armed_at`` lands the
+    record's own stamp where the read states the
+    arming standing, and stands where it stood
+    through a read stating the arming gone, so a
+    disarm reads as its own movement against the
+    instant the arming last stood."""
     nested = pr.get("pull_request")
     nested = nested if isinstance(nested, dict) else {}
     merged_at = _timestamptz(pr.get("merged_at")) or _timestamptz(
@@ -190,6 +208,16 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
     speaks_merge = (
         "merged" in pr or "merged_at" in pr or "merged_at" in nested
     )
+    draft_source = pr if "draft" in pr else nested
+    speaks_draft = "draft" in draft_source
+    draft = bool(draft_source.get("draft")) if speaks_draft else None
+    armed_source = pr if "auto_merge" in pr else nested
+    speaks_armed = "auto_merge" in armed_source
+    armed = (
+        armed_source.get("auto_merge") is not None
+        if speaks_armed else None
+    )
+    armed_at = _stamp(pr.get("updated_at")) if armed else None
     merged = bool(pr.get("merged")) or merged_at is not None
     state = "merged" if merged else str(pr.get("state", "open"))
     if state == "open":
@@ -211,8 +239,8 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
             }
     row = db.execute(
         "INSERT INTO pull_requests (repository_id, number, title, state,"
-        " head, opened_at, merged_at, updated_at)"
-        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+        " head, opened_at, merged_at, updated_at, draft, armed, armed_at)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (repository_id, number) DO UPDATE SET"
         " title = EXCLUDED.title, state = EXCLUDED.state,"
         " head = CASE WHEN EXCLUDED.head <> '' THEN EXCLUDED.head"
@@ -221,11 +249,20 @@ def upsert_pull_request(db, repository_id: int, pr: dict) -> int:
         " merged_at = CASE WHEN %s THEN EXCLUDED.merged_at"
         " ELSE pull_requests.merged_at END,"
         " updated_at = GREATEST(pull_requests.updated_at,"
-        " EXCLUDED.updated_at)"
+        " EXCLUDED.updated_at),"
+        " draft = CASE WHEN %s THEN EXCLUDED.draft"
+        " ELSE pull_requests.draft END,"
+        " armed = CASE WHEN %s THEN EXCLUDED.armed"
+        " ELSE pull_requests.armed END,"
+        " armed_at = CASE WHEN %s AND EXCLUDED.armed"
+        " THEN COALESCE(EXCLUDED.armed_at, pull_requests.armed_at)"
+        " ELSE pull_requests.armed_at END"
         " RETURNING id",
         (repository_id, int(pr["number"]), str(pr.get("title", "")),
          state, head, opened_at, merged_at,
-         _stamp(pr.get("updated_at")), speaks_merge or state == "open"),
+         _stamp(pr.get("updated_at")), draft, armed, armed_at,
+         speaks_merge or state == "open",
+         speaks_draft, speaks_armed, speaks_armed),
     ).fetchone()
     pull_request_id = int(row[0])
     if turnover is not None:
