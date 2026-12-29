@@ -140,7 +140,7 @@ class DogfoodTests(unittest.TestCase):
     skeleton emits against it and names its real jobs."""
 
     @unittest.skipUnless(
-        (REPO_ROOT / "protocol" / "refactorer.md").is_file(),
+        (REPO_ROOT / "protocol" / "maintenance.md").is_file(),
         "needs the repo tree (the package's own checkout)",
     )
     def test_repo_tree_emits_the_skeleton(self):

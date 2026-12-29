@@ -11,7 +11,7 @@ class MeasureTests(unittest.TestCase):
         block_module(self, "gameright.godot.prove")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            write(root, "protocol/refactorer.md", CONSTITUTION)
+            write(root, "protocol/maintenance.md", CONSTITUTION)
             tree = botstatus._Tree(root)
             measure = botstatus._measure_extract(tree)
             self.assertEqual(measure.state, "unmeasured")

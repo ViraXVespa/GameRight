@@ -16,7 +16,7 @@ judges by:
 - **The section's route lines.** The AGENTS.md starter
   section renders from the whole plan, but its route-derived
   lines — each route's router row, each profile's row, the
-  Refactorer row, the profile addenda, the fall-back line —
+  Maintenance row, the profile addenda, the fall-back line —
   are a pure function of the declaration; the extraction
   below is the check's comparison set, taken identically
   from the standing section and from the render.

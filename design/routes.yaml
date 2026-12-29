@@ -106,7 +106,7 @@ surface_config:
     size_enforcement: false
   cloud:
     size_enforcement: true
-  refactorer:
+  maintenance:
     size_enforcement: true
     inherits: cloud
   grok-build:
@@ -361,9 +361,9 @@ worktree_routings:
     build: [gather, understand, implement, prove, document]
 
 gates:
-  refactorer:
+  maintenance:
     file: protocol/surface-cloud.md
-    when: a refactorer job runs over this tree
+    when: a maintenance job runs over this tree
   pc-offload:
     file: protocol/pc-offload.md
     when: a Local session picks its tool workflow

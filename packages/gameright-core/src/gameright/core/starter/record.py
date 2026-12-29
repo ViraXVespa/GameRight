@@ -163,8 +163,8 @@ def _starter_record(s: _Run) -> Found | None:
                 s.rel = _rel(s.root_path, s.path)
                 if s.rel not in s.authored:
                     s.leftovers.add(s.rel)
-        if not s.plan.cloud and (s.protocol_dir / "refactorer.md").is_file():
-            s.leftovers.add(relocate_rel(s.root_path, "protocol/refactorer.md"))
+        if not s.plan.cloud and (s.protocol_dir / "maintenance.md").is_file():
+            s.leftovers.add(relocate_rel(s.root_path, "protocol/maintenance.md"))
         for s.path in sorted(s.protocol_dir.glob("*.md")):
             s.rel = _rel(s.root_path, s.path)
             if s.rel not in s.authored and _is_starter_path(canonical_rel(s.root_path, s.rel)):

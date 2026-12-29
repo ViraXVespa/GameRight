@@ -104,7 +104,7 @@ def _frame_profile(text: str) -> str | None:
 def _route_lines(section: str) -> list[str]:
     """The route-derived lines of an AGENTS.md starter
     section: the router rows the declared routes and profiles
-    render, the Refactorer row, the profile addenda, and the
+    render, the Maintenance row, the profile addenda, and the
     fall-back line that stands only when routes are declared.
     Every other line of the section renders from plan facts
     beyond the declaration (surfaces, modules) and is not the
@@ -115,7 +115,7 @@ def _route_lines(section: str) -> list[str]:
             "protocol/route-" in line
             or "protocol/agent-" in line
             or "protocol/operator-" in line
-            or "protocol/refactorer.md`" in line
+            or "protocol/maintenance.md`" in line
         ):
             lines.append(line)
         elif line.startswith("**") and " addendum.** " in line:
@@ -142,9 +142,9 @@ def _standing_leftovers(
                 rel = _rel(root, path)
                 if rel not in expected:
                     leftovers[rel] = None
-        refactorer = protocol_dir / "refactorer.md"
-        charter = relocate_rel(root, "protocol/refactorer.md")
-        if charter not in expected and refactorer.is_file():
+        maintenance = protocol_dir / "maintenance.md"
+        charter = relocate_rel(root, "protocol/maintenance.md")
+        if charter not in expected and maintenance.is_file():
             leftovers[charter] = None
     for dirpath, filenames in _walk(root):
         for name in filenames:

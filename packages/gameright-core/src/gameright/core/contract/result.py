@@ -46,13 +46,17 @@ EXIT_USAGE = 2
 # form (issue #1812) and paid the rest of its weight
 # from its own compressed help, the manual carrying
 # the full account —
+# then by one entry's weight (44 to 45 lines, 14504
+# to 14973 bytes; the about stands at 45 lines /
+# 14973 bytes as it lands), when status probe
+# (issue #963) landed the same way —
 # each raise is recorded in
 # the about_lines ledger in statuspacket/about.py, and the pins that copied
 # the numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 44
+DEFAULT_MAX_LINES = 45
 
 
-DEFAULT_MAX_BYTES = 14504
+DEFAULT_MAX_BYTES = 14973
 
 
 # The whole-body commands (issue #2126): a body that IS the

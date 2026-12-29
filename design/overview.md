@@ -9,7 +9,7 @@ GameRight is a portable, token-efficient agent coding harness for game developme
 ## Four-folder documentation architecture
 
 - **`design/`** — Single human- and machine-readable source of truth for the project's design, direction, and decisions. Organized as a flat Design Database: `design/README.md` (topic index, never a boot file), project-wide doors (`overview.md`, `constraints.md`, `code-map.md`), config/rule files (`routes.yaml`, `prove_rules.yaml`, `affected.yaml`, `roadmap.yaml`, `word-ban.toml`), and per-system facades (`design/<system>.md`) with flat single-concern siblings (`design/<system>-<concern>.md`).
-- **`protocol/`** — Strictly `AGENTS.md` routing and agent harness protocols (surfaces, worker rules, slice cycle, closing checks, filing, refactorer charter).
+- **`protocol/`** — Strictly `AGENTS.md` routing and agent harness protocols (surfaces, worker rules, slice cycle, closing checks, filing, maintenance charter).
 - **`state/`** — Glance view of current codebase state and how it diverges from intended design: `state/baseline-records/`, `state/benchmarks/`, and `state/course-correction-working-list.md`.
 - **`docs/`** — The human-readable manuals and the one-off material, outside the harness machinery. One manual per door (`docs/<door>.md` with its part folders), stating how its commands are used — the design itself stands in `design/`, never only in a manual — beside one-off studies and one-shot repo setup/onboarding guides (`what-is-gameright.md`, `install.md`, `adopting/`, `game-setup/`, `non-godot.md`, `publishing.md`, `credits/`, and one-shot signal setup guides). No design, protocol, or state lives here.
 

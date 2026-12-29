@@ -131,8 +131,8 @@ def _standing_covers(rel: str) -> str:
     outside the current declaration, so the tree's own load
     graph stays truthful until the owner deletes it or declares
     the route or profile that renders it again."""
-    if rel == "protocol/refactorer.md":
-        return ("The Refactorer constitution — left standing: "
+    if rel == "protocol/maintenance.md":
+        return ("The Maintenance constitution — left standing: "
                 "the current declaration does not render it")
     name = rel.removeprefix("protocol/").removesuffix(".md")
     if name.startswith("route-"):

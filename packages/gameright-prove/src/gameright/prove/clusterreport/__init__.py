@@ -1,4 +1,4 @@
-"""``gameright status cluster-report``: the Refactorer's
+"""``gameright status cluster-report``: the Maintenance's
 per-cluster report format, as data the tools emit and check.
 
 The demo harness closed every cluster with the same report
@@ -8,7 +8,7 @@ floor, the next item, the rough edges. GameRight carried the
 instruments but prescribed the format nowhere (harness audit
 leg 2, absence 3); issue #274 then prescribed it in prose, in
 the constitution the starter lays down (``protocol/
-refactorer.md``, "The report"). This module is the format as
+maintenance.md``, "The report"). This module is the format as
 an enforceable thing (issue #276): the field list below is
 the one source the emitted skeleton and the checker both
 render from, so a cutter's report is produced in the format

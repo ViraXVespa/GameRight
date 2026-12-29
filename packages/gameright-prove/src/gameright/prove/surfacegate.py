@@ -4,13 +4,13 @@ Tracking stays on everywhere. Whether a size check's failure
 blocks a run depends on the surface the run belongs to, as
 ``surface_config`` in design/routes.yaml declares it
 (``size_enforcement: true|false`` per surface: local, web,
-cloud, refactorer).
+cloud, maintenance).
 
 The surface of a run is read from what the repository already
 carries:
 
 1. ``GAMERIGHT_SURFACE`` when set to a declared surface name.
-2. The branch: ``bot/`` and ``refactorer/`` branches are the
+2. The branch: ``bot/`` and ``maintenance/`` branches are the
    Cloud / Bot surface; ``grok/``, ``slice/`` and
    ``grok-build-`` branches are Local / Build. In CI the pull
    request's head branch (``GITHUB_HEAD_REF``) names it.
@@ -29,7 +29,7 @@ from gameright.core.found import parse_routes
 SURFACE_ENV = "GAMERIGHT_SURFACE"
 _PREFIXES = (
     ("bot/", "cloud"),
-    ("refactorer/", "refactorer"),
+    ("maintenance/", "maintenance"),
     ("grok/", "local"),
     ("slice/", "local"),
     ("grok-build-", "local"),

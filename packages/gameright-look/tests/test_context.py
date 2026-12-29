@@ -167,10 +167,12 @@ class CliBudgetTests(unittest.TestCase):
         # issue #1043, and again with record-append's entry,
         # issue #1049, and again with the seat-span pair's
         # entries, issue #1480, and the byte number again with
-        # pr-verify's derived form, issue #1812.)
-        self.assertLessEqual(len(kept), 44)
+        # pr-verify's derived form, issue #1812, and both
+        # numbers again with status probe's entry, issue #963:
+        # 45 lines / 14973 bytes.)
+        self.assertLessEqual(len(kept), 45)
         self.assertLessEqual(
-            sum(len(line.encode("utf-8")) + 1 for line in kept), 14504
+            sum(len(line.encode("utf-8")) + 1 for line in kept), 14973
         )
         # The note names the output store's handle, and the stored
         # body it points at holds the full packet, omitted tail

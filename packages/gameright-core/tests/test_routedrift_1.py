@@ -45,7 +45,7 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         self.assertEqual(found.fields["current"], 6 + len(load_skills()))
         named = "\n".join(found.lines)
         self.assertIn("documentation/protocol/route-local.md", named)
-        self.assertIn("documentation/protocol/refactorer.md", named)
+        self.assertIn("documentation/protocol/maintenance.md", named)
         self.assertIn(".grok/config.toml", named)
 
     def test_check_via_the_cli_writes_nothing(self):
@@ -183,4 +183,4 @@ class RouteDriftTests(unittest.TestCase, RouteDrift_part2):
         self.assertEqual(found.fields["leftover"], 2)
         named = "\n".join(found.lines)
         self.assertIn("documentation/protocol/route-cloud.md stands in the tree", named)
-        self.assertIn("documentation/protocol/refactorer.md stands in the tree", named)
+        self.assertIn("documentation/protocol/maintenance.md stands in the tree", named)

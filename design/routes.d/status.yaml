@@ -15,6 +15,7 @@ jobs:
   cross-checks: docs/status/active-check.md
   landing-check: docs/status/landing-check.md
   orient: docs/status/orient.md
+  probe: docs/status/probe.md
   pr-verify: docs/status/pr-verify.md
   pr-verify-file-form: docs/status/pr-verify-file-form.md
   pr-verify-serve-and-derived-forms: docs/status/pr-verify-serve-and-derived-forms.md
