@@ -32,6 +32,22 @@ _TABLES_PART_1 = (
             # maximum, and this column keeps the pull
             # request rows' record whole beside it.
             ("updated_at", "TIMESTAMPTZ"),
+            # The opening's two standings (GR #2534,
+            # leg 2's write leg): the draft standing
+            # and the armed standing, folded by the
+            # standing upsert from the PR read it
+            # already consumes — a read carrying
+            # neither fact states nothing and leaves
+            # both standing. Null until a read states
+            # the fact: an unstated draft is not a
+            # stated draft, and an unstated arming is
+            # no arming standing. armed_at carries
+            # the instant the armed standing was last
+            # read standing, so a later disarm reads
+            # as its own movement against it.
+            ("draft", "BOOLEAN"),
+            ("armed", "BOOLEAN"),
+            ("armed_at", "TIMESTAMPTZ"),
             ("sys_period", _PERIOD),
         ),
         "constraints": ("UNIQUE (repository_id, number)",),

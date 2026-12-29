@@ -152,6 +152,11 @@ def run_shards(
     records which modules stood in which shard — the board
     re-earn prices a module by the shard it sat in, and a
     record that names only per-shard totals cannot say.
+    Each shard child is the timing form (issue #2539), so
+    its text also carries one seconds line per module the
+    run attributed time to — the re-earn's seconds form
+    prices a module by its own seconds, and a pile's total
+    cannot price its members.
     Each shard is a
     suiterun modules-form child with its own summary files;
     the summaries append, in shard order, to the caller's
@@ -181,7 +186,7 @@ def run_shards(
             [sys.executable, "-m", "gameright.core.suiterun",
              "-s", start_dir, "--label",
              f"{label} [shard {idx + 1}/{len(parts)}]",
-             "--modules-from", str(modfile)],
+             "--modules-from", str(modfile), "--module-times"],
             stdout=out, stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL, env=env, cwd=cwd,
         ))

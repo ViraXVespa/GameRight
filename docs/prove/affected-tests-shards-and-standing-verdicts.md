@@ -32,7 +32,31 @@
   job's re-earn dealt, and the two memberships barely
   agree. A log without the lines stands aside for that
   form, and when none carry them the position form prices
-  the set whole, as before. The board's aggregated step
+  the set whole, as before. Since issue #2539 each
+  shard's child is the timing form
+  (`gameright.core.suiteshardchild`, run by the shard's
+  runner when it asks): it runs the shard's modules under
+  unittest's own runner with a result class that
+  accumulates each module's seconds by its test classes'
+  module, and prints one seconds line per module after
+  the run, so the shard's text carries its members' own
+  times beside their names. When the fed logs carry
+  those lines the re-earn prices per module from the
+  module's own seconds — the geometric mean over the fed
+  logs of its seconds in the shards whose membership
+  names it, each log's seconds normalized to the prior
+  table's dealt total — because a pile's ratio prices
+  its members uniformly, and a heavy module priced light
+  inside a pile whose total its price already matched
+  was a fixed point no pile correction could move: the
+  godot pair's deals stood balanced to the unit in
+  priced terms while their shards ran at 0.13x to 1.77x
+  of their prices, run after run. A seconds line naming
+  a module outside the shard's membership stands in the
+  record unpriced, and a log without the lines stands
+  aside for this form — the precedence is seconds,
+  membership, position, each transition one run deep.
+  The board's aggregated step
   launches every suite as a concurrent lane — a sharded
   suite through its shards, the rest whole — and replays
   each lane's output in derived order through the same
