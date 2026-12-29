@@ -1,60 +1,48 @@
 """The serve's webhook wakes for Grok Bot personas.
 
-The domain serve sends each registered persona's signed webhook
-wake itself. A thread in the serve's process LISTENs on the
-domain channel `gameright_domain`, where the deliveries insert
-trigger fires at commit, and on each wake re-reads the pending
-deliveries of every registered persona. It also reads them once
-when its LISTEN stands, and again whenever it re-stands a lost
-connection, so rows written while it was away go out then.
-
-Each persona's pending rows go out through `deliver_pending`,
-keyed by the persona's address: a signed POST to that persona's
-webhook, and the row marked delivered only on a 2xx. That mark
-is the delivery's ack. A persona whose POST failed is tried
-again on a backoff timer that exists only while a failure
-stands; nothing polls.
-
-The listener connection only waits. The reads, the POSTs and
-the marks run on a second connection, after the notices are
-gathered, so no work runs inside the notify stream.
+The domain serve LISTENs on gameright_domain and, on each
+delivery's insert notice, when its LISTEN stands, and after a
+reconnect, sends each registered persona's pending deliveries
+through deliver_pending as signed webhook POSTs. A row is
+marked delivered only on a 2xx. Each persona keeps its own retry
+state; a retry timer exists only while a retryable failure
+stands. The listener connection only waits: reads, POSTs and
+marks run on a second connection after the notices are gathered.
 """
 from __future__ import annotations
 
 import json
-import sys
 import threading
 import time
 
 from .realization import deliver_pending
+from .wakeretry import (
+    RETRY_BACKOFF, PersonaRetry, WakeRetryMixin, _log,
+    fingerprint, record_recovered,
+)
 from .webhooks import load_webhooks
 
 DOMAIN_CHANNEL = "gameright_domain"
-
-#: Backoff after a failed POST, in seconds; the last value repeats.
-RETRY_BACKOFF = (5.0, 15.0, 60.0, 300.0)
 
 #: Backoff before re-standing a lost listener connection.
 RESTAND_BACKOFF = 5.0
 
 
-def _log(message: str) -> None:
-    print(f"grok-bot webhook wakes: {message}", file=sys.stderr, flush=True)
-
-
-class WebhookWakeDispatcher:
+class WebhookWakeDispatcher(WakeRetryMixin):
     """One serve's dispatcher over its deployment's registered
     persona webhooks."""
 
     def __init__(self, dsn: str, webhooks_file, *, connect=None,
-                 opener=None, backoff=RETRY_BACKOFF):
+                 opener=None, backoff=RETRY_BACKOFF, clock=None):
         self.dsn = dsn
         self.webhooks_file = webhooks_file
         self._connect = connect
         self._opener = opener
         self._backoff = tuple(backoff) or RETRY_BACKOFF
-        self._failures = 0
-        self._retry_at: float | None = None
+        self._clock = clock or time.monotonic
+        self._retries: dict[str, PersonaRetry] = {}
+        self._pass_failures = 0
+        self._pass_retry_at: float | None = None
         self.stop = threading.Event()
         self.thread: threading.Thread | None = None
 
@@ -70,15 +58,24 @@ class WebhookWakeDispatcher:
         return conn
 
     # -- one pass ----------------------------------------------------
-    def dispatch_pending(self, db) -> dict:
-        """Send every registered persona's pending deliveries.
+    def dispatch_pending(self, db, *, retries_only: bool = False) -> dict:
+        """Send every eligible persona's pending deliveries.
 
         Returns {"acked": [...], "failed": [...], "personas": n}.
         The config is read on every pass, so a registration made
-        while the serve runs stands from the next wake."""
+        while the serve runs stands from the next wake. With
+        retries_only, only personas whose own retry is due, or
+        whose registration changed, are sent."""
         targets = load_webhooks(self.webhooks_file)
         acked: list[int] = []
         failed: list[dict] = []
+        changed: set[str] = set()
+        for persona, state in list(self._retries.items()):
+            if persona not in targets:
+                del self._retries[persona]
+            elif state.fingerprint != fingerprint(targets[persona]):
+                del self._retries[persona]
+                changed.add(persona)
         if not targets:
             return {"acked": acked, "failed": failed, "personas": 0}
         rows = db.execute(
@@ -88,50 +85,52 @@ class WebhookWakeDispatcher:
             (sorted(targets),),
         ).fetchall()
         db.commit()
-        for (persona,) in rows:
-            target = targets[str(persona)]
+        pending = [str(persona) for (persona,) in rows]
+
+        # Rows acked by another reader need no retry. A stopped
+        # persona stays stopped for later deliveries as well.
+        for persona, state in list(self._retries.items()):
+            if persona not in pending and not state.stopped:
+                del self._retries[persona]
+
+        for persona, state in self._retries.items():
+            if (state.unrecorded is not None and state.retry_at is not None
+                    and self._clock() >= state.retry_at):
+                self._record_stop(db, persona, state)
+
+        for persona in pending:
+            state = self._retries.get(persona)
+            if state is not None:
+                if (state.stopped or state.retry_at is None
+                        or self._clock() < state.retry_at):
+                    continue
+            elif retries_only and persona not in changed:
+                continue
+            target = targets[persona]
             try:
                 result = deliver_pending(
                     db, "", target["webhook_url"], target["secret"],
-                    opener=self._opener, addressee=str(persona))
+                    opener=self._opener, addressee=persona,
+                    stop_on_failure=True)
             except Exception as exc:  # the row stays pending
-                try:
-                    db.rollback()
-                except Exception:
-                    pass
-                failed.append({"persona": str(persona), "error": str(exc)})
+                self._rollback(db)
+                items = [{"error": str(exc)}]
+            else:
+                acked.extend(result["acked"])
+                items = list(result["failed"])
+                if result["acked"]:
+                    try:
+                        record_recovered(db, persona)
+                    except Exception as exc:
+                        self._rollback(db)
+                        _log(f"{persona}: recovery not recorded: "
+                             f"{type(exc).__name__}")
+            if not items:
+                self._retries.pop(persona, None)
                 continue
-            acked.extend(result["acked"])
-            for item in result["failed"]:
-                failed.append({"persona": str(persona), **item})
+            failed.extend({"persona": persona, **item} for item in items)
+            self._failed(db, persona, target, items)
         return {"acked": acked, "failed": failed, "personas": len(rows)}
-
-    def _pass(self, db, reason: str) -> None:
-        try:
-            result = self.dispatch_pending(db)
-        except Exception as exc:
-            _log(f"{reason}: pass failed: {exc}")
-            try:
-                db.rollback()
-            except Exception:
-                pass
-            self._schedule_retry()
-            return
-        if result["acked"]:
-            _log(f"{reason}: delivered {result['acked']}")
-        if result["failed"]:
-            names = sorted({f["persona"] for f in result["failed"]})
-            _log(f"{reason}: {len(result['failed'])} not delivered "
-                 f"({', '.join(names)}); retrying on backoff")
-            self._schedule_retry()
-        else:
-            self._failures = 0
-            self._retry_at = None
-
-    def _schedule_retry(self) -> None:
-        delay = self._backoff[min(self._failures, len(self._backoff) - 1)]
-        self._failures += 1
-        self._retry_at = time.monotonic() + delay
 
     # -- the loop ----------------------------------------------------
     @staticmethod
@@ -141,11 +140,6 @@ class WebhookWakeDispatcher:
         except (ValueError, TypeError):
             return False
         return isinstance(data, dict) and data.get("table") == "deliveries"
-
-    def _wait(self) -> float | None:
-        if self._retry_at is None:
-            return None
-        return max(0.0, self._retry_at - time.monotonic())
 
     def run(self) -> None:
         listener = None
@@ -175,10 +169,14 @@ class WebhookWakeDispatcher:
                         woke = True
                 if self.stop.is_set():
                     break
-                due = (self._retry_at is not None
-                       and time.monotonic() >= self._retry_at)
+                now = self._clock()
+                pass_due = (self._pass_retry_at is not None
+                            and now >= self._pass_retry_at)
+                due = any(at <= now for at in self._deadlines())
                 if woke or due:
-                    self._pass(db, "delivery written" if woke else "retry")
+                    reason = ("delivery written" if woke else
+                              "pass retry" if pass_due else "retry")
+                    self._pass(db, reason)
             except Exception as exc:
                 _log(f"listener lost: {exc}")
                 for conn in (listener, db):

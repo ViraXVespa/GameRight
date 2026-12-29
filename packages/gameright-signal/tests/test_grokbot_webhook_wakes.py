@@ -172,12 +172,15 @@ class TestServeWebhookWakes(unittest.TestCase):
         self._register(graphpaw=True)
         row = self._deliver("graphpaw")
         _Receiver.status = 503
-        dispatcher = WebhookWakeDispatcher(self.dsn, self.webhooks)
+        now = [0.0]
+        dispatcher = WebhookWakeDispatcher(
+            self.dsn, self.webhooks, clock=lambda: now[0])
         result = dispatcher.dispatch_pending(self.db)
         self.assertEqual(result["acked"], [])
         self.assertEqual(len(result["failed"]), 1)
         self.assertFalse(self._delivered(row))
         _Receiver.status = 200
+        now[0] += 5.0
         result = dispatcher.dispatch_pending(self.db)
         self.assertEqual(result["acked"], [row])
         self.assertTrue(self._delivered(row))
