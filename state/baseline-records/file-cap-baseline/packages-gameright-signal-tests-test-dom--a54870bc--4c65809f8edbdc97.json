@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domainconditions_15.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domainconditions_15.py",
+    "bytes": 10806,
+    "raises": [
+      {
+        "from": null,
+        "to": 10806,
+        "reason": "GR #2535 legs A and C: the verdict lag cure at the serve and the landing conditions \u2014 the change's own growth, in the files the change itself grew",
+        "issue": "#2535"
+      }
+    ]
+  }
+}
