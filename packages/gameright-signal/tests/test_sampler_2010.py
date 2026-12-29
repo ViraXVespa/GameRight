@@ -15,9 +15,12 @@ import threading
 import time
 import unittest
 
-from gameright.signal.publish import domain_serve_health
+from gameright.signal.publish import domain_serve_sampler
 from gameright.signal.publish.domain_serve_health import (
     DomainServeHealth,
+)
+from gameright.signal.publish.domain_serve_sampler import (
+    DomainServeSampler,
 )
 
 
@@ -98,19 +101,22 @@ class SamplerTickTests(unittest.TestCase):
             return _document()
 
         original_read = domainread.read_state
-        original_interval = domain_serve_health.SAMPLE_INTERVAL_SECONDS
+        original_interval = domain_serve_sampler.SAMPLE_INTERVAL_SECONDS
         domainread.read_state = flaky_read
-        domain_serve_health.SAMPLE_INTERVAL_SECONDS = 0.05
+        domain_serve_sampler.SAMPLE_INTERVAL_SECONDS = 0.05
         stop = threading.Event()
         try:
-            health.start_sampler(stop, viewers=lambda: 1)
+            sampler = object.__new__(DomainServeSampler)
+            sampler._connect = health._connect
+            sampler.note_sample = health.note_sample
+            sampler.start_sampler(stop, viewers=lambda: 1)
             deadline = time.monotonic() + 5.0
             while time.monotonic() < deadline and len(db.inserts) < 2:
                 time.sleep(0.02)
         finally:
             stop.set()
             domainread.read_state = original_read
-            domain_serve_health.SAMPLE_INTERVAL_SECONDS = original_interval
+            domain_serve_sampler.SAMPLE_INTERVAL_SECONDS = original_interval
         self.assertGreaterEqual(len(db.inserts), 2)
         for _at, _viewers, desks, workers, _users in db.inserts:
             self.assertEqual((desks, workers), (2, 3))
