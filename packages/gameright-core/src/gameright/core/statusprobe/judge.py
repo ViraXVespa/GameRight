@@ -228,21 +228,35 @@ def judge_verify(
     read_at: str,
 ) -> tuple[str, dict | None]:
     """The checks' own reads: the serve form's
-    verdict state against the file form's, over the
-    same head."""
+    verdict against the file form's, over the same
+    head. The two forms state one truth in two
+    vocabularies: over an open PR both state the
+    head's verdict (green, red, unsettled); over a
+    merged PR the serve form states green with its
+    merged flag standing, and the file form states
+    the landing verdict, landed — its checks half
+    green by the landing's own derivation.
+    Agreement is judged on the substance: the same
+    checks verdict and the same merge state. A
+    refused or uncertified state on either side is
+    the harness's own failure to read — invalid."""
     if not serve_fields or not file_fields:
         return "invalid", None
     serve_state = str(serve_fields.get("state") or "")
     file_state = str(file_fields.get("state") or "")
     if not serve_state or not file_state or "refused" in (
         serve_state, file_state,
-    ):
+    ) or file_state == "unverified":
         return "invalid", None
     if serve_state == file_state:
+        return "pass", None
+    serve_merged = str(serve_fields.get("merged") or "").lower() == "true"
+    if file_state == "landed" and serve_state == "green" and serve_merged:
         return "pass", None
     return "divergence", _divergence(
         probe, "status pr-verify (serve form against file form)",
         f"the file form's verdict state {file_state!r}",
-        f"the serve form's verdict state {serve_state!r}",
+        f"the serve form's verdict state {serve_state!r} "
+        f"(merged={serve_merged})",
         read_at,
     )

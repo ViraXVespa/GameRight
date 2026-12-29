@@ -168,9 +168,12 @@ class CliBudgetTests(unittest.TestCase):
         # issue #1049, and again with the seat-span pair's
         # entries, issue #1480, and the byte number again with
         # pr-verify's derived form, issue #1812, and both
-        # numbers again with status probe's entry, issue #963,
-        # and both numbers again with stop-check's entry on
-        # the tree merged with it, issue #1953:
+        # numbers again with status probe's entry, issue #963
+        # (45 lines / 14974 bytes on the merged tree — 14973
+        # as the entry landed; one byte more where the persona
+        # rename, issue #1224, lengthened the status group
+        # line), and both numbers again with stop-check's
+        # entry on the tree merged with it, issue #1953:
         # 46 lines / 15575 bytes.)
         self.assertLessEqual(len(kept), 46)
         self.assertLessEqual(

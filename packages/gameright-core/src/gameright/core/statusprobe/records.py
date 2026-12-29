@@ -182,7 +182,15 @@ PROBES: list[dict] = [
                 "window_seconds": 0,
             },
         ],
-        "tolerance": "exact on the verdict state and the failing set",
+        "tolerance": (
+            "exact on the verdict's substance — the same "
+            "checks verdict and the same merge state; the "
+            "two forms state it in two vocabularies (over "
+            "a merged PR the serve form's green with its "
+            "merged flag standing is the file form's "
+            "landed), and the failing set beside it when "
+            "the verdict is red"
+        ),
         "cleanup": "none — the build PR is the course's own vehicle",
     },
     {

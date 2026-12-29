@@ -161,10 +161,13 @@ class SweepCase(unittest.TestCase):
         # lines / 15575 bytes since stop-check's entry
         # raised both numbers by its measured weight on
         # the tree merged with status probe (issue #1953);
-        # 45 lines / 14973 bytes before it, since status
+        # 45 lines / 14974 bytes before it, since status
         # probe's entry raised both numbers by its weight
         # (issue #963; the about stands at 45 lines /
-        # 14973 bytes as it lands); 44 lines / 14504
+        # 14974 bytes on the merged tree — 14973 as the
+        # entry landed, and one byte more where the
+        # persona rename (issue #1224) lengthened the
+        # status group line); 44 lines / 14504
         # bytes before it, since pr-verify's derived
         # form raised the byte number by its measured
         # remainder (issue #1812); 14336 bytes before it,

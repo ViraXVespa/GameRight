@@ -44,6 +44,10 @@ SELECT 'state'::text AS panel,
         'groupings', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM presentation_groupings v), '[]'::jsonb),
+        'doors', COALESCE((
+            SELECT jsonb_agg(row_to_json(v)
+                             ORDER BY v.door, v.desk_name)
+            FROM presentation_doors v), '[]'::jsonb),
         'pull_requests', COALESCE((
             SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
             FROM presentation_pull_requests v), '[]'::jsonb),
@@ -133,6 +137,7 @@ PANELS: tuple[tuple[str, str, str], ...] = (
     for name, key in (
         ("standing_issues", "id"),
         ("standing_groupings", "id"),
+        ("standing_doors", "door, desk_name"),
         ("standing_orders", "id"),
         ("standing_pull_requests", "id"),
         ("standing_triggers", "id"),

@@ -49,8 +49,14 @@ EXIT_USAGE = 2
 # then by one entry's weight (44 to 45 lines, 14504
 # to 14973 bytes; the about stands at 45 lines /
 # 14973 bytes as it lands), when status probe
-# (issue #963) landed the same way —
-# then by one entry's weight (45 to 46 lines, 14973
+# (issue #963) landed the same way — and by one
+# byte more (14973 to 14974) on the merged tree,
+# where the persona rename (issue #1224) lengthened
+# the status group line by the same measure
+# (the Refactorer's worklist becoming Maintenance's),
+# the about standing at 45 lines / 14974 bytes as
+# the composition stands —
+# then by one entry's weight (45 to 46 lines, 14974
 # to 15575 bytes), when status stop-check (issue
 # #1953) landed the same way on the tree merged with
 # status probe, the entry standing in compressed

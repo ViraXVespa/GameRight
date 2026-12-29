@@ -229,7 +229,7 @@ class WorkerCloseWrites:
             if not died:
                 self.db.execute(
                     "UPDATE workers SET standing = 'finished',"
-                    " current_item = NULL WHERE id = %s",
+                    " current_item = NULL, door = '' WHERE id = %s",
                     (worker_id,),
                 )
                 writes = ["worker.finished"]
@@ -240,7 +240,7 @@ class WorkerCloseWrites:
             else:
                 self.db.execute(
                     "UPDATE workers SET standing = 'died',"
-                    " exit_state = %s, current_item = NULL"
+                    " exit_state = %s, current_item = NULL, door = ''"
                     " WHERE id = %s",
                     (str(exit_state), worker_id),
                 )

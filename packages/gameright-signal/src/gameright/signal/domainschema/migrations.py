@@ -82,6 +82,12 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     # the workers row.
     "ALTER TABLE workers ADD COLUMN IF NOT EXISTS alive BOOLEAN",
     "ALTER TABLE workers ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ",
+    # The worker's standing door (GR #2011), on a
+    # database that already stands, in the same
+    # form: the door stated on the worker's open
+    # lifecycle, carried on its row.
+    "ALTER TABLE workers"
+    " ADD COLUMN IF NOT EXISTS door TEXT NOT NULL DEFAULT ''",
     # The managed hold's clearance form (GR #2245),
     # on a database that already stands, in the
     # same form: a stop closes only on a clearance
@@ -242,6 +248,8 @@ _TWIN_COLUMN_ENSURES: tuple[str, ...] = (
     " ADD COLUMN IF NOT EXISTS alive BOOLEAN",
     "ALTER TABLE workers_history"
     " ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ",
+    "ALTER TABLE workers_history"
+    " ADD COLUMN IF NOT EXISTS door TEXT NOT NULL DEFAULT ''",
 )
 
 
