@@ -56,6 +56,22 @@ class FixtureTests(unittest.TestCase):
         self.assertTrue(True)
 '''
 
+BINDING_SUITE = '''
+import sys
+import unittest
+
+
+class FixtureTests(unittest.TestCase):
+    def test_the_package_was_not_preimported(self):
+        # The timing child runs by path, never imported:
+        # importing the gameright package to reach it would
+        # bind the package from the install before this
+        # suite's own path insertions could bind it from
+        # the tree, and suites carry controls that read
+        # the binding.
+        self.assertNotIn("gameright", sys.modules)
+'''
+
 DYING_SUITE = '''
 import os
 import unittest
@@ -190,6 +206,17 @@ class ModuleTimesForm(unittest.TestCase):
         # The summary machinery reads the timing child's
         # blocks exactly as the plain child's.
         self.assertIn("---- failure summary: fixture ----", output)
+
+    def test_the_timing_child_does_not_preimport_the_package(self):
+        tmp, module = _fixture(BINDING_SUITE, "test_fixture_binding")
+        with tmp as start:
+            stream = io.StringIO()
+            rc = run_suite(
+                start, label="fixture", stream=stream,
+                environ=self._environ(), modules=[module],
+                module_times=True)
+            output = stream.getvalue()
+        self.assertEqual(rc, 0, output)
 
     def test_without_module_times_no_seconds_lines_stand(self):
         tmp, module = _fixture(PASSING_SUITE, "test_fixture_untimed")

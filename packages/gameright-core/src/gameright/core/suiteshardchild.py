@@ -20,6 +20,18 @@ loader, the same runner, the same printed grammar
 class) — with a result class that accumulates each
 module's seconds by its test classes' module, the local
 timing form's attribution (``suiteshardemit.emit_weights``).
+
+It is stdlib-only, and ``suiterun`` runs it by path,
+never by module name: importing the gameright package
+to reach it would bind that package from the install
+before the suite's own path insertions can bind it from
+the tree, and suites carry controls that read the
+binding — the generate suite's checkout-root control is
+one, and it read the install's rootlessness as a failure
+on this change's first board round. Run by path, the
+interpreter reaches the suite exactly as
+``python -m unittest`` does, and the suite's imports
+bind as they always have.
 After the run it prints one line per module the run
 attributed time to, in the membership line's family:
 

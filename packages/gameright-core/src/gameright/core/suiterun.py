@@ -193,11 +193,13 @@ def run_suite(
     signal death reports as 1). With ``modules``, the child runs
     those modules instead, its directory on the path. With
     ``module_times`` the modules child is the timing form
-    (``gameright.core.suiteshardchild``), which prints each
-    module's seconds after the run — the record the board
-    re-earn's seconds form prices from (issue #2539); the
-    run's grammar and exit form are unittest's own either
-    way."""
+    (``suiteshardchild.py``, beside this module, run by
+    path — never imported, so the suite's own path
+    insertions bind the packages as they do under the
+    plain form), which prints each module's seconds after
+    the run — the record the board re-earn's seconds form
+    prices from (issue #2539); the run's grammar and exit
+    form are unittest's own either way."""
     if stream is None:
         stream = sys.stderr
     if environ is None:
@@ -216,8 +218,18 @@ def run_suite(
                 return 0
     if modules is not None:
         if module_times:
-            argv = [sys.executable, "-m",
-                    "gameright.core.suiteshardchild", *modules]
+            # The timing child runs by path, never by module
+            # name: importing the gameright package to reach
+            # it would bind that package from the install
+            # before the suite's own path insertions can
+            # bind it from the tree, and suites carry
+            # controls that read the binding (the checkout
+            # root one of them finds). The child is
+            # stdlib-only, so the interpreter reaches the
+            # suite exactly as python -m unittest does.
+            argv = [sys.executable,
+                    str(Path(__file__).with_name(
+                        "suiteshardchild.py")), *modules]
         else:
             argv = [sys.executable, "-m", "unittest", *modules]
         child_env = dict(environ)
