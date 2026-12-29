@@ -35,6 +35,7 @@ from gameright.core.found import default_file_types  # noqa: F401
 from ..diffsemantics import diff_claim  # noqa: F401
 from ..diffsemantics import diff_drift  # noqa: F401
 from ..diffsemantics import diff_stale  # noqa: F401
+from ..diffsemantics import _load_diff  # noqa: F401
 from ..docssize import docs_size  # noqa: F401
 from ..caserunner import execute_cases  # noqa: F401
 from ..filecap import file_cap  # noqa: F401

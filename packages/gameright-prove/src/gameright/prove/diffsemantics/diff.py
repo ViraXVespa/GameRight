@@ -5,6 +5,7 @@ from pathlib import Path
 from gameright.core.found import Found, _git, _missing_root
 from .drift import _CLAIM_TOKEN
 from .scope import _Change
+from .diffmodel import _Diff
 from .dependents import _dependents, _doc_spans, _is_prose, _load_diff, _module_stems
 
 
@@ -19,7 +20,9 @@ CLAIM_DEFAULT_RULE = {"classes": ("claim",)}
 STALE_DEFAULT_RULE = {"classes": ("stale",)}
 
 
-def diff_claim(root: Path, *, range_spec: str | None = None) -> Found:
+def diff_claim(
+    root: Path, *, range_spec: str | None = None, diff: _Diff | None = None
+) -> Found:
     """New prose naming an untouched module (class: claim).
 
     A comment or docstring line this change set adds, in a code
@@ -34,7 +37,8 @@ def diff_claim(root: Path, *, range_spec: str | None = None) -> Found:
     split carries its comments with it, and the judge judges
     new prose — each removed line excuses one identical added
     line, so a copy beyond the removed count is still new."""
-    diff = _load_diff(root, range_spec, "diff-claim")
+    if diff is None:
+        diff = _load_diff(root, range_spec, "diff-claim")
     if isinstance(diff, Found):
         return diff
     stems = _module_stems(diff)
@@ -139,7 +143,9 @@ def _stale_lines(
     return out
 
 
-def diff_stale(root: Path, *, range_spec: str | None = None) -> Found:
+def diff_stale(
+    root: Path, *, range_spec: str | None = None, diff: _Diff | None = None
+) -> Found:
     """Untouched dependents repeating changed prose (class: stale).
 
     When a changed module's docstring or help text changes, the
@@ -150,7 +156,8 @@ def diff_stale(root: Path, *, range_spec: str | None = None) -> Found:
     reported, so the diff's author can judge whether the
     dependent's sentence still stands. Dependents the same diff
     touched are its own business and are never reported."""
-    diff = _load_diff(root, range_spec, "diff-stale")
+    if diff is None:
+        diff = _load_diff(root, range_spec, "diff-stale")
     if isinstance(diff, Found):
         return diff
     stems = set(_module_stems(diff))

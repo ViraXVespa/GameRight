@@ -11,6 +11,7 @@ from ..diffprove import (
     _git,
     _godot_missing,
     _godot_tool,
+    _load_diff,
     _missing_root,
     _negative_timeout,
     case_addresses,
@@ -118,20 +119,39 @@ class _ProveDiffRunStage3:
         # ride any of them), claim a code change (the prose it reads
         # lives in code files), stale a .py change (the docstrings
         # and help text it reads are Python's). Each reads the same
-        # range the selection was made over.
-        if self._selected("diff-drift", bool(self.changed)):
+        # range the selection was made over. The reading is taken
+        # once for the act and threaded to the detectors that stand
+        # selected (GR #2668): a _Diff is a pure reading of the
+        # root and the range, its consumers mutate nothing on it,
+        # and nothing writes to the tree between the detectors —
+        # a reading per detector re-read the identical change set
+        # at the spawn price. Where the one load refuses (a Found),
+        # the detectors load their own as they always have, so
+        # each refusal keeps its own check's words.
+        drift_selected = self._selected("diff-drift", bool(self.changed))
+        claim_selected = self._selected(
+            "diff-claim", self.has_py or self.has_gd
+        )
+        stale_selected = self._selected("diff-stale", self.has_py)
+        shared = None
+        if drift_selected or claim_selected or stale_selected:
+            loaded = _load_diff(self.root, self.range_spec, "diff")
+            if not isinstance(loaded, Found):
+                shared = loaded
+        if drift_selected:
             self.run(
                 "diff-drift",
                 diff_drift(
                     self.root,
                     range_spec=self.range_spec,
                     allow=self.rules["diff-drift"]["allow"] if self.rules is not None else (),
+                    diff=shared,
                 ),
             )
-        if self._selected("diff-claim", self.has_py or self.has_gd):
-            self.run("diff-claim", diff_claim(self.root, range_spec=self.range_spec))
-        if self._selected("diff-stale", self.has_py):
-            self.run("diff-stale", diff_stale(self.root, range_spec=self.range_spec))
+        if claim_selected:
+            self.run("diff-claim", diff_claim(self.root, range_spec=self.range_spec, diff=shared))
+        if stale_selected:
+            self.run("diff-stale", diff_stale(self.root, range_spec=self.range_spec, diff=shared))
         if self._selected("selftests", self.has_py):
             self.run("selftests", selftests_run(self.root, timeout=self.timeout))
 
