@@ -49,6 +49,16 @@ timer-driven runs leave a browsable trail. Watermarks live apart
 from the packets, in ``design/status-watermarks.json`` — state
 and output stay separate concerns.
 
+Beside every written packet stands its **digest** (issue
+#2723): the report's ordinary read — the clocks, the tool and
+posture sections, per repo the counts, the door block and the
+roadmap's headline figures, and the named exceptions — derived
+whole from the packet by :func:`digest_for_packet` and written
+next to it (``status-packet-digest.json`` in rolling mode, a
+``-digest`` sibling in archive mode). The packet stands whole
+as the record for the deep read; a coordinator's report reads
+the digest.
+
 The packet also carries its **two clocks** (issue #475), the
 pair Vira's report format opens with. The deadline clock counts
 down to the nearest future instant among the watch's declared
@@ -173,6 +183,8 @@ from .configkeys import (
     DEFAULT_READ,
     DEFAULT_REQUESTER,
     DEFAULT_SIGNAL_MODE,
+    DIGEST_KIND,
+    DIGEST_VERSION,
     MECHANISM_KINDS,
     MODES,
     PACKET_KIND,
@@ -190,6 +202,7 @@ from .configkeys import (
 )
 from .configparse import is_path_entry
 from .dbrecords import DbReadError
+from .digest import digest_for_packet
 from .packet import (
     build_packet,
     packet,

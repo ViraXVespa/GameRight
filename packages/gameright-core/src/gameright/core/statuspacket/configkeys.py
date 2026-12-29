@@ -23,6 +23,12 @@ PACKET_KIND = "gameright-status-packet"
 PACKET_VERSION = 1
 
 
+DIGEST_KIND = "gameright-status-digest"
+
+
+DIGEST_VERSION = 1
+
+
 MODES = ("rolling", "archive")
 
 

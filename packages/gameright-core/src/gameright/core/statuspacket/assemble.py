@@ -220,7 +220,9 @@ def _assemble_packet(
             return Found(lines=lines, status="FAIL", fields=fields), packet
     fields["advanced"] = advanced
     lines.append(
-        f"packet written to {out_path}; watermarks advanced for "
+        f"packet written to {out_path}"
+        + (f"; digest written to {fields['digest']}" if fields.get("digest") else "")
+        + f"; watermarks advanced for "
         f"{advanced} of {len(watch.repos)} repo(s)."
     )
     status = "PASS" if read_ok else "INFO"

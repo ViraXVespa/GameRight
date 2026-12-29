@@ -141,6 +141,18 @@ def _packet_path(root: Path, watch: Watch, moment: datetime) -> Path:
     return candidate
 
 
+def _digest_path(packet_path: Path) -> Path:
+    """The digest's path, beside the packet's (issue #2723):
+    the packet's own file name with ``-digest`` standing
+    before its suffix — ``status-packet-digest.json`` beside
+    the rolling packet, ``<requester>-<stamp>-digest.json``
+    beside a stamped archive packet. The digest carries its
+    own kind, so a reader globbing the packet's shape (the
+    bullets gather's archive read) refuses it as a packet,
+    exactly as it refuses any non-packet."""
+    return packet_path.with_name(f"{packet_path.stem}-digest{packet_path.suffix}")
+
+
 def _read_finish(now: datetime | None) -> datetime:
     """The stamp for a read that has just finished (issue
     #961's stamp rule): the run's own instant when the caller
