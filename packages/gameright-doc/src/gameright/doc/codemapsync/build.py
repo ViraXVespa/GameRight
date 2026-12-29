@@ -7,6 +7,7 @@ from gameright.core.found.codemaprows import (
     read_codemap_fragments,
 )
 from .. import docio
+from ..codemap.paths import _iter_ticks
 from ..codemap import (
     MAP_REL,
     Row,
@@ -34,39 +35,38 @@ def _collapse_doubled_rows(
     """The source-pure row set: (rows, text, collapsed systems).
 
     The derivation reads the authored row set, never the
-    standing file's line multiplicity (GR #2027, DD #2882's
-    ground): a textual merge that keeps both copies of one
-    row leaves the same row — same system, same live cell —
-    standing twice, and a derivation that folds over the
-    file's lines preserves the doubling as though it were
-    two authored rows claiming the same files. Exact copies
-    are one row: the later copies' lines are dropped and
-    the rows re-parsed from the collapsed text, so every
-    index the rewrite machinery reads names the collapsed
-    file. Rows that share a system but differ in their live
-    cell are not copies — which row owns a file stays the
-    authored decision the coverage reports as a duplicate.
+    file's line multiplicity (GR #2027, DD #2882): a merge
+    keeping both copies of one row leaves it standing twice.
+    Rows sharing a system name are one row (GR #2052) — the
+    grammar refuses a name standing twice — so the copies
+    collapse, as the union of their live cells in
+    first-standing tick order, into the first copy's line;
+    the rows re-parse from the collapsed text. Ticks are
+    placed by ``add_path``'s own rules, so a tick one copy
+    lacks stands healed in; the first copy's prose stands.
+    Distinct systems sharing a file stand untouched.
     """
-    seen: set[tuple[str, str]] = set()
-    dropped: list[Row] = []
+    groups: dict[str, list[Row]] = {}
     for row in rows:
-        signature = (row.system, row.live)
-        if signature in seen:
-            dropped.append(row)
-        else:
-            seen.add(signature)
-    if not dropped:
+        groups.setdefault(row.system, []).append(row)
+    doubled = [c for c in groups.values() if len(c) > 1]
+    if not doubled:
         return rows, text, []
-    drop_indexes = {row.index for row in dropped}
-    kept_lines = [
-        line
-        for index, line in enumerate(text.splitlines())
-        if index not in drop_indexes
-    ]
-    new_text = "\n".join(kept_lines)
+    lines, drop, names = text.splitlines(), set(), []
+    for copies in doubled:
+        first, live = copies[0], copies[0].live
+        for copy in copies[1:]:
+            for _m, _t, path in _iter_ticks(copy.live):
+                live = add_path(live, path)[0]
+            drop.add(copy.index)
+        if live != first.live:
+            lines[first.index] = format_row(first.system, live)
+        names.append(first.system)
+    new_text = "\n".join(
+        line for i, line in enumerate(lines) if i not in drop)
     if text.endswith("\n"):
         new_text += "\n"
-    return parse_rows(new_text), new_text, [row.system for row in dropped]
+    return parse_rows(new_text), new_text, names
 
 
 def build_sync(root: Path, *, dry_run: bool = False) -> Found:
@@ -212,10 +212,9 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
         "one row listing its folder's files; the rest stand",
     ]
     lines += [
-        f"collapsed: {system} — the same row stood twice "
-        "(a merge's doubling); the derivation reads the row "
-        "set, not the file's line multiplicity, so the copy "
-        "is dropped (GR #2027)"
+        f"collapsed: {system} — the row stood twice; the "
+        "copies collapse to the union of their live cells "
+        "in the first copy's line (GR #2052)"
         for system in deduped
     ]
     lines += [f"added: {s} -> {row.system}" for row, s in added_done]

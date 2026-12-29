@@ -33,9 +33,13 @@ multiplicity — a textual merge that keeps both copies of one
 row (DD #2882's doubling) leaves one row standing twice, and
 the sync collapses the copy before it plans, so the doubling
 is cured by the derivation instead of preserved as a
-duplicate decision. Rows sharing a system but differing in
-their live cell are not copies and stand as decisions, as
-before. The landing machinery runs it — the merge act
+duplicate decision. The collapse is the union form
+(GR #2052): copies that diverge — one missing a tick the
+other carries — collapse to the union of their live cells,
+in first-standing tick order, in the first copy's line, so
+the healed row carries every tick either copy named. Only
+a duplicate across distinct systems stands as a decision.
+The landing machinery runs it — the merge act
 (`gameright setup merge-render`, cisetup's RENDER_COMMANDS
 carries the render command) on the merged tree, and the
 watcher's reconcile act when a merge conflicts on the map —
