@@ -46,10 +46,14 @@ re-read restates that run — so it takes the slot
 where its own stamp is at least the standing
 run's ``updated_at``, and keeps the standing
 run's ``started_at`` and ``run_id`` where the
-re-read carries none. Where the name holds one
-standing slot under another suite, the entry is
+re-read carries none. Where the name's one
+standing slot carries no suite, the entry is
 that slot's run restated and the slot takes the
-re-read's suite as its key, the suite now known.
+re-read's suite as its key, the suite now known;
+where the slot's suite is known and the re-read
+names another, the entry lands in its own slot
+— an entry never adopts a slot whose run it is
+not.
 
 The transitional form: a name whose standing value
 is a bare fact (the pre-cure shape, one record per
@@ -140,20 +144,32 @@ def fold_derived(checks, name: str, fact: dict) -> dict:
     and ``run_id`` where the re-read carries none
     — the run's start and its identity do not move
     when its settlement is restated. Where the
-    name holds one standing slot and the re-read
-    names another suite, the entry is that slot's
-    run restated — the re-read is the board's word
-    for the name's standing run, and a lone slot's
-    suite was never the record's to know (a
-    pre-cure fact, or a delivery that carried no
-    suite) — so the slot takes the re-read's
-    suite as its key, the suite now known."""
+    name's one standing slot carries no suite —
+    a pre-cure fact, or a delivery that named
+    none — the entry is that slot's run restated:
+    its suite was never the record's to know, so
+    the slot takes the re-read's suite as its
+    key, the suite now known. Where the standing
+    slot's suite is known and the re-read names
+    another, the entry is a different run: it
+    lands in its own slot, and the standing slot
+    stands for its own settlement — an entry
+    never adopts a slot whose run it is not
+    (the P5b re-run's first read, GR #2593: a
+    re-read entry for one suite's settled run,
+    folded into the lone standing slot of a
+    second suite whose run stood queued, kept
+    that run's id and start under the first
+    suite's key — a record naming a run that
+    never stood in that suite)."""
     record = copy.deepcopy(wrap_checks(checks))
     suites = record.setdefault(name, {})
     key = suite_key(fact)
     target = key
     if key not in suites and len(suites) == 1:
-        target = next(iter(suites))
+        only = next(iter(suites))
+        if only == "":
+            target = only
     standing = suites.get(target)
     if standing is not None:
         if _stamp(fact.get("updated_at")) < _stamp(
