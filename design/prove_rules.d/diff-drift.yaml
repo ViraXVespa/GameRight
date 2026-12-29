@@ -201,3 +201,13 @@ allow:
   - "packages/gameright-core/tests/test_generate_2.py|deps.toml"
   - "packages/gameright-prove/tests/test_conddeps.py|deps.toml"
   - "design/prove_rules.yaml|deps.toml"
+  # GR #2699: the journal code belt's deletion removed the
+  # typed store and the staffing wake. Two namings of the
+  # removed paths stand deliberately where they stand: the
+  # prove firing record is a record of the runs it names —
+  # the page-census tests it lists stood in those runs —
+  # and the word-ban showcase example is a captured run's
+  # output, the staffing-wake test it names standing in
+  # that run, in the GR #2037 entries' form above.
+  - "state/prove-firing-record.md|packages/gameright-signal/src/gameright/signal/typedstore/__init__.py"
+  - "tools/showcase/examples/prove-word-ban.txt|packages/gameright-signal/tests/test_staffingwake.py"

@@ -11,7 +11,6 @@ The signal system a new setup stands up is the domain system, the current genera
 - **Generated pages** — the published signaling pages read the domain serve's state, so the page and the record cannot quietly become two different stories.
 - **Emitters in the other systems** — worker-close and flag events, among others, are written by the systems where they happen.
 
-The signal package also carries the staffing wake file (`staffingwake.py`). This inventory records its presence in the tree; it does not record the staffing consumer as complete, and this page claims no more than that. (The staffing evaluator itself retired with the journal read path, GR #2212.)
 
 ## How it interacts with the other systems
 
