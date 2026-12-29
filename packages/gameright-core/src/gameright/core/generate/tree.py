@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 from .. import __version__, contract
 from ..registry import Arg, Command, Registry, load_registry
-from .render import _stamp_report, render_all, write_all
-from .stamps import producer_stamp, stamp_text
+from .render import _stamp_report, write_all
+from .stamps import REGISTRY_FILES, producer_stamp, stamp_text
 
 
 # ---------------------------------------------------------------------------
@@ -177,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
                 "generated surfaces are current — producer: "
                 f"{stamp_text(producer_stamp(registry))}"
             )
-            return "PASS", {"files": len(render_all(registry))}
+            return "PASS", {"files": len(REGISTRY_FILES)}
         written = write_all(root, registry)
         for name in written:
             out.line(f"wrote generated/{name}")
