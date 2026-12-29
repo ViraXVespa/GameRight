@@ -19,10 +19,10 @@ def chunk_found(root: Path, paths: list[str], baseline: str | None, plan_out: st
         return _fail("--baseline and --plan-out need --paths: they describe one chunk. Nothing was swept.", "needs-paths")
     if plan_out and not chunk:
         return _fail("--plan-out needs --chunk N, the label of the plan block. Nothing was written.", "needs-chunk")
-    try:
-        ch = view.build(root, list(paths))
-    except Exception as exc:  # a hold file or unreadable tree: name it
-        return _fail(f"the unused sweep could not run: {exc}", "sweep")
+    # The baseline stands read before the sweep: a missing or unreadable
+    # baseline fails the call on its own, and the whole-tree sweep's price
+    # is paid only by a call that will compare against it (issue #2615).
+    saved = None
     if baseline:
         bp = Path(baseline)
         if not bp.is_absolute():
@@ -30,7 +30,16 @@ def chunk_found(root: Path, paths: list[str], baseline: str | None, plan_out: st
         if not bp.is_file():
             return _fail(f"baseline not found: {baseline}. Nothing was compared.", "baseline-missing")
         try:
-            ch["diff"] = view.diff(json.loads(bp.read_text(encoding="utf-8")), ch)
+            saved = json.loads(bp.read_text(encoding="utf-8"))
+        except (ValueError, KeyError, TypeError) as exc:
+            return _fail(f"baseline {baseline} is not a saved chunk view: {exc}", "baseline-bad")
+    try:
+        ch = view.build(root, list(paths))
+    except Exception as exc:  # a hold file or unreadable tree: name it
+        return _fail(f"the unused sweep could not run: {exc}", "sweep")
+    if baseline:
+        try:
+            ch["diff"] = view.diff(saved, ch)
         except (ValueError, KeyError, TypeError) as exc:
             return _fail(f"baseline {baseline} is not a saved chunk view: {exc}", "baseline-bad")
     out = root / view.LOG_DIR / "unused-chunk.json"
