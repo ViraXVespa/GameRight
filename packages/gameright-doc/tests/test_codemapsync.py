@@ -333,10 +333,26 @@ class CliTests(SrcTreeCase):
         self.assertIn("`enemy.gd`", self.map_text())
 
     def test_check_on_a_stale_tree_exits_zero(self):
+        # A stale tree's drift is the regeneration note class:
+        # the check exits zero. Since issue #2720 the default
+        # serve is the drift form — the finding stands in the
+        # drift counts, and its line stands behind --all.
         write(self.root, "src/enemy.gd")
         stream = io.StringIO()
         code = cli.main(
             ["doc", "code-map", "check", "--root", str(self.root)],
+            stream=stream,
+            log_root=self.root,
+        )
+        self.assertEqual(code, 0, stream.getvalue())
+        self.assertIn(
+            "drift: unmapped 1 (derivable 1, unplaceable 0)",
+            stream.getvalue(),
+        )
+        self.assertNotIn("UNMAPPED src/enemy.gd", stream.getvalue())
+        stream = io.StringIO()
+        code = cli.main(
+            ["doc", "code-map", "check", "--all", "--root", str(self.root)],
             stream=stream,
             log_root=self.root,
         )

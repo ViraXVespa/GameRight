@@ -77,7 +77,10 @@ class CliTests(TreeCase):
         # both — a stray there is issue #2021's ambiguous case
         # and fails. Narrow Beta to its subfolder so scripts/
         # has exactly one claimant and the stray is the
-        # regeneration note this test exists for.
+        # regeneration note this test exists for. Since issue
+        # #2720 the default serve is the drift form: the stray
+        # stands in the drift counts with the note naming the
+        # counted set, and its line stands behind --all.
         (self.root / "design" / "code-map.md").write_text(
             MAP.replace(
                 "`scripts/beta.gd`, `scripts/beta/` (`scripts/beta/beta_run.gd`)",
@@ -89,6 +92,22 @@ class CliTests(TreeCase):
         code, lines = self.run_cli(["doc", "code-map", "check", "--root", str(self.root)])
         self.assertEqual(code, 0)
         self.assertTrue(lines[-1].startswith("RESULT PASS"))
+        self.assertIn(
+            "drift: unmapped 2 (derivable 2, unplaceable 0) "
+            "ambiguous 0 missing 0 duplicate 0",
+            lines,
+        )
+        self.assertTrue(
+            any(
+                line.startswith("note:") and "regeneration notes" in line
+                for line in lines
+            )
+        )
+        self.assertNotIn("UNMAPPED scripts/stray.gd", lines)
+        code, lines = self.run_cli(
+            ["doc", "code-map", "check", "--all", "--root", str(self.root)]
+        )
+        self.assertEqual(code, 0)
         self.assertIn("UNMAPPED scripts/stray.gd", lines)
 
     def test_patch_dispatch_with_comma_separated_adds(self):
