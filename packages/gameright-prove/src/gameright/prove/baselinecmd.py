@@ -9,7 +9,11 @@ the save's derivation form, so without --save there is no
 derivation for it to select). The growth-ledger modes
 (issue #760) are validated in the same spirit: each is
 its own act — a judgement read or the landing assembly —
-and combines with nothing else on the command.
+and combines with nothing else on the command. The read's
+body forms (issue #2721) are validated in the same spirit:
+--all and --check each select the read's form, combine
+with neither each other nor any act on the command, and a
+--check naming no standing member refuses in plain words.
 """
 from __future__ import annotations
 
@@ -91,6 +95,73 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
                 fields={"error": "landing-without-save"},
             ),
         )
+    all_flag = bool(getattr(ctx.args, "all", False))
+    check_name = getattr(ctx.args, "check", None) or None
+    if all_flag or check_name is not None:
+        # The read's body forms (GR #2721): --all serves the
+        # whole record set, --check one member's block whole.
+        # Each selects the read's form and combines with
+        # nothing else on the command — the save, the landing
+        # derivation and the ledger modes are their own acts,
+        # whose bodies stand as their acts' own records.
+        if all_flag and check_name is not None:
+            return _emit(
+                ctx,
+                Found(
+                    lines=[
+                        "--all serves the whole record set and "
+                        "--check one member's block whole: each "
+                        "is the read's own form, and the two do "
+                        "not combine. Nothing was judged."
+                    ],
+                    status="FAIL",
+                    fields={"error": "baselines-forms-combined"},
+                ),
+            )
+        if (
+            save_flag
+            or landing_with is not None
+            or allowance is not None
+            or getattr(ctx.args, "assemble_ledger", None)
+            or getattr(ctx.args, "ledger_base", None)
+        ):
+            return _emit(
+                ctx,
+                Found(
+                    lines=[
+                        "The body forms (--all, --check) select "
+                        "the read's form and do not combine "
+                        "with --save, --landing-with, the raise "
+                        "pair or the growth-ledger modes: each "
+                        "of those is its own act, and its body "
+                        "stands as its act's own record. "
+                        "Nothing was judged or written."
+                    ],
+                    status="FAIL",
+                    fields={"error": "baselines-form-with-act"},
+                ),
+            )
+        if check_name is not None:
+            from . import baselinejudge as _judge_mod
+
+            standing = _judge_mod.standing_members(_root(ctx))
+            names = [check for check, _rel in standing]
+            if check_name not in names:
+                return _emit(
+                    ctx,
+                    Found(
+                        lines=[
+                            f"--check names one standing "
+                            f"member's block to serve whole; "
+                            f"{check_name!r} stands nowhere in "
+                            f"this tree — the standing members "
+                            f"are: {', '.join(names) if names else 'none'}. "
+                            "Nothing was judged."
+                        ],
+                        status="FAIL",
+                        fields={"error": "check-names-no-standing-member"},
+                    ),
+                )
     assemble_ref = getattr(ctx.args, "assemble_ledger", None) or None
     ledger_ref = getattr(ctx.args, "ledger_base", None) or None
     if assemble_ref is not None or ledger_ref is not None:
@@ -154,5 +225,7 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
             assemble_ledger=assemble_ref,
             ledger_base=ledger_ref,
             render=render_flag,
+            detail=all_flag,
+            only=check_name,
         ),
     )
