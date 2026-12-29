@@ -4,7 +4,6 @@ import tempfile
 import unittest
 from pathlib import Path
 from gameright.signal.flagemit import KIND  # noqa: E402
-from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.signals import ORCHESTRATOR  # noqa: E402
 from gameright.signal.workerset import (  # noqa: E402
     DESK_NO_JOURNAL, GRACE_SECONDS, OUT_OF_ORDER_FILL, REPORTED_STALL,
@@ -127,18 +126,3 @@ class Emission(unittest.TestCase):
         # A recurrence is a new episode and fires again.
         emission, _state = emit_worker_flags([div], state, NOW + 5400.0)
         self.assertEqual(emission.fired, [flag_key(div)])
-
-    def test_the_firing_reads_back_from_a_real_journal(self):
-        div = self.divergence()
-        emission, _state = emit_worker_flags([div], {}, NOW)
-        with tempfile.TemporaryDirectory() as tmp:
-            journal = FakeJournal()
-            for event in emission.events:
-                journal.append(event)
-            tail = journal.tail(10).events
-            self.assertEqual(len(tail), 1)
-            _seq, read = tail[0]
-            self.assertEqual(read.type, "triage.flagged")
-            self.assertEqual(read.source_key,
-                             emission.events[0].source_key)
-            self.assertEqual(read.refs["flag"], STANDING_NO_SEAT)

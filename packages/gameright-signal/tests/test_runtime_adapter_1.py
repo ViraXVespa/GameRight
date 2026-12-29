@@ -1,6 +1,5 @@
 from __future__ import annotations
 from runtimeadapterkit import *  # noqa: F401,F403
-from fakejournalkit import FakeJournal
 from gameright.signal.runtimeadapter import CommandRuntimeSource, RuntimeAdapter
 from runtimeadapterkit import fixture, rec
 
@@ -65,18 +64,6 @@ def test_cross_path_identity_reported_key_equals_observed_key():
     assert observed.provenance == "observed"
     assert observed.dedupe_key == reported.dedupe_key
 
-
-def test_both_paths_into_one_journal_fire_once(tmp_path):
-    journal = FakeJournal()
-    reported = RuntimeAdapter().report_started(rec(), now=110.0)
-    assert journal.append(reported).inserted
-    source = fixture()
-    observed_adapter = RuntimeAdapter(source)
-    observed_adapter.poll(now=105.0)
-    source.add(rec())
-    (observed,) = observed_adapter.poll(now=110.0)
-    assert not journal.append(observed).inserted
-    assert journal.count() == 1
 
 
 def test_baseline_is_silent():

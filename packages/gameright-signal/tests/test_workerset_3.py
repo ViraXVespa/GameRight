@@ -3,7 +3,6 @@ from workersetkit import *  # noqa: F401,F403
 import tempfile
 import unittest
 from pathlib import Path
-from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.workerset import (  # noqa: E402
     DESK_NO_JOURNAL, GRACE_SECONDS, OUT_OF_ORDER_FILL, REPORTED_STALL,
     SEAT_DUPLICATED, SEAT_NO_RECORD, STANDING_NO_SEAT, DeclaredOrder,
@@ -106,21 +105,3 @@ class ReportedPath(unittest.TestCase):
         self.assertEqual(emission.latched, [flag_key(div)])
         emission, state = emit_worker_flags([], state, NOW + 3600.0)
         self.assertEqual(emission.cleared, [flag_key(div)])
-
-    def test_the_stall_firing_reads_back_from_a_real_journal(self):
-        div = compare_reported([self.reported()], NOW)[0]
-        emission, _state = emit_worker_flags([div], {}, NOW)
-        with tempfile.TemporaryDirectory() as tmp:
-            journal = FakeJournal()
-            for event in emission.events:
-                journal.append(event)
-            tail = journal.tail(10).events
-            self.assertEqual(len(tail), 1)
-            _seq, read = tail[0]
-            self.assertEqual(read.type, "triage.flagged")
-            self.assertEqual(read.refs["flag"], REPORTED_STALL)
-            self.assertEqual(read.refs["observed"], "reported-path")
-
-
-if __name__ == "__main__":
-    unittest.main()

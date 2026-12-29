@@ -51,7 +51,7 @@ def record_of(events: list, now: float) -> dict:
     for event in events:
         refs = event.refs or {}
         if event.type == "worker.started":
-            ref = refs.get("issue") or ""
+            ref = refs.get("issue_ref") or ""
             key = f"{event.sub_contact}|{event.worker}"
             workers[key] = {
                 "open": True, "jobHolder": False,

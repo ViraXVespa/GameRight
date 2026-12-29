@@ -9,12 +9,12 @@ stands free; an assignment holds it; a second worker's
 assignment does not displace the live hold; a release
 by a non-holder changes nothing; preparation never
 frees a held tree; a quarantine strikes the row. The
-journal specimens judge the carried form: an append
-projects the row in its transaction — carried here by
-the in-memory journal fake (fakejournalkit), the
-stores themselves standing archived (GR #2037); the
-prime and JSONL-fold specimens judged the stores' own
-forms and archived with them. The pool's acts
+journal specimens judged the carried form — an append
+projecting the row in its transaction, over the journal
+fake — and retired with the journal store and its
+standing projection (GR #2699), as the prime and
+JSONL-fold specimens judged the stores' own forms and
+archived with them (GR #2037). The pool's acts
 themselves — prepare,
 release, cycle, and the draw that takes what they
 stand — are judged on the domain layer in
@@ -32,7 +32,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import worktreepool  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
-from fakejournalkit import FakeJournal  # noqa: E402
 
 T0 = 1_000_000.0
 P1 = "/trees/GameRight/pool-1"
@@ -169,39 +168,3 @@ class SlotFormTests(unittest.TestCase):
         self.assertIn("--workspace", str(raised.exception))
 
 
-class CarriedPoolTests(unittest.TestCase):
-    def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        self.path = Path(self._tmpdir.name) / "journal.db"
-        self.journal = FakeJournal(self.path)
-
-    def tearDown(self):
-        self.journal.close()
-        self._tmpdir.cleanup()
-
-    def _append(self, kind, at, worker="", path=P1, branch=""):
-        self.journal.append(make_event(
-            kind, occurred_at=at, observed_at=at,
-            provenance="reported",
-            source_key=f"j:{kind}:{at}:{path}:{worker}",
-            ingress="test", repo="GameRight", worker=worker,
-            sub_contact="GameRight",
-            refs={"worktree": path,
-                  **({"branch": branch} if branch else {})},
-            summary=f"{kind} specimen",
-        ))
-
-    def test_an_append_projects_the_pool_in_its_transaction(self):
-        self._append("worktree.prepared", T0)
-        rows = self.journal.standing_worktrees()
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["worker"], "")
-        self._append("worktree.assigned", T0 + 1,
-                     worker="seat-a", branch="seat/a")
-        rows = self.journal.standing_worktrees()
-        self.assertEqual(rows[0]["worker"], "seat-a")
-        self._append("worktree.released", T0 + 2, worker="seat-a")
-        rows = self.journal.standing_worktrees()
-        self.assertEqual(rows[0]["worker"], "")
-if __name__ == "__main__":
-    unittest.main()

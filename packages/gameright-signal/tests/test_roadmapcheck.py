@@ -10,9 +10,12 @@ with an item standing ahead on its stated evidence never
 flagged. The emission is flagemit's episode discipline: a
 flag fires once when its episode opens, stands latched and
 silent while it stands, and fires again only after a cycle
-finds it cleared and it recurs. The journal half is proven
-by appending a firing into a real journal and reading it
-back from the journal itself.
+finds it cleared and it recurs. (The journal half — a
+firing appended into a real journal and read back from
+the journal itself — retired with the journal store and
+its standing projection, GR #2699; the emission's live
+read-back is the domain layer's record, judged in the
+domain families.)
 """
 
 from __future__ import annotations
@@ -24,7 +27,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.roadmapcheck import (  # noqa: E402
     FORM_CITED_DONE, FORM_CITED_STALE, FORM_UNCITED, KIND,
     emit_roadmap_flags, roadmap_flags,
@@ -154,23 +156,3 @@ class EmissionTests(unittest.TestCase):
         receivers = {s.receiver for s in emission.signals}
         self.assertEqual(receivers, {ORCHESTRATOR})
         self.assertEqual(emission.events[0].sub_contact, "")
-
-    def test_firing_stands_in_a_real_journal(self):
-        emission, _ = emit_roadmap_flags(self.flags(), {}, NOW, DESKS)
-        with tempfile.TemporaryDirectory() as td:
-            journal = FakeJournal()
-            for event in emission.events:
-                journal.append(event)
-            read = journal.read()
-            journal.close()
-        carried = [ev for _seq, ev in read.events if ev.type == KIND]
-        self.assertEqual(len(carried), 3)
-        self.assertEqual(
-            {ev.refs["flag"] for ev in carried},
-            {FORM_UNCITED, FORM_CITED_DONE, FORM_CITED_STALE},
-        )
-        self.assertEqual(len({ev.source_key for ev in carried}), 3)
-
-
-if __name__ == "__main__":
-    unittest.main()
