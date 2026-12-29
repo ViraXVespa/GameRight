@@ -37,15 +37,22 @@ Two declarations, both the tree's own:
   interpreter version the tree's jobs run (the version its
   suite tests). Absent, the generator's standing default
   stands.
-- **The guard registry** (``tools/affected_tests.py``): a
-  tree carrying the guard tool declares, in its registry,
-  which surfaces a change can stale. A plain job whose
-  surface the registry names is gated on the change
-  touching that surface's inputs, and a not-touched job
-  reports a skip verdict, so its green reads as a skip
-  rather than a pass. The registry's keys are read from the
-  file's text — the generator emits text and never imports
-  the tree's code — under the surface key's own spelling
+- **The guard registry**: a tree carrying the guard tool
+  declares, in its registry, which surfaces a change can
+  stale. A plain job whose surface the registry names is
+  gated on the change touching that surface's inputs, and
+  a not-touched job reports a skip verdict, so its green
+  reads as a skip rather than a pass. The registry's home
+  is the tree's affected declaration where the tree
+  carries one (issue #2112): the ``guards:`` mapping of
+  ``design/affected.yaml``, read in the form the prove
+  judge takes it — a tree can retire the tool's literal
+  and the registry has the declaration as its single
+  home. A tree that has not adopted the declaration
+  declares its registry in the guard tool's own text
+  (``tools/affected_tests.py``), read from the file's
+  text — the generator emits text and never imports the
+  tree's code — under the surface key's own spelling
   rule (``code-map`` is guarded as ``code_map``).
 
 The home form is no declaration at all: a tree carrying
