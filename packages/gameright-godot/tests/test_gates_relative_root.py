@@ -52,9 +52,60 @@ class RelativeRootTests(unittest.TestCase):
         self.assertEqual(found.fields["clean"], "true")
 
     def test_gd_load_relative_root_passes(self):
+        # The judged work is the load. gd_load's import-first leg on
+        # an unimported project is precondition machinery whose run
+        # the gate itself discards unread, and on this fixture's
+        # shape (scripts and a scene, no imported resources) the
+        # load's verdict is identical imported or not — so the
+        # fixture stands imported by construction (the .godot/imported
+        # dir the gate checks for) and this test pays no editor
+        # import it does not judge. The leg itself is judged at the
+        # seam in the next test.
+        (self.project / ".godot" / "imported").mkdir(parents=True)
         found = gd_load(self.rel, all_files=True, timeout=120)
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["failed"], 0)
+        self.assertFalse(
+            any("importing the project first" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_gd_load_import_first_leg_carries_the_resolved_root(self):
+        # The import-first leg, judged at the _run_godot seam: on an
+        # unimported project gd_load imports first, then loads, and
+        # both runs carry the resolved root — as cwd and as --path —
+        # never the relative spelling doubled against itself. The
+        # fake's load run answers the loader's listing with ok lines,
+        # so the gate's verdict is composed from the fake's output.
+        calls = []
+
+        def fake_run(exe, root, argv, timeout):
+            calls.append((Path(root), list(argv)))
+            if "--editor" in argv:
+                return GodotRun(0, False, 1, "", "")
+            listing = Path(argv[argv.index("--") + 1])
+            out = "".join(
+                f"GDLOAD ok {line}\n"
+                for line in listing.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            )
+            return GodotRun(0, False, 1, out, "")
+
+        with mock.patch.object(gates_mod.runner, "_run_godot", fake_run):
+            found = gd_load(self.rel, all_files=True, timeout=120)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["failed"], 0)
+        self.assertTrue(
+            any("importing the project first" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertEqual(len(calls), 2)
+        self.assertIn("--editor", calls[0][1])
+        self.assertIn("--import", calls[0][1])
+        resolved = self.project.resolve()
+        for root, argv in calls:
+            self.assertEqual(root, resolved)
+            self.assertEqual(argv[argv.index("--path") + 1], str(resolved))
 
     def test_build_relative_root_passes(self):
         # The audit's fixture shape — scripts under scripts/, no
