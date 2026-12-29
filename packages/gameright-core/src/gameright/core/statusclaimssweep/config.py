@@ -1,6 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
-from .. import statusactive, statusclaimboard, statusclaimjournal
+from .. import statusactive, statusclaimboard, statusclaimdomain
 
 
 CONFIG_REL = ".github/claims-sweep.yml"

@@ -75,7 +75,7 @@ def _claims_form_value(
             "claims in the §3 grammar in the issue's "
             "comments, assignment carries the holding state "
             "in the issue's assignment field with the holder "
-            "named in the journal's claim derivation "
+            "named in the domain layer's claim derivation "
             "(issue #1460, GR #1729)"
         )
         return ""
@@ -122,45 +122,44 @@ def _claims_form_setting(
             )
 
 
-def _claims_journal_setting(
+def _claims_domain_setting(
     raw: object, where: str, problems: list[str]
 ) -> dict:
-    """The ``claims_journal:`` setting (issue #1460): the
-    signal journal leg the assignment form's claim acts
-    append their claim events through and the ledger reads
-    them from — a mapping with ``url:`` (the deployment's
-    publish door, its base URL) and ``actor:`` (the
-    surface preferred for the read). The credential itself
-    never stands in the config: it comes from the surface
+    """The ``claims_domain:`` setting (issue #1460): the
+    domain claims leg the ledger reads the assignment
+    form's holders from — a mapping with ``url:`` (the
+    domain serve's base URL) and ``actor:`` (the surface
+    preferred for the read). The credential itself never
+    stands in the config: it comes from the surface
     configured on the machine (GR #2322). An empty mapping
-    declares no journal."""
+    declares no leg."""
     if raw is None:
         return {}
     if not isinstance(raw, dict):
         problems.append(
             f"{where} must be a mapping with url: and "
-            f"actor: entries naming the journal's publish "
-            f"door, not {raw!r}"
+            f"actor: entries naming the domain serve, "
+            f"not {raw!r}"
         )
         return {}
-    journal: dict = {}
+    leg: dict = {}
     for key in raw:
         if key not in ("url", "actor"):
             problems.append(
                 f"{where} names unknown key {key!r} — a "
-                "claims journal declares only url and actor"
+                "claims domain leg declares only url and actor"
             )
     url = raw.get("url")
     if not isinstance(url, str) or not url.strip().startswith(
         ("http://", "https://")
     ):
         problems.append(
-            f"{where} url is {url!r}; the journal's publish "
-            "door is named by its base URL (http:// or "
+            f"{where} url is {url!r}; the domain serve is "
+            "named by its base URL (http:// or "
             "https://)"
         )
     else:
-        journal["url"] = url.strip().rstrip("/")
+        leg["url"] = url.strip().rstrip("/")
     actor = raw.get("actor")
     if not isinstance(actor, str) or not actor.strip():
         problems.append(
@@ -168,5 +167,5 @@ def _claims_journal_setting(
             "surface preferred for the read"
         )
     else:
-        journal["actor"] = actor.strip()
-    return journal if len(journal) == 2 else {}
+        leg["actor"] = actor.strip()
+    return leg if len(leg) == 2 else {}

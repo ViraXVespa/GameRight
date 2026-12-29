@@ -61,25 +61,26 @@ hold stands on the derivation alone. (The derivation
 holds at most one claim per issue, so the collision
 verdict cannot arise on this form.) A hold whose window
 closed reads **lapsed** — the lapse residue, derived
-from the journal against the field — and an assignment
+from the domain layer against the field — and an assignment
 still standing over only lapsed holds is an
 **assignment fossil**, named by the derivation for the
 sweep to clear. An assignment standing with no derived
 hold at all reads **unrecorded** (a hand-set assignee:
-held on the board, its holder unknown to the journal,
-because the journal never effected a claim for it). The
-journal leg reads through the serve's composed claims
+held on the board, its holder unknown to the derivation,
+because the domain layer never effected a claim for it).
+The domain leg reads through the serve's composed claims
 read — one request, the derivation's standing claims
-whole, composed at the serve with its span: the seq the
-derivation stands through and how many claims stand
-(issue #1691's composition, re-homed by GR #1729); the
+whole, composed at the serve with its span: how many
+claims stand (issue #1691's composition, re-homed by
+GR #1729, crossed to the domain form by GR #1959); the
 span stands in the read's provenance. There is no scan
 and no window, so the windowed read's **scan-bounded**
 state retired with it. The
-journal leg is declared beside the form — `claims_journal:`
-names the publish door's base `url:` and the `actor:`
+domain leg is declared beside the form — `claims_domain:`
+names the domain serve's base `url:` and the `actor:`
 surface it prefers; the read signs with that surface when
 this machine configures it, else with the machine's own
-surface (`gameright signal surface-setup`). An assignment board whose journal cannot be read
-stands **unverified** in the ledger, never zero: without
-the journal there is no holder record to read.
+surface (`gameright signal surface-setup`). An assignment
+board whose claims read cannot be read stands
+**unverified** in the ledger, never zero: without the
+derivation there is no holder record to read.

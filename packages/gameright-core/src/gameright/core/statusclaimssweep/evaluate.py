@@ -1,5 +1,5 @@
 from __future__ import annotations
-from .. import statusactive, statusclaimboard, statusclaimjournal
+from .. import statusactive, statusclaimboard, statusclaimdomain
 from ..statusclaimact import live_claims, scope_words
 from .config import _formations, _named_lapses
 
@@ -183,7 +183,7 @@ class ClaimsSweepEvaluate:
         the ledger cannot see, since it reads open
         issues. On an assignment-form board the
         assignment comes off too: a closed issue's hold
-        is over, whoever the journal names."""
+        is over, whoever the derivation names."""
         labels = record.get("labels") or []
         acts: list[str] = []
         if self.label in labels:
