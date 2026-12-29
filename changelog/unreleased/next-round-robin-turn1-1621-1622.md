@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: added
+
+Two of the demo-port round robin's turn-1 builds land (issues #1621, #1622). Q0 stands restored as the job cycle's named opening step: the slice-cycle protocol states it at the head of its Gather section — the opening look, reference and bounds questions, asked before the one gather, with the answered-task rule riding it — and the job-cycle overview names it where a reader meets the cycle first. Its audit twin, the session load-audit, already stands as `gameright prove load-audit`, carried under the restoration (issue #1942); issue #1623 closed on that verification. And the Build-startup simulation stands as a standing procedure for the carried slice system: `docs/slice-startup-simulation.md`, addressed as slice.simulate, rehearses a task pickup against a disposable fixture in the demo procedure's five steps — dry-run and help inspection, the walk of the printed start procedure against the actual commands, per-call checks, the four named defects, and a report that names its unverified steps.
