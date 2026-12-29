@@ -43,6 +43,7 @@ jobs:
   surface-registration: design/signal-surface-registration.md
   surface-adapter: design/signal-surface-adapter.md
   surface-auth: design/signal-surface-auth.md
+  surface-instances: design/signal-surface-instances.md
   owner-login: design/signal-owner-login.md
   surface-adapter-shapes: design/signal-surface-adapter-shapes-and-configurations.md
   triggers: design/signal-triggers.md

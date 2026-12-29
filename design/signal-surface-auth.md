@@ -16,20 +16,32 @@ fact is read from Postgres.
 
 ## The surface rows
 
-The layer's `surfaces` table holds one configuration
-row per surface: its key, shape, desk and credential
-method. The schema stands these four:
+The layer's surface registry holds one configuration
+row per **instance**: its key, its type (read through
+the `surface_types` table's foreign key — kind is a
+type, never the row's key), its display name, desk
+and credential method. **An instance is keyed on what
+its presentation attests** — the OIDC subject on the
+`cloud-oidc` leg, the attested GitHub login on the
+`github-device` leg, bound by its verifier hash — so
+two instances of one type stand as two rows, told
+apart by the key for the machinery and by the display
+name for the Author's eye. The grain, the two tables,
+and the coverage the same tables track stand settled
+in `design/signal-surface-instances.md` (GR #2743).
+The four standing instances:
 
-| Key | Shape | Desk | Credential |
+| Key | Type | Desk | Credential |
 |---|---|---|---|
-| `muse` | local | Muse | `github-device` |
-| `grok-cli` | local | Grok CLI | `github-device` |
-| `grok-build` | cloud | Grok Build | `cloud-oidc` |
-| `grok-bot` | cloud | Grok Bot | `github-device` |
+| `muse` | muse | Muse | `github-device` |
+| `grok-cli` | grok-cli | Grok CLI | `github-device` |
+| `grok-build` | grok-build | Grok Build | `cloud-oidc` |
+| `grok-bot` | grok-bot | Grok Bot | `github-device` |
 
-A further surface is one more row, declared by
-`gameright signal surface enroll --shape ... --desk ...`.
-Declaring the row is configuration; its enrolment
+A further instance is one more row, declared by
+`gameright signal surface enroll --shape ... --desk ...`
+with its type and the display name the Author gives
+it. Declaring the row is configuration; its enrolment
 completes at its first verified presentation, like the
 four above.
 
@@ -77,19 +89,25 @@ first verified presentation.
 
 **Enrolment completes at first verified presentation**
 (the Author's ruling, 2026-12-28 01:03 CST: "Rule it —
-enroll at first verified presentation."). A surface
-whose row carries no enrolled hash yet enrols itself
-the first time it presents: the request carries its
-verifier's hash, and the serve stores that hash on the
-row only when the request's own signature verifies
-under that very hash — proof of possession, a
-self-consistent registration that needs no prior trust.
-From that request on, the row's hash is the enrolled
-one and every later request is checked against it.
-The `cloud-oidc` leg enrols in the same form at first
-verified presentation: the serve records the subject,
-audience and repositories from the first token that
-verifies, and checks every later token against them.
+enroll at first verified presentation."). An instance
+whose row carries no enrolled binding yet enrols itself
+the first time it presents: on the device leg the
+request carries its verifier's hash, and the serve
+stores that hash on the row only when the request's
+own signature verifies under that very hash — proof of
+possession, a self-consistent registration that needs
+no prior trust. From that request on, the row's hash
+is the enrolled one and every later request is checked
+against it. The `cloud-oidc` leg enrols in the same
+form at first verified presentation: the serve records
+the subject, audience and repositories from the first
+token that verifies, and checks every later token
+against them. Enrolment is per instance (GR #2743):
+two instances of one type declaring different keys
+enrol without racing, a race on one key is checked
+against the winner's recorded claims, and an attested
+identity already standing on another row of the same
+type is refused at enrolment on a fresh row.
 A hash merely posted somewhere — a card, a message —
 enrols nothing: the card channel authenticates the
 house, not the surface, and the proof rides the
@@ -120,12 +138,15 @@ A request carries `X-GameRight-Surface: <key>`,
 
 - **`github-device`.** The serve first asks GitHub
   whether the token is a user token minted by
-  `gameright-signal` for the owner
-  (`POST /applications/{client_id}/token`). It then
-  reads the declared surface's row and compares the
-  verifier's hash with the enrolled one. GitHub's
-  answer is remembered for at most five minutes; the
-  row is read on every request.
+  `gameright-signal` — the App check — and reads the
+  identity it attests from the answer: the token's
+  GitHub login must equal **the declared instance
+  row's recorded login** — the identity check, standing
+  apart from the App check since GR #2743, where the
+  standing form fused the two into the one App owner's
+  login. It then compares the verifier's hash with the
+  enrolled one. GitHub's answer is remembered for at
+  most five minutes; the row is read on every request.
 - **`cloud-oidc`, Grok Build's own.** The platform
   mints a short-lived OIDC identity token on the
   agent's machine for the serve's URL, and nothing is
