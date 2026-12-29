@@ -3320,7 +3320,14 @@ function renderWidgets(values, series, folded, now) {
       count = prep ? prep.workers : values.workers;
       b.dataset.identity = "work";
     } else if (p.key === "board") {
-      count = prep ? prep.open : views.open.length;
+      // The served figure where the record carries one
+      // (GR #2680): the domain document's issues standing
+      // open, the same member the prepared bind counts.
+      // The fold's views are the fallback of the lives
+      // whose record carries no board figure.
+      count = prep ? prep.open
+        : (typeof values.board === "number"
+          ? values.board : views.open.length);
       b.dataset.identity = "board";
     } else {
       // The triggers' number is the standing rows' count
@@ -3373,7 +3380,9 @@ function renderMonitors(events, feed, now, counts, folded) {
   const values = {
     users: typeof feed.viewers === "number" ? feed.viewers : null,
     desks: counts.desks,
-    workers: counts.workers
+    workers: counts.workers,
+    board: typeof counts.board === "number"
+      ? counts.board : null
   };
   const series = monitorSeries(events, feed);
   renderWidgets(values, series, folded, now);
@@ -3660,7 +3669,10 @@ function render(feed) {
   // in its new state's height when the tree's area is
   // measured against the scene box that remains.
   renderMonitors(events, feed, now,
-    { desks: standingDesks, workers: workerTotal }, folded);
+    { desks: standingDesks, workers: workerTotal,
+      board: servedCounts &&
+        typeof servedCounts.board === "number"
+        ? servedCounts.board : null }, folded);
   // The tree — the page's main area now.
   renderTree(folded, deskItems, events, now);
   // The panel's tiles render from the laid-out nodes, so
@@ -7810,6 +7822,19 @@ function domainToRecord(state, data) {
     // extents, which the panels and the bar read from
     // the document itself, never from this record.
     if (w.id == null || !w.desk_name) continue;
+    // A row the layer marks stale does not stand in the
+    // scene's present (GR #2680): the scene is the
+    // standing set at work, and a stale row is standing
+    // residue the layer itself has aged out — it stands
+    // whole in the document, and the Work panel's
+    // prepared bind states it there in its own words,
+    // each stale worker named stale. The journal lives'
+    // fold is untouched: their aged form is their own
+    // derivation (GR #1365), fed by their own record.
+    // A document carrying no stale field reads unaged,
+    // the boundary this adapter states for every layer
+    // field it consumes.
+    if (w.stale === true) continue;
     const key = "w" + w.id;
     const held = [];
     let openItem = null;
@@ -7992,8 +8017,35 @@ function domainToRecord(state, data) {
       lastSuccessAt: t.last_success_at || null,
       failedFires: t.failed_fires || 0 });
   }
+  // The bar's Work figure is the open set (GR #2680):
+  // a standing row that is placed, not stale, and under
+  // no open flag stop — the same set the page's own
+  // counters name in the lives that derive theirs. The
+  // placed count stood here before: it carried the
+  // standing residue (278 on GR #2669's capture document,
+  // of which 258 placed rows were stale-marked), and no
+  // member of the document reads that number as the
+  // house's standing work.
   let openWorkers = 0;
-  for (const k of Object.keys(workers)) openWorkers += 1;
+  for (const w of state.workers || []) {
+    if (w.standing !== "open") continue;
+    if (w.id == null || !w.desk_name) continue;
+    if (w.stale === true) continue;
+    if (stops.has(w.id)) continue;
+    openWorkers += 1;
+  }
+  // The bar's Board figure is the document's issues
+  // standing open (GR #2680): the member the word names,
+  // carried here so the widget reads it in both of the
+  // bar's binds — the fold's views carry no board in
+  // this life (their items are the claimed issues, whose
+  // latest is a timestamp, not an event), and the
+  // standing fallback read 0 over a document carrying
+  // hundreds of open issues.
+  let openIssues = 0;
+  for (const i of state.issues || []) {
+    if (i.state === "open") openIssues += 1;
+  }
   // The bar's Desks figure is the layer's declared desk
   // set (GR #2669): the standing rows of kind desk, the
   // set the assignments name — never this record's desk
@@ -8020,7 +8072,7 @@ function domainToRecord(state, data) {
     }
   }
   return { items, workers, desks, gpu,
-    counts: { workers: openWorkers,
+    counts: { workers: openWorkers, board: openIssues,
       desks: kindCarried ? declaredDesks
         : Object.keys(desks).length },
     triggers: { fired, webhooks: {}, reported: null,
@@ -8739,9 +8791,20 @@ function gatherPrepared() {
 function preparedCounts() {
   if (!preparedRecord) return null;
   const s = preparedRecord.state;
+  // The workers figure is the open set (GR #2680): a
+  // standing row that is placed, not stale, and under
+  // no open flag stop — the same set the adapter's
+  // counts state, so the bar's Work figure is one
+  // figure in both of its binds. The standing form
+  // counted every standing-open row, residue included.
+  const openStops = preparedOpenStops();
   let workers = 0;
   for (const w of s.workers) {
-    if (w.standing === "open") workers += 1;
+    if (w.standing !== "open") continue;
+    if (w.id == null || !w.desk_name) continue;
+    if (w.stale === true) continue;
+    if (openStops.has(w.id)) continue;
+    workers += 1;
   }
   let open = 0;
   for (const i of s.issues) if (i.state === "open") open += 1;

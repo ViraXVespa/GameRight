@@ -51,9 +51,13 @@ class SignalingFit34Tests(SignalingFitFixture):
         # desk, two here. The record's desk map keys every
         # root name for the drawing, and its size would
         # read five; the bar reads the declared set. The
-        # Workers figure stands where it stood — every
-        # placed open worker counts, own-root seats
-        # among them.
+        # Workers figure is the open set (GR #2680): the
+        # placed standing rows under no open flag stop —
+        # the staged document's worker 4 stands under
+        # one, so eight placed standing rows read seven.
+        # (The standing form counted every placed row and
+        # read eight; the restatement is this card's,
+        # stated in the open.)
         doc = self._staged_document(PREPARED_DOCUMENT[
             "state"]["triggers"])
         own_root = {"standing": "open", "parent_id": None,
@@ -76,6 +80,6 @@ class SignalingFit34Tests(SignalingFitFixture):
             page.wait_for_timeout(700)
             facts = self._panel_facts(page)
             self.assertEqual(facts["counts"]["desks"], "2")
-            self.assertEqual(facts["counts"]["workers"], "8")
+            self.assertEqual(facts["counts"]["workers"], "7")
         finally:
             page.close()
