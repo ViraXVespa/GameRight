@@ -56,6 +56,22 @@ class FixtureTests(unittest.TestCase):
         self.assertTrue(True)
 '''
 
+BINDING_SUITE = '''
+import sys
+import unittest
+
+
+class FixtureTests(unittest.TestCase):
+    def test_the_package_was_not_preimported(self):
+        # The timing child runs by path, never imported:
+        # importing the gameright package to reach it would
+        # bind the package from the install before this
+        # suite's own path insertions could bind it from
+        # the tree, and suites carry controls that read
+        # the binding.
+        self.assertNotIn("gameright", sys.modules)
+'''
+
 DYING_SUITE = '''
 import os
 import unittest
@@ -145,6 +161,73 @@ class BlocklessFailure(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("---- failure summary: fixture ----", output)
         self.assertIn("no FAIL/ERROR blocks in its output to name", output)
+
+
+class ModuleTimesForm(unittest.TestCase):
+    """Issue #2539: with module_times, the modules child is
+    the timing form — one seconds line per module the run
+    attributed time to, unittest's own grammar otherwise,
+    and the verdict the suite's. The source tree stands on
+    the child's path, as the installed tree stands on the
+    board's."""
+
+    def _environ(self) -> dict:
+        src = str(Path(__file__).resolve().parents[1] / "src")
+        return {"PYTHONPATH": src}
+
+    def test_passing_modules_print_their_seconds_and_exit_zero(self):
+        tmp, module = _fixture(PASSING_SUITE, "test_fixture_timed")
+        with tmp as start:
+            stream = io.StringIO()
+            rc = run_suite(
+                start, label="fixture", stream=stream,
+                environ=self._environ(), modules=[module],
+                module_times=True)
+            output = stream.getvalue()
+        self.assertEqual(rc, 0)
+        self.assertIn("Ran 1 test", output)
+        self.assertIn("OK", output)
+        self.assertIn(f"Shard module seconds: {module} ", output)
+
+    def test_failing_modules_keep_the_blocks_and_exit_one(self):
+        tmp, module = _fixture(FAILING_SUITE, "test_fixture_timed_fail")
+        with tmp as start:
+            stream = io.StringIO()
+            rc = run_suite(
+                start, label="fixture", stream=stream,
+                environ=self._environ(), modules=[module],
+                module_times=True)
+            output = stream.getvalue()
+        self.assertEqual(rc, 1)
+        self.assertIn(
+            f"FAIL: {_header(module, 'test_the_planted_failure')}",
+            output)
+        self.assertIn(f"Shard module seconds: {module} ", output)
+        # The summary machinery reads the timing child's
+        # blocks exactly as the plain child's.
+        self.assertIn("---- failure summary: fixture ----", output)
+
+    def test_the_timing_child_does_not_preimport_the_package(self):
+        tmp, module = _fixture(BINDING_SUITE, "test_fixture_binding")
+        with tmp as start:
+            stream = io.StringIO()
+            rc = run_suite(
+                start, label="fixture", stream=stream,
+                environ=self._environ(), modules=[module],
+                module_times=True)
+            output = stream.getvalue()
+        self.assertEqual(rc, 0, output)
+
+    def test_without_module_times_no_seconds_lines_stand(self):
+        tmp, module = _fixture(PASSING_SUITE, "test_fixture_untimed")
+        with tmp as start:
+            stream = io.StringIO()
+            rc = run_suite(
+                start, label="fixture", stream=stream,
+                environ=self._environ(), modules=[module])
+            output = stream.getvalue()
+        self.assertEqual(rc, 0)
+        self.assertNotIn("Shard module seconds", output)
 
 
 class SummaryFiles(unittest.TestCase):
