@@ -47,7 +47,10 @@ dep against this machine — env var, then PATH, then a pinned home
 install for programs; the running interpreter for Python; an import
 for Python modules — and prints one plain-words line per dep:
 found, with version and where, or MISSING with what needs it and
-how to get it. Missing *optional* deps are reported but pass; a
+how to get it. A dep that does not apply on the host's platform
+(issue #2296) prints as not applicable instead — never MISSING,
+never with install instructions for a platform it does not run on.
+Missing *optional* deps are reported but pass; a
 missing *required* dep is a FAIL (exit 1). No silent skips: if a
 dep-backed tool would degrade on this machine, this command says
 which dep and why first. And an install whose toolsets declare
@@ -68,7 +71,18 @@ Entry fields, one per fragment's table:
   the binary, tried before PATH (the tools' own convention, e.g.
   GODOT_BIN).
 - `home_glob` — program only, optional: a glob under the user's
-  home directory tried after PATH (a pinned local install).
+  home directory tried after PATH (a pinned local install). It may
+  instead stand as a per-platform table (`[dep.home_glob]` with
+  one glob per stated platform — `windows`, `linux`, `macos`):
+  the running platform's glob is the one tried, and a platform the
+  table does not name has no pinned install. Godot's declaration
+  carries the table form — its pinned install's name differs per
+  platform.
+- `platforms` — optional: the stated platforms the dep applies on
+  at all (`["linux"]` for xvfb-run, which exists nowhere else).
+  A dep that does not apply on the host platform is reported as
+  not applicable, never missing. A platform name outside the
+  stated set refuses the manifest in plain words.
 - `version_args` — program only: arguments that print a version
   line.
 - `module` — python-module only: the import name.
@@ -78,7 +92,8 @@ Entry fields, one per fragment's table:
 
 A dep several toolsets need is declared in each of their sets; the
 declarations must agree on the structural fields (kind, find, env,
-home_glob, version_args, module, min_version) or the aggregate
+home_glob and its per-platform table, platforms, version_args,
+module, min_version) or the aggregate
 refuses in plain words, and the merged dep is required when any
 declaring toolset requires it.
 

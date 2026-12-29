@@ -4,6 +4,7 @@ import os
 import shutil
 import sys
 from pathlib import Path
+from ..platformfact import detect_platform
 from .manifests import CARRIED_OWNER, Dep, DepStatus, _VERSION_TOKEN
 from .probe import _below_floor, _default_exists, _default_module_version, _default_probe, _resolve_program
 
@@ -18,7 +19,11 @@ def check_dep(
     probe,
     python_version,
     module_version,
+    platform: str = "",
 ) -> DepStatus:
+    platform = platform or detect_platform()
+    if not dep.applies_to(platform):
+        return DepStatus(dep, False, applicable=False)
     if dep.kind == "python":
         version = ".".join(str(p) for p in python_version[:3])
         if dep.min_version and _below_floor(version, dep.min_version):
@@ -32,7 +37,9 @@ def check_dep(
         if version is None:
             return DepStatus(dep, False)
         return DepStatus(dep, True, f"module {dep.module}", version)
-    path, how = _resolve_program(dep, environ, which, exists, glob_home)
+    path, how = _resolve_program(
+        dep, environ, which, exists, glob_home, platform=platform
+    )
     if not path:
         return DepStatus(dep, False)
     version = ""
@@ -47,7 +54,9 @@ def check_dep(
 
 
 def check_all(deps: list[Dep], **seams) -> list[DepStatus]:
-    """Check every dep; seams default to the real host."""
+    """Check every dep; seams default to the real host. The
+    ``platform`` seam names the host platform the deps are judged
+    against (issue #2296) — the running platform when unnamed."""
     environ = seams.get("environ")
     home = seams.get("home")
     return [
@@ -63,6 +72,7 @@ def check_all(deps: list[Dep], **seams) -> list[DepStatus]:
             probe=seams.get("probe") or _default_probe,
             python_version=seams.get("python_version") or sys.version_info,
             module_version=seams.get("module_version") or _default_module_version,
+            platform=seams.get("platform") or detect_platform(),
         )
         for dep in deps
     ]
@@ -117,11 +127,21 @@ def deps(ctx) -> tuple[str, dict]:
             "missing_optional": 0,
         }
     statuses = check_all(manifest)
+    platform = detect_platform()
     missing_required: list[str] = []
     missing_optional: list[str] = []
+    not_applicable: list[str] = []
     for status in statuses:
         dep = status.dep
         label = dep.name + (f" ({dep.module})" if dep.kind == "python-module" else "")
+        if not status.applicable:
+            not_applicable.append(dep.name)
+            ctx.out.line(
+                f"n/a      {label} — does not apply on this platform "
+                f"({platform}); it applies on "
+                f"{', '.join(dep.platforms)}"
+            )
+            continue
         if status.found:
             version = f" {status.version}" if status.version else ""
             ctx.out.line(f"ok       {label}{version} — {status.where}")
@@ -145,6 +165,7 @@ def deps(ctx) -> tuple[str, dict]:
         "checked": len(statuses),
         "missing_required": len(missing_required),
         "missing_optional": len(missing_optional),
+        "not_applicable": len(not_applicable),
     }
     if carried is not None:
         fields["carried_manifest"] = str(carried)
