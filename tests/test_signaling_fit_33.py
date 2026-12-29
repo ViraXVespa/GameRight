@@ -84,11 +84,12 @@ class SignalingFit33Tests(SignalingFitFixture):
                   n.includes('9c8e7b6a')),
               };
             }""")
-            self.assertIn("worker:GameRight|gr-alpha-seat",
-                          facts["nodes"])
-            self.assertIn("worker:DepthDriver|dd-alpha-seat",
-                          facts["nodes"])
+            # The domain record's node ids are its own
+            # keys: the placed workers stand by theirs.
+            self.assertIn("worker:w3", facts["nodes"])
+            self.assertIn("worker:w5", facts["nodes"])
             self.assertEqual(facts["stray"], [])
+            self.assertEqual(len(facts["nodes"]), 8)
             self.assertTrue(
                 facts["feedline"].startswith("Live"),
                 facts["feedline"])
