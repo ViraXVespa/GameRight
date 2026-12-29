@@ -11,7 +11,7 @@ The signal system is one shared surface the surfaces inhabit, interacting howeve
 - **One shared surface (the premise)**: the system is one shared surface the surfaces inhabit, interacting however dynamically; the page is a view of that surface's standing, not a map of message routes. Deliveries, acks, egress relays, and session cadences are machinery under the surface — and where a seam reaches the Author as an experience (a delivery waiting on a cadence, a poke by her hand, a surface she must prompt to move), it stands as a defect against this premise, priced as one. The surfaces' modes of standing on the surface stand in the Surface Adapter piece and its shapes-and-configurations sibling; the drawing of the standing stands in the Board Views pieces.
 - **Direct address (the premise's consequence, GR #2271)**: a surface reachable only through a relay desk — its speech wearing the desk's name because the delivery carries no sender, its replies standing on cards instead of returning to the surface that spoke — is the premise's own seam standing as an experience, and stands as a defect against the premise, priced as one (the Author's correction, 2026-12-28: "Isn't the objective to be able to make communicating directly to Graphpaw possible? Like merging two Surfaces into one?"). The delivery form's settled shape answers it: the sender stands in the delivery as the surface speaking, addressability is a property of enrollment rather than of the relay member that enrolled the addressee, and the reply stands as a delivery addressed back to the surface that spoke. The form stands in the Surface Adapter piece.
 - **Excludable package**: ships as `gameright-signal`; `gameright-core` never imports it. An install without it simply omits the `signal` group.
-- **Domain system only (GR #2024)**: `gameright signal serve` runs the domain composition on Postgres (`signal setup --domain-init`, `signal populate`, `signal serve`). Non-domain deployments are refused. Journal-generation siblings below stand as historical records of what the domain layer replaced.
+- **Domain system only (GR #2024)**: `gameright signal serve` runs the domain composition on Postgres (`signal setup --domain-init`, `signal populate`, `signal serve`). Non-domain deployments are refused. The journal generation it replaced stands in git history and on its founding cards, not in this corpus.
 - **Two movement doors**: `signal publish` is the outside HTTP/CLI door (`POST /events` under a surface's credential, `--worker`); `signal emit` is the deployment-local wrapper appending to the shared-disk emissions file.
 - **The adapter boundary**: what is one is the layer's side of the boundary — the normalization, the sink, the notice shape; the surface's side of its adapter is shaped by where the surface lives (a local surface reads its own machine's store directly; a cloud surface has no local store to read, and its records move by the remote form — signed egress and the serve's observation route).
 - **The Author is the owner, not an actor in the chain**: the Author is the GitHub user and repo owner. Her acts — comments, merges, closures, rulings — enter the chain through the GitHub ingress as the owner's acts. She is not a desk, not a worker, and not a wake consumer, and no derivation routes work to her as a queue; her authority stands outside the chain's form taxonomy — a form may answer to her word, it never enumerates it as one of its values. Escalations terminate at main as her router, and what reaches her reaches her as the owner's ruling, complete, never as a desk's blocked traffic.
@@ -27,7 +27,6 @@ The signal system is one shared surface the surfaces inhabit, interacting howeve
 | Board Views | `signal-board-views.md` |
 | Board Views (part2) | `signal-board-views-part2.md` |
 | The checks carriage (GR #1852) | `signal-checks-carriage.md` |
-| Claiming at the trigger (GR #1729) | `signal-claiming-at-the-trigger.md` |
 | Consumption | `signal-consumption-wake-and-reread.md` |
 | The conventions | `signal-conventions.md` |
 | Corpus population at initialization (GR #1772) | `signal-corpus-population.md` |
@@ -40,17 +39,11 @@ The signal system is one shared surface the surfaces inhabit, interacting howeve
 | The Grok Build surface (GR #2287) | `signal-grok-build.md` |
 | The Grok CLI driver's conformance (GR #1851) | `signal-grok-cli-driver-conformance.md` |
 | The house order (GR #1558) | `signal-house-order.md` |
-| The journal is the record | `signal-journal-record.md` |
 | Livestream Mode | `signal-livestream-mode.md` |
-| The merge-event regeneration | `signal-merge-event-regeneration.md` |
 | The locked design's open questions (GR #1760, GR #2035 | `signal-open-questions-of-the-locked-design.md` |
 | The locked design's open texture (GR #1760) | `signal-open-texture-of-the-locked-design.md` |
 | Panel System | `signal-panel-system.md` |
-| The pieces | `signal-pieces-adapters-and-runtime.md` |
 | The pieces | `signal-pieces-flag-stop-gpu-and-review.md` |
-| The pieces | `signal-pieces-flags-and-unclosed-workers.md` |
-| The pieces | `signal-pieces-router-reconciler-measures.md` |
-| The pieces | `signal-pieces-staffing-and-board-reconciler.md` |
 | The pieces | `signal-pieces-surface-monitor.md` |
 | The pieces | `signal-pieces-surface-monitor-stores.md` |
 | The pieces | `signal-pieces-surface-monitor-domain-landing.md` |
@@ -65,18 +58,12 @@ The signal system is one shared surface the surfaces inhabit, interacting howeve
 | The Resource Monitor | `signal-resource-monitor.md` |
 | Setup is a shipped surface | `signal-setup-shipped-surface.md` |
 | The shadow discipline and the assignment record (GR #1 | `signal-shadow-discipline.md` |
-| The standing state, journal form (the prior generation | `signal-standing-state.md` |
-| The standing state, journal form (the prior generation (part2) | `signal-standing-state-part2.md` |
 | Surface registration, display, and triage (GR #2053) | `signal-surface-registration.md` |
 | The Surface Adapter (GR #1723) | `signal-surface-adapter.md` |
 | Adapter shapes and configurations | `signal-surface-adapter-shapes-and-configurations.md` |
 | Surface authentication (GR #2322) | `signal-surface-auth.md` |
 | The owner login (GR #2338) | `signal-owner-login.md` |
-| The Surface Realizer (GR #1725) | `signal-surface-realizer.md` |
-| Trigger Census | `signal-trigger-census.md` |
-| Trigger Census (part2) | `signal-trigger-census-part2.md` |
 | Triggers | `signal-triggers.md` |
-| The typed store (GR #1565) | `signal-typed-store.md` |
 | The verification state (GR #1579) | `signal-verification-state.md` |
 | The wake surface (GR #1855) | `signal-wake-surface.md` |
 | The worktree assignment pool (GR #1731, #1958) | `signal-worktree-assignment-pool.md` |
