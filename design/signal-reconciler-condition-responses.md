@@ -16,11 +16,12 @@ per kind, as it stands.
 <!-- condition-responses:begin -->
 **Fired by the pass**, a standing-condition wake once per
 instance: systemic-red, consumer-connection-bound,
-heavy-job-overrun, open-course-silence, deployment-cycle-stale,
-deployment-cycle-failing, delivery-unactuated, seat-held,
-claim-check-red, pr-unarmed, stale-course, census-disagreement,
-quiet-seat-residue, trigger-never-succeeded,
-closed-without-verification.
+consumer-down, heavy-job-overrun, open-course-silence,
+deployment-cycle-stale, deployment-cycle-failing,
+delivery-unactuated, seat-held, pr-green-unlanded,
+pr-red-standing, claim-check-red, pr-unarmed, stale-course,
+census-disagreement, quiet-seat-residue,
+trigger-never-succeeded, closed-without-verification.
 
 **Corrected by the pass**, no wake — the machinery is the
 response: stale-claim, orphaned-job, stranded-worktree,
@@ -72,7 +73,36 @@ unarmed past the standing hour from its
 opening, the arming the opening act itself
 carries never landed — drafts stand outside it
 by design, the house's own form holding them
-unarmed across their check-in spans. The escalation
+unarmed across their check-in spans.
+pr-green-unlanded (GR #2535) is the landing
+machinery's miss: an armed, non-draft pull
+request standing settled green — judged in
+pr_verdict's own form, the facts naming its
+head or none — past thirty minutes, the
+family's PR-movement bound: the landing was
+machinery's act and no machinery took it, and
+the wake is the naming. pr-red-standing
+(GR #2535) is its red sibling: a pull request
+standing settled red past the standing hour
+since its latest failing fact completed, a
+failing stamp required to stand — the red's
+unread standing is the defect, whatever the
+red's cause; it judges in the verdict's form,
+so a red standing on transitional facts (no
+head named) pictures here where stale-course's
+head-keyed aggregate cannot see it.
+consumer-down (GR #2535) is a consumer's
+silence pictured: no backend standing under
+the composition consumer's name on the layer's
+database while its served work waits — open
+DepthDriver pull requests standing past the
+standing hour since their last movement — the
+layer's own refresh standing fresh, so the
+silence is the consumer's and not the layer's;
+the consumer's supervisor stands inside the
+unit set (signal-compose), and this branch is
+the naming when even the watched form dies
+unnamed. The escalation
 set's tiers are stated in the standing-condition
 slices.
 

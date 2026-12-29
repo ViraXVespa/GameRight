@@ -25,6 +25,119 @@ from .reads import _dict_rows
 STALE_BOUND_SECONDS = 600.0
 
 
+#: The verdict lag's bound (GR #2535, leg A): a pull
+#: request's row standing unable to settle a verdict
+#: because the layer's own carriage lags — its head
+#: never landed, or its merge movement never landed
+#: behind a settled green — is cured by the same
+#: derived re-read past this bound. Priced at 600
+#: seconds, standing beside the staleness bound: the
+#: head's own landing, measured on the layer's
+#: history twin over the rows that ever gained one,
+#: runs a median of 59 seconds (the head-carrying
+#: delivery ordinarily lands inside a minute of the
+#: row's first standing movement), so a row still
+#: headless 600 seconds past that movement is past
+#: any ordinary delay — and unlike a stale check,
+#: which may genuinely still run, a pull request's
+#: head stands on the board from its first moment,
+#: so the re-read at the bound finds the fact it
+#: lands. The same bound runs from a green
+#: settlement for the state form: armed auto-merge
+#: fires on settlement, and the merge movement
+#: ordinarily lands in seconds.
+LAG_BOUND_SECONDS = 600.0
+
+
+def _stamp_text(value):
+    """One standing moment as the answer carries it:
+    ISO text for a database stamp, the value itself
+    where it already stands as text, None where no
+    moment stands."""
+    if value is None:
+        return None
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+    return str(value)
+
+
+def _stamp_epoch(value) -> float:
+    """One carried stamp as an epoch, or 0.0 where the
+    stamp cannot be read: a stamp the record cannot
+    read carries no age, as an absent one does not
+    (GR #2446's discipline, carried whole)."""
+    if value is None or value == "":
+        return 0.0
+    if isinstance(value, (int, float)):
+        return float(value)
+    if hasattr(value, "timestamp"):
+        try:
+            return float(value.timestamp())
+        except (OverflowError, OSError, ValueError):
+            return 0.0
+    try:
+        return parse_ts(str(value))
+    except ValueError:
+        return 0.0
+
+
+def headless_stale(checks, opened_at, updated_at,
+                   now: float,
+                   bound: float = LAG_BOUND_SECONDS) -> bool:
+    """Whether a headless row's lag stands past the
+    bound: the row names no head, and its standing
+    evidence — the earliest readable moment it
+    carries, its opening, a check fact's stamp, or
+    the record's own stamp — stands older than the
+    bound. The earliest moment is the measure: the
+    head has had since the row's first standing
+    movement to land, and movements landing since do
+    not re-arm the wait. A row carrying no readable
+    stamp at all — the bare ensure's birth, before
+    any fact lands — carries no age and never reads
+    stale: the cure fires on a proved age, never on
+    a missing one."""
+    facts = (checks or {}).values() \
+        if isinstance(checks, dict) else (checks or [])
+    stamps = [
+        _stamp_epoch(fact.get("updated_at"))
+        for fact in facts
+        if isinstance(fact, dict)
+    ]
+    stamps.append(_stamp_epoch(opened_at))
+    stamps.append(_stamp_epoch(updated_at))
+    readable = [stamp for stamp in stamps if stamp > 0.0]
+    if not readable:
+        return False
+    return now - min(readable) > bound
+
+
+def state_stale(runs, now: float,
+                bound: float = LAG_BOUND_SECONDS) -> bool:
+    """Whether a settled verdict's state lag stands
+    past the bound: every judged run stands
+    completed, and the settlement — the latest
+    judged fact's stamp — stands older than the
+    bound. The serve reads this only under a green
+    verdict on a row still standing open: the
+    landing's movement is the fact that lags, and a
+    red standing open is ordinary (its cure is a
+    hand's), so no state lag is judged for it here.
+    A judged set carrying no readable stamp carries
+    no settlement age and never reads stale."""
+    if not runs:
+        return False
+    if any(run["state"] != "completed" for run in runs):
+        return False
+    stamps = [
+        _stamp_epoch(run.get("updated_at")) for run in runs
+    ]
+    readable = [stamp for stamp in stamps if stamp > 0.0]
+    if not readable:
+        return False
+    return now - max(readable) > bound
+
+
 def stale_pending(runs, now: float,
                   bound: float = STALE_BOUND_SECONDS) -> list[str]:
     """The names of one head's judged runs standing
@@ -104,6 +217,7 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         db,
         """
         SELECT p.id, p.state, p.head, p.title, p.checks,
+               p.opened_at, p.updated_at,
                w.name AS worker_name
         FROM pull_requests p
         JOIN repositories r ON r.id = p.repository_id
@@ -150,6 +264,15 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "head": row["head"],
             "title": row["title"],
             "worker": row["worker_name"],
+            # The row's own standing moments (GR
+            # #2535): the lag judgement reads its
+            # evidence off the answer, as the
+            # staleness cure reads the carried runs —
+            # the serve derives the lag from what the
+            # composition already holds, never from a
+            # second read of the row.
+            "opened_at": _stamp_text(row["opened_at"]),
+            "updated_at": _stamp_text(row["updated_at"]),
             "checks": carried,
             "pending": [],
             "failing": [],
