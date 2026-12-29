@@ -60,7 +60,7 @@ def _setup_report(
         first = GUIDED_LOCAL_AGENT if GUIDED_LOCAL_AGENT in agents else agents[0]
         lines.append("")
         lines.append("Guided stand-up — the walk's next steps, in order")
-        lines.append("(docs/signal-setup-guide.md walks each of these):")
+        lines.append("(walk each of these in order):")
         lines.append("  1. Stand the domain layer's data up (the initialization above):")
         lines.append(f"       gameright signal populate --deployment {base}")
         lines.append("  2. Serve the deployment (foreground — background it with your shell")
