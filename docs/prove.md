@@ -25,5 +25,6 @@ covered in [core.md](core.md) and [setup.md](setup.md).
 | Caption correspondence: gameright prove caption-correspondence | [caption-correspondence.md](prove/caption-correspondence.md) |
 | Triaging a red umbrella | [triage.md](prove/triage.md) |
 | The prove cases: the declaration in design/prove_cases.yaml, and running the cases | [cases.md](prove/cases.md), [running-the-cases.md](prove/running-the-cases.md) |
+| The recipes: the standing proofs, addressed by door and job | [recipes.md](prove/recipes.md) |
 | The platform sweep | [platform.md](prove/platform.md) |
 | The small checks: armed strings in commit messages, banned words, language-version floors, and the delta-scoped re-gate | [message-scan.md](prove/message-scan.md), [word-ban.md](prove/word-ban.md), [floor-check.md](prove/floor-check.md), [re-gate.md](prove/re-gate.md) |

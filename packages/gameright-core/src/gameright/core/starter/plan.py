@@ -71,7 +71,7 @@ class _Plan:
     @property
     def cloud(self) -> bool:
         """The Cloud preset is among the declared routes — the
-        trigger for the Refactorer charter (issue #557 S2): the
+        trigger for the Maintenance charter (issue #557 S2): the
         constitution is the Cloud route's maintenance charter,
         laid down only for trees that declare the route."""
         return any(route.preset == "cloud" for route in self.routes)
@@ -108,9 +108,9 @@ def _agents_section(plan: _Plan) -> str:
         rows.append(routegen.profile_row(profile, route_files))
     if plan.cloud:
         rows.append(
-            "| The Refactorer (size and clutter work only) | It is "
+            "| The Maintenance (size and clutter work only) | It is "
             "chartered for a size or clutter job under the Cloud "
-            "route | `protocol/refactorer.md` |"
+            "route | `protocol/maintenance.md` |"
         )
     paths = "\n".join(rows)
     addenda = "".join(

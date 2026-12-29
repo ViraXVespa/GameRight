@@ -159,15 +159,15 @@ def _path_list(raw: object, where: str, problems: list[str]) -> list[str]:
 
 def _report_settings(
     raw: dict, where: str, problems: list[str]
-) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str, str, list[str], str]:
+) -> tuple[dict[str, str], str, str, dict[str, str], str, str, str, list[str], str, str, list[str], str, str]:
     """The report wiring one config level declares: its
     (deadlines, checkpoint, bullets, mechanisms, gates,
     dispatch, signal mode, claims sources, decisions,
     landing declaration path, receipts batch sources,
-    seat-span store path), each parsed by the same
-    helpers at the top level and inside a profile, so
-    the two levels can never drift into different
-    shapes."""
+    seat-span store path, stand-down record path), each
+    parsed by the same helpers at the top level and
+    inside a profile, so the two levels can never
+    drift into different shapes."""
     return (
         _deadline_map(raw.get("deadlines"), f"{where} deadlines", problems),
         _path_setting(raw.get("checkpoint"), f"{where} checkpoint", problems),
@@ -181,4 +181,5 @@ def _report_settings(
         _path_setting(raw.get("landing"), f"{where} landing", problems),
         _path_list(raw.get("receipts"), f"{where} receipts", problems),
         _path_setting(raw.get("seat_spans"), f"{where} seat spans", problems),
+        _path_setting(raw.get("stand_downs"), f"{where} stand downs", problems),
     )

@@ -1,6 +1,6 @@
 # GameRight documentation
 
-One-off guides and setup docs for [GameRight](../README.md) (outside the harness). System design lives in [design/README.md](../design/README.md) (specimen: [design/signal.md](../design/signal.md); remaining manuals migrating under GR #2066/#2055). For which command does a job, start at the generated [job index](../generated/jobs.md) — one row per command. For the flag-by-flag reference once the command is known, use the generated [command catalog](../generated/catalog.md) (built from the same definitions as CLI and MCP).
+The manuals and one-off guides for [GameRight](../README.md) (outside the harness machinery). One manual per door states how its commands are used; system design lives in [design/README.md](../design/README.md) (specimen: [design/signal.md](../design/signal.md)), never only in a manual. For which command does a job, start at the generated [job index](../generated/jobs.md) — one row per command. For the flag-by-flag reference once the command is known, use the generated [command catalog](../generated/catalog.md) (built from the same definitions as CLI and MCP).
 
 Before writing a script or lookup from scratch, check the
 catalogue, or `gameright <group> about` for one group: it is

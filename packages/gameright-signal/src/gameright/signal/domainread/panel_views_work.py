@@ -248,6 +248,17 @@ LEFT JOIN LATERAL (
         # observed branch's remaining population is
         # the movements landed before the stamp stood
         # and the names the two paths key differently.
+        #
+        # The worker's standing door rides the
+        # reported branch at the view's end (GR
+        # #2011): the door stated on its open
+        # lifecycle, as the writer carries it on the
+        # row — a statement, never a derivation, and
+        # the observed branch states NULL for it,
+        # because the observation supply carries no
+        # door: a worker carrying no door stands
+        # ungrouped, the absence stated, not papered
+        # over, in the design of record's form.
         "standing_current_workers",
         """CREATE OR REPLACE VIEW standing_current_workers AS
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
@@ -259,7 +270,7 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        so.state AS surface_state,
        so.current_act AS current_act,
        so.current_act_at AS current_act_at,
-       w.alive, w.last_seen
+       w.alive, w.last_seen, w.door
 FROM standing_workers w
 LEFT JOIN standing_surface_observations so
   ON so.worker = w.name
@@ -271,7 +282,7 @@ SELECT NULL, so.worker, '', 'open',
        NULL, false, NULL, false, NULL,
        so.last_movement_at, NULL, NULL,
        true, so.state, so.current_act, so.current_act_at,
-       NULL, NULL
+       NULL, NULL, NULL
 FROM standing_surface_observations so
 LEFT JOIN workers d
   ON d.name = so.desk AND d.kind = 'desk'
@@ -280,6 +291,62 @@ WHERE so.state <> 'finished'
       SELECT 1 FROM standing_workers w
       WHERE w.name = so.worker
         AND w.standing <> 'finished')""",
+    ),
+    (
+        # The doors/jobs axis (GR #2011): one row per
+        # door standing in the record, in the desk's
+        # band it stands in — who is at the door (the
+        # current set's workers, by the door stated on
+        # their open lifecycle), the parked among them
+        # (standing on the relay, the record's parked
+        # form), the open engagements at it (the open
+        # Jobs' references, from the Jobs' own rows,
+        # where the door also stands), and the seat
+        # cap where an assignment names the door for
+        # that desk's root. The view derives from the
+        # standing record alone: no door stands here
+        # that no lifecycle stated, and a door no
+        # standing worker states stands nowhere —
+        # there is no derived door, in the design of
+        # record's form. Grouping is per desk, as the
+        # board's banding is: two desks may carry a
+        # door of the same name, and each band is its
+        # own row.
+        "standing_doors",
+        """CREATE OR REPLACE VIEW standing_doors AS
+WITH standing_at AS (
+    SELECT w.id AS worker_id, w.desk_id, w.desk_name,
+           w.door, w.name AS worker_name,
+           (w.direction_relay_id IS NOT NULL) AS parked
+    FROM standing_current_workers w
+    WHERE w.door IS NOT NULL AND w.door <> ''
+),
+open_jobs AS (
+    SELECT s.desk_name, s.door,
+           r.owner || '/' || r.name || '#' ||
+               COALESCE(i.number, p.number) AS ref
+    FROM work_records j
+    JOIN standing_at s ON s.worker_id = j.worker_id
+    LEFT JOIN issues i ON i.id = j.issue_id
+    LEFT JOIN pull_requests p ON p.id = j.pull_request_id
+    JOIN repositories r
+      ON r.id = COALESCE(i.repository_id, p.repository_id)
+    WHERE j.finished_at IS NULL
+)
+SELECT s.door, s.desk_name,
+       array_agg(DISTINCT s.worker_name) AS workers,
+       COALESCE(array_agg(DISTINCT s.worker_name)
+           FILTER (WHERE s.parked), '{}'::text[]) AS parked,
+       COALESCE((
+           SELECT array_agg(j.ref ORDER BY j.ref)
+           FROM open_jobs j
+           WHERE j.desk_name = s.desk_name
+             AND j.door = s.door), '{}'::text[]) AS jobs,
+       (SELECT max(a.seat_cap) FROM assignments a
+        WHERE a.root_worker_id = s.desk_id
+          AND a.door = s.door) AS seat_cap
+FROM standing_at s
+GROUP BY s.door, s.desk_name, s.desk_id""",
     ),
     (
         # The noticing's conditions (GR #1822): one row

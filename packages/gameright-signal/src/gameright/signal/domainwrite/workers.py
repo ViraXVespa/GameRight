@@ -26,6 +26,19 @@ writes on ``workers`` and ``work_records``:
   parent field, and a desk join that depends on a
   field one standing form cannot carry seats no
   worker that form brings.
+
+- The worker's standing door (GR #2011): the door
+  stated on its open lifecycle rides the row, in
+  the design of record's form — an event stating a
+  door sets it; a duplicate start on the same open
+  lifecycle stating nothing keeps the standing the
+  lifecycle already carries; a fresh lifecycle
+  states its own, and its silence is its own. The
+  close clears it beside the item: a door on a
+  closed lifecycle is history, and no standing read
+  states it. The statement is the lifecycle's own —
+  never a derivation, as the board's grouping rule
+  bars one.
 """
 from .. import claiming, domainwake
 from ..statefold import desk_name
@@ -154,22 +167,36 @@ class WorkerWrites:
         refs = _field(event, "refs") or {}
         parent_id = self._parent_id(event, name)
         row = self.db.execute(
-            "SELECT id FROM workers WHERE name = %s ORDER BY id LIMIT 1",
+            "SELECT id, standing, door FROM workers"
+            " WHERE name = %s ORDER BY id LIMIT 1",
             (name,),
         ).fetchone()
         item = str(refs.get("issue_ref") or _field(event, "label") or "")
+        stated = str(_field(event, "door") or "")
         if row is None:
             worker_id = int(self.db.execute(
-                "INSERT INTO workers (name, standing, current_item, parent_id)"
-                " VALUES (%s, 'open', %s, %s) RETURNING id",
-                (name, item or None, parent_id),
+                "INSERT INTO workers"
+                " (name, standing, current_item, parent_id, door)"
+                " VALUES (%s, 'open', %s, %s, %s) RETURNING id",
+                (name, item or None, parent_id, stated),
             ).fetchone()[0])
         else:
             worker_id = int(row[0])
+            # The standing door, in the fold's rule:
+            # a stated door takes the row; an unstated
+            # start keeps the standing where the row
+            # stands open (the same lifecycle
+            # continuing), and states the empty form
+            # where the row stood closed — a fresh
+            # lifecycle states its own, and the closed
+            # one's door is history.
+            door = stated or (
+                str(row[2] or "") if row[1] == "open" else "")
             self.db.execute(
                 "UPDATE workers SET standing = 'open', current_item = %s,"
+                " door = %s,"
                 " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
-                (item or None, parent_id, worker_id),
+                (item or None, door, parent_id, worker_id),
             )
         writes = ["worker.opened"]
         self._note("workers", worker_id, name)
@@ -216,6 +243,7 @@ class WorkerWrites:
         worker_id = ensure_worker(self.db, name)
         self.db.execute(
             "UPDATE workers SET standing = 'finished', current_item = NULL,"
+            " door = '',"
             " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
             (self._parent_id(event, name), worker_id),
         )

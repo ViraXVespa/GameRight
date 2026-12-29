@@ -11,9 +11,9 @@ class RoutingTests(unittest.TestCase):
     def _adoption(self, root: Path) -> None:
         """A starter-shaped tree: the real constitution, declared
         code roots, one small source file."""
-        from gameright.core.starter import _refactorer_doc
+        from gameright.core.starter import _maintenance_doc
 
-        write(root, "protocol/refactorer.md", _refactorer_doc())
+        write(root, "protocol/maintenance.md", _maintenance_doc())
         # The starter constitution is over the protocol sub-page
         # budget; these fixtures judge quietness, not doc budgets.
         write(root, "design/prove_rules.yaml", "checks:\n  docs-size:\n    limit: 20000\n")
@@ -32,7 +32,7 @@ class RoutingTests(unittest.TestCase):
             text = "\n".join(found.lines)
             self.assertIn("next job: size-sweep", text)
             self.assertIn("src/big.py", text)
-            self.assertIn("refactorer/size-sweep", text)
+            self.assertIn("maintenance/size-sweep", text)
             state = json.loads(
                 (root / "design" / "bot-status.json").read_text(encoding="utf-8")
             )
@@ -104,9 +104,9 @@ class RoutingTests(unittest.TestCase):
 
 class WakeTests(unittest.TestCase):
     def _tree(self, root: Path) -> None:
-        from gameright.core.starter import _refactorer_doc
+        from gameright.core.starter import _maintenance_doc
 
-        write(root, "protocol/refactorer.md", _refactorer_doc())
+        write(root, "protocol/maintenance.md", _maintenance_doc())
         write(root, "design/routes.yaml", "code_roots: [src]\n")
         write(root, "src/small.py", "x = 1\n")
 

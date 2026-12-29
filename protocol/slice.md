@@ -42,6 +42,28 @@ standing law (its header block — the write disciplines) and
 its identity, and writes nothing. The standing card is the
 session's state; resuming reads it, it is not re-seeded over.
 
+## The survey handoff
+
+`slice handoff` is the other continuity species, its own
+instrument: a committed task file, cross-session by design.
+A survey session fills it and stops; a fresh session opens
+from it. The first run writes the skeleton — Intent,
+Decisions, the surfaces and their order, and **the Ledger**:
+the handoff's confession, in three named parts (decisions
+that were the User's, assumptions carried, also changed).
+The second run validates: a Ledger section standing missing
+or unfilled refuses the handoff, naming each section; the
+validated run stashes the survey session's edits for the
+fresh session (the handoff file itself never stashes — it
+is what the fresh session opens from) and states what it
+did with them, then prints the launcher —
+`slice open <area> --door D --prompt-file <handoff>`, the
+handoff file carried whole as the new session's first
+message — and the survey session's stop, stated by the
+tool, not left to its discipline. The handoff and the
+session plan are never merged; each names the other as
+what it is not.
+
 ## The card
 
 `session-plan.md` stands in the worktree root. Its first line

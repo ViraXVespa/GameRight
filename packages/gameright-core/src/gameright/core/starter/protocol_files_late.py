@@ -1,7 +1,7 @@
 from __future__ import annotations
 from .plan import _Plan
 from .indexes import _protocol_doc
-from .refactorer import _refactorer_doc
+from .maintenance import _maintenance_doc
 
 
 def _protocol_files_late(plan: _Plan) -> dict[str, str]:
@@ -10,7 +10,8 @@ def _protocol_files_late(plan: _Plan) -> dict[str, str]:
         "Prove",
         "choosing, running or reporting the proof for any change",
         """The proof standard: state the claim, then run the
-cheapest check that can falsify it, then read the output.
+cheapest check that would fail if the claim were wrong,
+then read the output.
 
 - **Intent first.** Name what the change claims before
   choosing the check; a check that cannot fail on the claim
@@ -37,17 +38,25 @@ cheapest check that can falsify it, then read the output.
   `design/overview.md` and the lines in
   `design/constraints.md`.
 
-The checks this tree runs, all of them wired into CI by
-`gameright setup ci` at lay-down:
+## Recipes
 
-| Change kind | Proof |
+A proof stands at an address. Each recipe names the door
+or gate this tree's routes declare for the work it proves,
+and the command that stands at it; the standing recipes
+below are wired into CI by `gameright setup ci` at
+lay-down. Recipes grow with the work: if a proof needs a
+check no tool does, extend the library in the same job
+and add its recipe here — an unsupported impression is
+never substituted for a check.
+
+| Address | Proof |
 |---|---|
-| Routing or doc structure | `gameright prove load-graph` |
-| Code added, moved or deleted | `gameright doc code-map check` |
-| The plan or its renders | `gameright doc roadmap check` |
-| Task files | `gameright doc task check` |
-| Any change | a `changelog/unreleased/` entry (`gameright doc changelog check` in CI) |
-| <the project's own tests and gates> | <the commands, filled in by the project> |
+| doc_library (routing or doc structure) | `gameright prove load-graph` |
+| tools (code added, moved or deleted) | `gameright doc code-map check` |
+| overview (the plan or its renders) | `gameright doc roadmap check` |
+| doc_library (task files) | `gameright doc task check` |
+| prove (any change) | a `changelog/unreleased/` entry (`gameright doc changelog check` in CI) |
+| <the door.job of the project's own work> | <the commands, filled in by the project> |
 
 The umbrella (`gameright prove prove`) selects its checks
 from this tree's own data: `design/prove_rules.yaml`
@@ -59,7 +68,7 @@ defaults in full, so the selection this tree runs is the
 selection it can read.""",
     )
     if plan.cloud:
-        files["protocol/refactorer.md"] = _refactorer_doc()
+        files["protocol/maintenance.md"] = _maintenance_doc()
     files["protocol/tools.md"] = _protocol_doc(
         "Tools",
         "picking, running, adding or documenting a tool",
@@ -133,6 +142,29 @@ restated here.
   with it.
 - <Who may cut a release, on what cadence, and how the tag
   is placed (CI on merge, or by hand) — the owner's call,
-  recorded here when made.>""",
+  recorded here when made.>
+
+## The carry checklist
+
+When a body of work is carried into this tree from a
+declared source (a repo, a system, a spec) — or when a
+release ships a carry — the carrier runs this checklist
+once, as a document act kept with the port's record or
+the release it ran for:
+
+- The source is named, and its declaration stands as the
+  run's input.
+- Every element of the source is named, each with its
+  counterpart in the carried tree or its disposition
+  (carried, deliberately not carried, or missed — a
+  missed element is a finding, not a silence).
+- The run's document is kept with the release's or the
+  port's record, where a later reader finds it.
+
+The checklist is an act, not an account: nothing keeps
+it standing, nothing flags it, and no standing surface
+reads it. When a source declaration changes, the
+checklist runs again as a fresh act on the new
+declaration.""",
     )
     return files

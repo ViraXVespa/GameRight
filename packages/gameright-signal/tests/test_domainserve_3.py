@@ -67,8 +67,13 @@ class DomainServePostgres_part2:
             await_state(["gr-loop-seat"])
             # The panel drops under the standing ear:
             # a cycle defers, its record naming the form.
+            # The drop carries the cascade (GR #2551):
+            # the composition stands on the panels, so
+            # the lost panel takes the composition and
+            # its panel with it, and the re-application
+            # stands all three again.
             self.db.execute(
-                "DROP MATERIALIZED VIEW presentation_workers")
+                "DROP MATERIALIZED VIEW presentation_workers CASCADE")
             self.db.commit()
             self.db.execute(
                 "INSERT INTO workers (name, kind, parent_id)"
@@ -156,8 +161,9 @@ class DomainServePostgres_part2:
     def test_the_state_answer_carries_the_samples_series(self):
         # The monitors' serving (GR #1818, the truth
         # pass): a state read notes its sample in the
-        # standing figures — the open, parented workers
-        # and their desks, not the workers table's whole
+        # standing figures — the workers standing open
+        # and their desks (the standing set, GR #2008),
+        # not the workers table's whole
         # extents — and the answer carries the series
         # read from the samples table beside the
         # document, so the next read's series holds the

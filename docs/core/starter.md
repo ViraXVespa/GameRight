@@ -3,7 +3,11 @@
 [doc.md](../doc.md)'s design-documentation system — the folders,
 the indexes, the routes, the status discipline — as a lay-down
 instead of a hand-authoring exercise (issue #139). One run writes
-the minimal core into a target tree: the slim `AGENTS.md` router
+the starting set into a target tree. The set is an example, not
+a standard: a demonstrated setup an adopter takes, adapts, or
+departs from — what governs a tree is the tree's own declaration
+in `design/routes.yaml` and the schema the tools read, never the
+example. What the run writes: the slim `AGENTS.md` router
 section (merged into an existing root file between markers, never
 blindly replaced), the design index and the first design docs
 (overview, constraints, one topic door), the `design/routes.yaml`
@@ -34,9 +38,9 @@ replaces it afterwards.
 
 The core also carries the operating layer the demo's BOT.md
 chartered and the harness audit found missing (issue #274):
-`protocol/refactorer.md`, the Refactorer constitution — the
+`protocol/maintenance.md`, the Maintenance constitution — the
 chartered cutter role (builders never measure; the
-Refactorer never builds), its job table stated as goal
+Maintenance never builds), its job table stated as goal
 statements with the serving tools named under each job, in
 prose and as a machine-readable data block in the
 routes/prove-rules subset shape for the job loop that
@@ -63,7 +67,7 @@ which writes nothing and precedes any move.
 [adopting.md](../adopting.md)'s step 4 walks the lay-down.
 
 ```
-gameright setup starter                       # the minimal core
+gameright setup starter                       # the starting set — the example
 gameright setup starter --module graph --module worker --language python
 gameright setup starter --classify            # worksheet only, writes nothing
 ```

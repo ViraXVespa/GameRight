@@ -2,8 +2,8 @@
 
 The status group's other command faces the other direction:
 not the watched repos' progress, but the tree's own standing
-Refactorer work. A tree that adopted the starter carries a
-constitution at `protocol/refactorer.md` whose job table —
+Maintenance work. A tree that adopted the starter carries a
+constitution at `protocol/maintenance.md` whose job table —
 size-sweep, extract, relocate, docs-sweep, warnscan — is stated
 as goal statements, in prose and in a parseable data block.
 `gameright status bot-status` reads that table from the tree's
@@ -20,7 +20,7 @@ answer:
 - **The next job.** The first job in the table's order with
   work standing, its goal quoted from the table, and its
   first punch item — one job, one change, on a branch named
-  `refactorer/<job-id>`, then stop and report.
+  `maintenance/<job-id>`, then stop and report.
 - **Every job's list.** Over-floor files and the sweep band
   from `prove file-cap` (plus `prove script-cap` where the
   Godot toolset is installed), unconfessed duplicate groups

@@ -5,7 +5,7 @@ Applies when: a Cloud / Bot maintenance session boots, wakes, or reports a clust
 Summary: The Bot's workspace, boot, prove and report rules, generalized from the demo Bot constitution.
 Routes: local, cloud
 
-The agent implements the requested work; the configured owner owns design and scope. This skill is the Bot constitution; a second unrelated topic is asked of the owner first. The charter stays `protocol/refactorer.md`.
+The agent implements the requested work; the configured owner owns design and scope. This skill is the Bot constitution; a second unrelated topic is asked of the owner first. The charter stays `protocol/maintenance.md`.
 
 - One checkout, asks queued; a side worktree only if urgent. A fresh branch named for the flow, from `origin/main`, per flow. One open Bot PR. Commit per cluster. The owner squash-merges. Never push `main`, never merge the PR, never force-push.
 - Publish with plain `git push -u origin <branch>`; open the PR with `gameright watch open` — the opening act claims the issue in the board's own form, composes the body with its closing pair, arms auto-merge in the same act, and registers the PR with the watcher; edit a PR body with `gh api -X PATCH`. Nothing is posted or sent outside the PR without the owner's approval.

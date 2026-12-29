@@ -20,14 +20,14 @@ class RouteGeneration_part2:
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["left_standing"], 2)
         named = "\n".join(found.lines)
-        self.assertIn("left standing: documentation/protocol/refactorer.md", named)
+        self.assertIn("left standing: documentation/protocol/maintenance.md", named)
         self.assertIn("left standing: documentation/protocol/route-cloud.md", named)
-        self.assertTrue((self.root / "documentation/protocol/refactorer.md").is_file())
+        self.assertTrue((self.root / "documentation/protocol/maintenance.md").is_file())
         # The protocol index stays truthful about what stands:
         # both files are indexed, marked as left standing, so
         # the tree still passes its own checks (5/5 above).
         index = (self.root / "documentation/protocol/README.md").read_text(encoding="utf-8")
-        self.assertIn("documentation/protocol/refactorer.md", index)
+        self.assertIn("documentation/protocol/maintenance.md", index)
         self.assertIn("left standing", index)
 
     def test_custom_route_declared_in_the_tree_renders(self):

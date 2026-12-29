@@ -4,6 +4,7 @@ from .plan import _Plan
 from .module_files_late import _module_files_late
 from .module_files_tools import _module_files_tools
 from .indexes import _protocol_doc
+from .language_articles import articles_body
 
 
 def _module_files_early(plan: _Plan) -> dict[str, str]:
@@ -151,10 +152,24 @@ There are no charters yet; the first job earns the first
 file.
 """
     for name in plan.languages:
-        files[f"protocol/language-{name}.md"] = _protocol_doc(
-            f"Language: {name}",
-            f"writing or reviewing {_title(name)} code",
-            f"""The {_title(name)} law for this repo: the rules
+        carried = articles_body(name)
+        if carried is not None:
+            # A toolset carrying this language's generalized
+            # articles stands installed (issue #1361): the
+            # language doc is the articles in the scaffold's
+            # form, with the project's own configuration
+            # standing apart under its own head — its own
+            # calls, never graded against the articles.
+            body = carried.rstrip() + """
+
+## The project's own configuration
+
+<The project's warning configuration and placement
+instantiations: its own calls, recorded here. They stand
+apart from the articles above and are never graded
+against them.>"""
+        else:
+            body = f"""The {_title(name)} law for this repo: the rules
 {_title(name)} code here follows beyond what the compiler
 enforces. Filled in by the project as its conventions
 settle; an empty section is a convention not yet chosen,
@@ -172,7 +187,11 @@ does not decide.>
 ## Warnings
 
 <Which warnings are errors here, and which are noise — and
-who decided.>""",
+who decided.>"""
+        files[f"protocol/language-{name}.md"] = _protocol_doc(
+            f"Language: {name}",
+            f"writing or reviewing {_title(name)} code",
+            body,
         )
     return files
 

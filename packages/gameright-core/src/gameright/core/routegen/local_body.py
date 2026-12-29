@@ -90,7 +90,7 @@ doc binds absolutely.
 ## The chartered maintenance role
 
 This route carries the tree's chartered maintenance role:
-`protocol/refactorer.md` — size and clutter work runs
+`protocol/maintenance.md` — size and clutter work runs
 under that constitution, by a session that did not build
 what it cuts. Builders never measure; the chartered role
 never builds.

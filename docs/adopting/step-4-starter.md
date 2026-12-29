@@ -18,7 +18,8 @@ is carried in GameRight 0.1.6 and later; an older pin
 gameright setup starter --root .
 ```
 
-The minimal core it writes: the slim `AGENTS.md` router
+The starting set it writes — an example setup, not a
+standard: the slim `AGENTS.md` router
 section (actor paths, the boot set, the need-to-file table —
 merged into an existing root file between markers, never
 blindly replaced); the design index (`design/README.md`, the
@@ -40,8 +41,8 @@ one first-topic door (`design/first-topic.md`, renamed by the
 the refs and benchmarks conventions; and the core protocol
 docs — `protocol/README.md` (the index), agent-protocol,
 work-cycle, handoff, prove, tools, doc-library, release.
-Two files are the operating layer: `protocol/refactorer.md`,
-the Refactorer constitution — laid down when the run
+Two files are the operating layer: `protocol/maintenance.md`,
+the Maintenance constitution — laid down when the run
 declares the cloud route, whose maintenance charter it is —
 the chartered cutter role (builders never measure), its job
 table stated as goal statements with the serving tools

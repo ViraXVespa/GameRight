@@ -1,15 +1,24 @@
 from __future__ import annotations
 from domainreadkit import *  # noqa: F401,F403
+from gameright.signal import domainread  # noqa: E402
 
 
 class DomainReadPostgres_part2:
     def test_standing_state_reads_whole_in_one_request(self):
+        # The composition stands on the prepared
+        # panels (GR #2551): the view aggregates the
+        # panels' stored rows, so the fixtures stand
+        # in it once a refresh has prepared them —
+        # the whole refresh here, the fixtures' cycle.
+        refresher = self._refresher()
+        domainread.refresh_presentation(refresher.db)
         rows = self.db.execute("SELECT panel, state FROM standing_state").fetchall()
         self.assertEqual(len(rows), 1)
         state = rows[0][1]
         self.assertEqual(
             set(state),
-            {"workers", "issues", "groupings", "pull_requests", "triggers",
+            {"workers", "issues", "groupings", "doors", "pull_requests",
+             "triggers",
              "flag_stops", "work_records", "resources", "figures",
              "relations", "conditions", "corrections",
              "relay_entries", "wake_entries", "surface_observations"},

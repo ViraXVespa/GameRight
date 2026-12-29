@@ -54,8 +54,13 @@ class DomainReadPostgres_part9:
         # layer's record stands in agreement meets the
         # diff on the census's word, not the fast path,
         # and stands again.
+        # The cascade stands in the drop (GR #2551):
+        # the composition stands on the panels, so the
+        # lost panel takes the composition and its
+        # panel with it, and the diff recomposes all
+        # three.
         self.db.execute(
-            "DROP MATERIALIZED VIEW presentation_workers")
+            "DROP MATERIALIZED VIEW presentation_workers CASCADE")
         self.db.commit()
         report = domainread.apply_read_layer(self.db)
         self.assertFalse(report["standing"])

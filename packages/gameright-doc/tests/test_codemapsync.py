@@ -110,14 +110,16 @@ class ReconcileTests(SrcTreeCase):
 
 
 class DoubledRowTests(SyncCase):
-    """The doubling specimen (DD #2882, GR #2027): a textual
-    merge of two branches that each re-rendered the map can
-    keep both copies of one row — the same system, the same
-    live cell, twice. The copies are one row, not two
-    decisions: the derivation collapses them before it
-    reconciles, so the re-render reads single. Two rows that
-    share a system but carry different cells are decisions
-    and stand untouched."""
+    """The doubling specimen (DD #2882, GR #2027, GR #2052):
+    a textual merge of two branches that each re-rendered
+    the map can keep both copies of one row. The copies are
+    one row, not two decisions: the derivation collapses
+    them before it reconciles, so the re-render reads
+    single. Copies that diverge — one missing a tick the
+    other carries — collapse to the union of their live
+    cells (GR #2052): the healed row carries every tick
+    either copy named. Only a duplicate across distinct
+    systems stands as a decision."""
 
     ALPHA_ROW = (
         "| Alpha | `scripts/alpha.gd` + `alpha_hud.gd`, "
@@ -152,12 +154,49 @@ class DoubledRowTests(SyncCase):
         self.assertEqual(second.fields["deduped"], 0)
         self.assertEqual(second.fields["changed"], 0)
 
-    def test_same_system_different_cells_are_not_collapsed(self):
+    def test_divergent_copies_collapse_to_the_union(self):
+        """GR #2052's specimen shape (DD #2882): the standing
+        row plus a second copy missing one tick. Under the
+        exact-copy form the pair stood as duplicates forever;
+        the union collapse heals the row in one pass."""
+        deficient = self.ALPHA_ROW.replace(", `scripts/alpha_util.gd`", "")
+        make_tree(
+            self.root,
+            map_text=MAP.replace(self.ALPHA_ROW, self.ALPHA_ROW + deficient),
+        )
+        found = build_sync(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["deduped"], 1)
+        self.assertEqual(found.fields["duplicate"], 0)
+        self.assertEqual(self.map_text().count("| Alpha |"), 1)
+        self.assertIn("`scripts/alpha_util.gd`", self.map_text())
+        check = build_check(self.root)
+        self.assertEqual(check.status, "PASS")
+
+    def test_a_tick_only_the_second_copy_carries_is_healed_in(self):
+        """The union is computed, not picked: where the first
+        copy lacks a tick the second carries, the healed row
+        gains it, and the result settles."""
+        deficient = self.ALPHA_ROW.replace(", `scripts/alpha_util.gd`", "")
+        make_tree(
+            self.root,
+            map_text=MAP.replace(self.ALPHA_ROW, deficient + self.ALPHA_ROW),
+        )
+        found = build_sync(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["deduped"], 1)
+        self.assertEqual(self.map_text().count("| Alpha |"), 1)
+        self.assertIn("alpha_util.gd", self.map_text())
+        second = build_sync(self.root)
+        self.assertEqual(second.fields["deduped"], 0)
+        self.assertEqual(second.fields["changed"], 0)
+
+    def test_distinct_systems_sharing_a_file_stand_as_a_decision(self):
         make_tree(
             self.root,
             map_text=MAP.replace(
-                "| Gamma | No live files. |",
-                "| Alpha | also `scripts/alpha.gd` |",
+                "| Beta | `scripts/beta.gd`, `scripts/beta/` (`scripts/beta/beta_run.gd`) |",
+                "| Beta | `scripts/beta.gd`, `scripts/alpha.gd`, `scripts/beta/` (`scripts/beta/beta_run.gd`) |",
             ),
         )
         before = self.map_text()

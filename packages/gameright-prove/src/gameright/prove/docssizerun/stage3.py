@@ -90,6 +90,29 @@ class _DocsSizeRunStage3:
                 self.root, self.save_baseline
             )
             self.written = len(self.written_sizes or {})
+            if self._w_problem:
+                # The read-back is the save's verification,
+                # as in file-cap (issue #2550): a written
+                # baseline that cannot be read back does
+                # not stand as recorded, and a save that
+                # reported PASS over it would report
+                # success without record.
+                self.result = Found(
+                    lines=self.lines + [
+                        f"docs-size: the size baseline this "
+                        f"save wrote could not be read back: "
+                        f"{self._w_problem}",
+                        "The save does not stand as recorded; "
+                        "nothing it wrote is verified.",
+                    ],
+                    status="FAIL",
+                    fields={
+                        **self.fields,
+                        "error": "size-baseline-unreadable",
+                        "baseline": self.save_baseline,
+                    },
+                )
+                return True
             if self.landing_with is not None:
                 self.lines.append(
                     f"baseline: re-derived at landing with "

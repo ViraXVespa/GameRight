@@ -11,7 +11,7 @@ A door is the unit that carries jobs. Every piece of work in the harness is addr
 - **The address is the routing.** The packet a worker receives, the verdict a check returns, and the batch a dispatch forms all key on `door.job`. Work that cannot be addressed cannot be routed, batched, or judged — so every system takes a door decision: it stands under a door's `systems:` list, or it stands in the `doorless_systems` declaration by deliberate decision (this tree's one: the root suite, [root-suite.md](root-suite.md)). An undecided row fails the roadmap check; a batch packet on an undecided row refuses outright.
 - **A door whose work is indivisible says so.** A door may declare `jobs: {}` with its reason at its entry, rather than inventing parts; conventions is the one that stands so in this tree.
 - **The table is data, judged like code.** The routing check judges a declared join like the code map itself; the boot chain's read set is declared in the same table (`boot_max`, `boot_budgets`), so the cost of a cold start is a stated figure with a cap, not an accumulation.
-- **Standing jobs are no door's.** The maintenance jobs (the sweeps and the refactorer jobs) stand in the table's `worker_jobs` section under their charter, run by a session that did not build what it cuts.
+- **Standing jobs are no door's.** The maintenance jobs (the sweeps) stand in the table's `worker_jobs` section under their charter, run by a session that did not build what it cuts.
 
 ## The thirteen doors, by cluster
 

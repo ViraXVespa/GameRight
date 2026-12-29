@@ -29,13 +29,13 @@ def _protocol_index(plan: _Plan) -> str:
         ("protocol/surface-cloud.md", "The Cloud / Bot surface path", "open"),
         ("protocol/surface-web.md", "The Web surface path", "open"),
         ("protocol/web-phases.md", "The Web phases", "open"),
-        ("protocol/prove.md", "The proof standard: the cheapest check that can falsify the claim", "open"),
+        ("protocol/prove.md", "The proof standard: the cheapest check that would fail if the claim were wrong", "open"),
         ("protocol/tools.md", "The tool facade: jobs, starting tools, ownership", "open"),
         ("protocol/doc-library.md", "Scripted document edits: the editors, idempotence, refusal before write", "open"),
         ("protocol/release.md", "The release procedure, on GameRight's changelog scheme", "open"),
     ]
     if plan.cloud:
-        rows.append(("protocol/refactorer.md", "The Refactorer constitution: the Cloud route's maintenance charter — the chartered cutter role, its job table of goal statements, and the per-job report format", "open"))
+        rows.append(("protocol/maintenance.md", "The Maintenance constitution: the Cloud route's maintenance charter — the chartered cutter role, its job table of goal statements, and the per-job report format", "open"))
     for route in plan.routes:
         rows.append((plan.route_file(route.name), routegen.route_covers(route), "open"))
     for profile in plan.profiles:

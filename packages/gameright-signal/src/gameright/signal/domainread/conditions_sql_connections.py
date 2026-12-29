@@ -55,6 +55,16 @@ _CONNECTION_BOUNDS = {
     "consumer-refill": 2,
     "consumer-revival": 2,
     "consumer-ownernotes": 2,
+    # The composition consumer (GR #2535): a
+    # WakeReread consumer in the same form — its
+    # listener and its acting connection. It stood
+    # absent from this census while its supervisor
+    # stood outside the unit set, so no bound in
+    # the layer named its connections at all; the
+    # consumer-down branch below watches its
+    # absence, and this entry brings its standing
+    # inside the bound's census with the rest.
+    "consumer-compose": 2,
     # The verification sweeps' crank (GR #1579,
     # slice 3): a WakeReread consumer in the same
     # form — its listener and its acting connection.
@@ -181,12 +191,106 @@ def _connections_branch(bounds=None,
 _CONNECTIONS_BRANCH = _connections_branch()
 
 
-#: This module's declaration (GR #2356): the
-#: connection bound's kind and posture, stated
-#: once here; the composition in conditions_sql
-#: discovers it, and the reconciler's firing set
-#: composes from it.
+#: The consumer-down branch (GR #2535, leg C): the
+#: composition consumer's silence, pictured. Its
+#: priced specimens stood an hour and again most of
+#: a night with no surface noticing: the consumer's
+#: supervisor stood outside the deployment's unit
+#: set — a detached process no boot act re-stands —
+#: so its deaths in two VM-replacement windows were
+#: named by no machinery, and its name stood absent
+#: from this module's census, so the layer could
+#: not even count its connections. The watched
+#: consumers' down-state is their units' own record
+#: (the watchdog, the boot ensure); this branch
+#: watches the one consumer standing outside the
+#: units. It pictures the consumer absent — no
+#: backend standing under its name on the layer's
+#: database — while its served work stands waiting:
+#: an open pull request row in its served repo
+#: (ViraXVespa/DepthDriver, the composition act's
+#: served scope, stated in its consumer's own
+#: module) standing past the standing hour since
+#: its last movement, a row's movement read as the
+#: later of the record's own stamp and its latest
+#: check fact. The layer itself must stand alive —
+#: its refresh standing fresh inside the census
+#: pass's own freshness bound (300 seconds, the
+#: form conditions.py's count form uses) — so a
+#: whole-layer death pictures nothing here. A
+#: waiting row carrying no stamp at all carries no
+#: age and never pictures. `since` is the oldest
+#: waiting row's last movement; the row the branch
+#: names is that row, so the wake carries the
+#: waiting work's own subject.
+_CONSUMER_DOWN_BRANCH = """SELECT 'consumer-down', 'pull_requests',
+       m.first_id,
+       'consumer-compose',
+       'the composition consumer stands down — no '
+       || 'backend stands under consumer-compose on '
+       || 'the layer''s database — while its served '
+       || 'work waits: ' || m.waiting::text
+       || ' open pull request(s) in '
+       || 'ViraXVespa/DepthDriver standing past the '
+       || 'standing hour since their last movement, '
+       || 'the oldest unmoved since '
+       || m.oldest::text
+       || ' — the consumer is the one standing '
+       || 'consumer outside the unit set, and its '
+       || 'silence names itself here (GR #2535)',
+       m.oldest
+FROM (
+    SELECT count(*) AS waiting,
+           (array_agg(w.id ORDER BY w.movement))[1]
+               AS first_id,
+           min(w.movement) AS oldest
+    FROM (
+        SELECT p.id,
+               GREATEST(
+                   COALESCE(p.updated_at,
+                            'epoch'::timestamptz),
+                   COALESCE(facts.last_fact,
+                            'epoch'::timestamptz))
+                   AS movement
+        FROM pull_requests p
+        JOIN repositories r ON r.id = p.repository_id
+        LEFT JOIN LATERAL (
+            SELECT max(NULLIF(e.value ->> 'updated_at',
+                              '')::timestamptz)
+                       AS last_fact
+            FROM jsonb_each(p.checks) AS e
+        ) facts ON true
+        WHERE p.state = 'open'
+          AND r.owner = 'ViraXVespa'
+          AND r.name = 'DepthDriver'
+          AND (p.updated_at IS NOT NULL
+               OR facts.last_fact IS NOT NULL)
+          AND GREATEST(
+                  COALESCE(p.updated_at,
+                           'epoch'::timestamptz),
+                  COALESCE(facts.last_fact,
+                           'epoch'::timestamptz))
+              < clock_timestamp() - interval '1 hour'
+    ) w
+) m
+WHERE m.waiting > 0
+  AND NOT EXISTS (SELECT 1 FROM pg_stat_activity a
+                  WHERE a.datname = current_database()
+                    AND a.application_name
+                        = 'consumer-compose')
+  AND EXISTS (SELECT 1 FROM presentation_refreshes pr
+              WHERE pr.refreshed_at
+                    > clock_timestamp()
+                      - interval '300 seconds')"""
+
+
+#: This module's declarations (GR #2356): each
+#: branch's kind and posture, stated once here;
+#: the conditions composition discovers them,
+#: and the reconciler's firing and escalation
+#: sets compose from them.
 BRANCHES = (
     Branch("consumer-connection-bound", _CONNECTIONS_BRANCH,
            FIRED),
+    Branch("consumer-down", _CONSUMER_DOWN_BRANCH, FIRED),
 )

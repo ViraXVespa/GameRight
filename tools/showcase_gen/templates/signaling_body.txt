@@ -1273,6 +1273,14 @@ function workerCurrent(w) {
 function workerState(w) {
   if (!w.open) return { cls: "idle", word: "finished", item: null };
   const cur = workerCurrent(w);
+  // A stale seat's state is its stale standing (GR #1950):
+  // the layer states it on the row, and the word the
+  // card's head prints — and the desk's state derives
+  // from — is that standing, never "working" over a quiet
+  // seat. The scene's node state already reads the same
+  // standing in the same words; the card and the desk
+  // now agree with it.
+  if (w.stale) return { cls: "wait", word: "stale", item: cur };
   // A queue worker's state is its job's own lifecycle; a
   // desk-emitted worker's state is "working" while its started
   // stands unmatched. An item's later traffic — comments above
@@ -6918,6 +6926,20 @@ function workerPanelBody(n, now) {
       " · in " + w.flagStop.tree +
       " · stopped " + ago(w.flagStop.at, now) + "."));
   }
+  // A stale seat is named as what it is (GR #1950): the
+  // seat stands open but quiet — its card states the
+  // standing, the quiet's duration, and the quiet's
+  // ground, in the flag stop's form; where the row
+  // states no ground, the card says so plainly, so the
+  // absence stands where the page's reader meets it
+  // (GR #1947's ground test).
+  if (w.stale) {
+    box.appendChild(el("p", "counts",
+      "Stale" + quietSuffix(w.staleSince) +
+      (quietGround(w) ||
+        ", and no ground for the quiet stands on its record") +
+      "."));
+  }
   // The worker's GUIP phase (#1079), named with the kind of
   // read it is: the worker's own statement, or the page's
   // coarse read of its standing work — the two are never
@@ -7560,7 +7582,21 @@ function stateToFold(record) {
 const FIRST_SLICE = 1500;
 const BACKFILL_STAGE = 4000;
 const DELTA_WAIT = 20;
-let feedMode = "start";       // start | domain-try | domain | state-try | state | staged | delta | legacy
+let feedMode = "start";       // start | domain-try | domain | statefall | state-try | state | staged | delta | legacy | down
+// The boot's own accounting (GR #2015): a pass is one
+// run of the boot's tries, counted where a failed pass
+// hands the boot back to its start; a failure is
+// recorded by its kind — the serve could not be reached
+// ("reach"), or its answer is not a shape this page
+// reads ("shape") — and the boot's retries end at the
+// stated limit, where the face states which kind stands.
+let bootPasses = 0;
+let bootFailure = null;
+const BOOT_PASS_LIMIT = 3;
+function bootEngaged() {
+  bootPasses = 0;
+  bootFailure = null;
+}
 let feedEvents = [];
 let feedEventIds = new Set();
 let feedCursor = 0;           // the highest seq applied
@@ -7752,7 +7788,12 @@ function domainToRecord(state, data) {
     return desks[name];
   };
   for (const w of state.workers || []) {
-    if (w.standing !== "open" || w.parent_id == null) continue;
+    // Every open worker stands in the record (GR #2008):
+    // a parented seat under the parent the record names,
+    // a root at the desk its own row names — the fold
+    // places roots as roots and invents no parentage the
+    // record does not state.
+    if (w.standing !== "open") continue;
     const key = "w" + w.id;
     const held = [];
     let openItem = null;
@@ -7834,7 +7875,15 @@ function domainToRecord(state, data) {
       quietKind: w.quiet_kind || null,
       quietObject: w.quiet_object || null,
       openItem,
-      statedPhase: "", statedDoor: "", face: null,
+      // The worker's standing door, as the layer states
+      // it on the row (GR #2011): the door stated on its
+      // open lifecycle, carried through the fold the
+      // journal life takes from its lifecycles — the
+      // scene bands the desk's workers by it and the
+      // flyout names it. A row carrying none states
+      // none: the worker stands ungrouped, as the
+      // design of record states.
+      statedPhase: "", statedDoor: w.door || "", face: null,
       scanRef: undefined, sortStart: undefined,
       directPastStart: undefined };
     const d = deskOf(w.desk_name);
@@ -7971,6 +8020,7 @@ function domainFeedObject(data) {
 }
 function applyDomainAnswer(data) {
   domainLife = true;
+  bootEngaged();
   feedServedAt = data.served_at;
   domainServedAt = data.served_at;
   if (typeof data.viewers === "number") feedViewers = data.viewers;
@@ -8148,6 +8198,25 @@ function feedDown() {
   stale.textContent = "Journal unreadable. Treat every line below as unverified.";
   setStatusDot("down");
 }
+function bootDown() {
+  // The boot's stated end (GR #2015): the passes are
+  // spent, and the face says what is actually wrong, in
+  // the domain answer's own terms — the serve could not
+  // be reached, or its answer is not the domain document
+  // this page reads. A retired layer is never named for
+  // the domain answer's failure; the journal's name in
+  // feedDown stands only where a journal life itself
+  // failed.
+  document.getElementById("feedline").textContent =
+    bootFailure === "shape"
+      ? "The serve answered in a shape this page does not read — nothing here is current."
+      : "The signal serve could not be reached — nothing on this page is current.";
+  const stale = document.getElementById("stale");
+  stale.hidden = false;
+  stale.textContent =
+    "Not connected. Treat every line below as unverified.";
+  setStatusDot("down");
+}
 let backfillRunning = false;
 async function backfill() {
   if (backfillRunning) return;
@@ -8235,6 +8304,12 @@ function beginReconnect() {
     return;
   }
   if (feedMode === "state-try") feedMode = "start";
+  if (feedMode === "down") {
+    // A deliberate reconnect after the boot's stated end
+    // starts the boot fresh (GR #2015).
+    bootEngaged();
+    feedMode = "start";
+  }
   showReconnecting();
   reconnectFlight = true;
   load();
@@ -8317,14 +8392,25 @@ function load() {
       .then(data => {
         if (feedMode !== "domain-try") return;
         if (!domainShapeOk(data)) {
-          throw new Error("the endpoint does not serve the domain document");
+          const shapeErr = new Error(
+            "the endpoint does not serve the domain document");
+          shapeErr.shape = true;
+          throw shapeErr;
         }
         feedMode = "domain";
         applyDomainAnswer(data);
       })
-      .catch(() => {
+      .catch(err => {
         if (feedMode !== "domain-try") return;
-        feedMode = "start";
+        // A failed domain try falls to the state form's
+        // try, as the boot's design states — once, through
+        // the statefall pass below — never straight back
+        // into the domain try: that immediate re-entry was
+        // the boot's unending /state retry (GR #2015). The
+        // failure is recorded by its kind for the face the
+        // boot states at its limit's end.
+        bootFailure = err && err.shape ? "shape" : "reach";
+        feedMode = "statefall";
         load();
       });
     return;
@@ -8366,6 +8452,11 @@ function load() {
   // answer is not in the state shape, or the route does not
   // stand) is read by its shape, and the page falls to the
   // staged life below, whole.
+  // The state form's try is entered from the boot's
+  // statefall pass alone (GR #2015): the domain try's
+  // failure falls here once, and no other pass reaches
+  // this tail.
+  if (feedMode !== "statefall") return;
   feedMode = "state-try";
   fetchState("?initial=1")
     .then(data => {
@@ -8374,6 +8465,7 @@ function load() {
       }
       feedMode = "state";
       stateLife = true;
+      bootEngaged();
       applyStateAnswer(data);
       if (!data.initial) {
         startStateLoop();
@@ -8396,6 +8488,7 @@ function loadStaged() {
   fetchFeed("?limit=" + FIRST_SLICE)
     .then(data => {
       noteServed(data);
+      bootEngaged();
       if (!seqServed(data)) {
         // The endpoint does not serve the sequence yet: the
         // answer is the whole window in the old contract
@@ -8417,13 +8510,22 @@ function loadStaged() {
       backfill();
     })
     .catch(() => {
-      feedMode = "start";
-      if (reconnecting || reconnectFlight) {
-        reconnectFlight = false;
-        showReconnecting();
+      // A boot pass has failed whole (GR #2015): the
+      // pass counts against the boot's stated limit, and
+      // while passes remain the face says the page is
+      // reconnecting — a verdict is stated only at the
+      // limit's end, by bootDown, in the failing answer's
+      // own terms. The journal's name is not spent here:
+      // no journal life stood to fail.
+      bootPasses += 1;
+      if (bootPasses >= BOOT_PASS_LIMIT) {
+        feedMode = "down";
+        bootDown();
         return;
       }
-      feedDown();
+      feedMode = "start";
+      reconnectFlight = false;
+      showReconnecting();
     });
 }
 // ------------------------------------------------------------------
@@ -8535,10 +8637,28 @@ function gatherPrepared() {
         } else if (reconnecting) {
           clearReconnecting();
           if (lastFeed) render(lastFeed);
+        } else if (moved) {
+          // The life stands and this answer is its
+          // document, newly held (the boot's own fetch
+          // engaged the life first): the panels' first
+          // bind follows the standing supply (GR #2015) —
+          // it waits for the life, then binds from the
+          // document the life is living.
+          renderTiles(Date.now());
+          renderBoardPrepared(Date.now());
         }
         return;
       }
       if (!moved) return;
+      // No bind before a life stands (GR #2015): while
+      // the boot is still trying its lives the panels
+      // hold their first render — a bind taken from a
+      // document no life has engaged stands frozen when
+      // the boot then spins. The engaging life's own
+      // render binds the panels from the held record.
+      if (feedMode === "start" || feedMode === "domain-try" ||
+          feedMode === "statefall" || feedMode === "state-try" ||
+          feedMode === "down") return;
       renderTiles(Date.now());
       renderBoardPrepared(Date.now());
     })
@@ -8555,7 +8675,7 @@ function preparedCounts() {
   const s = preparedRecord.state;
   let workers = 0;
   for (const w of s.workers) {
-    if (w.standing === "open" && w.parent_id != null) workers += 1;
+    if (w.standing === "open") workers += 1;
   }
   let open = 0;
   for (const i of s.issues) if (i.state === "open") open += 1;
@@ -8603,7 +8723,7 @@ function renderWorkPrepared(now) {
   }
   const byDesk = new Map();
   for (const w of s.workers) {
-    if (w.standing !== "open" || w.parent_id == null) continue;
+    if (w.standing !== "open") continue;
     standing += 1;
     const desk = w.desk_name || "—";
     if (!byDesk.has(desk)) byDesk.set(desk, []);
@@ -8652,6 +8772,18 @@ function renderWorkPrepared(now) {
         li.appendChild(document.createTextNode(" · "));
         li.appendChild(el("span", "pwflag",
           "stopped on a flag (" + (stop.species || "flag") + ")"));
+      }
+      if (w.stale) {
+        // The stale standing, stated beside the name in
+        // the flag stop's form (GR #1950): the quiet's
+        // duration and its ground — or the ground's
+        // absence, where the row states none.
+        li.appendChild(document.createTextNode(" · "));
+        li.appendChild(el("span", "pwflag",
+          "stale" + quietSuffix(w.stale_since) +
+          (quietGround({ quietKind: w.quiet_kind,
+            quietObject: w.quiet_object }) ||
+            ", no ground for the quiet on its record")));
       }
       list.appendChild(li);
     }

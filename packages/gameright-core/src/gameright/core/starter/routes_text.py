@@ -8,7 +8,7 @@ from .. import (
     scenarioprofile,
     skillplace,
 )
-from .jobs import REFACTORER_JOBS
+from .jobs import MAINTENANCE_JOBS
 from .plan import _Plan
 from .constants import _title
 
@@ -107,6 +107,9 @@ def _routes_text(plan: _Plan) -> str:
         "    # jobs: none — a frame, not yet a design — its jobs are the owner's to name as the design takes shape.",
         "    jobs: {}",
         "",
+        "# gates: the harness's own protocol gates, standing",
+        "# here as the worked example they are — kept, renamed,",
+        "# or replaced as the project's own systems dictate.",
         "gates:",
         "  agent_protocol:",
         "    file: protocol/agent-protocol.md",
@@ -129,8 +132,8 @@ def _routes_text(plan: _Plan) -> str:
     ]
     if plan.cloud:
         out += [
-            "  refactorer:",
-            "    file: protocol/refactorer.md",
+            "  maintenance:",
+            "    file: protocol/maintenance.md",
             "    when: size_or_clutter_work_is_assigned_or_reported",
         ]
     module_gates: list[tuple[str, str, str]] = []
@@ -161,7 +164,7 @@ def _routes_text(plan: _Plan) -> str:
     if plan.cloud:
         # The constitution is laid down with this run, so its
         # charter stands in the tree and the standing jobs stand
-        # in the map against it — rendered from REFACTORER_JOBS,
+        # in the map against it — rendered from MAINTENANCE_JOBS,
         # the same source the constitution's own tables render
         # from, so the map and the charter cannot disagree.
         out += [
@@ -174,8 +177,8 @@ def _routes_text(plan: _Plan) -> str:
             "# standing-jobs class.",
             "worker_jobs:",
             *(
-                f"  {job_id}: protocol/refactorer.md"
-                for job_id, _goal, _tools in REFACTORER_JOBS
+                f"  {job_id}: protocol/maintenance.md"
+                for job_id, _goal, _tools in MAINTENANCE_JOBS
             ),
         ]
     else:

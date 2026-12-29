@@ -20,7 +20,7 @@ written from the packet, not from memory and re-derivation.
 | Claims: the ledger, the claim act, and the claims sweep | [claims-check.md](status/claims-check.md), [claim.md](status/claim.md), [claims-sweep.md](status/claims-sweep.md) |
 | The board actors and the dispatch records, and the seat spans | [issue-sort.md](status/issue-sort.md), [dispatch.md](status/dispatch.md), [seat-span.md](status/seat-span.md) |
 | Receipts: completeness, the draft, and the dated-entry append | [receipts-check.md](status/receipts-check.md), [receipts-draft.md](status/receipts-draft.md), [record-append.md](status/record-append.md) |
-| The gates: the approval gates and the dispatch-time consultation | [gates-check.md](status/gates-check.md), [gate-check.md](status/gate-check.md) |
+| The gates: the approval gates, the dispatch-time consultation, and the stop check | [gates-check.md](status/gates-check.md), [gate-check.md](status/gate-check.md), [stop-check.md](status/stop-check.md) |
 | The roadmap gauges | [gauges-check.md](status/gauges-check.md) |
 | Landing and closure: the done-before-open gate, the landing receipt, the closure sweep, continuity lag, and the orientation bundle | [landing-check.md](status/landing-check.md), [landing-receipt.md](status/landing-receipt.md), [closure-sweep.md](status/closure-sweep.md), [lag-check.md](status/lag-check.md), [orient.md](status/orient.md) |
 | The merge verdict | [pr-verify.md](status/pr-verify.md) |

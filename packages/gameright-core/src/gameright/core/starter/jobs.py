@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-# The Refactorer's job table (issue #274): the jobs the
+# The Maintenance's job table (issue #274): the jobs the
 # constitution charters, each stated as a goal — the outcome
 # sentence that stands true when the job is done — with the
 # commands that serve it named under it. The constitution
@@ -13,7 +13,7 @@ from __future__ import annotations
 # disagree. Job ids are stable: a tree's reports and records
 # name jobs by them, so an id, once laid down, is not renamed
 # lightly.
-REFACTORER_JOBS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+MAINTENANCE_JOBS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     (
         "size-sweep",
         "Every live source file stands under the ship floor this repo "
@@ -77,7 +77,7 @@ def _job_table_prose() -> str:
     tools."""
     return "\n".join(
         f"| {job_id} | {goal} | {', '.join(f'`{tool}`' for tool in tools)} |"
-        for job_id, goal, tools in REFACTORER_JOBS
+        for job_id, goal, tools in MAINTENANCE_JOBS
     )
 
 
@@ -90,7 +90,7 @@ def _job_table_data() -> str:
     the prose table above it is for humans, and the two are
     rendered from the same source so they cannot drift."""
     lines = ["jobs:"]
-    for job_id, goal, tools in REFACTORER_JOBS:
+    for job_id, goal, tools in MAINTENANCE_JOBS:
         lines.append(f"  {job_id}:")
         lines.append(f"    goal: {goal}")
         lines.append(f"    tools: [{', '.join(tools)}]")

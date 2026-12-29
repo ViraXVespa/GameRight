@@ -65,11 +65,23 @@ def _exclude(root: Path) -> list[str]:
 
 
 def build_open(root: Path, area: str, door: str, job: str, task: str,
-               branch: str, path_arg: str, decides: bool, run: str) -> Found:
+               branch: str, path_arg: str, decides: bool, run: str,
+               prompt_file: str = "") -> Found:
     area = (area or "").strip()
     if not area:
         return _fail(["slice open: an area names the slice (it names the worktree and the branch)."],
                      error="no-area")
+    prompt: tuple[str, str] | None = None
+    if prompt_file:
+        ppath = Path(prompt_file).expanduser()
+        if not ppath.is_absolute():
+            ppath = root / ppath
+        if not ppath.is_file():
+            return _fail([f"slice open: --prompt-file names no standing file: {prompt_file}. "
+                          "Nothing was created."],
+                         error="no-prompt-file")
+        prel = ppath.relative_to(root).as_posix() if ppath.is_relative_to(root) else str(ppath)
+        prompt = (prel, ppath.read_text(encoding="utf-8-sig", errors="replace"))
     halt = root / "_logs" / "gather" / "halt"
     if halt.is_file():
         reason = halt.read_text(encoding="utf-8-sig", errors="replace").strip()
@@ -119,8 +131,10 @@ def build_open(root: Path, area: str, door: str, job: str, task: str,
              "`gameright slice expand --check` in the worktree names why."]
     if added:
         lines.append(f"exclude: {', '.join(added)} recorded in the repo's .git/info/exclude.")
+    if prompt is not None:
+        lines.append(f"prompt: {prompt[0]} carried as the first message.")
     lines.append("")
-    lines.extend(slicemsg.open_first_message_lines(root, target, branch, door, job, task, packet.status == "PASS"))
+    lines.extend(slicemsg.open_first_message_lines(root, target, branch, door, job, task, packet.status == "PASS", prompt))
     return _pass(lines, worktree=str(target), branch=branch,
                  packet="written" if packet.status == "PASS" else "failed")
 
@@ -133,6 +147,7 @@ def open_slice(ctx) -> tuple[str, dict]:
         str(getattr(args, "job", "") or ""), str(getattr(args, "task", "") or ""),
         str(getattr(args, "branch", "") or ""), str(getattr(args, "path", "") or ""),
         not bool(getattr(args, "no_decides", False)), str(getattr(args, "run", "") or ""),
+        str(getattr(args, "prompt_file", "") or ""),
     )
     ctx.out.extend(found.lines)
     return found.status, found.fields

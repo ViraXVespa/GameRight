@@ -42,7 +42,7 @@ surface_config:
     size_enforcement: false
   cloud:
     size_enforcement: true
-  refactorer:
+  maintenance:
     size_enforcement: true
     inherits: cloud
 boot_max:
@@ -81,8 +81,8 @@ class DerivationTests(unittest.TestCase):
 
     def test_an_instance_derives_the_set_it_inherits(self):
         sets = configured_protocol_sets(_data())
-        self.assertEqual(sets["refactorer"], sets["cloud"])
-        self.assertIsNot(sets["refactorer"], sets["cloud"])
+        self.assertEqual(sets["maintenance"], sets["cloud"])
+        self.assertIsNot(sets["maintenance"], sets["cloud"])
 
     def test_a_duplicate_selection_stands_once(self):
         text = DECLARED.replace(
@@ -145,14 +145,14 @@ class ProblemTests(unittest.TestCase):
         text = DECLARED.replace("    inherits: cloud\n", "")
         problems = surface_configuration_problems(_data(text))
         self.assertEqual(len(problems), 1)
-        self.assertIn("refactorer carries surface_config settings", problems[0])
+        self.assertIn("maintenance carries surface_config settings", problems[0])
         self.assertIn("declared nowhere", problems[0])
 
     def test_an_inheritance_naming_no_boot_path_is_named(self):
         text = DECLARED.replace("inherits: cloud", "inherits: nowhere")
         problems = surface_configuration_problems(_data(text))
         self.assertEqual(len(problems), 1)
-        self.assertIn("refactorer inherits 'nowhere'", problems[0])
+        self.assertIn("maintenance inherits 'nowhere'", problems[0])
 
 
 class ReadTests(unittest.TestCase):
@@ -173,7 +173,7 @@ class ReadTests(unittest.TestCase):
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["protocol_sets"], 4)
         self.assertIn("Configured protocol sets", body)
-        self.assertIn("refactorer (inherits cloud)", body)
+        self.assertIn("maintenance (inherits cloud)", body)
         self.assertIn("protocol/handoff.md", body)
 
 
