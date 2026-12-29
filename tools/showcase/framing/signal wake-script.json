@@ -1,3 +1,0 @@
-{
-  "produces": "One desk's generic wake hook, generated from the desk's registry entry: a script that asks the store for the desk's undelivered delivery rows and acknowledges them \u2014 no cursor, no event-stream tail; the platform's hook delivery is the wake's carrier. An unaddressed desk is refused in plain words."
-}
