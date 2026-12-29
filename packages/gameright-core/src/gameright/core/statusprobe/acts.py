@@ -111,11 +111,16 @@ def gh_check_runs(repo: str, sha: str) -> tuple[dict | None, str]:
 
 
 def gh_pr_read(repo: str, pr: int) -> tuple[dict | None, str]:
+    """The board's PR read in the connector's own
+    shape — the API's PR object whole (state,
+    merged_at, mergeable_state, head, body), the
+    read the file form's judge lifts its facts
+    from. A thinned hand-shaped read leaves halves
+    of the verdict uncertified: the body scan
+    stands unrun without a body, and mergeability
+    is unknown without the object's own fields."""
     code, out, err = _run(
-        [
-            "gh", "pr", "view", str(pr), "--repo", repo,
-            "--json", "number,state,mergeable,headRefOid,isDraft",
-        ]
+        ["gh", "api", f"repos/{repo}/pulls/{pr}"]
     )
     if code != 0:
         return None, f"the PR read for {repo}#{pr} failed: {err.strip()}"
@@ -123,13 +128,9 @@ def gh_pr_read(repo: str, pr: int) -> tuple[dict | None, str]:
         data = json.loads(out)
     except ValueError as exc:
         return None, f"the PR read for {repo}#{pr} did not parse: {exc}"
-    return {
-        "number": data["number"],
-        "state": data["state"],
-        "mergeable_state": str(data.get("mergeable") or "").lower(),
-        "head": {"sha": data.get("headRefOid") or ""},
-        "draft": bool(data.get("isDraft")),
-    }, ""
+    if not isinstance(data, dict) or "state" not in data:
+        return None, f"the PR read for {repo}#{pr} is not a PR object"
+    return data, ""
 
 
 def pr_verify_fields(argv: list[str]) -> tuple[dict | None, str]:

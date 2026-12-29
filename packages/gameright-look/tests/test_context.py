@@ -169,10 +169,12 @@ class CliBudgetTests(unittest.TestCase):
         # entries, issue #1480, and the byte number again with
         # pr-verify's derived form, issue #1812, and both
         # numbers again with status probe's entry, issue #963:
-        # 45 lines / 14973 bytes.)
+        # 45 lines / 14974 bytes on the merged tree (14973 as
+        # the entry landed; one byte more where the persona
+        # rename, issue #1224, lengthened the status group line).)
         self.assertLessEqual(len(kept), 45)
         self.assertLessEqual(
-            sum(len(line.encode("utf-8")) + 1 for line in kept), 14973
+            sum(len(line.encode("utf-8")) + 1 for line in kept), 14974
         )
         # The note names the output store's handle, and the stored
         # body it points at holds the full packet, omitted tail

@@ -183,6 +183,19 @@ class JudgeTests(unittest.TestCase):
             P5, {"state": "refused"}, {"state": "green"}, AT
         )
         self.assertEqual(state, "invalid")
+        # The merged head's two vocabularies: the serve
+        # form's green with its merged flag, the file
+        # form's landing verdict — one truth, agreed.
+        state, _ = judge.judge_verify(
+            P5, {"state": "green", "merged": "True"},
+            {"state": "landed"}, AT,
+        )
+        self.assertEqual(state, "pass")
+        state, div = judge.judge_verify(
+            P5, {"state": "red", "merged": "False"},
+            {"state": "landed"}, AT,
+        )
+        self.assertEqual(state, "divergence")
 
 
 if __name__ == "__main__":
