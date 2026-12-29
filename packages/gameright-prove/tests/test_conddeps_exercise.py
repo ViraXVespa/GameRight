@@ -104,6 +104,23 @@ class ExerciseTests(unittest.TestCase):
         self.assertIn("set fixture-alpha[heavy]:", text)
         self.assertIn("set fixture-alpha[friend]:", text)
 
+    def test_installs_do_not_compile_bytecode(self):
+        # The venvs are thrown away with the exercise's temp
+        # root (issue #2629): pip's compilation of the
+        # installed tree is work no leg reads — the imports
+        # leg compiles what it loads, in the same run — so
+        # every set's install passes --no-compile. The wheel
+        # builds are not installs and carry no such flag.
+        runner = StubRunner()
+        found = exercise_conditional_deps(self.root, runner=runner)
+        self.assertEqual(found.status, "PASS", found.lines)
+        installs = runner.installs()
+        self.assertTrue(installs)
+        for call in installs:
+            self.assertIn("--no-compile", call)
+        for call in runner.wheel_builds():
+            self.assertNotIn("--no-compile", call)
+
     def test_a_failing_probe_fails_the_set_by_name(self):
         runner = StubRunner(fail={"probe"})
         found = exercise_conditional_deps(self.root, runner=runner)
