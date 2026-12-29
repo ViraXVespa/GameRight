@@ -21,6 +21,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "resource_entries", "worktree_entries", "figures",
                 "relations", "state", "conditions", "corrections",
                 "relay_entries", "wake_entries", "surface_observations",
+                "worker_movements",
             },
         )
 

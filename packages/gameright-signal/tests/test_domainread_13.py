@@ -72,7 +72,13 @@ class DomainReadRefreshShapeTests(unittest.TestCase):
             statement for statement in flat
             if statement.startswith(
                 "CREATE OR REPLACE VIEW standing_doors"))
-        self.assertIn("FROM standing_current_workers", doors)
+        # GR #2617: the doors axis stands on the
+        # prepared workers panel in its turn — the
+        # current set's derivation stands paid
+        # once, in the workers panel, and the axis
+        # reads the prepared rows.
+        self.assertIn("FROM presentation_workers", doors)
+        self.assertNotIn("standing_current_workers", doors)
 
     def test_the_observations_panel_stands_before_its_consumers(self):
         # The acts' order and the panels' order both

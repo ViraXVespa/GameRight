@@ -65,13 +65,21 @@ class DomainReadPostgres_part15:
             " WHERE name = 'gr-1767-read-seat'").fetchone()
         self.assertEqual(row, ("signal.page",))
 
-        # The axis view: one row for the door in its
+        # The axis: one row for the door in its
         # desk's band — both seats standing at it, the
         # parked one named, the open Job's reference
         # waiting at it, the assignment's cap carried.
-        axis = db.execute(
-            "SELECT door, desk_name, workers, parked, jobs, seat_cap"
-            " FROM standing_doors").fetchall()
+        # GR #2617: the axis stands on the prepared
+        # workers panel — the refresh stands the
+        # generation the axis reads, and its panel
+        # carries the row, as the composed state's
+        # own read below stands on it.
+        domainread.refresh_presentation(refresher.db)
+        axis = [
+            (row["door"], row["desk_name"], row["workers"],
+             row["parked"], row["jobs"], row["seat_cap"])
+            for row in domainread.read_panel(db, "doors")
+        ]
         self.assertEqual(len(axis), 1)
         door, desk_name, workers, parked_names, jobs, seat_cap = axis[0]
         self.assertEqual((door, desk_name), ("signal.page", "GameRight"))
@@ -92,7 +100,7 @@ class DomainReadPostgres_part15:
         db.commit()
         self.assertEqual(
             db.execute(
-                "SELECT count(*) FROM standing_doors"
+                "SELECT count(*) FROM presentation_doors"
                 " WHERE door = 'signal.unclaimed'").fetchone()[0],
             0)
 
