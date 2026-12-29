@@ -8,7 +8,7 @@ from gameright.core import cli
 from gameright.prove.baselinereport import baselines_report
 from gameright.prove.baselines import assemble_ledger, ledger_base_problems
 from gameright.prove.filecap import file_cap
-from test_baseline_ledger_AssemblyTests import CAP, LEDGER, LedgerTreeTests, PY_ROUTES, sized, write
+from test_baseline_ledger_AssemblyTests import CAP, GIT_ENV, LEDGER, LedgerTreeTests, PY_ROUTES, sized, write
 
 
 class NoLedgerTests(unittest.TestCase):
@@ -21,21 +21,16 @@ class NoLedgerTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name) / "tree"
         self.root.mkdir()
-        for args in (
-            ("init", "-b", "main"),
-            ("config", "user.name", "Ledger Test"),
-            ("config", "user.email", "ledger@example.invalid"),
-        ):
-            subprocess.run(
-                ["git", "-C", str(self.root), *args],
-                check=True, capture_output=True, text=True,
-            )
+        subprocess.run(
+            ["git", "-C", str(self.root), "init", "-b", "main"],
+            check=True, capture_output=True, text=True,
+        )
         write(self.root, "design/routes.yaml", PY_ROUTES)
 
     def _git(self, *args):
         return subprocess.run(
             ["git", "-C", str(self.root), *args],
-            capture_output=True, text=True,
+            capture_output=True, text=True, env=GIT_ENV,
         )
 
     def test_nothing_owed_and_nothing_written(self):

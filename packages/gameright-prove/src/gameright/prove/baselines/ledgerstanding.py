@@ -1,11 +1,76 @@
 from __future__ import annotations
 import json
+import subprocess
 from pathlib import Path
 from .cap import GROWTH_LEDGER, LEDGER_BASELINES, _parse_ledger_text
 from .records import _git_lines
 from .ledger import _ledger_problems, _ledger_ref_problem
 from .base import _parse_size_records_text
 from .component import _raises_of
+
+
+def _ref_texts(
+    root: Path, ref: str, rels: list[str]
+) -> dict[str, str | None]:
+    """{rel: text | None} — every path's text at a git ref,
+    read in one `git cat-file --batch` session (the batch
+    form issue #1944 set for reads at a ref — the records
+    reader's shape, and the changelog reader's): one spawn
+    for the whole list, where the per-path `git show` form
+    paid one spawn per path for the identical texts. The
+    contract mirrors the per-path read exactly: a path's
+    text, or None when git cannot produce it — a path
+    that does not stand at the ref answers `missing` in
+    the batch where the show answers non-zero, a git that
+    cannot be run reads None for every path, and an
+    answer shape this reader does not know leaves the
+    paths it cannot account for standing None. A non-blob
+    answer (a path naming a tree) falls back to the
+    per-path read, whose output for a tree is git's own
+    rendering, as the batch contract's standing form
+    carries it."""
+    texts: dict[str, str | None] = dict.fromkeys(rels)
+    if not rels:
+        return texts
+    query = "".join(f"{ref}:{rel}\n" for rel in rels)
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "--batch"],
+            input=query.encode(),
+            capture_output=True,
+        )
+    except OSError:
+        return texts
+    if proc.returncode != 0:
+        return texts
+    data, pos = proc.stdout, 0
+    for rel in rels:
+        end = data.find(b"\n", pos)
+        if end < 0:
+            break
+        line = data[pos:end]
+        pos = end + 1
+        if line.endswith((b" missing", b" ambiguous")):
+            continue
+        header = line.split(b" ")
+        if len(header) != 3:
+            break
+        try:
+            size = int(header[2])
+        except ValueError:
+            break
+        raw, pos = data[pos : pos + size], pos + size + 1
+        if len(raw) < size:
+            break
+        if header[1] != b"blob":
+            code, text = _git_lines(root, ["show", f"{ref}:{rel}"])
+            texts[rel] = text if code == 0 else None
+            continue
+        try:
+            texts[rel] = raw.decode("utf-8").replace("\r\n", "\n")
+        except UnicodeDecodeError:
+            texts[rel] = None
+    return texts
 
 
 def _ledger_inputs(
@@ -22,9 +87,10 @@ def _ledger_inputs(
     silent pass."""
     problems: list[str] = []
     base_maps: dict[str, dict[str, int] | None] = {}
+    texts = _ref_texts(root, ref, [*LEDGER_BASELINES, GROWTH_LEDGER])
     for rel in LEDGER_BASELINES:
-        code, text = _git_lines(root, ["show", f"{ref}:{rel}"])
-        if code != 0:
+        text = texts[rel]
+        if text is None:
             base_maps[rel] = None
             continue
         entries, _records, problem = _parse_size_records_text(text, rel)
@@ -34,8 +100,7 @@ def _ledger_inputs(
         else:
             base_maps[rel] = entries
     base_ledger: list[dict] = []
-    code, text = _git_lines(root, ["show", f"{ref}:{GROWTH_LEDGER}"])
-    records, problem = _parse_ledger_text(text if code == 0 else None)
+    records, problem = _parse_ledger_text(texts[GROWTH_LEDGER])
     if problem:
         problems.append(f"at the ledger base {ref}: {problem}")
     elif records is not None:
