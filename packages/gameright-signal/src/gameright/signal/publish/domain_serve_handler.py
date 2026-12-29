@@ -88,10 +88,10 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
     # refresh rewrites it.
     marks = privacy.MarksFile(privacy_marks_path) \
         if privacy_marks_path else None
-    server = ThreadingHTTPServer(
-        (host, port),
-        make_domain_handler(domain, surfaces, webhook_secret, config,
-                            view_scope, privacy_marks=marks))
+    handler = make_domain_handler(
+        domain, surfaces, webhook_secret, config,
+        view_scope, privacy_marks=marks)
+    server = ThreadingHTTPServer((host, port), handler)
     stop = threading.Event()
     # The public document's composer (GR #2420,
     # slice 3): the refresher's partner, holding the
@@ -100,6 +100,12 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
     # them forces the refresh that recomposes it.
     domain.start_refresher(
         stop, public_composer=PublicDocumentComposer(marks))
+    # The standing sampler (GR #2010): the series'
+    # writer on its own cadence, beside the refresher —
+    # the viewer count is the handler's standing window,
+    # read at each tick.
+    domain.start_sampler(
+        stop, viewers=lambda: handler._serve.viewers.count(time.time()))
     try:
         server.serve_forever()
     finally:

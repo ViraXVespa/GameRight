@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "state/facepalm-evidence/THREAD-SWEEP/THREAD-SWEEP.md"
+  },
+  "entry": {
+    "path": "state/facepalm-evidence/THREAD-SWEEP/THREAD-SWEEP.md",
+    "bytes": 27036,
+    "raises": [
+      {
+        "from": null,
+        "to": 27036,
+        "reason": "file-cap",
+        "issue": "#2430"
+      }
+    ]
+  }
+}

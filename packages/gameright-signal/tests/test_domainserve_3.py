@@ -156,8 +156,9 @@ class DomainServePostgres_part2:
     def test_the_state_answer_carries_the_samples_series(self):
         # The monitors' serving (GR #1818, the truth
         # pass): a state read notes its sample in the
-        # standing figures — the open, parented workers
-        # and their desks, not the workers table's whole
+        # standing figures — the workers standing open
+        # and their desks (the standing set, GR #2008),
+        # not the workers table's whole
         # extents — and the answer carries the series
         # read from the samples table beside the
         # document, so the next read's series holds the

@@ -198,3 +198,143 @@ class CheckTests(unittest.TestCase):
         git = {s.dep.name: s for s in deps.check_all(manifest, **fake_seams())}["git"]
         self.assertFalse(git.found)
         self.assertIn("below", git.problem)
+
+
+PLATFORM_TEXT = """
+[xvfb-run]
+kind = "program"
+required = true
+find = ["xvfb-run"]
+platforms = ["linux"]
+needed_by = "tests"
+get = "Install xvfb."
+
+[godot]
+kind = "program"
+required = true
+find = ["godot"]
+env = "GODOT_BIN"
+version_args = ["--version"]
+needed_by = "tests"
+get = "Install Godot."
+
+[godot.home_glob]
+linux = ".local/share/godot/Godot_v*-stable_linux.x86_64"
+windows = ".local/share/godot/Godot_v*-stable_win64.exe"
+macos = ".local/share/godot/Godot.app/Contents/MacOS/Godot"
+"""
+
+
+class PlatformTests(unittest.TestCase):
+    """Issue #2296: the check fits the platform it runs on."""
+
+    def setUp(self):
+        self.manifest = deps.parse_manifest(PLATFORM_TEXT)
+
+    def test_a_platform_bound_dep_is_not_applicable_elsewhere(self):
+        # xvfb-run is required and absent — but judged on a Windows
+        # host it does not apply there at all: not applicable, and
+        # never counted missing.
+        statuses = {
+            s.dep.name: s
+            for s in deps.check_all(
+                self.manifest, platform="windows", **fake_seams()
+            )
+        }
+        xvfb = statuses["xvfb-run"]
+        self.assertFalse(xvfb.applicable)
+        self.assertFalse(xvfb.found)
+
+    def test_a_platform_bound_dep_is_judged_on_its_platform(self):
+        statuses = {
+            s.dep.name: s
+            for s in deps.check_all(
+                self.manifest, platform="linux", **fake_seams()
+            )
+        }
+        xvfb = statuses["xvfb-run"]
+        self.assertTrue(xvfb.applicable)
+        self.assertFalse(xvfb.found)  # absent on the fixture host
+
+    def test_the_report_names_not_applicable_never_missing(self):
+        ctx = _FakeCtx()
+        with mock.patch.object(
+            deps, "load_manifests", return_value=self.manifest
+        ), mock.patch(
+            "gameright.core.deps.check.detect_platform",
+            return_value="windows",
+        ):
+            status, fields = deps.deps(ctx)
+        # The one required dep that applies (godot, via $GODOT_BIN
+        # in the real seams the handler uses) may stand or fall on
+        # the real machine; what the specimen pins is the report's
+        # shape for the dep that does not apply.
+        self.assertEqual(fields["not_applicable"], 1)
+        self.assertTrue(
+            any(
+                line.startswith("n/a      xvfb-run")
+                for line in ctx.out.lines
+            ),
+            ctx.out.lines,
+        )
+        self.assertFalse(
+            any(
+                line.startswith("MISSING  xvfb-run")
+                for line in ctx.out.lines
+            ),
+            ctx.out.lines,
+        )
+
+    def test_the_pinned_glob_resolves_per_platform(self):
+        asked = []
+
+        def glob_home(pattern):
+            asked.append(pattern)
+            return ["/home/u/godot-bin"]
+
+        for platform, expected in (
+            ("linux", ".local/share/godot/Godot_v*-stable_linux.x86_64"),
+            ("windows", ".local/share/godot/Godot_v*-stable_win64.exe"),
+            ("macos", ".local/share/godot/Godot.app/Contents/MacOS/Godot"),
+        ):
+            asked.clear()
+            statuses = {
+                s.dep.name: s
+                for s in deps.check_all(
+                    self.manifest,
+                    platform=platform,
+                    **fake_seams(
+                        environ={},
+                        which=lambda name: None,
+                        glob_home=glob_home,
+                        exists=lambda path: path == "/home/u/godot-bin",
+                        probe=lambda argv: "4.8.stable.official.x",
+                    ),
+                )
+            }
+            self.assertEqual(asked, [expected], platform)
+            self.assertTrue(statuses["godot"].found, platform)
+            self.assertIn("pinned install", statuses["godot"].where)
+
+    def test_an_unknown_platform_name_refuses(self):
+        with self.assertRaises(ValueError):
+            deps.parse_manifest(
+                '[x]\nkind = "program"\nrequired = true\nfind = ["x"]\n'
+                'platforms = ["amiga"]\nneeded_by = "t"\nget = "g"\n'
+            )
+        with self.assertRaises(ValueError):
+            deps.parse_manifest(
+                '[x]\nkind = "program"\nrequired = true\nfind = ["x"]\n'
+                'needed_by = "t"\nget = "g"\n\n'
+                '[x.home_glob]\namiga = "x-*"\n'
+            )
+
+    def test_platform_declarations_must_agree_across_toolsets(self):
+        linux_only = deps.parse_manifest(PLATFORM_TEXT)
+        everywhere = deps.parse_manifest(
+            PLATFORM_TEXT.replace('platforms = ["linux"]\n', "")
+        )
+        with self.assertRaises(ValueError):
+            deps.merge_manifests(
+                [("one", linux_only), ("two", everywhere)]
+            )

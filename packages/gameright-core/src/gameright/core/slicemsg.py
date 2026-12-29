@@ -52,6 +52,7 @@ def open_first_message_lines(
     job: str,
     task: str,
     packet_ok: bool,
+    prompt: tuple[str, str] | None = None,
 ) -> list[str]:
     """First-message instructions printed by gameright slice open."""
     owner = configured_owner(root)
@@ -71,4 +72,12 @@ def open_first_message_lines(
         lines.append(
             "Packet note: session-context.md was not written cleanly; run `gameright slice expand --check` in the worktree."
         )
+    if prompt is not None:
+        rel, text = prompt
+        lines += [
+            "",
+            f"First message — the prompt file {rel}, carried whole; it is this session's charge:",
+            "",
+            *text.splitlines(),
+        ]
     return lines

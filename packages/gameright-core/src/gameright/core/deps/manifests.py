@@ -5,6 +5,7 @@ import tomllib
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from pathlib import Path
+from ..platformfact import NAMED_PLATFORMS
 
 
 MANIFEST_NAME = "deps.toml"
@@ -47,6 +48,17 @@ class Dep:
     find: tuple[str, ...] = ()
     env: str = ""
     home_glob: str = ""
+    # The per-platform form of the pinned-install glob (issue
+    # #2296): (platform, glob) pairs, sorted by platform, from a
+    # manifest's ``home_glob`` table. A platform the table does not
+    # name has no pinned install. Empty when the dep declares the
+    # single ``home_glob`` string, which applies on every platform.
+    platform_globs: tuple[tuple[str, str], ...] = ()
+    # The platforms this dep applies on at all (issue #2296), as
+    # stated platform names (``platformfact``'s vocabulary). Empty
+    # applies everywhere; a dep that does not apply on the host
+    # platform is reported as not applicable — never missing.
+    platforms: tuple[str, ...] = ()
     version_args: tuple[str, ...] = ()
     module: str = ""
     min_version: str = ""
@@ -56,6 +68,19 @@ class Dep:
     # the aggregation (``load_manifests``); empty for a dep parsed from
     # a single manifest on its own.
     owners: tuple[str, ...] = ()
+
+    def glob_for(self, platform: str) -> str:
+        """The pinned-install glob that applies on ``platform``:
+        the per-platform table's entry when the dep declares one,
+        else the standing single glob, which applies everywhere."""
+        if self.platform_globs:
+            return dict(self.platform_globs).get(platform, "")
+        return self.home_glob
+
+    def applies_to(self, platform: str) -> bool:
+        """Whether the dep applies on ``platform`` at all: a dep
+        declaring no platforms applies on every platform."""
+        return not self.platforms or platform in self.platforms
 
 
 @dataclass(frozen=True)
@@ -67,6 +92,9 @@ class DepStatus:
     where: str = ""  # how it was found: a path, "$ENV", "PATH", "this interpreter"
     version: str = ""
     problem: str = ""  # found, but below its floor — counts as missing
+    # False when the dep does not apply on the host platform at all
+    # (issue #2296): reported as not applicable, never as missing.
+    applicable: bool = True
 
 
 def parse_manifest(text: str) -> list[Dep]:
@@ -87,13 +115,50 @@ def parse_manifest(text: str) -> list[Dep]:
         required = table.get("required")
         if not isinstance(required, bool):
             raise ValueError(f"dep {name!r}: 'required' must be true or false")
+        raw_platforms = table.get("platforms", ())
+        if not isinstance(raw_platforms, (list, tuple)):
+            raise ValueError(
+                f"dep {name!r}: 'platforms' must be a list of platform names"
+            )
+        platforms = tuple(str(v) for v in raw_platforms)
+        for platform_name in platforms:
+            if platform_name not in NAMED_PLATFORMS:
+                raise ValueError(
+                    f"dep {name!r}: platform {platform_name!r} is not one "
+                    f"of the stated platforms "
+                    f"({', '.join(NAMED_PLATFORMS)}) — name a stated platform"
+                )
+        raw_glob = table.get("home_glob", "")
+        home_glob = ""
+        platform_globs: tuple[tuple[str, str], ...] = ()
+        if isinstance(raw_glob, dict):
+            pairs = []
+            for platform_name, glob in raw_glob.items():
+                if platform_name not in NAMED_PLATFORMS:
+                    raise ValueError(
+                        f"dep {name!r}: 'home_glob' names platform "
+                        f"{platform_name!r}, which is not one of the "
+                        f"stated platforms ({', '.join(NAMED_PLATFORMS)}) "
+                        "— name a stated platform"
+                    )
+                pairs.append((str(platform_name), str(glob)))
+            platform_globs = tuple(sorted(pairs))
+        elif isinstance(raw_glob, str):
+            home_glob = raw_glob
+        else:
+            raise ValueError(
+                f"dep {name!r}: 'home_glob' must be a glob string or a "
+                "per-platform table"
+            )
         dep = Dep(
             name=name,
             kind=kind,
             required=required,
             find=tuple(str(v) for v in table.get("find", ())),
             env=str(table.get("env", "")),
-            home_glob=str(table.get("home_glob", "")),
+            home_glob=home_glob,
+            platform_globs=platform_globs,
+            platforms=platforms,
             version_args=tuple(str(v) for v in table.get("version_args", ())),
             module=str(table.get("module", "")),
             min_version=str(table.get("min_version", "")),

@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_baselinerecords_SavePathTests.py"
+  },
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_baselinerecords_SavePathTests.py",
+    "bytes": 14268,
+    "raises": [
+      {
+        "from": null,
+        "to": 14268,
+        "reason": "GR #2550's own growth: the cure's specimens in test_baselinerecords_SavePathTests.py, recorded by the cured save form's own act",
+        "issue": "#2550"
+      }
+    ]
+  }
+}

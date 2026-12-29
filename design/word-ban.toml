@@ -10,10 +10,15 @@
 # benchmark records and subject trees (recorded run data
 # and specimens), the generated surfaces (derived content,
 # judged at their sources), and the tools' own log store.
+# The facepalm evidence bundle (state/facepalm-evidence/,
+# homed verbatim under GR #2430) stands in the shipped
+# changelog's company: evidence as it was written, recorded
+# history, not this tree's prose.
 excludes = [
   "state/baseline-records/*",
   "CHANGELOG.md",
   "state/benchmarks/*",
+  "state/facepalm-evidence/*",
   "generated/*",
   "_logs/*",
 ]
