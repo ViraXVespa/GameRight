@@ -66,13 +66,16 @@ def _verify(build: dict, out_path: Path) -> tuple[dict | None, str]:
 def _freeze_leg(probe: dict, out_path: Path, want: dict) -> str:
     """The freeze scan over the captured clip; the measured stats
     are attached to the probe either way, so the record carries
-    the numbers behind the verdict."""
+    the numbers behind the verdict. The probe the verify already
+    took is threaded into the scan in clip.join's first_info
+    form, so the clip is probed once per verify, not twice."""
     try:
         from gameright.media import freezescan
     except ImportError:
         return "gameright-media's freeze scan is not available, so the declared freeze limits cannot be checked."
     try:
-        stats = freezescan.scan_clip(out_path, noise=-55.0, min_dur=0.4)
+        stats = freezescan.scan_clip(out_path, noise=-55.0, min_dur=0.4,
+                                     first_info=probe)
     except freezescan.ClipError as exc:
         return f"the freeze scan could not read the clip back: {exc}."
     probe["freeze"] = stats

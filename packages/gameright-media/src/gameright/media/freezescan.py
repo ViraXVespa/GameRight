@@ -30,16 +30,24 @@ _EVENT = re.compile(
     r"lavfi\.freezedetect\.freeze_(start|end|duration):\s*([0-9.]+)")
 
 
-def scan_clip(path: Path, noise: float, min_dur: float) -> dict:
+def scan_clip(path: Path, noise: float, min_dur: float,
+              first_info: dict | None = None) -> dict:
     """{duration, runs: [(start, seconds)], freeze_total,
     worst_run} for one clip, from freezedetect's own events.
     A freeze still open at the end of the file runs to the
-    file's end."""
-    try:
-        total = float(info(path)["sec"])
-    except (ClipError, KeyError, TypeError, ValueError):
-        raise ClipError(f"ffprobe found no video stream in "
-                        f"{path}") from None
+    file's end. A caller that already probed the clip threads
+    its result in as first_info, in clip.join's form (issue
+    #346), instead of paying a second ffprobe for the same
+    file: the duration — and with it the end an open run runs
+    to — stands from the threaded probe."""
+    if first_info is not None:
+        total = float(first_info["sec"])
+    else:
+        try:
+            total = float(info(path)["sec"])
+        except (ClipError, KeyError, TypeError, ValueError):
+            raise ClipError(f"ffprobe found no video stream in "
+                            f"{path}") from None
     p = subprocess.run(
         ["ffmpeg", "-hide_banner", "-i", str(path), "-vf",
          f"freezedetect=n={noise:g}dB:d={min_dur:g}",
