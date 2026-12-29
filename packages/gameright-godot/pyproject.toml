@@ -1,3 +1,6 @@
+[project.optional-dependencies]
+bench = ["playwright>=1.40", "Pillow>=10"]
+
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
@@ -26,11 +29,12 @@ dependencies = ["gameright-core", "gameright-doc", "gameright-prove"]
 # The federated registry: gameright-core discovers these entry points
 # (group "gameright.commands") and calls each register(registry) to
 # build the CLI/MCP/catalog surface from whatever is installed. This
-# package carries four providers because it carries three groups'
+# package carries five providers because it carries three groups'
 # Godot slices — the same provider names the root distribution used
 # for them until step 5 (look-godot / prove-godot / lint) — plus the
 # ship group entire, which the root distribution registered itself
-# until issue #98 moved it here. The godot_qa library declares no
+# until issue #98 moved it here, and the bench group entire
+# (issue #1360). The godot_qa library declares no
 # entry point: it is import-only, reached lazily by the prove
 # bridges, never by the registry.
 [project.entry-points."gameright.commands"]

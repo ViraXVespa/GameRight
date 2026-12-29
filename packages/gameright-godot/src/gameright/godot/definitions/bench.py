@@ -28,7 +28,7 @@ COMMANDS = (
         "report form and the 99% fps bar.",
         handler=f"{BENCH}:frame_command",
         args=(
-            Arg("subject", help="the declaration's frame subject name."),
+            Arg("subject", kind="positional", help="the declaration's frame subject name."),
             Arg("leg", default="desktop", choices=("desktop", "web"),
                 help="desktop: the game itself. web: its declared web export."),
             Arg("decl", help="the bench declaration file, relative to the tree "
@@ -94,7 +94,7 @@ COMMANDS = (
         "total/ok.",
         handler=f"{BENCH}:load_command",
         args=(
-            Arg("leg", help="the declaration's load leg name."),
+            Arg("leg", kind="positional", help="the declaration's load leg name."),
             Arg("decl", help="the bench declaration file, relative to the tree "
                              "(default tools/data/bench.json)."),
             Arg("godot", help="the Godot binary (default: $GODOT_BIN, PATH, the pinned install)."),
