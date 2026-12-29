@@ -113,7 +113,16 @@ def dist_records() -> list[DistRecord]:
     candidates = candidate_names()
     merged: dict[str, DistRecord] = {}
     for dist in metadata.distributions():
-        name = _norm(str(dist.metadata.get("Name") or ""))
+        try:
+            name = _norm(str(dist.metadata.get("Name") or ""))
+        except metadata.MetadataNotFound:
+            # A sighting whose metadata cannot be read names no
+            # candidate and is skipped: Python 3.15's
+            # importlib.metadata raises MetadataNotFound for a
+            # metadata-less dist-info where earlier versions
+            # return an empty message, and one broken sighting
+            # must not break the census whole (issue #2727).
+            continue
         if name not in candidates:
             continue
         files = frozenset(str(entry) for entry in (dist.files or ()))
