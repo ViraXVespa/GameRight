@@ -52,6 +52,16 @@ APT_RECIPES = {
     "fc-match": "fontconfig",
 }
 
+# The apt package -> the Homebrew formula that provides the
+# same programs on a macOS runner (issue #2295). Every
+# package APT_RECIPES names for a program that applies on
+# macOS stands here; xvfb is Linux-only and never reaches it.
+BREW_RECIPES = {
+    "ffmpeg": "ffmpeg",
+    "tesseract-ocr": "tesseract",
+    "fontconfig": "fontconfig",
+}
+
 
 class Provisioning(NamedTuple):
     """The affected-tests job's provisioning, derived from
@@ -160,6 +170,7 @@ def read_provisioning(
         merged = merge_manifests(named)
     except ValueError as exc:
         return None, [str(exc)]
+    platform = platformfact.recorded_platform(root) or "linux"
     apt: set[str] = set()
     godot_version: str | None = None
     unprovisioned: list[str] = []
@@ -169,6 +180,12 @@ def read_provisioning(
         # deps are declared package dependencies that ride
         # the job's install step in every form.
         if dep.kind != "program":
+            continue
+        # A dep that declares its platforms (issue #2296)
+        # is provisioned only where it applies: xvfb-run
+        # stands on Linux alone, and a macOS runner has
+        # nothing to install for it.
+        if not dep.applies_to(platform):
             continue
         if dep.name in STOCK_PROGRAMS:
             continue
@@ -187,6 +204,17 @@ def read_provisioning(
             )
         else:
             unprovisioned.append(dep.name)
+    if platform == "macos":
+        for package in sorted(apt):
+            if package not in BREW_RECIPES:
+                problems.append(
+                    f"the tree's deps declarations name the {package} "
+                    "package, but the macOS CI form carries no Homebrew "
+                    "recipe for it, so the affected-tests job would run "
+                    "under-provisioned — add the recipe to "
+                    "gameright.core.ciprovision beside the other "
+                    "packages' recipes, or narrow the declaration"
+                )
     if problems:
         return None, problems
     return (
@@ -194,7 +222,7 @@ def read_provisioning(
             tuple(sorted(apt)),
             godot_version,
             tuple(sorted(unprovisioned)),
-            platformfact.recorded_platform(root) or "linux",
+            platform,
             requirements,
         ),
         [],

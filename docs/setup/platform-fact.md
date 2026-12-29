@@ -32,15 +32,23 @@ something platform-shaped:
   recorded platform: `windows` generates
   `windows-latest` with the jobs' `run:` steps
   stated in bash (the shell the generated scripts
-  are written in); `linux`, and a tree recording
+  are written in); `macos` generates `macos-latest`
+  with the runner's default shell, bash, and its venv
+  programs under `bin`; `linux`, and a tree recording
   nothing, generate the `ubuntu-latest` form they
   always generated. The provisioning follows: on
   Windows the Godot fetch names the win64 archive, and
   the package install becomes a verification that the
-  declared programs stand on the runner. A tree
+  declared programs stand on the runner. On macOS the
+  Godot fetch names the `macos.universal` archive,
+  checks it with `shasum -a 512` and keeps the
+  `Godot.app` bundle whole, and the declared programs
+  are installed with Homebrew. A dep that declares its
+  platforms is provisioned only where it applies. A tree
   recording any other platform is refused at
   generation, in plain words — no runner form is
-  stated for it yet.
+  stated for it yet — and a starter run that would
+  generate CI refuses it before writing any files.
 - **Line endings.** The files the setup writes carry
   `\n` endings on every platform; the write form names
   them rather than leaving them to the platform's text

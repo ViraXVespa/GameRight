@@ -27,7 +27,6 @@ cases:
   starter-on-platform:
     covers: [setup]
     why: "setup starter finishes on this platform"
-    known: ["macos=ViraXVespa/GameRight#2295"]
     tests: [tests/platform_checks.py::Starter]
   affected-ci-on-platform:
     covers: [affected-selection]
@@ -62,7 +61,6 @@ cases:
   starter:
     covers: [setup]
     why: "the starter lays down a working tree on this platform"
-    known: ["macos=ViraXVespa/GameRight#2295"]
     tests:
       - packages/gameright-core/tests/test_starter_2.py
       - packages/gameright-core/tests/test_starter_3.py
@@ -72,7 +70,6 @@ cases:
   setup-facts:
     covers: [setup]
     why: "platform, engine, scenario and posture records are written and read"
-    known: ["macos=ViraXVespa/GameRight#2295"]
     tests:
       - packages/gameright-core/tests/test_platformfact_1.py
       - packages/gameright-core/tests/test_platformfact_2.py
@@ -93,7 +90,6 @@ cases:
   routes-and-skills:
     covers: [agent-routes, skills]
     why: "route drift and skill placement hold on a laid-down tree"
-    known: ["macos=ViraXVespa/GameRight#2295"]
     tests:
       - packages/gameright-core/tests/test_routedrift_1.py
       - packages/gameright-core/tests/test_routedrift_2.py

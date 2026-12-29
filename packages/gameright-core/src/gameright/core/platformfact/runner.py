@@ -1,7 +1,7 @@
 from __future__ import annotations
 import shlex
 from typing import NamedTuple
-from .record import LINUX, WINDOWS, is_windows
+from .record import LINUX, MACOS, WINDOWS, is_windows
 
 
 # ---------------------------------------------------------------------------
@@ -30,7 +30,7 @@ def runner_form(platform: str | None) -> RunnerForm:
     The platform named is the tree's **recorded** one: a
     generation is a function of the tree, never of the
     machine that happens to generate it, so the running
-    platform is never consulted here. Two forms stand
+    platform is never consulted here. Three forms stand
     stated: **linux** (and no recorded platform —
     a tree with no block generates exactly what it
     generated before the fact existed) generates
@@ -41,7 +41,9 @@ def runner_form(platform: str | None) -> RunnerForm:
     the Windows runner carries bash (Git Bash), while
     its own default shell is not bash, so the
     form is stated on the job rather than left
-    to the default. Any other recorded platform has no
+    to the default; **macos** generates ``macos-latest``
+    with the runner's default shell, which is bash
+    (issue #2295). Any other recorded platform has no
     stated runner form, and generation refuses it
     in plain words rather than generating a form nobody
     stated.
@@ -50,16 +52,9 @@ def runner_form(platform: str | None) -> RunnerForm:
         return RunnerForm("ubuntu-latest", None)
     if platform == WINDOWS:
         return RunnerForm("windows-latest", "bash")
-    raise ValueError(
-        f"the tree records the {platform} platform, and the CI "
-        "generator states a runner form for the linux "
-        "and windows platforms only — a tree on another "
-        "platform generates no CI until its platform's "
-        "runner form is stated in "
-        "gameright.core.platformfact (issue #946); record "
-        "linux or windows in the platform block if this "
-        "tree's CI is meant to run there"
-    )
+    if platform == MACOS:
+        return RunnerForm("macos-latest", None)
+    raise ValueError(_no_form(platform, "runner form"))
 
 
 def venv_program_dir(platform: str | None) -> str:
@@ -69,25 +64,30 @@ def venv_program_dir(platform: str | None) -> str:
     lays its programs under ``Scripts`` (``Scripts\\python.exe``,
     ``Scripts\\gameright.exe``); a venv created on Linux —
     and a tree recording no platform, which generates the
-    Linux form — lays them under ``bin``. Stated from the
+    Linux form — lays them under ``bin``, and so does a
+    venv created on macOS. Stated from the
     same recorded platform :func:`runner_form` reads, so a
     generated script's venv invocation is a function of
     the tree, never of the machine that happens to
     generate it. A platform with no stated runner
     form has no stated venv layout either, and this
     refuses it in plain words rather than assuming one."""
-    if platform is None or platform == LINUX:
+    if platform is None or platform in (LINUX, MACOS):
         return "bin"
     if platform == WINDOWS:
         return "Scripts"
-    raise ValueError(
+    raise ValueError(_no_form(platform, "venv layout"))
+
+
+def _no_form(platform: str, what: str) -> str:
+    return (
         f"the tree records the {platform} platform, and the CI "
-        "generator states a venv layout for the linux "
-        "and windows platforms only — a tree on another "
+        f"generator states a {what} for the linux, windows "
+        "and macos platforms only — a tree on another "
         "platform generates no CI until its platform's "
         "runner form is stated in "
         "gameright.core.platformfact (issue #946); record "
-        "linux or windows in the platform block if this "
+        "linux, windows or macos in the platform block if this "
         "tree's CI is meant to run there"
     )
 

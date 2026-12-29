@@ -98,12 +98,18 @@ class RunnerFormTests(unittest.TestCase):
         self.assertEqual(form.runs_on, "windows-latest")
         self.assertEqual(form.shell, "bash")
 
+    def test_macos_takes_the_macos_runner_with_the_default_shell(self):
+        form = platformfact.runner_form("macos")
+        self.assertEqual(form.runs_on, "macos-latest")
+        self.assertIsNone(form.shell)
+
     def test_an_unnamed_platform_refuses_in_plain_words(self):
         with self.assertRaises(ValueError) as caught:
-            platformfact.runner_form("macos")
-        self.assertIn("macos", str(caught.exception))
+            platformfact.runner_form("freebsd13")
+        self.assertIn("freebsd13", str(caught.exception))
         self.assertIn("linux", str(caught.exception))
         self.assertIn("windows", str(caught.exception))
+        self.assertIn("macos", str(caught.exception))
 
 
 class VenvProgramDirTests(unittest.TestCase):
@@ -124,12 +130,16 @@ class VenvProgramDirTests(unittest.TestCase):
             platformfact.venv_program_dir("windows"), "Scripts"
         )
 
+    def test_macos_takes_bin(self):
+        self.assertEqual(platformfact.venv_program_dir("macos"), "bin")
+
     def test_an_unnamed_platform_refuses_in_plain_words(self):
         with self.assertRaises(ValueError) as caught:
-            platformfact.venv_program_dir("macos")
-        self.assertIn("macos", str(caught.exception))
+            platformfact.venv_program_dir("freebsd13")
+        self.assertIn("freebsd13", str(caught.exception))
         self.assertIn("linux", str(caught.exception))
         self.assertIn("windows", str(caught.exception))
+        self.assertIn("macos", str(caught.exception))
 
 
 @requires_full_surface
@@ -149,6 +159,18 @@ class StarterRecordTests(unittest.TestCase):
                 line.startswith("platform: the ")
                 for line in found.lines
             ))
+
+    def test_a_platform_with_no_runner_form_refuses_before_writing(self):
+        tmp, root = make_tree({})
+        with tmp:
+            with mock.patch.object(
+                platformfact, "detect_platform", return_value="freebsd13"
+            ):
+                found = build_starter(root)
+            self.assertEqual(found.status, "FAIL", found.lines)
+            self.assertEqual(found.fields.get("error"), "platform-no-runner-form")
+            self.assertIn("this machine runs on the freebsd13 platform", "\n".join(found.lines))
+            self.assertEqual(list(root.iterdir()), [])
 
     def test_existing_tree_gains_the_block_in_a_block_keeping_run(self):
         tmp, root = make_tree({
