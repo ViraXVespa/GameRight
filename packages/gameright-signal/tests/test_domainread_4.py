@@ -115,6 +115,19 @@ class DomainReadPostgres_part3:
             " FROM standing_conditions"
         ).fetchall()
         by_pair = {(c[0], c[2]): c for c in conditions}
+        # The set is exhaustive by design: beside the
+        # members this specimen seeds for itself, it
+        # carries the kinds the fixture's standing
+        # world draws under the branches that landed
+        # after the set was first written — seat-held
+        # (GR #2245) on the fixture seat's uncleared
+        # stop and on gr-stopped's, pr-undated
+        # (GR #2583) on the fixture's undated pull
+        # request, open-course-silence (GR #2182) on
+        # the lifeless seat's open course, and
+        # trigger-never-succeeded (GR #2014) on the
+        # fixture's failed-only trigger (GR #2551's
+        # restatement).
         self.assertEqual(
             set(by_pair),
             {
@@ -126,6 +139,11 @@ class DomainReadPostgres_part3:
                 ("died-unexpectedly", "gr-died"),
                 ("died-unexpectedly", "gr-lifeless"),
                 ("quiet-seat-residue", "gr-lifeless"),
+                ("seat-held", "gr-stopped"),
+                ("seat-held", "gr-1767-read-seat"),
+                ("pr-undated", "ViraXVespa/GameRight#1771"),
+                ("open-course-silence", "gr-lifeless"),
+                ("trigger-never-succeeded", "trigger size-sweep"),
             },
         )
         # Each ground states the form the instance
@@ -142,6 +160,15 @@ class DomainReadPostgres_part3:
                       by_pair[("died-unexpectedly", "gr-died")][3])
         self.assertIn("bounded",
                       by_pair[("died-unexpectedly", "gr-lifeless")][3])
+        # The later branches' members in their forms:
+        # the hold in its words on the fixture seat
+        # (whose stop carries its act and tree), the
+        # undated record naming its missing opening.
+        self.assertIn("stands held on a flag",
+                      by_pair[("seat-held", "gr-1767-read-seat")][3])
+        self.assertIn("no opened_at",
+                      by_pair[("pr-undated",
+                               "ViraXVespa/GameRight#1771")][3])
 
         # The aged standing stands on the worker rows:
         # the lifeless seat aged with its last movement,
@@ -188,6 +215,9 @@ class DomainReadPostgres_part3:
             census["reconciler"]["conditions"],
             {"stale-claim": 2, "orphaned-job": 1,
              "stranded-worktree": 1, "stranded-resource": 1,
-             "died-unexpectedly": 2, "quiet-seat-residue": 1},
+             "died-unexpectedly": 2, "quiet-seat-residue": 1,
+             "seat-held": 2, "pr-undated": 1,
+             "open-course-silence": 1,
+             "trigger-never-succeeded": 1},
         )
         self.assertEqual(census["workers"]["died"], 1)
