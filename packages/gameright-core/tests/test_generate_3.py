@@ -6,7 +6,9 @@ import tomllib
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 from gameright.core import __version__, generate
+from gameright.core.generate import stamps as generate_stamps
 from gameright.core.registry import GROUP_NAMES, Command, Registry, load_registry
 from generatekit import REPO_ROOT
 
@@ -69,6 +71,48 @@ class ProducerStampTests(unittest.TestCase):
             generate.file_stamp(generate.MCP_FILE, rendered[generate.MCP_FILE]),
             self.stamp,
         )
+
+    def test_render_all_derives_the_stamp_once(self):
+        # The stamp is a pure function of the registry, so one
+        # render derives it once for all three surfaces — the
+        # surfaces' own derivations were the same value derived
+        # three times (issue #2655).
+        with mock.patch.object(
+            generate_stamps,
+            "registry_fingerprint",
+            wraps=generate_stamps.registry_fingerprint,
+        ) as derivation:
+            rendered = generate.render_all(self.registry)
+        self.assertEqual(derivation.call_count, 1)
+        # The threaded surfaces are the bare calls' own, byte for
+        # byte: each bare call still derives its own stamp.
+        self.assertEqual(
+            rendered[generate.CATALOG_FILE],
+            generate.catalog_md(self.registry),
+        )
+        self.assertEqual(
+            rendered[generate.JOBS_FILE],
+            generate.jobs_md(self.registry),
+        )
+        document = json.loads(rendered[generate.MCP_FILE])
+        self.assertEqual(document["producer"], self.stamp)
+        self.assertEqual(document["tools"], generate.mcp_tools(self.registry))
+
+    def test_stamp_report_derives_the_stamp_once(self):
+        # The report already derives the current stamp for its
+        # comparisons; its render reads that stamp, not a second
+        # derivation (issue #2655).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            generate.write_all(root, self.registry)
+            with mock.patch.object(
+                generate_stamps,
+                "registry_fingerprint",
+                wraps=generate_stamps.registry_fingerprint,
+            ) as derivation:
+                report = generate._stamp_report(root, self.registry)
+            self.assertEqual(report, [])
+            self.assertEqual(derivation.call_count, 1)
 
     def test_check_fails_on_a_truncated_regen_naming_both_fingerprints(self):
         truncated = self._truncated_registry()

@@ -27,15 +27,22 @@ def _arg_line(arg: Arg) -> str:
     return line
 
 
-def catalog_md(registry: Registry) -> str:
-    """The command catalog as markdown."""
+def catalog_md(registry: Registry, stamp: dict | None = None) -> str:
+    """The command catalog as markdown.
+
+    The producer stamp is the caller's to thread in (render_all
+    derives it once for the whole render); where none is threaded,
+    the surface derives its own, as it always has.
+    """
+    if stamp is None:
+        stamp = producer_stamp(registry)
     lines = [
         "# Command catalog",
         "",
         "Generated from the command registry by `python -m gameright.core.generate`.",
         "Do not edit by hand; change the definition and regenerate.",
         "",
-        f"Producer: {stamp_text(producer_stamp(registry))}",
+        f"Producer: {stamp_text(stamp)}",
         "",
     ]
     for group, purpose in registry.groups():
@@ -94,8 +101,13 @@ def job_line(help_text: str) -> str:
     return text[:end].strip().replace("|", "/")
 
 
-def jobs_md(registry: Registry) -> str:
-    """The job index as markdown: one row per command, grouped."""
+def jobs_md(registry: Registry, stamp: dict | None = None) -> str:
+    """The job index as markdown: one row per command, grouped.
+
+    The producer stamp is threaded as in catalog_md.
+    """
+    if stamp is None:
+        stamp = producer_stamp(registry)
     lines = [
         "# Job index",
         "",
@@ -106,7 +118,7 @@ def jobs_md(registry: Registry) -> str:
         "One row per command: the command, the first sentence of its "
         "help, and its group.",
         "",
-        f"Producer: {stamp_text(producer_stamp(registry))}",
+        f"Producer: {stamp_text(stamp)}",
         "",
     ]
     for group, purpose in registry.groups():
@@ -394,7 +406,7 @@ def compare_retrieval(
     }
 
 
-def mcp_document(registry: Registry) -> dict:
+def mcp_document(registry: Registry, stamp: dict | None = None) -> dict:
     """The ``mcp_tools.json`` document: the producer stamp, then the tools.
 
     The file used to be a bare JSON array of tools. The stamp has to
@@ -405,15 +417,28 @@ def mcp_document(registry: Registry) -> dict:
     (the MCP server renders its tool list from ``mcp_tools()``
     directly); the file is the published record of that list.
     """
-    return {"producer": producer_stamp(registry), "tools": mcp_tools(registry)}
+    if stamp is None:
+        stamp = producer_stamp(registry)
+    return {"producer": stamp, "tools": mcp_tools(registry)}
 
 
-def render_all(registry: Registry) -> dict[str, str]:
-    """Every generated file, as {filename: content}."""
+def render_all(registry: Registry, stamp: dict | None = None) -> dict[str, str]:
+    """Every generated file, as {filename: content}.
+
+    The producer stamp is derived once for the whole render and
+    threaded to the three surfaces — the stamp is a pure function
+    of the registry and nothing in a render mutates the registry,
+    so the surfaces' own derivations were the same value derived
+    three times. A caller that already holds the stamp (the stamp
+    report) threads its own in; where none is threaded, the render
+    derives it.
+    """
+    if stamp is None:
+        stamp = producer_stamp(registry)
     return {
-        MCP_FILE: json.dumps(mcp_document(registry), indent=2) + "\n",
-        CATALOG_FILE: catalog_md(registry),
-        JOBS_FILE: jobs_md(registry),
+        MCP_FILE: json.dumps(mcp_document(registry, stamp), indent=2) + "\n",
+        CATALOG_FILE: catalog_md(registry, stamp),
+        JOBS_FILE: jobs_md(registry, stamp),
     }
 
 
@@ -437,7 +462,7 @@ def _stamp_report(root: Path, registry: Registry) -> list[tuple[str, str]]:
     both fingerprints, so the stale regen reads as what it is.
     """
     current = producer_stamp(registry)
-    rendered = render_all(registry)
+    rendered = render_all(registry, stamp=current)
     problems: list[tuple[str, str]] = []
     for name, content in rendered.items():
         path = root / "generated" / name

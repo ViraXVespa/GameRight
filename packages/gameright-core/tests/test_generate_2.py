@@ -146,9 +146,9 @@ class NoCheckoutTests(unittest.TestCase):
             builds = []
             real_build = _generate_render.catalog_md
 
-            def counting(registry):
+            def counting(registry, stamp=None):
                 builds.append(1)
-                return real_build(registry)
+                return real_build(registry, stamp)
 
             with mock.patch.object(_generate_render, "catalog_md", counting):
                 stream = io.StringIO()
