@@ -162,6 +162,152 @@ class PageShapeTests(unittest.TestCase):
         self.assertEqual(project_public_state({}), {"state": {}})
 
 
+def _live_shaped_state():
+    """The layer's document in the live population's
+    shape (GR #2680): standing rows in their hundreds,
+    most of them stale, beside the members in every
+    standing the page's reads distinguish."""
+    worker = {
+        "standing": "open", "parent_id": None,
+        "current_item": None, "last_movement": None,
+        "stale": False, "stale_since": None,
+        "quiet_kind": None, "quiet_object": None,
+        "door": None, "kind": "",
+    }
+    issue = {
+        "repo_owner": "ViraXVespa", "repo_name": "GameRight",
+        "is_claimed": False, "claimed_by": None,
+        "claimed_by_name": None, "claimed_by_desk_name": None,
+        "claimed_at": None, "milestone": None,
+    }
+    return {
+        "workers": [
+            dict(worker, id=1, name="GameRight",
+                 desk_name="GameRight", kind="desk"),
+            dict(worker, id=2, name="gr-live-seat",
+                 desk_name="GameRight", parent_id=1),
+            dict(worker, id=3, name="gr-stale-seat",
+                 desk_name="GameRight", parent_id=1, stale=True,
+                 stale_since="2026-12-29T00:00:00+00:00"),
+            dict(worker, id=4, name="dd-stale-root",
+                 desk_name="dd-stale-root", stale=True,
+                 stale_since="2026-12-29T00:00:00+00:00"),
+            dict(worker, id=5, name="gr-live-root",
+                 desk_name="gr-live-root"),
+            dict(worker, id=None, name="a-row-without-a-desk",
+                 desk_name=None),
+            dict(worker, id=6, name="gr-finished-seat",
+                 desk_name="GameRight", standing="finished"),
+        ],
+        "issues": [
+            dict(issue, id=11, number=101, state="open",
+                 title="an open issue"),
+            dict(issue, id=12, number=102, state="closed",
+                 title="a claimed closed issue", is_claimed=True,
+                 claimed_by=2),
+            dict(issue, id=13, number=103, state="closed",
+                 title="a closed unclaimed issue"),
+        ],
+        "pull_requests": [
+            dict(issue, number=201, state="open",
+                 title="an open pull request"),
+            dict(issue, number=202, state="merged",
+                 title="a merged pull request"),
+            dict(issue, number=203, state="closed",
+                 title="a closed pull request"),
+        ],
+        "flag_stops": [
+            {"worker_id": 2, "open": True, "species": "checkpoint",
+             "act": "", "tree": "", "stopped_at": None},
+            {"worker_id": 3, "open": False, "species": "checkpoint",
+             "act": "", "tree": "", "stopped_at": None},
+        ],
+        "corrections": [
+            {"kind": "restated", "ground": f"ground {n}"}
+            for n in range(7)
+        ],
+        "conditions": [
+            {"condition": "worker-stale", "key": "w3",
+             "ground": "a standing instance"},
+        ],
+        "work_records": [{
+            "repo_owner": "ViraXVespa", "repo_name": "GameRight",
+            "number": 301, "title": "landed work",
+            "worker_name": "gr-live-seat", "desk": "GameRight",
+            "door": None, "finished_at": None, "outcome": "landed",
+        }],
+        "triggers": [{
+            "name": "queue-poller", "last_fire_at": None,
+            "last_success_at": None, "failed_fires": 0,
+        }],
+        "resources": {"queue": [
+            {"id": 1, "queue": "gpu", "state": "started",
+             "worker_name": "a job", "kind": "job",
+             "started_at": None, "issue_number": None},
+            {"id": 2, "queue": "gpu", "state": "queued",
+             "worker_name": "a staged job", "kind": "job",
+             "started_at": None, "issue_number": None},
+            {"id": 3, "queue": "gpu", "state": "finished",
+             "worker_name": "a done job", "kind": "job",
+             "started_at": None, "issue_number": None},
+            {"id": 4, "queue": "cpu", "state": "failed",
+             "worker_name": "a failed job", "kind": "job",
+             "started_at": None, "issue_number": None},
+        ]},
+        "figures": {"facepalm": 1},
+    }
+
+
+class PublicViewTests(unittest.TestCase):
+    def test_the_view_carries_what_the_page_displays(self):
+        # GR #2680: the public composition is a view,
+        # composed at the serve for what the page
+        # displays. The rows no panel draws and no
+        # figure counts do not travel; the standing
+        # extent travels as a figure.
+        projected = project_public_state({
+            "envelope": "signaling-state/1", "served_at": 1.0,
+            "state": _live_shaped_state(),
+            "presentation": {"generation": 9},
+        })
+        state = projected["state"]
+        self.assertEqual(
+            [w["name"] for w in state["workers"]],
+            ["GameRight", "gr-live-seat", "gr-live-root"])
+        self.assertEqual(state["extents"], {"workers": 6})
+        self.assertEqual(
+            [i["number"] for i in state["issues"]], [101, 102])
+        self.assertEqual(
+            [p["number"] for p in state["pull_requests"]], [201])
+        self.assertEqual(
+            [f["worker_id"] for f in state["flag_stops"]], [2])
+        self.assertEqual(
+            [c["kind"] for c in state["corrections"]],
+            ["restated"] * 7)
+        self.assertEqual(
+            [c.get("ground") for c in state["corrections"]],
+            ["ground 0", "ground 1", "ground 2", "ground 3",
+             "ground 4", None, None])
+        self.assertEqual(
+            [q["state"] for q in state["resources"]["queue"]],
+            ["started", "queued"])
+        # The members the page displays whole travel
+        # whole: the noticing's conditions, the Board's
+        # landed work, the triggers, the figures.
+        self.assertEqual(len(state["conditions"]), 1)
+        self.assertEqual(len(state["work_records"]), 1)
+        self.assertEqual(len(state["triggers"]), 1)
+        self.assertEqual(state["figures"], {"facepalm": 1})
+
+    def test_a_document_without_workers_carries_no_extent(self):
+        projected = project_public_state({
+            "state": {"issues": []},
+            "presentation": {"generation": 1},
+        })
+        self.assertNotIn("extents", projected["state"])
+        self.assertNotIn("workers", projected["state"])
+
+
 class ServedStateTests(unittest.TestCase):
     def setUp(self):
         self.domain = _Domain(_composition())

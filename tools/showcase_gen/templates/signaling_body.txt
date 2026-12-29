@@ -7796,6 +7796,39 @@ function domainToRecord(state, data) {
   for (const f of state.flag_stops || []) {
     if (f.open) stops.set(f.worker_id, f);
   }
+  // The scene's desk tier is the layer's declared desk
+  // set (GR #2680, the Author's verdict on the landing
+  // capture): the standing rows of kind desk — the set
+  // the bar counts (GR #2669) — are the desks the scene
+  // draws. A placed worker naming a declared desk
+  // stands under it; a placed worker naming no declared
+  // desk stands in the root's band, keyed under the
+  // Orchestrator's name, whose style the desk table
+  // itself deals — the tree builder stands that desk's
+  // workers as the root's own children, with no desk
+  // node of their own, and its unheld work on the root's
+  // face (§6.3). The band states standing-at-the-root,
+  // which is the record's own fact for a row with no
+  // desk; no parentage is invented, and no identifier
+  // stands as a desk's name. A document whose layer
+  // carries the kind field on no row declares no set:
+  // every placed worker then stands under the desk its
+  // row names, as the scene stood before the field
+  // landed — the boundary this adapter states for every
+  // layer field it consumes.
+  const declaredDeskNames = new Set();
+  let kindFieldCarried = false;
+  for (const w of state.workers || []) {
+    if (!("kind" in w)) continue;
+    kindFieldCarried = true;
+    if (w.standing === "open" && w.kind === "desk" &&
+        w.desk_name) {
+      declaredDeskNames.add(w.desk_name);
+    }
+  }
+  const sceneDeskName = (name) =>
+    !kindFieldCarried || declaredDeskNames.has(name)
+      ? name : "Orchestrator";
   const workers = {};
   const desks = {};
   const deskOf = (name) => {
@@ -7808,9 +7841,11 @@ function domainToRecord(state, data) {
   for (const w of state.workers || []) {
     // Every open worker stands in the record (GR #2008):
     // a parented seat under the parent the record names,
-    // a root at the desk its own row names — the fold
-    // places roots as roots and invents no parentage the
-    // record does not state.
+    // a root in the root's band where its row names no
+    // declared desk — the fold places roots as roots and
+    // invents no parentage the record does not state;
+    // the domain record's band states the root standing
+    // the row itself carries, at the desk tier above.
     if (w.standing !== "open") continue;
     // A row the record cannot place does not stand in
     // the scene (GR #2656): the document carries standing
@@ -7927,14 +7962,23 @@ function domainToRecord(state, data) {
       statedPhase: "", statedDoor: w.door || "", face: null,
       scanRef: undefined, sortStart: undefined,
       directPastStart: undefined };
-    const d = deskOf(w.desk_name);
+    const d = deskOf(sceneDeskName(w.desk_name));
     d.workers.push(key);
     if (last && (!d.last || last > d.last)) d.last = last;
   }
   for (const key of Object.keys(items)) {
     const it = items[key];
-    if (typeof it.desk === "string" && it.desk &&
-        !desks[it.desk]) deskOf(it.desk);
+    if (typeof it.desk !== "string" || !it.desk ||
+        desks[it.desk]) continue;
+    if (kindFieldCarried && !declaredDeskNames.has(it.desk)) {
+      // No declared desk carries this name: unheld, the
+      // work stands at the root (§6.3, deskItemsOf's null
+      // key); held, it stands with its holder — its stated
+      // desk stands in its flyout either way.
+      if (!it.worker) it.desk = null;
+      continue;
+    }
+    deskOf(it.desk);
   }
   // The shades, dealt as the fold deals them (the
   // journal fold's closing act, per desk in the
@@ -8049,19 +8093,16 @@ function domainToRecord(state, data) {
   // The bar's Desks figure is the layer's declared desk
   // set (GR #2669): the standing rows of kind desk, the
   // set the assignments name — never this record's desk
-  // map's size, whose keys are every root name the
-  // standing rows carry (a seat standing as its own root
-  // keys a desk of its own name, and the map's size
-  // counts seats as desks). The scene's map stands as
-  // it is — the drawing places roots as roots
-  // (GR #2008); the count is the declared set, in
+  // map's size. The count is the declared set, in
   // GR #1436's form, the same set the serve's samples
   // count, so the bar and the series agree because both
-  // read the layer's record. A document whose layer
-  // carries the kind field on no row reads the map's
-  // size, as it stood before the field landed — the
-  // boundary this adapter states for every layer field
-  // it consumes.
+  // read the layer's record; and the scene's tier keys
+  // from the same set (GR #2680, at the adapter's head),
+  // so the figure and the drawing state one set of
+  // desks. A document whose layer carries the kind
+  // field on no row reads the map's size, as it stood
+  // before the field landed — the boundary this adapter
+  // states for every layer field it consumes.
   let declaredDesks = 0;
   let kindCarried = false;
   for (const w of state.workers || []) {
@@ -8857,6 +8898,18 @@ function renderWorkPrepared(now) {
     const desk = w.desk_name || "—";
     if (!byDesk.has(desk)) byDesk.set(desk, []);
     byDesk.get(desk).push(w);
+  }
+  // The standing extent (GR #2680): the view carries
+  // the layer's standing-open count as a figure in its
+  // extents member, since the rows that stand stale or
+  // unplaceable no longer travel the page's route — the
+  // metric states the extent the serve states, and the
+  // list below draws the rows the view carries. A
+  // document carrying no extent reads its standing
+  // rows, as the page reads any field the layer does
+  // not carry.
+  if (s.extents && typeof s.extents.workers === "number") {
+    standing = s.extents.workers;
   }
   const metrics = el("div", "pmetrics");
   const metric = (n, words) => {

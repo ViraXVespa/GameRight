@@ -14,6 +14,22 @@ the marks over the standing document, projects this
 shape, and stores it in the read layer's maintained
 projection (``presentation_public_state``); the serve's
 public read is that row and a send.
+
+The projection is a view, not the layer's record (GR
+#2680, the Author's ruling of 2026-12-29: a page viewer
+needs none of the data the page does not display). It is
+composed for what the page displays — the standing
+non-stale population, the figures, the scene's own needs
+— and the rows no panel draws and no figure counts do
+not travel the page's route: stale and unplaceable
+worker rows, closed unclaimed issues, merged and closed
+pull requests, cleared flag stops, finished and failed
+queue rows, and correction grounds past the five the
+panel draws. The standing worker extent the panel
+states travels as a figure in the view's ``extents``
+member, not as rows. The credentialed read's full
+prepared state is another consumer's route and stands
+as its own; the layer keeps its whole record there.
 """
 
 from __future__ import annotations
@@ -79,19 +95,121 @@ def _rows(value, fields):
     ]
 
 
+def _workers_view(rows):
+    """The workers the page displays, and the standing
+    extent they stand in. A row travels where it stands
+    open, is not stale, and can be placed (an id and a
+    desk name — the placement the scene itself reads);
+    the extent counts every standing-open row in the
+    layer's document, stale and unplaceable included, so
+    the panel can state the standing set's size without
+    the rows travelling."""
+    kept = []
+    standing = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            kept.append(row)
+            continue
+        if row.get("standing") != "open":
+            continue
+        standing += 1
+        if row.get("stale") is True:
+            continue
+        if row.get("id") is None or not row.get("desk_name"):
+            continue
+        kept.append(row)
+    return kept, standing
+
+
+def _issues_view(rows):
+    """Open rows (the Board's draws and counts) and
+    claimed rows of any state (the scene's items, the
+    panel's claimed count); a closed unclaimed row is
+    drawn nowhere and counted nowhere."""
+    return [
+        row for row in rows
+        if not isinstance(row, dict)
+        or row.get("state") == "open"
+        or row.get("is_claimed")
+    ]
+
+
+def _pull_requests_view(rows):
+    """Open rows: the page counts open pull requests and
+    resolves a worker's work in hand against the member;
+    no merged or closed row is drawn."""
+    return [
+        row for row in rows
+        if not isinstance(row, dict) or row.get("state") == "open"
+    ]
+
+
+def _flag_stops_view(rows):
+    """Open stops: every read in the page reads open
+    stops only; a cleared stop is history the
+    credentialed route keeps."""
+    return [
+        row for row in rows
+        if not isinstance(row, dict) or row.get("open")
+    ]
+
+
+def _corrections_view(rows):
+    """The kind travels on every row (the panel's counts
+    read the whole member); the ground travels on the
+    first five rows, the panel's drawn set — no further
+    ground is read."""
+    kept = []
+    for index, row in enumerate(rows):
+        if isinstance(row, dict) and index >= 5 and "ground" in row:
+            row = {key: value for key, value in row.items()
+                   if key != "ground"}
+        kept.append(row)
+    return kept
+
+
+_QUEUE_STANDING = ("started", "queued")
+
+
+def _queue_view(rows):
+    """The standing states: the scene's lane reads the
+    started tenant and the queued staged set, and the
+    panel's counts read the same two states; a finished
+    or failed row is drawn nowhere."""
+    return [
+        row for row in rows
+        if not isinstance(row, dict)
+        or row.get("state") in _QUEUE_STANDING
+    ]
+
+
+_VIEW_FILTERS = {
+    "issues": _issues_view,
+    "pull_requests": _pull_requests_view,
+    "flag_stops": _flag_stops_view,
+    "corrections": _corrections_view,
+}
+
+
 def _project_state(state):
     if not isinstance(state, dict):
         return {}
     projected = {}
     for key, fields in _ROW_PANELS:
         rows = _rows(state.get(key), fields)
-        if rows is not None:
-            projected[key] = rows
+        if rows is None:
+            continue
+        if key == "workers":
+            rows, standing = _workers_view(rows)
+            projected["extents"] = {"workers": standing}
+        elif key in _VIEW_FILTERS:
+            rows = _VIEW_FILTERS[key](rows)
+        projected[key] = rows
     resources = state.get("resources")
     if isinstance(resources, dict):
         queue = _rows(resources.get("queue"), _QUEUE_FIELDS)
         if queue is not None:
-            projected["resources"] = {"queue": queue}
+            projected["resources"] = {"queue": _queue_view(queue)}
     figures = state.get("figures")
     if isinstance(figures, dict):
         projected["figures"] = dict(figures)
