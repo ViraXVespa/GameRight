@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/workers.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/workers.py",
+    "bytes": 12401,
+    "raises": [
+      {
+        "from": null,
+        "to": 11154,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 11154,
+        "to": 12401,
+        "reason": "#2011",
+        "issue": "#2011"
+      }
+    ]
+  }
+}
