@@ -85,10 +85,10 @@ the domain channels appends the layer's pending
 notices to a local inbox a session watches — the desk
 function (listen, derive, hand a surface its work)
 performed by a local surface. The same shape desks
-for a cloud surface, which holds no local store and
-no database reach of its own: the local surface
-listens and derives, and hands the cloud surface its
-work through the inbox form. The configuration rides
+for a cloud surface, which holds no local store of
+its own: the local surface listens and derives, and
+hands the cloud surface its work through the inbox
+form. The configuration rides
 the boundary above unchanged — the layer's side stays
 one; the inbox is a surface-side form, the local
 surface's way of standing between the layer and a
