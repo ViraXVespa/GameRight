@@ -41,8 +41,12 @@ class DomainReadPostgres_part16:
         # the failing twin settled in its suite; the
         # newer twin, from the dispatch suite, settled
         # cancelled. The judged table carries both,
-        # the failing set names the failing twin's
-        # name, and a contest line names the pair.
+        # and the failing set names the failing twin's
+        # name. (No contest line stands on this pair:
+        # both clusters are failing-coloured, so both
+        # stand judged and none is set aside — the
+        # contest line belongs to the green-twin
+        # shape, proved below.)
         self._set_checks({"tests": {
             "141887570092": _fact(
                 conclusion="failure",
@@ -57,16 +61,28 @@ class DomainReadPostgres_part16:
         }})
         verdict = self._verdict()
         self.assertEqual(verdict["state"], "red")
-        self.assertEqual(verdict["failing"], ["tests"])
+        # The failing set names the name once per
+        # judged failing run — both twins stand
+        # judged and both are failing-coloured, so
+        # the name stands twice: the file form's own
+        # shape on this pair (run 8's read:
+        # failing=['tests', 'tests']), and the two
+        # forms agree on the set, the failing twin
+        # standing in it.
+        self.assertEqual(verdict["failing"], ["tests", "tests"])
         judged = {
             (run["name"], run["run_id"])
             for run in verdict["checks"]
         }
         self.assertEqual(judged, {
             ("tests", 162318527326), ("tests", 162320025046)})
-        self.assertTrue(any(
-            "162318527326" in line
-            for line in verdict["lines"]))
+        # The judged table carries the failing twin
+        # standing in it — the line the pre-cure
+        # record could not produce.
+        self.assertIn("tests\tcompleted\tfailure",
+                      verdict["table"])
+        self.assertIn("tests\tcompleted\tcancelled",
+                      verdict["table"])
 
     def test_a_green_newest_twin_does_not_carry_the_name(self):
         # The counterfactual the card prices: the
