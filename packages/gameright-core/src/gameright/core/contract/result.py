@@ -46,13 +46,18 @@ EXIT_USAGE = 2
 # form (issue #1812) and paid the rest of its weight
 # from its own compressed help, the manual carrying
 # the full account —
+# then by one entry's weight (44 to 45 lines, 14504
+# to 15103 bytes), when status stop-check (issue
+# #1953) landed the same way, the entry standing in
+# compressed form and the stand_downs: word on the
+# requesters line paid from that compression —
 # each raise is recorded in
 # the about_lines ledger in statuspacket/about.py, and the pins that copied
 # the numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 44
+DEFAULT_MAX_LINES = 45
 
 
-DEFAULT_MAX_BYTES = 14504
+DEFAULT_MAX_BYTES = 15103
 
 
 # The whole-body commands (issue #2126): a body that IS the

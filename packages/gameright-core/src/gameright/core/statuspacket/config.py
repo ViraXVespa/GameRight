@@ -72,6 +72,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
         config.landing,
         config.receipts,
         config.seat_spans,
+        config.stand_downs,
     ) = _report_settings(data, CONFIG_REL, problems)
     raw_profiles = data.get("requesters")
     if raw_profiles is not None:
@@ -177,6 +178,7 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                         profile.landing,
                         profile.receipts,
                         profile.seat_spans,
+                        profile.stand_downs,
                     ) = _report_settings(
                         raw_profile,
                         f"{CONFIG_REL} requester {name!r}",
