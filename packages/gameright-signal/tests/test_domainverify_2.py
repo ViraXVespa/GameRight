@@ -6,6 +6,7 @@ from gameright.signal import domainread, domainschema, domainwrite  # noqa: E402
 from gameright.signal.domainwrite import (  # noqa: E402
     verification_pools, verifications)
 from domainwritekit import DSN_ENV, REPO, _issue, _payload
+from domainscratchkit import create_scratch, drop_scratch, scratch_dsn
 
 
 @unittest.skipUnless(
@@ -27,28 +28,12 @@ class VerificationPoolsPostgresTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        import psycopg
-        from psycopg import sql
-
-        cls.dsn = _scratch_dsn()
-        maint = psycopg.connect(
-            os.environ[DSN_ENV], autocommit=True)
-        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
-        create = sql.SQL("CREATE DATABASE {}")
-        maint.execute(drop.format(sql.Identifier(cls._scratch)))
-        maint.execute(create.format(sql.Identifier(cls._scratch)))
-        maint.close()
+        cls.dsn = scratch_dsn(os.environ[DSN_ENV], cls._scratch)
+        create_scratch(os.environ[DSN_ENV], cls._scratch)
 
     @classmethod
     def tearDownClass(cls):
-        import psycopg
-        from psycopg import sql
-
-        maint = psycopg.connect(
-            os.environ[DSN_ENV], autocommit=True)
-        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
-        maint.execute(drop.format(sql.Identifier(cls._scratch)))
-        maint.close()
+        drop_scratch(os.environ[DSN_ENV], cls._scratch)
 
     def setUp(self):
         import psycopg
@@ -222,11 +207,3 @@ class VerificationPoolsPostgresTests(unittest.TestCase):
         self.assertIsNone(row)
         self.assertEqual(
             self._one("SELECT count(*) FROM triage_mistakes")[0], 0)
-
-
-def _scratch_dsn() -> str:
-    from urllib.parse import urlsplit, urlunsplit
-
-    parts = urlsplit(os.environ[DSN_ENV])
-    return urlunsplit(parts._replace(
-        path="/gr_verify_test2"))

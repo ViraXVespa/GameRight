@@ -4,13 +4,7 @@ import json
 import unittest
 from gameright.signal import domainconsume, domainread, domainschema
 from domainconditionskit import DSN
-
-
-def _scratch14_dsn() -> str:
-    from urllib.parse import urlsplit, urlunsplit
-
-    parts = urlsplit(DSN)
-    return urlunsplit(parts._replace(path="/gr_conditions_test14"))
+from domainscratchkit import create_scratch, drop_scratch, scratch_dsn
 
 
 @unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
@@ -32,26 +26,12 @@ class OpeningConditionsPostgresTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        import psycopg
-        from psycopg import sql
-
-        cls.dsn = _scratch14_dsn()
-        maint = psycopg.connect(DSN, autocommit=True)
-        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
-        create = sql.SQL("CREATE DATABASE {}")
-        maint.execute(drop.format(sql.Identifier(cls._scratch)))
-        maint.execute(create.format(sql.Identifier(cls._scratch)))
-        maint.close()
+        cls.dsn = scratch_dsn(DSN, cls._scratch)
+        create_scratch(DSN, cls._scratch)
 
     @classmethod
     def tearDownClass(cls):
-        import psycopg
-        from psycopg import sql
-
-        maint = psycopg.connect(DSN, autocommit=True)
-        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
-        maint.execute(drop.format(sql.Identifier(cls._scratch)))
-        maint.close()
+        drop_scratch(DSN, cls._scratch)
 
     def setUp(self):
         import psycopg
