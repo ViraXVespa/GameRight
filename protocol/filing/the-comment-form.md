@@ -17,3 +17,8 @@ token drains."):
   in one comment, not in a drip of partial ones; a
   correction to a standing comment is a new comment
   naming the one it corrects.
+
+The comment form's largest standing instance — the
+landing record, what it carries and in what order, with
+a specimen — stands in
+[practice/landing-record.md](../../docs/practice/landing-record.md).

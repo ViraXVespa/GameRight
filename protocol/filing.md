@@ -24,7 +24,7 @@ this board: the list stands in
 its reasons, and `gameright prove word-ban` checks the tree
 against it.
 
-See [filing-fields.md](filing-fields.md) for families, waits, grouping, posture, and severity/priority, and [filing-prose-substitutes.md](filing-prose-substitutes.md) for flagged prose substitutes.
+See [filing-fields.md](filing-fields.md) for families, waits, grouping, posture, and severity/priority, and [filing-prose-substitutes.md](filing-prose-substitutes.md) for flagged prose substitutes. The worked walk of the filing act — steps in order, a specimen filing, the defect forms — stands in [practice/filing.md](../docs/practice/filing.md); this document keeps the form's definition.
 
 | Job | Open |
 | --- | --- |
