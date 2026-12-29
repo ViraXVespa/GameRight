@@ -18,7 +18,7 @@ facepalm — the joke that got counted</a></p>
   aria-label="Feed status"><span class="statusdot"
   id="statusdot"></span></button>
 <div id="statuspop" class="statuspop" hidden>
-<p id="feedline" class="feedline">reading the journal&hellip;</p>
+<p id="feedline" class="feedline">reading the record&hellip;</p>
 <div id="stale" class="stale" hidden></div>
 </div>
 <main class="sig-main depth-3" id="main">
@@ -7737,7 +7737,13 @@ function domainShapeOk(data) {
 // reads them, never re-derives them — GR #1478).
 function domainToRecord(state, data) {
   const byId = new Map();
-  for (const w of state.workers || []) byId.set(w.id, w);
+  // The holder map carries only rows with an id (GR
+  // #2656): a row with no id can hold nothing and be
+  // found by nothing, and keyed under its absence it
+  // would stand as the holder of every unheld claim.
+  for (const w of state.workers || []) {
+    if (w.id != null) byId.set(w.id, w);
+  }
   const itemKey = (name, number) => name + "#" + number;
   const items = {};
   const addItem = (row, kind) => {
@@ -7794,6 +7800,16 @@ function domainToRecord(state, data) {
     // places roots as roots and invents no parentage the
     // record does not state.
     if (w.standing !== "open") continue;
+    // A row the record cannot place does not stand in
+    // the scene (GR #2656): the document carries standing
+    // rows that name no desk and carry no id — the scene
+    // places a worker under the desk its row names, by
+    // the key its id states, and invents neither a desk
+    // nor a key for a row that states neither. The row's
+    // standing still counts in the document's own
+    // extents, which the panels and the bar read from
+    // the document itself, never from this record.
+    if (w.id == null || !w.desk_name) continue;
     const key = "w" + w.id;
     const held = [];
     let openItem = null;
@@ -7892,7 +7908,8 @@ function domainToRecord(state, data) {
   }
   for (const key of Object.keys(items)) {
     const it = items[key];
-    if (it.desk && !desks[it.desk]) deskOf(it.desk);
+    if (typeof it.desk === "string" && it.desk &&
+        !desks[it.desk]) deskOf(it.desk);
   }
   // The shades, dealt as the fold deals them (the
   // journal fold's closing act, per desk in the
@@ -8401,6 +8418,19 @@ function load() {
         applyDomainAnswer(data);
       })
       .catch(err => {
+        if (feedMode === "domain") {
+          // The answer arrived in the domain document's
+          // shape and the applying of it failed (GR
+          // #2656): the failure is a shape failure in the
+          // boot's own terms, stated by the boot's stated
+          // end — never swallowed into the loading line
+          // the page opened with. The mode stands down;
+          // a deliberate reconnect starts the boot fresh.
+          bootFailure = "shape";
+          feedMode = "down";
+          bootDown();
+          return;
+        }
         if (feedMode !== "domain-try") return;
         // A failed domain try falls to the state form's
         // try, as the boot's design states — once, through
@@ -8631,9 +8661,19 @@ function gatherPrepared() {
         // monitors, the Board, and the panels from the one
         // document); an unmoved one is not re-applied — the
         // document stands as applied, and a viewing standing
-        // reconnecting clears on the answer alone.
+        // reconnecting clears on the answer alone. An apply
+        // that fails states the shape failure on the face
+        // and stands the life down (GR #2656), as the
+        // boot's own try states it — the poll's empty catch
+        // never swallows it into a standing loading line.
         if (data.presentation.generation !== domainCursor) {
-          applyDomainAnswer(data);
+          try {
+            applyDomainAnswer(data);
+          } catch (applyErr) {
+            bootFailure = "shape";
+            feedMode = "down";
+            bootDown();
+          }
         } else if (reconnecting) {
           clearReconnecting();
           if (lastFeed) render(lastFeed);
