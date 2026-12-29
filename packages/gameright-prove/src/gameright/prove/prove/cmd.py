@@ -57,6 +57,7 @@ from ..diffprove import (
     prove_diff,
 )
 from .allowance import _emit, _landing_ref, _raise_allowance
+from .bodyform import exceptions_body
 
 
 def docs_size_cmd(ctx) -> tuple[str, dict]:
@@ -158,6 +159,10 @@ def docs_size_cmd(ctx) -> tuple[str, dict]:
     )
     if gate_off(_root(ctx), "docs-size"):
         found = measured_not_blocking(found, "docs-size", _root(ctx))
+    # The served body is the exceptions form (GR #2718); --all
+    # serves the judge's whole listing, as it always has.
+    if not bool(getattr(ctx.args, "all", False)):
+        found = exceptions_body(found, check="docs-size")
     return _emit(ctx, found)
 
 
@@ -202,6 +207,11 @@ def file_cap_cmd(ctx) -> tuple[str, dict]:
     # only on the read form (issue #1751).
     if not save_baseline and gate_off(_root(ctx), "file-cap"):
         found = measured_not_blocking(found, "file-cap", _root(ctx))
+    # The served body is the exceptions form (GR #2718); --all
+    # serves the whole standing body. A save's body is its act's
+    # own record and stands as the judge composed it.
+    if not save_baseline and not bool(getattr(ctx.args, "all", False)):
+        found = exceptions_body(found, check="file-cap")
     return _emit(ctx, found)
 
 

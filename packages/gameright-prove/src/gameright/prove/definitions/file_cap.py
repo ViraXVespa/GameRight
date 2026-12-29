@@ -22,6 +22,7 @@ def register_file_cap(registry: Registry) -> None:
             args=(
                 prove_root,
                 Arg("type", help="Check only this configured file type (e.g. python)."),
+                Arg("all", kind="flag", help="Serve the whole standing body — every population row (over, band, dupes, components) — instead of the default exceptions form: the verdict, the population as counts, and the exception lines (new, grown and stale debt), with the full listing behind this flag (issue #2718)."),
                 Arg("limit", type="int", help="Override the cap in bytes for the --type type (requires --type)."),
                 Arg("baseline", help="Size baseline the verdict ratchets against (default design/file-cap-baseline.json when it stands; an empty value disables the ratchet)."),
                 Arg("save-baseline", help="Write the current over-cap files as a size baseline JSON here (the whole standing debt; takes no --type/--limit slice)."),

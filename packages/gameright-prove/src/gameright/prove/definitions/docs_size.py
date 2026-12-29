@@ -17,7 +17,7 @@ def register_docs_size(registry: Registry) -> None:
         Command(
             name="docs-size",
             group="prove",
-            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. Under the prove umbrella the sweep judges by the ruleset's tiers, and that judgement ratchets against a size baseline (design/docs-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved. With --dupes, run the repeated-sentence sweep instead (the demo's doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved.",
+            help="Sweep a tree's docs by size: root, design/, docs/ and skill docs at or over the limit, largest first. Under the prove umbrella the sweep judges by the ruleset's tiers, and that judgement ratchets against a size baseline (design/docs-baseline.json when it stands): recorded debt stands, new or grown debt fails, and a shrunk entry fails until the baseline is re-saved. With --dupes, run the repeated-sentence sweep instead (the demo's doc signal-to-noise half): sentences standing in two or more docs, each a candidate for one canonical home — a repeat confessed in the allow file with a written why stands resolved. The served body is the exceptions form (issue #2718): the verdict, the population as counts, and the exception lines (new, grown and stale debt); --all serves the whole listing.",
             handler="gameright.prove.prove:docs_size_cmd",
             args=(
                 prove_root,
