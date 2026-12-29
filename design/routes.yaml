@@ -158,6 +158,7 @@ indexes:
   godot-gates: design/godot-gates.md
   godot-lint: design/godot-lint.md
   godot-qa-kit: design/godot-qa-kit.md
+  godot-ship: design/godot-ship.md
   media: design/media.md
   media-clip: design/media-clip.md
   media-panel-books: design/media-panel-books.md

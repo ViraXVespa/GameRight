@@ -19,7 +19,7 @@ Two distributions carry everything Godot-shaped: `gameright-godot` (the toolset 
 - **The runtime gates and script-cap** — the prove group's Godot half: load, import, smoke, and warning checks executed inside the real project, plus the one batch gate that composes them. Their design stands in [godot-gates.md](godot-gates.md).
 - **The lint writers** — the lint group entire: GDScript restructuring writers whose post-write verification runs the gates' load check, which is why the writers ship in this package. [godot-lint.md](godot-lint.md).
 - **The look group's Godot third** — `look scenes`, `look facade`, `look scripts`: header-level reads of a Godot tree. The group's design, both halves together, stands in [look.md](look.md).
-- **The ship group** — release exports for a Godot tree's declared target; Godot-shaped whole. Its manual stands at the godot-ship door (`docs/godot-ship.md`).
+- **The ship group** — release exports for a Godot tree's declared target; Godot-shaped whole. Its design stands in [godot-ship.md](godot-ship.md); its manual stands at the godot-ship door (`docs/godot-ship.md`).
 - **The godot-qa kit** — the folded hygiene kit: duplicate and dead-code checkers behind a registry and one Report grammar. [godot-qa-kit.md](godot-qa-kit.md).
 - **The shot group** — screenshots as evidence: a protocol the game implements, a driver that launches it, and post-capture image work. The protocol's design stands first in [godot-shot-protocol.md](godot-shot-protocol.md).
 
@@ -33,3 +33,4 @@ Two distributions carry everything Godot-shaped: `gameright-godot` (the toolset 
 | The runtime gates and script-cap | [godot-gates.md](godot-gates.md) |
 | The lint writers | [godot-lint.md](godot-lint.md) |
 | The godot-qa kit | [godot-qa-kit.md](godot-qa-kit.md) |
+| The ship group | [godot-ship.md](godot-ship.md) |
