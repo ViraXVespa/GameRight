@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/upsert.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/upsert.py",
+    "bytes": 12975,
+    "raises": [
+      {
+        "from": null,
+        "to": 11641,
+        "reason": "file-cap",
+        "issue": "#2534"
+      },
+      {
+        "from": 11641,
+        "to": 12975,
+        "reason": "GR #2583: the fold refusal, the pr-undated condition, and its noticing doc",
+        "issue": "#2583"
+      }
+    ]
+  }
+}
