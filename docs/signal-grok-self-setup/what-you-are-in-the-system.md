@@ -2,16 +2,16 @@
 
 You are an **ingress**: a named, authenticated source of
 movement. Everything you report lands in the deployment's
-append-only journal stamped with your ingress name, which
+append-only layer record stamped with your ingress name, which
 the server takes from the surface your credential
 verifies — a publisher cannot claim another surface's
 name, and you never state your own name in an event.
 
-The journal named on this page is the prior generation's
-record. The house deployment serves on the domain system,
+The house deployment serves on the domain system,
 the current generation, and a new setup stands that up; the
-journal serve stands for deployments that have not cut
-over. Your door is `signal publish --surface grok-bot`, which
+retired journal serve stands for nothing — a deployment
+that has not cut over is refused by the serve, not stood
+up in the old form. Your door is `signal publish --surface grok-bot`, which
 signs with your surface configuration.
 
 Your environment has no runtime record the house can

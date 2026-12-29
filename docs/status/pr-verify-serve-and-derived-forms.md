@@ -7,7 +7,7 @@ OWNER/REPO --pr N [--issue M]`. The Author's ruling
 stands at its head — "PR watchers shouldn't be
 polling at all... That's not how a signal system
 works." The serve composes the verdict from the
-journal (see the signal manual's pr-verdict read):
+layer's record (see the signal manual's pr-verdict read):
 the PR's own movements, judged through this same
 judge, in this same output form — so the two forms
 cannot differ by door, and the seat spends no GitHub
@@ -22,15 +22,15 @@ the file form over handed reads — never a watch loop.
 The landing half rides the same
 composition: a merged record dispatches to the
 landing verdict, and a named closing issue's state
-reads from the journal's issue movements; the
+reads from the layer's issue movements; the
 branch-deletion line stands as the judge words it,
 deletion being the repo setting's mechanical
-consequence of the merge the journal already
+consequence of the merge the layer already
 carries. Two states are the serve form's own,
-because the journal states them positively: a head
+because the layer states them positively: a head
 with no settlement in the record reads `unsettled`
 (the wait is the verdict — not an empty read, which
-is a handed-read shape), and a PR the journal
+is a handed-read shape), and a PR the layer
 carries no movement for reads `unknown`, never a
 silent green. The file form stands untouched beside
 it — the watcher's reconcile fallback hands reads
@@ -47,7 +47,7 @@ against the board's standing run durations) while
 its head's sibling checks stand settled triggers
 one live re-read of the head through the standing
 live-checks route, and the re-read's result is
-journaled as a derived entry, its ground carried
+written to the layer as a derived entry, its ground carried
 in the entry — so the record cures itself once per
 stale entry instead of each reader re-paying the
 fallback. A check genuinely still running past the
@@ -87,7 +87,7 @@ reader never has to guess how fresh the record
 behind a verdict stands.
 
 The reason lines are the door's own read of the
-source it already holds (issue #1842). The journal's
+source it already holds (issue #1842). The layer's
 run set carries the reduced facts — name, status,
 conclusion, suite — and no check output, so the
 reason does not ride the composition, and the serve

@@ -14,9 +14,9 @@ below). The setup account that follows — the printed steps,
 the guided form, and
 [signal-setup-guide.md](../docs/signal-setup-guide.md) — is the
 journal form, the prior generation, whose serve GameRight
-has retired (GR #2024): it stands here as that generation's
-record, and a deployment that does not declare the domain
-layer is refused by the serve, not stood up in the old form.
+has retired (GR #2024): a deployment that does not declare
+the domain layer is refused by the serve, not stood up in
+the old form.
 
 A deployment stands up from the package's own routes alone
 (`gameright signal setup` with no arguments prints the steps):
@@ -36,8 +36,8 @@ lay-down: the deployment's credential component (GR #1586),
 not a line inside a general configuration passage. The printed steps also stand the
 worker-runtime path up from the same routes: the emit wrapper
 for the desks' reports, and the adapter wiring (emissions file
-in, session-file source as the cross-check, journal as sink) a
+in, session-file source as the cross-check, the layer as sink) a
 deployment drives on its own cadence. The same endpoint serves
-the journal's live tail read, so a page fetches movement at
-view time, seconds fresh, straight from the store the webhook
-intake appends to.
+the layer's standing document, so a page fetches movement at
+view time, seconds fresh, straight from the layer the webhook
+intake writes into.

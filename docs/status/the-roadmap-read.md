@@ -24,7 +24,7 @@ Where the text comes from is the watch's **read source**:
   a GitHub read names `github main@<sha>`. The connection
   string never stands in this file. `db.deployment` is the
   path of the signal deployment; the packet reads that
-  deployment's journal when the journal is PostgreSQL. A db
+  deployment's layer when the layer is PostgreSQL. A db
   read that cannot answer — a view that did not answer, a
   row with no `opened_at`, a closed issue with no `closed_at`,
   a merged pull request with no `merged_at`, or a document
