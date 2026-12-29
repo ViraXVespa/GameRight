@@ -132,6 +132,37 @@ def publish_event(base_url: str, signed: dict, event: dict) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
+def post_delivery(base_url: str, signed: dict, delivery: dict) -> dict:
+    """The delivery write's client (GR #2759): POST one
+    delivery to a deployment's serve under a surface's
+    signed headers, through the route whose sender is
+    the verified presentation — the body carries no
+    sender. The answer is the stood row in the read's
+    form. A refusal raises RuntimeError carrying the
+    serve's own words, so the caller answers in plain
+    words and lands nothing."""
+    request = urllib.request.Request(
+        base_url.rstrip("/") + "/deliveries",
+        data=json.dumps(delivery).encode("utf-8"),
+        headers={**signed, "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        try:
+            detail = json.loads(detail).get("error", detail)
+        except ValueError:
+            pass
+        raise RuntimeError(
+            f"the serve refused the delivery write: {detail}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(
+            f"the serve could not be reached: {exc.reason}") from exc
+
+
 class DomainHandler(DomainHandlerOwner, BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites):
     protocol_version = "HTTP/1.1"
 

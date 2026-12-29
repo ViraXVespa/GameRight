@@ -205,6 +205,40 @@ class TestActuatorPrompt(unittest.TestCase):
         self.assertIn("carrying no ask is a notice", prompt)
         self.assertIn("file it quietly", prompt)
 
+    def test_the_reply_term_stands_distinct(self):
+        """GR #2759, item 1: beside the return on the
+        record, the prompt names the reply — a delivery
+        of the routine's own, written to the delivery's
+        sender through the reply form, its address
+        derived by the write."""
+        prompt = actuator_prompt("Refactorer")
+        self.assertIn("An answer back to the surface that "
+                      "sent the delivery is a different act",
+                      prompt)
+        self.assertIn("gameright signal deliver "
+                      "--reply-to <the delivery's id>", prompt)
+        self.assertIn("under your own surface configuration",
+                      prompt)
+        self.assertIn("signed route on the serve's face",
+                      prompt)
+        self.assertIn("derives the reply's address from "
+                      "the delivery's sender", prompt)
+        self.assertIn("the original's id stands in the "
+                      "reply's refs", prompt)
+
+    def test_the_bundle_names_the_delivery_write_route(self):
+        """GR #2759, item 2: the bundle's serve member
+        names the write route beside its read and ack
+        URLs, in the same form."""
+        with TemporaryDirectory() as tmp:
+            bundle = build_setup_bundle(
+                desk="Refactorer",
+                serve_url="http://100.64.0.1:8790",
+                secret_file=str(Path(tmp) / "s.secret"))
+            self.assertEqual(
+                bundle["serve"]["deliveries_write_url"],
+                "http://100.64.0.1:8790/deliveries")
+
 
 if __name__ == "__main__":
     unittest.main()

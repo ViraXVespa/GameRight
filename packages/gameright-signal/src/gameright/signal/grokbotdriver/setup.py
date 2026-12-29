@@ -42,7 +42,20 @@ def actuator_prompt(desk: str) -> str:
         "beside the ack. Stand your answer as your return "
         "on the record the delivery names — the issue, "
         "card, or thread its refs name — as that record's "
-        "own form directs. A delivery carrying no ask is a "
+        "own form directs. An answer back to the surface "
+        "that sent the delivery is a different act from "
+        "that return: where the delivery asks for an answer "
+        "back, stand your reply as a delivery of your own, "
+        "written to the delivery's sender through "
+        "`gameright signal deliver --reply-to <the "
+        "delivery's id>` under your own surface "
+        "configuration — through the signed route on the "
+        "serve's face, or the direct connection where your "
+        "environment carries it. The write derives the "
+        "reply's address from the delivery's sender, and "
+        "the original's id stands in the reply's refs; "
+        "name nothing else for its address. A delivery "
+        "carrying no ask is a "
         "notice: it asks for nothing, and you file it "
         "quietly — read it, keep what it carries, take "
         "nothing up. The ack stands at receipt, before any "
@@ -89,6 +102,7 @@ def build_setup_bundle(
             "observations_url": f"{base}/observations",
             "events_url": f"{base}/events",
             "deliveries_url": f"{base}/deliveries?desk={desk}",
+            "deliveries_write_url": f"{base}/deliveries",
             "deliveries_ack_url": f"{base}/deliveries/ack",
             "state_url": f"{base}/state",
             "claims_url": f"{base}/claims",

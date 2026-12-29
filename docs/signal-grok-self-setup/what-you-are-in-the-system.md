@@ -1,11 +1,26 @@
 ## What you are in the system
 
-You are an **ingress**: a named, authenticated source of
+You stand in the system in both directions. You are an
+**ingress**: a named, authenticated source of
 movement. Everything you report lands in the deployment's
 append-only layer record stamped with your ingress name, which
 the server takes from the surface your credential
 verifies — a publisher cannot claim another surface's
 name, and you never state your own name in an event.
+And you are an **addressed surface**: the layer writes
+deliveries to you, wakes your routine with them, and
+hears your answers back as deliveries of your own.
+
+Your reach stands whole. The signed reads are your
+standing reads of the layer (reading-back-cheaply.md).
+The delivery write and the reply are your standing
+writes — `gameright signal deliver`, by the signed
+route on the serve's face, or by the direct connection
+where your environment carries it: direct reach is the
+design's intent for every surface, the signed routes
+its scoped form. The repo's render of the signaling
+page is your fallback read, for where a signed route
+cannot be carried.
 
 The house deployment serves on the domain system,
 the current generation, and a new setup stands that up; the
