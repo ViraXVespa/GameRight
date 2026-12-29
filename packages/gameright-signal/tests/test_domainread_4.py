@@ -110,10 +110,23 @@ class DomainReadPostgres_part3:
         )
         db.commit()
 
-        conditions = db.execute(
-            "SELECT condition, \"table\", key, ground"
-            " FROM standing_conditions"
-        ).fetchall()
+        # GR #2617: the conditions stand on the
+        # prepared movements and workers panels —
+        # the refresh stands the generation the
+        # branches picture, and the panel carries
+        # the instances, as the composed document
+        # below reads them. One refresher stands
+        # for both reads: its connection carries
+        # the refresh's name while it works, and
+        # the connections branch counts that name
+        # against its bound of one.
+        refresher = self._refresher()
+        domainread.refresh_presentation(refresher.db)
+        conditions = [
+            (row["condition"], row["table"], row["key"],
+             row["ground"])
+            for row in domainread.read_panel(db, "conditions")
+        ]
         by_pair = {(c[0], c[2]): c for c in conditions}
         # The set is exhaustive by design: beside the
         # members this specimen seeds for itself, it
@@ -189,7 +202,6 @@ class DomainReadPostgres_part3:
         # the corrections newest first with their
         # grounds, and the census counts the conditions
         # by class.
-        refresher = self._refresher()
         # The refresh names the tables this specimen's
         # writes touched — the keys the channel itself
         # would carry for them (GR #2551: the refresh

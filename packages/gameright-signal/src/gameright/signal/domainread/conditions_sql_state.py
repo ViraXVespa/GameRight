@@ -15,6 +15,14 @@ from .conditions_declare import CORRECTED, FIRED, PICTURED, Branch
 # correction closes the row); the undisposed wake
 # stands pictured — its naming is itself the act,
 # and its consumer claims it in its own course.
+#
+# The quiet seat's arm reads the prepared panels
+# (GR #2617): the movements panel for the seat's
+# last movement and staleness, the workers panel
+# for its quiet ground — the arm pictures only
+# open workers, and every open worker stands in
+# the current set with its ground on the
+# prepared row.
 _CENSUS_DISAGREEMENT_BRANCH = """SELECT 'census-disagreement', 'presentation_state',
        COALESCE((SELECT max(generation)
                  FROM presentation_refreshes), 0),
@@ -69,8 +77,8 @@ _QUIET_SEAT_RESIDUE_BRANCH = """SELECT 'quiet-seat-residue', 'workers', w.id, w.
        || ' family''s quiet bound',
        mv.last_movement
 FROM workers w
-JOIN standing_worker_movements mv ON mv.worker_id = w.id
-JOIN standing_workers sw ON sw.id = w.id
+JOIN presentation_worker_movements mv ON mv.worker_id = w.id
+JOIN presentation_workers sw ON sw.id = w.id
 WHERE w.standing = 'open' AND mv.stale
   AND (sw.quiet_kind IS NULL OR sw.quiet_kind = 'local-course')"""
 

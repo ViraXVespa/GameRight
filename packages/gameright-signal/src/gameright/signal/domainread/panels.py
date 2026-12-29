@@ -152,7 +152,9 @@ _MARKS_TABLE = """CREATE TABLE IF NOT EXISTS presentation_privacy_marks (
 #: panel's consumers stand after it — the
 #: observations panel before the workers panel,
 #: whose source view stands on it (GR #2551, the
-#: workers leg), and the composed state last over
+#: workers leg); the movements panel before the
+#: conditions panel, whose arms stand on it
+#: (GR #2617); and the composed state last over
 #: all, as its dependency has always stood.
 PANELS: tuple[tuple[str, str, str], ...] = (
     ("presentation_surface_observations",
@@ -178,6 +180,13 @@ PANELS: tuple[tuple[str, str, str], ...] = (
         ("standing_worktree_entries", "id"),
         ("standing_figures", "flag"),
         ("standing_relations", "id"),
+        # The movements panel (GR #2617): the
+        # movements derivation prepared, standing
+        # before the conditions panel whose arms
+        # read it — every worker stands in it, as
+        # in its source view, the finished and
+        # died among them.
+        ("standing_worker_movements", "worker_id"),
         ("standing_conditions", 'condition, "table", row_id'),
         ("standing_corrections", "id"),
         ("standing_relay_entries", "id"),
@@ -266,27 +275,48 @@ def _panel_act(name: str, source: str, key: str) -> tuple[str, ...]:
     return (_matview(name, source, key),)
 
 
-#: The two views that stand on a prepared panel
-#: (GR #2551, the workers leg): the current set
-#: reads the prepared observations panel, and the
-#: doors axis reads the current set — so their
-#: acts stand after the observations panel's act,
-#: as the composition's act stands after the
-#: panels it reads.
+#: The views that stand on a prepared panel, in
+#: two tiers (GR #2551, the workers leg; GR
+#: #2617): the current set reads the prepared
+#: observations panel, so its act stands after
+#: that panel's act; the doors axis and the
+#: conditions view stand on the prepared workers
+#: and movements panels, so their acts stand
+#: after those panels' acts — as the
+#: composition's act stands after the panels it
+#: reads.
 _PANEL_STANDING_VIEWS: tuple[str, ...] = (
     "standing_current_workers",
+)
+
+_PANEL_STANDING_VIEWS_ON_PREPARED: tuple[str, ...] = (
     "standing_doors",
+    "standing_conditions",
+)
+
+
+#: The panels whose builds read a view of the
+#: second tier: their acts stand after those
+#: views' acts — behind the panels the views
+#: themselves stand on, one tier further down.
+_PANELS_BEHIND_STANDING_VIEWS: tuple[str, ...] = (
+    "presentation_doors",
+    "presentation_conditions",
 )
 
 
 #: The read layer's acts, in standing order: the
 #: notification machinery, the refresh's record,
-#: the panel views — the current set and the doors
-#: axis standing after the observations panel they
-#: read, in their own acts — the prepared panels
-#: one per act, the one-read composition standing
-#: on them, and the composition's own panel last —
-#: each statement its own act. A view's place is
+#: the panel views — the current set standing
+#: after the observations panel it reads, the
+#: doors axis and the conditions view standing
+#: after the workers and movements panels they
+#: read, in their own acts, and the doors and
+#: conditions panels behind them — the prepared
+#: panels one per act, the one-read composition
+#: standing on them, and the composition's own
+#: panel last — each statement its own act. A
+#: view's place is
 #: its dependency's (GR #2551): a view that reads
 #: a panel stands after the panel, on a fresh
 #: database as on a standing one, as the
@@ -326,6 +356,7 @@ READ_ACTS: tuple[tuple[str, ...], ...] = (
         (sql,)
         for name, sql in _PANEL_VIEWS
         if name not in _PANEL_STANDING_VIEWS
+        and name not in _PANEL_STANDING_VIEWS_ON_PREPARED
     )
     + tuple(
         _panel_act(name, source, key)
@@ -344,6 +375,17 @@ READ_ACTS: tuple[tuple[str, ...], ...] = (
             "presentation_state",
             "presentation_surface_observations",
         )
+        and name not in _PANELS_BEHIND_STANDING_VIEWS
+    )
+    + tuple(
+        (sql,)
+        for name, sql in _PANEL_VIEWS
+        if name in _PANEL_STANDING_VIEWS_ON_PREPARED
+    )
+    + tuple(
+        _panel_act(name, source, key)
+        for name, source, key in PANELS
+        if name in _PANELS_BEHIND_STANDING_VIEWS
     )
     + ((STANDING_STATE_VIEW,),)
     + tuple(
