@@ -23,7 +23,15 @@ correction, and it is setup material, not a shape's
 form: Bot does not get the database — a cloud surface
 is not handed the layer's DSN for its vault; its
 channels are the signed routes, the serve's routes
-and the relay. **Chat-only:** the surface cannot write
+and the relay. What forms this shape's reach may
+take beyond the signed routes stands open as
+design, its candidates the direct forms: public
+read routes on the database's face, and
+communication by writing to the database itself —
+neither needing the password-bearing connection
+string in anyone's hands, a surface's credential
+being its signing key or a scoped role of its own.
+**Chat-only:** the surface cannot write
 the repository at all; its work moves by the Author's
 hand. Each shape's ingress, egress, wake, and
 identity forms stand in its protocol path

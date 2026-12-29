@@ -52,7 +52,19 @@ setup material, from a 2026-12-28 correction, and it
 is setup material, not architecture**: Bot does not
 get the database — a cloud surface is not handed the
 layer's DSN for its vault; its channels are the
-signed routes, the serve's routes and the relay. A
+signed routes, the serve's routes and the relay.
+**What forms a surface's reach may take beyond the
+signed routes stands open as design.** The direct
+forms stand as the question's candidates: public
+read routes on the database's face, and
+communication by writing to the database itself —
+the layer's own center, the writes standing as the
+triggers, a surface's POST that write one hop
+removed. Neither needs the password-bearing
+connection string in anyone's hands: a surface's
+credential is its signing key, or a scoped role of
+its own (the house's `gameright_admin` role the
+standing precedent). A
 difference on the surface's side is its design working,
 not a second dialect of the layer's side. The local
 form stands in the Surface Monitor piece; the cloud
