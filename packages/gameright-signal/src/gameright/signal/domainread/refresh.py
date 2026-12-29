@@ -422,7 +422,11 @@ def _refresh_scope(db, keys: list) -> list:
     — read from the database's own dependency graph,
     above — is among the keys, and the composed state
     stands in it when any panel does, its composition
-    reading the panels themselves. The whole set
+    reading the panels themselves. A panel that does
+    not stand at the refresh's moment stands in every
+    scope — the graph cannot speak for it, and the
+    refresh's attempt is what draws the database's
+    deferral (GR #1891). The whole set
     stands in the scope, exactly as the refresh ran
     before the scoping, when no keys are named, when
     a key names no notified table (the marks a stand
@@ -446,7 +450,16 @@ def _refresh_scope(db, keys: list) -> list:
             # back; the whole set is the scope either way
         return whole
     keyset = set(keys)
+    covered = {panel for panel, _ in rows}
     reached = {panel for panel, table in rows if table in keyset}
+    # A panel the graph does not cover does not stand
+    # at this moment — the re-application's gap a
+    # cycle in flight meets (GR #1891): its inputs
+    # cannot be read from a graph it is absent from,
+    # so it stands in every scope, the refresh
+    # attempts it, and the database's deferral keeps
+    # the cycle's keys standing for the retry.
+    reached |= {name for name in whole if name not in covered}
     if not reached:
         return []
     reached.add("presentation_state")
