@@ -277,27 +277,23 @@ host that already runs it — the Author's direction (2026-12-17):
 "we can make the postgres an optional setup and leave our SQLite
 implementation as an option."
 
-**The naming is the journal reference itself.** Wherever a
-deployment names its journal — `deployment.json`'s `journal`
-entry, or `--journal` — a filesystem path names the file stores
-(SQLite by suffix, JSONL otherwise) and a Postgres DSN — a
-`postgres://` URI, or a keyword conninfo (`host=… dbname=…`) —
-names the Postgres store (`gameright.signal.journal_postgres`).
+**The naming is the domain layer's own.** A deployment names
+its database — the domain layer's home — by its Postgres DSN:
+a `postgres://` URI, or a keyword conninfo (`host=… dbname=…`).
 Setup names it directly:
 
 ```
-gameright signal setup --root <dir> --journal-backend postgres \
-    --journal-dsn postgres://user:pass@host:5432/dbname
+gameright signal setup --root <dir> --domain-init \
+    --domain-dsn postgres://user:pass@host:5432/dbname
 ```
 
 The DSN may instead come from the `GAMERIGHT_DOMAIN_DSN`
 environment variable, so it need not ride a command line. It is
 written to `deployment.json` — the deployment's own private
 configuration, where its webhook secret already stands — under
-the key of the layer it homes: `journal` for a journal
-deployment, `domain` for a deployment declaring the domain
-layer (GR #1837). It is never printed: setup's output shows
-the DSN with its password masked. The driver is psycopg 3, an optional extra
+`domain`, the key of the layer it homes (GR #1837). It is never
+printed: setup's output shows the DSN with its password masked.
+The driver is psycopg 3, an optional extra
 (`pip install 'gameright-signal[postgres]'`); the package imports
 and runs without it, and opening a DSN without the driver names
 the cure.

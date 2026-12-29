@@ -26,7 +26,7 @@ def register_status_pr_verify(registry: Registry) -> None:
                 ),
                 Arg(
                     "serve",
-                    help="The signal serve's URL: ask it for the verdict composed from the journal (issue #1698), instead of handing reads. Names its PR with --repo and --pr. Omit it and the door is derived from the surface's enrollment in the chain (issue #1812) whenever the ask names --repo/--pr or names nothing.",
+                    help="The signal serve's URL: ask it for the verdict composed from the layer's record (issue #1698), instead of handing reads. Names its PR with --repo and --pr. Omit it and the door is derived from the surface's enrollment in the chain (issue #1812) whenever the ask names --repo/--pr or names nothing.",
                 ),
                 Arg(
                     "repo",

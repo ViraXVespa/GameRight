@@ -78,13 +78,13 @@ class SetupDeclarationsPostgresTests(unittest.TestCase):
         # declares its own.
         root = self.tmp_path / "deployment"
         found = run_setup(str(root), [R], [],
-                          journal_dsn=self.dsn, domain_init=True)
+                          domain_dsn=self.dsn, domain_init=True)
         assert found.fields["agents"] == []
         config = load_deployment(str(root))
         assert config["display_tz"] == "UTC" and config["flag_receiver"] == "flag-desk"
         root2 = self.tmp_path / "deployment2"
         run_setup(str(root2), [R], ["muse"], display_tz="America/Chicago", flag_receiver="review-desk",
-                  journal_dsn=self.dsn, domain_init=True)
+                  domain_dsn=self.dsn, domain_init=True)
         config2 = load_deployment(str(root2))
         assert config2["display_tz"] == "America/Chicago"
         assert config2["flag_receiver"] == "review-desk"

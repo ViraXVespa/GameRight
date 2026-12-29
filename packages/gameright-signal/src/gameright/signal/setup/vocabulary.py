@@ -12,7 +12,7 @@ from ..journal import journal_backend_for
 #: the variable carries the domain name (GR #1837); it carried
 #: the journal's name while the domain layer's database stood
 #: declared as a journal. Setup reads it only when no
-#: --journal-dsn is given.
+#: --domain-dsn is given.
 DSN_ENV = "GAMERIGHT_DOMAIN_DSN"
 
 
