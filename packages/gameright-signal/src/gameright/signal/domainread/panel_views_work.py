@@ -259,6 +259,25 @@ LEFT JOIN LATERAL (
         # door: a worker carrying no door stands
         # ungrouped, the absence stated, not papered
         # over, in the design of record's form.
+        #
+        # The observation member stands on the
+        # prepared observations panel (GR #2551, the
+        # workers leg): both branches join
+        # presentation_surface_observations, never
+        # the observations view, so the Monitor's
+        # derivation — the lateral probes per
+        # observed worker over the observations
+        # table — stands paid once, in its own
+        # panel, in the cycle that prepared it, and
+        # this view reads the prepared rows, as the
+        # composed state reads the panels. The
+        # panel's generation is the cycle's own: an
+        # observations key scopes both panels into
+        # a cycle, and the observations panel
+        # stands first in it (the panels' order in
+        # panels.py), so the rows this view reads
+        # in a refresh are the rows that cycle
+        # prepared.
         "standing_current_workers",
         """CREATE OR REPLACE VIEW standing_current_workers AS
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
@@ -272,7 +291,7 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        so.current_act_at AS current_act_at,
        w.alive, w.last_seen, w.door
 FROM standing_workers w
-LEFT JOIN standing_surface_observations so
+LEFT JOIN presentation_surface_observations so
   ON so.worker = w.name
 WHERE w.standing <> 'finished'
 UNION ALL
@@ -283,7 +302,7 @@ SELECT NULL, so.worker, '', 'open',
        so.last_movement_at, NULL, NULL,
        true, so.state, so.current_act, so.current_act_at,
        NULL, NULL, NULL
-FROM standing_surface_observations so
+FROM presentation_surface_observations so
 LEFT JOIN workers d
   ON d.name = so.desk AND d.kind = 'desk'
 WHERE so.state <> 'finished'

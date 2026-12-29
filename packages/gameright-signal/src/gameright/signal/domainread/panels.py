@@ -145,7 +145,15 @@ _MARKS_TABLE = """CREATE TABLE IF NOT EXISTS presentation_privacy_marks (
 #: view's name, the view it prepares, and the column
 #: its unique index stands on — the index a concurrent
 #: refresh requires, on a real column of the view.
+#: The order is the order a cycle refreshes in: a
+#: panel's consumers stand after it — the
+#: observations panel before the workers panel,
+#: whose source view stands on it (GR #2551, the
+#: workers leg), and the composed state last over
+#: all, as its dependency has always stood.
 PANELS: tuple[tuple[str, str, str], ...] = (
+    ("presentation_surface_observations",
+     "standing_surface_observations", "worker"),
     # The workers panel prepares the current set
     # (GR #1843), not the whole by-id composition:
     # its name stands in the standing form while its
@@ -170,7 +178,6 @@ PANELS: tuple[tuple[str, str, str], ...] = (
         ("standing_corrections", "id"),
         ("standing_relay_entries", "id"),
         ("standing_wake_entries", "id"),
-        ("standing_surface_observations", "worker"),
     )
 ) + (("presentation_state", "standing_state", "panel"),)
 
@@ -255,15 +262,32 @@ def _panel_act(name: str, source: str, key: str) -> tuple[str, ...]:
     return (_matview(name, source, key),)
 
 
+#: The two views that stand on a prepared panel
+#: (GR #2551, the workers leg): the current set
+#: reads the prepared observations panel, and the
+#: doors axis reads the current set — so their
+#: acts stand after the observations panel's act,
+#: as the composition's act stands after the
+#: panels it reads.
+_PANEL_STANDING_VIEWS: tuple[str, ...] = (
+    "standing_current_workers",
+    "standing_doors",
+)
+
+
 #: The read layer's acts, in standing order: the
-#: notification machinery, the panel views, the
-#: refresh's record, the prepared panels one per
-#: act, the one-read composition standing on them,
-#: and the composition's own panel last — each
-#: statement its own act. The composition's place is
-#: its dependency's (GR #2551): it reads the panels,
-#: so the panels stand before it, on a fresh
-#: database as on a standing one. The statements are
+#: notification machinery, the refresh's record,
+#: the panel views — the current set and the doors
+#: axis standing after the observations panel they
+#: read, in their own acts — the prepared panels
+#: one per act, the one-read composition standing
+#: on them, and the composition's own panel last —
+#: each statement its own act. A view's place is
+#: its dependency's (GR #2551): a view that reads
+#: a panel stands after the panel, on a fresh
+#: database as on a standing one, as the
+#: composition's place has always stood after the
+#: panels'. The statements are
 #: idempotent re-statements, as the schema's own
 #: are — a materialized view stands as first built
 #: (it has no OR REPLACE form), its definition the
@@ -294,11 +318,28 @@ READ_ACTS: tuple[tuple[str, ...], ...] = (
     ((_NOTIFY_FUNCTION,),)
     + tuple((_notify_trigger(table),) for table in NOTIFIED_TABLES)
     + ((_REFRESH_TABLE, _PUBLIC_STATE_TABLE, _MARKS_TABLE),)
-    + tuple((sql,) for _, sql in _PANEL_VIEWS)
+    + tuple(
+        (sql,)
+        for name, sql in _PANEL_VIEWS
+        if name not in _PANEL_STANDING_VIEWS
+    )
     + tuple(
         _panel_act(name, source, key)
         for name, source, key in PANELS
-        if name != "presentation_state"
+        if name == "presentation_surface_observations"
+    )
+    + tuple(
+        (sql,)
+        for name, sql in _PANEL_VIEWS
+        if name in _PANEL_STANDING_VIEWS
+    )
+    + tuple(
+        _panel_act(name, source, key)
+        for name, source, key in PANELS
+        if name not in (
+            "presentation_state",
+            "presentation_surface_observations",
+        )
     )
     + ((STANDING_STATE_VIEW,),)
     + tuple(
