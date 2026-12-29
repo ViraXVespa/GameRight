@@ -1,5 +1,10 @@
 ## The claim act: `gameright status claim`
 
+The worked walk of claiming — both board forms, the steps
+in order, the defect forms — stands in
+[practice/claiming.md](../practice/claiming.md); this page
+is the command's manual.
+
 The ledger reads the §3 grammar; this command performs
 it. `gameright status claim --repo owner/name
 --issue N --agent NAME` performs the claim act on one
