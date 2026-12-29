@@ -234,7 +234,7 @@ class IssueReportTests(TreeCase):
         self.assertNotIn("#11", badge_text(rm))
 
     def test_list_shows_the_issue(self):
-        found = self.roadmap("list")
+        found = self.roadmap("list", all=True)
         self.assertEqual(found.status, "PASS")
         text = "\n".join(found.lines)
         self.assertIn("claimed-piece — Claimed piece (in-progress) — #11", text)

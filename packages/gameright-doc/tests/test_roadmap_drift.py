@@ -43,7 +43,7 @@ class DriftReadTests(TreeCase):
         gh.labelled["milestone:M1"].append(
             gh_issue(99, "OPEN", ["milestone:M1"], "Stray")
         )
-        found = self.run_issues(gh)
+        found = self.run_issues(gh, all=True)
         self.assertEqual(found.status, "FAIL")
         text = "\n".join(found.lines)
         self.assertIn("issue #99 (Stray) carries milestone:M1", text)
@@ -54,7 +54,7 @@ class DriftReadTests(TreeCase):
         gh.labelled["milestone:M1"].append(
             gh_issue(98, "OPEN", ["milestone:M1", "milestone:M9"], "Far future")
         )
-        found = self.run_issues(gh)
+        found = self.run_issues(gh, all=True)
         self.assertEqual(found.status, "FAIL")
         self.assertIn("milestone:M9, a milestone the roadmap does not declare",
                       "\n".join(found.lines))
@@ -66,7 +66,7 @@ class DriftReadTests(TreeCase):
             gh_issue(12, "CLOSED", ["milestone:M1"], "Done")
         ]
         gh.views[11] = gh_issue(11, "OPEN", [], "Claimed")
-        found = self.run_issues(gh)
+        found = self.run_issues(gh, all=True)
         self.assertEqual(found.status, "FAIL")
         self.assertIn(
             "item claimed-piece names issue #11, which does not carry "
@@ -82,7 +82,7 @@ class DriftReadTests(TreeCase):
         gh.labelled["milestone:M2"] = [
             gh_issue(11, "OPEN", ["milestone:M2"], "Claimed")
         ]
-        found = self.run_issues(gh)
+        found = self.run_issues(gh, all=True)
         self.assertEqual(found.status, "FAIL")
         self.assertIn(
             "which carries milestone:M2 but not milestone:M1",
@@ -94,7 +94,7 @@ class DriftReadTests(TreeCase):
         gh.labelled["milestone:M1"][0] = gh_issue(
             11, "CLOSED", ["milestone:M1"], "Claimed"
         )
-        found = self.run_issues(gh)
+        found = self.run_issues(gh, all=True)
         self.assertEqual(found.status, "FAIL")
         self.assertIn(
             "issue #11 is closed, so item claimed-piece derives done, "
@@ -106,7 +106,7 @@ class DriftReadTests(TreeCase):
         gh = clean_gh()
         gh.labelled["milestone:M1"][1] = gh_issue(
             12, "OPEN", ["milestone:M1"], "Done")
-        found = self.run_issues(gh)
+        found = self.run_issues(gh, all=True)
         self.assertEqual(found.status, "FAIL")
         self.assertIn(
             "item done-piece derives not-done from issue #12, "
@@ -117,7 +117,7 @@ class DriftReadTests(TreeCase):
     def test_pen_item_whose_issue_carries_a_label_drifts(self):
         gh = clean_gh()
         gh.views[13] = gh_issue(13, "OPEN", ["milestone:M1"], "Pen")
-        found = self.run_issues(gh)
+        found = self.run_issues(gh, all=True)
         self.assertEqual(found.status, "FAIL")
         self.assertIn(
             "issue #13 carries milestone:M1 but item pen-piece sits in "
@@ -128,7 +128,7 @@ class DriftReadTests(TreeCase):
     def test_named_issue_that_cannot_be_read_drifts(self):
         gh = clean_gh()
         gh.views = {}
-        found = self.run_issues(gh)
+        found = self.run_issues(gh, all=True)
         self.assertEqual(found.status, "FAIL")
         self.assertIn(
             "item pen-piece names issue #13, which could not be read",
