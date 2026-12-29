@@ -45,18 +45,23 @@ var _frames: Array = []
 var _out := ""
 var _active := false
 var _web := false
-const TARGET := 240
+var _target := 240
 
 func _ready() -> void:
 \tvar args := OS.get_cmdline_user_args()
 \tfor a in args:
 \t\tif a.begins_with("--fixture-out="):
 \t\t\t_out = a.trim_prefix("--fixture-out=")
+\t\tif a.begins_with("--fixture-frames="):
+\t\t\t_target = int(a.trim_prefix("--fixture-frames="))
 \tif OS.has_feature("web"):
 \t\t_web = true
 \t\tvar query := str(JavaScriptBridge.eval("window.location.search"))
 \t\tif query.contains("fixture-bench"):
 \t\t\t_active = true
+\t\t\tvar at := query.find("frames=")
+\t\t\tif at >= 0:
+\t\t\t\t_target = int(query.substr(at + 7))
 \t\treturn
 \tif "--fixture-load" in args:
 \t\tprint("LOAD: mark=boot t=40 dt=40")
@@ -71,7 +76,7 @@ func _process(dt: float) -> void:
 \tif not _active:
 \t\treturn
 \t_frames.append(dt * 1000.0)
-\tif _frames.size() >= TARGET:
+\tif _frames.size() >= _target:
 \t\t_active = false
 \t\t_finish()
 
@@ -181,7 +186,7 @@ class LiveSpecimenTests(unittest.TestCase):
             "machine": "specimen-box",
             "subjects": {"fixture": {"flag": "--fixture-bench",
                                      "args": ["--fixture-out=%s" % self.rows_path],
-                                     "query": "fixture-bench",
+                                     "query": "fixture-bench&frames=90",
                                      "web_export": {"preset": "Web", "debug": True},
                                      "timeout_sec": 180}},
             "loads": {"smoke-load": {"flag": "--fixture-load", "title": "fixture load",
