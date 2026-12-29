@@ -29,7 +29,7 @@ def _protocol_index(plan: _Plan) -> str:
         ("protocol/surface-cloud.md", "The Cloud / Bot surface path", "open"),
         ("protocol/surface-web.md", "The Web surface path", "open"),
         ("protocol/web-phases.md", "The Web phases", "open"),
-        ("protocol/prove.md", "The proof standard: the cheapest check that can falsify the claim", "open"),
+        ("protocol/prove.md", "The proof standard: the cheapest check that would fail if the claim were wrong", "open"),
         ("protocol/tools.md", "The tool facade: jobs, starting tools, ownership", "open"),
         ("protocol/doc-library.md", "Scripted document edits: the editors, idempotence, refusal before write", "open"),
         ("protocol/release.md", "The release procedure, on GameRight's changelog scheme", "open"),

@@ -9,6 +9,7 @@ jobs:
   selection-modes-and-run-plan: docs/prove/affected-tests-modes-and-run-plan.md
   selection-shards-and-standing-verdicts: docs/prove/affected-tests-shards-and-standing-verdicts.md
   cases: docs/prove/cases.md
+  recipes: docs/prove/recipes.md
   platform: docs/prove/platform.md
   triage: docs/prove/triage.md
   ruleset: docs/prove/ruleset.md
