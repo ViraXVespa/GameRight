@@ -32,6 +32,17 @@ from __future__ import annotations
   stamped as derived entries with their ground — the
   record curing itself in the write side's own form,
   not in any reader.
+- the verdict lag's derived record (GR #2535):
+  where a pull request's own carriage lags — its
+  head never landed, its merge movement never
+  landed behind a settled green, or no row stands
+  at all — the verdict composition's bound names
+  the lag and the serve re-reads the pull request
+  live once; the re-read's record lands here,
+  through the standing upsert in the record's own
+  shape, guarded to the lagging shape the read
+  judged — the record curing itself whole, on the
+  staleness cure's form.
 - a merged ``pull_request`` delivery — the landing's
   entries into verification (GR #1579): one
   ``issue_verifications`` row per card the record
@@ -193,6 +204,49 @@ class GitHubPullWrites:
         )
         self._note("pull_requests", pr_id, f"{repo}#{number}")
         return ["pull_request.checks.derived"]
+
+    def land_derived_pull(self, repo: str, number: int,
+                          record: dict, at: float) -> list[str]:
+        """The verdict lag's cure write (GR #2535):
+        the live re-read's record for a pull request
+        whose row lags — headless past the bound,
+        settled green standing open past it, or no
+        row standing at all — landed through the
+        standing upsert, in the record's own shape,
+        so the layer's record cures itself and every
+        later verdict composes from the cured record
+        instead of re-paying the lag. The landing is
+        guarded to the lagging shape the read judged:
+        a row standing with its head carried and its
+        state settled takes no derived write — its
+        own deliveries carry it, and a derived write
+        over it would be a second carriage of a fact
+        that stands. A record naming another number
+        lands nothing: nothing here fabricates a
+        fact, and the record landed is the board's
+        own word for the pull request the read
+        named."""
+        return self._transact(
+            lambda: self._land_derived_pull(
+                repo, number, record, at))
+
+    def _land_derived_pull(self, repo: str, number: int,
+                           record: dict, at: float) -> list[str]:
+        if int(record.get("number") or 0) != int(number):
+            return []
+        owner, _, name = repo.partition("/")
+        row = self.db.execute(
+            "SELECT p.head, p.state FROM pull_requests p"
+            " JOIN repositories r ON r.id = p.repository_id"
+            " WHERE r.owner = %s AND r.name = %s AND p.number = %s",
+            (owner, name, number)).fetchone()
+        if row is not None and str(row[0] or "") != "" \
+                and str(row[1] or "") != "open":
+            return []
+        repo_id = ensure_repository(self.db, repo)
+        pr_id = upsert_pull_request(self.db, repo_id, record)
+        self._note("pull_requests", pr_id, f"{repo}#{number}")
+        return ["pull_request.derived"]
 
     def _gh_check_run(self, config, payload, observed_at) -> list[str]:
         run = payload.get("check_run") or {}

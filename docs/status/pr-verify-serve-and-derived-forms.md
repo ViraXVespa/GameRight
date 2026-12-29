@@ -56,6 +56,36 @@ completion in the ordinary course. The seat's
 route does not change: serve first, the one-read
 fallback where the serve is genuinely unreachable.
 
+The pull request's own carriage carries the same
+lag in three further shapes, and the layer cures
+it the same way (issue #2535): a row that names no
+head (the head-carrying delivery never landed —
+the row reads `unknown` however long it stands),
+a pull request the layer holds no row for at all,
+and a row whose verdict stands settled green while
+its state still reads open (the merge movement
+never landed, so the landing never confirms). Past
+the lag bound — 10 minutes from the row's first
+standing movement for the headless shape, 10
+minutes from the settlement for the state shape,
+and no bound for the absent row, where the read
+itself is the asking — the serve re-reads that one
+pull request live once, through the standing live
+route, and lands the record as a derived record
+through the standing upsert, guarded to the
+lagging shape the read judged; the verdict then
+composes again from the cured record, and the
+answer's lines name the cure. A failed live read
+leaves the composed verdict untouched. The cure
+fires once per lag: the landed record carries the
+head and the state as they stand, so the next
+reader composes from the record itself. A verdict
+that carries the cure's line is a cured verdict; a
+verdict without one is the record's own word at
+the read's moment — the answer states which, so a
+reader never has to guess how fresh the record
+behind a verdict stands.
+
 The reason lines are the door's own read of the
 source it already holds (issue #1842). The journal's
 run set carries the reduced facts — name, status,

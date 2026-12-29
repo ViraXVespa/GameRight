@@ -17,6 +17,27 @@ MERGED_ENRICH_WINDOW_SECONDS = 7 * 24 * 3600
 
 
 class PullReads:
+    def pull_for(self, repo: str, number: int) -> dict | None:
+        """One PR's record, read live (GR #2535): the
+        REST single-pull form — the record the write
+        side's upsert consumes whole (its head, its
+        state, the merge moment, the draft and arming
+        standings, its own stamps) — read for exactly
+        the PR whose verdict the layer's record could
+        not settle. The verdict lag's cure is its
+        caller: it re-reads the one PR the composition
+        named, never a board. A failed read returns
+        None: the cure degrades to the record's own
+        word, and no verdict is ever composed over an
+        unread PR."""
+        try:
+            row = self._json(
+                ["api", f"repos/{repo}/pulls/{number}"]
+            )
+        except Exception:
+            return None
+        return row if isinstance(row, dict) else None
+
     def _pr_view(self, repo: str, number: int) -> dict | None:
         """One PR's enrichment read — the fields the REST list
         does not carry. A failed read returns None: the PR's
