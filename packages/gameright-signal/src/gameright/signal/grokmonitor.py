@@ -26,6 +26,13 @@ pointed at the surface's session store and the
 domain connection its deployment carries; this
 module is the form that act stands, in the package,
 so the act is a configuration and not a composition.
+
+Where the deployment names its emissions file, the
+runner carries the runtime intake over it as well
+(GR #2340): the reported movements — a wrapper's
+started and finished emissions — land on the domain
+through the same cycle that derives the store's, so
+one standing process lands both feeds.
 """
 
 from __future__ import annotations
@@ -39,6 +46,8 @@ from pathlib import Path
 # the Monitor shares the session source's stated forms.
 from .agentfeed import _load_watchdog, accelerator_standing
 from .domainmonitor import build_grok_monitor
+from .domainruntime import DomainRuntimeIntake
+from .runtimeadapter import RuntimeAdapter
 
 __all__ = ["GrokMonitorRunner", "build_grok_runner"]
 
@@ -57,8 +66,9 @@ class GrokMonitorRunner:
     def __init__(self, monitor, *, cursor_path=None,
                  backstop_seconds=120.0, settle_seconds=1.0,
                  max_wait_seconds=5.0, log=print,
-                 on_cycle_error=None):
+                 on_cycle_error=None, intake=None):
         self.monitor = monitor
+        self.intake = intake
         self.cursor_path = Path(cursor_path) if cursor_path else None
         self.backstop_seconds = float(backstop_seconds)
         self.settle_seconds = float(settle_seconds)
@@ -73,9 +83,14 @@ class GrokMonitorRunner:
     def cycle(self) -> int:
         """One derivation cycle over the whole store:
         the movements land through the monitor's sink,
-        and the frontier persists. Returns the movements
-        derived."""
+        and the frontier persists. Where an emissions
+        intake stands (GR #2340), its poll runs beside
+        the monitor's: the runtime's reported movements
+        land through the domain writer in the same
+        cycle. Returns the movements derived."""
         events = self.monitor.poll(time.time())
+        if self.intake is not None:
+            self.intake.poll(time.time())
         self.cycles += 1
         self._persist()
         return len(events)
@@ -163,14 +178,23 @@ class GrokMonitorRunner:
 
 
 def build_grok_runner(db, root, *, cursor_path=None,
-                      sub_contacts=None, **runner_form):
+                      sub_contacts=None, emissions_path=None,
+                      **runner_form):
     """The runner standing over the Grok session store
     at ``root``, its movements landing through the
     domain sink on ``db``: ``build_grok_monitor`` under
     the runner form, with the frontier the deployment's
     standing place already carries handed back where
     one stands — the whole of what a deployment's act
-    composes."""
+    composes. Where ``emissions_path`` names the
+    deployment's emissions file (GR #2340), the runner
+    also carries the runtime intake over that file:
+    each cycle polls it beside the store, and the
+    reported movements land on the domain in the same
+    act. The intake's first poll is its baseline, as
+    every adapter's is — the file's standing history is
+    not re-reported; the movements that land are the
+    ones emitted after the runner first stands."""
     cursor = None
     if cursor_path and Path(cursor_path).is_file():
         try:
@@ -181,5 +205,10 @@ def build_grok_runner(db, root, *, cursor_path=None,
             # nothing; the baseline re-read is the form
     monitor = build_grok_monitor(
         db, root, sub_contacts=sub_contacts, cursor=cursor)
+    intake = None
+    if emissions_path:
+        intake = DomainRuntimeIntake(
+            db, RuntimeAdapter(emissions_path=str(emissions_path)))
     return GrokMonitorRunner(
-        monitor, cursor_path=cursor_path, **runner_form)
+        monitor, cursor_path=cursor_path, intake=intake,
+        **runner_form)
