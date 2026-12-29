@@ -258,7 +258,12 @@ FROM (
             SELECT max(NULLIF(e.value ->> 'updated_at',
                               '')::timestamptz)
                        AS last_fact
-            FROM jsonb_each(p.checks) AS e
+            FROM jsonb_each(p.checks) AS n
+            CROSS JOIN LATERAL jsonb_each(
+                CASE WHEN jsonb_typeof(n.value) = 'object'
+                          AND n.value ? 'state'
+                     THEN jsonb_build_object('', n.value)
+                     ELSE n.value END) AS e
         ) facts ON true
         WHERE p.state = 'open'
           AND r.owner = 'ViraXVespa'
