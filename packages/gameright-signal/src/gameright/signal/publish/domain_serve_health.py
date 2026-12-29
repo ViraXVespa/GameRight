@@ -112,12 +112,15 @@ class DomainServeHealth:
 
         The figures are the standing figures the
         monitors state (GR #1818, the truth pass): the
-        workers standing open, and the desks of the
-        layer's declared desk set standing among them
-        (GR #2669) — the rows of kind ``desk``, the set
-        the assignments name, which is the same set
-        the page's own counts bind (GR #2008: the
-        standing set). The record's desk set is
+        workers of the open set (GR #2680) — a standing
+        row that is placed, not stale, and under no
+        open flag stop, the same set the page's own
+        counts state in both of the bar's binds — and
+        the desks of the layer's declared desk set
+        standing among them (GR #2669) — the rows of
+        kind ``desk``, the set the assignments name,
+        which is the same set the page's own counts
+        bind (GR #2008: the standing set). The record's desk set is
         declared, not derived from activity
         (GR #1436): the figure counts the desk rows
         themselves, never a census of the root names
@@ -134,13 +137,21 @@ class DomainServeHealth:
                     if row.get("standing") == "open"]
         desks = sum(1 for row in standing
                     if row.get("kind") == "desk")
+        stopped = {row.get("worker_id")
+                   for row in state.get("flag_stops") or []
+                   if row.get("open")}
+        open_set = [row for row in standing
+                    if row.get("id") is not None
+                    and row.get("desk_name")
+                    and row.get("stale") is not True
+                    and row.get("id") not in stopped]
         try:
             db = self._connect()
             try:
                 db.execute(
                     "INSERT INTO samples (at, viewers, desks, workers,"
                     " users) VALUES (to_timestamp(%s), %s, %s, %s, %s)",
-                    (at, viewers, desks, len(standing), viewers))
+                    (at, viewers, desks, len(open_set), viewers))
                 db.commit()
             finally:
                 db.close()

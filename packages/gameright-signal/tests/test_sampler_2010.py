@@ -49,15 +49,15 @@ def _health(db=None, connect=None):
 
 def _document():
     return {"state": {"workers": [
-        {"standing": "open", "kind": "desk", "parent_id": None,
+        {"id": 1, "standing": "open", "kind": "desk", "parent_id": None,
          "desk_name": "GameRight", "name": "GameRight"},
-        {"standing": "open", "kind": "", "parent_id": 7,
+        {"id": 2, "standing": "open", "kind": "", "parent_id": 7,
          "desk_name": "GameRight", "name": "parented-seat"},
-        {"standing": "open", "kind": "desk", "parent_id": None,
+        {"id": 3, "standing": "open", "kind": "desk", "parent_id": None,
          "desk_name": "DepthDriver", "name": "DepthDriver"},
-        {"standing": "open", "kind": "", "parent_id": None,
+        {"id": 4, "standing": "open", "kind": "", "parent_id": None,
          "desk_name": "own-name-seat", "name": "own-name-seat"},
-        {"standing": "closed", "kind": "", "parent_id": None,
+        {"id": 5, "standing": "closed", "kind": "", "parent_id": None,
          "desk_name": "DepthDriver", "name": "finished-seat"},
     ]}}
 
@@ -80,6 +80,44 @@ class NoteSampleFiguresTests(unittest.TestCase):
         at, viewers, desks, workers, users = db.inserts[0]
         self.assertEqual((desks, workers), (2, 4))
         self.assertEqual((viewers, users), (2, 2))
+
+    def test_the_sample_counts_the_open_set(self):
+        # GR #2680: the workers figure is the open set —
+        # a standing row that is placed, not stale, and
+        # under no open flag stop. Staged in the live
+        # population's shape: beside a desk and a live
+        # seat stand a stale seat, an unplaceable row
+        # (no id, no desk), and a flag-stopped seat. The
+        # standing form counted every standing-open row
+        # (five here); the figure reads two.
+        document = {"state": {
+            "workers": [
+                {"id": 1, "standing": "open", "kind": "desk",
+                 "parent_id": None, "desk_name": "GameRight",
+                 "name": "GameRight", "stale": False},
+                {"id": 2, "standing": "open", "kind": "",
+                 "parent_id": 1, "desk_name": "GameRight",
+                 "name": "live-seat", "stale": False},
+                {"id": 3, "standing": "open", "kind": "",
+                 "parent_id": 1, "desk_name": "GameRight",
+                 "name": "stale-seat", "stale": True},
+                {"id": None, "standing": "open", "kind": "",
+                 "parent_id": None, "desk_name": None,
+                 "name": "unplaceable-row", "stale": False},
+                {"id": 5, "standing": "open", "kind": "",
+                 "parent_id": 1, "desk_name": "GameRight",
+                 "name": "stopped-seat", "stale": False},
+            ],
+            "flag_stops": [
+                {"worker_id": 5, "open": True},
+                {"worker_id": 2, "open": False},
+            ],
+        }}
+        db = _RecordingDb()
+        _health(db).note_sample(1_700_000_000.0, 1, document)
+        self.assertEqual(len(db.inserts), 1)
+        at, viewers, desks, workers, users = db.inserts[0]
+        self.assertEqual((desks, workers), (1, 2))
 
     def test_a_failed_sample_never_raises(self):
         def refused(**kw):

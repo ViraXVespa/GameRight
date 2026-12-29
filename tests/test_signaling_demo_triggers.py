@@ -116,7 +116,11 @@ class SignalingDemoTriggersTests(SignalingPageFixture):
             page)
         self.assertIn("count = prep ? prep.workers : values.workers;",
                       page)
-        self.assertIn("count = prep ? prep.open : views.open.length;",
+        # GR #2680 restates the board bind: the served
+        # figure stands between the prepared count and
+        # the fold's views.
+        self.assertIn("count = prep ? prep.open\n"
+                      "        : (typeof values.board === \"number\"",
                       page)
         self.assertIn('"Open issues"', page)
         self.assertIn('"Recently completed"', page)
