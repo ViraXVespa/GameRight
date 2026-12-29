@@ -197,6 +197,111 @@ class DoorKeyingTests(unittest.TestCase):
         self.assertEqual(always.fields["misses"], [])
 
 
+READERS_DECLARATION = """\
+test_roots: [tests, packages/gameright-alpha/tests, packages/gameright-beta/tests]
+full_triggers: [pyproject.toml, design/affected.yaml]
+always_suites: [tests]
+no_tests: [docs/, *.md]
+readers:
+  "data/feeds.toml": [packages.gameright-alpha.tests.test_gameright_alpha, tests.test_root]
+  "packages/gameright-beta/tests/fixture.toml": [packages.gameright-alpha.tests.test_gameright_alpha]
+"""
+
+
+class ReaderKeyingTests(unittest.TestCase):
+    """The reader keying (issue #2092): a data file's named
+    readers stand as its verdict — the verdict the import
+    graph cannot derive (the file encloses in no package,
+    or in a package whose tests are not its readers) and
+    no door can name (a doorless suite's data keys to the
+    suite itself)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = make_tree(Path(self._tmp.name), READERS_DECLARATION)
+
+    def select(self, files, **kw):
+        return affected(self.root, files_arg=",".join(files), **kw)
+
+    def test_named_readers_select_exactly_themselves(self):
+        found = self.select(["data/feeds.toml"])
+        self.assertFalse(found.fields["full_suite"])
+        self.assertEqual(found.fields["selected"], 2)
+        self.assertTrue(any(
+            line.strip().startswith("packages.gameright-alpha.tests.test_gameright_alpha")
+            and "reader keying" in line
+            for line in found.lines
+        ))
+        self.assertTrue(any(
+            line.strip().startswith("tests.test_root") for line in found.lines
+        ))
+
+    def test_reader_keying_answers_its_file_whole(self):
+        # The fixture stands inside beta's suite, whose door
+        # keying would select beta whole; the readers entry
+        # names alpha's test alone, and the entry answers
+        # the file whole — no widening through the home
+        # suite beside it.
+        found = self.select(["packages/gameright-beta/tests/fixture.toml"])
+        self.assertFalse(found.fields["full_suite"])
+        self.assertEqual(found.fields["selected"], 1)
+        self.assertTrue(any(
+            line.strip().startswith("packages.gameright-alpha.tests.test_gameright_alpha")
+            for line in found.lines
+        ))
+
+    def test_a_reader_naming_no_standing_test_is_refused(self):
+        decl = READERS_DECLARATION.replace("tests.test_root", "tests.test_absent")
+        root = make_tree(Path(self._tmp.name) / "badreader", decl)
+        _decl, problem = load_declaration(root)
+        self.assertNotEqual(problem, "")
+        self.assertIn("test_absent", problem)
+        found = affected(root, files_arg="data/feeds.toml")
+        self.assertEqual(found.status, "FAIL")
+
+
+UNION_DECLARATION = """\
+test_roots: [tests, packages/gameright-alpha/tests, packages/gameright-beta/tests]
+full_triggers: [pyproject.toml, design/affected.yaml]
+always_suites: [tests]
+no_tests: [docs/, *.md]
+paths:
+  "packages/gameright-alpha/src/gameright_alpha/*.py": [beta-door]
+"""
+
+
+class DeclaredKeyingBesideGraphTests(unittest.TestCase):
+    """The declared `paths:` keying stands beside the graph
+    (issue #2189): a changed module its own package's tests
+    reach still selects the suites its declared entries
+    key — the composed registry's defining surfaces are the
+    standing case, judged whole by suites no import edge
+    reaches."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = make_tree(Path(self._tmp.name), UNION_DECLARATION)
+
+    def test_a_reached_module_selects_its_declared_doors_suites_beside_its_own(self):
+        found = affected(
+            self.root,
+            files_arg="packages/gameright-alpha/src/gameright_alpha/core.py",
+            pr=True,
+            suites_out=str(Path(self._tmp.name) / "suites.txt"),
+        )
+        self.assertFalse(found.fields["full_suite"])
+        # Alpha's own test by the graph's reach; beta's
+        # suite whole by the declared entry; the root suite
+        # by the always-run union of the PR form.
+        self.assertEqual(found.fields["suites"], [ALPHA, BETA, "tests"])
+        self.assertTrue(any(
+            "declared keying" in line and "beside the import graph" in line
+            for line in found.lines
+        ))
+
+
 class EmittedRunPlanTests(unittest.TestCase):
     def test_the_generated_surface_carries_the_run_plan(self):
         with tempfile.TemporaryDirectory() as tmp:
