@@ -76,7 +76,7 @@ class VerificationAssignmentCrank:
 
     def test_full_pass_closes_an_open_issue(self):
         self._land()
-        self._outcome(by="verification-sweep")
+        self._record_outcome(by="verification-sweep")
         platform = _Platform({1579: "OPEN"})
         assigned, refused = self._crank(platform)
         self.assertEqual(refused, [])
@@ -98,7 +98,7 @@ class VerificationAssignmentCrank:
 
     def test_full_pass_on_a_closed_issue_comments(self):
         self._land()
-        self._outcome()
+        self._record_outcome()
         platform = _Platform({1579: "CLOSED"})
         assigned, refused = self._crank(platform)
         self.assertEqual(refused, [])
@@ -108,7 +108,7 @@ class VerificationAssignmentCrank:
     def test_partial_pass_comments_and_closes_nothing(self):
         self._land(
             body="Partial: #1579 — the rest stands staged")
-        self._outcome()
+        self._record_outcome()
         platform = _Platform({1579: "OPEN"})
         assigned, refused = self._crank(platform)
         self.assertEqual(refused, [])
@@ -120,7 +120,7 @@ class VerificationAssignmentCrank:
 
     def test_failure_reopens_a_closed_issue(self):
         self._land()
-        self._outcome(
+        self._record_outcome(
             outcome="failed", by="verification-sweep",
             note="the unsorted sweep: door signal's"
                  " regression record #3 stands regressed"
@@ -137,7 +137,7 @@ class VerificationAssignmentCrank:
 
     def test_failure_on_an_open_issue_comments(self):
         self._land()
-        self._outcome(outcome="failed")
+        self._record_outcome(outcome="failed")
         platform = _Platform({1579: "OPEN"})
         assigned, refused = self._crank(platform)
         self.assertEqual(refused, [])
@@ -148,7 +148,7 @@ class VerificationAssignmentCrank:
 
     def test_refused_act_writes_no_row(self):
         self._land()
-        self._outcome(outcome="failed")
+        self._record_outcome(outcome="failed")
         platform = _Platform({1579: "OPEN"})
         platform.refuse = {"comment"}
         assigned, refused = self._crank(platform)
@@ -162,7 +162,7 @@ class VerificationAssignmentCrank:
 
     def test_unanswered_platform_refuses_the_candidate(self):
         self._land()
-        self._outcome()
+        self._record_outcome()
         platform = _Platform({1579: "OPEN"})
         platform.view_refused = True
         assigned, refused = self._crank(platform)

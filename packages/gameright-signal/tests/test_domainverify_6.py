@@ -89,7 +89,7 @@ class VerificationAssignmentPostgresTests(
             _payload("closed", pull_request=self._pr(number, body)))
         self.db.commit()
 
-    def _outcome(self, number=1579, outcome="passed",
+    def _record_outcome(self, number=1579, outcome="passed",
                  by="the desk", note=None):
         row = verifications.record_outcome(
             self.db, self._repo_id(), number, outcome,
@@ -109,7 +109,7 @@ class VerificationAssignmentPostgresTests(
         self._land()
         self.assertEqual(
             verification_assignments.unassigned(self.db), [])
-        self._outcome(
+        self._record_outcome(
             note="the unsorted sweep: door signal's"
                  " regression record #3 stands clean"
                  " since the entry")
@@ -131,7 +131,7 @@ class VerificationAssignmentPostgresTests(
     def test_partial_candidate_carries_its_remainder(self):
         self._land(
             body="Partial: #1579 — the rest stands staged")
-        self._outcome()
+        self._record_outcome()
         rows = verification_assignments.unassigned(self.db)
         self.assertEqual(len(rows), 1)
         self.assertTrue(rows[0][5])
@@ -139,11 +139,11 @@ class VerificationAssignmentPostgresTests(
 
     def test_superseded_outcome_is_never_a_candidate(self):
         self._land()
-        self._outcome(outcome="passed")
+        self._record_outcome(outcome="passed")
         self._merge(2401, body="Closes #1579")
         self.assertEqual(
             verification_assignments.unassigned(self.db), [])
-        self._outcome(outcome="failed")
+        self._record_outcome(outcome="failed")
         rows = verification_assignments.unassigned(self.db)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][7], "failed")
@@ -153,7 +153,7 @@ class VerificationAssignmentPostgresTests(
 
     def test_record_assignment_stands_once(self):
         self._land()
-        self._outcome()
+        self._record_outcome()
         candidate = verification_assignments.unassigned(
             self.db)[0]
         row = verification_assignments.record_assignment(
@@ -179,7 +179,7 @@ class VerificationAssignmentPostgresTests(
 
     def test_record_assignment_refuses_a_foreign_act(self):
         self._land()
-        self._outcome()
+        self._record_outcome()
         candidate = verification_assignments.unassigned(
             self.db)[0]
         with self.assertRaises(ValueError):
@@ -194,9 +194,9 @@ class VerificationAssignmentPostgresTests(
 
     def test_assignments_read_names_each_act(self):
         self._land()
-        self._outcome()
+        self._record_outcome()
         self._land(1580, 2401)
-        self._outcome(1580, outcome="failed")
+        self._record_outcome(1580, outcome="failed")
         for candidate in verification_assignments.unassigned(
                 self.db):
             act = ("closed" if candidate[7] == "passed"
