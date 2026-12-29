@@ -78,16 +78,24 @@ class LandingRunTests(unittest.TestCase):
         self.assertNotIn("workflow", calls)
 
     def test_publish_watch_ignores_an_earlier_releases_run(self):
+        # The bound is sized to the watch's proof: at the 0.2s poll
+        # the watch reads the list several times inside 1s, each read
+        # refusing the earlier run, before the bound expires — the
+        # specimen judges the refusal and the expiry, not the count
+        # of identical re-reads past them (GR #2649).
         run = self._run("--release", "9.9.9",
                         "--notes-file", str(self.tmp / "notes.md"),
                         "--root", str(ROOT),
-                        "--settle-timeout", "3",
+                        "--settle-timeout", "1",
                         env_extra={"FAKE_GH_RUNS_MODE": "old"})
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("SIGNAL: step publish", run.stdout)
         calls = self._calls()
         self.assertIn("git/refs", calls)       # the tag step stood
         self.assertNotIn("release create", calls)  # nothing past publish
+        # the watch polled and kept refusing before it signalled:
+        # its list read stands more than once in the call order
+        self.assertGreaterEqual(calls.count("run list"), 2)
 
     def test_release_form_completes_in_process(self):
         module = _load()
