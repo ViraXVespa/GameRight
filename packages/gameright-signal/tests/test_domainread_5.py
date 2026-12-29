@@ -93,7 +93,13 @@ class DomainReadPostgres_part4:
             (self.desk,),
         )
         self.db.commit()
-        self.db.execute("DROP MATERIALIZED VIEW presentation_workers")
+        # The cascade stands in the drop (GR #2551):
+        # the composition stands on the panels, so a
+        # panel's loss takes the composition and its
+        # panel with it — the shape the re-application
+        # below recomposes whole.
+        self.db.execute(
+            "DROP MATERIALIZED VIEW presentation_workers CASCADE")
         self.db.commit()
         record = None
         for _ in range(50):
