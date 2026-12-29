@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+Two serve-family specimens restated to the standing forms they judge (issue #2551, the samples-series remainder named on that card's landing record). The samples-series specimen (test_domainserve_3) priced the pre-cure refresh's mid-fold snapshot — the fold writes the desk and its seat in two notice batches, and its sample stood at desks 1, workers 1 where the second batch's cycle landed after the read; under the scoped refresh the cycle lands before the read, so the specimen now carries the converged standing set (desks 1, workers 2), its assertions' substance unchanged. The conditions specimen (test_domainread_4) asserted an exhaustive set of eight conditions that predates four standing branches; the set now carries the members the seeded world draws under them — seat-held (issue #2245), pr-undated (issue #2583), open-course-silence (issue #2182), and trigger-never-succeeded (issue #2014) — with the census counts and ground spot-checks in the same form. No product code changes; neither specimen's assertions are weakened.

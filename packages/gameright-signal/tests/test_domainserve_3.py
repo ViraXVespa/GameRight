@@ -167,7 +167,14 @@ class DomainServePostgres_part2:
         # extents — and the answer carries the series
         # read from the samples table beside the
         # document, so the next read's series holds the
-        # first read's point.
+        # first read's point. The fold writes the desk
+        # and its seat in two notice batches; the cycle
+        # this specimen drives lands both before the
+        # read (GR #2551's scoped refresh), so the
+        # sample carries the converged set — desks 1,
+        # workers 2 — not the mid-fold snapshot the
+        # pre-cure refresh left standing at the read
+        # (desks 1, workers 1).
         import psycopg
 
         from gameright.signal import domainread
@@ -197,11 +204,11 @@ class DomainServePostgres_part2:
         self.assertIn("series", answer)
         rows = self.db.execute(
             "SELECT desks, workers FROM samples").fetchall()
-        self.assertEqual(rows, [(1, 1)])
+        self.assertEqual(rows, [(1, 2)])
         status, answer = self._request(
             "GET", "/state", headers=self._auth())
         self.assertEqual(status, 200)
         pts = answer["series"]["pts"]
         self.assertEqual(len(pts), 1)
         self.assertEqual(pts[0]["desks"], 1)
-        self.assertEqual(pts[0]["workers"], 1)
+        self.assertEqual(pts[0]["workers"], 2)
