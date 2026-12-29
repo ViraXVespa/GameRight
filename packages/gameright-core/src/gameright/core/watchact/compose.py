@@ -75,7 +75,15 @@ face with its ground, once per standing ground (the
 pre-composition head and the tip it was judged
 against): the refusal is the exception's signal, the
 point where a hand is genuinely needed, and nothing
-pushes behind it.
+pushes behind it. A merge conflicting only on the
+generated baseline surfaces is no refusal (GR
+#2540): the merge step folds them over the merged
+claims — the standing baseline rule, no side taken
+whole — and the chaining step re-derives the folded
+baselines over the merged tree. And a tip that does
+not stand in the act's checkout refuses under its
+own ground, never as a merge conflict: no merge was
+attempted over it.
 
 The act's limit stands stated, as the landing act's
 does: the consumer's crank record is a cycle's
