@@ -24,3 +24,26 @@ closed by the change that closed it. The skill ships
 unmeasured: it is a deliberate standalone, and whether
 it earns its place is the corpus's question like every
 other skill's.
+
+The eighth bound is the posting's own scoping (issue
+#2748, carried on issue #2692's ledger). A census's
+population is the largest ordinary output a seat
+composes, and composing it whole in one turn spends
+the turn on the composition, leaving the course's
+remaining acts — the landing, the filings, the
+return — exposed to the turn's end. So the population
+is written whole to its course file first, and its
+size is measured before the posting act; what posts
+to the card posts in bounded parts — the digest and
+the section heads on the card, the whole at its file
+home — each part sized to land inside one turn with
+the course's remaining acts still fittable after it.
+No census act composes a monolith in-turn. A seat
+that cannot fit its remainder in the turn it stands
+in posts what stands and closes its turn as a standing
+seat, never as a truncation. The instance stands on
+issue #2748's face: its census seat posted the whole
+pricing as one 16,785-character act and died on
+truncation with its remaining acts unrun — a Census
+protocol defect, on the Author's word, not a seat
+accident.
