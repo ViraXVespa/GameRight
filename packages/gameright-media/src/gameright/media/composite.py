@@ -194,5 +194,5 @@ def composite(ctx) -> tuple[str, dict]:
 
 
 def _fail(ctx, msg: str) -> tuple[str, dict]:
-    ctx.out.append(msg)
+    ctx.out.line(msg)
     return "FAIL", {"problems": 1, "found": 0}

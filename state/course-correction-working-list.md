@@ -10,6 +10,9 @@ sources:
 
 # The working list — the plan's operative surface
 
+Status: current
+Read when: the plan's operative surface: what is being built, who owns it, and where each piece stands
+
 One page: what is being built, who owns it, and how each piece is
 checked by *running* it. Current state only, as read 2026-12-19
 18:14 CST; refreshed the same day in the second-look cure act
@@ -26,12 +29,10 @@ carries 85 steps. The Author's standing order puts the GPU
 pipeline first and the signal page second; this plan's work
 stages behind both.
 
-## Topic pages
-
-| Page | What it answers |
+| Job | Open |
 | --- | --- |
-| [building-now.md](course-correction-working-list/building-now.md) | Building now |
-| [gather-and-decisions-owed.md](course-correction-working-list/gather-and-decisions-owed.md) | Gather and decisions owed |
-| [filed-and-staged.md](course-correction-working-list/filed-and-staged.md) | Filed and staged |
-| [landed.md](course-correction-working-list/landed.md) | Landed |
-| [open-items-no-step-carries-these.md](course-correction-working-list/open-items-no-step-carries-these.md) | Open items — no step carries these |
+| Building now | [building-now.md](course-correction-working-list/building-now.md) |
+| Gather and decisions owed | [gather-and-decisions-owed.md](course-correction-working-list/gather-and-decisions-owed.md) |
+| Filed and staged | [filed-and-staged.md](course-correction-working-list/filed-and-staged.md) |
+| Landed | [landed.md](course-correction-working-list/landed.md) |
+| Open items — no step carries these | [open-items-no-step-carries-these.md](course-correction-working-list/open-items-no-step-carries-these.md) |

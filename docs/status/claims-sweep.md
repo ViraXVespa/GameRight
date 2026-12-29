@@ -84,5 +84,5 @@ posted on this form: lapse and collision naming retire
 there, and the ledger's lines are the record. The event
 handler reacts to the issue's `assigned`, `unassigned`
 and `closed` events and reads no comment grammar. A
-sweep whose journal cannot be read refuses by name
+sweep whose claims read cannot be read refuses by name
 before any act — it never reconciles blind.

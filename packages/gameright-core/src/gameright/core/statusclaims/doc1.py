@@ -126,12 +126,12 @@ module remains the reader both acts are judged by.
 **The assignment form (issue #1460, re-homed
 GR #1729).** A board whose declared claims form is
 ``assignment`` carries its claims in the issue's
-assignment field and the journal's claim derivation
-instead of comments. Under GR #1729 the derivation is
-the holder record: a claim is effected programmatically
-when the journal event that triggers work on the issue
-lands — the worker's start — and stands in the
-journal's own projection until the worker's finish,
+assignment field and the domain layer's claim
+derivation instead of comments. Under GR #1729 the
+derivation is the holder record: a claim is effected
+programmatically when the event that triggers work on
+the issue lands — the worker's start — and stands in
+the layer's own standing until the worker's finish,
 departure or death releases it; there is no separate
 claims ledger and no hand act appends one. The
 assignment field is corroboration, not a constituent:
@@ -140,20 +140,20 @@ account, never the holder), and a derived hold stands
 whether or not the field was set.
 ``issue_ledger_assignment`` is this module's reader of
 that carriage — the same verdicts, computed from the
-journal leg's standing claims (``statusclaimjournal``)
+domain leg's standing claims (``statusclaimdomain``)
 joined with the board's assignment fields: a hold
 stands while its activity stands within the window; a
 dead hold under a standing assignment is the lapse
 residue and the assignment an **assignment fossil**; an
 assignment with no derived hold reads **unrecorded** (a
-hand-set assignee the journal never effected). The
-journal read is the serve's composed read of the
+hand-set assignee the derivation never effected). The
+domain read is the serve's composed read of the
 derivation — whole by construction, no scan and no
 window — so the windowed read's **scan-bounded** state
 retired with it: no hold stands beyond the read's span,
 because the read has no span to stand beyond. An
-assignment board whose journal cannot be read stands
-unverified, never zero.
+assignment board whose claims read cannot be read
+stands unverified, never zero.
 
 The gate judges the standing board. Two claims that
 overlapped in the past but no longer stand live together

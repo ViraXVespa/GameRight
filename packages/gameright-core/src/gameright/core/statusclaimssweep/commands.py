@@ -2,7 +2,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from .. import statusactive, statusclaimboard, statusclaimjournal
+from .. import statusactive, statusclaimboard, statusclaimdomain
 from .. import statusclaims, statuspacket
 from ..found import github_stand_down, read_only_stand_down
 from .config import CONFIG_REL, load_config
@@ -26,7 +26,7 @@ def _event_dry_run() -> bool:
 
 def _prepare(ctx, what: str, disables: str, acting: bool = True):
     """The two handlers' shared ground: (refusal, cfg,
-    repo, gh, form, journal) — exactly one of the pair
+    repo, gh, form, domain_read) — exactly one of the pair
     stands. Every
     refusal is plain words before any act: unreadable
     settings, no repo, no token, a broken status
@@ -89,32 +89,32 @@ def _prepare(ctx, what: str, disables: str, acting: bool = True):
         )
         return (("PASS", {"state": "off", "repo": repo}), None, None, None, None, None)
     form = watch.claims_form_for(repo)
-    journal = None
+    domain_read = None
     if form == "assignment":
         # An assignment-form board is reconciled against
-        # the journal's claim derivation or not at all: a
-        # journal that cannot open refuses the run by
-        # name before any act — the sweep never
+        # the domain layer's claim derivation or not at
+        # all: a claims read that cannot open refuses the
+        # run by name before any act — the sweep never
         # reconciles blind (issue #1460).
         try:
-            journal = statusclaimjournal.open_journal(watch.claims_journal)
-        except statusclaimjournal.JournalProblem as exc:
+            domain_read = statusclaimdomain.open_read(watch.claims_domain)
+        except statusclaimdomain.ReadProblem as exc:
             ctx.out.line(
-                f"Claims sweep refused: the claims journal cannot run ({exc}). "
+                f"Claims sweep refused: the domain claims read cannot run ({exc}). "
                 "Nothing was swept."
             )
-            return (("FAIL", {"state": "refused", "error": "journal-unreadable"}), None, None, None, None, None)
-        if journal is None:
+            return (("FAIL", {"state": "refused", "error": "claims-unreadable"}), None, None, None, None, None)
+        if domain_read is None:
             ctx.out.line(
                 "Claims sweep refused: "
-                f"{repo}'s claims form is assignment, and no claims journal "
-                "is declared (`claims_journal:` in design/status.yaml) — "
-                "the journal's claim derivation is the holder record the sweep "
-                "reconciles against, so nothing was swept."
+                f"{repo}'s claims form is assignment, and no domain claims "
+                "leg is declared (`claims_domain:` in design/status.yaml) — "
+                "the domain layer's claim derivation is the holder record the "
+                "sweep reconciles against, so nothing was swept."
             )
-            return (("FAIL", {"state": "refused", "error": "no-journal"}), None, None, None, None, None)
+            return (("FAIL", {"state": "refused", "error": "no-claims-leg"}), None, None, None, None, None)
     gh = Gh(repo, token, os.environ.get("GITHUB_API_URL", "https://api.github.com"))
-    return (None, cfg, repo, gh, form, journal)
+    return (None, cfg, repo, gh, form, domain_read)
 
 
 def _summary(lines: list[str], repo: str, mode: str) -> None:
@@ -136,7 +136,7 @@ def claims_sweep(ctx) -> tuple[str, dict]:
     sweep's own failures refuse in plain words; the
     acts are the report, never the command's failure."""
     dry_run = bool(getattr(ctx.args, "dry_run", False)) or _event_dry_run()
-    refusal, cfg, repo, gh, form, journal = _prepare(
+    refusal, cfg, repo, gh, form, domain_read = _prepare(
         ctx, "The claims sweep",
         "the sweep of the repo's claim-carrying issues",
         acting=not dry_run,
@@ -145,11 +145,11 @@ def claims_sweep(ctx) -> tuple[str, dict]:
         return refusal
     try:
         results = ClaimsSweep(
-            gh, cfg, form=form, journal=journal, repo=repo
+            gh, cfg, form=form, domain_read=domain_read, repo=repo
         ).sweep(dry_run=dry_run)
-    except statusclaimjournal.JournalProblem as exc:
+    except statusclaimdomain.ReadProblem as exc:
         ctx.out.line(f"Claims sweep failed: {exc}")
-        return "FAIL", {"state": "failed", "error": "journal-unreadable"}
+        return "FAIL", {"state": "failed", "error": "claims-unreadable"}
     except RuntimeError as exc:
         ctx.out.line(f"Claims sweep failed: {exc}")
         return "FAIL", {"state": "failed", "error": "api-error"}
@@ -185,7 +185,7 @@ def claims_event(ctx) -> tuple[str, dict]:
     handle the one event the runner hands the command.
     Without an event payload there is nothing to
     handle, and the run refuses in plain words."""
-    refusal, cfg, repo, gh, form, journal = _prepare(
+    refusal, cfg, repo, gh, form, domain_read = _prepare(
         ctx, "The claims event",
         "the handling of the runner's event",
         acting=not _event_dry_run(),
@@ -209,11 +209,11 @@ def claims_event(ctx) -> tuple[str, dict]:
         return "FAIL", {"state": "refused", "error": "bad-event"}
     try:
         number, outcome = ClaimsSweep(
-            gh, cfg, form=form, journal=journal, repo=repo
+            gh, cfg, form=form, domain_read=domain_read, repo=repo
         ).handle_event(event_name, event)
-    except statusclaimjournal.JournalProblem as exc:
+    except statusclaimdomain.ReadProblem as exc:
         ctx.out.line(f"Claims event failed: {exc}")
-        return "FAIL", {"state": "failed", "error": "journal-unreadable"}
+        return "FAIL", {"state": "failed", "error": "claims-unreadable"}
     except RuntimeError as exc:
         ctx.out.line(f"Claims event failed: {exc}")
         return "FAIL", {"state": "failed", "error": "api-error"}
