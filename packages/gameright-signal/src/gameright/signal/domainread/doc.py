@@ -98,7 +98,15 @@ refresh maintains it as a stored document beside
 stands each whole refresh's composition in it,
 under the generation it was composed from, and
 :func:`read_public_state` is the serve's public
-read: that row and a send.
+read: that row and a send. Beside it stands the
+layer's privacy marks record (GR #2580):
+``presentation_privacy_marks``, the marked set as
+the layer's own data — written by the derivation,
+replaced whole at each derivation, and read by
+every composer at compose time through
+:func:`read_layer_marks` and :func:`store_layer_marks`,
+so the composition's censorship is the layer's,
+never the composing serve's own standing.
 
 The history window (GR #2420, slice 4) stands on
 the two views behind the issues and pull-request
