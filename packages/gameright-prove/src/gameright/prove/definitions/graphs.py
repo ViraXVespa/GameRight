@@ -17,11 +17,12 @@ def register_graphs(registry: Registry) -> None:
         Command(
             name="facade-graph",
             group="prove",
-            help="Analyze a tree's Python as the units its facade discipline ships (issue #1406): a facade and the pieces it fronts form one functional unit, reachability and liveness verdicts are stated per unit (live / string-reached / test-only / dead — dead fails), and the whole's shape is reported per unit: facade layering, hollow re-export pieces, code blocks repeated inside the unit, and function families implemented in parallel under one role suffix. The universe is the tree's declared code roots, the same declaration file-cap judges. Reads only.",
+            help="Analyze a tree's Python as the units its facade discipline ships (issue #1406): a facade and the pieces it fronts form one functional unit, reachability and liveness verdicts are stated per unit (live / string-reached / test-only / dead — dead fails), and the whole's shape is reported per unit: facade layering, hollow re-export pieces, code blocks repeated inside the unit, and function families implemented in parallel under one role suffix. The universe is the tree's declared code roots, the same declaration file-cap judges. Reads only. Served in three forms (issue #2717): the default summary (the verdict counts, the shape totals, the dead set named), a scoped read naming one unit, and the whole graph behind --all.",
             handler="gameright.prove.prove:facade_graph_cmd",
             args=(
                 prove_root,
-                Arg("all", kind="flag", help="List every unit, not only facade units and units whose verdict is not plain live."),
+                Arg("unit", kind="positional", optional=True, help="One unit to read whole, named by its door or by any member module: the read serves that unit's lines and its adjoining units' verdicts. Omit for the summary form."),
+                Arg("all", kind="flag", help="Serve the whole graph: every unit's lines and shape reads — the population read. The default serves the summary; a named unit serves the scoped read."),
             ),
             access="read",
         )

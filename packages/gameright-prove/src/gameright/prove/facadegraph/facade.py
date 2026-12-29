@@ -5,12 +5,14 @@ from gameright.core.found import Found, code_roots
 from .module import GATE_SCORE, MIN_BLOCK, _is_test_module, _tree_modules
 from .edges import _declared_roots, _form_units, _import_edges, _normalized_lines, _reach
 from .blocks import _duplicated_blocks, _parallel_families
+from .render import serve_form
 
 
 def facade_graph(
     root: Path,
     *,
     show_all: bool = False,
+    unit: str | None = None,
     min_block: int = MIN_BLOCK,
     min_score: int = GATE_SCORE,
 ) -> Found:
@@ -22,6 +24,9 @@ def facade_graph(
     unit, function families implemented in parallel). FAILs only
     on a dead unit — a unit no root and no string edge reaches;
     a tree with no Python under its code roots is INFO.
+
+    Served in render.py's forms: summary by default, a scoped
+    read when ``unit`` names one, whole when ``show_all``.
     """
     roots, problem = code_roots(root)
     if problem:
@@ -118,19 +123,23 @@ def facade_graph(
         else:
             verdicts[door] = "dead"
 
-    lines: list[str] = []
     facade_units = [(d, m) for d, m in units if len(m) > 1]
     dead = sorted(d for d, v in verdicts.items() if v == "dead")
     counts = defaultdict(int)
     for verdict in verdicts.values():
         counts[verdict] += 1
-    lines.append(
+    header = (
         f"facade-graph: {len(modules)} module(s) in {len(units)} unit(s) "
         f"under code roots ({', '.join(roots)}) — {len(facade_units)} "
         f"facade unit(s); verdicts: {counts['live']} live, "
         f"{counts['string-reached']} string-reached, "
         f"{counts['test-only']} test-only, {counts['dead']} dead"
     )
+    # Each unit's lines are collected as its UNIT/PIECE head and
+    # its DEAD/SHAPE detail; the forms compose from them.
+    unit_head: dict[str, list[str]] = {}
+    unit_detail: dict[str, list[str]] = {}
+    unit_external: dict[str, set[str]] = {}
     total_duplicated = 0
     total_parallel = 0
     for door, members in units:
@@ -142,15 +151,17 @@ def facade_graph(
             for imp in importers.get(name, set())
             if imp in unit_of and unit_of[imp] != door
         }
-        if len(members) > 1 or show_all or verdict != "live":
-            lines.append(
-                f"UNIT\t{door}\tpieces={len(members) - 1}\t"
-                f"lines={member_lines}\tverdict={verdict}\t"
-                f"importers={len(external)}"
-            )
-            for name in sorted(members):
-                if name != door:
-                    lines.append(f"PIECE\t{door}\t{name}\t{modules[name].lines}")
+        unit_external[door] = external
+        head = [
+            f"UNIT\t{door}\tpieces={len(members) - 1}\t"
+            f"lines={member_lines}\tverdict={verdict}\t"
+            f"importers={len(external)}"
+        ]
+        for name in sorted(members):
+            if name != door:
+                head.append(f"PIECE\t{door}\t{name}\t{modules[name].lines}")
+        unit_head[door] = head
+        lines = unit_detail[door] = []
         if verdict == "dead":
             lines.append(
                 f"DEAD\t{door}\t{member_lines} line(s) — no root and "
@@ -227,11 +238,20 @@ def facade_graph(
         "parallel_excess_lines": total_parallel,
         "roots": ",".join(roots),
     }
-    if dead:
-        lines.append(
-            "facade-graph: dead unit(s) stand — a trim acts on "
-            "unit verdicts, and a unit nothing reaches is the "
-            "residue the fragment read could not name."
-        )
-        return Found(lines=lines, status="FAIL", fields=fields)
-    return Found(lines=lines, status="PASS", fields=fields)
+    served, status, extra = serve_form(
+        header=header,
+        units=units,
+        unit_head=unit_head,
+        unit_detail=unit_detail,
+        dead=dead,
+        duplicated=total_duplicated,
+        parallel=total_parallel,
+        verdicts=verdicts,
+        unit_external=unit_external,
+        out_edges=all_unit_edges,
+        unit_of=unit_of,
+        unit=unit,
+        show_all=show_all,
+    )
+    fields.update(extra)
+    return Found(lines=served, status=status, fields=fields)

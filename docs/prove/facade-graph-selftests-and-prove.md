@@ -25,8 +25,13 @@
   are per unit: `live` (a non-test root reaches it by imports),
   `string-reached` (only string edges reach it — reported,
   never dead), `test-only`, and `dead`; the check FAILs only on
-  a dead unit, and `--all` prints every unit, not just facade
-  units and findings. Beside the verdicts, each facade unit
+  a dead unit. The read is served in three forms (issue #2717):
+  the default is the summary — the verdict counts, the shape
+  totals, and the dead set named in one line when any stand;
+  naming one unit (its door, or any member module) serves that
+  unit's whole read with its adjoining units' verdicts; and
+  `--all` serves the whole graph, every unit's lines and shape
+  reads — the population read. Beside the verdicts, each facade unit
   gets the shape reads a honing pass acts on — reported, not
   failed: `layered` (a piece that itself fronts further pieces
   inside the unit, the chain named), `hollow` (a piece defining

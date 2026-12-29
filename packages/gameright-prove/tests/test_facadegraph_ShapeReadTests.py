@@ -60,7 +60,7 @@ class ShapeReadTests(unittest.TestCase):
             }
         )
         with tree:
-            found = facade_graph(Path(tree.name))
+            found = facade_graph(Path(tree.name), show_all=True)
         self.assertGreater(found.fields["duplicated_lines"], 0)
         self.assertGreater(found.fields["parallel_excess_lines"], 0)
         self.assertTrue(
@@ -90,7 +90,7 @@ class VerdictTests(unittest.TestCase):
             }
         )
         with tree:
-            found = facade_graph(Path(tree.name))
+            found = facade_graph(Path(tree.name), show_all=True)
         self.assertEqual(found.status, "PASS")
         self.assertIn("verdict=test-only", unit_line(found, "pkg.tool"))
         self.assertEqual(found.fields["test_only"], 1)
