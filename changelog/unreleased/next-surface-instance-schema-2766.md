@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The surface registry takes the instance grain (issue #2766, carrying GR #2743's settlement into machinery). The kinds stand as their own table, `surface_types` — name, shape, credential forms, desk binding's form, route forms, setup population — and the registry's rows carry the instance's facts: the type reference, the display name, the device leg's recorded login beside its verifier hash, and coverage's uptake pair. A carried-forward migration re-reads the standing rows in place: the four standing surfaces take their type, their display name and the device rows' recorded login (ViraXVespa), the five personas the persona type and their own names — no row re-enrolled, re-keyed or stripped, and a standing row outside the settlement's population takes no type until its next declaration names one. The type reference joins in the presence-guarded form, and two partial unique indexes — (type, subject) and (type, verifier hash) — stand behind the registry's cross-row refusal, so an attested identity stands on at most one row of a type.
