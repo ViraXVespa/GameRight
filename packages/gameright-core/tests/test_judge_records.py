@@ -33,6 +33,26 @@ class _FakeDist:
         return None
 
 
+class _MetadataLessDist:
+    """One sighting whose metadata cannot be read: a dist-info
+    with no METADATA file standing on the path. Python 3.15's
+    importlib.metadata raises MetadataNotFound for the read
+    where earlier versions return an empty message
+    (issue #2727)."""
+
+    @property
+    def metadata(self):
+        raise judge._MetadataNotFound(
+            "No package metadata was found."
+        )
+
+    version = "1.2.3"
+    files = ()
+
+    def read_text(self, name):
+        return None
+
+
 class DistRecordMergeTests(unittest.TestCase):
     """dist_records over fixtured metadata sightings: one
     distribution's sightings merge, so a ghost cannot shadow it."""
@@ -64,6 +84,23 @@ class DistRecordMergeTests(unittest.TestCase):
     def test_non_candidate_sightings_are_not_records(self):
         records = self._records([_FakeDist("requests")])
         self.assertEqual(records, [])
+
+    def test_a_metadata_less_sighting_does_not_break_the_census(self):
+        # A metadata-less dist-info standing on the path — the
+        # shape the moved-landscape specimen plants — must
+        # not break the census whole on Python 3.15, where the
+        # metadata read raises instead of returning an empty
+        # message: the sighting names no candidate and is
+        # skipped, and the healthy sightings still record
+        # (issue #2727).
+        broken = _MetadataLessDist()
+        real = _FakeDist(
+            "gameright-core", files=["gameright/core/deps.py"]
+        )
+        records = self._records([broken, real])
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0].name, "gameright-core")
+        self.assertIn("gameright/core/deps.py", records[0].files)
 
 
 

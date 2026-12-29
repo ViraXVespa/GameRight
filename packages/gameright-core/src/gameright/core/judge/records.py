@@ -13,6 +13,18 @@ from ..registry import GROUP_PROVIDERS
 ABOUT_HANDLER = "gameright.core.definitions:about"
 
 
+try:
+    from importlib.metadata import MetadataNotFound as _MetadataNotFound
+except ImportError:
+    # Python before 3.15: importlib.metadata carries no
+    # MetadataNotFound — its metadata read returns an empty
+    # message for a metadata-less sighting instead of raising,
+    # so this stand-in is never raised there (issue #2727).
+
+    class _MetadataNotFound(Exception):
+        """The metadata-less sighting's failure, before 3.15."""
+
+
 _NAME_NORM = re.compile(r"[-_.]+")
 
 
@@ -113,7 +125,16 @@ def dist_records() -> list[DistRecord]:
     candidates = candidate_names()
     merged: dict[str, DistRecord] = {}
     for dist in metadata.distributions():
-        name = _norm(str(dist.metadata.get("Name") or ""))
+        try:
+            name = _norm(str(dist.metadata.get("Name") or ""))
+        except _MetadataNotFound:
+            # A sighting whose metadata cannot be read names no
+            # candidate and is skipped: Python 3.15's
+            # importlib.metadata raises MetadataNotFound for a
+            # metadata-less dist-info where earlier versions
+            # return an empty message, and one broken sighting
+            # must not break the census whole (issue #2727).
+            continue
         if name not in candidates:
             continue
         files = frozenset(str(entry) for entry in (dist.files or ()))
