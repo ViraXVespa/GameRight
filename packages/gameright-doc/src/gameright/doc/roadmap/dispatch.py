@@ -161,7 +161,7 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
                 )
             found = _do_triage(root, d, triage)
         else:
-            found = _do_list(root, d, today)
+            found = _do_list(root, d, today, opts)
     elif action == "show":
         found = _do_show(d, str(opts.get("id") or ""), today)
     else:  # render
@@ -208,7 +208,7 @@ def roadmap(ctx) -> tuple[str, dict]:
             "id", "title", "milestone", "pillar", "status", "needs", "want",
             "issue", "manual", "ahead", "repo", "mode", "stretch", "by",
             "dry_run",
-            "sync_stored", "triage", "row", "fix",
+            "sync_stored", "triage", "row", "fix", "all",
             "board_records", "board_records_out",
         ),
         aliases={"group": "subgroup"},
