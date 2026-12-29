@@ -3,7 +3,7 @@ import json
 import urllib.error
 import urllib.parse
 import urllib.request
-from .. import statusactive, statusclaimboard, statusclaimjournal
+from .. import statusactive, statusclaimboard, statusclaimdomain
 
 
 class Gh:

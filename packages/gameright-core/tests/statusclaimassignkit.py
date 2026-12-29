@@ -8,7 +8,7 @@ from unittest import mock
 from gameright.core import (
     found,
     statusclaim,
-    statusclaimjournal,
+    statusclaimdomain,
     statusclaims,
     statusclaimssweep,
 )
@@ -34,8 +34,8 @@ def stamp(when: datetime) -> str:
     return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-class FakeJournal:
-    """The journal leg's read seam, in memory:
+class FakeDomainRead:
+    """The domain leg's read seam, in memory:
     standing_claims answers the derivation's rows with
     its span. There is no append on the seam — the
     retired gate's append is gone from the client, and
@@ -44,22 +44,18 @@ class FakeJournal:
 
     def __init__(self, claims=()):
         self.claims = [dict(c) for c in claims]
-        self.through = max((c["seq"] for c in self.claims), default=0)
 
     def standing_claims(self):
-        span = {
-            "derived_through": self.through,
-            "standing_claims": len(self.claims),
-        }
+        span = {"standing_claims": len(self.claims)}
         return [dict(c) for c in self.claims], span
 
 
-def standing(agent, at, door="", issue=7, seq=1):
+def standing(agent, at, issue=7):
     """One standing claim in the shape
-    `statusclaimjournal` normalizes."""
+    `statusclaimdomain` normalizes."""
     return {
         "repo": REPO, "issue": issue, "agent": agent,
-        "door": door, "at": at, "seq": seq,
+        "desk": "GameRight", "at": at,
     }
 
 
@@ -121,7 +117,7 @@ def make_root():
     (root / "design").mkdir(parents=True)
     (root / "design" / "status.yaml").write_text(
         f"repos:\n  - {REPO}\nclaims_form: assignment\n"
-        "claims_journal:\n  url: http://journal.invalid\n"
+        "claims_domain:\n  url: http://domain.invalid\n"
         "  actor: gameright\n",
         encoding="utf-8",
     )
@@ -132,14 +128,14 @@ class RetiredActCase(unittest.TestCase):
     def setUp(self):
         self.board = FakeBoard()
         self.root = make_root()
-        self.open_journal = mock.Mock(
+        self.open_read = mock.Mock(
             side_effect=AssertionError(
-                "the retired act never opens the journal leg"))
+                "the retired act never opens the domain leg"))
         for patcher in (
             mock.patch.object(found, "_gh", self.board),
             mock.patch.object(statusclaim, "_gh_on_path", lambda: True),
             mock.patch.object(
-                statusclaimjournal, "open_journal", self.open_journal),
+                statusclaimdomain, "open_read", self.open_read),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -161,13 +157,13 @@ class RetiredActCase(unittest.TestCase):
             run.lines,
         )
         # Nothing was written anywhere: no assignment
-        # moved, no comment posted, and the journal leg
+        # moved, no comment posted, and the domain leg
         # was never opened — no token is consulted by a
         # retired act.
         self.assertEqual(self.assignees(issue), list(assignees))
         self.assertEqual(self.board.posted, [])
         self.assertEqual(self.board.edits, [])
-        self.open_journal.assert_not_called()
+        self.open_read.assert_not_called()
 
 
 class SweepFakeGh:

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from .. import statusactive, statusclaimboard, statusclaimjournal
+from .. import statusactive, statusclaimboard, statusclaimdomain
 from .. import statusclaims, statuspacket
 from .config import is_bot
 
@@ -34,8 +34,8 @@ class ClaimsSweepEvents:
     def sweep(self, dry_run: bool = False) -> list[tuple[int, str]]:
         prs = self.gh.open_prs()
         if self.form == "assignment":
-            # The journal leg reads once for the whole
-            # pass; a journal that cannot answer refuses
+            # The domain leg reads once for the whole
+            # pass; a read that cannot answer refuses
             # the pass before any act (never blind).
             self._claims()
         results: list[tuple[int, str]] = []

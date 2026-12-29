@@ -107,7 +107,7 @@ on the verified presentation itself, never on an
 operator's say-so.
 
 `signal publish`, `signal observe`, the wake hook and
-the claims journal read sign with that configuration:
+the domain claims read sign with that configuration:
 `--surface` names one, else `GAMERIGHT_SURFACE_CONFIG`
 or `GAMERIGHT_SURFACE`, else the one configuration
 standing.

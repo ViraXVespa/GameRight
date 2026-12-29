@@ -80,16 +80,16 @@ it posts to the board, and MCP classifies it so.
 **On an assignment-form board** the command declines,
 and the comment form's acts never run: the form's hand
 acts retired with GR #1729, because claiming there is
-programmatic — the journal event that triggers work on
-the issue effects its claim in the journal's derivation,
-and the worker's finish, departure or death releases
-it. The act answers in plain words (the
+programmatic — the event that triggers work on the
+issue effects its claim in the domain layer's
+derivation, and the worker's finish, departure or death
+releases it. The act answers in plain words (the
 `claim-gate-retired` refusal) and writes nothing:
 no assignment is set or cleared, no event is appended,
-and no journal token is needed — the token leg retired
-with the append it authenticated, and the Row derivation
-that served the act's journal event retires as a
-claiming gate with it. The remedy the refusal names is
+and no token is needed — the token leg retired with the
+append it authenticated, and the Row derivation that
+served the act's event retires as a claiming gate
+with it. The remedy the refusal names is
 the mechanism itself: the dispatch's start emission
 takes the claim before the seat's first command, and
 the ledger reads the standing claim from the

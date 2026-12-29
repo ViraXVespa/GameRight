@@ -31,11 +31,11 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
     the state entirely. A board record may carry a
     ``"form"`` (issue #1460): an assignment-form board's
     entries stand computed from its assignment fields and
-    the journal's standing claims, and its
-    ``"journal_span"`` states the derivation its holder
-    read stands through (GR #1729) — an assignment board
-    whose journal could not be read stands unverified,
-    never zero. The section's state is ``collision`` when
+    the domain layer's standing claims, and its
+    ``"domain_span"`` states what its holder read covered
+    (GR #1729's derivation on its domain home) — an
+    assignment board whose claims read could not be read
+    stands unverified, never zero. The section's state is ``collision`` when
     any issue stands under two live claims, ``partial``
     when nothing collided but a board went unread,
     ``flagged`` when lapsed, released, malformed or
@@ -47,7 +47,7 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
         "released": 0, "malformed": 0, "unrecorded": 0,
     }
     any_unread = False
-    journal_clauses: list[str] = []
+    domain_clauses: list[str] = []
     for board in boards:
         repo = board["repo"]
         if board.get("mode") == "off":
@@ -87,17 +87,16 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
         }
         if board.get("form") == "assignment":
             repo_entry["form"] = "assignment"
-            span = board.get("journal_span") or {}
+            span = board.get("domain_span") or {}
             if span:
-                repo_entry["journal_span"] = span
-                journal_clauses.append(
+                repo_entry["domain_span"] = span
+                domain_clauses.append(
                     f"{repo}'s standing claims composed by "
-                    f"the serve from the journal's claim "
+                    f"the domain serve from the layer's claim "
                     f"derivation in one request at "
-                    f"{_iso(moment)}: derivation through seq "
-                    f"{span.get('derived_through')}, "
+                    f"{_iso(moment)}: "
                     f"{span.get('standing_claims')} claims "
-                    "standing (the derived read's stated "
+                    "standing (the read's stated "
                     "span, GR #1729)"
                 )
         repos.append(repo_entry)
@@ -113,8 +112,8 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
     else:
         state = "clean"
     provenance = PROVENANCE.format(at=_iso(moment))
-    if journal_clauses:
-        provenance += "; " + "; ".join(journal_clauses)
+    if domain_clauses:
+        provenance += "; " + "; ".join(domain_clauses)
     return {
         "state": state,
         "repos": repos,
@@ -123,32 +122,32 @@ def compute_section(boards: list[dict], moment: datetime) -> dict:
     }
 
 
-def _journal_read(
-    journal_cfg: dict | None,
+def _domain_read(
+    domain_cfg: dict | None,
 ) -> tuple[list[dict] | None, dict | None, str]:
-    """(standing claims, span, problem): the journal
+    """(standing claims, span, problem): the domain
     leg's one read for a run, shared by every
-    assignment-form board in it. A run with no journal
-    declared, or a declared journal that cannot run or
+    assignment-form board in it. A run with no leg
+    declared, or a declared leg that cannot run or
     answer, returns no claims and the problem in plain
     words — the caller judges an assignment board on an
-    unread journal unverified, never zero."""
-    from .. import statusclaimjournal
+    unread claims read unverified, never zero."""
+    from .. import statusclaimdomain
 
-    if not statusclaimjournal.configured(journal_cfg):
+    if not statusclaimdomain.configured(domain_cfg):
         return None, None, (
-            "no claims journal is declared "
-            "(`claims_journal:` in design/status.yaml), so "
+            "no domain claims leg is declared "
+            "(`claims_domain:` in design/status.yaml), so "
             "an assignment-form board's holders cannot be "
-            "read — the journal's claim derivation is the "
-            "holder record (GR #1729)"
+            "read — the domain layer's claim derivation is "
+            "the holder record (GR #1729)"
         )
     try:
-        journal = statusclaimjournal.open_journal(journal_cfg)
-        if journal is None:
-            return None, None, "the claims journal did not open"
-        claims, span = journal.standing_claims()
-    except statusclaimjournal.JournalProblem as exc:
+        read = statusclaimdomain.open_read(domain_cfg)
+        if read is None:
+            return None, None, "the domain claims read did not open"
+        claims, span = read.standing_claims()
+    except statusclaimdomain.ReadProblem as exc:
         return None, None, str(exc)
     return claims, span, ""
 
@@ -158,7 +157,7 @@ def section_for_packet(
     moment: datetime,
     claims_modes: dict[str, str] | None = None,
     claims_forms: dict[str, str] | None = None,
-    journal_cfg: dict | None = None,
+    domain_cfg: dict | None = None,
 ) -> dict:
     """The claims ledger's section for one packet build: one
     claims read per repo whose packet read succeeded. A repo
@@ -168,14 +167,14 @@ def section_for_packet(
     read at all: its entry names it off, whatever its packet
     read did — the ledger does not read there. An
     assignment-form repo (issue #1460) is read in its form:
-    its board's assignment fields joined with the journal
+    its board's assignment fields joined with the domain
     leg's standing claims, read once for the run."""
     modes = claims_modes or {}
     forms = claims_forms or {}
-    journal_claims: list[dict] | None = None
-    journal_span: dict | None = None
-    journal_problem = ""
-    journal_tried = False
+    domain_claims: list[dict] | None = None
+    domain_span: dict | None = None
+    domain_problem = ""
+    domain_tried = False
     boards: list[dict] = []
     for section in sections:
         repo = section["repo"]
@@ -195,24 +194,24 @@ def section_for_packet(
             continue
         form = forms.get(repo, "comment")
         if form == "assignment":
-            if not journal_tried:
-                journal_tried = True
-                journal_claims, journal_span, journal_problem = (
-                    _journal_read(journal_cfg)
+            if not domain_tried:
+                domain_tried = True
+                domain_claims, domain_span, domain_problem = (
+                    _domain_read(domain_cfg)
                 )
-            if journal_claims is None:
+            if domain_claims is None:
                 boards.append(
                     {
                         "repo": repo,
                         "issues": None,
-                        "problem": journal_problem,
+                        "problem": domain_problem,
                         "form": "assignment",
                     }
                 )
                 continue
             own = [
                 claim
-                for claim in journal_claims
+                for claim in domain_claims
                 if claim["repo"] in (repo, repo.rsplit("/", 1)[-1])
             ]
             entries, problem = _read_board(
@@ -224,7 +223,7 @@ def section_for_packet(
                     "issues": entries,
                     "problem": problem,
                     "form": "assignment",
-                    "journal_span": journal_span,
+                    "domain_span": domain_span,
                 }
             )
             continue

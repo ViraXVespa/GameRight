@@ -9,13 +9,13 @@ def _read_board(
     repo: str,
     moment: datetime,
     form: str = "comment",
-    journal_claims: list[dict] | None = None,
+    domain_claims: list[dict] | None = None,
 ) -> tuple[list[dict] | None, str]:
     """(ledger entries, problem) for one repo's open issues:
     one entry per open issue carrying claims, in the
     board's declared form. Under the assignment form the
     read also carries each issue's assignment field, and
-    ``journal_claims`` is the journal leg's standing
+    ``domain_claims`` is the domain leg's standing
     claims for the repo (an empty list is a read that
     found none; the caller never passes None for a board
     it judged read). A failed read is a problem and no
@@ -57,7 +57,7 @@ def _read_board(
         if form == "assignment":
             own = [
                 claim
-                for claim in (journal_claims or [])
+                for claim in (domain_claims or [])
                 if claim["issue"] == rec["number"]
             ]
             entry = issue_ledger_assignment(

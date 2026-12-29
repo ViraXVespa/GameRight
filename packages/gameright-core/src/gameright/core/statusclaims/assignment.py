@@ -10,7 +10,7 @@ def issue_ledger_assignment(
     number: int,
     comments: object,
     assignees: object,
-    journal_claims: list[dict],
+    domain_claims: list[dict],
     prs: list[dict],
     moment: datetime,
 ) -> dict | None:
@@ -18,12 +18,12 @@ def issue_ledger_assignment(
     form, or None when the issue carries neither an
     assignment nor a derived hold. ``assignees`` is the
     issue's assignment field as gh returns it (a list of
-    login records); ``journal_claims`` is this issue's
-    standing claims from the journal leg's read, in the
-    shape ``statusclaimjournal`` normalizes (agent, door,
-    at, seq) — the journal's claim derivation (GR #1729):
+    login records); ``domain_claims`` is this issue's
+    standing claims from the domain leg's read, in the
+    shape ``statusclaimdomain`` normalizes (agent, desk,
+    at) — the domain layer's claim derivation (GR #1729):
     the claims that stand now, each effected by the
-    journal event that triggered its work. There is no
+    event that triggered its work. There is no
     event history to fold: a released hold is absent,
     not closed, so this reader reports no released
     claims and no supersessions.
@@ -42,8 +42,8 @@ def issue_ledger_assignment(
     cleared by hand. An assignment standing with no
     derived hold at all is **unrecorded** (a hand-set
     assignee: held on the board, its holder unknown to
-    the journal — the journal never effected a claim
-    for it)."""
+    the derivation — the domain layer never effected a
+    claim for it)."""
     if not isinstance(comments, list):
         comments = []
     activity: list[datetime] = []
@@ -64,7 +64,7 @@ def issue_ledger_assignment(
         )
     )
     claims: list[dict] = []
-    for claim_in in sorted(journal_claims, key=lambda e: e["seq"]):
+    for claim_in in sorted(domain_claims, key=lambda e: e["at"]):
         claimed_at = claim_in["at"]
         last_activity = claimed_at
         for instant in activity:
@@ -80,7 +80,7 @@ def issue_ledger_assignment(
                 "agent": claim_in["agent"],
                 "row": "",
                 "batch": "",
-                "door": claim_in["door"],
+                "door": "",
                 "date": claimed_at.date().isoformat(),
                 "since": _iso(claimed_at),
                 "claimed_at": _iso(claimed_at),
@@ -110,7 +110,7 @@ def issue_ledger_assignment(
         # No derived hold names this assignment: a
         # hand-set assignee outside the protocol — held
         # on the board, its holder unrecorded, because
-        # the journal never effected a claim for it.
+        # the domain layer never effected a claim for it.
         last = max(activity) if activity else None
         claims = [
             {

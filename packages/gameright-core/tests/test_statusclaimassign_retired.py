@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from gameright.core import (
     found,
     statusclaim,
-    statusclaimjournal,
+    statusclaimdomain,
     statusclaims,
     statusclaimssweep,
 )

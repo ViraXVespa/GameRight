@@ -267,7 +267,7 @@
   "test_sliceopen": 13.1,
   "test_statusclaim_act": 0.5,
   "test_statusclaimassign_sweep": 1.0,
-  "test_statusclaimjournal": 1.5,
+  "test_statusclaimdomain": 1.5,
   "test_statusclaims_ledger": 0.5,
   "test_statusclaimssweep_labels": 0.5,
   "test_statusclosure_sweep": 1.0,

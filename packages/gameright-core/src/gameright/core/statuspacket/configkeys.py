@@ -81,9 +81,9 @@ DEFAULT_CLAIMS_MODE = "read"
 # label pair as its board cache. ``assignment`` is the
 # form the Author directed (2026-12-19): the holding state
 # stands in the issue's assignment field, and the holder's
-# identity stands in the signal journal's claim
-# derivation, effected programmatically by the journal
-# event that triggers the work (GR #1729). A repo
+# identity stands in the domain layer's claim
+# derivation, effected programmatically by the event
+# that triggers the work (GR #1729). A repo
 # with no form declared stands at ``comment`` — the
 # declaration's absence never changes a board's treatment,
 # and a board's form is the board's own: DepthDriver's
@@ -99,7 +99,7 @@ _CONFIG_KEYS = (
     "mode", "read", "db", "repos", "requesters", "checkouts",
     "deadlines", "checkpoint", "bullets", "mechanisms", "gates",
     "dispatch", "signal", "claims", "decisions", "landing",
-    "receipts", "claims_mode", "claims_form", "claims_journal",
+    "receipts", "claims_mode", "claims_form", "claims_domain",
     "seat_spans",
 )
 
@@ -108,7 +108,7 @@ _PROFILE_KEYS = (
     "mode", "repos", "read", "db", "deadlines", "checkpoint", "bullets",
     "mechanisms", "gates", "dispatch", "signal", "claims", "decisions",
     "landing", "receipts", "claims_mode", "claims_form",
-    "claims_journal", "seat_spans",
+    "claims_domain", "seat_spans",
 )
 
 
@@ -214,7 +214,7 @@ class Profile:
     receipts: list[str] = field(default_factory=list)
     claims_mode: str = ""
     claims_form: str = ""
-    claims_journal: dict = field(default_factory=dict)
+    claims_domain: dict = field(default_factory=dict)
     seat_spans: str = ""
 
 
@@ -240,7 +240,7 @@ class Config:
     receipts: list[str] = field(default_factory=list)
     claims_mode: str = ""
     claims_form: str = ""
-    claims_journal: dict = field(default_factory=dict)
+    claims_domain: dict = field(default_factory=dict)
     seat_spans: str = ""
     claims_modes: dict[str, str] = field(default_factory=dict)
     claims_forms: dict[str, str] = field(default_factory=dict)

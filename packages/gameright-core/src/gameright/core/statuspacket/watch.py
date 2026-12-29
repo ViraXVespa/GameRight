@@ -43,7 +43,7 @@ class Watch:
     claims_modes: dict[str, str] = field(default_factory=dict)
     claims_form: str = DEFAULT_CLAIMS_FORM
     claims_forms: dict[str, str] = field(default_factory=dict)
-    claims_journal: dict = field(default_factory=dict)
+    claims_domain: dict = field(default_factory=dict)
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -62,7 +62,8 @@ class Watch:
         per-repo entry when the run carries one, else the
         run's form. The form states how the board carries
         its claims — the §3 comment grammar, or the
-        assignment field with the journal's claim derivation —
+        assignment field with the domain layer's claim
+        derivation —
         and every claims reader and act judges the board in
         its declared form."""
         return self.claims_forms.get(repo, self.claims_form)
@@ -117,17 +118,17 @@ def resolve_watch(
     # The claims forms layer like the claims modes: a
     # profile's scalar claims_form replaces the top-level
     # map whole for the run, and a run that declares
-    # neither stands at the default, comment. The journal
-    # leg layers like the checkpoint path: a profile's
-    # declaration wins over the top-level one.
+    # neither stands at the default, comment. The domain
+    # claims leg layers like the checkpoint path: a
+    # profile's declaration wins over the top-level one.
     if profile is not None and profile.claims_form:
         claims_form, claims_forms = profile.claims_form, {}
     else:
         claims_form = config.claims_form or DEFAULT_CLAIMS_FORM
         claims_forms = dict(config.claims_forms)
-    claims_journal = (
-        profile.claims_journal if profile else {}
-    ) or config.claims_journal
+    claims_domain = (
+        profile.claims_domain if profile else {}
+    ) or config.claims_domain
     # The report wiring layers like the read source: a profile
     # that declares deadlines replaces the top-level map whole
     # (a profile's countdown is its own), and a profile's
@@ -206,5 +207,5 @@ def resolve_watch(
         claims_modes=claims_modes,
         claims_form=claims_form,
         claims_forms=claims_forms,
-        claims_journal=dict(claims_journal),
+        claims_domain=dict(claims_domain),
     )
