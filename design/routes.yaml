@@ -176,6 +176,8 @@ indexes:
   doc-system-design-docs: design/doc-system-design-docs.md
   doc-system-roadmap: design/doc-system-roadmap.md
   doc-system-code-map-and-guards: design/doc-system-code-map-and-guards.md
+  doc-system-carry-over: design/doc-system-carry-over.md
+  doc-system-carry-over-checks: design/doc-system-carry-over-checks.md
   prove: design/prove.md
   prove-baselines-and-sizes: design/prove-baselines-and-sizes.md
   prove-cases: design/prove-cases.md
