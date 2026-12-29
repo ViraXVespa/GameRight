@@ -53,9 +53,7 @@ server does is in [core.md](core.md).
   reconciler flags, and the required Acceptance head.
 - [practice.md](practice.md) — the board's working acts as
   worked walks: triage, the filing, claiming, the landing
-  record, the release, waits, and freebies — steps in
-  order, forms with specimens, defect forms, for a surface
-  working the board cold.
+  record, the release, waits, and freebies.
 - [flow.md](flow.md) — the GUIP job cycle declared as data:
   the `design/flow.yaml` pipeline (steps, kinds, owners,
   toggles, step language) and the `flow check` coherence read
