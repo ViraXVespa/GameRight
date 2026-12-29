@@ -48,6 +48,26 @@ moment, and the keys that drove it — so a surface (and
 a test) reads the refresh's own record to know the
 prepared state moved, never a timing.
 
+The refresh's shape (GR #2551, priced from
+GR #2420's closing census): a cycle recomputes the
+panels its keys reach, no more. Which panels those
+are is read from the database's own dependency
+graph — each panel's stored query walked to the
+base tables it stands on — never a hand-kept list
+beside the views to drift as they evolve; a key
+naming no notified table (the marks a stand lays
+down) recomposes the whole set, and the composed
+state stands in every cycle that moves a panel.
+And the composition itself stands on the prepared
+panels: ``standing_state`` aggregates the panels'
+stored rows, so the state panel's refresh pays the
+document build alone and the document is one
+generation whole — the form this replaces composed
+from the standing views and re-derived every one
+of them in the same cycle that had just prepared
+them, half the cycle's measured cost standing in
+that second derivation.
+
 The serve's compositions stand here as the reads the
 serve answers from: :func:`read_state` (the prepared
 state whole, in one request, with the refresh record
