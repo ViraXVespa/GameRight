@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from ..platformfact import detect_platform
 from .manifests import Dep, _VERSION_TOKEN
 
 
@@ -51,11 +52,15 @@ def _default_module_version(module: str) -> str | None:
     return str(getattr(imported, "__version__", "") or "")
 
 
-def _resolve_program(dep: Dep, environ, which, exists, glob_home) -> tuple[str, str]:
+def _resolve_program(dep: Dep, environ, which, exists, glob_home, platform: str = "") -> tuple[str, str]:
     """Resolve a program dep to (path, how). ('', '') when not found.
 
     Order mirrors the tools' own discovery: the env var first, then
-    PATH, then a pinned install under the home directory.
+    PATH, then a pinned install under the home directory. The pinned
+    install is the glob that fits ``platform`` (issue #2296) — the
+    running platform when none is named: a dep whose per-platform
+    table names no entry for the platform has no pinned install
+    there.
     """
     if dep.env:
         candidate = str(environ.get(dep.env, "") or "").strip()
@@ -65,8 +70,9 @@ def _resolve_program(dep: Dep, environ, which, exists, glob_home) -> tuple[str, 
         found = which(name)
         if found:
             return str(found), "PATH"
-    if dep.home_glob:
-        for match in glob_home(dep.home_glob):
+    glob = dep.glob_for(platform or detect_platform())
+    if glob:
+        for match in glob_home(glob):
             if exists(match):
                 return match, "pinned install"
     return "", ""

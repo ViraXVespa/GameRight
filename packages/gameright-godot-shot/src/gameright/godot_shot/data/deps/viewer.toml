@@ -2,5 +2,6 @@
 kind = "program"
 required = false
 find = ["xdg-open", "open"]
+platforms = ["linux", "macos"]
 needed_by = "gameright shot show — opens the first staged sheet (Windows uses the shell's file association instead)"
 get = "xdg-open ships with xdg-utils on Linux (apt: `sudo apt-get install xdg-utils`); open is built into macOS."

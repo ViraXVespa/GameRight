@@ -98,8 +98,8 @@ def deps_sources(ctx) -> list:
 #: the dep is found and judged, so a disagreement is two toolsets
 #: meaning different things by one name — refused, never averaged.
 _STRUCTURAL_FIELDS = (
-    "kind", "find", "env", "home_glob", "version_args", "module",
-    "min_version",
+    "kind", "find", "env", "home_glob", "platform_globs", "platforms",
+    "version_args", "module", "min_version",
 )
 
 

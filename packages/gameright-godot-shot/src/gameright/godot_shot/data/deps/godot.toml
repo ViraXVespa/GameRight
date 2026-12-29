@@ -3,8 +3,12 @@ kind = "program"
 required = true
 find = ["godot"]
 env = "GODOT_BIN"
-home_glob = ".local/share/godot/Godot_v*-stable_linux.x86_64"
 version_args = ["--version"]
 min_version = "4"
 needed_by = "gameright shot capture/flow — the shot protocol launches the game; the shot tests skip without it"
 get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
+
+[godot.home_glob]
+linux = ".local/share/godot/Godot_v*-stable_linux.x86_64"
+windows = ".local/share/godot/Godot_v*-stable_win64.exe"
+macos = ".local/share/godot/Godot.app/Contents/MacOS/Godot"
