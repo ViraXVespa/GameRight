@@ -49,29 +49,36 @@ def _health(db=None, connect=None):
 
 def _document():
     return {"state": {"workers": [
-        {"standing": "open", "parent_id": None,
-         "desk_name": "GameRight", "name": "root-seat"},
-        {"standing": "open", "parent_id": 7,
+        {"standing": "open", "kind": "desk", "parent_id": None,
+         "desk_name": "GameRight", "name": "GameRight"},
+        {"standing": "open", "kind": "", "parent_id": 7,
          "desk_name": "GameRight", "name": "parented-seat"},
-        {"standing": "open", "parent_id": None,
-         "desk_name": "DepthDriver", "name": "other-root"},
-        {"standing": "closed", "parent_id": None,
+        {"standing": "open", "kind": "desk", "parent_id": None,
+         "desk_name": "DepthDriver", "name": "DepthDriver"},
+        {"standing": "open", "kind": "", "parent_id": None,
+         "desk_name": "own-name-seat", "name": "own-name-seat"},
+        {"standing": "closed", "kind": "", "parent_id": None,
          "desk_name": "DepthDriver", "name": "finished-seat"},
     ]}}
 
 
 class NoteSampleFiguresTests(unittest.TestCase):
     def test_the_sample_counts_the_standing_set(self):
-        # GR #2010 with GR #2008's contract: the figures
-        # are the workers standing open — roots placed as
-        # roots — and the desks they stand under: three
-        # workers, two desks. The finished row stands
-        # nowhere in the count.
+        # GR #2010 with GR #2669's contract: the figures
+        # are the workers standing open, and the desks
+        # of the layer's declared desk set standing
+        # among them — the rows of kind desk, the set
+        # the assignments name. Four workers stand open;
+        # two are desks. The own-name seat root names
+        # itself as its own desk and counts as a worker
+        # only: a census of root names would read three
+        # desks here. The finished row stands nowhere
+        # in the count.
         db = _RecordingDb()
         _health(db).note_sample(1_700_000_000.0, 2, _document())
         self.assertEqual(len(db.inserts), 1)
         at, viewers, desks, workers, users = db.inserts[0]
-        self.assertEqual((desks, workers), (2, 3))
+        self.assertEqual((desks, workers), (2, 4))
         self.assertEqual((viewers, users), (2, 2))
 
     def test_a_failed_sample_never_raises(self):
@@ -119,7 +126,7 @@ class SamplerTickTests(unittest.TestCase):
             domain_serve_sampler.SAMPLE_INTERVAL_SECONDS = original_interval
         self.assertGreaterEqual(len(db.inserts), 2)
         for _at, _viewers, desks, workers, _users in db.inserts:
-            self.assertEqual((desks, workers), (2, 3))
+            self.assertEqual((desks, workers), (2, 4))
 
 
 if __name__ == "__main__":
