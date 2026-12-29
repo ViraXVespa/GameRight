@@ -106,6 +106,31 @@ class _FileCapRunStage3:
                 _load_cap_baseline(self.root, self.save_baseline)
             )
             self.written = len(self.written_sizes or {})
+            if self._w_problem:
+                # The read-back is the save's verification:
+                # a written baseline that cannot be read
+                # back does not stand as recorded, and a
+                # save that reported PASS over it would
+                # report success without record (issue
+                # #2550). The problem is the save's stated
+                # refusal, in the judge's own error name
+                # for the condition.
+                self.result = Found(
+                    lines=[self.header] + self.lines + [
+                        f"file-cap: the size baseline this save "
+                        f"wrote could not be read back: "
+                        f"{self._w_problem}",
+                        "The save does not stand as recorded; "
+                        "nothing it wrote is verified.",
+                    ],
+                    status="FAIL",
+                    fields={
+                        **self.fields,
+                        "error": "size-baseline-unreadable",
+                        "baseline": self.save_baseline,
+                    },
+                )
+                return True
             if self.landing_with is not None:
                 self.lines.append(
                     f"baseline: re-derived at landing with "

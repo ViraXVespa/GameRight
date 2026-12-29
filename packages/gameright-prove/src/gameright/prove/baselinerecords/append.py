@@ -2,7 +2,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from .record import _KEY_NAMES, record_filename, records_dir_rel
-from .entry import _decision_kind, fold_baseline
+from .entry import _decision_kind, claims_standing, fold_baseline
+from .fold import _entry_key_of
 from .cure import cure_forks
 
 
@@ -118,6 +119,74 @@ def append_records(
     return cured + written, ""
 
 
+def _claim_conflicts(
+    root: Path,
+    rel: str,
+    moves: list[tuple[tuple[str, str], str, dict | None]],
+) -> tuple[list[tuple[tuple[str, str], list[str]]], str]:
+    """(blocked, problem) — the moves that cannot be
+    claimed, each with the standing claims it stands
+    against: a move carrying an entry standing (or
+    discharging it) where a claim already standing for
+    the same entry carries it in the opposite form. The
+    fold refuses that pair wherever it is read and the
+    chaining act refuses it in the same words — a
+    discharge claim against a standing-form claim is
+    the genuine conflict in claim form — so a save that
+    wrote one would manufacture a baseline no read can
+    judge and no landing can chain, and report success
+    over a state that does not stand recorded (issue
+    #2550). The refusal is the write's own, priced
+    before anything is written."""
+    claims, problem = claims_standing(root, rel)
+    if problem:
+        return [], problem
+    by_key: dict[tuple[str, str], list[tuple[str, dict]]] = {}
+    for filename, claim in claims:
+        by_key.setdefault(_entry_key_of(claim["key"]), []).append(
+            (filename, claim)
+        )
+    blocked: list[tuple[tuple[str, str], list[str]]] = []
+    for key, _kind, new in moves:
+        standing = by_key.get(key) or []
+        if any(
+            (claim.get("entry") is None) != (new is None)
+            for _filename, claim in standing
+        ):
+            blocked.append(
+                (key, sorted(filename for filename, _c in standing))
+            )
+    return blocked, ""
+
+
+def _claim_conflict_problem(
+    rel: str, blocked: list[tuple[tuple[str, str], list[str]]]
+) -> str:
+    """The save's refusal of the moves _claim_conflicts
+    priced, in the fold's own vocabulary: each blocked
+    entry named with the standing claims it stands
+    against, and the route — the pair is a person's
+    decision, recorded by hand, never a side the save
+    takes by writing past it."""
+    sentences = []
+    for (kind, name), filenames in blocked:
+        sentences.append(
+            f"{rel}: the re-save cannot claim its move for "
+            f"{kind} {name} — a standing claim "
+            f"({', '.join(filenames)}) carries the entry in "
+            "the opposite form, and a discharge claim "
+            "against a standing-form claim is the genuine "
+            "conflict in claim form: the fold refuses the "
+            "pair wherever it is read and the landing act "
+            "refuses it in the same words, so a save that "
+            "wrote it would leave the baseline unjudged and "
+            "unchainable. The pair stands for a person's "
+            "decision, recorded by hand; no claim was "
+            "written for this baseline"
+        )
+    return "; ".join(sentences) + "."
+
+
 def append_claims(
     root: Path, rel: str, new_payload: list
 ) -> tuple[list[str], str]:
@@ -135,12 +204,24 @@ def append_claims(
     store), serially, in landing order, so two branches
     claiming against the same head cannot fork what the
     merge joins: their claim files are different files,
-    or the same file when the decision is the same."""
+    or the same file when the decision is the same.
+
+    A move that stands against a standing claim in the
+    fold's refused pairing (one discharges the entry,
+    the other carries it standing) is not written: the
+    save refuses it in plain words before writing
+    anything (issue #2550; see _claim_conflicts)."""
     old_payload, _heads, cured, problem = _standing_fold(root, rel)
     if problem:
         return [], problem
+    moves = _payload_moves(old_payload, new_payload)
+    blocked, conflict_problem = _claim_conflicts(root, rel, moves)
+    if conflict_problem:
+        return [], conflict_problem
+    if blocked:
+        return [], _claim_conflict_problem(rel, blocked)
     written: list[str] = []
-    for key, kind, new in _payload_moves(old_payload, new_payload):
+    for key, kind, new in moves:
         claim = {
             "baseline": rel,
             "kind": kind,
