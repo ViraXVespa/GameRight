@@ -39,8 +39,10 @@ it stands, and names its evidence.
   the generated CI's runner form, line endings. The
   boundary stands named inside the adoption: `macos`
   is a stated platform name whose constructions
-  follow the POSIX forms, and no macOS runner form is
-  stated — a tree recording a platform with no
+  follow the POSIX forms, and its runner form is
+  `macos-latest` with Godot's `Godot.app` bundle and
+  Homebrew for the declared programs (issue #2295) —
+  a tree recording a platform with no
   runner form is refused at generation in plain
   words. The coverage sweep's two Windows cures were
   the adoption's own tail, and both have landed: the

@@ -1,6 +1,6 @@
 from __future__ import annotations
 from ..cisteps import _run_lines
-from .read import APT_RECIPES, Provisioning
+from .read import APT_RECIPES, BREW_RECIPES, Provisioning
 from .steps import _conditioned
 
 
@@ -20,6 +20,7 @@ def provisioning_steps(
     """
     lines: list[str] = []
     windows = provisioning.platform == "windows"
+    macos = provisioning.platform == "macos"
     if provisioning.godot_version:
         version = provisioning.godot_version
         lines += _conditioned(
@@ -32,22 +33,34 @@ def provisioning_steps(
             ],
             condition,
         )
-        # The fetch's platform form (issue #946): the
-        # archive and binary names are the platform's own
-        # (win64 on windows, linux.x86_64 elsewhere); the
-        # script's shape — cached by version, verified
-        # against the release's checksums, installed at
-        # the layout the tools discover — is one form.
-        archive_name = (
-            f"Godot_v{version}-stable_win64.exe.zip"
-            if windows
-            else f"Godot_v{version}-stable_linux.x86_64.zip"
-        )
-        binary_name = (
-            f"Godot_v{version}-stable_win64.exe"
-            if windows
-            else f"Godot_v{version}-stable_linux.x86_64"
-        )
+        # The fetch's platform form (issues #946, #2295):
+        # the archive and binary names are the platform's
+        # own (win64 on windows, macos.universal on macos,
+        # linux.x86_64 elsewhere); the script's shape —
+        # cached by version, verified against the release's
+        # checksums, installed at the layout the tools
+        # discover — is one form. The macOS runner carries
+        # no sha512sum and no GNU install, so its script
+        # checks with shasum and keeps the Godot.app bundle
+        # whole, the layout its home glob reads.
+        if macos:
+            archive_name = f"Godot_v{version}-stable_macos.universal.zip"
+            binary_name = "Godot.app/Contents/MacOS/Godot"
+            checksum = 'grep "  $archive\\$" SHA512-SUMS.txt | shasum -a 512 -c -'
+            place = ['rm -rf "$install_dir/Godot.app"', 'mv Godot.app "$install_dir/"']
+        else:
+            archive_name = (
+                f"Godot_v{version}-stable_win64.exe.zip"
+                if windows
+                else f"Godot_v{version}-stable_linux.x86_64.zip"
+            )
+            binary_name = (
+                f"Godot_v{version}-stable_win64.exe"
+                if windows
+                else f"Godot_v{version}-stable_linux.x86_64"
+            )
+            checksum = 'grep "  $archive\\$" SHA512-SUMS.txt | sha512sum -c -'
+            place = [f'install -m 0755 "{binary_name}" "$install_dir/"']
         script = "\n".join(
             [
                 "set -euo pipefail",
@@ -62,9 +75,9 @@ def provisioning_steps(
                 "fi",
                 'cp "$cache_dir/$archive" "$archive"',
                 'curl -fsSLO "$base/SHA512-SUMS.txt"',
-                'grep "  $archive\\$" SHA512-SUMS.txt | sha512sum -c -',
+                checksum,
                 'unzip -q "$archive"',
-                f'install -m 0755 "{binary_name}" "$install_dir/"',
+                *place,
                 f'echo "GODOT_BIN=$install_dir/{binary_name}" >> "$GITHUB_ENV"',
                 f'"$install_dir/{binary_name}" --version',
             ]
@@ -111,7 +124,21 @@ def provisioning_steps(
             ],
             condition,
         )
-    if provisioning.apt_packages and not windows:
+    if provisioning.apt_packages and macos:
+        # The macOS form of the package install (issue
+        # #2295): no apt stands on the macOS runner, so the
+        # same programs are installed with Homebrew, which
+        # the runner image carries. The derivation has
+        # already refused a package with no Homebrew recipe.
+        formulae = sorted({BREW_RECIPES[p] for p in provisioning.apt_packages})
+        lines += _conditioned(
+            [
+                "      - name: Install the declared external deps (deps)",
+                *_run_lines("brew install " + " ".join(formulae)),
+            ],
+            condition,
+        )
+    if provisioning.apt_packages and not windows and not macos:
         packages = " ".join(provisioning.apt_packages)
         lines += _conditioned(
             [

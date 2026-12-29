@@ -18,6 +18,10 @@ def provisioning_note(provisioning: Provisioning | None) -> str | None:
                 "verified standing on the runner, no apt "
                 "form: " + ", ".join(provisioning.apt_packages)
             )
+        elif provisioning.platform == "macos":
+            carried.append(
+                "Homebrew: " + ", ".join(provisioning.apt_packages)
+            )
         else:
             carried.append(
                 "apt: " + ", ".join(provisioning.apt_packages)
@@ -99,10 +103,11 @@ def provisioning_head(
     """
     if not provisioning.apt_packages:
         return []
-    if provisioning.platform == "windows":
+    if provisioning.platform in ("windows", "macos"):
         # The head serves the apt archive cache; the
-        # windows form installs nothing by apt, so no
-        # cache stands and no head stands (issue #946).
+        # windows form installs nothing by apt and the
+        # macOS form installs with Homebrew, so no cache
+        # stands and no head stands (issues #946, #2295).
         return []
     return _conditioned(
         [

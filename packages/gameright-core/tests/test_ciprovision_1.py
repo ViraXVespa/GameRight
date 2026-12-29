@@ -176,11 +176,24 @@ class PlatformGenerationTests(unittest.TestCase):
         self.assertNotIn("ubuntu-latest", text)
         self.assertIn("shell: bash", text)
 
-    def test_an_unnamed_platform_refuses_generation(self):
-        with make_tree({}) as root:
+    def test_a_macos_tree_generates_the_macos_form(self):
+        with make_tree({"CHANGELOG.md": "# Changelog\n"}) as root:
             platformfact.write_block(
                 Path(root) / "SETUP_NOTES.md", "macos", "2026-12-17")
             found = build_ci(Path(root))
+            self.assertEqual(found.status, "PASS", found.lines)
+            text = (Path(root) / WORKFLOW_REL).read_text(encoding="utf-8")
+        self.assertIn("runs-on: macos-latest", text)
+        self.assertNotIn("ubuntu-latest", text)
+        self.assertNotIn("windows-latest", text)
+        self.assertNotIn("shell: bash", text)
+        self.assertNotIn("sha512sum", text)
+
+    def test_an_unnamed_platform_refuses_generation(self):
+        with make_tree({}) as root:
+            platformfact.write_block(
+                Path(root) / "SETUP_NOTES.md", "freebsd13", "2026-12-17")
+            found = build_ci(Path(root))
             self.assertEqual(found.status, "FAIL")
-            self.assertIn("macos", "\n".join(found.lines))
+            self.assertIn("freebsd13", "\n".join(found.lines))
             self.assertFalse((Path(root) / WORKFLOW_REL).exists())

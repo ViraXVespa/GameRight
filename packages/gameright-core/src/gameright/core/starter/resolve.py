@@ -173,3 +173,22 @@ def _starter_resolve(s: _Run) -> Found | None:
                 + "); --module names more, and the profile's set "
                 "stands while the profile stands."
             )
+    # The platform (issue #2295): a run whose posture
+    # generates CI refuses a platform with no stated runner
+    # form before anything is written, rather than laying the
+    # tree down and failing at generation. The platform is
+    # the one the tree records, else the one this run would
+    # record; a posture that stands CI down generates nothing
+    # and refuses nothing.
+    if s.eff_posture.source_control == "github":
+        recorded = platformfact.recorded_platform(s.root_path)
+        platform = recorded or platformfact.detect_platform()
+        try:
+            platformfact.runner_form(platform)
+        except ValueError as exc:
+            where = "records" if recorded else "runs on"
+            return s.fail(
+                "platform-no-runner-form",
+                str(exc).replace("the tree records", f"this machine {where}", 1),
+            )
+    return None

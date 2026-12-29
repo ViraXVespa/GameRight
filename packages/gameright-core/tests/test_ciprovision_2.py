@@ -36,6 +36,20 @@ class WindowsProvisioningTests(unittest.TestCase):
         self.assertIn("ffmpeg ffprobe tesseract", steps)
         self.assertEqual(provisioning_head(self.WIN_SPEC), [])
 
+    def test_the_steps_take_the_macos_form(self):
+        spec = Provisioning(
+            ("ffmpeg", "tesseract-ocr"), GODOT_VERSION, (), platform="macos"
+        )
+        steps = "\n".join(provisioning_steps(spec))
+        self.assertIn(f"Godot_v{GODOT_VERSION}-stable_macos.universal.zip", steps)
+        self.assertIn("Godot.app/Contents/MacOS/Godot", steps)
+        self.assertIn("shasum -a 512 -c -", steps)
+        self.assertIn("brew install ffmpeg tesseract", steps)
+        for absent in ("apt-get", "sha512sum", "linux.x86_64", "Verify the declared"):
+            self.assertNotIn(absent, steps)
+        self.assertEqual(provisioning_head(spec), [])
+        self.assertIn("Homebrew: ffmpeg, tesseract-ocr", provisioning_note(spec))
+
     def test_the_linux_form_stands_as_before(self):
         steps = "\n".join(provisioning_steps(SPEC))
         self.assertIn(f"Godot_v{GODOT_VERSION}-stable_linux.x86_64.zip", steps)
