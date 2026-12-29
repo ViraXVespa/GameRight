@@ -33,7 +33,7 @@ def _register_0(registry: Registry) -> None:
         "setup_cmd",
         args=(
             Arg("root", help="Deployment directory to lay down."),
-            Arg("guided", kind="flag", help="The guided form (issue #1556), the one the guide (docs/signal-setup-guide.md) walks: a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface named 'muse' when --agents names none, and the walk's next steps printed in order."),
+            Arg("guided", kind="flag", help="The guided form (issue #1556): a single-machine deployment whole — the standing default directory (~/signal-deployment) when --root names none, the local surface named 'muse' when --agents names none, and the walk's next steps printed in order."),
             Arg("repos", help="Comma-separated repos to watch, e.g. owner/repo,owner/repo."),
             Arg("agents", help="Comma-separated surface keys to prepare for enrolment (guided, with none named: muse)."),
             Arg("port", type="int", default=8790, help="Endpoint port (default 8790)."),
