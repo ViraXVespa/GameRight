@@ -1,6 +1,6 @@
 file: design/signal.md
 read_when: the signaling module, domain serve, the journal, or movement signals
-systems: [gameright-signal, journal, adapters, runtime, router, reconciler, domain layer, surface adapter, landing, staffing, resources, page and publish, owner login]
+systems: [gameright-signal, journal, adapters, runtime, reconciler, domain layer, surface adapter, landing, resources, page and publish, owner login]
 jobs:
   authors-ingress-route: design/signal-authors-ingress-route.md
   board-doors-and-grouping: design/signal-board-doors-and-grouping.md
