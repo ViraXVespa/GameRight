@@ -77,7 +77,7 @@ def emit(
     deployment's own emit route — the same act the
     desks' dispatch takes, in the deployment's own
     form."""
-    python = deployment / "staffing-venv" / "bin" / "python"
+    python = deployment / "domain-venv" / "bin" / "python"
     code, _out, err = _run(
         [
             str(python), "-m", "gameright", "signal", "emit", kind,
