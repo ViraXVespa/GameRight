@@ -15,7 +15,7 @@ consumer tree; nothing here certifies a product benchmark.
 """
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, read_form
+from gameright.core.registry import Arg, Command, Registry, read_form
 
 BENCH = "gameright.godot.bench.commands"
 
@@ -121,5 +121,6 @@ COMMANDS = (
 )
 
 
-def register():
-    return list(COMMANDS)
+def register(registry: Registry) -> None:
+    for command in COMMANDS:
+        registry.register(command)

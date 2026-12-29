@@ -209,12 +209,14 @@ class HitchTests(unittest.TestCase):
 
 class RegistryTests(unittest.TestCase):
     def test_the_bench_group_stands_with_its_five_commands(self):
+        from gameright.core.registry import Registry
         from gameright.godot.definitions import bench
 
-        commands = bench.register()
+        registry = Registry()
+        bench.register(registry)
+        commands = registry.commands("bench")
         self.assertEqual([c.name for c in commands],
-                         ["frame", "web", "desktop", "load", "bars"])
-        self.assertTrue(all(c.group == "bench" for c in commands))
+                         ["bars", "desktop", "frame", "load", "web"])
 
 
 if __name__ == "__main__":
