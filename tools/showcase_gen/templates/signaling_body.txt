@@ -7875,7 +7875,15 @@ function domainToRecord(state, data) {
       quietKind: w.quiet_kind || null,
       quietObject: w.quiet_object || null,
       openItem,
-      statedPhase: "", statedDoor: "", face: null,
+      // The worker's standing door, as the layer states
+      // it on the row (GR #2011): the door stated on its
+      // open lifecycle, carried through the fold the
+      // journal life takes from its lifecycles — the
+      // scene bands the desk's workers by it and the
+      // flyout names it. A row carrying none states
+      // none: the worker stands ungrouped, as the
+      // design of record states.
+      statedPhase: "", statedDoor: w.door || "", face: null,
       scanRef: undefined, sortStart: undefined,
       directPastStart: undefined };
     const d = deskOf(w.desk_name);

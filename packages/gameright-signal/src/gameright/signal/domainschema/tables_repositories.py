@@ -52,6 +52,17 @@ _TABLES_PART_0 = (
             ("kind", "TEXT NOT NULL DEFAULT ''"),
             ("standing", "TEXT NOT NULL DEFAULT 'open'"),
             ("current_item", "TEXT"),
+            # The worker's standing door (GR #2011):
+            # the door stated on its open lifecycle,
+            # in the design of record's form
+            # (design/signal-board-doors-and-grouping)
+            # — the newest statement standing, written
+            # by the lifecycle's own events and cleared
+            # at the lifecycle's close, as the item is.
+            # A statement, never a derivation: a worker
+            # whose lifecycle states no door carries
+            # the empty form, and stands ungrouped.
+            ("door", "TEXT NOT NULL DEFAULT ''"),
             # The exit state a died row carries (GR
             # #1822's launcher): how the process the
             # house called ended, stated on the row the
