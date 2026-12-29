@@ -90,7 +90,9 @@ def _landing_size_payload(
     }
     payload = []
     for path in sorted(banked):
-        extras, raises = _landing_carry(claims, "path", path)
+        extras, raises, carry_problem = _landing_carry(claims, "path", path, rel)
+        if carry_problem:
+            return None, [], [carry_problem]
         record: dict = {"path": path, "bytes": banked[path]}
         record.update(extras)
         if path in moved:
@@ -100,7 +102,9 @@ def _landing_size_payload(
             record[RAISES_KEY] = raises
         payload.append(record)
     for name in sorted(totals):
-        extras, raises = _landing_carry(claims, "component", name)
+        extras, raises, carry_problem = _landing_carry(claims, "component", name, rel)
+        if carry_problem:
+            return None, [], [carry_problem]
         record = {"component": name, "bytes": totals[name]}
         record.update(extras)
         if name in moved_components:

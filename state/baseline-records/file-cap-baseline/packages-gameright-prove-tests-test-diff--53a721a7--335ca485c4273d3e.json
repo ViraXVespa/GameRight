@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-prove/tests/test_diffsemantics_DiffStaleTests.py"
+  },
+  "entry": {
+    "path": "packages/gameright-prove/tests/test_diffsemantics_DiffStaleTests.py",
+    "bytes": 10324,
+    "raises": [
+      {
+        "from": null,
+        "to": 10324,
+        "reason": "the diff-stale ledger-form specimen (issue #2098): the growth-record and rendered-ledger fixtures in DD #2925's shape",
+        "issue": "#2098"
+      }
+    ]
+  }
+}

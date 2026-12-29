@@ -49,7 +49,13 @@ text by the same shape (issue #1873): files under a
 their raise reasons quote the tokens of the growth they bank,
 by design — judged by the baselines judge's own currency,
 never prose standing for a reader, so a token they quote is
-not a dependent repeating it.
+not a dependent repeating it. The record's ledger form
+stands in the same exemption (issue #2098): the growth
+records under the ledger's ``baseline-growth.d`` directory
+and the rendered ledger itself at ``design/baseline-growth.json``
+— the homes the baselines machinery itself declares, read
+from its own paths, so a tree whose record stands in the
+ledger form is not judged on it either.
 A drift hit the tree knows is deliberate — a test fixture that
 must name the old form to reject it — is confessed per tree in
 the ruleset: the diff-drift entry's ``allow`` list carries

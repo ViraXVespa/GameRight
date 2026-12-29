@@ -9,7 +9,9 @@
   and the door keying (issue #1563): `suites` (a test root's
   stated door/job addresses), `paths` (path patterns keyed to
   addresses) and `always_suites` (suites the PR selection
-  unions whole). No declaration: the test roots are discovered
+  unions whole) — and the reader keying (issue #2092):
+  `readers` (a path or pattern mapped to the test modules
+  that read it). No declaration: the test roots are discovered
   on disk and the standing defaults stand. A declaration that
   cannot be read is refused in plain words, never silently
   defaulted past, and a keying address the routes map does
@@ -29,7 +31,20 @@
   derivation — the changed file and the import chain reaching
   it — so the selection can be judged, not trusted.
 - **The door keying** (issue #1563) answers where the graph
-  is silent. Suites are keyed by door/job from the routes
+  is silent — with one declared exception: the declaration's
+  own `paths:` entries also stand beside the graph (issue
+  #2189). A declared entry is the tree's statement about a
+  change class, not a fallback for silence, so a file the
+  graph reached still selects the suites its declared
+  entries key, beside its own reach. The standing case is
+  the composed registry: its defining surfaces (a package's
+  definitions family, its commands modules) are reached by
+  their own package's tests and judged whole by suites no
+  import edge reaches — core's classification pair, prove's
+  parity pair — and the graph speaking for the owning suite
+  must not silence the declaration there. The standing joins
+  (by package, by suite, by door doc) stay behind the graph
+  exactly as before. Suites are keyed by door/job from the routes
   map: a suite's key is the door(s) `design/routes.yaml`
   joins to its system (its package), derived from the map,
   or the declaration's stated `suites:` addresses where the
@@ -47,6 +62,26 @@
   #2007): the root suite's own files — a test the change
   removes, a fixture the suite reads — earn the root suite,
   not the corpus.
+- **The reader keying** (issue #2092): a data file's reader
+  tests can stand where neither derivation above can name
+  them — the graph reaches a data file only through its
+  nearest enclosing package (whose tests may not be its
+  readers, or which may not exist), and the door keying
+  names doors, not tests, so a data file in a doorless
+  suite keys only to the suite itself. The declaration's
+  `readers:` entries close that class: a path or pattern
+  mapped to the test modules that read it, in the
+  `always_run` naming form. A change to a keyed file
+  selects exactly its named readers, and the entry answers
+  its file whole — the file does not also widen through
+  its home suite. Every named reader is judged against the
+  tree at the declaration's read: a name resolving to no
+  standing test file refuses the declaration in plain
+  words. With the form standing, a tree whose local
+  derivation is hand mappings over the same classes (a
+  data file's readers, a sys.path-imported tool module's
+  tests — the graph never sees either edge) can delegate
+  its module selection wholesale, entry by entry.
 - **The removal leg** (issue #2123): a changed path that
   does not stand in the tree is a removal (or a rename
   away), and a deletion's blast radius is its readers —

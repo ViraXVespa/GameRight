@@ -177,3 +177,52 @@ class DetectionTests(unittest.TestCase):
     def test_guard_name_spelling(self):
         self.assertEqual(guard_name("code-map"), "code_map")
         self.assertEqual(guard_name("roadmap"), "roadmap")
+
+    def test_guards_read_from_the_affected_declaration(self):
+        # Issue #2112: a tree that moved its registry into
+        # design/affected.yaml — the form the prove judge
+        # takes — reads its guards from the declaration,
+        # though the guard tool's own text names none.
+        files = {
+            **COUPLED_FILES,
+            "tools/affected_tests.py": "# the registry stands declared\n",
+            "design/affected.yaml": (
+                "guards:\n"
+                "  roadmap: [design/roadmap.yaml]\n"
+                "  code_map: [design/code-map.md]\n"
+                "  file_cap: [scripts/]\n"
+            ),
+        }
+        with make_tree(files) as root:
+            _form, guards, problems = detect_ci_form(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(guards, GUARDS)
+
+    def test_declaration_wins_over_the_source_literal(self):
+        # Issue #2112: where both stand, the declaration
+        # is the registry's home — the literal is the
+        # fallback for trees that have not adopted it.
+        files = {
+            **COUPLED_FILES,
+            "design/affected.yaml": (
+                "guards:\n"
+                "  roadmap: [design/roadmap.yaml]\n"
+            ),
+        }
+        with make_tree(files) as root:
+            _form, guards, problems = detect_ci_form(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(guards, frozenset({"roadmap"}))
+
+    def test_declaration_without_guards_leaves_the_literal_standing(self):
+        # Issue #2112: an affected declaration carrying no
+        # guards mapping declares no registry — the guard
+        # tool's literal stands as it always did.
+        files = {
+            **COUPLED_FILES,
+            "design/affected.yaml": "test_roots: [tests]\n",
+        }
+        with make_tree(files) as root:
+            _form, guards, problems = detect_ci_form(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(guards, GUARDS)

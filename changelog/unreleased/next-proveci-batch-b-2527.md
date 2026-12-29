@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: changed
+
+The prove/CI instruments batch of the clearing plan (GR #2527) lands three builds in one change set. The CI form generator reads a coupled tree's guard registry from the `guards:` mapping in its `design/affected.yaml` declaration where the tree carries one, and the standing source-literal read stands as the fallback where it does not (GR #2112). The diff-stale judge no longer judges the baselines machinery's own records at their declared homes — the growth ledger and its per-change record directory — while standing prose that quotes a changed token still judges as before (GR #2098). The baselines landing derivation composes a size entry's raise chain as a walk under the current pair: the merge base's chain whole, current main's added records, then the landing change's records re-saved against the merged state where the standing chain already covers part of their move; a chain the derivation cannot state is refused in plain words and nothing is banked in an interleaved form (GR #2100).

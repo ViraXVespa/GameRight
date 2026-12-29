@@ -107,3 +107,23 @@ paths:
   # the always-run root suite — a CI-only change runs those
   # two and no other area's suites (issue #2090).
   ".github/workflows/": [prove]
+  # The composed registry's defining surfaces: every
+  # package's definitions family — a definitions package, a
+  # definitions module, its definitions_* siblings — holds
+  # the register functions the gameright.commands entry
+  # points compose the registry from, and a package's
+  # commands modules are what its definitions serve. The
+  # registry is judged whole by core's classification pair
+  # and prove's parity pair, suites no import edge reaches
+  # from a sibling package's change; the owning package's
+  # own tests reaching its definitions therefore cannot be
+  # the only verdict (issues #2189/#2190 — run
+  # 52092930421: signal's adopt-schema act failed both
+  # suites on a range whose selection ran neither). A
+  # change on any of these surfaces, in any package,
+  # selects core and prove beside the owning package's own
+  # suite; the derivation consults these entries beside the
+  # graph for exactly this reason.
+  "packages/*/src/gameright/*/definitions/*.py": [core, prove]
+  "packages/*/src/gameright/*/definitions*.py": [core, prove]
+  "packages/*/src/gameright/*/commands/*.py": [core, prove]

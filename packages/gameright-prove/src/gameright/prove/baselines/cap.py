@@ -75,7 +75,9 @@ def _landing_cap_payload(
     }
     payload = []
     for path in sorted(banked):
-        extras, raises = _landing_carry(claims, "path", path)
+        extras, raises, carry_problem = _landing_carry(claims, "path", path, rel)
+        if carry_problem:
+            return None, [], [carry_problem]
         record: dict = {"path": path, "bytes": banked[path]}
         record.update(extras)
         if path in moved_sizes:
@@ -85,7 +87,9 @@ def _landing_cap_payload(
             record[RAISES_KEY] = raises
         payload.append(record)
     for base in sorted(dupes):
-        extras, raises = _landing_carry(claims, "dupe", base)
+        extras, raises, carry_problem = _landing_carry(claims, "dupe", base, rel)
+        if carry_problem:
+            return None, [], [carry_problem]
         record = {"dupe": base, "paths": sorted(dupes[base])}
         record.update(extras)
         if base in moved_dupes:
@@ -95,7 +99,9 @@ def _landing_cap_payload(
             record[RAISES_KEY] = raises
         payload.append(record)
     for name in sorted(totals):
-        extras, raises = _landing_carry(claims, "component", name)
+        extras, raises, carry_problem = _landing_carry(claims, "component", name, rel)
+        if carry_problem:
+            return None, [], [carry_problem]
         record = {"component": name, "bytes": totals[name]}
         record.update(extras)
         if name in moved_components:

@@ -3,6 +3,7 @@ from pathlib import Path
 from ..affecteddoors import (
     _door_doc_addresses,
     check_addresses,
+    declared_path_addresses,
     door_universe,
     doors_of,
     package_doors,
@@ -60,9 +61,66 @@ def select_affected(
     keying, unkeyed = suite_keying(root, decl.test_roots, decl.suites)
     by_package = package_doors(root)
     doc_addresses = _door_doc_addresses(root)
+    # The declared keying stands beside the graph (issues
+    # #2092, #2189): two of the declaration's own statements
+    # answer a changed file whether or not the graph reached
+    # it, because each is a statement about the change class,
+    # not a fallback for silence.
+    # - The reader keying (#2092): a file a `readers:` entry
+    #   names is answered by its named readers whole — a
+    #   data file's readers are the verdict the graph cannot
+    #   derive and a door cannot name — so the file does not
+    #   also widen through its home suite below.
+    # - The declared `paths:` keying (#2189): a file a
+    #   `paths:` entry keys selects those doors' suites
+    #   beside whatever the graph selected — the composed
+    #   registry's defining surfaces are reached by their
+    #   own package's tests and judged whole by suites no
+    #   import edge reaches, so the graph speaking for the
+    #   owning suite must not silence the declaration. The
+    #   standing joins stay behind the graph, in the keying
+    #   leg below, exactly as before.
+    reader_answered: set[str] = set()
+    for f in changed:
+        if f in all_set:
+            continue
+        for pattern, names in decl.readers.items():
+            if _match(f, pattern) or f == pattern:
+                reader_answered.add(f)
+                for name in names:
+                    rel_test = _module_to_test_file(root, decl, name)
+                    if rel_test is not None:
+                        selected.setdefault(
+                            rel_test,
+                            f"{f} is read by {name} (reader keying, "
+                            "issue #2092); the declaration names its "
+                            "readers, and they stand as its verdict",
+                        )
+        if f not in reached_files and f not in answered_removed:
+            # The graph is silent on this file, so the
+            # standing keying leg below answers it whole —
+            # its path_addresses read carries the declared
+            # entries with the standing joins.
+            continue
+        if any(_match(f, p) for p in decl.no_tests):
+            continue
+        declared = declared_path_addresses(decl.paths, f)
+        if declared:
+            doors = doors_of(declared)
+            for troot, suite_addresses in keying.items():
+                if not set(doors_of(suite_addresses)) & set(doors):
+                    continue
+                for t in all_tests:
+                    if t.startswith(troot + "/"):
+                        selected.setdefault(
+                            t,
+                            f"{f} keys to {', '.join(declared)} (declared "
+                            "keying, issue #1563), standing beside the "
+                            "import graph (issue #2189)",
+                        )
     unmapped: list[str] = []
     for f in changed:
-        if f in all_set or f in reached_files or f in answered_removed:
+        if f in all_set or f in reached_files or f in answered_removed or f in reader_answered:
             continue
         if any(_match(f, p) for p in decl.no_tests):
             continue
