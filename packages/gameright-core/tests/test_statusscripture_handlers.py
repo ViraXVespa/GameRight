@@ -62,7 +62,11 @@ class HandlerTests(unittest.TestCase):
         # 45 since status probe's entry raised it (issue #963);
         # 44 since the seat-span pair's entries raised it
         # (issue #1480).
-        self.assertLessEqual(len(out.buffered), 45)
+        # 45 since status probe's entry raised it
+        # (issue #963).
+        # 46 since stop-check's entry raised it on the
+        # tree merged with status probe (issue #1953).
+        self.assertLessEqual(len(out.buffered), 46)
         self.assertTrue(
             any("scripture-check" in line for line in out.buffered)
         )

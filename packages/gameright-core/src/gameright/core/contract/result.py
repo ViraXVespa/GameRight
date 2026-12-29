@@ -56,13 +56,19 @@ EXIT_USAGE = 2
 # (the Refactorer's worklist becoming Maintenance's),
 # the about standing at 45 lines / 14974 bytes as
 # the composition stands —
+# then by one entry's weight (45 to 46 lines, 14974
+# to 15575 bytes), when status stop-check (issue
+# #1953) landed the same way on the tree merged with
+# status probe, the entry standing in compressed
+# form and the stand_downs: word on the requesters
+# line paid from that compression —
 # each raise is recorded in
 # the about_lines ledger in statuspacket/about.py, and the pins that copied
 # the numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 45
+DEFAULT_MAX_LINES = 46
 
 
-DEFAULT_MAX_BYTES = 14974
+DEFAULT_MAX_BYTES = 15575
 
 
 # The whole-body commands (issue #2126): a body that IS the

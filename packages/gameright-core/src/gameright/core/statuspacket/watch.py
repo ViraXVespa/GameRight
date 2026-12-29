@@ -44,6 +44,7 @@ class Watch:
     claims_form: str = DEFAULT_CLAIMS_FORM
     claims_forms: dict[str, str] = field(default_factory=dict)
     claims_domain: dict = field(default_factory=dict)
+    stand_downs: str = ""
 
     def read_for(self, repo: str) -> str:
         """The read source for one repo: its per-repo entry when
@@ -151,6 +152,10 @@ def resolve_watch(
     # The gates registry path layers like the checkpoint path:
     # a profile's declaration wins over the top-level one.
     gates = (profile.gates if profile else "") or config.gates
+    # The stand-down record path layers the same way.
+    stand_downs = (
+        (profile.stand_downs if profile else "") or config.stand_downs
+    )
     # The dispatch store path layers the same way.
     dispatch = (profile.dispatch if profile else "") or config.dispatch
     # The seat-span store path layers the same way.
@@ -208,4 +213,5 @@ def resolve_watch(
         claims_form=claims_form,
         claims_forms=claims_forms,
         claims_domain=dict(claims_domain),
+        stand_downs=stand_downs,
     )

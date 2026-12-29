@@ -22,7 +22,7 @@ requesters:
 def about_lines() -> list[str]:
     return [
         *CONFIG_EXAMPLE.splitlines(),
-        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. repos: names the default pool (a flow list or one `- owner/name` line each; optional) — the example declares none; its pool is the hub profile's. Either level may declare: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:/seat_spans:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path. read: checkout (the default) reads the checkouts: copy; github reads the default branch through gh — either level may declare it, and --read overrides one run. mode: rolling keeps one status-packet.json, archive keeps one stamped file per run.",
+        "requesters — saved profiles: a profile declares only its own mode, repos and/or read; --requester <name> selects one. A profile's pool may name repos outside the default pool; a tree may carry several profiles. repos: names the default pool (a flow list or one `- owner/name` line each; optional) — the example declares none; its pool is the hub profile's. Either level may declare: deadlines:, checkpoint:/bullets:, mechanisms:, gates:/dispatch:/claims:/decisions:/landing:/receipts:/seat_spans:/stand_downs:, and signal: (shadow or binding); checkouts: owner/name → a checkout's path. read: checkout (the default) reads the checkouts: copy; github reads the default branch through gh — either level may declare it, and --read overrides one run. mode: rolling keeps one status-packet.json, archive keeps one stamped file per run.",
     ]
 
 
