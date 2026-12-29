@@ -56,6 +56,12 @@ class ChunkView(unittest.TestCase):
         self.assertIn("need --paths", out)
         code, out = _run("prove", "unused", "--paths", "pkg", "--baseline", "missing.json")
         self.assertNotEqual(code, 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            bad.write_text("not json", encoding="utf-8")
+            code, out = _run("prove", "unused", "--root", tmp, "--paths", "pkg", "--baseline", str(bad))
+            self.assertNotEqual(code, 0)
+            self.assertIn("not a saved chunk view", out)
 
     def test_plan_block_replaces_in_place(self) -> None:
         ch = {"globs": ["pkg"], "files": [], "tip": "abc", "dirty": False, "counts": {}, "rows": {}}
