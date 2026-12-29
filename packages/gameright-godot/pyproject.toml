@@ -60,7 +60,7 @@ namespaces = true
 # so `gameright prove deps` can aggregate the manifests of the toolsets
 # actually installed.
 [tool.setuptools.package-data]
-"gameright.godot" = ["data/deps/*.toml"]
+"gameright.godot" = ["data/deps/*.toml", "data/*.md"]
 
 # The test suite's measured duration in CI, in seconds.
 # ci.yml's aggregated suites step sorts the suites by this

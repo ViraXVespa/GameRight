@@ -88,3 +88,18 @@ reading the file body and for slicing it mechanically.
   facade fail the run before anything is written.
 - `--refs OLD_PATH` lists every tracked or untracked file still naming
   the old path or its dotted module form.
+
+## The GDScript articles
+
+The toolset carries the generalized GDScript articles
+(`gameright.godot.articles`, data `gdscript-law.md`): indent,
+the `:=` limits, typed signatures and collections, warning
+hygiene, and placement in its general form — the demo's law
+with its consumer-specific matter left behind. A consumer
+project adopts them by declaration: the starter lays them
+down as the project's `protocol/language-gdscript.md` when
+the toolset stands installed, the articles as the doc's body
+and the project's own configuration under its own head. A
+project's own warning configuration and placement
+instantiations stand apart from the articles and are never
+graded against them.
