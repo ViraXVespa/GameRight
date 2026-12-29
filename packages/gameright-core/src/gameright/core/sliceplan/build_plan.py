@@ -83,6 +83,30 @@ def plan(ctx) -> tuple[str, dict]:
     return found.status, found.fields
 
 
+def handoff(ctx) -> tuple[str, dict]:
+    """Handler for ``gameright slice handoff`` (issue #1371): the
+    survey handoff as its own instrument — the first run writes
+    the skeleton with its Ledger, the second validates it (an
+    unfilled Ledger refused with its sections named), stashes
+    the survey session's edits, and prints the launcher
+    (`slice open ... --prompt-file <handoff>`) and the stop.
+    The same machinery the `slice start --handoff` mode carries."""
+    args = ctx.args
+    root = _root(ctx)
+    door = str(getattr(args, "door", "") or "")
+    job = str(getattr(args, "job", "") or "")
+    door, job = _door_job(door, job)
+    task = str(getattr(args, "task", "") or "")
+    from_handoff = str(getattr(args, "from_handoff", "") or "")
+    if from_handoff:
+        src = Path(from_handoff) if Path(from_handoff).is_absolute() else root / from_handoff
+        found = slicehandoff.run_from_source(root, src)
+    else:
+        found = slicehandoff.run_handoff(root, task, door)
+    ctx.out.extend(found.lines)
+    return found.status, found.fields
+
+
 def start(ctx) -> tuple[str, dict]:
     """Handler for ``gameright slice start``: the door card that
     opens a slice — seed the card in this worktree when it is

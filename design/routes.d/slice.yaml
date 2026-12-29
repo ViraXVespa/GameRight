@@ -4,6 +4,7 @@ systems: [slice]
 jobs:
   open: protocol/slice.md
   start: protocol/slice.md
+  handoff: protocol/slice.md
   plan: protocol/slice.md
   adjust: protocol/slice.md
   expand: protocol/slice.md

@@ -22,6 +22,7 @@ def register_slice_about(registry: Registry) -> None:
                 Arg("task", help="Task id stored in the card's identity; its task file (design/tasks/<id>.md) joins the seed's core when it stands."),
                 Arg("branch", help="Branch to create for the worktree (default: slice/<area>)."),
                 Arg("path", help="Where the worktree stands (default: the sibling folder <tree>-<area>)."),
+                Arg("prompt-file", help="A file carried whole as the new session's first message (the survey handoff's launcher form: `slice open <area> --door D --prompt-file <handoff>`). A missing file refuses the opening before anything is created."),
                 Arg("run", help="A flow run id to name in the card's identity; expand then cites that run record's step states as the Latest results' source."),
                 Arg("no-decides", kind="flag", help="Seed the card with decides: no — this slice decides nothing, so its Approach needs no weighing. The opt-out stands in the identity, in every packet."),
             ),
@@ -55,6 +56,23 @@ def register_slice_about(registry: Registry) -> None:
             ),
             access="write",
             posture=stand_down("The slice start surface", "its card writes"),
+        )
+    )
+    registry.register(
+        Command(
+            name="handoff",
+            group="slice",
+            help="The survey handoff as its own instrument (issue #1371), kept apart from the session plan on purpose: the first run writes the handoff skeleton for a door (or door.job) — a committed task file with its Ledger built in (Decisions that were the User's, Assumptions carried, Also changed); the second run validates the filled skeleton and refuses an unfilled or malformed one naming each missing or unfilled Ledger section, stashes the survey session's edits for the fresh session (the run states what it did with them), and prints the launcher — `gameright slice open <area> --door D --prompt-file <handoff>`, the handoff file as the new session's first message — and the survey session's stop, stated by the tool. --from-handoff resumes from a saved handoff file without repeating the survey. The same machinery `slice start --handoff` carries.",
+            handler="gameright.core.sliceplan:handoff",
+            args=(
+                Arg("root", help="Tree to write or validate the handoff in (default: the project tree the working directory is in)."),
+                Arg("door", help="Door name from the tree's routes.yaml."),
+                Arg("job", help="Job id, door.job, from the tree's routes.yaml."),
+                Arg("task", help="Task id naming the handoff's task file (design/tasks/<id>.md); without one the handoff stands under _logs/handoff/ by door."),
+                Arg("from-handoff", help="Resume from a saved handoff file path without repeating the survey."),
+            ),
+            access="write",
+            posture=stand_down("The slice handoff surface", "its task-file writes and its survey-edit stash"),
         )
     )
     registry.register(
