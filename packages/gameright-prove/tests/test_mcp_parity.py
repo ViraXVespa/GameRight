@@ -165,11 +165,32 @@ class StandingCheckTests(unittest.TestCase):
     reading a packaged or discovered configuration — signal
     queue-resources — refuses where that configuration does
     not stand), so the set is pinned by its ground, never by
-    a count of one machine's surroundings."""
+    a count of one machine's surroundings.
+
+    The two direct tests below read disjoint slices of the
+    one Found, so the class derives it once, through
+    ``_standing``: the check is read-only by construction
+    (its exercise server is a read-only server) and the
+    registry does not change inside one process, so a second
+    derivation would re-derive the identical Found at the
+    full exercise price (GR #2704). The through-the-root
+    test keeps its own server and dispatch: the dispatch is
+    the act it judges, and the check inside it is that op's
+    own work."""
+
+    _standing_pair = None
+
+    @classmethod
+    def _standing(cls):
+        """The (registry, Found) pair the direct tests read,
+        derived once for the class."""
+        if cls._standing_pair is None:
+            registry = load_registry()
+            cls._standing_pair = (registry, mcp_parity_check(registry))
+        return cls._standing_pair
 
     def test_the_check_passes_on_the_standing_registry(self):
-        registry = load_registry()
-        found = mcp_parity_check(registry)
+        registry, found = self._standing()
         self.assertEqual(found.status, "PASS", "\n".join(found.lines))
         scope = [
             c for c in registry.commands()
@@ -179,8 +200,7 @@ class StandingCheckTests(unittest.TestCase):
         self.assertEqual(found.fields["roots"], 3)
 
     def test_the_journal_family_stands_nowhere_in_the_plain_refusal_set(self):
-        registry = load_registry()
-        found = mcp_parity_check(registry)
+        registry, found = self._standing()
         refused = {
             line.split("\t", 1)[1].split(":", 1)[0]
             for line in found.lines
@@ -232,6 +252,49 @@ class StandingCheckTests(unittest.TestCase):
             if c.group in ("status", "signal", "watch")
         ]
         self.assertIn(f"ops={len(scope)}", content)
+
+
+class StandingDerivationTests(unittest.TestCase):
+    """The two direct standing tests share one derivation of
+    the check (GR #2704): counted against a stand-in check —
+    which builds its Found from the registry it is handed,
+    carrying the scope count the first test derives and no
+    plain-refusal lines for the second — running the pair of
+    test methods calls the check once. Against the module as
+    it stood, where each direct test derived its own check,
+    the count reads two and this specimen fails."""
+
+    def test_the_two_direct_tests_share_one_derivation(self):
+        from gameright.core.found import Found
+
+        calls = []
+        real = mcp_parity_check
+
+        def stand_in(registry=None):
+            calls.append(1)
+            scope = [
+                c for c in registry.commands()
+                if c.group in ("status", "signal", "watch")
+            ]
+            return Found(
+                lines=[],
+                status="PASS",
+                fields={"ops": len(scope), "roots": 3, "problems": 0},
+            )
+
+        StandingCheckTests._standing_pair = None
+        globals()["mcp_parity_check"] = stand_in
+        try:
+            StandingCheckTests(
+                "test_the_check_passes_on_the_standing_registry"
+            ).test_the_check_passes_on_the_standing_registry()
+            StandingCheckTests(
+                "test_the_journal_family_stands_nowhere_in_the_plain_refusal_set"
+            ).test_the_journal_family_stands_nowhere_in_the_plain_refusal_set()
+        finally:
+            globals()["mcp_parity_check"] = real
+            StandingCheckTests._standing_pair = None
+        self.assertEqual(len(calls), 1)
 
 
 class PartialInstallTests(unittest.TestCase):
