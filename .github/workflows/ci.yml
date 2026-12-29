@@ -342,7 +342,7 @@ jobs:
       pull-requests: read
     runs-on: ubuntu-latest
     env:
-      GODOT_VERSION: "4.7.2"
+      GODOT_VERSION: "4.8"
     steps:
       - uses: actions/checkout@v4
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false'

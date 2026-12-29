@@ -40,8 +40,10 @@ The recipes, and the boundaries around them:
   binary installed at the layout the tools discover, and
   ``GODOT_BIN`` naming it for the steps that follow. The
   pin is the declarations' own: every manifest's ``get``
-  prose names 4.7.2 as the version the game repos pin, and
-  the constant below is that pin, named once.
+  prose names 4.8 as the version the game repos pin, and
+  the constant below is that pin, named once. The frozen
+  demo alone stands on 4.7.2, its explicitly selected
+  legacy; no declaration names that engine as the pin.
 - **The stock runner's own programs** — git and the GitHub
   CLI stand on the GitHub ubuntu image already, and the
   interpreter is the setup-python step's office: no step
