@@ -15,7 +15,7 @@ def _register_8(registry: Registry) -> None:
             Arg("dsn", help="The Postgres DSN of the domain layer; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
         ), access=lambda a: value(a, "action") == "stand", posture=stand_down(
-        "The signal chain surface", "its chain record writes", specimens=({"action": "read"}, {"action": "stand"})),
+        "The signal chain surface", "its chain record writes", specimens=({"action": "stand"}, {"action": "read"})),
     ))
 
 
