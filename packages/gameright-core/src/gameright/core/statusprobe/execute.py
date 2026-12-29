@@ -173,7 +173,7 @@ def run_p1(flight: Flight, probe: dict, record: dict) -> tuple[str, dict | None]
         return "invalid", None
     found = statusclaim.run_claim(
         flight.root, requester=flight.requester, repo=repo,
-        issue=issue, agent=flight.agent,
+        issue=issue, agent=flight.agent, batch="probe-963",
     )
     record["claim_act"] = found.status
     if found.status == "FAIL":
