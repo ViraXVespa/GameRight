@@ -50,6 +50,14 @@ class SplitTests(TreeCase):
     def plan(self, plan: dict) -> Path:
         return self.write("plan.json", json.dumps(plan))
 
+    def stand_imported(self) -> None:
+        # gd_load's compile check skips its editor pre-import when
+        # .godot/imported stands; that run's return is discarded unread
+        # and the script-load passes whole on these fixtures without it
+        # (GR #2627 pricing). The pre-import's asserted end-to-end
+        # exercise stands in SplitRealGodotTests below.
+        (self.root / ".godot" / "imported").mkdir(parents=True, exist_ok=True)
+
     def split(self, plan: dict, **opts):
         opts.setdefault("plan", str(self.plan(plan)))
         return build_split(self.root, "scripts/brk.gd", opts)
@@ -62,8 +70,10 @@ class SplitTests(TreeCase):
 
     def test_static_split(self):
         self.write("scripts/brk.gd", STATIC_FACADE)
+        self.stand_imported()
         found = self.split({"brk_walk": ["walk", "LIMIT"]})
         self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["compile"], "pass")
         # "walk" is a generic rest, so the cluster naming rule keeps the
         # qualifier: the helper is brk_walk.gd, not walk.gd.
         helper = self.read("scripts/brk/brk_walk.gd")
@@ -105,8 +115,10 @@ class SplitTests(TreeCase):
 
     def test_instance_split_gets_a_host_param(self):
         self.write("scripts/brk.gd", NODE_FACADE)
+        self.stand_imported()
         found = self.split({"brk_die": ["_die"]})
         self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["compile"], "pass")
         helper = self.read("scripts/brk/die.gd")
         self.assertIn("static func _die(host: Node3D)", helper)
         self.assertIn("host.remove_from_group", helper)
@@ -117,8 +129,10 @@ class SplitTests(TreeCase):
 
     def test_state_free_instance_func_gets_underscore_host(self):
         self.write("scripts/brk.gd", NODE_FACADE)
+        self.stand_imported()
         found = self.split({"brk_constant": ["_constant"]})
         self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["compile"], "pass")
         self.assertIn("_host: Node3D", self.read("scripts/brk/constant.gd"))
 
     def test_local_named_host_is_refused(self):
