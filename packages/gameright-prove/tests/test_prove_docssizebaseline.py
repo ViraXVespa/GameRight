@@ -173,3 +173,38 @@ class DocsSizeTests(DocsSizeTestsBase):
         found = docs_size(self.root, tiers=self.TIERS)
         self.assertEqual(found.status, "FAIL")
         self.assertEqual(found.fields["error"], "size-baseline-unreadable")
+
+
+class DocsSaveReadBackTests(DocsSizeTestsBase):
+    """Issue #2550, the read-back half in the docs
+    writer's form: a save whose written baseline cannot
+    be read back does not report success — the docs save
+    stage dropped the loader's problem exactly as the
+    file-cap stage did."""
+
+    def test_a_docs_save_whose_read_back_fails_does_not_report_success(self):
+        import unittest.mock
+
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        with unittest.mock.patch(
+            "gameright.prove.docssizerun.stage3._load_size_baseline",
+            return_value=(None, None, "specimen read-back problem"),
+        ):
+            found = docs_size(
+                self.root,
+                tiers=self.TIERS,
+                save_baseline="design/docs-baseline.json",
+            )
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields["error"], "size-baseline-unreadable")
+        self.assertTrue(
+            any("could not be read back" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertTrue(
+            any(
+                "specimen read-back problem" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
