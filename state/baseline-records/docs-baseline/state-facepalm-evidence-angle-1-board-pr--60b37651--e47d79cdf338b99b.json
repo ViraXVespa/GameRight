@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "state/facepalm-evidence/angle-1-board-presence/angle-1-board-presence.md"
+  },
+  "entry": {
+    "path": "state/facepalm-evidence/angle-1-board-presence/angle-1-board-presence.md",
+    "bytes": 16379,
+    "raises": [
+      {
+        "from": null,
+        "to": 16379,
+        "reason": "file-cap",
+        "issue": "#2430"
+      }
+    ]
+  }
+}
