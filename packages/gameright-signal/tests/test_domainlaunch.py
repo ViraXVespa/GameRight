@@ -27,14 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal import domainlaunch, domainschema  # noqa: E402
 
+from domainscratchkit import create_scratch, drop_scratch, scratch_dsn
+
 DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
 REPO = "ViraXVespa/GameRight"
-
-
-def _dsn_for(database: str) -> str:
-    base = os.environ[DSN_ENV]
-    head, _, _tail = base.rpartition("/")
-    return f"{head}/{database}"
 
 
 @unittest.skipUnless(
@@ -44,32 +40,14 @@ def _dsn_for(database: str) -> str:
 class DomainLaunchPostgresTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        import psycopg
-
         cls._maint_dsn = os.environ[DSN_ENV]
         cls._scratch = f"gr_signal_launch_{os.getpid()}"
-        cls.dsn = _dsn_for(cls._scratch)
-        maint = psycopg.connect(cls._maint_dsn, autocommit=True)
-        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
-        create = psycopg.sql.SQL("CREATE DATABASE {}")
-        maint.execute(drop.format(psycopg.sql.Identifier(cls._scratch)))
-        maint.execute(create.format(psycopg.sql.Identifier(cls._scratch)))
-        maint.close()
+        cls.dsn = scratch_dsn(cls._maint_dsn, cls._scratch)
+        create_scratch(cls._maint_dsn, cls._scratch)
 
     @classmethod
     def tearDownClass(cls):
-        import psycopg
-
-        maint = psycopg.connect(cls._maint_dsn, connect_timeout=5,
-                                autocommit=True)
-        maint.execute(
-            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
-            " WHERE datname = %s",
-            (cls._scratch,),
-        )
-        drop = psycopg.sql.SQL("DROP DATABASE IF EXISTS {}")
-        maint.execute(drop.format(psycopg.sql.Identifier(cls._scratch)))
-        maint.close()
+        drop_scratch(cls._maint_dsn, cls._scratch)
 
     def setUp(self):
         import psycopg

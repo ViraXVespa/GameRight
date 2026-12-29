@@ -20,6 +20,7 @@ from gameright.signal.domainread.refresh import (  # noqa: E402
 from gameright.signal.publish.domain_serve import DomainServe  # noqa: E402
 from gameright.signal.worktreepool import (  # noqa: E402
     PoolConfig, RepoPool)
+from domainscratchkit import create_scratch, drop_scratch, scratch_dsn
 
 DSN_ENV = "GAMERIGHT_TEST_POSTGRES_DSN"
 DSN = os.environ.get(DSN_ENV, "")
@@ -32,13 +33,6 @@ GIT_ENV = {
     "GIT_COMMITTER_NAME": "Connection Specimen",
     "GIT_COMMITTER_EMAIL": "connections@example.invalid",
 }
-
-
-def _scratch_dsn() -> str:
-    from urllib.parse import urlsplit, urlunsplit
-
-    parts = urlsplit(DSN)
-    return urlunsplit(parts._replace(path="/gr_connections_test1"))
 
 
 def _git(*args, cwd):
@@ -103,30 +97,12 @@ class ConnectionNamingPostgresTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        import psycopg
-        from psycopg import sql
-
-        cls.dsn = _scratch_dsn()
-        maint = psycopg.connect(DSN, autocommit=True)
-        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
-        create = sql.SQL("CREATE DATABASE {}")
-        maint.execute(drop.format(sql.Identifier(cls._scratch)))
-        maint.execute(create.format(sql.Identifier(cls._scratch)))
-        maint.close()
+        cls.dsn = scratch_dsn(DSN, cls._scratch)
+        create_scratch(DSN, cls._scratch)
 
     @classmethod
     def tearDownClass(cls):
-        import psycopg
-        from psycopg import sql
-
-        maint = psycopg.connect(DSN, autocommit=True)
-        maint.execute(
-            "SELECT pg_terminate_backend(pid) FROM"
-            " pg_stat_activity WHERE datname = %s",
-            (cls._scratch,))
-        drop = sql.SQL("DROP DATABASE IF EXISTS {}")
-        maint.execute(drop.format(sql.Identifier(cls._scratch)))
-        maint.close()
+        drop_scratch(DSN, cls._scratch)
 
     def setUp(self):
         import psycopg
