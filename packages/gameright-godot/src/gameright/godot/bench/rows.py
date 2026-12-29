@@ -50,12 +50,14 @@ def read_rows(path: Path) -> list[dict]:
 def latest_gen(rows: list[dict]) -> tuple[list[dict], int | None]:
     """Only the newest generation's rows (the subject stamps a
     fresh bench_gen per run; older rows in the file are an older
-    run's evidence, not this run's)."""
+    run's evidence, not this run's). A row carrying no stamp is
+    the run's own — a subject that stamps generations stamps
+    all of its rows."""
     gens = [r.get("bench_gen") for r in rows if r.get("ev") == "bench" and isinstance(r.get("bench_gen"), int)]
     if not gens:
         return rows, None
     newest = max(gens)
-    return [r for r in rows if r.get("bench_gen") == newest], newest
+    return [r for r in rows if r.get("bench_gen") in (None, newest)], newest
 
 
 def bench_row(rows: list[dict]) -> dict | None:

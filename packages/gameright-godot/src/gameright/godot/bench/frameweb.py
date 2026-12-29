@@ -98,6 +98,22 @@ def _profile_alive(pid: int) -> bool:
         return False
 
 
+def _own_display():
+    """The headed leg needs a display: where none stands and
+    Xvfb does, stand one for the run (the desktop form's own
+    shape) and set DISPLAY for the browser launch. Returns
+    (process or None, previous DISPLAY)."""
+    if os.environ.get("DISPLAY") or not shutil.which("Xvfb"):
+        return None, os.environ.get("DISPLAY")
+    proc = subprocess.Popen(["Xvfb", ":97", "-screen", "0", "1920x1080x24",
+                             "-nolisten", "tcp"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    previous = os.environ.get("DISPLAY")
+    os.environ["DISPLAY"] = ":97"
+    time.sleep(0.7)
+    return proc, previous
+
+
 def web_leg(root: Path, decl: dict, name: str, site_arg: str = "",
             godot_arg: str = "", extra_flags: tuple[str, ...] = ()) -> tuple[list[str], str, dict]:
     for flag in extra_flags:
@@ -138,6 +154,7 @@ def web_leg(root: Path, decl: dict, name: str, site_arg: str = "",
     lines = ["bench frame %s (web leg): %s" % (name, url)]
     fails: list[str] = []
     reduced = None
+    xvfb, previous_display = _own_display()
     try:
         from playwright.sync_api import sync_playwright
 
@@ -165,6 +182,12 @@ def web_leg(root: Path, decl: dict, name: str, site_arg: str = "",
         fails.append("the browser leg failed: %s" % exc)
     finally:
         sink.terminate()
+        if xvfb is not None:
+            xvfb.terminate()
+            if previous_display is None:
+                os.environ.pop("DISPLAY", None)
+            else:
+                os.environ["DISPLAY"] = previous_display
     lines.append(env.env_line(str(decl.get("machine", "")), browser=browser.name))
     for fail in fails:
         lines.append("FAIL " + fail)

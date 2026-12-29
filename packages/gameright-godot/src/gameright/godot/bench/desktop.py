@@ -155,17 +155,17 @@ def run(root: Path, decl: dict, build_names: list[str], runs: int = 2,
     builds = desk.get("builds") or {}
     phases = desk.get("phases") or []
     if not builds or not phases:
-        return ["bench desktop: the declaration's desktop section names no builds or no "
-                "phases — the form runs declared builds through declared phases"],
-               "FAIL", {"found": 0}
+        return (["bench desktop: the declaration's desktop section names no builds or no "
+                 "phases — the form runs declared builds through declared phases"],
+                "FAIL", {"found": 0})
     names = build_names or sorted(builds)
     for name in names:
         if name not in builds:
             return ["bench desktop: the declaration names no build %r" % name], "FAIL", {"found": 0}
     if not shutil.which("xdotool") or not shutil.which("Xvfb"):
-        return ["bench desktop: this form drives the build with xdotool under Xvfb — "
-                "neither stands on this machine (the desktop form's declared tools)"],
-               "FAIL", {"found": 0}
+        return (["bench desktop: this form drives the build with xdotool under Xvfb — "
+                 "neither stands on this machine (the desktop form's declared tools)"],
+                "FAIL", {"found": 0})
     log_dir = report.begin_run(root, "desktop-perf")
     lines: list[str] = []
     per_build: dict[str, dict] = {}
