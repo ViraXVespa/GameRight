@@ -1,7 +1,9 @@
 from __future__ import annotations
 import importlib
 import json
+import os
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
@@ -152,6 +154,78 @@ def _is_under(path: Path, root: Path) -> bool:
     return path == root or root in path.parents
 
 
+# ---------------------------------------------------------------------------
+# the dispatch's census, derived once per landscape (issue #2639)
+# ---------------------------------------------------------------------------
+
+#: The last default census and the landscape it was derived
+#: against: (facade function, sys.path, metadata fingerprint).
+_LANDSCAPE_CACHE: tuple[tuple, list[DistRecord]] | None = None
+
+
+def _landscape_key(derive) -> tuple:
+    """The landscape a census is derived against, in one key.
+
+    The derivation reads the installed distributions sighted on
+    ``sys.path`` — every sighting stands as a ``.dist-info`` or
+    ``.egg-info`` entry at the top level of a path directory (the
+    venv's site-packages, the source trees' ``src`` dirs the
+    suites put on the path, the tree root's own). The fingerprint
+    names each such entry with its mtime, beside the path itself
+    and the facade function the derivation is looked up through:
+    a patched facade is a different function object, a moved
+    path moves the tuple, and an install landing under a running
+    process creates, removes, or rewrites a metadata entry — each
+    moves the key, so the census derives fresh, exactly as an
+    uncached read would. Listing the path directories costs a
+    few dozen stats against the census's thousands.
+    """
+    marks: list[tuple[str, int]] = []
+    for entry in sys.path:
+        base = entry or os.getcwd()
+        try:
+            with os.scandir(base) as it:
+                entries = list(it)
+        except OSError:
+            marks.append((base, -1))
+            continue
+        for item in entries:
+            if item.name.endswith((".dist-info", ".egg-info")):
+                try:
+                    marks.append(
+                        (item.path, item.stat(follow_symlinks=False).st_mtime_ns)
+                    )
+                except OSError:
+                    marks.append((item.path, -1))
+    return (derive, tuple(sys.path), tuple(sorted(marks)))
+
+
+def _default_records() -> list[DistRecord]:
+    """The census a dispatch judges against, derived once per
+    landscape. The census is a pure function of the installed
+    tree a process stands against — no act inside the process
+    moves it — so re-deriving it on every gated dispatch (the
+    finish checks, the starter's finish sequence, every
+    in-process repeat dispatch) re-bought an identical result at
+    the metadata walk's full price. The records are frozen
+    dataclasses over frozensets: shared, never mutated. The
+    derivation itself is looked up on the facade, where tests
+    patch it — a patched facade keys the cache to the patch, so
+    a fixtured landscape is always read fresh through it.
+    """
+    global _LANDSCAPE_CACHE
+    from gameright.core import judge
+
+    derive = judge.dist_records
+    key = _landscape_key(derive)
+    cached = _LANDSCAPE_CACHE
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    recs = derive()
+    _LANDSCAPE_CACHE = (key, recs)
+    return recs
+
+
 def judge_for(
     module_name: str,
     *,
@@ -177,10 +251,10 @@ def judge_for(
         return None
     where = Path(str(file)).resolve()
     relpath = _module_relpath(module)
-    # Looked up on the facade, where tests patch dist_records.
-    from gameright.core import judge
-
-    recs = judge.dist_records() if records is None else records
+    # The default census is derived once per landscape (above);
+    # its derivation is looked up on the facade, where tests
+    # patch dist_records.
+    recs = _default_records() if records is None else records
     # Editable claims compete by root depth: a whole-tree editable
     # install contains every module in the tree, but the provider
     # is the distribution whose own package dir roots the module —
