@@ -251,3 +251,41 @@ class DiffStaleTests(DiffRepoTests):
             any("baseline-records" in line for line in found.lines),
             found.lines,
         )
+
+    def test_a_growth_record_quoting_the_token_is_not_a_dependent(self):
+        # Issue #2098's specimen, in DD #2925's shape: the
+        # owner's docstring gains a token; the tree's
+        # baselines record stands in the ledger form — a
+        # growth record under design/baseline-growth.d/
+        # quoting the token in its raise reason, and the
+        # rendered ledger at design/baseline-growth.json
+        # quoting it too. The record is the machinery's
+        # own, in the homes the baselines judge itself
+        # reads; the leg runs clean.
+        write(
+            self.root,
+            "stale_tool.py",
+            '"""Does the thing."""\n\nVALUE = 1\n',
+        )
+        write(
+            self.root,
+            "design/baseline-growth.d/stale_tool.py--aaaa.json",
+            '{\n  "baseline": "design/file-cap-baseline.json",\n'
+            '  "path": "stale_tool.py",\n'
+            '  "raises": [{"reason": "the zeta_token handling '
+            'in stale_tool, its registry names"}]\n}\n',
+        )
+        write(
+            self.root,
+            "design/baseline-growth.json",
+            '[{"path": "stale_tool.py", "raises": '
+            '[{"reason": "the zeta_token handling in stale_tool"}]}]\n',
+        )
+        self.commit()
+        write(
+            self.root,
+            "stale_tool.py",
+            '"""Does the thing with zeta_token handling."""\n\nVALUE = 1\n',
+        )
+        found = diff_stale(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
