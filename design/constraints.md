@@ -17,7 +17,7 @@ Hard invariants that every change in GameRight must uphold.
 
 ## Documentation & routing invariants
 
-- **Four-folder boundary**: Design lives in `design/`; agent harness protocols live in `protocol/`; current state/divergence lives in `state/`; one-off studies and one-shot setup guides live in `docs/`. Never mix design and procedure in one file.
+- **Four-folder boundary**: Design lives in `design/`; agent harness protocols live in `protocol/`; current state/divergence lives in `state/`; the doors' manuals (how the commands are used, never the design itself), one-off studies, and one-shot setup guides live in `docs/`. Never mix design and procedure in one file.
 - **No boot-file bloat**: `design/README.md` is a topic index, never a boot file. Cold-start reads stay within `boot_max` in `design/routes.yaml`.
 - **Every design doc is routed and indexed**: Every `design/*.md` file is wired into `design/routes.yaml` and covered by `design/README.md` (directly or via its indexed facade door's `| Job | Open |` table), verified by `gameright prove load-graph`.
 - **Code map stays true**: Every live `.py` / `.gd` file under `packages/` is covered by exactly one row in `design/code-map.md`, verified by `gameright doc code-map check`.

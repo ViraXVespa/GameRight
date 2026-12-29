@@ -10,7 +10,7 @@ Use this recipe when refolding a system's documentation into GameRight's `design
 - `design/` — single human- and machine-readable source of truth for the project's design, architecture, and decisions.
 - `protocol/` — `AGENTS.md` routing and agent harness protocols only (flat files, no nested subdirectories).
 - `state/` — glance view of current codebase state, baselines, benchmarks, and divergence from intended design.
-- `docs/` — outside the GameRight harness; one-off studies and one-shot repo setup guides only.
+- `docs/` — outside the GameRight harness machinery; the doors' manuals (usage, never design), one-off studies, and one-shot repo setup guides.
 
 ## Facade + flat sibling pattern
 
