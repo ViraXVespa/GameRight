@@ -49,6 +49,31 @@ ran another corpus and stands aside for this form; when no
 fed log carries membership, the position form prices the
 set whole, exactly as before — the older record stays
 usable, and the transition is one run deep.
+
+The seconds form (issue #2539) is that re-earn with the
+record the membership form always lacked. A pile's ratio
+prices its members uniformly, so a heavy module priced
+light inside a pile whose total its price already matched
+was a fixed point: the godot pair's deals, balanced to
+the unit in priced terms, ran at ratios of 0.13x to 1.77x
+against their prices, run after run, and no correction
+the pile form can make moves a price it cannot see. Since
+#2539 each shard's child is the timing form
+(``suiteshardchild``), and its text carries one seconds
+line per module the run attributed time to; when the fed
+logs carry those lines, the emit prices per module from
+the module's own seconds, each log's seconds normalized
+to the prior table's dealt total so the table's scale is
+the board's standing mass, not one run's. A line naming
+a module outside the shard's membership — a module whose
+cases live in a sibling's classes, attributed to the
+sibling as the timing form attributes — stands in the
+record unpriced, and the module it fed keeps the price
+its own shards earn. A log without the lines stands
+aside for this form, exactly as a log without membership
+lines stands aside for the membership form; the
+precedence is seconds, membership, position, and each
+transition is one run deep.
 """
 from __future__ import annotations
 
@@ -72,6 +97,7 @@ from .suiteshard import (
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 _RAN_RE = re.compile(r"Ran (\d+) tests? in (\d+(?:\.\d+)?)s")
 _MEMBERSHIP_RE = re.compile(r"Shard modules (\d+)/(\d+): (.+)$")
+_SECONDS_RE = re.compile(r"Shard module seconds: (\S+) (\d+(?:\.\d+)?)$")
 
 
 def emit_weights(suite_dir: str, out_path: Path) -> dict[str, float]:
@@ -181,6 +207,50 @@ def board_shard_membership(log_text: str,
     return [members for _, _, members in found]
 
 
+def board_shard_module_seconds(log_text: str,
+                               suite: str) -> list[dict[str, float]]:
+    """Per-shard {module: seconds} from a board log's
+    sharded group for ``suite`` — the seconds lines
+    ``suiteshardchild`` prints (issue #2539), segmented by
+    the group's membership lines: the lines after
+    membership line i and before line i+1 are shard i's.
+    Returns [] when the group carries no membership lines
+    in order (the validity :func:`board_shard_membership`
+    judges), when the segments do not number the shards,
+    or when any shard's segment carries no seconds line
+    at all — a partial record is read as no record for
+    this form, and the caller prices from membership,
+    as before."""
+    membership = board_shard_membership(log_text, suite)
+    if not membership:
+        return []
+    segments: list[dict[str, float]] = []
+    current: dict[str, float] | None = None
+    in_group = False
+    for raw in log_text.splitlines():
+        line = _ANSI_RE.sub("", raw)
+        if ("##[group]Suite:" in line
+                and f"Suite: {suite} (" in line
+                and "sharded (ran concurrently)" in line):
+            in_group = True
+            continue
+        if in_group:
+            if "##[endgroup]" in line:
+                break
+            if _MEMBERSHIP_RE.search(line):
+                current = {}
+                segments.append(current)
+                continue
+            match = _SECONDS_RE.search(line)
+            if match and current is not None:
+                current[match.group(1)] = float(match.group(2))
+    if len(segments) != len(membership):
+        return []
+    if any(not segment for segment in segments):
+        return []
+    return segments
+
+
 def _membership_logs(
     logs: list[tuple[str, str]],
     suite: str,
@@ -240,6 +310,86 @@ def _prices_from_membership(
     return weights
 
 
+def _seconds_logs(
+    logs: list[tuple[str, str]],
+    suite: str,
+    modules: list[str],
+) -> list[tuple[str, list[list[str]], list[dict[str, float]]]]:
+    """(name, membership, per-shard seconds) for each fed
+    log the seconds form can price from (issue #2539): its
+    group carries membership lines partitioning the
+    suite's standing modules exactly (the membership
+    form's own test) and a seconds segment for every
+    shard. A log without the lines predates them; a log
+    whose membership names another corpus ran another
+    deal — both stand aside for this form."""
+    found = []
+    for name, text in logs:
+        membership = board_shard_membership(text, suite)
+        if not membership:
+            continue
+        dealt = [m for shard in membership for m in shard]
+        if sorted(dealt) != modules:
+            continue
+        segments = board_shard_module_seconds(text, suite)
+        if len(segments) != len(membership):
+            continue
+        found.append((name, membership, segments))
+    return found
+
+
+def _prices_from_module_seconds(
+    prior: dict[str, float],
+    modules: list[str],
+    median: float,
+    second_logs: list,
+) -> dict[str, float] | None:
+    """Per-module prices from seconds-carrying logs
+    (issue #2539): each log's per-module seconds are
+    normalized to the prior table's dealt total — the
+    table's scale is the board's standing mass, not one
+    run's — and a module's new price is the geometric
+    mean of its normalized seconds over the logs that
+    name it in a shard whose membership names it. A
+    seconds line naming a module outside the shard's
+    membership stands in the record unpriced. A module
+    no fed log names keeps its prior price; a module
+    read at the lines' own resolution floor takes the
+    standing 0.1 floor. Returns None when no fed log
+    priced any module, so the caller falls to the
+    membership form."""
+    dealt_total = sum(prior.get(m, median) for m in modules)
+    seen: dict[str, list[float]] = {m: [] for m in modules}
+    priced = False
+    for _, membership, segments in second_logs:
+        member_seconds: dict[str, float] = {}
+        for members, segment in zip(membership, segments):
+            for module in members:
+                if module in segment:
+                    member_seconds[module] = segment[module]
+        log_total = sum(member_seconds.values())
+        if log_total <= 0 or dealt_total <= 0:
+            continue
+        scale = dealt_total / log_total
+        for module, seconds in member_seconds.items():
+            seen[module].append(max(seconds * scale, 0.1))
+            priced = True
+    if not priced:
+        return None
+    weights: dict[str, float] = {}
+    for module in modules:
+        values = seen[module]
+        if values:
+            weights[module] = max(
+                0.1, round(math.exp(
+                    sum(math.log(v) for v in values)
+                    / len(values)), 1))
+        else:
+            weights[module] = max(
+                0.1, round(prior.get(module, median), 1))
+    return weights
+
+
 def emit_weights_from_board(
     suite_dir: str,
     out_path: Path,
@@ -248,10 +398,13 @@ def emit_weights_from_board(
     """Re-earn the weights table from board logs and write it
     to ``out_path``; returns the weights written. ``logs`` are
     (name, log text) pairs — the name stands in the table's
-    provenance. When the fed logs carry shard membership
-    (issue #2520), the membership form prices the table
-    instead: per module, from the shards it sat in, over the
-    logs that carry the lines — a log without them stands
+    provenance. When the fed logs carry per-shard module
+    seconds (issue #2539), the seconds form prices the
+    table: per module, from its own seconds, over the logs
+    that carry the lines. When they carry shard membership
+    (issue #2520), the membership form prices it instead:
+    per module, from the shards it sat in, over the logs
+    that carry the lines — a log without them stands
     aside for that form. When none do, the deal is
     reproduced from the committed table, so every fed log
     must carry that deal's per-shard lines; one that does
@@ -265,6 +418,38 @@ def emit_weights_from_board(
     prior = load_weights(weights_path)
     modules = suite_modules(suite_dir)
     median = statistics.median(prior.values()) if prior else 1.0
+    second_logs = _seconds_logs(
+        logs, suite_label(suite_dir), modules)
+    if second_logs:
+        weights = _prices_from_module_seconds(
+            prior, modules, median, second_logs)
+        if weights is not None:
+            names = ", ".join(
+                name for name, _, _ in second_logs)
+            table = {
+                "suite": suite_label(suite_dir),
+                "source": "Re-earned from the board's "
+                          "per-shard module seconds "
+                          "(gameright.core.suiteshard "
+                          "--emit-weights-from-board): each "
+                          "module priced by the geometric "
+                          "mean, over the fed board logs — "
+                          f"{names} — of its own seconds in "
+                          "the shards whose membership names "
+                          "it, each log's seconds normalized "
+                          "to the prior table's dealt total "
+                          "— prices follow modules' own "
+                          "times, not their piles' totals. "
+                          "Board totals swing run to run; "
+                          "the ratios are the datum.",
+                "board_suite_seconds": round(
+                    sum(weights.values()), 1),
+                "weights": weights,
+            }
+            out_path.write_text(
+                json.dumps(table, indent=1) + "\n",
+                encoding="utf-8")
+            return weights
     member_logs = _membership_logs(
         logs, suite_label(suite_dir), modules)
     if member_logs:
