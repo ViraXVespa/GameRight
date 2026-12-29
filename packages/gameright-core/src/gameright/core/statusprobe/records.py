@@ -47,9 +47,11 @@ PROBES: list[dict] = [
         "surface": "the claims grammar (comment-form board)",
         "runnable": True,
         "injection": (
-            "a marked probe issue on ViraXVespa/DepthDriver, "
-            "then `status claim` for agent probe-963, then "
-            "`status claim --release`"
+            "a marked probe issue on ViraXVespa/DepthDriver "
+            "(its body carries the derivation record's "
+            "`Row: none` exception, the claim act's "
+            "precondition), then `status claim` for agent "
+            "probe-963, then `status claim --release`"
         ),
         "known_answer": (
             "after the claim act the issue stands claimed by "

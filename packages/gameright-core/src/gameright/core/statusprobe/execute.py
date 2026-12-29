@@ -128,16 +128,27 @@ class Flight:
 
     def create_issue(self, probe_id: str, repo: str) -> tuple[int, str]:
         token = f"[probe-963 {probe_id}]"
+        body = (
+            f"{token} This issue is a probe item for the "
+            "reporting-chain probe suite (GameRight #963): a "
+            "known-answer injection at a chain source, created "
+            "by the probe run and closed by its cleanup. It "
+            "carries no work and asks for none."
+        )
+        if repo == records.DD_REPO:
+            # The claim act settles its Row from the issue's
+            # derivation record; a probe item routes no work,
+            # so its body carries the exception in the
+            # grammar's own form.
+            body += (
+                "\n\nRow: none — a probe item carries no routed "
+                "work; the claim posted on it is the probe's "
+                "known-answer injection."
+            )
         number, problem = acts.gh_issue_create(
             repo,
             f"{token} reporting-chain probe item — bounded, self-cleaning",
-            (
-                f"{token} This issue is a probe item for the "
-                "reporting-chain probe suite (GameRight #963): a "
-                "known-answer injection at a chain source, created "
-                "by the probe run and closed by its cleanup. It "
-                "carries no work and asks for none."
-            ),
+            body,
         )
         if not problem:
             self.issues[repo] = number
@@ -166,51 +177,61 @@ def run_p1(flight: Flight, probe: dict, record: dict) -> tuple[str, dict | None]
     )
     record["claim_act"] = found.status
     if found.status == "FAIL":
+        record["problem"] = " ".join(found.lines)
         return "invalid", None
+    state, divergence = "invalid", None
+    try:
+        def read_live():
+            section = flight.claims_section(repo)
+            read_state, _div = judge.judge_claim_live(
+                probe, section, repo, issue, flight.agent, _iso(_now())
+            )
+            return section, "", read_state == "pass"
 
-    def read_live():
-        section = flight.claims_section(repo)
-        state, _div = judge.judge_claim_live(
-            probe, section, repo, issue, flight.agent, _iso(_now())
+        section, problem = _poll(120, read_live)
+        if problem:
+            record["problem"] = problem
+        else:
+            state, divergence = judge.judge_claim_live(
+                probe, section, repo, issue, flight.agent, _iso(_now())
+            )
+            if state == "pass":
+                record["live_read"] = state
+    finally:
+        # The release is the probe's cleanup as well as its
+        # second injection: it is attempted whatever the
+        # live reading was, and its read-back is judged
+        # when the live side stood.
+        found = statusclaim.run_claim(
+            flight.root, requester=flight.requester, repo=repo,
+            issue=issue, agent=flight.agent, release=True,
         )
-        return section, "", state == "pass"
+        record["release_act"] = found.status
+        if found.status == "FAIL":
+            record.setdefault("cleanup_problems", []).append(
+                " ".join(found.lines)
+            )
+    if record.get("live_read") == "pass" and record["release_act"] != "FAIL":
+        def read_released():
+            section = flight.claims_section(repo)
+            read_state, _div = judge.judge_claim_released(
+                probe, section, repo, issue, flight.agent, _iso(_now())
+            )
+            return section, "", read_state == "pass"
 
-    section, problem = _poll(120, read_live)
-    if problem:
-        return "invalid", None
-    state, divergence = judge.judge_claim_live(
-        probe, section, repo, issue, flight.agent, _iso(_now())
-    )
-    if state != "pass":
-        return state, divergence
-    found = statusclaim.run_claim(
-        flight.root, requester=flight.requester, repo=repo,
-        issue=issue, agent=flight.agent, release=True,
-    )
-    record["release_act"] = found.status
-    if found.status == "FAIL":
-        return "invalid", None
-
-    def read_released():
-        section = flight.claims_section(repo)
-        state, _div = judge.judge_claim_released(
-            probe, section, repo, issue, flight.agent, _iso(_now())
-        )
-        return section, "", state == "pass"
-
-    section, problem = _poll(120, read_released)
-    if problem:
-        return "invalid", None
-    state, divergence = judge.judge_claim_released(
-        probe, section, repo, issue, flight.agent, _iso(_now())
-    )
-    if state == "pass":
-        packet = flight.packet()
+        section, problem = _poll(120, read_released)
+        if problem:
+            return "invalid", None
         state, divergence = judge.judge_claim_released(
-            probe, (packet or {}).get("claims"), repo, issue,
-            flight.agent, _iso(_now()),
+            probe, section, repo, issue, flight.agent, _iso(_now())
         )
-        record["packet_claims_read"] = state
+        if state == "pass":
+            packet = flight.packet()
+            state, divergence = judge.judge_claim_released(
+                probe, (packet or {}).get("claims"), repo, issue,
+                flight.agent, _iso(_now()),
+            )
+            record["packet_claims_read"] = state
     return state, divergence
 
 
@@ -228,62 +249,70 @@ def run_p2(flight: Flight, probe: dict, record: dict) -> tuple[str, dict | None]
     )
     record["started_emission"] = problem or "ok"
     if problem:
+        record["problem"] = problem
         return "invalid", None
+    state, divergence = "invalid", None
+    try:
+        def read_domain():
+            claims, span, read_problem = flight.domain_claims()
+            if read_problem:
+                record["domain_read_problem"] = read_problem
+            read_state, _div = judge.judge_domain_claims(
+                probe, claims, span, repo, issue, flight.worker,
+                True, _iso(_now()),
+            )
+            return (claims, span), "", read_state == "pass"
 
-    def read_domain():
-        claims, span, _p = flight.domain_claims()
-        state, _div = judge.judge_domain_claims(
-            probe, claims, span, repo, issue, flight.worker,
-            True, _iso(_now()),
+        (claims, span), problem = _poll(180, read_domain)
+        if not problem:
+            state, divergence = judge.judge_domain_claims(
+                probe, claims, span, repo, issue, flight.worker,
+                True, _iso(_now()),
+            )
+            if state == "pass":
+                packet = flight.packet()
+                state, divergence = judge.judge_claim_live(
+                    probe, (packet or {}).get("claims"), repo, issue,
+                    flight.worker, _iso(_now()),
+                )
+                record["packet_claims_read"] = state
+    finally:
+        # The finished emission is the probe's cleanup as
+        # well as its second injection: it fires whatever
+        # the standing reading was, so the probe never
+        # leaves a standing claim of its own standing.
+        problem = acts.emit(
+            flight.deployment, "finished", flight.worker, ref,
+            "probe-963 P2: the derivation claim released",
         )
-        return (claims, span), "", state == "pass"
+        record["finished_emission"] = problem or "ok"
+        if problem:
+            record.setdefault("cleanup_problems", []).append(problem)
+        problem = acts.gh_issue_assign(repo, issue, "ViraXVespa", False)
+        record["unassign"] = problem or "ok"
+    if state == "pass" and record["finished_emission"] == "ok":
+        def read_domain_gone():
+            claims, span, _p = flight.domain_claims()
+            read_state, _div = judge.judge_domain_claims(
+                probe, claims, span, repo, issue, flight.worker,
+                False, _iso(_now()),
+            )
+            return (claims, span), "", read_state == "pass"
 
-    (claims, span), problem = _poll(180, read_domain)
-    if problem:
-        return "invalid", None
-    state, divergence = judge.judge_domain_claims(
-        probe, claims, span, repo, issue, flight.worker, True, _iso(_now())
-    )
-    if state != "pass":
-        return state, divergence
-    packet = flight.packet()
-    state, divergence = judge.judge_claim_live(
-        probe, (packet or {}).get("claims"), repo, issue,
-        flight.worker, _iso(_now()),
-    )
-    record["packet_claims_read"] = state
-    if state != "pass":
-        return state, divergence
-    problem = acts.emit(
-        flight.deployment, "finished", flight.worker, ref,
-        "probe-963 P2: the derivation claim released",
-    )
-    record["finished_emission"] = problem or "ok"
-    if problem:
-        return "invalid", None
-
-    def read_domain_gone():
-        claims, span, _p = flight.domain_claims()
-        state, _div = judge.judge_domain_claims(
+        (claims, span), problem = _poll(180, read_domain_gone)
+        if problem:
+            return "invalid", None
+        state, divergence = judge.judge_domain_claims(
             probe, claims, span, repo, issue, flight.worker,
             False, _iso(_now()),
         )
-        return (claims, span), "", state == "pass"
-
-    (claims, span), problem = _poll(180, read_domain_gone)
-    if problem:
-        return "invalid", None
-    state, divergence = judge.judge_domain_claims(
-        probe, claims, span, repo, issue, flight.worker, False, _iso(_now())
-    )
-    if state == "pass":
-        packet = flight.packet()
-        state, divergence = judge.judge_claim_released(
-            probe, (packet or {}).get("claims"), repo, issue,
-            flight.worker, _iso(_now()),
-        )
-        record["packet_claims_reread"] = state
-    acts.gh_issue_assign(repo, issue, "ViraXVespa", False)
+        if state == "pass":
+            packet = flight.packet()
+            state, divergence = judge.judge_claim_released(
+                probe, (packet or {}).get("claims"), repo, issue,
+                flight.worker, _iso(_now()),
+            )
+            record["packet_claims_reread"] = state
     return state, divergence
 
 
@@ -358,6 +387,7 @@ def run_p4(flight: Flight, probe: dict, record: dict) -> tuple[str, dict | None]
     )
     if staging is None or found.status == "FAIL":
         record["populate"] = found.status
+        record["problem"] = " ".join(found.lines)
         return "invalid", None
     packet = staging["packet"]
     found, text = statusflow.build_generate(
@@ -365,6 +395,7 @@ def run_p4(flight: Flight, probe: dict, record: dict) -> tuple[str, dict | None]
     )
     if text is None or found.status == "FAIL":
         record["generate"] = found.status
+        record["problem"] = " ".join(found.lines)
         return "invalid", None
     display = {
         section["repo"]: _display(section["repo"])
