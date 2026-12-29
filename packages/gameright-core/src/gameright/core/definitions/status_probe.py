@@ -1,7 +1,7 @@
 """Core's status probe definition (issue #963)."""
 from __future__ import annotations
 
-from ..registry import Arg, Command, Registry
+from ..registry import Arg, Command, Registry, STAND_DOWN, handler_wired
 
 
 def register_status_probe(registry: Registry) -> None:
@@ -53,6 +53,7 @@ def register_status_probe(registry: Registry) -> None:
                 ),
             ),
             access="write",
+            posture=handler_wired(STAND_DOWN),
         )
     )
 
