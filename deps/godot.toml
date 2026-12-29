@@ -6,7 +6,7 @@ env = "GODOT_BIN"
 version_args = ["--version"]
 min_version = "4"
 needed_by = "gameright setup proof — the gd-load step's input fingerprint carries the host Godot version, resolved through the deps system's shared finder; without a Godot on the machine that one fingerprint reads 'absent' (which is also what the gd-load check itself reports) and everything else works. The gameright-godot toolset declares the same dep required for its own gates."
-get = "Install Godot 4 (the game repos pin 4.7.2): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
+get = "Install Godot 4 (the game repos pin 4.8; the frozen demo alone stands on 4.7.2 as its explicitly selected legacy): download from https://godotengine.org/download, then either put `godot` on PATH or set GODOT_BIN to the binary."
 
 [godot.home_glob]
 linux = ".local/share/godot/Godot_v*-stable_linux.x86_64"
