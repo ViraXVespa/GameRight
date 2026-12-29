@@ -128,9 +128,8 @@ def register_about(registry: Registry, group: str) -> None:
             name="about",
             group=group,
             help=(
-                f"List the {group} group's commands with a one-line "
-                "purpose each. One command's name serves its full "
-                "text; --all serves the whole listing."
+                f"List the {group} commands; --all: whole, "
+                "a name: one full text."
             ),
             handler="gameright.core.definitions:about",
             args=args,
