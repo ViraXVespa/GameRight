@@ -73,8 +73,13 @@ class DefaultBranchDiscoveryTests(unittest.TestCase):
     """Issue #1010: the default branch the generated push
     triggers name is discovered, never presumed — the
     remote's own pointer first, then the standing
-    origin/main ref, then the checkout's own branch, and
-    the standing name where nothing stands to read."""
+    origin/main ref, and the standing name where neither
+    stands to read. The checkout's own branch is not a
+    leg: the default is a fact about the remote, and a
+    checkout standing on a working branch (issue #2728 —
+    every CI checkout of a pull request or a dispatched
+    branch) read as the default failed the drift read on
+    a workflow that stood correct."""
 
     def _git(self, root: Path, *args: str) -> str:
         proc = subprocess.run(
@@ -108,9 +113,31 @@ class DefaultBranchDiscoveryTests(unittest.TestCase):
             )
             self.assertEqual(discover_default_branch(Path(root)), "main")
 
-    def test_the_checkout_branch_stands_next(self):
+    def test_a_working_branch_checkout_reads_the_standing_name(self):
+        # Issue #2728: the board's checkout shape — the
+        # checkout stands on a working branch and no remote
+        # record stands to read. The working branch is not
+        # the default, and the discovery reads the standing
+        # name rather than manufacturing drift against a
+        # workflow that names it.
         with self._repo("dev") as root:
-            self.assertEqual(discover_default_branch(Path(root)), "dev")
+            self.assertEqual(discover_default_branch(Path(root)), "main")
+
+    def test_the_remote_pointer_wins_over_the_checkout_branch(self):
+        # The checkout stands on a working branch while the
+        # remote's pointer names the default: the pointer
+        # is the record, the checkout's position is not.
+        with self._repo("main") as root:
+            self._git(
+                Path(root), "-c", "user.name=t", "-c", "user.email=t@t",
+                "commit", "--allow-empty", "-m", "one",
+            )
+            self._git(Path(root), "checkout", "-b", "work")
+            self._git(
+                Path(root), "symbolic-ref",
+                "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk",
+            )
+            self.assertEqual(discover_default_branch(Path(root)), "trunk")
 
     def test_no_repo_reads_the_standing_name(self):
         with tempfile.TemporaryDirectory() as root:
