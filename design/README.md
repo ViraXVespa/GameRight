@@ -36,6 +36,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | Doc | Kind | Read when |
 | --- | --- | --- |
 | `code-map-rows.md` | index | authoring a system's placement — the rows are decisions |
+| `code-map.md` | index | authoring a system's placement — the rows are decisions |
 | `constraints.md` | current plan | before making architectural, tooling, or documentation changes |
 | `core-platform-changelog.md` | current plan | the changelog machinery's design — entries, the pool, the derivation modes, and landing assignment |
 | `core-platform-registry-and-mcp.md` | current plan | the federated command registry, the generated catalog and job index, or the MCP server's design |
@@ -99,6 +100,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `signal-board-doors-and-grouping.md` | current plan | signal — Board Doors And Grouping |
 | `signal-board-views-part2.md` | current plan | signal — Board Views (continued) |
 | `signal-board-views.md` | current plan | signal — Board Views |
+| `signal-chain-record.md` | current plan | signal — The chain record (GR #2575) |
 | `signal-checks-carriage.md` | current plan | signal — The checks carriage (GR #1852) |
 | `signal-claiming-at-the-trigger.md` | record | signal — Claiming at the trigger (GR #1729) |
 | `signal-consumption-wake-and-reread.md` | current plan | signal — Consumption: wake-and-reread (GR #1768) |
