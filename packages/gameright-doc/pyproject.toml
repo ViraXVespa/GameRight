@@ -55,3 +55,18 @@ namespaces = true
 # suite it describes, never hand-listed in the workflow (#378).
 [tool.gameright]
 suite_seconds = 10
+# The suite runs sharded (GR #2533): gameright.core.suiteshard
+# deals its files into this many weighted shards, run concurrently
+# by ci.yml's aggregated step and by affected-tests --run, from the
+# weights table in shard-weights.json beside this file. suite_seconds
+# above stays the suite's whole serial measure — the shards' walls
+# are read from the board, and the table is re-earned from them.
+# The suite was the aggregated step's largest lane of one (406 tests,
+# 39.5–56.1s across the full-corpus runs read at the pricing); its
+# mass is three heavy modules over a long light tail, so the deal's
+# pole is the heaviest module's share and the count is weighed
+# against it: at four, the three shards behind the pole stand
+# balanced and the pole prices at about a third of the suite —
+# a further raise buys span where the suite no longer governs,
+# paid in lane contention.
+suite_shards = 4
