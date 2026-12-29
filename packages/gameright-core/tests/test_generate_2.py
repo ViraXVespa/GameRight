@@ -7,6 +7,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 from gameright.core import __version__, generate
+from gameright.core.generate import render as _generate_render
 from gameright.core.registry import GROUP_NAMES, Registry, load_registry
 from generatekit import REPO_ROOT
 
@@ -132,3 +133,29 @@ class NoCheckoutTests(unittest.TestCase):
                 code = generate.main(["--check", "--root", str(root)])
             self.assertEqual(code, 0)
             self.assertIn("generated surfaces are current", stream.getvalue())
+
+    def test_check_pass_counts_the_surfaces_without_rendering_twice(self):
+        # The check's verdict stands on the stamp report's render;
+        # the PASS report's files count names the surface set
+        # (REGISTRY_FILES). A second full render paid only for
+        # its length would show here as a second catalog build —
+        # the one build every render pays.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            generate.write_all(root, load_registry())
+            builds = []
+            real_build = _generate_render.catalog_md
+
+            def counting(registry):
+                builds.append(1)
+                return real_build(registry)
+
+            with mock.patch.object(_generate_render, "catalog_md", counting):
+                stream = io.StringIO()
+                with redirect_stdout(stream):
+                    code = generate.main(["--check", "--root", str(root)])
+            out = stream.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("generated surfaces are current", out)
+            self.assertIn(f"files={len(generate.REGISTRY_FILES)}", out)
+            self.assertEqual(len(builds), 1)
