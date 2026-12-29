@@ -46,6 +46,16 @@ class Declaration:
     # on its own, and a tree with no routes map keys nothing.
     suites: dict[str, tuple[str, ...]] = field(default_factory=dict)
     paths: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # The reader keying (issue #2092): a path or pattern
+    # mapped to the test modules that read it — the verdict
+    # for a data file the import graph cannot reach (it
+    # encloses in no package, or in a package whose tests
+    # are not its readers) and no door can name (a doorless
+    # suite's data keys to the suite itself). Judged
+    # against the tree at the read: a name resolving to no
+    # standing test file refuses the declaration in plain
+    # words, as an address past the routes map does.
+    readers: dict[str, tuple[str, ...]] = field(default_factory=dict)
     always_suites: tuple[str, ...] = ()
     declared: bool = False
     # Nested trees discovery passed over (their tests are

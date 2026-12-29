@@ -59,6 +59,26 @@ def load_declaration(root: Path) -> tuple[Declaration, str]:
             str(pattern): tuple(_as_list(addresses))
             for pattern, addresses in paths.items()
         }
+    readers = data.get("readers")
+    if isinstance(readers, dict):
+        decl.readers = {
+            str(pattern): tuple(_as_list(names))
+            for pattern, names in readers.items()
+        }
+    if decl.readers:
+        # The reader keying is judged against the tree at
+        # the read (issue #2092): a named reader that
+        # resolves to no standing test file is a declaration
+        # defect, refused in plain words — keying asserted
+        # past the tree would select on a guess, the same
+        # refusal a door address past the map draws.
+        for pattern, names in decl.readers.items():
+            for name in names:
+                if _module_to_test_file(root, decl, name) is None:
+                    return Declaration(), (
+                        f"{AFFECTED_FILE} readers entry {pattern!r}: "
+                        f"{name!r} names no standing test file in this tree."
+                    )
     decl.always_suites = tuple(_as_list(data.get("always_suites")))
     if decl.suites or decl.paths:
         # The keying is judged against the routes map at the

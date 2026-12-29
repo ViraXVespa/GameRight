@@ -46,6 +46,18 @@ keying answers where the graph is silent — a file no test
 imports — with the suites of the doors it keys to, so the
 verdict for unimported code and non-code alike is its
 door's suite, not the corpus.
+
+Two of the declaration's own statements stand beside the
+graph, each a statement about a change class rather than a
+fallback for silence (in ``affected/select``): the
+``paths:`` entries a tree declares (``declared_path_addresses``
+here — the composed registry's defining surfaces are
+reached by their own package's tests and judged whole by
+suites no import edge reaches, issue #2189), and the
+``readers:`` entries that name a data file's reader tests
+outright (issue #2092), which no door form can express.
+The standing joins — door docs, package doors, suite
+doors — stay behind the graph, here alone.
 """
 from __future__ import annotations
 
@@ -194,6 +206,30 @@ def _door_doc_addresses(root: Path) -> dict[str, tuple[str, ...]]:
     return out
 
 
+def declared_path_addresses(
+    path_keys: dict[str, tuple[str, ...]], rel: str
+) -> tuple[str, ...]:
+    """The addresses the declaration's own ``paths:`` entries
+    key a changed path to — the declared leg of
+    ``path_addresses``, standing on its own. The selection
+    consults it beside the import graph (issue #2189): a
+    declared entry is the tree's statement about a change
+    class, not a fallback for the graph's silence, so it
+    holds where the graph also speaks — the composed
+    registry's defining surfaces are the standing case,
+    reached by their own package's tests and judged whole
+    by suites no import edge reaches. The standing joins
+    (door docs, package doors, suite doors) stay behind the
+    graph, in ``path_addresses`` alone."""
+    found: list[str] = []
+    for pattern, addresses in path_keys.items():
+        if _match(rel, pattern) or rel == pattern:
+            for address in addresses:
+                if address not in found:
+                    found.append(address)
+    return tuple(found)
+
+
 def path_addresses(
     root: Path,
     rel: str,
@@ -208,12 +244,7 @@ def path_addresses(
     docs, its package's doors, its suite's doors. Empty when
     no door keys it — the caller keeps the safe default for
     exactly those files."""
-    found: list[str] = []
-    for pattern, addresses in path_keys.items():
-        if _match(rel, pattern) or rel == pattern:
-            for address in addresses:
-                if address not in found:
-                    found.append(address)
+    found: list[str] = list(declared_path_addresses(path_keys, rel))
     if doc_addresses is None:
         doc_addresses = _door_doc_addresses(root)
     for address in doc_addresses.get(rel, ()):
