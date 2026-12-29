@@ -136,6 +136,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `signal-surface-adapter-shapes-and-configurations.md` | current plan | signal — the Surface Adapter: surface shapes, orchestration as a mode, the support configuration, and Author-primary |
 | `signal-surface-adapter.md` | current plan | signal — The Surface Adapter (GR #1723) |
 | `signal-surface-auth.md` | current plan | signal — how a surface declares its identity and how the domain serve verifies it |
+| `signal-surface-instances.md` | current plan | signal — surface identity's grain: kind as a type, the instance keyed on its attested claims, the two tables, and setup coverage (GR #2743) |
 | `signal-surface-registration.md` | current plan | signal — surface registration, per-surface display configurations, triage assignment, the Orchestrator-to-Surface rename |
 | `signal-triggers.md` | current plan | signal — Triggers |
 | `signal-verification-state.md` | current plan | signal — The verification state (GR #1579) |
