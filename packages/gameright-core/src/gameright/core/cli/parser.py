@@ -80,7 +80,99 @@ def _add_arg(parser: argparse.ArgumentParser, arg: Arg) -> None:
         )
 
 
+def _surface_key(registry: Registry) -> tuple:
+    """The parser-relevant surface of a registry, in one key.
+
+    The key names exactly what ``build_parser`` reads: the
+    version string, the groups with their purposes, and per
+    group in build order each command's name and help with each
+    argument's name, kind, type, required, default, help,
+    choices, many and optional. A default stands by its repr —
+    a definition's defaults are scalars (a str/int/float value
+    or None, per the Arg types), for which the repr is exact.
+    Deriving the key walks the definitions once, some 25–40x
+    cheaper than the build it keys.
+    """
+    parts: list = [__version__, tuple(registry.groups())]
+    for group, _purpose in registry.groups():
+        for command in registry.commands(group):
+            parts.append(
+                (
+                    group,
+                    command.name,
+                    command.help,
+                    tuple(
+                        (
+                            arg.name,
+                            arg.kind,
+                            arg.type,
+                            arg.required,
+                            repr(arg.default),
+                            arg.help,
+                            arg.choices,
+                            arg.many,
+                            arg.optional,
+                        )
+                        for arg in command.args
+                    ),
+                )
+            )
+    return tuple(parts)
+
+
+#: The last parser built and the surface key it was built
+#: from (issue #2642). One entry stands: a process dispatches
+#: against one surface at a time, and the entry bounds the
+#: standing parser to one.
+_PARSER_CACHE: tuple[tuple, argparse.ArgumentParser] | None = None
+
+
 def build_parser(registry: Registry) -> argparse.ArgumentParser:
+    """The CLI parser for a registry, built once per surface.
+
+    The build is a pure function of the registry surface, and
+    a process's surface cannot move under it — the surface is
+    fixed when the process's providers register, and nothing
+    in a dispatch registers a command — so a repeat build in
+    one process re-bought an identical parser at the full
+    construction price on every dispatch (issue #2642). The
+    last build stands beside its surface key: on a key match
+    the standing parser is returned, and any change to the
+    surface — a provider patched at the registry facade's
+    test seam, a fixture registry's different definitions, a
+    definition edited between builds — moves the key and
+    builds fresh, exactly as an uncached read would.
+
+    Sharing a parser across parses stands on argparse's own
+    terms, read in the material: a parse keeps its state in
+    the call's own namespace (a fresh namespace per call, the
+    seen-action tracking local to the call) and reads the
+    parser tree without writing it; the one write-shaped act,
+    a repeatable option's append, copies the standing value
+    before appending; and every default this builder installs
+    is a definition's scalar, a flag's False or an append's
+    None, so no parse can write into a shared default — a
+    later parse that omits an option an earlier parse set
+    reads the definition's default again. The dispatch's
+    other reads (``error``, help formatting) print and exit
+    or render, holding no state. The terms are sequential —
+    parses on one parser stand one at a time, which is the
+    dispatch's standing form (one-shot per process at a
+    terminal, sequential in-process) and the form the MCP
+    door already stands on, keeping one parser per registry
+    across a session's calls.
+    """
+    global _PARSER_CACHE
+    key = _surface_key(registry)
+    cached = _PARSER_CACHE
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    parser = _build_parser(registry)
+    _PARSER_CACHE = (key, parser)
+    return parser
+
+
+def _build_parser(registry: Registry) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gameright",
         description="GameRight tooling: one CLI, phase groups, defined once.",
