@@ -11,6 +11,7 @@ A **slice** is an {{owner}}-opened worktree/session; a **unit** is one piece of 
 
 ## 1. Understand (Gather)
 
+- **Q0 — the opening step.** Before the one gather, ask the opening look, reference and bounds questions. Ask only for missing look, reference, or bounds, or a discovery that changes an earlier answer; an answered task needs no repeated questionnaire. Do not capture unrelated screens or read another session's memory inbox.
 - **One gather.** If a refined packet already stands, read the named task file whole and run `gameright slice expand --all` (the whole packet; do not page it or file-read `session-context.md`). Otherwise run the named `gameright slice start` command, close the mechanical seed before any edit: walk the edit, fix the index via `gameright slice adjust`, write the Approach.
 - **Assignment primacy.** Read the named task file whole once; it stays the assignment — `session-plan.md` does not replace it or a survey handoff. Any launcher section (`## Next Steps (User Only)` or `resume:`) is {{owner}}'s, never an agent command.
 - **Approach is a hypothesis.** If the Approach disagrees with the inlined code, trust the code, update the Approach with `gameright slice adjust approach`, then edit.
@@ -18,7 +19,6 @@ A **slice** is an {{owner}}-opened worktree/session; a **unit** is one piece of 
 - **Kept record vs index.** Change the index below `<!-- gathered -->` and the Approach only via `gameright slice adjust`. Update the kept heads as facts land: Outcome (one measurable line), Open questions (unanswered only), Changed files (edited paths), Latest results (replaced, not appended: decision, next action, result/log paths, job id). Never paste a transcript.
 - **Summaries only.** Read a run's RESULT via `gameright look summary JOB`; never open `_logs/` directly. `gameright look changed` is for earlier work, not a first unit. Read the shared worker protocol once if task docs are missing.
 - **Cause before fix.** For a bug or performance miss, separate reproduction from evidence of its cause. If the cause is unknown, instrument first.
-- **Q0.** Ask only for missing look, reference, or bounds, or a discovery that changes an earlier answer; an answered task needs no repeated questionnaire. Do not capture unrelated screens or read another session's memory inbox.
 
 ## 2. Prepare and implement
 
