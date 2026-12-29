@@ -75,6 +75,17 @@ def _register_0(registry: Registry) -> None:
     ),
     ))
     registry.register(_cmd(
+        "server-config",
+        "The server-administration act (issue #2420, slice 5): the deployment's declared server lines — its PostgreSQL server-level settings and extensions, standing as declared lines in server-config.json in the deployment directory, beside deployment.json — applied idempotently through the deployment's own admin credential (the dedicated admin role's drop in the deployment's credential store, read in-process and never printed), the service restart taken in the same act where a postmaster-context line changed and the deployment's declared restart route stands, and the standing state read back as the act's evidence: the running settings, the extensions with their versions, the grants held. A setting is set only where the pending line differs, an extension created only where it does not stand, a grant given only where the membership is not held, so a deployment whose lines already stand changes nothing and passes naming no change. Where a restart is owed and no route stands, the act refuses in plain words naming the owed restart — the applied lines stand applied, and the refusal says exactly that, so no half-applied state stands silent. This is the step the deployment update fires on a code-changed cycle beside the schema adoption step, so a server line a window act declares stands carried by the deployment's own machinery thereafter; run by hand it is the rehearsal form. Until this leg stood, the deployment had no standing non-admin route to its own database server's configuration, and installing one extension took a bootstrap window and the Author's hand at a credential prompt (issue #2420). A deployment carrying no admin credential is refused in plain words naming the bootstrap window as the cure.",
+        "server_config_cmd",
+        args=(
+            Arg("deployment", required=True, help="Deployment directory: its server-config.json declares the server lines, its credential store carries the admin credential, and its declared domain database is the extensions' home."),
+        ), access="write", posture=stand_down(
+        "The signal server-administration surface",
+        "its server settings, extensions, and service restart",
+    ),
+    ))
+    registry.register(_cmd(
         "stamp-cycle",
         "The deployment cycle's completion stamp (issue #2255): the cycle's own write of its standing record — the moment it completed, its result word, the head it carried — read back as the act's evidence. The deployment update fires this step at every cycle's completion, current and failed alike, beside its status write, so the layer carries the cycle's last completion as a row the read layer's conditions hold against the cycle's bound (900 seconds, derived in the conditions' own record from the two-minute cadence and the longest healthy run): a cycle that stops completing derives its condition from the row's aging while it is happening, not at the next human read of its log — the unwatched-cycle species GR #2210 priced. Run by hand it is the rehearsal form. The DSN is never printed.",
         "stamp_cycle_cmd",

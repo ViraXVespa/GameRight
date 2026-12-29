@@ -12,6 +12,7 @@ from .board import (
 )
 from .checks import gh_access_cmd  # noqa: F401
 from .adopt import adopt_schema_cmd  # noqa: F401
+from .serverconfig import server_config_cmd  # noqa: F401
 from .cycle import stamp_cycle_cmd  # noqa: F401
 from .blocked import blocked_cmd  # noqa: F401
 from .deliver import deliver_cmd  # noqa: F401
