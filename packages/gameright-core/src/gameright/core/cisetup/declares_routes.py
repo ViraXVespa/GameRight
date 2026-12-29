@@ -164,12 +164,24 @@ def discover_default_branch(root: Path) -> str:
     changelog base discovery's discipline (changelog/):
     the remote's own pointer first
     (``refs/remotes/origin/HEAD``), then the standing
-    ``origin/main`` ref, then the checkout's own branch,
-    and ``main`` where nothing stands to read. The name is
-    stated in each generated file's header beside the
-    trigger that carries it, and every generation
-    re-discovers it, so a renamed default branch is a
-    regeneration away, never a silent drift.
+    ``origin/main`` ref, and ``main`` where neither stands
+    to read. The default branch is a fact about the
+    remote, not about the checkout: a checkout standing on
+    a working branch — every CI checkout of a pull request
+    or a dispatched branch stands on one, its remote refs
+    fetched for the head alone — is no evidence of it,
+    and reading the name from the checkout's own branch
+    wrote the working branch into the generated push
+    trigger and failed the drift read on a file that
+    stood correct, in exactly the shape the board always
+    takes (issue #2728). Where neither remote record
+    stands to read, the name is not discoverable from the
+    checkout, and the standing name governs, so the
+    generated read and the standing file agree in every
+    git shape. The name is stated in each generated file's
+    header beside the trigger that carries it, and every
+    generation re-discovers it, so a renamed default branch
+    is a regeneration away, never a silent drift.
     """
     target = _git_line(
         root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"
@@ -186,7 +198,4 @@ def discover_default_branch(root: Path) -> str:
         is not None
     ):
         return "main"
-    own = _git_line(root, "symbolic-ref", "--quiet", "--short", "HEAD")
-    if own:
-        return own
     return "main"
