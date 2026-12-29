@@ -46,6 +46,19 @@ folder, before the sets run, and each set's install names
 its closure's wheels. The wheels are built at exercise
 time from this checkout, so the branch's own code is what
 loads — never a published or previously installed copy.
+
+The installs pass --no-compile (issue #2629): the venvs
+are thrown away with the exercise's temp root, and pip's
+bytecode compilation of the installed tree is work no leg
+reads — priced in #2629's Understanding at some 69% of a
+Python-heavy tree's warm install (the transformers tree:
+5,174 modules, 68.1s with compilation against 21.0s
+without, at the pricing VM's prices). A dep whose code
+cannot compile under the interpreter fails the imports
+leg by name in the same run — the import compiles it —
+and the gated suites likewise; what the exercise judges,
+that the declared set installs, loads and runs, stands
+unchanged, and its record reads as it did.
 """
 from __future__ import annotations
 
@@ -152,7 +165,7 @@ def _exercise_set(root, cset, attribution, by_key, wheels, tmp, run):
         lines.append(f"  venv: FAIL ({out.strip().splitlines()[-1] if out.strip() else 'no output'})")
         return lines, failures
     python = str(_venv_python(venv))
-    install = [python, "-m", "pip", "install", "--quiet"]
+    install = [python, "-m", "pip", "install", "--quiet", "--no-compile"]
     install += [str(wheel) for wheel in wheels]
     install += [
         spec for spec in cset.specs if dep_key(spec) not in by_key
