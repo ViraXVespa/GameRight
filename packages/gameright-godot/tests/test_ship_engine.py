@@ -27,8 +27,16 @@ GODOT_48 = ITCH_FAKE_GODOT.replace(
     'print("4.7.2.stable.official.test")',
     'print("4.8.stable.official.6b1d9928d")',
 )
-PIN_47 = "Godot_v4.7.2-stable_linux.x86_64"
-PIN_48 = "Godot_v4.8-stable_linux.x86_64"
+# The pinned install's name on this platform, the layout the
+# godot dep's home glob reads (issue #2296). The macOS glob
+# names one Godot.app, so two pins cannot stand side by side there.
+_PIN_FORM = {
+    "win32": "Godot_v{}-stable_win64.exe",
+    "darwin": "Godot.app/Contents/MacOS/Godot",
+}.get(sys.platform, "Godot_v{}-stable_linux.x86_64")
+PIN_47 = _PIN_FORM.format("4.7.2")
+PIN_48 = _PIN_FORM.format("4.8")
+ONE_PIN_SLOT = sys.platform == "darwin"
 
 
 def declare(root: Path, feature: str) -> None:
@@ -135,18 +143,22 @@ class EngineCheckTests(TemplatesCase):
         home = self.root / "home"
         folder = home / ".local" / "share" / "godot"
         folder.mkdir(parents=True)
+        self._pin_versions = getattr(self, "_pin_versions", {})
         for name in names:
             path = folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("pin\n", encoding="utf-8")
             path.chmod(0o755)
+            self._pin_versions[str(path)] = "4.8" if "4.8" in name else "4.7.2"
         return home
 
     def _version_of(self, argv, **_kwargs):
         name = Path(argv[0]).name
+        version = getattr(self, "_pin_versions", {}).get(str(Path(argv[0])))
         if "--version" in argv:
             text = (
                 "4.8.stable.official.6b1d9928d"
-                if "4.8" in name
+                if (version or ("4.8" if "4.8" in name else "")) == "4.8"
                 else "4.7.2.stable.official.test"
             )
             return subprocess.CompletedProcess(argv, 0, text + "\n", "")
@@ -168,20 +180,24 @@ class EngineCheckTests(TemplatesCase):
             return build_ship_check(self.root)
 
     def test_bare_check_resolves_the_declared_pin(self):
-        found = self._bare("4.8", PIN_47, PIN_48, templates="4.8.stable")
+        pins = (PIN_48,) if ONE_PIN_SLOT else (PIN_47, PIN_48)
+        found = self._bare("4.8", *pins, templates="4.8.stable")
         self.assertEqual(found.status, "PASS", found.lines)
         joined = "\n".join(found.lines)
         self.assertIn(PIN_48, joined)
-        self.assertNotIn(PIN_47, joined)
+        if not ONE_PIN_SLOT:
+            self.assertNotIn(PIN_47, joined)
         self.assertIn("matches the tree's declared 4.8", joined)
         self.assertEqual(found.fields["engine"], "4.8")
 
     def test_bare_legacy_tree_resolves_4_7_2(self):
-        found = self._bare("4.7", PIN_48, PIN_47, templates="4.7.2.stable")
+        pins = (PIN_47,) if ONE_PIN_SLOT else (PIN_48, PIN_47)
+        found = self._bare("4.7", *pins, templates="4.7.2.stable")
         self.assertEqual(found.status, "PASS", found.lines)
         joined = "\n".join(found.lines)
         self.assertIn(PIN_47, joined)
-        self.assertNotIn(PIN_48, joined)
+        if not ONE_PIN_SLOT:
+            self.assertNotIn(PIN_48, joined)
         self.assertEqual(found.fields["engine"], "4.7.2")
 
     def test_bare_wrong_only_pin_names_the_mismatch(self):
