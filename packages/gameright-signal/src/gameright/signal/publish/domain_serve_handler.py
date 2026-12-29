@@ -19,6 +19,7 @@ from .domain_serve_health import PublicDocumentComposer
 from .receipts import ReceiptLatch, ViewerWindow
 from .domain_handler_reads import DomainHandlerReads
 from .domain_handler_writes import DomainHandlerWrites
+from .domain_handler_delivery import DomainHandlerDelivery
 from .domain_handler_owner import DomainHandlerOwner
 from ..ownerauth import OwnerGate
 
@@ -163,7 +164,7 @@ def post_delivery(base_url: str, signed: dict, delivery: dict) -> dict:
             f"the serve could not be reached: {exc.reason}") from exc
 
 
-class DomainHandler(DomainHandlerOwner, BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites):
+class DomainHandler(DomainHandlerOwner, BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites, DomainHandlerDelivery):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *args):  # the domain rows are the log
