@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from .. import statusactive, statuspacket
 from ..found import Found, _root
-from .section import _journal_read, compute_section
+from .section import _domain_read, compute_section
 from .lines import _ledger_lines, section_lines
 from .board import _read_board
 
@@ -46,10 +46,10 @@ def run_claims_check(
             fields={"requester": watch.requester, "error": "no-repos"},
         ), None
     boards: list[dict] = []
-    journal_claims: list[dict] | None = None
-    journal_span: dict | None = None
-    journal_problem = ""
-    journal_tried = False
+    domain_claims: list[dict] | None = None
+    domain_span: dict | None = None
+    domain_problem = ""
+    domain_tried = False
     for repo in watch.repos:
         if watch.claims_mode_for(repo) == "off":
             boards.append(
@@ -58,24 +58,24 @@ def run_claims_check(
             continue
         form = watch.claims_form_for(repo)
         if form == "assignment":
-            if not journal_tried:
-                journal_tried = True
-                journal_claims, journal_span, journal_problem = (
-                    _journal_read(watch.claims_journal)
+            if not domain_tried:
+                domain_tried = True
+                domain_claims, domain_span, domain_problem = (
+                    _domain_read(watch.claims_domain)
                 )
-            if journal_claims is None:
+            if domain_claims is None:
                 boards.append(
                     {
                         "repo": repo,
                         "issues": None,
-                        "problem": journal_problem,
+                        "problem": domain_problem,
                         "form": "assignment",
                     }
                 )
                 continue
             own = [
                 claim
-                for claim in journal_claims
+                for claim in domain_claims
                 if claim["repo"] in (repo, repo.rsplit("/", 1)[-1])
             ]
             entries, problem = _read_board(
@@ -87,7 +87,7 @@ def run_claims_check(
                     "issues": entries,
                     "problem": problem,
                     "form": "assignment",
-                    "journal_span": journal_span,
+                    "domain_span": domain_span,
                 }
             )
             continue

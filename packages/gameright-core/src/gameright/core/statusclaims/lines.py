@@ -114,7 +114,7 @@ def section_lines(section: dict) -> list[str]:
                     lines.append(
                         f"Claims check: {name} #{issue} stands "
                         "assigned with no standing claim in "
-                        "the journal's derivation — held on "
+                        "the layer's derivation — held on "
                         "the board, its holder unrecorded: a "
                         "hand-set assignment stands outside "
                         "the claims protocol until a worker's "
@@ -203,7 +203,7 @@ def _ledger_lines(section: dict) -> list[str]:
                     lines.append(
                         f"{name} #{item['issue']}: assigned, "
                         "with no standing claim in the "
-                        "journal's derivation — held on the "
+                        "layer's derivation — held on the "
                         "board, its holder unrecorded."
                     )
                 else:

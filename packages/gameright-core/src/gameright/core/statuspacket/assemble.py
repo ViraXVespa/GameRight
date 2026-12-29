@@ -123,7 +123,7 @@ def _assemble_packet(
             sections, moment,
             {repo: watch.claims_mode_for(repo) for repo in watch.repos},
             {repo: watch.claims_form_for(repo) for repo in watch.repos},
-            watch.claims_journal,
+            watch.claims_domain,
         )
     if gauges:
         # The roadmap gauges (issue #511): the same caller

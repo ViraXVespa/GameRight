@@ -112,7 +112,7 @@ the run's token (``GITHUB_TOKEN``, else
 **The assignment form (issue #1460).** On a board
 whose declared claims form is ``assignment``, the
 sweep reconciles the assignment field against the
-journal's standing claims instead: the assignment
+domain layer's standing claims instead: the assignment
 stands exactly where a live derived hold stands (set
 where a standing hold lacks it, cleared where no live
 hold stands — the lapse residue, the unrecorded
@@ -122,7 +122,7 @@ off wherever it stands, and no comment is ever posted
 the ledger's lines are the record. The event handler
 reacts to ``assigned`` / ``unassigned`` / ``closed``
 issue events and reads no comment grammar. A sweep
-whose journal cannot be read refuses by name before
+whose claims read cannot be read refuses by name before
 any act: it never reconciles blind.
 
 MCP classification (see ``gameright.core.mcp.ACCESS``):

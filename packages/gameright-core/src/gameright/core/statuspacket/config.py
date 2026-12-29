@@ -15,7 +15,7 @@ from ..found import (
 from ..doclayout import tree_path
 from .configkeys import CONFIG_REL, Config, Profile, REPO_RE, _CONFIG_KEYS, _PROFILE_KEYS
 from .configparse import _db_setting, _mode, _read_setting, _read_source, _repo_list
-from .configclaims import _claims_form_setting, _claims_form_value, _claims_journal_setting, _claims_mode_setting, _claims_mode_value
+from .configclaims import _claims_form_setting, _claims_form_value, _claims_domain_setting, _claims_mode_setting, _claims_mode_value
 from .configreport import _report_settings
 
 
@@ -53,9 +53,9 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
     )
     _claims_mode_setting(data.get("claims_mode"), config, problems)
     _claims_form_setting(data.get("claims_form"), config, problems)
-    config.claims_journal = _claims_journal_setting(
-        data.get("claims_journal"),
-        f"{CONFIG_REL} claims_journal",
+    config.claims_domain = _claims_domain_setting(
+        data.get("claims_domain"),
+        f"{CONFIG_REL} claims_domain",
         problems,
     )
     config.repos = _repo_list(data.get("repos"), f"{CONFIG_REL} repos", problems)
@@ -153,10 +153,10 @@ def load_config(root: Path) -> tuple[Config, list[str]]:
                             "claims_form",
                             problems,
                         )
-                    profile.claims_journal = _claims_journal_setting(
-                        raw_profile.get("claims_journal"),
+                    profile.claims_domain = _claims_domain_setting(
+                        raw_profile.get("claims_domain"),
                         f"{CONFIG_REL} requester {name!r} "
-                        "claims_journal",
+                        "claims_domain",
                         problems,
                     )
                     profile.repos = _repo_list(
