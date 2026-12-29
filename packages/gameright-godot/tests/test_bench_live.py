@@ -1,10 +1,8 @@
 """The bench machinery's live specimen (issue #1360): a
-fixture Godot project declares a frame subject and a load leg
-through the declaration form, and the machinery runs them —
-the frame subject's own bench flag on the desktop leg
-(windowed, xvfb where no display stands), the load leg
-headless. The fixture is a specimen subject; its numbers
-certify nothing beyond the machinery carrying them."""
+fixture Godot project declares its subjects through the
+form, and the machinery runs them. The fixture is a
+specimen subject; its numbers certify nothing beyond the
+machinery carrying them."""
 from __future__ import annotations
 
 import json
@@ -202,11 +200,10 @@ class LiveSpecimenTests(unittest.TestCase):
     def test_the_frame_form_runs_a_declared_subject(self):
         # The specimen proves the carriage: the declared subject
         # runs, its rows are read back, reduced and reported, and
-        # the bar judges the subject's own fps_pct. The pace
-        # share itself is this host's software-rendering fact
-        # (a shared-CPU VM under xvfb), not the machinery's —
-        # the verdict asserted is the bar's faithfulness to the
-        # row, whichever way it falls here.
+        # the bar judges the subject's own fps_pct. The pace share
+        # itself is this host's software-rendering fact, not the
+        # machinery's — the verdict asserted is the bar's
+        # faithfulness to the row, whichever way it falls here.
         from gameright.godot.bench import rows as rows_mod
 
         lines, status, fields = frame.desktop_leg(self.root, self.decl, "fixture",
