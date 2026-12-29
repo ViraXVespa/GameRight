@@ -1,0 +1,5 @@
+{
+  "produces": "The advisory web run's report: declared flows replayed against a served export, per-flow load and frame numbers in the baseline schema, ready to diff or save as a baseline.",
+  "package": "gameright-godot",
+  "docs": "docs/godot/bench.md"
+}

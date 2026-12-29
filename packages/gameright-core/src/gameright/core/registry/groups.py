@@ -6,6 +6,7 @@ from __future__ import annotations
 GROUPS: tuple[tuple[str, str], ...] = (
     ("look", "Find things: lookups, summaries, route cards (read-only)."),
     ("prove", "Verify changes: gates, checks, smokes."),
+    ("bench", "Performance machinery: declared bench subjects — frame, web, desktop, hitch, load and bars forms — run and reduced the same way on any Godot tree."),
     ("lint", "Code hygiene writers: split, move, requal, blanks — they rewrite GDScript."),
     ("shot", "Produce evidence: screenshots, flow captures, bake checks."),
     ("media", "Media utilities: ffmpeg clip edits, placeholder SFX."),
@@ -46,6 +47,7 @@ GROUP_NAMES: tuple[str, ...] = tuple(name for name, _ in GROUPS)
 GROUP_PROVIDERS: dict[str, tuple[str, ...]] = {
     "look": ("gameright-look", "gameright-godot"),
     "prove": ("gameright-core", "gameright-prove", "gameright-godot"),
+    "bench": ("gameright-godot",),
     "lint": ("gameright-godot",),
     "shot": ("gameright-godot-shot",),
     "media": ("gameright-media",),

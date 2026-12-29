@@ -1,6 +1,6 @@
 file: docs/godot.md
 read_when: the Godot toolset or the godot-qa kit
-systems: [gameright-godot, godot look, godot prove, godot lint]
+systems: [gameright-godot, godot look, godot prove, godot lint, bench]
 jobs:
   look: docs/godot/look-godot.md
   script-cap: docs/godot/script-cap.md
@@ -11,3 +11,4 @@ jobs:
   godot-qa: docs/godot/godot-qa-kit.md
   chunk-finish: docs/godot/godot-qa-kit.md
   unused-chunk: docs/godot/godot-qa-kit.md
+  bench: docs/godot/bench.md

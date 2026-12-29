@@ -1,3 +1,6 @@
+[project.optional-dependencies]
+bench = ["playwright>=1.40", "Pillow>=10"]
+
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
@@ -26,11 +29,12 @@ dependencies = ["gameright-core", "gameright-doc", "gameright-prove"]
 # The federated registry: gameright-core discovers these entry points
 # (group "gameright.commands") and calls each register(registry) to
 # build the CLI/MCP/catalog surface from whatever is installed. This
-# package carries four providers because it carries three groups'
+# package carries five providers because it carries three groups'
 # Godot slices — the same provider names the root distribution used
 # for them until step 5 (look-godot / prove-godot / lint) — plus the
 # ship group entire, which the root distribution registered itself
-# until issue #98 moved it here. The godot_qa library declares no
+# until issue #98 moved it here, and the bench group entire
+# (issue #1360). The godot_qa library declares no
 # entry point: it is import-only, reached lazily by the prove
 # bridges, never by the registry.
 [project.entry-points."gameright.commands"]
@@ -38,6 +42,7 @@ look-godot = "gameright.godot.definitions.look:register"
 prove-godot = "gameright.godot.definitions.prove:register"
 lint = "gameright.godot.definitions.lint:register"
 ship = "gameright.godot.definitions.ship:register"
+bench = "gameright.godot.definitions.bench:register"
 
 # The folded godot_qa kit keeps its standalone command line (the
 # imglib fold kept the library import-only because imglib never had
@@ -60,7 +65,7 @@ namespaces = true
 # so `gameright prove deps` can aggregate the manifests of the toolsets
 # actually installed.
 [tool.setuptools.package-data]
-"gameright.godot" = ["data/deps/*.toml", "data/*.md"]
+"gameright.godot" = ["data/deps/*.toml", "data/*.md", "bench/data/*.js"]
 
 # The test suite's measured duration in CI, in seconds.
 # ci.yml's aggregated suites step sorts the suites by this

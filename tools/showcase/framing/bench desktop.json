@@ -1,0 +1,5 @@
+{
+  "produces": "The desktop phase table: per-phase mean and worst 1-second mspf for each declared build, medians across runs, load seconds derived against the next phase's median.",
+  "package": "gameright-godot",
+  "docs": "docs/godot/bench.md"
+}

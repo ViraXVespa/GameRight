@@ -1,0 +1,5 @@
+{
+  "produces": "One declared timing leg's read: its total_ms, its per-mark times, and the slowest marks named.",
+  "package": "gameright-godot",
+  "docs": "docs/godot/bench.md"
+}
