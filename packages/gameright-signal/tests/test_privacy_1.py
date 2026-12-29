@@ -175,6 +175,8 @@ class PrivacyCommandTests(unittest.TestCase):
         # the same act — the layer's own marks record,
         # the one every composer composes under.
         import json as _json
+        import sys
+        import types
         from unittest import mock
 
         from gameright.core import cli
@@ -193,6 +195,13 @@ class PrivacyCommandTests(unittest.TestCase):
             def close(self):
                 stored["closed"] = True
 
+        # The suite's environment carries no psycopg of
+        # its own; the command's import is lazy, so a
+        # stub module in sys.modules is the seam.
+        stub = types.ModuleType("psycopg")
+        connect = mock.Mock(return_value=_Db())
+        stub.connect = connect
+
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "deployment.json").write_text(_json.dumps({
                 "repos": [PRIVATE_REPO, "ViraXVespa/GameRight"],
@@ -201,9 +210,8 @@ class PrivacyCommandTests(unittest.TestCase):
             }), encoding="utf-8")
             stream = io.StringIO()
             with mock.patch.object(privacy.marks, "_gh_runner", fake_gh), \
-                    mock.patch(
-                        "psycopg.connect",
-                        return_value=_Db()) as connect, \
+                    mock.patch.dict(sys.modules,
+                                    {"psycopg": stub}), \
                     mock.patch.object(
                         domainread, "store_layer_marks",
                         side_effect=lambda db, marks, read_at:
@@ -229,12 +237,18 @@ class PrivacyCommandTests(unittest.TestCase):
         # file stands written, and the act fails in plain
         # words naming the layer leg.
         import json as _json
+        import sys
+        import types
         from unittest import mock
 
         from gameright.core import cli
 
         def fake_gh(argv):
             return "false"
+
+        stub = types.ModuleType("psycopg")
+        stub.connect = mock.Mock(
+            side_effect=RuntimeError("no layer stands"))
 
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "deployment.json").write_text(_json.dumps({
@@ -244,9 +258,8 @@ class PrivacyCommandTests(unittest.TestCase):
             }), encoding="utf-8")
             stream = io.StringIO()
             with mock.patch.object(privacy.marks, "_gh_runner", fake_gh), \
-                    mock.patch(
-                        "psycopg.connect",
-                        side_effect=RuntimeError("no layer stands")):
+                    mock.patch.dict(sys.modules,
+                                    {"psycopg": stub}):
                 code = cli.main(
                     ["signal", "privacy", "--deployment", tmp],
                     stream=stream, log_root=Path(tmp))
