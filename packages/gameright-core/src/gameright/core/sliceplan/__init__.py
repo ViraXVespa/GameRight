@@ -36,6 +36,7 @@ from __future__ import annotations
 from ..statusdoors import DoorMap, read_map_checkout
 from .build_plan import (
     build_plan,  # noqa: F401
+    handoff,  # noqa: F401
     law_lines,  # noqa: F401
     plan,  # noqa: F401
     start,  # noqa: F401
