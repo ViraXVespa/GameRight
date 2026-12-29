@@ -25,6 +25,13 @@ cheapest check that can falsify it, then read the output.
 - **Read the output.** A gate that was not read did not
   run. Report evidence and limits together: what passed,
   what was not covered, what could not be run here.
+- **A test must earn its place.** Before writing one,
+  name the breakage that would pass silently without it;
+  a test whose honest answer is "none — it would fail
+  loudly" is not written. A test written to prove one
+  landing is a specimen: state its retirement when you
+  write it, and retire it with the act unless it alone
+  proves a standing behaviour.
 - **Gates passing is not acceptance.** The checks prove the
   claims they check; acceptance is the owner's criteria in
   `design/overview.md` and the lines in
