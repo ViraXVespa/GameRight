@@ -2,7 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from ..envelope import Event, make_event
 from ..flagemit import INGRESS, KIND
-from ..router import ORCHESTRATOR, Signal
+from ..signals import ORCHESTRATOR, Signal
 from ..sustained import Condition, Sample, observe
 from .vocabulary import Divergence
 from .fills import flag_key

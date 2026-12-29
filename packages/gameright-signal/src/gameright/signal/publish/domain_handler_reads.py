@@ -2,7 +2,7 @@ from __future__ import annotations
 import time
 import urllib.parse
 import urllib.request
-from .. import privacy, prverdict, statefold
+from .. import privacy, statevocabulary
 from .page_shape import project_series, withhold_marked_titles
 from .receipts import PAGE_ORIGIN
 
@@ -206,7 +206,7 @@ class DomainHandlerReads:
                 document["state"],
                 self.__class__._serve.current_marks())
             payload = {
-                "envelope": statefold.STATE_ENVELOPE,
+                "envelope": statevocabulary.STATE_ENVELOPE,
                 "served_at": served_at,
                 "state": document["state"],
                 "presentation": presentation,

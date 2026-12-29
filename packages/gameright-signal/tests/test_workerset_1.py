@@ -1,7 +1,7 @@
 from __future__ import annotations
 from workersetkit import *  # noqa: F401,F403
 import unittest
-from gameright.signal.router import ORCHESTRATOR  # noqa: E402
+from gameright.signal.signals import ORCHESTRATOR  # noqa: E402
 from gameright.signal.sources import WorkerRecord  # noqa: E402
 from gameright.signal.workerset import (  # noqa: E402
     DESK_NO_JOURNAL, GRACE_SECONDS, OUT_OF_ORDER_FILL, REPORTED_STALL,

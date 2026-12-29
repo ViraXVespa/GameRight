@@ -4,7 +4,7 @@ import unittest
 from gameright.signal.flagemit import (  # noqa: E402
     KIND, emit_flags, flag_key, parse_board_desks,
 )
-from gameright.signal.router import ORCHESTRATOR  # noqa: E402
+from gameright.signal.signals import ORCHESTRATOR  # noqa: E402
 from flagemitkit import DD, DESKS, NOW, R, bare_family, family_plan, plan_for, unnamed
 
 

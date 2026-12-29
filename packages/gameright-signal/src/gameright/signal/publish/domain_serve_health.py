@@ -79,7 +79,7 @@ class PublicDocumentComposer:
         nothing to un-compose."""
         if record["deferred"]:
             return
-        from .. import domainread, privacy, statefold
+        from .. import domainread, privacy, statevocabulary
         from .page_shape import (
             project_public_state, withhold_marked_titles)
 
@@ -93,7 +93,7 @@ class PublicDocumentComposer:
         document = domainread.read_state(db)
         withhold_marked_titles(document["state"], marks)
         public = project_public_state({
-            "envelope": statefold.STATE_ENVELOPE,
+            "envelope": statevocabulary.STATE_ENVELOPE,
             "state": document["state"],
             "presentation": document["presentation"],
         })

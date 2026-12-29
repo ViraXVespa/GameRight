@@ -1,6 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
-from ..statefold import norm_type
+from ..statevocabulary import norm_type
 
 
 PREPARED = "worktree.prepared"

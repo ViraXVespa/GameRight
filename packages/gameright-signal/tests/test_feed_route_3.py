@@ -4,7 +4,6 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.publish import PAGE_ORIGIN, ViewerWindow  # noqa: E402
 from feedroutekit import HOUR, event
 
@@ -25,21 +24,3 @@ class ViewerWindowTests(unittest.TestCase):
         self.assertEqual(window.count(1200.0), 0)  # both lapsed
 
 
-class TailWindowTests(unittest.TestCase):
-    def test_read_window_returns_exactly_the_window_through_widening_pages(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            journal = FakeJournal()
-            now = time.time()
-            for i in range(200):
-                journal.append(event(f"old:{i}", now - 48 * HOUR))
-            for i in range(100):
-                journal.append(event(f"new:{i}", now - HOUR))
-            read = journal.read_window(now - 24 * HOUR, page=32)
-            keys = [ev.source_key for _, ev in read.events]
-            self.assertEqual(len(keys), 100)
-            self.assertTrue(all(k.startswith("new:") for k in keys))
-            journal.close()
-
-
-if __name__ == "__main__":
-    unittest.main()

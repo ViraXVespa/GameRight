@@ -1,14 +1,14 @@
 from __future__ import annotations
 import threading
-from .. import privacy, prverdict, statefold
+from .. import privacy, statevocabulary
 from ..envelope import Event, make_event
 
 
-# The one served shape (statefold.served_event): the envelope's
+# The one served shape (statevocabulary.served_event): the envelope's
 # fields with the line derivation's fields standing in place of
 # the stored authored field, and the journal sequence riding as
 # ``seq`` where the serving read knows it.
-_served_event = statefold.served_event
+_served_event = statevocabulary.served_event
 
 
 def _claims_answer(journal) -> tuple[list, dict]:

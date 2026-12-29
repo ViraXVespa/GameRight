@@ -11,9 +11,12 @@ no PR, a refused read, the primary checkout, a detached
 worktree. The emission is flagemit's episode discipline: a
 flag fires once when its episode opens, stands latched and
 silent while it stands, and fires again only after a cycle
-finds it cleared and it recurs. The journal half is proven
-by appending a firing into a real journal and reading it
-back from the journal itself.
+finds it cleared and it recurs. (The journal half — a
+firing appended into a real journal and read back from
+the journal itself — retired with the journal store and
+its standing projection, GR #2699; the emission's live
+read-back is the domain layer's record, judged in the
+domain families.)
 """
 
 from __future__ import annotations
@@ -25,13 +28,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from fakejournalkit import FakeJournal  # noqa: E402
 from gameright.signal.landingcheck import (  # noqa: E402
     CLOSED, FORM_MERGED_STANDING, KIND, MERGED, NAMED, NONE,
     OPEN, SWEEP, UNREADABLE, ScrapRecord, emit_landing_flags,
     judge_scraps, merged_standing_flag,
 )
-from gameright.signal.router import ORCHESTRATOR  # noqa: E402
+from gameright.signal.signals import ORCHESTRATOR  # noqa: E402
 
 R = "ViraXVespa/GameRight"
 DD = "ViraXVespa/DepthDriver"
@@ -164,21 +166,3 @@ class EmissionTests(unittest.TestCase):
         emission, _state = emit_landing_flags([flag], {}, NOW, DESKS)
         self.assertEqual(
             {s.receiver for s in emission.signals}, {ORCHESTRATOR})
-
-    def test_firing_reads_back_from_a_real_journal(self):
-        flag = self.flag()
-        emission, _state = emit_landing_flags([flag], {}, NOW, DESKS)
-        with tempfile.TemporaryDirectory() as td:
-            journal = FakeJournal()
-            for event in emission.events:
-                journal.append(event)
-            read = journal.read()
-            journal.close()
-        carried = [ev for _seq, ev in read.events if ev.type == KIND]
-        self.assertEqual(len(carried), 1)
-        self.assertEqual(carried[0].refs["flag"], FORM_MERGED_STANDING)
-        self.assertEqual(carried[0].refs["branch"], "seat-work")
-
-
-if __name__ == "__main__":
-    unittest.main()

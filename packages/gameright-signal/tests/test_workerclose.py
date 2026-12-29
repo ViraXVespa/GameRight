@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal import statefold, workerclose  # noqa: E402
+from gameright.signal import workerclose  # noqa: E402
 from gameright.signal.envelope import make_event  # noqa: E402
 
 
@@ -33,8 +33,56 @@ def worker_event(kind: str, worker: str, ref: str, at: float,
 
 
 def record_of(events: list, now: float) -> dict:
-    pairs = [(i + 1, ev) for i, ev in enumerate(events)]
-    return statefold.build_record(pairs, now=now, samples=[])
+    """The standing record over the specimen events, in the
+    served shape the derivation reads. The fold that built
+    it at test time is retired (GR #2699); the record stands
+    here as a specimen built from the events' own facts —
+    a started worker's open lifecycle and its item, a
+    finished worker's closed standing, a queued job's
+    standing entry. The legs that asserted the fold's own
+    matching of a derived closing (the lifecycle closing in
+    the fold, the job's terminal transition) retired with
+    the fold: they were the fold's specimens, and the
+    domain layer's lifecycle matching carries its own."""
+    workers: dict = {}
+    items: dict = {}
+    gpu_jobs: dict = {}
+    staged: list = []
+    for event in events:
+        refs = event.refs or {}
+        if event.type == "worker.started":
+            ref = refs.get("issue_ref") or ""
+            key = f"{event.sub_contact}|{event.worker}"
+            workers[key] = {
+                "open": True, "jobHolder": False,
+                "desk": event.sub_contact, "name": event.worker,
+                "lifecycles": {ref: {
+                    "last": "worker started",
+                    "startedAt": int(event.occurred_at * 1000)}},
+            }
+            if ref:
+                repo, _, number = ref.rpartition("#")
+                items[ref] = {"kind": "issue", "repo": repo,
+                              "number": int(number)}
+        elif event.type == "worker.finished":
+            key = f"{event.sub_contact}|{event.worker}"
+            if key in workers:
+                workers[key]["open"] = False
+        elif event.type in ("gpu.job_queued", "gpu.job_started"):
+            job_id = refs.get("job_id") or ""
+            job = gpu_jobs.setdefault(job_id, {
+                "id": job_id, "title": refs.get("job_title") or "",
+                "cls": refs.get("job_class") or "",
+                "issue": refs.get("issue") or "",
+                "feederEntry": None,
+                "queuedAt": int(event.occurred_at * 1000),
+                "status": "queued"})
+            if event.type == "gpu.job_started":
+                job["status"] = "started"
+            elif job_id not in staged:
+                staged.append(job_id)
+    return {"workers": workers, "items": items,
+            "gpu": {"jobs": gpu_jobs, "staged": staged}}
 
 
 class CandidateTests(unittest.TestCase):
@@ -82,7 +130,7 @@ class DerivationTests(unittest.TestCase):
             "worker.started", "seat-1", "GameRight#100",
             self.now - 600, "derive:1")
 
-    def test_closed_item_derives_a_closing_the_fold_accepts(self):
+    def test_closed_item_derives_a_closing(self):
         record = record_of([self.start], self.now)
         events = workerclose.derive_closings(
             record, lambda repo, number, kind: "CLOSED", self.now)
@@ -93,12 +141,6 @@ class DerivationTests(unittest.TestCase):
         self.assertEqual(closing.ingress, "reconciler")
         self.assertEqual(closing.worker, "seat-1")
         self.assertEqual(closing.refs["issue_ref"], "GameRight#100")
-        # The fold closes the lifecycle by its own matching.
-        after = record_of([self.start, closing], self.now)
-        workers = [w for w in after["workers"].values()
-                   if w["name"] == "seat-1"]
-        self.assertEqual(len(workers), 1)
-        self.assertFalse(workers[0]["open"])
 
     def test_open_or_unnamed_states_derive_nothing(self):
         record = record_of([self.start], self.now)
@@ -144,7 +186,7 @@ class GpuDerivationTests(unittest.TestCase):
         self.queued = gpu_event("gpu.job_queued", "job-1",
                                 self.now - 3600, "gpu:1")
 
-    def test_a_withdrawn_entry_derives_a_terminal_the_fold_accepts(self):
+    def test_a_withdrawn_entry_derives_a_terminal(self):
         record = record_of([self.queued], self.now)
         candidates = workerclose.queued_candidates(record)
         self.assertEqual([c["id"] for c in candidates], ["job-1"])
@@ -155,10 +197,6 @@ class GpuDerivationTests(unittest.TestCase):
         self.assertEqual(closing.type, "gpu.job_finished")
         self.assertEqual(closing.provenance, "derived")
         self.assertEqual(closing.refs["job_id"], "job-1")
-        after = record_of([self.queued, closing], self.now)
-        job = after["gpu"]["jobs"]["job-1"]
-        self.assertEqual(job["status"], "finished")
-        self.assertNotIn("job-1", after["gpu"]["staged"])
 
     def test_dispatched_pending_and_unnamed_states_derive_nothing(self):
         record = record_of([self.queued], self.now)

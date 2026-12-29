@@ -6,7 +6,6 @@ import tempfile
 import unittest
 from pathlib import Path
 from gameright.signal import privacy  # noqa: E402
-from gameright.signal.statefold import build_record  # noqa: E402
 from privacykit import MARKS, NOW, PRIVATE_REPO, SECRETS, SECRET_BRANCH, SECRET_LABEL, SECRET_LINE, SECRET_TITLE, private_issue_event, private_pr_event, private_worker_event, public_event
 
 
@@ -96,11 +95,11 @@ class EventCensorshipTests(unittest.TestCase):
 
 class RecordCensorshipTests(unittest.TestCase):
     def record(self):
-        pairs = [(1, private_issue_event()),
-                 (2, private_pr_event()),
-                 (3, private_worker_event()),
-                 (4, public_event())]
-        return build_record(pairs, now=NOW, samples=[])
+        # The record over the kit's four specimen events,
+        # as data in the served shape (privacykit's
+        # specimen_record — the fold that built it at test
+        # time is retired, GR #2699).
+        return specimen_record()
 
     def test_the_record_stands_censored_and_the_public_side_whole(self):
         record = self.record()
@@ -128,8 +127,7 @@ class RecordCensorshipTests(unittest.TestCase):
         self.assertIn("private#5", worker["items"])
 
     def test_an_all_public_record_is_the_very_object_it_was(self):
-        pairs = [(1, public_event())]
-        record = build_record(pairs, now=NOW, samples=[])
+        record = specimen_record_single()
         self.assertIs(privacy.censor_record(record, MARKS), record)
 
     def test_the_input_record_is_never_mutated(self):

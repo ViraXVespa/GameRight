@@ -4,17 +4,6 @@ from .standup import _cmd
 
 
 def _register_4(registry: Registry) -> None:
-    registry.register(_cmd(
-        "wake-script",
-        "Print the generic event-to-chat wake hook for one desk (issue #1565): the platform hook's script and worker instruction, generated from the desk's registry entry — the script asks the serve for the desk's undelivered delivery rows and wakes with them; delivery state stands in the store, never in a cursor file.",
-        "wake_script_cmd",
-        args=(
-            Arg("deployment", help="Deployment directory (reads its domain declaration for the desk registry, and its endpoint)."),
-            Arg("desk", help="The desk to generate the wake hook for."),
-            Arg("endpoint", help="The serve's base URL (default: the deployment's, else http://127.0.0.1:18790)."),
-            Arg("surface", help="The surface configuration the hook signs with (default: the one configured on the hook's machine)."),
-        ), access="read",
-    ))
     registry.register(Command(
         name="capture-review", group="signal",
         help="Capture the signaling page's review set: its named views — the scene at its three depths, a worker's flyout, the panel standing, every trigger's card, the panel expanded — photographed in one run at the Author's screen target (720x1600 device px), stamped with the build they are of, filed as one set with its manifest (issue #1238).",

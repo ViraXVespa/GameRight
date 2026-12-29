@@ -1,1 +1,0 @@
-| staffing — staffing: the pool-staffing signal's wake half — the staffing wake, the successor wake and the question manager (the evaluator itself retired with the journal read path, GR #2212) | `packages/gameright-signal/src/gameright/signal/staffingwake.py`, `successorwake.py`, `questions.py` |

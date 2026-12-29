@@ -16,7 +16,7 @@ from __future__ import annotations
 """
 import json
 
-from .. import claiming, domainwake
+from .. import domainwake
 
 
 #: The discharge's notice, in the consumers' own
