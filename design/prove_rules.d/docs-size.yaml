@@ -42,7 +42,7 @@ components:
 # #912): judged against the docs baseline as it stands at
 # origin/main, the working file read only as claims.
 change-base: origin/main
-# The gate stands down for the design recreation's
-# window (issue #1751, the header's note): measured,
-# not blocking, until the Author's word ends it.
-gate: off
+# No gate key stands here: this tree's size enforcement
+# is per-surface, declared in design/routes.yaml's
+# surface_config, and the prove_rules header's gate
+# note states the composition (issues #1751, #1942).

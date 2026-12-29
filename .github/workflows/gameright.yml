@@ -110,24 +110,6 @@ jobs:
   # #1307) renders the fold in a scratch tree and judges its
   # settle.
 
-  # The file-cap gate stands down by configuration (issue
-  # #1751): enforcement follows the surface_config
-  # declaration in design/routes.yaml for file-cap, so the
-  # check below runs and reports in full — its measurement
-  # is the record — and its step is continue-on-error: its
-  # failure fails no run on a surface the declaration does
-  # not enforce. The check's own verdict reads the same
-  # declaration. The next regeneration wires the form the
-  # declaration names.
-  # The script-cap gate stands down by configuration (issue
-  # #1751): enforcement follows the surface_config
-  # declaration in design/routes.yaml for script-cap, so the
-  # check below runs and reports in full — its measurement
-  # is the record — and its step is continue-on-error: its
-  # failure fails no run on a surface the declaration does
-  # not enforce. The check's own verdict reads the same
-  # declaration. The next regeneration wires the form the
-  # declaration names.
   # No deps job, deliberately (issue #361): `gameright prove deps`
   # proves a machine is set up for the tools — the declared
   # external programs actually installed, this tree's own
@@ -137,15 +119,6 @@ jobs:
   # saying anything about this tree. Run it on a set-up
   # machine instead.
 
-  # Gates stood down by configuration (issue #1751):
-  # enforcement follows the surface_config declaration
-  # in design/routes.yaml for docs-size, file-cap, script-cap. The umbrella
-  # below reads the declaration itself: a stood-down
-  # check still runs and reports in full, and its failure
-  # is carried apart from the run's tally — measured, not
-  # blocking — on a surface the declaration does not
-  # enforce. The next regeneration drops this comment
-  # when the declaration no longer stands a gate down.
   prove:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest

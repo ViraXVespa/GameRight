@@ -94,7 +94,7 @@ def find_program(
     THE shared finder (step 5 consolidation). Before this, Godot
     discovery existed three times and had diverged: the prove gates'
     copy was the full one (explicit -> $GODOT_BIN -> PATH -> the
-    pinned 4.7.2 home install, existence-checked), ship's export copy
+    pinned home install, existence-checked), ship's export copy
     had no pinned-install fallback (so `ship export` found no Godot
     on a machine where Godot lives only as the pinned home install),
     and shot's copy had neither the fallback nor an existence check

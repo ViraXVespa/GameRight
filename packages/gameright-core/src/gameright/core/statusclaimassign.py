@@ -7,11 +7,12 @@ hand-run claim or release set the assignment and
 appended its ``claim.taken`` / ``claim.released`` event
 to the journal in the act. GR #1729 retired the form's
 machinery on the Author's direction: claiming happens
-programmatically when a journal event triggers work on
-an issue, managed entirely through the journal's own
-store — the worker's start effects the claim in the
-journal's derivation, the worker's finish, departure or
-death releases it, and no separate claims ledger stands.
+programmatically when the layer event that triggers
+work on an issue lands, managed entirely through the
+layer's own record — the worker's start effects the
+claim in the layer's derivation, the worker's finish,
+departure or death releases it, and no separate claims
+ledger stands.
 A hand act has nothing left to do: the claim it would
 take is effected by the dispatch's start emission
 before a seat's first command runs, and the act could
@@ -23,11 +24,11 @@ legs refused work the house had dispatched.
 So the dispatcher still routes an assignment-form board
 here, and the act declines in plain words and writes
 nothing: no assignment is set or cleared, no
-event is appended, and no journal token is needed — the
+event is appended, and no token is needed — the
 token leg retired with the append it authenticated.
 The ledger's assignment-form read stands
 (``statusclaims.issue_ledger_assignment``): it judges
-the board's assignment fields against the journal's
+the board's assignment fields against the layer's
 derived standing claims, which is where a fossil or an
 unrecorded assignment is named. The comment form's acts
 stand untouched in ``statusclaimact`` /
@@ -49,18 +50,18 @@ def run_act(
     """The retired assignment-form act: a plain-words
     refusal, the same for claim and release. The claim
     on an assignment-form board is effected by the
-    journal event that triggers the work — the
+    layer event that triggers the work — the
     dispatch's worker start — and read from the
-    journal's claim derivation (GR #1729); no hand act
+    layer's claim derivation (GR #1729); no hand act
     takes one, releases one, or verifies one."""
     verb = "release" if release else "claim"
     return act.fail(
         "claim-gate-retired",
         f"the {verb} act does not run on "
         f"{act.repo}: claiming on an assignment-form "
-        "board is programmatic (GR #1729) — the journal "
+        "board is programmatic (GR #1729) — the layer "
         "event that triggers work on an issue effects "
-        "its claim in the journal's own derivation, and "
+        "its claim in the layer's own derivation, and "
         "the worker's finish, departure or death "
         "releases it. No hand act takes or releases a "
         "claim, and none is needed: the dispatch's start "

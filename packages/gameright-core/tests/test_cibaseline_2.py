@@ -110,6 +110,51 @@ class GateOffReadTests(unittest.TestCase):
         self.assertIn("continue-on-error: true", workflow)
         self.assertEqual(found.fields["gate_off"], "docs-size,file-cap")
 
+    SURFACE_ROUTES = (
+        "code_roots: [scripts]\n"
+        "doors:\n"
+        "  overview:\n"
+        "    file: design/overview.md\n"
+        "    jobs: {}\n"
+        "surface_config:\n"
+        "  local:\n    size_enforcement: false\n"
+        "  cloud:\n    size_enforcement: true\n"
+    )
+
+    def test_surface_config_governs_the_generation(self):
+        # Issue #1942's precedence, the run time's own: a
+        # tree declaring surface_config stands no tree-wide
+        # offs for the generation — the surface declaration
+        # governs, and each check's own verdict carries the
+        # surface form at run time. The ruleset's gate keys
+        # stand as the fallback they are and wire nothing.
+        files = {
+            **FULL_TREE_FILES,
+            "design/prove_rules.yaml": self.RULES,
+            "design/routes.yaml": self.SURFACE_ROUTES,
+        }
+        with make_tree(files) as root:
+            offs, problems = read_gate_offs(Path(root))
+        self.assertEqual(problems, [])
+        self.assertEqual(offs, frozenset())
+
+    def test_setup_ci_wires_no_stand_down_under_surface_config(self):
+        files = {
+            **FULL_TREE_FILES,
+            "design/prove_rules.yaml": self.RULES,
+            "design/routes.yaml": self.SURFACE_ROUTES,
+        }
+        with make_tree(files) as root:
+            found = build_ci(Path(root))
+            workflow = (Path(root) / ".github/workflows/gameright.yml").read_text()
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["gate_off"], "")
+        self.assertNotIn("gate stands down", workflow)
+        self.assertNotIn("Gates stood down", workflow)
+        self.assertNotIn(
+            "continue-on-error", job_block(workflow, "file-cap")
+        )
+
 
 class BaselinesSurfaceTests(unittest.TestCase):
     """Issue #873: the baselines surface — detected where a

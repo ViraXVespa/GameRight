@@ -77,29 +77,41 @@
 #                    the check's gate state (issue #1751) —
 #                    off leaves the check measuring and
 #                    reporting in full and takes only its
-#                    power to fail a run, on every surface
-#                    the declaration reaches (the umbrella's
-#                    tally, the standalone commands, the
-#                    baselines read, and the CI jobs
-#                    `gameright setup ci` generates for the
-#                    plain checks). on (the default) is the
-#                    standing blocking form. This tree
-#                    declares off for all three checks, for
-#                    the design recreation's window (the
-#                    Author's direction, 2026-12-21, issue
-#                    #1751): the recreation moves sizes
-#                    deliberately, and the gates stand down
-#                    while it runs so no landing pays a
-#                    re-bank tax for growth the recreation
-#                    intends — the judges keep measuring
-#                    throughout, and the size-sweep trigger
+#                    power to fail a run. The key is the
+#                    fallback form: it governs only a tree
+#                    that declares no surface_config in
+#                    design/routes.yaml. Where a tree
+#                    declares surface_config, that
+#                    declaration governs enforcement, per
+#                    surface as it declares (issue #1942),
+#                    for the umbrella's tally, the
+#                    standalone commands, the baselines
+#                    read and the CI jobs `gameright setup
+#                    ci` generates alike, and this key
+#                    decides nothing there. on (the
+#                    default) is the standing blocking
+#                    form. This tree declares
+#                    surface_config, so its size
+#                    enforcement stands per surface — on
+#                    for the cloud surfaces, off for local
+#                    and web — and it declares no gate
+#                    keys: the tree-wide stand-down this
+#                    key carried for the design
+#                    recreation's window (the Author's
+#                    direction, 2026-12-21, issue #1751)
+#                    ended on her word that the recreation
+#                    stands finished (2026-12-29), and
+#                    the closure course that reconciled
+#                    the two declarations struck the
+#                    window's flip mechanics with it —
+#                    the per-surface form had already
+#                    replaced the tree-wide gate in the
+#                    machinery (issue #1942), so no flip
+#                    stood to make. The judges keep
+#                    measuring throughout, on every
+#                    surface, and the size-sweep trigger
 #                    keeps its thresholds and keeps
-#                    recording crossings. The window ends
-#                    on the Author's word that the recreation
-#                    is finished; the re-enable is this
-#                    declaration's flip (gate: on, or the
-#                    keys removed) and a regeneration
-#                    (`gameright setup ci --force`).
+#                    recording crossings.
 #   limit: N         docs-size only: its byte limit for this tree
 #   tiers:           docs-size only: named budgets by kind of
 #                    doc — each tier a limit and the path

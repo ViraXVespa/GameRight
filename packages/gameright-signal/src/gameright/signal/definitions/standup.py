@@ -40,7 +40,7 @@ def _register_0(registry: Registry) -> None:
             Arg("host", help="Endpoint host (default 127.0.0.1)."),
             Arg("tz", help="The deployment's display timezone, an IANA name (default: UTC; signal times render in it)."),
             Arg("flag-receiver", help="The receiver flag signals route to — the deployment's flag-owning desk (default: flag-desk)."),
-            Arg("journal-dsn", help="The deployment's Postgres DSN — the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Written to deployment.json under \"domain\"; never printed. (The argument keeps the name it carried while the database stood declared as a journal; the journal stores stand archived, GR #2037.)"),
+            Arg("domain-dsn", help="The deployment's Postgres DSN — the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Written to deployment.json under \"domain\"; never printed."),
             Arg("domain-init", kind="flag", help="Declare the domain layer (issue #1772) — the one deployment form that stands (GR #2037): the deployment serves on the domain layer, its data stood by the setup act's initialization — the operator's populate command at stand-up, which setup's output names; the serve's startup takes no part in it — it polls the state and the page is ready (issue #1834). Recorded as deployment.json's domain_init; a deployment whose database is not Postgres cannot honour it and setup refuses in plain words. The guided form declares the layer itself."),
         ), access="write", posture=stand_down(
         "The signal setup surface", "its deployment lay-down"

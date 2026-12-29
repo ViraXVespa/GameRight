@@ -47,7 +47,7 @@ class GuidedSetupTests(unittest.TestCase):
 
     def test_guided_names_the_local_surface(self):
         root = self.tmp_path / "deployment"
-        found = run_setup(str(root), [R], [], guided=True, journal_dsn=DSN)
+        found = run_setup(str(root), [R], [], guided=True, domain_dsn=DSN)
         assert found.status == "PASS" and found.fields["ok"]
         assert found.fields["agents"] == ["muse"] and found.fields["guided"]
         assert (root / "deployment.json").is_file()
@@ -67,7 +67,7 @@ class GuidedSetupTests(unittest.TestCase):
 
     def test_setup_prepares_every_named_surface(self):
         root = self.tmp_path / "deployment"
-        found = run_setup(str(root), [R], ["grok-bot", "grok-cli"], guided=True, journal_dsn=DSN)
+        found = run_setup(str(root), [R], ["grok-bot", "grok-cli"], guided=True, domain_dsn=DSN)
         assert found.status == "PASS"
         assert found.fields["agents"] == ["grok-bot", "grok-cli"]
         text = "\n".join(found.lines)
@@ -90,7 +90,7 @@ class GuidedSetupTests(unittest.TestCase):
             args=SimpleNamespace(
                 root=None, guided=True, repos=R, agents="",
                 port=8790, host=None, tz=None, flag_receiver=None,
-                journal_dsn=DSN, domain_init=False),
+                domain_dsn=DSN, domain_init=False),
             out=[])
         with mock.patch.object(commands.setup, "guided_root", return_value=default):
             status, fields = commands.setup_cmd(ctx)

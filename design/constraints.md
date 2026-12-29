@@ -13,7 +13,7 @@ Hard invariants that every change in GameRight must uphold.
 - **Bounded output & `RESULT` grammar**: Every command bounds stdout (overflowing to `_logs/output-store` with a handle for `gameright look output`) and closes with one machine-readable `RESULT <PASS|FAIL|INFO> ...` line.
 - **Fail loudly, confess bypasses**: A missing or invalid required asset/dependency fails loudly in plain words; never invent a silent fallback without owner approval. Any baseline raise carries an explicit reason and issue number.
 - **No silent size-cap leakage to Local/Chat-only**: Size-cap enforcement stands only where `surface_config` in `design/routes.yaml` declares it (today: the Cloud shape's standing instances). Never put size-cap rules into Local or Chat-only protocol docs.
-- **Gate posture**: Never flip `gate: off` settings in `design/prove_rules.yaml` without explicit owner authorization (GR #1751).
+- **Gate posture**: Never change a surface's size enforcement in `design/routes.yaml`'s `surface_config`, or the prove ruleset's fallback `gate:` key in `design/prove_rules.yaml`, without explicit owner authorization (GR #1751, GR #1942).
 
 ## Documentation & routing invariants
 

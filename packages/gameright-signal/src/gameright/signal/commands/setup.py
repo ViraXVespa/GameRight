@@ -30,7 +30,7 @@ def setup_cmd(ctx) -> tuple[str, dict]:
         host=getattr(ctx.args, "host", None) or "127.0.0.1",
         display_tz=getattr(ctx.args, "tz", None) or "UTC",
         flag_receiver=getattr(ctx.args, "flag_receiver", None) or "flag-desk",
-        journal_dsn=getattr(ctx.args, "journal_dsn", None) or "",
+        domain_dsn=getattr(ctx.args, "domain_dsn", None) or "",
         guided=guided,
         domain_init=bool(getattr(ctx.args, "domain_init", False)),
     )

@@ -12,11 +12,13 @@ from ..deps import (
 
 # The Godot pin the declarations themselves name: every
 # manifest's `get` prose for the godot dep reads "the game
-# repos pin 4.7.2", and the repo's provisioned CI carries
-# the same pin as its GODOT_VERSION. The generator names
-# it once, here, so the generated fetch and its cache key
-# cite one value.
-GODOT_VERSION = "4.7.2"
+# repos pin 4.8", and the repo's provisioned CI carries
+# the same pin as its GODOT_VERSION. (The frozen demo
+# alone stands on 4.7.2, its explicitly selected legacy;
+# no declaration names that engine as the pin.) The
+# generator names it once, here, so the generated fetch
+# and its cache key cite one value.
+GODOT_VERSION = "4.8"
 
 
 # The dep whose provisioning is the pinned binary fetch

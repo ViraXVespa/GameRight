@@ -112,7 +112,7 @@ serve form spends no GitHub API. It prints a reason
 the serve's answer carries, and where the answer
 carries none it prints an explicit
 reason-unavailable line for each failing judged
-check the table names. The journal's reduced run
+check the table names. The layer's reduced run
 set carries no check output, so the reason does not
 ride the composition and today's answer names it
 unavailable rather than polling for one. Any other
@@ -123,7 +123,7 @@ verdict's rules are unchanged.
 The serve form (issue #1698): with ``--serve URL``
 the command asks the signal serve for the verdict
 instead of judging handed reads — the serve composes
-it from the journal (the PR's own movements, judged
+it from the layer's record (the PR's own movements, judged
 through this same judge, in this same output form),
 and the seat spends no GitHub API on the asking. The
 Author's ruling stands at its head: "PR watchers

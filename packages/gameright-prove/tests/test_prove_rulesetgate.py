@@ -11,9 +11,9 @@ class ProveRulesetTests(ProveRulesetTestsBase):
             status="FAIL",
             fields={"error": "change-base-without-tiers"},
         )
-        self.assertIs(measured_not_blocking(found, "docs-size"), found)
+        self.assertIs(measured_not_blocking(found, "docs-size", self.root), found)
         passing = Found(lines=["fine"], status="PASS", fields={})
-        self.assertIs(measured_not_blocking(passing, "docs-size"), passing)
+        self.assertIs(measured_not_blocking(passing, "docs-size", self.root), passing)
 
     def test_gate_off_umbrella_carries_the_failure_apart(self):
         # Issue #1751 under the umbrella: docs-size fails
