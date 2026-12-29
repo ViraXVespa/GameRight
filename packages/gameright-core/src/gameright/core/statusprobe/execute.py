@@ -136,15 +136,15 @@ class Flight:
             "carries no work and asks for none."
         )
         if repo == records.DD_REPO:
-            # The claim act settles its Row from the issue's
-            # derivation record; a probe item routes no work,
-            # so its body carries the exception in the
-            # grammar's own form.
-            body += (
-                "\n\nRow: none — a probe item carries no routed "
-                "work; the claim posted on it is the probe's "
-                "known-answer injection."
-            )
+            # The claim act claims under the Row the issue's
+            # derivation record settles, and an exception
+            # record settles no Row — so the probe item's
+            # body carries a predicted Row in the grammar's
+            # own form: DepthDriver's Repo tooling row, the
+            # terrain a claim on the house's tooling
+            # exercises, named here so the record is the
+            # source a reader can check.
+            body += "\n\nRow (predicted): Repo tooling"
         number, problem = acts.gh_issue_create(
             repo,
             f"{token} reporting-chain probe item — bounded, self-cleaning",
