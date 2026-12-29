@@ -83,14 +83,16 @@ class DomainChainsPostgresTests(unittest.TestCase, DomainChainsPostgres_part2, D
         ).fetchone()[0]
 
     def _issue(self, number, state="open", claimed=False):
+        from datetime import datetime, timezone
+
         holder = self._worker(f"holder-{number}") if claimed else None
+        taken = datetime.now(timezone.utc) if claimed else None
         return self.db.execute(
             "INSERT INTO issues"
             " (repository_id, number, title, state, claimed_by, claimed_at)"
-            " VALUES (%s, %s, 'the work', %s, %s,"
-            " CASE WHEN %s IS NULL THEN NULL ELSE now() END)"
+            " VALUES (%s, %s, 'the work', %s, %s, %s)"
             " RETURNING id",
-            (self.repo, number, state, holder, holder),
+            (self.repo, number, state, holder, taken),
         ).fetchone()[0]
 
     def _pr(self, number, state="open", worked=False):
