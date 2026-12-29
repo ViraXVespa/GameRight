@@ -19,4 +19,5 @@ halves of look and prove are covered in [look.md](look.md) and
 | gameright prove script-cap | [script-cap.md](godot/script-cap.md) |
 | The prove runtime gates: gameright prove <gd-load|import|release|smoke|warnscan|build> | [runtime-gates.md](godot/runtime-gates.md) |
 | The lint group: gameright lint <split|move|requal|blanks|about> | [lint.md](godot/lint.md) |
+| The bench group: gameright bench <frame|web|desktop|load|bars> | [bench.md](godot/bench.md) |
 | The godot-qa kit | [godot-qa-kit.md](godot/godot-qa-kit.md) |

@@ -1790,6 +1790,23 @@ jobs:
           install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
           echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
+          # The export templates are a separate download from the
+          # editor, the same release as the binary (the ship
+          # engine's own words): fetch, verify and cache the
+          # release's templates archive beside the binary's, and
+          # install it into the templates dir the editor reads
+          # for this version, so an export stands on the board.
+          templates_archive="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          if [ ! -f "$cache_dir/$templates_archive" ]; then
+            curl -fsSL -o "$cache_dir/$templates_archive" "$base/$templates_archive"
+          fi
+          cp "$cache_dir/$templates_archive" "$templates_archive"
+          grep "  $templates_archive\$" SHA512-SUMS.txt | sha512sum -c -
+          templates_dir="$install_dir/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$templates_dir" "$RUNNER_TEMP/godot-templates"
+          unzip -q -o "$templates_archive" -d "$RUNNER_TEMP/godot-templates"
+          cp -a "$RUNNER_TEMP/godot-templates/templates/." "$templates_dir/"
+          test -f "$templates_dir/version.txt"
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
       # ref is fetched in the checks workflow's standing

@@ -1,0 +1,6 @@
+[playwright]
+kind = "python-module"
+module = "playwright"
+required = false
+needed_by = "gameright bench web / bench frame --leg web / bench bars — the web forms drive the machine's own Edge/Chrome through Playwright (no browser is downloaded); without it those commands print a plain-words note instead of running"
+get = "Install it into the same environment as gameright: `python3 -m pip install playwright`. The machine's own Edge or Chrome is the browser; no `playwright install` download is needed."
