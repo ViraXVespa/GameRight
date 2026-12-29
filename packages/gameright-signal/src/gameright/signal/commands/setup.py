@@ -60,9 +60,16 @@ def privacy_cmd(ctx) -> tuple[str, dict]:
     marks file the serve layer censors by — the census
     rhythm's refresh act, never a hand-kept list. With
     --deployment, the repos are the deployment config's own
-    and the file lands beside it under its standing name."""
+    and the file lands beside it under its standing name.
+    Where the deployment declares the domain layer, the
+    derivation also writes the layer's own marks record
+    (GR #2580) in the same act — the record every composer
+    composes the public document under — and a layer that
+    cannot be written fails the act in plain words: the
+    derivation never half-lands silently."""
     deployment = getattr(ctx.args, "deployment", None)
     out = getattr(ctx.args, "out", None)
+    config: dict = {}
     if deployment:
         config = load_deployment(deployment)
         repos = [str(repo) for repo in config.get("repos", [])]
@@ -81,7 +88,8 @@ def privacy_cmd(ctx) -> tuple[str, dict]:
                    "or a deployment to write it beside"],
             status="FAIL", fields={"ok": False}))
     marks = derive_marks(repos)
-    write_marks(out, marks, read_at=time.time())
+    read_at = time.time()
+    write_marks(out, marks, read_at=read_at)
     private = sorted(repo for repo, is_private in marks.items()
                      if is_private)
     lines = [f"{repo}: {'private' if is_private else 'public'}"
@@ -89,10 +97,44 @@ def privacy_cmd(ctx) -> tuple[str, dict]:
     lines.append(
         f"marks written to {out}: {len(private)} of "
         f"{len(marks)} repos private")
+    fields = {"repos": len(marks), "private": len(private),
+              "out": out}
+    dsn = config.get("domain") if config.get("domain_init") \
+        else None
+    if dsn:
+        from .. import domainread
+
+        try:
+            import psycopg
+        except ImportError:
+            lines.append(
+                "the layer's marks record could not be written: "
+                "psycopg is not installed — the postgres extra "
+                "is the cure (gameright-signal[postgres])")
+            fields["layer_marks"] = "unwritten"
+            return _emit(ctx, Found(
+                lines=lines, status="FAIL", fields=fields))
+        try:
+            db = psycopg.connect(dsn)
+            try:
+                domainread.store_layer_marks(
+                    db, marks, read_at=read_at)
+                db.commit()
+            finally:
+                db.close()
+        except Exception as exc:
+            lines.append(
+                "the layer's marks record could not be written: "
+                f"{type(exc).__name__}: {exc}")
+            fields["layer_marks"] = "unwritten"
+            return _emit(ctx, Found(
+                lines=lines, status="FAIL", fields=fields))
+        lines.append(
+            f"the layer's marks record stands written: "
+            f"{len(private)} of {len(marks)} repos private")
+        fields["layer_marks"] = "written"
     return _emit(ctx, Found(
-        lines=lines, status="PASS",
-        fields={"repos": len(marks), "private": len(private),
-                "out": out}))
+        lines=lines, status="PASS", fields=fields))
 
 
 def serve_cmd(ctx) -> tuple[str, dict]:

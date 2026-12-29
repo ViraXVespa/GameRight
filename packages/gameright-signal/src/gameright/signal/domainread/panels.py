@@ -122,6 +122,25 @@ _PUBLIC_STATE_TABLE = """CREATE TABLE IF NOT EXISTS presentation_public_state (
 )"""
 
 
+#: The layer's privacy marks record (GR #2580): the
+#: marked set as the layer's own data — one row per
+#: repo the derivation read, with its privacy and the
+#: derivation's read moment. The derivation replaces
+#: it whole at each derivation, in the marks file's
+#: own form (every repo read stands on it; only the
+#: private entries censor), and every composer reads
+#: it at compose time, so the public document's
+#: censorship is the layer's, never the composing
+#: serve's own standing. A plain table beside the
+#: public document's: its content is the derivation's
+#: act, not a view's.
+_MARKS_TABLE = """CREATE TABLE IF NOT EXISTS presentation_privacy_marks (
+    repo TEXT PRIMARY KEY,
+    private BOOLEAN NOT NULL,
+    read_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+)"""
+
+
 #: The prepared state's panels: the materialized
 #: view's name, the view it prepares, and the column
 #: its unique index stands on — the index a concurrent
@@ -274,7 +293,7 @@ def _panel_act(name: str, source: str, key: str) -> tuple[str, ...]:
 READ_ACTS: tuple[tuple[str, ...], ...] = (
     ((_NOTIFY_FUNCTION,),)
     + tuple((_notify_trigger(table),) for table in NOTIFIED_TABLES)
-    + ((_REFRESH_TABLE, _PUBLIC_STATE_TABLE),)
+    + ((_REFRESH_TABLE, _PUBLIC_STATE_TABLE, _MARKS_TABLE),)
     + tuple((sql,) for _, sql in _PANEL_VIEWS)
     + tuple(
         _panel_act(name, source, key)

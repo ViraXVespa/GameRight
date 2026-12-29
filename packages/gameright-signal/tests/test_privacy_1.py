@@ -169,6 +169,108 @@ class PrivacyCommandTests(unittest.TestCase):
             self.assertTrue(marks.marks_repo(PRIVATE_REPO))
             self.assertFalse(marks.marks_repo("ViraXVespa/GameRight"))
 
+    def test_privacy_command_writes_the_layers_record(self):
+        # GR #2580: a deployment declaring the domain
+        # layer takes the derivation's second write in
+        # the same act — the layer's own marks record,
+        # the one every composer composes under.
+        import json as _json
+        import sys
+        import types
+        from unittest import mock
+
+        from gameright.core import cli
+        from gameright.signal import domainread
+
+        def fake_gh(argv):
+            repo = argv[2].removeprefix("repos/")
+            return "true" if repo == PRIVATE_REPO else "false"
+
+        stored = {}
+
+        class _Db:
+            def commit(self):
+                stored["committed"] = True
+
+            def close(self):
+                stored["closed"] = True
+
+        # The suite's environment carries no psycopg of
+        # its own; the command's import is lazy, so a
+        # stub module in sys.modules is the seam.
+        stub = types.ModuleType("psycopg")
+        connect = mock.Mock(return_value=_Db())
+        stub.connect = connect
+
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "deployment.json").write_text(_json.dumps({
+                "repos": [PRIVATE_REPO, "ViraXVespa/GameRight"],
+                "domain_init": True,
+                "domain": "the-layer-dsn",
+            }), encoding="utf-8")
+            stream = io.StringIO()
+            with mock.patch.object(privacy.marks, "_gh_runner", fake_gh), \
+                    mock.patch.dict(sys.modules,
+                                    {"psycopg": stub}), \
+                    mock.patch.object(
+                        domainread, "store_layer_marks",
+                        side_effect=lambda db, marks, read_at:
+                            stored.update(marks=marks)):
+                code = cli.main(
+                    ["signal", "privacy", "--deployment", tmp],
+                    stream=stream, log_root=Path(tmp))
+            self.assertEqual(code, 0, stream.getvalue())
+            self.assertIn("RESULT PASS", stream.getvalue())
+            self.assertIn("the layer's marks record stands written",
+                          stream.getvalue())
+            connect.assert_called_once_with("the-layer-dsn")
+            self.assertEqual(stored["marks"], {
+                PRIVATE_REPO: True, "ViraXVespa/GameRight": False})
+            self.assertTrue(stored["committed"])
+            self.assertTrue(stored["closed"])
+            marks = privacy.read_marks(
+                str(Path(tmp) / "privacy-marks.json"))
+            self.assertTrue(marks.marks_repo(PRIVATE_REPO))
+
+    def test_privacy_command_fails_where_the_layer_cannot_be_written(self):
+        # The derivation never half-lands silently: the
+        # file stands written, and the act fails in plain
+        # words naming the layer leg.
+        import json as _json
+        import sys
+        import types
+        from unittest import mock
+
+        from gameright.core import cli
+
+        def fake_gh(argv):
+            return "false"
+
+        stub = types.ModuleType("psycopg")
+        stub.connect = mock.Mock(
+            side_effect=RuntimeError("no layer stands"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "deployment.json").write_text(_json.dumps({
+                "repos": ["ViraXVespa/GameRight"],
+                "domain_init": True,
+                "domain": "the-layer-dsn",
+            }), encoding="utf-8")
+            stream = io.StringIO()
+            with mock.patch.object(privacy.marks, "_gh_runner", fake_gh), \
+                    mock.patch.dict(sys.modules,
+                                    {"psycopg": stub}):
+                code = cli.main(
+                    ["signal", "privacy", "--deployment", tmp],
+                    stream=stream, log_root=Path(tmp))
+            self.assertEqual(code, 1, stream.getvalue())
+            self.assertIn("RESULT FAIL", stream.getvalue())
+            self.assertIn(
+                "the layer's marks record could not be written",
+                stream.getvalue())
+            self.assertTrue(
+                Path(tmp, "privacy-marks.json").exists())
+
     def test_privacy_command_refuses_an_empty_ask(self):
         from gameright.core import cli
 
