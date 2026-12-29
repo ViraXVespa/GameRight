@@ -19,9 +19,9 @@ beside the form's standing clauses:
 - **The filing carries the reads.** Every fact the
   filing asserts carries its evidence: verbatim
   quotes and live-read times, with exact addresses
-  (issue numbers, paths, journal seqs). Anything
-  not read is marked unread in the filing, never
-  smoothed over.
+  (issue numbers, paths, the layer's record ids).
+  Anything not read is marked unread in the filing,
+  never smoothed over.
 
 A filing whose evidence is a summary's or a
 relay's wording is defective on its face, of the

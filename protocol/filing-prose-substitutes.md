@@ -28,7 +28,7 @@ desk's cure:
   kind and no native link.
 
 The grouping flags (GR #1181's axis, narrowed to the map's
-terms by #1230), carried in the signal journal as
+terms by #1230), carried in the signal layer's record as
 `triage.flagged` events since GR #1368 — a cycle posts
 nothing for them; a flag a caller names as one that must
 reach a human posts once on its face, as the named
@@ -47,9 +47,10 @@ exception, and stands:
   evidence is needed; the record itself fails against the
   map, and no issue is exempt.
 
-The filing flag (GR #1413), journal-carried on the
-grouping forms' precedent — a cycle posts nothing for it;
-the named human exception posts it once, as theirs:
+The filing flag (GR #1413), carried in the layer's
+record on the grouping forms' precedent — a cycle posts
+nothing for it; the named human exception posts it once,
+as theirs:
 
 - **`filing-no-acceptance`** — an open filing past the
   grace window whose body carries no `## Acceptance`
