@@ -72,6 +72,32 @@ connection unnamed, and no answer carries an empty
 document a consumer could mistake for an empty
 world.
 
+The composition's membership is the serve's own
+build's (GR #1878). The serve composes its document
+from the read layer its build declares — the panels
+and views its statements stand — and the layer
+itself is stood by the setup act, never by the
+serve (GR #1834: the serve's startup initializes
+nothing). A view stood after the serve's start
+therefore enters the composition at the serve's
+restart, and the restart stands as a named step of
+the adoption course: the setup act's schema step,
+then the restart, in that order — performed on a
+landing by the deployment updater's cycle as one
+act, so no seat discovers an empty member behind a
+standing view. A live draw stands refused on its
+ground: the running build carries no panel, no read
+statement, and no place in its document for a view
+it does not declare, and a half-stood view set
+composing mid-adoption would answer a document the
+layer never settled — the apply's own form, its
+acts committed in order and its standing record
+written only with the completed standing, exists to
+refuse exactly that. Where a landing's code carries
+a new view, the new build carries the view's
+declaration with it, and the cycle's restart is the
+moment the two meet.
+
 The reads are bounded in time as well as named in
 failure (GR #1642, the door-silence cure): every
 statement on a connection the serve's read seam
