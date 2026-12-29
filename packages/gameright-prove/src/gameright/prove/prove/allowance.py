@@ -194,7 +194,9 @@ def facade_graph_cmd(ctx) -> tuple[str, dict]:
     return _emit(
         ctx,
         facade_graph(
-            _root(ctx), show_all=bool(getattr(ctx.args, "all", False))
+            _root(ctx),
+            show_all=bool(getattr(ctx.args, "all", False)),
+            unit=getattr(ctx.args, "unit", None),
         ),
     )
 

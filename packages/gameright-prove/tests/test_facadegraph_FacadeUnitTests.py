@@ -50,7 +50,7 @@ class FacadeUnitTests(unittest.TestCase):
             }
         )
         with tree:
-            found = facade_graph(Path(tree.name))
+            found = facade_graph(Path(tree.name), show_all=True)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["facade_units"], 1)
         line = unit_line(found, "pkg.facade")
@@ -76,10 +76,21 @@ class FacadeUnitTests(unittest.TestCase):
         )
         with tree:
             found = facade_graph(Path(tree.name))
+            whole = facade_graph(Path(tree.name), show_all=True)
         self.assertEqual(found.status, "FAIL")
         self.assertIn("pkg.orphan", found.fields["dead_units"])
+        # The default form is the summary (issue #2717): the dead
+        # set is named in its one line; the per-unit DEAD line
+        # stands in the whole form.
         self.assertTrue(
-            any(row.startswith("DEAD\tpkg.orphan\t") for row in found.lines)
+            any(
+                row.startswith("facade-graph: dead unit(s)")
+                and "pkg.orphan" in row
+                for row in found.lines
+            )
+        )
+        self.assertTrue(
+            any(row.startswith("DEAD\tpkg.orphan\t") for row in whole.lines)
         )
 
     def test_a_string_wired_unit_is_string_reached_never_dead(self):
@@ -97,7 +108,7 @@ class FacadeUnitTests(unittest.TestCase):
             }
         )
         with tree:
-            found = facade_graph(Path(tree.name))
+            found = facade_graph(Path(tree.name), show_all=True)
         self.assertEqual(found.status, "PASS")
         self.assertIn("verdict=string-reached", unit_line(found, "pkg.wired"))
 
@@ -124,7 +135,7 @@ class FacadeUnitTests(unittest.TestCase):
             }
         )
         with tree:
-            found = facade_graph(Path(tree.name))
+            found = facade_graph(Path(tree.name), show_all=True)
         self.assertEqual(found.status, "PASS")
         self.assertEqual(found.fields["facade_units"], 2)
         self.assertFalse(
@@ -150,7 +161,7 @@ class FacadeUnitTests(unittest.TestCase):
             }
         )
         with tree:
-            found = facade_graph(Path(tree.name))
+            found = facade_graph(Path(tree.name), show_all=True)
         self.assertEqual(found.status, "PASS")
         self.assertTrue(
             any(

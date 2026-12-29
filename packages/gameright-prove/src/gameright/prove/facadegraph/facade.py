@@ -25,9 +25,8 @@ def facade_graph(
     on a dead unit — a unit no root and no string edge reaches;
     a tree with no Python under its code roots is INFO.
 
-    The read is served in render.py's forms: the summary by
-    default, one unit's whole read when ``unit`` names a door
-    or a member module, the whole graph when ``show_all``.
+    Served in render.py's forms: summary by default, a scoped
+    read when ``unit`` names one, whole when ``show_all``.
     """
     roots, problem = code_roots(root)
     if problem:
@@ -136,9 +135,8 @@ def facade_graph(
         f"{counts['string-reached']} string-reached, "
         f"{counts['test-only']} test-only, {counts['dead']} dead"
     )
-    # Each unit's lines are collected in two parts — its UNIT/PIECE
-    # head and its DEAD/SHAPE detail — so the served forms compose
-    # from one computation (render.py's serve_form).
+    # Each unit's lines are collected as its UNIT/PIECE head and
+    # its DEAD/SHAPE detail; the forms compose from them.
     unit_head: dict[str, list[str]] = {}
     unit_detail: dict[str, list[str]] = {}
     unit_external: dict[str, set[str]] = {}
