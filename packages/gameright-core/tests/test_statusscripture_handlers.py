@@ -61,7 +61,9 @@ class HandlerTests(unittest.TestCase):
         # recorded in the about_lines ledger in statuspacket/about.py).
         # 44 since the seat-span pair's entries raised it
         # (issue #1480).
-        self.assertLessEqual(len(out.buffered), 44)
+        # 45 since stop-check's entry raised it
+        # (issue #1953).
+        self.assertLessEqual(len(out.buffered), 45)
         self.assertTrue(
             any("scripture-check" in line for line in out.buffered)
         )
