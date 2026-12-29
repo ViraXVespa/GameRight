@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,21 @@ LEDGER = "design/baseline-growth.json"
 
 
 PY_ROUTES = "code_roots: [src]\nfile_types:\n  python:\n    extensions: [.py]\n    limit: 100\n"
+
+
+GIT_ENV = {
+    **os.environ,
+    "GIT_AUTHOR_NAME": "Ledger Test",
+    "GIT_AUTHOR_EMAIL": "ledger@example.invalid",
+    "GIT_COMMITTER_NAME": "Ledger Test",
+    "GIT_COMMITTER_EMAIL": "ledger@example.invalid",
+}
+"""The fixture trees' commit identity, carried in the
+git calls' environment (git's own form for it) instead
+of two `git config` spawns per tree: the identity is a
+precondition of the fixture's commits, its only
+consumers, and no act in these families reads a tree's
+config."""
 
 
 SEED_RECORD = {
@@ -62,8 +78,6 @@ class LedgerTreeTests(unittest.TestCase):
         self.root = Path(self._tmp.name) / "tree"
         self.root.mkdir()
         self._git("init", "-b", "main")
-        self._git("config", "user.name", "Ledger Test")
-        self._git("config", "user.email", "ledger@example.invalid")
         write(self.root, "design/routes.yaml", PY_ROUTES)
 
     def _git(self, *args, check=True):
@@ -71,6 +85,7 @@ class LedgerTreeTests(unittest.TestCase):
             ["git", "-C", str(self.root), *args],
             capture_output=True,
             text=True,
+            env=GIT_ENV,
         )
         if check:
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -189,4 +204,67 @@ class AssemblyTests(LedgerTreeTests):
         self.assertEqual(appended[0]["path"], "src/new.py")
         self.assertIsNone(appended[0]["from"])
         self.assertEqual(appended[0]["to"], 180)
+        self.assertEqual(ledger_base_problems(self.root, base), [])
+
+
+class LedgerReadFormTests(LedgerTreeTests):
+    """The ledger acts read their base in one batch
+    session (the batch form issue #1944 set for reads at
+    a ref): one judgement and one assembly over a
+    banked-and-grown tree each pay exactly two git
+    spawns — the ref's verify and the single cat-file
+    session — where the per-path form paid five (the
+    verify and one `git show` per text), and the acts'
+    results stand identical to the per-path form's."""
+
+    def _counted(self, act, *args):
+        real_run = subprocess.run
+        spawns = []
+
+        def counting_run(argv, *a, **kw):
+            if (
+                isinstance(argv, (list, tuple))
+                and argv
+                and argv[0] == "git"
+            ):
+                spawns.append(argv)
+            return real_run(argv, *a, **kw)
+
+        subprocess.run = counting_run
+        try:
+            return act(*args), spawns
+        finally:
+            subprocess.run = real_run
+
+    def test_the_ledger_acts_read_their_base_in_one_batch(self):
+        base = self._bank_base()
+        self._grow_branch()
+        problems, spawns = self._counted(
+            ledger_base_problems, self.root, base
+        )
+        self.assertEqual(len(problems), 1)
+        self.assertIn("rose from 150 bytes to 200", problems[0])
+        self.assertEqual(len(spawns), 2)
+        self.assertIn("cat-file", spawns[1])
+        (appended, problems), spawns = self._counted(
+            assemble_ledger, self.root, base
+        )
+        self.assertEqual(problems, [])
+        self.assertEqual(len(spawns), 2)
+        self.assertIn("cat-file", spawns[1])
+        self.assertEqual(
+            appended,
+            [{
+                "baseline": CAP,
+                "path": "src/big.py",
+                "from": 150,
+                "to": 200,
+                "reason": "alpha growth",
+                "issue": "#111",
+            }],
+        )
+        records = self._ledger()
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0], SEED_RECORD)
+        self.assertEqual(records[1], appended[0])
         self.assertEqual(ledger_base_problems(self.root, base), [])
