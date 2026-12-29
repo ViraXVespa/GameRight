@@ -119,19 +119,6 @@ jobs:
   # saying anything about this tree. Run it on a set-up
   # machine instead.
 
-  # Size enforcement is per-surface (issues #1942, #1751):
-  # the surface_config declaration in design/routes.yaml
-  # governs docs-size, file-cap and script-cap — on for
-  # the cloud surfaces, off for local and web. The umbrella
-  # below reads the declaration itself: on a surface the
-  # declaration does not enforce, a size check still runs
-  # and reports in full, and its failure is carried apart
-  # from the run's tally — measured, not blocking; on an
-  # enforcing surface its failure blocks. The prove
-  # ruleset's `gate:` key is the fallback for a tree that
-  # declares no surface_config; this tree declares none of
-  # the keys — the recreation window's tree-wide stand-down
-  # closed on the Author's word (2026-12-29).
   prove:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
