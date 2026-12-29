@@ -162,6 +162,15 @@ cases:
       - packages/gameright-godot/tests/test_unused.py
       - packages/gameright-godot/tests/test_lint_blanks.py
       - packages/gameright-godot/tests/test_extract_gates.py
+  godot-release:
+    covers: [godot-prove]
+    why: "prove release exports and runs a preset with this platform's process form"
+    tests:
+      - packages/gameright-godot/tests/test_release.py
+  judge-drive-path:
+    covers: [judge]
+    why: "a Windows drive file URL resolves to that drive's path"
+    tests: [tests/platform_checks.py::JudgeDrive]
   godot-ship:
     covers: [godot-ship]
     why: "ship checks and exports run on this platform"
@@ -172,6 +181,7 @@ cases:
       - packages/gameright-godot/tests/test_ship_mips.py
       - packages/gameright-godot/tests/test_ship_notes.py
       - packages/gameright-godot/tests/test_ship_postexport.py
+      - packages/gameright-godot/tests/test_ship_engine.py
   heavy-queue:
     covers: [root-suite]
     why: "the heavy-job queue admits, runs and reaps jobs on this platform"
