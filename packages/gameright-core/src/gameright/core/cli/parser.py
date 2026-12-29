@@ -160,7 +160,7 @@ def build_parser(registry: Registry) -> argparse.ArgumentParser:
     dispatch's standing form (one-shot per process at a
     terminal, sequential in-process) and the form the MCP
     door already stands on, keeping one parser per registry
-    across a session's calls (mcp/access_3.py).
+    across a session's calls.
     """
     global _PARSER_CACHE
     key = _surface_key(registry)
