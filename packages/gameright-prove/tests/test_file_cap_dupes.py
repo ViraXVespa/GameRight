@@ -12,6 +12,52 @@ class FileCapTests(FileCapTestsBase):
         self.assertEqual(found.status, "PASS", found.lines)
         self.assertEqual(found.fields["checked"], 1)
 
+    def test_carried_files_outside_the_code_roots_are_not_checked(self):
+        # Issue #1989: on a tree git can list, the universe is
+        # the code roots exactly as on a tree it cannot — the
+        # carried listing enumerates within the roots, and a
+        # carried file outside them is not capped either.
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "test@example.com")
+        git(self.root, "config", "user.name", "Test")
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/small.py", 50)
+        sized(self.root, "elsewhere/big.py", 50_000)
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "seed")
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["checked"], 1)
+
+    def test_ignored_files_inside_the_roots_are_not_checked(self):
+        # Issue #1942's leg, pinned where it operates: an ignored
+        # file such as a build copy never counts, even standing
+        # inside the roots on disk.
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "test@example.com")
+        git(self.root, "config", "user.name", "Test")
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        write(self.root, ".gitignore", "src/buildcopy.py\n")
+        sized(self.root, "src/small.py", 50)
+        sized(self.root, "src/buildcopy.py", 50_000)
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "seed")
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["checked"], 1)
+
+    def test_carried_files_inside_the_roots_are_checked(self):
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "test@example.com")
+        git(self.root, "config", "user.name", "Test")
+        write(self.root, "design/routes.yaml", PY_ROUTES)
+        sized(self.root, "src/big.py", 50_000)
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "seed")
+        found = file_cap(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["checked"], 1)
+
     def test_empty_universe_is_info_never_a_vacuous_pass(self):
         write(self.root, "design/routes.yaml", PY_ROUTES)
         write(self.root, "src/readme.txt", "no code here\n")

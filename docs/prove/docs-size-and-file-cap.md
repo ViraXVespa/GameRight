@@ -1,7 +1,9 @@
 ## The docs-size and file-cap checks
 
-- `docs-size` — the doc size sweep: root, `design/`, `docs/`, and
-  skill docs at or over `--limit` bytes (default 8000), largest first;
+- `docs-size` — the doc size sweep: the root's Markdown, every
+  Markdown file under the layout's documentation folders
+  (`design/`, `protocol/`, `state/`, `docs/`), and the skill docs
+  at or over `--limit` bytes (default 8000), largest first;
   `--all` lists everything. A listing, so its result is INFO. Where
   the tree's prove ruleset declares `tiers` for docs-size (below),
   the umbrella and `status bot-status` run it as a budget instead:

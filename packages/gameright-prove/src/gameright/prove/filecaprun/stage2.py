@@ -51,11 +51,7 @@ class _FileCapRunStage2:
         ]
         self.header = (
             f"file-cap: {self.checked} file(s) of {len(self.types)} type(s) "
-            + (
-                " carried by the repository"
-                if repo_files(self.root) is not None
-                else f" under {', '.join(self.roots)}"
-            )
+            f"under {', '.join(self.roots)}"
         )
         if not (self.over_rows or self.dupe_rows):
             self.lines.append("no oversize files, no duplicate basenames")
