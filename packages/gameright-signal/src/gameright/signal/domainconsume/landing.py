@@ -176,7 +176,16 @@ class LandingConsumer(WakeReread):
             return
         if self._leg_ground.get(repo) == tip:
             return
-        outcome = self._assign(repo, base_ref, tip)
+        try:
+            outcome = self._assign(repo, base_ref, tip)
+        except Exception as exc:
+            # One repo's bad tree never dams the cycle
+            # behind it: the refusal is recorded
+            # unmarked, as a returned refusal is.
+            result.assignment_refused.append(
+                (repo, f"the merge act could not be "
+                       f"run: {exc}"))
+            return
         form = outcome.get("form", "")
         if form == "refused":
             result.assignment_refused.append(

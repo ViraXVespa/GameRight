@@ -89,6 +89,23 @@ class PostMergeLegTests(unittest.TestCase):
         self.assertIn("no versionless entry",
                       result.assigned[0][1])
 
+    def test_a_raising_assignment_is_recorded_not_raised(self):
+        def assign(repo, base_ref, tip):
+            raise RuntimeError("the checkout refused")
+
+        consumer = _consumer(
+            checkout_root="/roots",
+            ground=lambda repo: ("main", "tip-1"),
+            assign=assign)
+        result = LandingResult()
+        consumer._assign_repo(result, REPO)
+        self.assertEqual(len(result.assignment_refused), 1)
+        self.assertIn("could not be run",
+                      result.assignment_refused[0][1])
+        # Unmarked: the ground stands unread, so the
+        # next cycle reads the same tip again.
+        self.assertEqual(consumer._leg_ground, {})
+
     def test_an_unreadable_ground_is_named_not_raised(self):
         def ground(repo):
             raise RuntimeError("the read refused")
