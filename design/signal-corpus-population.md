@@ -266,7 +266,13 @@ entry entered predates the link's machinery, and
 its entry-less standing is the record's true state,
 not a loss the leg may rewrite — and each eligible
 landing is re-read from the platform, its own
-record and its commits whole. The link is then
+record and its commits whole. The record read is
+the pulls endpoint's — the pull request's own
+record form, carrying the body and the merge
+commit's sha; the issues endpoint's form of the
+number states no sha, and the entries the leg
+first wrote from it stood with the sha blank until
+the read took the record's own form. The link is then
 written from the two naming forms the landing
 itself carries: the body's named cards through the
 merge act's own entry act, and the commit-named

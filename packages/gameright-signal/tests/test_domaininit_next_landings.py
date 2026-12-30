@@ -187,7 +187,7 @@ class DomainInitPostgres_part7:
         # The reads the leg made stand in the act's own
         # request record: the landing's record by
         # number and its commits whole.
-        self.assertIn((f"repos/{REPO}/issues/1910", 1),
+        self.assertIn((f"repos/{REPO}/pulls/1910", 1),
                       fetcher.requests)
         self.assertIn(
             (f"repos/{REPO}/pulls/1910/commits?per_page=100", 1),
@@ -207,7 +207,7 @@ class DomainInitPostgres_part7:
         # The pre-era batch: no entry, and the leg
         # never read it.
         self.assertEqual(self._entries_for(1911), [])
-        self.assertNotIn((f"repos/{REPO}/issues/1911", 1),
+        self.assertNotIn((f"repos/{REPO}/pulls/1911", 1),
                          fetcher.requests)
 
     def test_a_body_named_batch_enters_through_the_merge_form(self):

@@ -21,6 +21,7 @@ from .corpus import (
     ISSUES_ENDPOINT,  # noqa: F401
     OPEN_SET_ENDPOINT,  # noqa: F401
     PULL_COMMITS_ENDPOINT,  # noqa: F401
+    PULL_ENDPOINT,  # noqa: F401
     SPECIMEN_FIGURE,  # noqa: F401
     SUB_ISSUES_ENDPOINT,  # noqa: F401
 )
