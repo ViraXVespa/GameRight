@@ -9,11 +9,17 @@ GameRight is coupled with DepthDriver under the house pattern,
 whose home is DepthDriver's `protocol/coupling.md` (DepthDriver
 #2112, this repo's #754). The pattern in brief: coupled repos are
 live checkouts beside each other, never installed copies; each
-carries a `coupling.toml` declaration, the identical
-coupling tool — the `tools/coupling.py` entry (`setup` /
-`advance` / `status`) and the `tools/coupling/` pieces behind
-it, carried byte for byte by GameRight and DepthDriver (GR
-#2022) — and guarded
+carries a `coupling.toml` declaration, the coupling tool —
+the `tools/coupling.py` entry (`setup` / `advance` / `status`)
+and the `tools/coupling/` pieces behind it, whose one home is
+this repo's tree: a coupled repo carries no copy of it, and
+its hooks and setup invoke the tool from the nested GameRight
+residence the coupling itself stands up (the re-homing
+settled under the Author's decision A, 2026-12-30 — the
+idea kept whole, accretions retired; the joint decision
+stands on DepthDriver #2112's record, the build under
+DD #3183; the byte-for-byte carriage the tool stood under
+since GR #2022 is retired by it) — and guarded
 `.githooks` shims that fast-forward the partner on every pull and
 branch checkout — a partner that cannot advance is a printed note,
 never a failed pull.
