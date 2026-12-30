@@ -34,6 +34,28 @@ read — is not marked: the next cycle the ground's
 movement wakes retries it, and the act's face dedupe
 keeps the record clean meanwhile.
 
+The cycle's first act is the post-merge leg (DD
+#3131): before any landing is judged, each repo
+standing in the layer has its merged tree read for
+versionless changelog entries — the landings no
+consumer drove (GitHub auto-merge, a surface's own
+merge) — and the identical merge act the landing
+act runs in-course is run over that tree, in
+landing order, through the one performance
+(``gameright.core.watchact.landingassign``). A
+versionless entry standing in a merged tree is
+this leg's work item, never a seat's red to cure by
+hand. The leg's ground per repo is its base
+branch's standing tip, fingerprinted in this
+process's memory as the cranks' grounds are: a
+tree that has not moved since the leg answered it
+is not re-read, and a refusal is unmarked, retried
+on the tree's next movement. Where no checkout root
+stands in the consumer's configuration the leg
+stands down by name, once per repo per process —
+the deployment's configuration is where the root
+stands.
+
 Placement is the deployment's: this consumer runs as
 a runner beside the standing signal units, holding
 the house's GitHub credentials (the act merges
@@ -43,6 +65,7 @@ re-read per wake, answered from the rows standing.
 """
 import json
 import subprocess
+from pathlib import Path
 
 from .. import domainwake
 from .notices import DOMAIN, WakeReread
@@ -60,17 +83,19 @@ def _run(argv, *, timeout=600):
 
 class LandingConsumer(WakeReread):
     """The standing landing act's consumer: a wake on
-    either channel, a re-read of the standing open PR
-    rows, the layer verdict as the cheap gate, and the
-    act command executed once per standing green
-    ground."""
+    either channel, the post-merge assignment leg
+    over the standing repos' merged trees (DD #3131),
+    a re-read of the standing open PR rows, the layer
+    verdict as the cheap gate, and the act command
+    executed once per standing green ground."""
 
     CHANNELS = (domainwake.WAKE_CHANNEL, DOMAIN)
 
     CONNECTION_NAME = "consumer-landing"
 
     def __init__(self, listener_db, db, *, gameright="gameright",
-                 state=None, sink=None, execute=None, verdict=None):
+                 state=None, sink=None, execute=None, verdict=None,
+                 checkout_root=None, assign=None, ground=None):
         super().__init__(listener_db, db)
         self.gameright = gameright
         self.state = state
@@ -81,9 +106,16 @@ class LandingConsumer(WakeReread):
             verdict = pr_verdict
         self._verdict_fn = verdict
         self._cranked: dict[int, str] = {}
+        self.checkout_root = (Path(checkout_root)
+                              if checkout_root else None)
+        self._assign_fn = assign
+        self._ground_fn = ground
+        self._leg_ground: dict[str, str] = {}
+        self._leg_down: set[str] = set()
 
     def _act(self, notices, dead):
         result = LandingResult(dead_letters=list(dead))
+        self._assignment_leg(result)
         rows = self._rows(
             "SELECT p.id, r.owner, r.name, p.number, p.head"
             " FROM pull_requests p"
@@ -103,6 +135,103 @@ class LandingConsumer(WakeReread):
         for row, subject, fingerprint in judged:
             self._crank(result, row, subject, fingerprint)
         return result
+
+    # -- the post-merge leg (DD #3131) --
+
+    def _assignment_leg(self, result):
+        """The cycle's first act: every repo standing
+        in the layer has its merged tree read for the
+        merge act's outstanding assignments, before
+        any landing is judged against that tree. The
+        repo read is the cycle's first transaction and
+        closes before any assignment runs (GR #2240's
+        discipline, as the judging pass's stands)."""
+        rows = self._rows(
+            "SELECT DISTINCT r.owner, r.name"
+            " FROM repositories r"
+            " JOIN pull_requests p ON p.repository_id = r.id"
+            " ORDER BY r.owner, r.name")
+        self.db.commit()
+        for row in rows:
+            self._assign_repo(
+                result, f"{row['owner']}/{row['name']}")
+
+    def _assign_repo(self, result, repo):
+        if self.checkout_root is None:
+            if repo not in self._leg_down:
+                self._leg_down.add(repo)
+                result.assignment_refused.append((
+                    repo,
+                    "the post-merge leg stands down: no "
+                    "checkout root stands in this consumer's "
+                    "configuration — the deployment's "
+                    "configuration is where the root stands"))
+            return
+        try:
+            base_ref, tip = self._ground(repo)
+        except Exception as exc:
+            result.assignment_refused.append(
+                (repo, f"the leg's ground could not be "
+                       f"read: {exc}"))
+            return
+        if self._leg_ground.get(repo) == tip:
+            return
+        outcome = self._assign(repo, base_ref, tip)
+        form = outcome.get("form", "")
+        if form == "refused":
+            result.assignment_refused.append(
+                (repo, str(outcome.get("ground", ""))))
+            return
+        self._leg_ground[repo] = tip
+        if form == "assigned":
+            text = ("assigned "
+                    + ", ".join(outcome.get("assigned") or [])
+                    + " on the merged tree")
+            if outcome.get("commit"):
+                text += f" at {outcome['commit']}"
+        elif form == "stood-down":
+            text = f"stood down: {outcome.get('ground', '')}"
+        else:
+            text = "no versionless entry stands in the pool"
+        result.assigned.append((repo, text))
+
+    def _ground(self, repo):
+        """The leg's ground for one repo: its base
+        branch (the repo's default) and that branch's
+        standing tip, read through the house's GitHub
+        access. A read that refuses raises, and the
+        leg names the ground unreadable."""
+        if self._ground_fn is not None:
+            return self._ground_fn(repo)
+        code, out = _run(
+            ["gh", "api", f"repos/{repo}",
+             "--jq", ".default_branch"])
+        lines = [line for line in out.splitlines() if line.strip()]
+        if code or not lines:
+            raise RuntimeError(
+                f"the repo's default branch could not be "
+                f"read: {out}")
+        base_ref = lines[-1].strip()
+        code, out = _run(
+            ["gh", "api", f"repos/{repo}/branches/{base_ref}",
+             "--jq", ".commit.sha"])
+        lines = [line for line in out.splitlines() if line.strip()]
+        if code or not lines:
+            raise RuntimeError(
+                f"the base branch's tip could not be read: "
+                f"{out}")
+        return base_ref, lines[-1].strip()
+
+    def _assign(self, repo, base_ref, tip):
+        if self._assign_fn is not None:
+            return self._assign_fn(repo, base_ref, tip)
+        from gameright.core.watchact.landingassign import (
+            default_assign,
+        )
+        return default_assign(
+            repo, base_ref, tip,
+            checkout_root=self.checkout_root,
+            gameright=self.gameright)
 
     def _judge(self, result, row, judged):
         subject = (f"{row['owner']}/{row['name']}"
@@ -144,6 +273,8 @@ class LandingConsumer(WakeReread):
             argv += ["--state", str(self.state)]
         if self.sink:
             argv += ["--sink", str(self.sink)]
+        if self.checkout_root is not None:
+            argv += ["--checkout-root", str(self.checkout_root)]
         try:
             code, out = _run(argv, timeout=900)
         except Exception as exc:

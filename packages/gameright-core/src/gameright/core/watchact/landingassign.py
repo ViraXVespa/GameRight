@@ -1,0 +1,197 @@
+from __future__ import annotations
+
+"""The landing course's assignment performance
+(DD #3131): the merge act run on the merged tree,
+as the landing's second half and as the landing
+consumer's post-merge leg.
+
+The merge act itself — ``gameright doc changelog
+land --merged``, over ``changelogland.land_merged``
+and the one ordering (GR #2129) — already exists
+and is the only assignment there is. What was
+missing was an invoker whose act the merge is: the
+composition perform carries the invocation for
+composed landings, and every other path (the
+standing landing act's own merge, GitHub
+auto-merge, a surface's own merge) landed with no
+one running it, so a seat's hand did, or the race
+did. This module is the landing course's invoker,
+in the composition consumer's checkout discipline:
+a standing clone per repo under a checkout root, a
+worktree stood at the tree being assigned, the
+standing invocation run in it, and its mechanical
+commit pushed to the base branch under a lease
+naming the tree it was computed on — a base that
+moved under the act refuses the push, and the
+entries still standing versionless on the moved
+tree are the post-merge leg's work, in landing
+order, on its next cycle.
+
+The outcome's forms: ``assigned`` (the invocation
+numbered entries and the commit stands pushed),
+``none`` (the merged tree carried no versionless
+entry — composed landings stand here), ``stood-
+down`` (the repo's derivation is not the merge
+act's to assign — a pooled repo, whose assignment
+is the pool assignment's own act, GR #2128), and
+``refused`` (the ground named: the checkout could
+not be prepared, the invocation refused, the push
+refused). A refusal is never a silent swallow: the
+caller states it where its course states its
+outcomes.
+"""
+import subprocess
+from pathlib import Path
+
+
+def _run(argv, *, cwd=None, timeout=600):
+    """One git or tool invocation, answered whole:
+    the exit and the combined output. A launch
+    failure raises, and the caller names it."""
+    proc = subprocess.run(
+        argv, cwd=cwd, capture_output=True, text=True,
+        timeout=timeout)
+    return proc.returncode, (proc.stdout + proc.stderr).strip()
+
+
+def _tail(out: str) -> str:
+    lines = [line for line in out.splitlines() if line.strip()]
+    return lines[-1] if lines else "the invocation answered nothing"
+
+
+def _ground(out: str) -> str:
+    """A refusal's ground from the invocation's own
+    answer: its problem lines, joined — the verdict
+    line itself names nothing — or, where no problem
+    line stands, the last line before it."""
+    lines = [line.strip() for line in out.splitlines()
+             if line.strip()]
+    problems = [line for line in lines
+                if not line.startswith("RESULT")]
+    if problems:
+        return "; ".join(problems)
+    return _tail(out)
+
+
+def prepare_merged_checkout(root, repo: str, base_ref: str,
+                            tree_sha: str, *, run=None) -> Path:
+    """Stand a clean worktree of ``repo``'s merged
+    tree at ``tree_sha`` under ``root``: the standing
+    clone fetched fresh, the worktree re-stood at the
+    named tree. Raises with the ground on any step
+    the ground refuses."""
+    run = run or _run
+    root = Path(root)
+    slug = repo.replace("/", "-")
+    clone = root / slug
+    if not (clone / ".git").exists():
+        root.mkdir(parents=True, exist_ok=True)
+        code, out = run(
+            ["git", "clone", f"https://github.com/{repo}.git",
+             str(clone)], timeout=1200)
+        if code:
+            raise RuntimeError(f"git clone answered: {_tail(out)}")
+        run(["git", "config", "user.name",
+             "Marty (Muse for Vira)"], cwd=clone)
+        run(["git", "config", "user.email",
+             "muse@viraxvespa.local"], cwd=clone)
+    code, out = run(["git", "fetch", "origin", base_ref],
+                    cwd=clone, timeout=1200)
+    if code:
+        raise RuntimeError(f"git fetch answered: {_tail(out)}")
+    code, _ = run(["git", "rev-parse", "--verify", tree_sha],
+                  cwd=clone)
+    if code:
+        # The named tree stands outside the base
+        # ref's fetched history (a merge the ref has
+        # not recorded): fetch the object itself.
+        code, out = run(["git", "fetch", "origin", tree_sha],
+                        cwd=clone, timeout=1200)
+        if code:
+            raise RuntimeError(
+                f"git fetch answered: {_tail(out)}")
+    work = root / f"{slug}-merged"
+    run(["git", "worktree", "remove", "--force", str(work)],
+        cwd=clone)
+    run(["git", "worktree", "prune"], cwd=clone)
+    code, out = run(
+        ["git", "worktree", "add", "--detach", str(work),
+         tree_sha], cwd=clone)
+    if code:
+        raise RuntimeError(f"git worktree answered: {_tail(out)}")
+    return work
+
+
+def run_merge_act(checkout, *, gameright: str = "gameright",
+                  run=None) -> dict:
+    """The standing invocation on the merged tree in
+    ``checkout`` — the identical call the composition
+    perform carries (its STEP_CHANGELOG): ``gameright
+    doc changelog land --merged``. Reads the outcome
+    from the invocation's own answer: its ``assign:``
+    lines name the assignments, its refusal names the
+    ground, and a pooled repo's refusal is the
+    derivation's own stand-down, read as one."""
+    run = run or _run
+    code, out = run(
+        [gameright, "doc", "changelog", "land", "--merged"],
+        cwd=checkout, timeout=900)
+    if code:
+        if "derives pooled" in out:
+            return {"form": "stood-down", "assigned": [],
+                    "ground": _ground(out)}
+        return {"form": "refused", "assigned": [],
+                "ground": _ground(out)}
+    assigned = []
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith("assign: ") and " -> " in line:
+            assigned.append(line.split(" -> ", 1)[1].strip())
+    if assigned:
+        return {"form": "assigned", "assigned": assigned,
+                "ground": ""}
+    return {"form": "none", "assigned": [], "ground": ""}
+
+
+def default_assign(repo: str, base_ref: str, tree_sha: str,
+                   *, checkout_root, gameright: str = "gameright",
+                   run=None) -> dict:
+    """Assign the merged tree's standing versionless
+    entries, whole: prepare the checkout at
+    ``tree_sha``, run the merge act in it, and — where
+    the act numbered entries — push its mechanical
+    commit to ``base_ref`` under a lease naming
+    ``tree_sha``. The outcome carries the assigned
+    entry names and, on a push, the assignment
+    commit's sha. A push the moved base refuses is a
+    refusal with the assignments named: the entries
+    stand versionless on the moved tree, and the
+    post-merge leg owns them from there."""
+    run = run or _run
+    try:
+        checkout = prepare_merged_checkout(
+            checkout_root, repo, base_ref, tree_sha, run=run)
+    except Exception as exc:
+        return {"form": "refused", "assigned": [],
+                "ground": "the merged checkout could not be "
+                          f"prepared: {exc}"}
+    outcome = run_merge_act(checkout, gameright=gameright, run=run)
+    if outcome["form"] != "assigned":
+        return outcome
+    code, out = run(
+        ["git", "push",
+         f"--force-with-lease=refs/heads/{base_ref}:{tree_sha}",
+         "origin", f"HEAD:refs/heads/{base_ref}"],
+        cwd=checkout, timeout=900)
+    if code:
+        return {"form": "refused",
+                "assigned": outcome["assigned"],
+                "ground": "the assignment commit's push "
+                          f"refused: {_tail(out)} — the "
+                          "entries stand versionless on the "
+                          "moved tree, the post-merge leg's "
+                          "work"}
+    code, out = run(["git", "rev-parse", "HEAD"], cwd=checkout)
+    commit = out.strip().splitlines()[-1] if code == 0 and out \
+        else ""
+    return {**outcome, "commit": commit}

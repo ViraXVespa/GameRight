@@ -42,11 +42,16 @@ def check_changeset(cs: ChangeSet) -> Verdict:
     derived version, judged by the same recomputation (see
     ``_pooled_correction_verdict``). A weekly entry carried under a
     number at the change's landing head — the head containing the
-    base ref's tip, where the merge act performed the assignment
-    on the head's own tree in the change's own course — is judged
-    by the same recomputation over the base chain (see
-    ``_landing_head_problems``); on any other head a carried
-    weekly number keeps the form refusal. The same head's pool
+    base ref's tip, where a number can stand only as the
+    machinery's own output (a composition's assignment over the
+    head, or a hand's) — is judged by the same recomputation over
+    the base chain (see ``_landing_head_problems``); on any other
+    head a carried weekly number keeps the form refusal. A weekly
+    entry standing unnumbered at the same head is the expected
+    state — the assignment stands at the merge (DD #3131) — and
+    is judged against the number the merge act will assign,
+    recorded as its position-to-be (see
+    ``_landing_head_unnumbered``). The same head's pool
     renames — the merge act numbers the standing pool beside
     the change's own entry, so a standing working entry's
     rename stands in the set as a removal — are claimed by
