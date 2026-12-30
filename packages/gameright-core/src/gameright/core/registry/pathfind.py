@@ -192,13 +192,37 @@ def load_tree_registrar(entry: TreeEntryPoint):
     package's declared src directories join ``sys.path`` where
     they do not stand, and the registrar's module is imported
     under its dotted name — a module already standing is
-    reused, so the same file never executes twice."""
+    reused, so the same file never executes twice.
+
+    A module this interpreter cannot import refuses the load
+    in plain words, naming what is missing and whose import
+    needed it: an interpreter consuming a tree by path carries
+    the registry's load-time dependencies itself (nothing is
+    installed for it — that is the form), and a bare
+    interpreter missing one meets this sentence instead of a
+    traceback. The refusal propagates — the surface never
+    silently shrinks (GR #2924's tag-job specimen: the
+    release-tag job's bare interpreter met gameright-doc's
+    yaml import as a raw ModuleNotFoundError).
+    """
     import importlib
 
     for src_dir in _src_dirs(entry.package_dir):
         if str(src_dir) not in sys.path:
             sys.path.insert(0, str(src_dir))
-    module = importlib.import_module(entry.module)
+    try:
+        module = importlib.import_module(entry.module)
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            f"the coupled tree's provider {entry.name} "
+            f"({entry.module}, declared by {entry.dist}) cannot "
+            f"load in this interpreter: no module named "
+            f"{exc.name!r}. An interpreter consuming a tree by "
+            "path carries the registry's load-time dependencies "
+            "itself — install the missing module, or the "
+            "tree's declared dependencies (gameright prove "
+            "deps judges them), and the load stands whole."
+        ) from exc
     return getattr(module, entry.attr)
 
 

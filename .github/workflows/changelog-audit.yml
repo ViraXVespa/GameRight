@@ -77,6 +77,15 @@ jobs:
           else
             echo "Base commit $BEFORE could not be fetched; the audit step will report the unreadable range."
           fi
+      # GR #2924: the audit below consumes the checkout by
+      # path in this bare interpreter, which therefore
+      # carries the registry's load-time dependency itself
+      # (pyyaml — the one module the tree's registrars need
+      # at load time; without it the load refuses in plain
+      # words, and this workflow's failure step would report
+      # that refusal as a missing entry).
+      - name: Install the registry's load-time dependency
+        run: python3 -m pip install pyyaml
       - name: Audit the push for its changelog entry
         id: audit
         env:
