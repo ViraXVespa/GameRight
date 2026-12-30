@@ -130,6 +130,7 @@ def run_land(state, entry, *, board=default_board,
             "assignment": {
                 "form": assignment["form"],
                 "assigned": assignment.get("assigned") or [],
+                "ground": assignment.get("ground") or "",
             },
             "mark_card": outcome["mark_card"],
             "destination": entry.get("destination"),

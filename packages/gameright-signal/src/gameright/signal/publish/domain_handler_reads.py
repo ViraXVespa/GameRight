@@ -378,16 +378,38 @@ class DomainHandlerReads:
                 urllib.parse.urlparse(self.path).query)
             desk = (query.get("desk") or [""])[0]
             surfaces = self.__class__._serve.surfaces
-            if surfaces.relation(agent) is not None:
-                # A helper's read scope (GR #2795): its
-                # own key's rows and the pending set of
-                # the desk it works for — the two reads
-                # the standing form carries, and no
-                # third. A read naming any other desk is
-                # refused in plain words; a read naming
-                # none takes the two sets together.
+            relation = surfaces.relation(agent)
+            if relation is not None:
+                # A helper's read scope (GR #2795),
+                # read by its mode (GR #2845, GR
+                # #2846): the mode is a communication
+                # topology, and the read carries it.
+                # A pseudo-desk surface reads through
+                # its primary — the pending set of
+                # the desk it works for, alone; its
+                # own key is not a contact, and a read
+                # naming it takes the desk set
+                # through the primary. A
+                # co-orchestrator reads as one
+                # surface with its primary: its own
+                # key's rows, its desk's set, and the
+                # primary's own key's rows across the
+                # pairing. A read naming any other
+                # desk is refused in plain words.
                 effective = surfaces.relation_desk(agent)
-                if desk and desk != agent and desk != effective:
+                mode = relation.get("mode")
+                primary = relation.get("primary") or ""
+                try:
+                    primary_row = surfaces.rows.get(primary)
+                except Exception:
+                    primary_row = None
+                primary_key = (
+                    primary if primary_row is not None else None)
+                if mode == "pseudo-desk":
+                    allowed = {agent, effective}
+                else:
+                    allowed = {agent, effective, primary_key}
+                if desk and desk not in allowed:
                     self._send(403, {
                         "error": f"the read names desk {desk}, which is"
                                  f" not the desk {agent} works for"
@@ -396,13 +418,26 @@ class DomainHandlerReads:
                                  " and no other desk's"})
                     return
                 try:
-                    if desk:
+                    if mode == "pseudo-desk":
+                        rows = self.__class__._serve.domain.deliveries(
+                            effective)
+                    elif desk:
                         rows = self.__class__._serve.domain.deliveries(desk)
                     else:
-                        own = self.__class__._serve.domain.deliveries(agent)
-                        works = self.__class__._serve.domain.deliveries(effective)
-                        rows = sorted([*own, *works],
-                                      key=lambda row: row["id"])
+                        sets = [
+                            self.__class__._serve.domain.deliveries(agent),
+                            self.__class__._serve.domain.deliveries(
+                                effective)]
+                        if primary_key:
+                            sets.append(
+                                self.__class__._serve.domain.deliveries(
+                                    primary_key))
+                        by_id = {}
+                        for one_set in sets:
+                            for row in one_set:
+                                by_id[row["id"]] = row
+                        rows = [by_id[row_id]
+                                for row_id in sorted(by_id)]
                 except Exception as exc:
                     self._refuse_layer(exc)
                     return
@@ -415,6 +450,29 @@ class DomainHandlerReads:
             except Exception as exc:
                 self._refuse_layer(exc)
                 return
+            if desk and desk == agent:
+                # The primary's side of the merged
+                # read (GR #2846): a surface standing
+                # as a co-orchestrator's primary,
+                # reading its own key's set, reads
+                # its subjects' keyed rows in the
+                # same answer — the pair's traffic
+                # as one surface's, across the
+                # pairing.
+                subjects = surfaces.co_orchestrator_subjects(agent)
+                if subjects:
+                    try:
+                        by_id = {row["id"]: row for row in rows}
+                        for subject in subjects:
+                            for row in (
+                                    self.__class__._serve.domain
+                                    .deliveries(subject)):
+                                by_id[row["id"]] = row
+                        rows = [by_id[row_id]
+                                for row_id in sorted(by_id)]
+                    except Exception as exc:
+                        self._refuse_layer(exc)
+                        return
             self.__class__._serve.domain.note_access(
                 agent, "deliveries-read")
             self._send(200, {"deliveries": rows})

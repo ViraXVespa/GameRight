@@ -1,6 +1,7 @@
 from __future__ import annotations
 import re
 import uuid
+from ..domainschema import contention
 from .notify import CHANNEL, NOTIFIED_TABLES
 from .panels import PANELS, READ_ACTS, READ_STATEMENTS, _PANEL_VIEWS
 
@@ -39,10 +40,12 @@ _READ_LAYER_STANDING_WRITE = (
 #: at a minute, set on the session at the apply's
 #: opening and restored at its close. A wait past the
 #: bound names a standing holder, not a slow
-#: statement: the statement aborts, the apply fails
-#: in plain words, and the deployment's next cycle
-#: retries — and no backend can strand the layer's
-#: locks past its own client's death.
+#: statement: the statement aborts, the refusal lands
+#: the holder's record and the apply fails naming it
+#: (GR #2867, the schema's contention helper), and
+#: the deployment's next cycle retries — and no
+#: backend can strand the layer's locks past its own
+#: client's death.
 _LOCK_WAIT_BOUND = "SET lock_timeout = '60s'"
 
 _LOCK_WAIT_RESTORE = "SET lock_timeout = '0'"
@@ -242,7 +245,12 @@ def apply_read_layer(db) -> dict:
     rebuilt on every adoption, each replacement
     waiting behind whatever open transaction read
     the layer, until the deployment's bound killed
-    the attempt). The statements stay idempotent
+    the attempt). Where a wait still expires — a
+    holder standing past the bound on one changed
+    object — the refusal itself lands the holder's
+    record in ``adoption_contentions`` and the
+    failure raised names the holder in plain words
+    (GR #2867). The statements stay idempotent
     re-statements, so a re-run completes the layer;
     the refresh record and the layer's standing
     record stand only with the completed standing,
@@ -254,11 +262,14 @@ def apply_read_layer(db) -> dict:
     token = uuid.uuid4().hex[:8]
     executed = 0
     skipped = 0
+    now_act = "standing the read layer's own record table"
+    now_relation = "read_layer_standings"
     try:
         db.execute(_LOCK_WAIT_BOUND)
         db.commit()
         db.execute(_READ_LAYER_STANDINGS)
         db.commit()
+        now_act = "reading the read layer's standing record"
         row = db.execute(
             "SELECT statements_hash, statements"
             " FROM read_layer_standings WHERE id = 1"
@@ -288,6 +299,8 @@ def apply_read_layer(db) -> dict:
                 ):
                     skipped += len(act)
                     continue
+                now_act = f"standing the prepared panel {name}"
+                now_relation = name
                 for statement in act:
                     db.execute(statement)
                 db.commit()
@@ -304,6 +317,8 @@ def apply_read_layer(db) -> dict:
                         act_skipped += 1
                         continue
                     replaced.add(name)
+                    now_act = f"replacing the view {name}"
+                    now_relation = name
                     if drop_first:
                         # The rename leg (GR #2258): the
                         # statement's column set renames
@@ -330,6 +345,9 @@ def apply_read_layer(db) -> dict:
                     continue
                 trigger = _NOTIFY_TRIGGER.match(statement)
                 if trigger is not None:
+                    now_act = ("restating the notify trigger"
+                               f" on {trigger.group(1)}")
+                    now_relation = trigger.group(1)
                     if _probe(
                         db,
                         "SELECT EXISTS (SELECT 1 FROM"
@@ -350,10 +368,20 @@ def apply_read_layer(db) -> dict:
                 ):
                     act_skipped += 1
                     continue
+                opening = next(
+                    (line.strip() for line
+                     in statement.splitlines()
+                     if line.strip()), "")
+                now_act = ("applying the read-layer"
+                           f" statement opening: {opening}")
+                now_relation = contention.statement_relation(
+                    statement)
                 db.execute(statement)
                 executed += 1
             db.commit()
             skipped += act_skipped
+        now_act = "writing the read layer's standing record"
+        now_relation = "read_layer_standings"
         db.execute(
             "INSERT INTO presentation_refreshes (keys, form)"
             " VALUES (%s, 'build')",
@@ -369,12 +397,15 @@ def apply_read_layer(db) -> dict:
             "executed": executed,
             "skipped": skipped,
         }
-    except Exception:
+    except Exception as exc:
         try:
             db.rollback()
         except Exception:
             pass  # a lost connection has nothing to roll
             # back; the original failure is the record
+        contention.refuse(
+            db, exc, leg="read layer", act=now_act,
+            relation=now_relation)
         raise
     finally:
         try:

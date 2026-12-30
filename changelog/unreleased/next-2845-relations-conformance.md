@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: added
+
+The relation modes now stand in the routing, not only in the declaration. The delivery write's address resolution reads the addressed instance's mode: a delivery addressed to a pseudo-desk instance stands at its primary's contact — re-addressed to the primary's key where the primary stands as a key, the addressed instance carried in the refs under the derived addressed_to key, or resolved to the primary's desk where the primary names a desk — and a delivery carrying an ask addressed to a co-orchestrator subject takes the same route through its orchestrator, while the pair's ask-less communication stands as addressed. A pseudo-desk instance's sends leave from its primary where the primary stands as a key, its reads and acknowledgements travel through the primary's desk set alone, and a co-orchestrator pair reads as one surface across the pairing — the subject reading the primary's keyed rows, the primary reading its subjects' — with the routed kind, a row carrying an ask addressed to either side of the pair, standing as the primary's alone to take up (GR #2845, GR #2846).

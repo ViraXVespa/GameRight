@@ -14,10 +14,10 @@ suite, issue #1942)."""
 # - the shell is generated, and no feed is: the generator renders
 #   the page and nothing beside it — the export apparatus that fed
 #   #953's page is retired, not left standing as a lagging path;
-# - the page binds the live contract in its own text: in the
-#   journal life it fetches the journal's serving endpoint (the
-#   JOURNAL_URL constant the §13 settlement fills), reads the
-#   feed's age from the journal's own served_at, and its stale
+# - the page binds the live contract in its own text: it
+#   reads the serve's state route (the STATE_URL constant),
+#   wakes on the wake stream (WAKE_URL), reads its liveness
+#   from the newest answer's own served moment, and its stale
 #   banner fires at one minute — the lag the Author named as
 #   not helpful; the domain life's contract — the served
 #   document's standing tables, its triggers among them (GR

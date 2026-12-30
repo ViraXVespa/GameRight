@@ -132,36 +132,53 @@ class DischargeWakes:
         occasion this cycle stands undisposed, for
         its own desk's next occasion — the disposition
         is never written against a read that did not
-        happen."""
+        happen. The enumeration commits first and
+        each wake's disposition runs in its own
+        transaction (GR #2867): the occasion it reads
+        is the cycle's own memory — the seatings and
+        answers this cycle recorded — which the
+        commits do not touch, and the standing the
+        no-act reason names is read at the wake's own
+        act."""
         wakes = self._rows(
             "SELECT id, issue_id, refs FROM wake_entries"
             " WHERE kind = %s AND disposition IS NULL ORDER BY id",
             (domainwake.KIND_GROUPING_DISCHARGED,),
         )
+        self.db.commit()
         for wake in wakes:
-            refs = wake["refs"] or {}
-            umbrella_ref = (f"{refs.get('repo', '?')}"
-                            f"#{refs.get('number', '?')}")
-            umbrella_id = int(wake["issue_id"])
-            if umbrella_id in self._cycle_seated:
-                reason = ("the draw seated it at this occasion — "
-                          + self._cycle_seated[umbrella_id])
-                domainwake.dispose_wake_in(
-                    self.db, int(wake["id"]), "acted", reason=reason)
-                result.discharges.append(WakeDisposition(
-                    int(wake["id"]), umbrella_ref, "acted", reason))
-                continue
-            row = self._row(
-                "SELECT repository_id FROM issues WHERE id = %s",
-                (umbrella_id,))
-            desk = (self._grouping_desk(row["repository_id"])
-                    if row else None)
-            if desk is None or desk not in self._cycle_desks:
-                continue
-            reason = self._discharge_standing(
-                umbrella_id, umbrella_ref, desk,
-                self._cycle_desks[desk])
+            self._transact(
+                lambda wake=wake:
+                self._dispose_discharge_wake(result, wake))
+
+    def _dispose_discharge_wake(self, result, wake):
+        """One discharge wake's disposition, in its
+        own transaction: the occasion judged from the
+        cycle's memory, the standing read at the act,
+        the disposition written against both."""
+        refs = wake["refs"] or {}
+        umbrella_ref = (f"{refs.get('repo', '?')}"
+                        f"#{refs.get('number', '?')}")
+        umbrella_id = int(wake["issue_id"])
+        if umbrella_id in self._cycle_seated:
+            reason = ("the draw seated it at this occasion — "
+                      + self._cycle_seated[umbrella_id])
             domainwake.dispose_wake_in(
-                self.db, int(wake["id"]), "no-act", reason=reason)
+                self.db, int(wake["id"]), "acted", reason=reason)
             result.discharges.append(WakeDisposition(
-                int(wake["id"]), umbrella_ref, "no-act", reason))
+                int(wake["id"]), umbrella_ref, "acted", reason))
+            return
+        row = self._row(
+            "SELECT repository_id FROM issues WHERE id = %s",
+            (umbrella_id,))
+        desk = (self._grouping_desk(row["repository_id"])
+                if row else None)
+        if desk is None or desk not in self._cycle_desks:
+            return
+        reason = self._discharge_standing(
+            umbrella_id, umbrella_ref, desk,
+            self._cycle_desks[desk])
+        domainwake.dispose_wake_in(
+            self.db, int(wake["id"]), "no-act", reason=reason)
+        result.discharges.append(WakeDisposition(
+            int(wake["id"]), umbrella_ref, "no-act", reason))

@@ -139,14 +139,16 @@ the working state.
 
 The demo is one more file in the generator's render map:
 
-- **`site/signaling/index.html`** — the page shell. It fetches
-  the journal's serving endpoint at view time (the endpoint URL
-  is the §13 settlement's to name; the page's `JOURNAL_URL`
-  constant is the one line that changes when it lands, and until
-  then the page renders its not-connected state rather than
-  falling back to a lagging feed). The answer it folds is
-  `{envelope, served_at, events}` — events in the plan's §3.6
-  envelope, stated in the generator as `ENVELOPE_FIELDS`.
+- **`site/signaling/index.html`** — the page shell. It reads
+  the serve's state route at view time (the page's `STATE_URL`
+  constant names it; the wake stream at `WAKE_URL` wakes its
+  gather). The answer it binds is the read layer's document —
+  the domain document whole, or the state form's bounded
+  document in the state life — and a page that can reach
+  neither states its boot's end rather than falling back to a
+  lagging feed (the feed route stands retired, GR #1769; the
+  page's feed routes stand in design/signal-board-views.md,
+  GR #2894).
   The fold is per item, per worker, per desk (an item's position
   is its latest movement; an item stands with the worker of its
   latest claim); each shown ref's current state resolves live

@@ -58,7 +58,11 @@ class SignalingDemoTriggersTests(SignalingPageFixture):
         self.assertIn("function laneTriggerPoints(", page)
         self.assertIn("function triggerSceneState(", page)
         self.assertIn("function triggerState(", page)
-        self.assertIn("function foldFired(", page)
+        # The fired evidence is the served triggers
+        # member's own rows (GR #2894: the page folds no
+        # events; stateEvidence hands triggerFiring the
+        # layer's fired rows as served).
+        self.assertIn("fired: (trig && trig.fired) || []", page)
         # One fold under both surfaces.
         self.assertIn("const { state, cls } = triggerState(",
                       page)

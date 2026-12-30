@@ -1,4 +1,5 @@
 from __future__ import annotations
+from . import contention
 from .tables_surfaces import _PERSONA_SEED, _SURFACE_SEED, _TYPES_SEED
 from .migrations import ISSUE_CLAIM_VIEW, MIGRATION_TAIL, _COLUMN_ADDITIONS, _DIRECTION_RELAY_FK, _HISTORY_INDEXES, _INDEXES, _LIVE_COLUMN_ENSURES, _SURFACE_COLUMN_ADDITIONS, _TWIN_COLUMN_ADDITIONS, _TWIN_COLUMN_ENSURES, _WORKTREE_BENEATH_CHECK, _WORKTREE_PHASE_CHECKS
 from .ddl import HISTORY_TABLES, TABLE_NAMES, TABLES, _ISSUES_PARENTAGE_FUNCTION, _ISSUES_PARENTAGE_TRIGGER, _PARENTAGE_FUNCTION, _PARENTAGE_TRIGGER, _WORKTREE_JOB_FK, _closing_function, _closing_trigger, _create_table, _create_twin
@@ -101,9 +102,11 @@ _APPLY_UNLOCK = (
 #: at a minute, set on the session at the apply's
 #: opening and restored at its close. A wait past the
 #: bound names a standing holder, not a slow
-#: statement: the statement aborts, the apply fails
-#: in the driver's plain words, and the deployment's
-#: next cycle retries. The bound is also the stranded
+#: statement: the statement aborts, the refusal lands
+#: the holder's record and the apply fails naming it
+#: (GR #2867, :mod:`.contention`), and the
+#: deployment's next cycle retries. The bound is also
+#: the stranded
 #: backend's cure: a backend whose client died
 #: mid-wait — the deployment's timeout kills the
 #: command, and a backend in the lock manager never
@@ -223,9 +226,12 @@ def apply_schema(db) -> dict:
     one-transaction form it replaces guaranteed.
     Every lock wait the apply stands in is bounded
     (``_LOCK_WAIT_BOUND``): a standing holder fails
-    the apply inside a minute, in plain words,
-    instead of holding it — and the layer behind
-    its pending requests — for the holder's life,
+    the apply inside a minute, instead of holding
+    it — and the layer behind its pending requests
+    — for the holder's life; the refusal itself
+    lands the holder's record in
+    ``adoption_contentions`` and the failure raised
+    names the holder in plain words (GR #2867),
     while a failure leaves the acts before it
     standing and the record at the older form, the
     gap the schema-unadopted condition exists to
@@ -239,11 +245,14 @@ def apply_schema(db) -> dict:
     stands no store of its own over it."""
     executed = 0
     skipped = 0
+    act = "taking the schema apply's own advisory lock"
+    relation = None
     try:
         db.execute(_LOCK_WAIT_BOUND)
         db.commit()
         db.execute(_APPLY_LOCK)
         db.commit()
+        act = "reading the schema's standing record"
         try:
             if _record_agrees(db):
                 return {
@@ -255,10 +264,20 @@ def apply_schema(db) -> dict:
                 if probe is not None and _stands(db, probe):
                     skipped += len(statements)
                     continue
+                opening = next(
+                    (line.strip() for line
+                     in statements[0].splitlines()
+                     if line.strip()), "")
+                act = ("applying the statement group"
+                       f" opening: {opening}")
+                relation = contention.statement_relation(
+                    statements[0])
                 for statement in statements:
                     db.execute(statement)
                 db.commit()
                 executed += len(statements)
+            act = "writing the schema's standing record"
+            relation = "schema_standings"
             db.execute(
                 _SCHEMA_STANDING_WRITE,
                 (schema_fingerprint(), len(SCHEMA_STATEMENTS)),
@@ -276,12 +295,16 @@ def apply_schema(db) -> dict:
             except Exception:
                 pass  # the connection's close releases
                 # the lock; the unlock is the tidy form
-    except Exception:
+    except Exception as exc:
         try:
             db.rollback()
         except Exception:
             pass  # a lost connection has nothing to roll
             # back; the original failure is the record
+        contention.refuse(
+            db, exc, leg="schema", act=act,
+            relation=relation,
+            advisory="gameright.domainschema.apply")
         raise
     finally:
         try:

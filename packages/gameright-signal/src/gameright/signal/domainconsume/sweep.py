@@ -41,14 +41,24 @@ class SweepConsumer(WakeReread):
 
     def _act(self, notices, dead):
         from ..domainwrite import verification_crank
+        from ..domainwrite import verification_sweeps
 
+        # The grain is the pool (GR #2867): the due
+        # pools are read under a transaction that
+        # commits first, and each pool's crank runs in
+        # its own transaction — the crank's per-pool
+        # unit, which crank_due's own list form already
+        # names. A cycle resting mid-pass holds no lock
+        # past the pool it stands on.
         result = SweepResult(dead_letters=list(dead))
-
-        def cycle():
-            rows = verification_crank.crank_due(self.db)
-            result.pools = [row[1] for row in rows]
-            result.passed = sum(int(row[5]) for row in rows)
-            result.failed = sum(int(row[6]) for row in rows)
-            return result
-
-        return self._transact(cycle)
+        pools = verification_sweeps.due_pools(self.db)
+        self.db.commit()
+        rows = []
+        for pool in pools:
+            rows.append(self._transact(
+                lambda pool=pool:
+                verification_crank.crank_pool(self.db, pool)))
+        result.pools = [row[1] for row in rows]
+        result.passed = sum(int(row[5]) for row in rows)
+        result.failed = sum(int(row[6]) for row in rows)
+        return result

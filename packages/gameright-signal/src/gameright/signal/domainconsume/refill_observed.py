@@ -137,6 +137,17 @@ class RefillObserved:
         standing view states for a row standing open,
         read whole at the cycle — a notice missed
         while the consumer stood down is discharged
-        here by the next one, not lost."""
-        for match in self._observed_finishes():
-            self._refill_observed(result, match)
+        here by the next one, not lost. The read
+        commits before the first draw, and each
+        finish's draw runs in its own transaction
+        (GR #2867): the entry's re-read of its row at
+        the act is what keeps the grain honest — a
+        row the written path finished since the read
+        stands down there, exactly as it did inside
+        the pass-long span."""
+        matches = self._observed_finishes()
+        self.db.commit()
+        for match in matches:
+            self._transact(
+                lambda match=match:
+                self._refill_observed(result, match))

@@ -474,7 +474,8 @@ class DomainServeReads:
             db.close()
 
     def ack_deliveries_scoped(self, ids: list[int], *, desk: str,
-                              addressee: str) -> int:
+                              addressee: str,
+                              routed_pair: tuple = ()) -> int:
         """Mark outbox rows delivered, inside one
         helper's reach (GR #2795): the rows standing on
         the desk it works for, and the rows addressed
@@ -483,16 +484,36 @@ class DomainServeReads:
         form stands beside the standing ack, which
         every surfaced without a relation still
         travels; the scope is the relation's, read by
-        the handler from the registry."""
+        the handler from the registry.
+
+        The routed kind stands outside the reach
+        (GR #2846): where the handler names the
+        acking surface's pairing, a row carrying an
+        ask addressed to either side of the pair is
+        the primary's to take up — work addressed
+        to a co-orchestrator subject routes through
+        its orchestrator in the write, and the
+        subject's ack marks none of it, on whichever
+        side of the pairing the row stands."""
         if not ids:
             return 0
         db = self._connect()
         try:
-            marked = db.execute(
-                "UPDATE deliveries SET delivered_at = now()"
-                " WHERE id = ANY(%s) AND delivered_at IS NULL"
-                " AND (desk = %s OR addressee = %s)",
-                (list(ids), desk, addressee)).rowcount
+            if routed_pair:
+                marked = db.execute(
+                    "UPDATE deliveries SET delivered_at = now()"
+                    " WHERE id = ANY(%s) AND delivered_at IS NULL"
+                    " AND (desk = %s OR addressee = %s)"
+                    " AND NOT (ask IS NOT NULL"
+                    " AND addressee = ANY(%s))",
+                    (list(ids), desk, addressee,
+                     list(routed_pair))).rowcount
+            else:
+                marked = db.execute(
+                    "UPDATE deliveries SET delivered_at = now()"
+                    " WHERE id = ANY(%s) AND delivered_at IS NULL"
+                    " AND (desk = %s OR addressee = %s)",
+                    (list(ids), desk, addressee)).rowcount
             db.commit()
             return int(marked)
         finally:

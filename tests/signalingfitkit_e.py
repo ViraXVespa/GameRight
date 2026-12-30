@@ -3,59 +3,12 @@ from signalingfitkit_a import *  # noqa: F401,F403
 
 
 class SignalingFitKitE:
-    def _fold_projection(self, page, events) -> dict:
-        return page.evaluate("""(events) => {
-          const f = fold(events);
-          const items = {};
-          for (const [k, i] of f.items) items[k] = {
-            repo: i.repo, number: i.number, kind: i.kind,
-            title: i.title, prState: i.prState, desk: i.desk,
-            worker: i.worker, line: i.line,
-            lineSource: i.lineSource,
-            latest: i.latest ? i.latest.type : null,
-            latestAt: i.latest
-              ? tsMs(i.latest.occurred_at) : null,
-            workLatest: i.workLatest ? i.workLatest.type : null };
-          const workers = {};
-          for (const [k, w] of f.workers) {
-            const face = workerFace(w);
-            workers[k] = {
-              open: w.open, jobHolder: w.jobHolder,
-              readonly: w.readonly,
-              stale: w.stale, staleSince: w.staleSince,
-              statedPhase: w.statedPhase,
-              statedDoor: w.statedDoor, shade: w.shade,
-              openItem: w.openItem ? w.openItem.key : null,
-              last: w.last,
-              lifecycles: Object.fromEntries(
-                [...w.lifecycles].map(([lk, lc]) => [lk, {
-                  last: lc.last, at: lc.at,
-                  startedAt: lc.startedAt,
-                  segmentAt: lc.segmentAt, phase: lc.phase,
-                  door: lc.door, readonly: lc.readonly }])),
-              items: w.items.map(i => i.key),
-              face: { label: face.label, line: face.line,
-                activity: face.activity, screen: face.screen,
-                screenStatus: face.screenStatus,
-                lastMove: face.lastMove },
-              ref: workerRef(w), sortStart: workerSortStart(w),
-              phase: workerPhase(w, f.items) };
-          }
-          const desks = {};
-          for (const [k, d] of f.desks) desks[k] = {
-            workers: d.workers.map(w => w.key), last: d.last };
-          const jobs = {};
-          for (const [k, j] of f.gpu.jobs) jobs[k] = {
-            id: j.id, title: j.title, cls: j.cls,
-            issue: j.issue, status: j.status,
-            queuedAt: j.queuedAt, startedAt: j.startedAt,
-            endedAt: j.endedAt, stagedNext: j.stagedNext,
-            feederEntry: j.feederEntry };
-          return { items, workers, desks, jobs,
-            tenant: f.gpu.tenant ? f.gpu.tenant.id : null,
-            staged: f.gpu.staged.map(j => j.id),
-            rest: f.gpu.rest, held: f.gpu.held };
-        }""", events)
+    # The fold projection retired with the fold
+    # (GR #2894): it read the page's own events fold in
+    # the browser for the parity gate's comparison, and
+    # the gate retired in the same act — there is one
+    # derivation now, in the read layer, and no second
+    # fold stands on the page to project.
 
     def _assert_the_live_desk_open_set(self, page):
         # The holder stands in the graph aged out of the

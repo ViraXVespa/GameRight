@@ -252,6 +252,23 @@ class WiringResult:
 
 
 @dataclass
+class ConditionRouteResult:
+    """One condition-route cycle's record (GR #2893):
+    the charges written (condition, key, desk, and
+    the delivery's id, in the standing set's order),
+    the instances deduped against a charge already
+    standing under their source key, the instances
+    no desk owns in the layer's naming (condition,
+    key, and ground — no row written for them), and
+    the wake's dead letters."""
+
+    routed: list = field(default_factory=list)
+    deduped: int = 0
+    unrouted: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class Refilled:
     """One freed seat the loop filled: the worker whose
     finish freed it, the seat that took the refill, the
