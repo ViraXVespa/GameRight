@@ -405,23 +405,26 @@ def pull_entryless_landings(repo: str, fetcher: CorpusFetcher,
                             numbers: list[int]) -> dict:
     """The landing leg's pull (GR #2869): each eligible
     pull request re-read from the platform — its own
-    record by number (pull requests stand in the
-    issues endpoint, the record carrying the body the
-    merge delivery read and the merge commit's sha),
-    and its commits whole, paged and counted like
-    every pull — the two reads the standing link is
-    derived from: the body's naming lines, and the
-    batch form's naming in its commits. A number the
-    platform positively states absent is named in
-    ``absent`` and lands nothing, under the standing
-    rule."""
+    record by number, from the pulls endpoint (the
+    pull request's own record form, carrying the body
+    the merge delivery read and the merge commit's
+    sha; the issues endpoint's form of the number
+    states no sha, and entries written from it stood
+    with the sha blank until this read took the
+    record's own form), and its commits whole, paged
+    and counted like every pull — the two reads the
+    standing link is derived from: the body's naming
+    lines, and the batch form's naming in its
+    commits. A number the platform positively states
+    absent is named in ``absent`` and lands nothing,
+    under the standing rule."""
     requests: list[dict] = []
     landings: list[dict] = []
     absent: list[int] = []
     for number in numbers:
-        record = fetcher.fetch_issue(repo, number)
+        record = fetcher.fetch_pull(repo, number)
         requests.append({
-            "endpoint": f"repos/{repo}/issues/{number}",
+            "endpoint": f"repos/{repo}/pulls/{number}",
             "page": 1, "items": 1 if record is not None else 0})
         if record is None:
             absent.append(number)

@@ -4,8 +4,8 @@ import json
 import re
 import subprocess
 from .corpus import (
-    DomainInitError, PULL_COMMITS_ENDPOINT, SUB_ISSUES_ENDPOINT,
-    _NEXT_LINK,
+    DomainInitError, PULL_COMMITS_ENDPOINT, PULL_ENDPOINT,
+    SUB_ISSUES_ENDPOINT, _NEXT_LINK,
 )
 
 
@@ -206,6 +206,39 @@ class GhCorpusFetcher:
         if not isinstance(record, dict):
             raise DomainInitError(
                 f"the read of {repo}'s record {number} "
+                "answered in a form the read cannot use")
+        return record
+
+    def fetch_pull(self, repo: str, number: int) -> dict | None:
+        """One pull request's own record, through the
+        same standing access and the same UTF-8
+        decoding as the corpus reads (GR #2869): the
+        record the pulls endpoint stands for the
+        number, or None where the platform positively
+        states its absence (HTTP 404). Any other
+        refusal or failure raises, named — an unread
+        record is never silently an absent one."""
+        endpoint = PULL_ENDPOINT.format(repo=repo, number=number)
+        result = subprocess.run(
+            ["gh", "api", endpoint],
+            capture_output=True, text=True,
+            encoding="utf-8")
+        if result.returncode != 0:
+            if "404" in result.stderr:
+                return None
+            raise DomainInitError(
+                f"the read of {repo}'s pull request {number} was "
+                f"refused or failed: "
+                f"{result.stderr.strip()[:300]}")
+        try:
+            record = json.loads(result.stdout)
+        except ValueError:
+            raise DomainInitError(
+                f"the read of {repo}'s pull request {number} "
+                "answered in a form the read cannot use")
+        if not isinstance(record, dict):
+            raise DomainInitError(
+                f"the read of {repo}'s pull request {number} "
                 "answered in a form the read cannot use")
         return record
 

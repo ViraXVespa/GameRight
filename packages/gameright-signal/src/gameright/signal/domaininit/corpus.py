@@ -36,6 +36,17 @@ SUB_ISSUES_ENDPOINT = (
     "repos/{repo}/issues/{number}/sub_issues?per_page=100")
 
 
+#: The single-pull-request endpoint (GR #2869): the
+#: landing leg's record read — the pull request's own
+#: record form, carrying its body, its merged_at, and
+#: its merge commit's sha. The issues endpoint's form
+#: of the same number states none of the sha (read
+#: firsthand: null at the top level and under its
+#: nested pull_request alike), so a landing re-read
+#: from there writes its entries with the sha blank.
+PULL_ENDPOINT = "repos/{repo}/pulls/{number}"
+
+
 #: The pull-request commit list endpoint (GR #2869):
 #: the landing leg's read — a merged pull request's
 #: commits as the board stands them, paged like
@@ -105,6 +116,15 @@ class CorpusFetcher(Protocol):
         is never redelivered, so this read is the only
         ground the standing parentage can be
         reconciled against."""
+        ...
+
+    def fetch_pull(self, repo: str, number: int) -> dict | None:
+        """One pull request's own record (GR #2869):
+        the landing leg's record read — the record as
+        the pulls endpoint stands it, its body and its
+        merge commit's sha among its facts, or None
+        where the platform positively states the
+        number carries no pull request."""
         ...
 
     def fetch_pull_commits(self, repo: str,

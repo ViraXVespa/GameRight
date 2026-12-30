@@ -168,6 +168,20 @@ class FixtureFetcher:
             int(number), [])
         return [copy.deepcopy(commits)]
 
+    def fetch_pull(self, repo, number):
+        """One pull request's own record (GR #2869):
+        the corpus record for the number where it
+        stands as a pull request; a plain issue's
+        number, or a number the corpus carries no
+        record for, is the platform's positive
+        absence, as the pulls endpoint states it."""
+        self.requests.append((f"repos/{repo}/pulls/{number}", 1))
+        for item in self.corpus["issues"]:
+            if int(item["number"]) == int(number) \
+                    and "pull_request" in item:
+                return copy.deepcopy(item)
+        return None
+
     def rate_remaining(self):
         return next(self._rates)
 
@@ -265,6 +279,19 @@ class GapFetcher:
         commits = (self.corpus.get("pull_commits") or {}).get(
             int(number), [])
         return [copy.deepcopy(commits)]
+
+    def fetch_pull(self, repo, number):
+        """One pull request's own record (GR #2869),
+        in the fixture fetcher's form: the corpus
+        record where the number stands as a pull
+        request, else the platform's positive
+        absence."""
+        self.requests.append((f"repos/{repo}/pulls/{number}", 1))
+        for item in self.corpus["issues"]:
+            if int(item["number"]) == int(number) \
+                    and "pull_request" in item:
+                return copy.deepcopy(item)
+        return None
 
     def rate_remaining(self):
         return next(self._rates)
