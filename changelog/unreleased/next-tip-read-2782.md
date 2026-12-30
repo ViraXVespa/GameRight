@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+The composition act reads its tip from the base branch's live ref (issue #2782). The board read took the judgment's tip from the pull request object's base sha, which lags the branch — it refreshes on the PR's own sync events, not on the base's moves. The specimen, live at the diagnosis: DepthDriver PR #3132 stood composed against PR #3129's merge after PR #3134 had landed, its changelog number assigned a second time from the stale tree, and the act then stood down as already-composed against a tip that had already moved — indefinitely, since only a re-composition pushes the branch. The read now takes the tip from `repos/{repo}/branches/{base_ref}`; the PR object continues to carry state, draft, arming, and head; and a live-ref read that fails fails the board read itself, never a silent fall back to the stale PR base. Filed and built in the emergency lane on the Author's ruling (2026-12-29): the changelog thing stands in the lane, this cure its GameRight half, DD #3131 its DepthDriver half.

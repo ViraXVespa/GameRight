@@ -63,10 +63,27 @@ def default_board(repo: str, pr: int) -> dict:
     judgment: the PR's state, its draft standing, its
     arming (the auto-merge read), and its head and
     base refs with their standing shas — every leg
-    the judgment reads, from the board at act time."""
+    the judgment reads, from the board at act time.
+
+    The tip is read from the base branch's live ref,
+    never from the PR object: the PR object's base
+    sha lags the branch — it refreshes on the PR's
+    own sync events, not on the base's moves — so a
+    judgment read from it composes against a stale
+    tree and then stands down as already-composed
+    against a tip that has already moved (GR #2782;
+    specimen: DepthDriver PR #3132, composed against
+    PR #3129's merge after PR #3134 had landed, its
+    changelog number assigned twice). A live-ref
+    read that fails fails the board read itself —
+    the act's board-unreadable refusal — never a
+    silent fall back to the stale PR base."""
     pr_obj = _gh_json(f"repos/{repo}/pulls/{int(pr)}")
     head = pr_obj.get("head") or {}
     base = pr_obj.get("base") or {}
+    base_ref = base.get("ref") or "main"
+    branch = _gh_json(f"repos/{repo}/branches/{base_ref}")
+    tip_sha = (branch.get("commit") or {}).get("sha") or ""
     return {
         "number": int(pr),
         "state": pr_obj.get("state") or "",
@@ -74,8 +91,8 @@ def default_board(repo: str, pr: int) -> dict:
         "armed": pr_obj.get("auto_merge") is not None,
         "head_ref": head.get("ref") or "",
         "head_sha": head.get("sha") or "",
-        "base_ref": base.get("ref") or "main",
-        "tip_sha": base.get("sha") or "",
+        "base_ref": base_ref,
+        "tip_sha": tip_sha,
     }
 
 
