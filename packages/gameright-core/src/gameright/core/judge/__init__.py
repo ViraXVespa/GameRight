@@ -29,7 +29,13 @@ legitimately), but nameability plus coverage:
   under judgment: a judge standing behind the tree it judges
   reads the tree's declarations with yesterday's readers, and
   its verdicts are the instrument's findings, not the tree's
-  (issue #1761). A consumer that weighs a verdict reads the
+  (issue #1761). Where the tree stands in another repo — its
+  history cannot weigh the judge at all — the currency is
+  weighed on the judge's own line, the source head against
+  its own repo's standing head read from the source
+  checkout's remote-tracking refs, and reads
+  ``foreign-current`` / ``foreign-stale`` in that form
+  (issue #2876). A consumer that weighs a verdict reads the
   currency with it; a judge that cannot establish its
   provenance stands ``unknown``, never silently current.
 """
@@ -39,6 +45,7 @@ from .dispatch import (
     is_verdict_command,  # noqa: F401
     judge_currency,  # noqa: F401
     source_head,  # noqa: F401
+    source_standing_head,  # noqa: F401
     unnamed_refusal,  # noqa: F401
     verdict_fields,  # noqa: F401
 )
