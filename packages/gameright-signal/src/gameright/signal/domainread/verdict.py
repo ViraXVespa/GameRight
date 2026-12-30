@@ -257,7 +257,9 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     worker holding it) ride the answer as they stand,
     and the answer carries the standing output form's
     members beside them — ``status`` (PASS only on
-    green), the judged checks' ``table``, and
+    green), the judged checks' ``table``, ``reasons``
+    (the failing runs' reasons as their facts state
+    them, GR #2864), and
     ``fields`` — so the watcher's serve form renders
     this composition exactly as the canonical read
     renders its own. The row's state and its merged
@@ -288,6 +290,7 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "repo": f"{owner}/{name}",
             "number": number,
             "table": [],
+            "reasons": [],
             "fields": {"state": "unknown"},
             "lines": [
                 f"PR verify: no verdict derived for {ref} — "
@@ -307,6 +310,7 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "started_at": str(fact.get("started_at") or ""),
             "suite": fact.get("suite"),
             "run_id": fact.get("run_id"),
+            "reason": fact.get("reason"),
         }
         for fact in flatten_checks(checks)
     ]
@@ -336,6 +340,7 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "checks": carried,
             "pending": [],
             "failing": [],
+            "reasons": [],
             "table": [],
             "fields": {"state": "unknown",
                        "pr_state": row["state"],
@@ -370,6 +375,28 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         for run in runs
         if run["state"] == "completed"
         and run["conclusion"] not in GREEN_CONCLUSIONS
+    ]
+    # The failing runs' reasons, as their facts state
+    # them (GR #2864): a reason the run itself stated —
+    # landed on its fact by the serve's cure from the
+    # run's own annotations — rides the answer in the
+    # member the watcher's serve form already prints,
+    # so a housed job's red names the check that
+    # failed, in its own words, beside the job's name.
+    # A fact stating no reason contributes no entry:
+    # the client names that check reason-unavailable,
+    # and nothing here fabricates one.
+    reasons = [
+        {
+            "name": run["name"],
+            "conclusion": run["conclusion"],
+            "reason": run["reason"],
+        }
+        for run in runs
+        if run["state"] == "completed"
+        and run["conclusion"] not in GREEN_CONCLUSIONS
+        and isinstance(run.get("reason"), str)
+        and run["reason"].strip()
     ]
     if not runs:
         verdict = "unsettled"
@@ -431,6 +458,7 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         "checks": runs,
         "pending": pending,
         "failing": failing,
+        "reasons": reasons,
         "table": table,
         "fields": {
             "state": verdict,

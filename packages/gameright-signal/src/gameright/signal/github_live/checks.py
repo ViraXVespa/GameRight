@@ -7,6 +7,28 @@ from ..sources import CommentRecord, IssueRecord, PRRecord
 
 
 class CheckReads:
+    def annotations_for(self, repo: str, run_id) -> list[dict] | None:
+        """One check run's annotations, read live (GR
+        #2864): the words the run's own job stated on its
+        check run — for a housed job, the failing check's
+        statement of its own failure, titled with its own
+        name. The record the webhooks land carries a
+        run's name, state, and conclusion and no
+        annotations, so the verdict's fail reason for a
+        run the record cannot explain is read here, once,
+        by the serve's cure. A failed read returns None:
+        the cure degrades to the record's own word, and
+        no reason is ever guessed from an unread run."""
+        try:
+            payload = self._json(
+                ["api", f"repos/{repo}/check-runs/{run_id}/annotations?per_page=100"]
+            )
+        except Exception:
+            return None
+        if not isinstance(payload, list):
+            return None
+        return [row for row in payload if isinstance(row, dict)]
+
     def checks_for(self, repo: str, sha: str) -> tuple[list[dict], list[dict]] | None:
         """One head's check facts (GR #1479): the runs and
         suites the watcher's verdict core judges, in its REST

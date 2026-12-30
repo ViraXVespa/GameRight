@@ -102,6 +102,57 @@ class DomainReadPostgres_part6:
         self.assertEqual(verdict["state"], "red")
         self.assertEqual(verdict["failing"], ["docs"])
 
+    def test_pr_verdict_composes_the_failing_runs_reasons(self):
+        # GR #2864: a failing fact carrying the reason
+        # its run stated composes the answer's reasons —
+        # the housed job's red names the check that
+        # failed, in its own words, beside the job's
+        # name. A failing fact stating no reason
+        # contributes no entry, and a green verdict
+        # carries none.
+        verdict = domainread.pr_verdict(self.db, "ViraXVespa", "GameRight", 1771)
+        self.assertEqual(verdict["reasons"], [])
+        self.db.execute(
+            "UPDATE pull_requests SET checks = checks ||"
+            " '{\"Classify the change set\": {\"state\": \"completed\","
+            " \"conclusion\": \"failure\","
+            " \"updated_at\": \"2026-12-22T10:05:00Z\","
+            " \"head_sha\": \"abc123\","
+            " \"reason\": \"Check the code map — UNMAPPED"
+            " packages/gameright-signal/src/gameright/signal/specimen.py\"}}'::jsonb"
+            " WHERE id = %s",
+            (self.pr,),
+        )
+        self.db.commit()
+        verdict = domainread.pr_verdict(self.db, "ViraXVespa", "GameRight", 1771)
+        self.assertEqual(verdict["state"], "red")
+        self.assertEqual(verdict["failing"], ["Classify the change set"])
+        self.assertEqual(
+            verdict["reasons"],
+            [{"name": "Classify the change set",
+              "conclusion": "failure",
+              "reason": "Check the code map — UNMAPPED"
+                        " packages/gameright-signal/src/gameright/signal/specimen.py"}])
+        # A second failing fact, stating no reason of
+        # its own: the failing list names it, the
+        # reasons do not — nothing is fabricated for it.
+        self.db.execute(
+            "UPDATE pull_requests SET checks = checks ||"
+            " '{\"docs\": {\"state\": \"completed\","
+            " \"conclusion\": \"failure\","
+            " \"updated_at\": \"2026-12-22T10:06:00Z\","
+            " \"head_sha\": \"abc123\"}}'::jsonb"
+            " WHERE id = %s",
+            (self.pr,),
+        )
+        self.db.commit()
+        verdict = domainread.pr_verdict(self.db, "ViraXVespa", "GameRight", 1771)
+        self.assertEqual(
+            verdict["failing"], ["Classify the change set", "docs"])
+        self.assertEqual(
+            [r["name"] for r in verdict["reasons"]],
+            ["Classify the change set"])
+
     def test_pr_verdict_names_the_unknown(self):
         verdict = domainread.pr_verdict(self.db, "ViraXVespa", "GameRight", 9999)
         self.assertEqual(verdict["state"], "unknown")

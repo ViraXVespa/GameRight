@@ -34,6 +34,16 @@ from __future__ import annotations
   stamped as derived entries with their ground — the
   record curing itself in the write side's own form,
   not in any reader.
+- the fail reason's derived entry (GR #2864): where
+  a settled red verdict's failing run states no
+  reason in the record — the webhook carriage lands
+  a run's name, state, and conclusion, never its
+  annotations — the serve reads the run's annotations
+  live once and the reason derived from them lands
+  here, on the standing fact itself: every standing
+  field preserved, ``reason`` and its derived ground
+  beside them, in the slot the fact already stands
+  in.
 - the verdict lag's derived record (GR #2535):
   where a pull request's own carriage lags — its
   head never landed, its merge movement never
@@ -71,7 +81,7 @@ from ..githubadapter import (
     iso_ts,
     parse_ts,
 )
-from .checks_fold import fold_derived, fold_run
+from .checks_fold import fold_derived, fold_run, suite_key, wrap_checks
 from .documents import design_paths_changed, ensure_pull_request, remove_repo_document, upsert_repo_document
 from .upsert import ensure_repository, upsert_pull_request
 
@@ -208,6 +218,72 @@ class GitHubPullWrites:
         checks = (standing[0] if standing else None) or {}
         for run_name, fact in facts:
             checks = fold_derived(checks, run_name, fact)
+        self.db.execute(
+            "UPDATE pull_requests SET checks = %s::jsonb"
+            " WHERE id = %s",
+            (json.dumps(checks), pr_id),
+        )
+        self._note("pull_requests", pr_id, f"{repo}#{number}")
+        return ["pull_request.checks.derived"]
+
+    def land_derived_check_reason(self, repo: str, number: int,
+                                  run_name: str, suite,
+                                  reason: str) -> list[str]:
+        """The fail reason's landing (GR #2864): a red
+        verdict's failing run, its reason derived live
+        from the run's own annotations by the serve's
+        cure, gains the reason on its standing fact —
+        the same fact, every standing field preserved,
+        with ``reason`` and its derived ground beside
+        them. The landing writes the fact's own slot
+        directly rather than through the fold: the
+        fold's replacement rule guards a run's identity
+        and settlement against an older run, and this
+        landing moves neither — it restates the very
+        fact standing in the slot, so no stamp is
+        compared and no slot is adopted. A fact already
+        carrying a reason, a name or slot the record
+        does not hold, and a row the repo and number do
+        not name each land nothing: the reason is the
+        record's to state once, from its own run."""
+        return self._transact(
+            lambda: self._land_derived_check_reason(
+                repo, number, run_name, suite, reason))
+
+    def _land_derived_check_reason(self, repo: str, number: int,
+                                   run_name: str, suite,
+                                   reason: str) -> list[str]:
+        owner, _, name = repo.partition("/")
+        row = self.db.execute(
+            "SELECT p.id FROM pull_requests p"
+            " JOIN repositories r ON r.id = p.repository_id"
+            " WHERE r.owner = %s AND r.name = %s AND p.number = %s",
+            (owner, name, number)).fetchone()
+        if row is None:
+            return []
+        pr_id = int(row[0])
+        standing = self.db.execute(
+            "SELECT checks FROM pull_requests WHERE id = %s",
+            (pr_id,)).fetchone()
+        checks = wrap_checks(
+            (standing[0] if standing else None) or {})
+        suites = checks.get(run_name)
+        if not isinstance(suites, dict) or not suites:
+            return []
+        key = suite_key({"suite": suite})
+        if key not in suites:
+            if len(suites) != 1:
+                return []
+            key = next(iter(suites))
+        fact = suites[key]
+        if not isinstance(fact, dict) or str(
+                fact.get("reason") or "").strip():
+            return []
+        suites[key] = {
+            **fact,
+            "reason": reason,
+            "derived": "fail-reason re-read",
+        }
         self.db.execute(
             "UPDATE pull_requests SET checks = %s::jsonb"
             " WHERE id = %s",
