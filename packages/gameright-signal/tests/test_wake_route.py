@@ -33,6 +33,7 @@ class _StubDomain:
 class _StubServe:
     def __init__(self, domain):
         self.domain = domain
+        self.owner_gate = None
         self.viewers = ViewerWindow()
         self.refusals = ReceiptLatch()
         self.privacy_marks = None
@@ -53,12 +54,12 @@ def _stand(hub):
     return httpd
 
 
-def _read_frame(conn):
+def _read_frame(response):
     """Read one SSE frame (a blank-line-delimited block)
     off the channel's stream."""
     lines = []
     while True:
-        line = conn.fp.readline()
+        line = response.fp.readline()
         if not line:
             raise AssertionError("the channel closed mid-frame")
         if line in (b"\n", b"\r\n"):
@@ -81,15 +82,15 @@ class WakeRouteTests(unittest.TestCase):
                 response.getheader("Content-Type"),
                 "text/event-stream")
             # The retry counsel, then the standing wake.
-            self.assertEqual(_read_frame(conn), "retry: 3000\n")
-            frame = _read_frame(conn)
+            self.assertEqual(_read_frame(response), "retry: 3000\n")
+            frame = _read_frame(response)
             self.assertIn("event: wake", frame)
             data = json.loads(
                 frame.split("data: ", 1)[1].strip())
             self.assertEqual(data, {"generation": 12})
             # A publish lands as the next wake frame.
             hub.publish(13)
-            frame = _read_frame(conn)
+            frame = _read_frame(response)
             self.assertIn("event: wake", frame)
             data = json.loads(
                 frame.split("data: ", 1)[1].strip())
@@ -110,8 +111,8 @@ class WakeRouteTests(unittest.TestCase):
             conn.request("GET", "/wake")
             response = conn.getresponse()
             self.assertEqual(response.status, 200)
-            self.assertEqual(_read_frame(conn), "retry: 3000\n")
-            self.assertEqual(_read_frame(conn), ": heartbeat\n")
+            self.assertEqual(_read_frame(response), "retry: 3000\n")
+            self.assertEqual(_read_frame(response), ": heartbeat\n")
             conn.close()
         finally:
             DomainHandlerReads._WAKE_HEARTBEAT_SECONDS = standing
@@ -125,9 +126,10 @@ class WakeRouteTests(unittest.TestCase):
             conn = http.client.HTTPConnection(
                 "127.0.0.1", httpd.server_address[1], timeout=10)
             conn.request("GET", "/wake")
-            conn.getresponse()
-            self.assertEqual(_read_frame(conn), "retry: 3000\n")
+            response = conn.getresponse()
+            self.assertEqual(_read_frame(response), "retry: 3000\n")
             self.assertEqual(hub.subscriber_count, 1)
+            response.close()
             conn.close()
             # The drop lands at the next publish or
             # heartbeat write against the closed channel;
