@@ -87,6 +87,14 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
         self._write_db = psycopg.connect(
             dsn, application_name="serve-write")
         self._writer = DomainWriter(self._write_db)
+        # The page's wake hub (GR #2687): the refresher's
+        # completed cycles publish their generation here,
+        # and the /wake route's subscribers take the wake
+        # from it — the serve holds the page's push
+        # channel in its own process.
+        from .wake_hub import WakeHub
+
+        self.wake_hub = WakeHub()
         self._refresher_thread: threading.Thread | None = None
         self._sampler_thread: threading.Thread | None = None
 

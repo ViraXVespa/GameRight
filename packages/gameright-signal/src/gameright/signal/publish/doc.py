@@ -95,6 +95,27 @@ with the retirement named, as a signpost, not a store.
   credentialed read stands as it stands: the
   prepared document whole, its marks walked at the
   serve.
+- ``GET /wake`` — the page's push channel (GR #2687):
+  a server-sent-events feed the serve holds open,
+  carrying wakes and nothing else. The serve's one
+  ear already stands on the layer's presentation
+  channel (the refresher's); a refresh that completes
+  whole publishes its generation to the serve's wake
+  hub after its public composition is stored, and
+  each subscriber is handed a wake frame naming that
+  generation — the page answers with its standing
+  conditional re-read of ``/state``. The channel
+  carries no record (a generation number is the whole
+  payload), so it stands public like the state read's
+  public leg, on the page's origin; a heartbeat
+  comment frame stands on it on a slow cadence so the
+  proxies in the path do not idle it out. No second
+  ear stands: a wake struck on the raw notice would
+  race the refresh it announces. Where the channel
+  cannot stand or does not stand, the page's standing
+  conditional poll is its named fallback — the wake
+  is the form, the poll the fallback, and the
+  fallback's condition is the channel's failure.
 - ``GET /pr-verdict?repo=OWNER/REPO&pr=N`` — one PR's
   verdict composed from the read layer at the serve
   (GR #1698, GR #1769): the pull request row's checks, in
