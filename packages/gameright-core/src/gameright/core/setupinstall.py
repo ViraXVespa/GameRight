@@ -42,12 +42,38 @@ installed distribution behind the expected version, or no
 GameRight distribution installed at all (no vacuous pass
 over an empty universe). The command writes nothing; its MCP
 classification is read.
+
+The read-back's second leg is the registry's (GR #2882).
+The version leg judges each distribution's record in
+isolation; nothing in it exercises the command surface the
+install exists to serve — so a doubled environment (two
+copies of one suite distribution standing in different
+trees on one path set: an install's own records beside a
+coupled checkout's, the shape DD #3082's landing met) read
+clean on versions while the registry's load died on the
+duplicate at a handed invocation's last act. The leg
+therefore reads the distribution census — every suite
+distribution's standing records, rooted where each record's
+own provenance puts them — and exercises the registry load
+in this environment. A distribution standing in two trees
+is refused in plain words naming both roots; two records
+rooted in the same tree (an editable install's dist-info
+beside its own tree's egg-info, the coupled venvs' standing
+form) are one package in two metadata forms, stated, not
+failed. The load's own verdict is stated with its command
+count; a load that raises the duplicate fails the leg in
+the raise's own words, and a load that cannot be exercised
+whole for another reason (a provider's third-party
+dependency absent — the deps route's judgement, not this
+one's) is stated as unexercised, never silently passed.
 """
 from __future__ import annotations
 
+import json
 import re
 from importlib import metadata
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 from . import reachability, statustool
 from .found import Found, _root
@@ -200,12 +226,147 @@ def judge(installed: dict[str, str | None], expected: str | None) -> Found:
     return Found(lines=lines, status="PASS", fields=fields)
 
 
+def _record_root(dist) -> Path:
+    """The root one distribution record stands in, read from
+    the record's own provenance: a direct_url names the
+    source the install came from (a local tree's package
+    directory, for the from-a-checkout forms); an egg-info
+    stands in its tree's src directory, so its root is that
+    directory's parent — the package directory the same
+    tree's direct_url names; a plain installed record with
+    neither stands in its environment's site-packages, which
+    is its place. Roots are compared per distribution, so
+    the forms agree across an install's records."""
+    try:
+        raw = dist.read_text("direct_url.json")
+    except Exception:
+        raw = None
+    if raw:
+        try:
+            url = json.loads(raw).get("url", "")
+        except ValueError:
+            url = ""
+        parsed = urlparse(url)
+        if parsed.scheme == "file":
+            return Path(unquote(parsed.path))
+    place = Path(dist.locate_file(""))
+    metadata_dir = getattr(dist, "_path", None)
+    if metadata_dir is not None and str(metadata_dir).endswith(
+        ".egg-info"
+    ):
+        # The egg-info stands in its package's src directory;
+        # the package directory above it is the root the
+        # tree's direct_url records name.
+        return place.parent if place.name == "src" else place
+    return place
+
+
+def _installed_locations() -> dict[str, list[Path]]:
+    """Each suite distribution's standing record roots, in
+    discovery order — every metadata record the environment
+    carries for it, rooted by :func:`_record_root`. The seam
+    the tests plant."""
+    wanted = set(suite_dists())
+    locations: dict[str, list[Path]] = {}
+    for dist in metadata.distributions():
+        name = (dist.metadata["Name"] or "").lower().replace("_", "-")
+        if name not in wanted:
+            continue
+        root = _record_root(dist)
+        if root not in locations.setdefault(name, []):
+            locations[name].append(root)
+    return locations
+
+
+def _load_exercise() -> tuple[int | None, str | None]:
+    """The registry load, exercised in this environment:
+    (the command count, None) when it loads, (None, the
+    raise's words) when it does not. The seam the tests
+    plant."""
+    from .registry import load_registry
+
+    try:
+        registry = load_registry()
+    except Exception as exc:  # the load's refusal is the read
+        return None, f"{type(exc).__name__}: {exc}"
+    return len(registry.commands()), None
+
+
+def judge_registry(
+    census: dict[str, list[Path]],
+    load: tuple[int | None, str | None],
+) -> Found:
+    """Judge the registry leg over the two planted reads:
+    the distribution census and the load exercise. Pure, so
+    the fixtures plant both."""
+    lines: list[str] = []
+    doubled: list[str] = []
+    for dist in suite_dists():
+        roots = census.get(dist, [])
+        if len(roots) > 1:
+            doubled.append(dist)
+            lines.append(
+                f"{dist}: standing in {len(roots)} trees — "
+                + "; ".join(str(root) for root in roots)
+                + ". A handed invocation in this environment "
+                "meets the distribution twice, and the "
+                "registry's load refuses the duplicate — the "
+                "second tree stands on the path beside this "
+                "install (a coupled checkout's copy is the "
+                "standing shape); the path set carries one "
+                "copy, or the install does not stand."
+            )
+        elif roots:
+            lines.append(f"{dist}: standing in one place.")
+    count, error = load
+    fields: dict = {"doubled": len(doubled)}
+    if error is not None and "duplicate command definition" in error:
+        lines.append(
+            "The registry load refuses this environment: "
+            f"{error} — the doubled distribution above is "
+            "its ground; no handed invocation can run here "
+            "until the path set carries one copy."
+        )
+        fields["load"] = "refused-duplicate"
+        return Found(lines=lines, status="FAIL", fields=fields)
+    if doubled:
+        fields["load"] = "doubled"
+        return Found(lines=lines, status="FAIL", fields=fields)
+    if error is not None:
+        lines.append(
+            "The registry load could not be exercised whole "
+            f"in this environment ({error}) — stated, not "
+            "judged here: a provider's own dependencies are "
+            "the deps route's judgement (gameright prove "
+            "deps), and the census above stands clean."
+        )
+        fields["load"] = "unexercised"
+        return Found(lines=lines, status="INFO", fields=fields)
+    lines.append(
+        f"The registry loads whole in this environment: "
+        f"{count} commands, each definition standing once."
+    )
+    fields["load"] = "loaded"
+    fields["commands"] = count
+    return Found(lines=lines, status="PASS", fields=fields)
+
+
 def build_install_check(root: Path, expect: str | None = None) -> Found:
     """The read-back over this environment: resolve the
     expected version, read the installed distributions back,
     and judge the two against each other."""
     expected, source = expected_version(root, expect)
     found = judge(_installed_versions(), expected)
+    registry_found = judge_registry(
+        _installed_locations(), _load_exercise()
+    )
+    found.lines.extend(registry_found.lines)
+    for key, value in registry_found.fields.items():
+        found.fields[f"registry_{key}"] = value
+    if registry_found.status == "FAIL":
+        found.status = "FAIL"
+    elif found.status == "PASS" and registry_found.status == "INFO":
+        found.status = "INFO"
     if expected is not None:
         found.fields["expected_source"] = source
     elif reachability.offline():
