@@ -110,8 +110,9 @@ bar's Desks figure counts the standing set (the open
 rows of kind `desk`), and the scene's desk tier keys
 from the same rows. A desk's **activity** is a read
 over that record, never a second standing: a desk is
-active with work in hand (an open worker under it, or
-an open item it holds), or with its last movement
+active with work in hand (an open worker under it —
+its own root row is the desk itself, not a worker it
+holds — or an open item it holds), or with its last movement
 inside the layer's stale age — the quiet age the page
 already reads. The default picture draws active desks
 only: an inactive desk stands down out of the scene —

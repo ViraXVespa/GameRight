@@ -3914,10 +3914,13 @@ function deskStands(d, ownItems) {
 // A desk standing with work in hand (GR #1436): the
 // drawing's question is settled by existence, above; this
 // is the work question the empty state and its kin ask —
-// a desk counts here on an open worker or an open item it
-// holds, and on nothing else.
+// a desk counts here on an open worker under it or an
+// open item it holds, and on nothing else. Its own root
+// row is the desk itself, not a worker it holds (the
+// activity read as GR #2808 prices it): a desk whose
+// root alone stands open holds no work by that standing.
 function deskHasWork(d, ownItems) {
-  return (d.workers || []).some(w => w.open) ||
+  return (d.workers || []).some(w => w.open && !w.deskRoot) ||
     (ownItems || []).some(itemOpen);
 }
 // A desk's activity, the read the domain life's
@@ -7763,6 +7766,7 @@ function stateToFold(record) {
       items: [], direct: [], last: r.last, shade: r.shade,
       lifecycles: new Map(Object.entries(r.lifecycles || {})),
       open: !!r.open, jobHolder: !!r.jobHolder,
+      deskRoot: !!r.deskRoot,
       readonly: !!r.readonly,
       // The flag stop (GR #1693), read from the record's
       // own field: the stop the worker stands under — its
@@ -8408,6 +8412,16 @@ function domainToRecord(state, data) {
     workers[key] = { key, desk: w.desk_name, name: w.name,
       items: held, direct: [], last, shade: undefined,
       lifecycles: {}, open: true, jobHolder: false,
+      // The desk's own root row, marked as the layer
+      // states it (its kind is the desk's): the root is
+      // the desk itself, not a worker the desk holds —
+      // the activity read (GR #2808) counts a desk's
+      // work in hand without it. A document whose layer
+      // carries no kind field marks no root, and the
+      // read counts every open worker, as it did before
+      // the field landed — the boundary this adapter
+      // states for every layer field it consumes.
+      deskRoot: w.kind === "desk",
       readonly: false,
       flagStop: stop ? { species: stop.species,
         act: stop.act || "", tree: stop.tree || "",

@@ -96,6 +96,12 @@ class SignalingFit37Tests(SignalingFitFixture):
         # set, the drawing states the active part of it.
         page = self._open_document(self._staged())
         try:
+            page.wait_for_function(
+                "() => typeof feedMode !== 'undefined' &&"
+                " feedMode === 'domain' &&"
+                " typeof preparedRecord !== 'undefined' &&"
+                " !!preparedRecord",
+                timeout=15000)
             page.wait_for_selector("#tree [data-node]",
                                    timeout=15000)
             page.wait_for_timeout(700)
@@ -103,9 +109,16 @@ class SignalingFit37Tests(SignalingFitFixture):
               const nodes = [...document.querySelectorAll(
                 '#tree [data-node]')].map(g =>
                 g.getAttribute('data-node'));
+              const stat = [...document.querySelectorAll(
+                '#monitorsrow .mstat')].find(s =>
+                s.querySelector('.mname') &&
+                s.querySelector('.mname').textContent
+                  .trim().toLowerCase() === 'desks');
               return {
                 nodes,
-                desksFigure: lastFeed.state.counts.desks,
+                desksFigure: stat ? parseInt(
+                  stat.querySelector('.mcount').textContent,
+                  10) : null,
               };
             }""")
             self.assertIn("desk:GameRight", facts["nodes"])
@@ -123,11 +136,20 @@ class SignalingFit37Tests(SignalingFitFixture):
         # reachable on the Author's ask.
         page = self._open_document(self._staged())
         try:
+            page.wait_for_function(
+                "() => typeof feedMode !== 'undefined' &&"
+                " feedMode === 'domain' &&"
+                " typeof preparedRecord !== 'undefined' &&"
+                " !!preparedRecord",
+                timeout=15000)
             page.wait_for_selector("#tree [data-node]",
                                    timeout=15000)
             page.wait_for_timeout(700)
             page.click("#settingsbtn")
             page.click("#inactiveswitch")
+            page.wait_for_selector(
+                '#tree [data-node="desk:Marketing"]',
+                timeout=15000)
             page.wait_for_timeout(700)
             nodes = page.evaluate("""() => [...document
               .querySelectorAll('#tree [data-node]')].map(g =>
