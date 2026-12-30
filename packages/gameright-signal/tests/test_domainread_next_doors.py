@@ -2,8 +2,6 @@ from __future__ import annotations
 from domainreadkit import *  # noqa: F401,F403
 import unittest
 from gameright.signal import domainread  # noqa: E402
-from gameright.signal.publish.page_shape import (  # noqa: E402
-    project_public_state)
 
 
 class DomainReadDoorsShapeTests(unittest.TestCase):
@@ -120,17 +118,15 @@ class DomainReadPostgres_part15:
         panel = domainread.read_panel(db, "doors")
         self.assertEqual([r["door"] for r in panel], ["signal.page"])
 
-        # The public projection — the page's own read
-        # of the state — carries the member and the
-        # field through its whitelist.
-        public = project_public_state({
-            "state": drawn["state"],
-            "presentation": drawn["presentation"]})
-        self.assertEqual(len(public["state"]["doors"]), 1)
+        # The page's binding read (GR #2776) carries
+        # the worker rows with their stated doors —
+        # the scene binding's columns name the field —
+        # and no doors member stands among the
+        # bindings: the page draws no door axis, so
+        # no view carries it to the page.
+        page = domainread.read_page_state(db)
+        page_workers = {
+            w["name"]: w for w in page["state"]["workers"]}
         self.assertEqual(
-            public["state"]["doors"][0]["jobs"],
-            ["ViraXVespa/GameRight#1767"])
-        public_workers = {
-            w["name"]: w for w in public["state"]["workers"]}
-        self.assertEqual(
-            public_workers["gr-1767-read-seat"]["door"], "signal.page")
+            page_workers["gr-1767-read-seat"]["door"], "signal.page")
+        self.assertNotIn("doors", page["state"])

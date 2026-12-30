@@ -288,3 +288,42 @@ Read when: signal — The pieces: the Surface Monitor's store shapes, the Muse d
   design statement about a surface's store cites the
   live read it was proved against; this one cites the
   census above.
+
+## Open questions standing over these stores (GR #1760)
+
+The locked design's open questions stand named here,
+where a builder of these stores reads — open, not
+resolved by any build's momentum; a build that
+reaches one stops and surfaces it, and the question
+is answered as a design act. Their standing record
+is `design/signal-open-questions-of-the-locked-design.md`;
+this section carries the three that stand over the
+stores themselves.
+
+1. **The raw intake.** Does an ingress need a raw
+   landing row before domain writes — a slim intake
+   table holding the webhook and emit payloads as
+   received, processed into domain rows and pruned —
+   as a debugging surface? It is the one place an
+   append-shaped table survives the design's
+   scrutiny, as staging, not record. The design
+   takes no position; whether the debugging value
+   pays for the table stands undecided.
+2. **History retention.** The history twins and the
+   samples grow without bound as designed. The
+   design needs a stated retention — or
+   partitioning — per table, set by how far back
+   tracing actually reaches. No retention stands
+   stated. The question is load-bearing now, not
+   theoretical: the host-load series (GR #2788)
+   writes its `host_samples` rows at a 60-second
+   cadence — 1,440 rows a day, growing against this
+   unanswered question — and every sampler and
+   history twin stands under the same standing.
+3. **Logical decoding.** No current consumer needs
+   a durable external feed. If one appears — an
+   outside subscriber who must not miss changes
+   while offline — logical decoding, a replication
+   slot over the write-ahead log, is the mechanism,
+   adopted then, with its WAL-retention monitoring.
+   It is not carried speculatively now.

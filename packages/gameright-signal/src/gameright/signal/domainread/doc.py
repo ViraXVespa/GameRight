@@ -86,27 +86,36 @@ the write side lands on the row, judged with the
 house's green vocabulary). Every one of them answers
 from this layer alone: no journal, no projection.
 
-One maintained projection stands in the layer
-(GR #2420, slice 3): ``presentation_public_state``,
-the public document composed at refresh. It is the
-exception that proves the census's rule — its
-content is composed in the serve's Python, because
-the page's projection and the privacy marks pass are
-Python forms no view definition carries — so the
-refresh maintains it as a stored document beside
-``presentation_state``: :func:`store_public_state`
-stands each whole refresh's composition in it,
-under the generation it was composed from, and
-:func:`read_public_state` is the serve's public
-read: that row and a send. Beside it stands the
-layer's privacy marks record (GR #2580):
-``presentation_privacy_marks``, the marked set as
-the layer's own data — written by the derivation,
-replaced whole at each derivation, and read by
-every composer at compose time through
-:func:`read_layer_marks` and :func:`store_layer_marks`,
-so the composition's censorship is the layer's,
-never the composing serve's own standing.
+The page's read stands on the same principle
+(GR #2776, the Author's words of 2026-12-29:
+"Like... The models for your View Models should
+be the db itself."): no composed document
+re-models the layer for the page. Each picture
+the page draws binds a view — the standing views
+where their shape is already the picture's, and
+the page's binding views (``panel_views_page``)
+where a picture needs a shape the layer did not
+yet carry: its columns named in the definition,
+its bound the definition's (a current window,
+never the history). The views stand on the
+prepared panels, and :func:`read_page_state`
+places their rows under the serve's public
+answer untouched. The maintained projection
+this replaces — a public document composed in
+Python at each refresh and stored for the read
+(GR #2420, slice 3) — stands retired whole: its
+table is dropped by the apply, and no second
+generation stands beside the bindings. The
+privacy marks pass moved to the read with it:
+the serve's public leg reads the layer's marks
+record at read time through
+:func:`read_layer_marks` (written by the
+derivation through :func:`store_layer_marks`,
+replaced whole at each derivation), so the
+censorship is the layer's, never the answering
+serve's own standing — and where no record
+stands the public read refuses by name rather
+than answer uncensored.
 
 The history window (GR #2420, slice 4) stands on
 the two views behind the issues and pull-request

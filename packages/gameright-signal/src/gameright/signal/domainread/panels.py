@@ -5,9 +5,10 @@ from .panel_views_board import _PANEL_VIEW_PART_1
 from .panel_views_work import _PANEL_VIEW_PART_2
 from .panel_views_status import _PANEL_VIEW_PART_3
 from .panel_views_verification import _PANEL_VIEW_PART_4
+from .panel_views_page import _PANEL_VIEW_PART_5
 
 
-_PANEL_VIEWS: tuple[tuple[str, str], ...] = _PANEL_VIEW_PART_0 + _PANEL_VIEW_PART_1 + _PANEL_VIEW_PART_2 + _PANEL_VIEW_PART_3 + _PANEL_VIEW_PART_4
+_PANEL_VIEWS: tuple[tuple[str, str], ...] = _PANEL_VIEW_PART_0 + _PANEL_VIEW_PART_1 + _PANEL_VIEW_PART_2 + _PANEL_VIEW_PART_3 + _PANEL_VIEW_PART_4 + _PANEL_VIEW_PART_5
 
 
 #: The one-read composition: the whole standing state
@@ -105,24 +106,16 @@ _REFRESH_TABLE = """CREATE TABLE IF NOT EXISTS presentation_refreshes (
 )"""
 
 
-#: The public document's table (GR #2420, slice 3):
-#: the maintained projection — one row, keyed as the
-#: composed state's row is keyed, holding the public
-#: document the refresh composed from the standing
-#: document, and the generation it was composed from.
-#: A plain table, not a materialized view: its content
-#: is composed in Python (the projection and the marks
-#: pass are Python forms), and the refresh maintains
-#: it in its own cycle — the maintained-projection
-#: form the course's research names, the outbox
-#: pattern turned inward. The serve's public read is
-#: this row and a send.
-_PUBLIC_STATE_TABLE = """CREATE TABLE IF NOT EXISTS presentation_public_state (
-    panel TEXT PRIMARY KEY,
-    generation BIGINT NOT NULL,
-    document JSONB NOT NULL,
-    composed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
-)"""
+#: The retired public document's table (GR #2420,
+#: slice 3; retired by GR #2776): the maintained
+#: projection the refresh composed in Python. Under
+#: the ViewModel principle the page's views bind the
+#: layer's own views, and no composed document stands
+#: — the apply drops the table where it stands, so
+#: the crossing leaves no second generation behind.
+_DROP_PUBLIC_STATE_TABLE = (
+    "DROP TABLE IF EXISTS presentation_public_state"
+)
 
 
 #: The layer's privacy marks record (GR #2580): the
@@ -305,6 +298,29 @@ _PANELS_BEHIND_STANDING_VIEWS: tuple[str, ...] = (
 )
 
 
+#: The page's binding views (GR #2776): each
+#: stands on a prepared panel, so their acts stand
+#: after every panel's act — behind the panels the
+#: bindings read, which is every tier above — and
+#: before the one-read composition, whose member
+#: set they do not join: the composition is the
+#: signed read's prepared state, and the bindings
+#: are the page's, read live at the page's read.
+_PAGE_BINDING_VIEWS: tuple[str, ...] = (
+    "standing_scene_workers",
+    "standing_worker_extent",
+    "standing_board_issues",
+    "standing_board_pull_requests",
+    "standing_open_flag_stops",
+    "standing_queue_lanes",
+    "standing_work_window",
+    "standing_condition_kinds",
+    "standing_conditions_window",
+    "standing_correction_kinds",
+    "standing_corrections_window",
+)
+
+
 #: The read layer's acts, in standing order: the
 #: notification machinery, the refresh's record,
 #: the panel views — the current set standing
@@ -351,12 +367,13 @@ _PANELS_BEHIND_STANDING_VIEWS: tuple[str, ...] = (
 READ_ACTS: tuple[tuple[str, ...], ...] = (
     ((_NOTIFY_FUNCTION,),)
     + tuple((_notify_trigger(table),) for table in NOTIFIED_TABLES)
-    + ((_REFRESH_TABLE, _PUBLIC_STATE_TABLE, _MARKS_TABLE),)
+    + ((_REFRESH_TABLE, _DROP_PUBLIC_STATE_TABLE, _MARKS_TABLE),)
     + tuple(
         (sql,)
         for name, sql in _PANEL_VIEWS
         if name not in _PANEL_STANDING_VIEWS
         and name not in _PANEL_STANDING_VIEWS_ON_PREPARED
+        and name not in _PAGE_BINDING_VIEWS
     )
     + tuple(
         _panel_act(name, source, key)
@@ -386,6 +403,11 @@ READ_ACTS: tuple[tuple[str, ...], ...] = (
         _panel_act(name, source, key)
         for name, source, key in PANELS
         if name in _PANELS_BEHIND_STANDING_VIEWS
+    )
+    + tuple(
+        (sql,)
+        for name, sql in _PANEL_VIEWS
+        if name in _PAGE_BINDING_VIEWS
     )
     + ((STANDING_STATE_VIEW,),)
     + tuple(

@@ -26,16 +26,35 @@ class DomainServeReads:
         finally:
             db.close()
 
-    def read_public_state(self) -> dict | None:
-        """The composed public document, from the read
-        layer alone (domainread.read_public_state) —
-        the public /state leg's one row (GR #2420,
-        slice 3), or None while no composition stands."""
+    def read_page_state(self) -> dict:
+        """The page's state, from the read layer's
+        bindings alone (domainread.read_page_state,
+        GR #2776): the views the page's pictures
+        bind, read at the read's moment — no
+        composed document stands between the layer
+        and the page."""
         from .. import domainread
 
         db = self._connect()
         try:
-            return domainread.read_public_state(db)
+            return domainread.read_page_state(db)
+        finally:
+            db.close()
+
+    def layer_marks(self):
+        """The layer's privacy marks record (GR
+        #2580), read at the read's moment through
+        the read layer (domainread.read_layer_marks):
+        the (marks, read_at) pair, or None where no
+        record stands. The public leg censors under
+        the layer's record, as the retired composer
+        did at compose time — the censorship is the
+        layer's, never this serve's own standing."""
+        from .. import domainread
+
+        db = self._connect()
+        try:
+            return domainread.read_layer_marks(db)
         finally:
             db.close()
 

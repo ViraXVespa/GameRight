@@ -8509,7 +8509,7 @@ function domainToRecord(state, data) {
   const jobs = {};
   let tenant = null;
   const staged = [];
-  for (const q of (state.resources && state.resources.queue) || []) {
+  for (const q of state.queue || []) {
     if (q.queue !== "gpu") continue;
     const job = { title: q.worker_name || q.kind ||
         ("queue entry " + q.id),
@@ -8620,7 +8620,14 @@ function domainToRecord(state, data) {
         : Object.keys(desks).length },
     triggers: { fired, webhooks: {}, reported: null,
       rows: standingRows },
-    figures: state.figures || {},
+    // The figures bind the layer's figures view as
+    // its rows stand (GR #2776): the fold builds the
+    // figure map from the rows — the binding's own
+    // conversion, in the page, over the db's shape.
+    figures: Array.isArray(state.figures)
+      ? Object.fromEntries(state.figures.map(
+          f => [f.flag, f.hits]))
+      : (state.figures || {}),
     // The monitors' series, as the serve states it
     // (GR #1818, the truth pass): the answer carries
     // the series read from the layer's samples table —
@@ -9391,7 +9398,7 @@ function renderWorkPrepared(now) {
   for (const p of s.pull_requests) {
     if (p.state === "open") openPrs += 1;
   }
-  for (const q of (s.resources || {}).queue || []) {
+  for (const q of s.queue || []) {
     if (q.state === "started") started += 1;
     if (q.state === "queued") queued += 1;
   }
@@ -9477,41 +9484,59 @@ function renderWorkPrepared(now) {
   }
   // The noticing (GR #1822): the reconciler's conditions
   // as standing state, in the same grammar as the work
-  // above — each standing instance named with its
-  // ground, and the reconciler's corrections beside
-  // them as counts by class with their recent grounds.
-  // The section binds the prepared document's members
-  // and derives nothing of its own; a document without
-  // the members states the case in plain words.
+  // above — each kind stated with its standing count,
+  // its window's instances named with their grounds,
+  // and the reconciler's corrections beside them as
+  // counts by class with their recent grounds. The
+  // section binds the layer's own views (GR #2776):
+  // the kinds view states how many stand of each
+  // kind, the window view names the newest instances
+  // its definition bounds, and a kind standing past
+  // its window states the remainder as a count — the
+  // full set stands behind the signed read. A state
+  // without the members states the case in plain words.
   children.push(el("div", "tileshead", "The noticing"));
-  if (Array.isArray(s.conditions) && Array.isArray(s.corrections)) {
-    if (!s.conditions.length) {
+  if (Array.isArray(s.condition_kinds) &&
+      Array.isArray(s.conditions)) {
+    if (!s.condition_kinds.length) {
       children.push(el("div", "tilesempty",
         "No condition stands — nothing the reconciler " +
         "watches for is standing."));
     } else {
-      const list = el("ul", "pwork");
-      for (const c of s.conditions) {
-        const li = el("li", null);
-        li.appendChild(el("span", "pwname", c.condition));
-        li.appendChild(document.createTextNode(" · "));
-        li.appendChild(el("span", "pwitem",
-          c.key + " — " + c.ground));
-        list.appendChild(li);
+      const kinds = s.condition_kinds.slice().sort(
+        (a, b) => b.standing - a.standing);
+      for (const k of kinds) {
+        children.push(el("div", "pdesk",
+          k.standing + " standing · " + k.condition));
+        const rows = s.conditions.filter(
+          c => c.condition === k.condition);
+        const list = el("ul", "pwork");
+        for (const c of rows) {
+          const li = el("li", null);
+          li.appendChild(el("span", "pwname", c.condition));
+          li.appendChild(document.createTextNode(" · "));
+          li.appendChild(el("span", "pwitem",
+            c.key + " — " + c.ground));
+          list.appendChild(li);
+        }
+        children.push(list);
+        if (k.standing > rows.length) {
+          children.push(el("div", "tilesempty",
+            "… and " + (k.standing - rows.length) +
+            " more standing — the window names the " +
+            "newest; the full set stands behind the " +
+            "signed read."));
+        }
       }
-      children.push(list);
     }
-    if (s.corrections.length) {
-      const counts = new Map();
-      for (const c of s.corrections) {
-        counts.set(c.kind, (counts.get(c.kind) || 0) + 1);
-      }
-      const line = [...counts.entries()]
-        .map(([k, n]) => n + " " + k).join(" · ");
+    if (Array.isArray(s.correction_kinds) &&
+        s.correction_kinds.length) {
+      const line = s.correction_kinds
+        .map(c => c.standing + " " + c.kind).join(" · ");
       children.push(el("div", "pdesk",
         "Corrections standing in the record — " + line));
       const list = el("ul", "pwork");
-      for (const c of s.corrections.slice(0, 5)) {
+      for (const c of s.corrections || []) {
         const li = el("li", null);
         li.appendChild(el("span", "pwname", c.kind));
         li.appendChild(document.createTextNode(" · "));
@@ -9535,9 +9560,10 @@ function renderWorkPrepared(now) {
 // rows the settled design names as this tab's source,
 // which the layer carries since GR #1786: the
 // standing_work_records view states the finished Job
-// rows, each carrying its completion moment, and
-// standing_state carries them as the member this tab
-// reads. A state document without the member leaves
+// rows, each carrying its completion moment, and the
+// page binds its window view (GR #2776: the newest
+// hundred, the bound the view's definition carries)
+// as the member this tab reads. A state document without the member leaves
 // the tab stating the case in plain words rather than
 // reading completed work off rows that are not there.
 // Filtering narrows the

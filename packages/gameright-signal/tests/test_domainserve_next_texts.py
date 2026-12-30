@@ -12,7 +12,8 @@ class DomainServePostgres_part_next_texts:
     signal-livestream-mode.md): the read sets nothing
     and stores nothing, off means the answer carries
     no texts member at all, and the public leg — the
-    stored projection, its member list closed — never
+    bindings' member list, closed by their definitions
+    (GR #2776) — never
     carries the bodies, whatever the read names."""
 
     def _receive_and_stand(self):
@@ -71,16 +72,11 @@ class DomainServePostgres_part_next_texts:
             self.assertNotIn("texts", answer)
 
     def test_the_public_leg_never_carries_the_texts(self):
-        from gameright.signal.publish.domain_serve_health import (
-            PublicDocumentComposer)
-
         self._receive_and_stand()
-        # The refresh's own composition, in the serve
-        # loop's form: the stored public document the
-        # public leg answers from.
-        PublicDocumentComposer().compose(
-            self.db, {"deferred": False})
-        self.db.commit()
+        # The public leg answers from the read layer's
+        # bindings (GR #2776): its member list is the
+        # views', closed by their definitions, and no
+        # texts member stands among them.
         status, answer = self._request("GET", "/state?livestream=on")
         self.assertEqual(status, 200)
         self.assertNotIn("texts", answer)
