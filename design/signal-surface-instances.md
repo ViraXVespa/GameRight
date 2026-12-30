@@ -195,9 +195,15 @@ desk stays its type's binding — the relation stands
 beside the row's desk, not in its place. The relation is
 configuration: it stands across revocation, and routes
 nothing while its subject stands unenrolled. A surface
-with no relation row reads exactly as every standing
-surface reads today; the scoping below is the
-relation's, and no one else's.
+with no relation row stands standalone, and standalone
+carries no communication (the settlement below): the
+scoping below is the relation's, and outside a relation
+no traffic passes at all. (This passage's earlier form —
+a surface with no relation row reading exactly as every
+standing surface reads today, the build adding no gate
+to their routes — was GR #2795's build assumption
+carried as design prose; the Author's settlement of
+2026-12-30 corrects it, and it does not stand.)
 
 **What the modes mean for communication** (the Author's
 declaration, 2026-12-29):
@@ -247,6 +253,29 @@ existence alone:
   one of the two modes. Standalone is the default
   standing, not a lesser one: the chain's surfaces meet
   through pairings, or they do not meet.
+
+**The standalone settlement** (the Author, 2026-12-30,
+settling GR #2847 in her words):
+
+> "So, in desk or co-orchestrator mode, you should be
+> able to communicate as sepecified. Outside of that,
+> no communication happens. That includes sending
+> messages. A sent message to an unpaired surface
+> should return an error to the sender and nothing
+> should be written." ("sepecified" as transmitted —
+> read specified.)
+
+In the settlement's terms: communication stands inside
+a desk or co-orchestrator pairing, as specified above;
+outside a pairing, no communication happens, sending
+included — a send to an unpaired surface returns an
+error to the sender, and nothing is written: no
+delivery row stands. No house exception stands in her
+words: the clause binds the house's own surfaces as it
+binds any surface. The build that carries it (the
+pairing population standing as data first, then the
+write's gate, then the specimen) stands filed beside
+GR #2847 under GR #2709.
 
 The work surface below states the boundary every mode
 shares at its outer edge — no paired surface reaches
