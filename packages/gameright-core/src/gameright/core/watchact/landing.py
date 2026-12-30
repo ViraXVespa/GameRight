@@ -49,13 +49,20 @@ only eye):
   GitHub has computed the merge and found it
   takeable. Any other word refuses, naming the word.
 - **No cure standing.** No reviewer's standing
-  decision is a change request, and neither of the
+  decision is a change request, neither of the
   sweep's labels stands on the PR — the block label
   and the cure label, read from the sweep's own
   settings file in the PR's repo at act time, never
-  restated here. A hold stated only in prose is not
-  a cure this act can read; the design record states
-  that limit rather than pretending past it.
+  restated here — and no composition refusal stands
+  on the PR's face for the standing head (GR
+  #2884): the composition act's refusal is a cure
+  standing in the machinery's own form, its
+  statement marker-headed and naming the head it
+  refused, read through the act's face read — not
+  prose a hold hides in. A hold stated only in
+  prose is not a cure this act can read; the
+  design record states that limit rather than
+  pretending past it.
 
 The emergency mark is read for the record, not as a
 gate: a card the PR names on its ``Refs``/``Closes``
@@ -143,6 +150,34 @@ def standing_changes_requested(reviews: list[dict]) -> bool:
     return "CHANGES_REQUESTED" in latest.values()
 
 
+#: The composition act's refusal statement, as it
+#: stands on a pull request's face (DD #3095's
+#: statement head, in .compose's form): the head it
+#: names is the pre-composition head it refused —
+#: the head the branch still stands at, nothing
+#: having been pushed.
+_COMPOSITION_REFUSAL = re.compile(
+    r"Composition act \(DD #3095\) — head (\S+) at tip "
+    r"\S+: the act refuses\.")
+
+
+def composition_refusal_head(bodies: list) -> str:
+    """The head a standing composition refusal names,
+    read from a pull request's face statements (GR
+    #2884): the refusal is a cure standing in the
+    machinery's own form, and the landing act reads
+    it as one — a refusal naming the standing head
+    holds that head's landing; a refusal naming an
+    older head was answered by the head's movement
+    and stands as history. Returns the named head,
+    or "" where no composition refusal stands."""
+    for body in bodies or []:
+        match = _COMPOSITION_REFUSAL.search(str(body or ""))
+        if match:
+            return match.group(1)
+    return ""
+
+
 def judge_landing(facts: dict) -> dict:
     """The landing judgment, pure over the board's
     facts: ``{land, reason, mark_card, legs}``. The
@@ -208,6 +243,11 @@ def judge_landing(facts: dict) -> dict:
         legs["mergeable_state"] = word
         return fail("mergeable-state")
     legs["mergeable"] = word
+    if facts.get("composition_refused"):
+        legs["composition_refusal"] = \
+            "a composition refusal stands on the PR's " \
+            "face for the standing head"
+        return fail("composition-refused")
     if facts.get("changes_requested"):
         return fail("changes-requested")
     sweep = facts.get("sweep_labels") or {}
@@ -246,7 +286,8 @@ def statement(facts: dict, outcome: dict) -> str:
         f"- mergeable: {legs.get('mergeable', '')}",
         "- no cure standing: no reviewer's standing decision is "
         "a change request; neither of the sweep's labels stands "
-        "on the PR",
+        "on the PR; no composition refusal stands on the PR's "
+        "face for this head",
         "",
         "Landed as a standing act in the same act as this "
         "statement — every settled-green PR resolves as "
@@ -333,6 +374,14 @@ def refusal(facts: dict, outcome: dict) -> str:
         "changes-requested": "a reviewer's standing decision is "
                              "a change request — a cure stands "
                              "outstanding on this PR",
+        "composition-refused": "a composition refusal stands "
+                               "on this PR for the standing "
+                               "head — the composition act "
+                               "refused this head and disarmed "
+                               "its auto-merge; the landing "
+                               "stands held until the cure "
+                               "lands on the branch and a "
+                               "hand re-arms (GR #2884)",
         "blocked-label": f"the sweep's block label "
                          f"({legs.get('label')}) stands on the PR",
         "cure-label": f"the sweep's cure label "

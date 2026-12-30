@@ -105,6 +105,45 @@ def default_record(repo: str, pr: int, text: str) -> bool:
     return bool(posted.get("id"))
 
 
+_DISARM_QUERY = (
+    "mutation($id: ID!) { disablePullRequestAutoMerge"
+    "(input: {pullRequestId: $id})"
+    " { pullRequest { number } } }")
+
+
+def default_disarm(repo: str, pr: int):
+    """Disarm the pull request's auto-merge (GR
+    #2884): the refusal's hold on the platform's own
+    landing hand, taken in the refusal's act through
+    the caller's GitHub access — the platform's
+    disable-auto-merge mutation, in the arming's own
+    form (openboard's arm, reversed), over the pull
+    request's node identity read from the board in
+    the same act, and read back: a disarm that does
+    not stand read back is not a disarm. Returns
+    (disarmed, detail) in the arming's form — the
+    caller carries a failure in the open: the
+    refusal stands posted either way, and its text
+    states the hold only where the disarm stands."""
+    pr_obj = _gh_json(f"repos/{repo}/pulls/{int(pr)}")
+    node_id = str(pr_obj.get("node_id") or "")
+    if not node_id:
+        return False, ("the pull request read carries "
+                       "no node identity — the disarm "
+                       "cannot be addressed")
+    try:
+        _gh_json("graphql", method="POST",
+                 fields={"query": _DISARM_QUERY,
+                         "id": node_id})
+    except RuntimeError as exc:
+        return False, str(exc)
+    obj = _gh_json(f"repos/{repo}/pulls/{int(pr)}")
+    if not obj.get("auto_merge"):
+        return True, ""
+    return False, ("the disarm does not stand on "
+                   "the read-back")
+
+
 def _git(checkout, *args: str) -> tuple[int, str, str]:
     proc = subprocess.run(
         ["git", "-C", str(checkout), *args],

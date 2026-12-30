@@ -85,6 +85,20 @@ not stand in the act's checkout refuses under its
 own ground, never as a merge conflict: no merge was
 attempted over it.
 
+A refusal holds the landing it names (GR #2884):
+in the refusal's own act the act disarms the PR's
+auto-merge, so the platform's hand cannot take the
+refused head, and the house's landing act reads
+the standing refusal as a cure standing and stands
+down on it — the refusal is a gate, not advisory
+text, and its statement states the hold as it
+stands (a disarm that itself refuses leaves the
+refusal advisory against the platform's hand,
+named in its own text). The cure's signal is a
+hand's re-arm once the cure stands on the branch;
+the moved head re-fires the act in the ordinary
+course.
+
 The act's limit stands stated, as the landing act's
 does: the consumer's crank record is a cycle's
 memory, and a ground the act answered by standing
@@ -193,12 +207,45 @@ def refusal(facts: dict, outcome: dict) -> str:
     """The refusal's statement on the PR's face: the
     ground that held, stated once per standing ground
     — the exception's signal, the point where a hand
-    is genuinely needed. Nothing was pushed."""
+    is genuinely needed. Nothing was pushed.
+
+    The refusal holds the landing (GR #2884): where
+    the act's disarm stands, the statement says so —
+    the pull request's auto-merge was disarmed in
+    the refusal's own act, so neither the platform's
+    hand nor the house's landing act (which reads
+    this refusal as a cure standing) takes the PR
+    while the refusal stands; where the disarm does
+    not stand, the statement says that instead, in
+    the open — the refusal then stands advisory
+    against the platform's hand, never dressed as a
+    gate it is not."""
     lines = [
         f"**{STATEMENT_HEAD} — head {facts.get('pre_head', '')} "
         f"at tip {facts.get('tip_sha', '')}: the act refuses.**",
         "",
         f"- the ground: {outcome.get('ground', outcome['reason'])}",
+    ]
+    if outcome.get("disarmed"):
+        lines += [
+            "- the hold: the act has disarmed this pull "
+            "request's auto-merge in the refusal's own "
+            "act — the landing stands held while this "
+            "refusal stands. The cure is the work's own "
+            "act on the branch; a hand re-arms once the "
+            "cure stands, and the re-arm is the cure's "
+            "signal (GR #2884).",
+        ]
+    elif "disarm_error" in outcome:
+        lines += [
+            "- the hold attempted and refused: the act "
+            "could not disarm this pull request's "
+            f"auto-merge ({outcome.get('disarm_error', '')}) "
+            "— this refusal stands advisory against the "
+            "platform's auto-merge, not as its gate "
+            "(GR #2884).",
+        ]
+    lines += [
         "",
         "Nothing was pushed — the branch stands at its "
         "pre-composition head, and main carries no residue. "

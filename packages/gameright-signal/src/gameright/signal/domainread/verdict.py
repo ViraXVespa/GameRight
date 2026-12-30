@@ -255,7 +255,13 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
     failing runs; every run settled green is ``green``.
     The row's own facts (its state, its head, the
     worker holding it) ride the answer as they stand,
-    and the answer carries the standing output form's
+    and its draft and armed standings ride with them
+    (GR #2884: the arming the write leg has landed
+    since GR #2534, stated here so a desk's read of
+    a pull request names its arming beside its
+    verdict — in the answer and in ``fields``, the
+    member the serve form carries), and the answer
+    carries the standing output form's
     members beside them — ``status`` (PASS only on
     green), the judged checks' ``table``, ``reasons``
     (the failing runs' reasons as their facts state
@@ -273,7 +279,7 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         db,
         """
         SELECT p.id, p.state, p.head, p.title, p.checks,
-               p.opened_at, p.updated_at,
+               p.opened_at, p.updated_at, p.draft, p.armed,
                w.name AS worker_name
         FROM pull_requests p
         JOIN repositories r ON r.id = p.repository_id
@@ -291,7 +297,8 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "number": number,
             "table": [],
             "reasons": [],
-            "fields": {"state": "unknown"},
+            "fields": {"state": "unknown", "armed": None,
+                       "draft": None},
             "lines": [
                 f"PR verify: no verdict derived for {ref} — "
                 "the read layer holds no row for it."
@@ -328,6 +335,8 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "head": row["head"],
             "title": row["title"],
             "worker": row["worker_name"],
+            "armed": row["armed"],
+            "draft": row["draft"],
             # The row's own standing moments (GR
             # #2535): the lag judgement reads its
             # evidence off the answer, as the
@@ -344,6 +353,8 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "table": [],
             "fields": {"state": "unknown",
                        "pr_state": row["state"],
+                       "armed": row["armed"],
+                       "draft": row["draft"],
                        "merged": row["state"] == "merged"},
             "lines": [
                 f"PR verify: no verdict derived for {ref} — "
@@ -455,6 +466,8 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         "head": row["head"],
         "title": row["title"],
         "worker": row["worker_name"],
+        "armed": row["armed"],
+        "draft": row["draft"],
         "checks": runs,
         "pending": pending,
         "failing": failing,
@@ -463,6 +476,8 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
         "fields": {
             "state": verdict,
             "pr_state": row["state"],
+            "armed": row["armed"],
+            "draft": row["draft"],
             "merged": row["state"] == "merged",
             "checks": len(runs),
             "pending": len(pending),

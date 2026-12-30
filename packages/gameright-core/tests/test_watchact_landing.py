@@ -169,6 +169,17 @@ class JudgeTests(unittest.TestCase):
             _facts(changes_requested=True))
         self.assertEqual(outcome["reason"], "changes-requested")
 
+    def test_a_standing_composition_refusal_refuses(self):
+        # GR #2884: the composition refusal standing
+        # for the head is a cure standing the
+        # judgment reads beside the reviewer's.
+        outcome = landing.judge_landing(
+            _facts(composition_refused=True))
+        self.assertEqual(outcome["reason"],
+                         "composition-refused")
+        self.assertIn("composition refusal",
+                      outcome["legs"]["composition_refusal"])
+
     def test_the_sweeps_block_label_refuses(self):
         outcome = landing.judge_landing(
             _facts(labels=["ci-suppressed"]))
@@ -225,6 +236,44 @@ class ActTests(unittest.TestCase):
         self.assertEqual(calls["merges"],
                          [("ViraXVespa/GameRight", 2200, "abc123")])
         self.assertEqual(events[0]["transition"], "standing-landing")
+
+    def test_a_composition_refusal_on_the_face_holds(self):
+        # GR #2884's PR #3171 specimen, the house's
+        # hand: the composition refusal stands on the
+        # face naming the standing head — the landing
+        # act stands down on it and states its own
+        # refusal; nothing merges.
+        refusal = ("**Composition act (DD #3095) — head "
+                   "abc123 at tip cafe1234: the act "
+                   "refuses.**")
+        calls, board, record, merge, face = self._seams(
+            _facts(), face_bodies=(refusal,))
+        events, outcome = landingact.run_land(
+            {}, self._entry(), board=board, record=record,
+            merge=merge, face=face)
+        self.assertEqual(outcome["reason"],
+                         "composition-refused")
+        self.assertEqual(calls["merges"], [])
+        self.assertEqual(len(calls["records"]), 1)
+        self.assertIn("a composition refusal stands",
+                      calls["records"][0])
+
+    def test_a_composition_refusal_for_an_old_head_lands(self):
+        # The cure moved the head: the refusal names
+        # the head it refused, which no longer
+        # stands — the landing proceeds.
+        refusal = ("**Composition act (DD #3095) — head "
+                   "old999 at tip cafe1234: the act "
+                   "refuses.**")
+        calls, board, record, merge, face = self._seams(
+            _facts(), face_bodies=(refusal,))
+        events, outcome = landingact.run_land(
+            {}, self._entry(), board=board, record=record,
+            merge=merge, face=face)
+        self.assertTrue(outcome["acted"])
+        self.assertEqual(
+            calls["merges"],
+            [("ViraXVespa/GameRight", 2200, "abc123")])
 
     def test_a_stated_head_is_not_acted_twice(self):
         stated = ("**Standing landing act (issue #2188) — "
