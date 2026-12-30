@@ -24,3 +24,4 @@ components:
   doors:
     when: [README.md, ROADMAP.md, CONVENTIONS.md, docs/README.md]
 change-base: origin/main
+enabled: false

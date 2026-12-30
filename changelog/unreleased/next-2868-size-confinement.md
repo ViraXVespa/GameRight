@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: changed
+
+Size checks stand confined to the weekly consolidation act (the Author's ruling, 2026-12-30: "There shouldn't be any size checks outside of the weekly sweeps."). The three size ruleset pieces — file-cap, docs-size, script-cap — carry enabled: false in their design facts, so the prove umbrella's selection no longer names them in any course; the local cheap gates' charge (the packaged protocol template and the two-halves design) names the cheap half as changelog, guards, and floor, with no size gate; the landing record's size item reads "Size: nothing"; the size-sweep skill's charters are the weekly act's pass or a hand charter, its trigger form struck; and the design's standing text states the confinement whole — a PR's course carries tracking and measurement only, and the judging office the size legs held moves into PostgreSQL as automatic machinery, stated on GR #2868. The standalone judges keep their powers where the weekly act invokes them directly.
