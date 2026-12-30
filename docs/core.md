@@ -19,7 +19,7 @@ What core carries:
   definitions. Core discovers its command providers
   through the `gameright.commands` entry-point group — each
   installed toolset registers itself the same way a third-party
-  toolset would, and core never imports a toolset. The surface
+  toolset would, and core never requires a toolset. The surface
   you get is exactly the toolsets you installed.
 - The **tool contract kit**: bounded stdout, the
   machine-readable `RESULT` line every command ends with, and

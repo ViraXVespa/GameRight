@@ -8,7 +8,7 @@ The core platform is the layer every toolset stands on. It ships the `gameright`
 
 ## Core invariants
 
-- **Core never imports a toolset.** Each installed toolset registers its commands through the `gameright.commands` entry-point group, exactly as a third-party toolset would. The surface an install serves is exactly the toolsets it installed — signal is the standing specimen: an install without it simply omits the `signal` group.
+- **Core never requires a toolset.** Each installed toolset registers its commands through the `gameright.commands` entry-point group, exactly as a third-party toolset would. The surface an install serves is exactly the toolsets it installed — signal is the standing specimen: an install without it simply omits the `signal` group.
 - **Define once, serve everywhere.** A command is defined exactly once in its package; the CLI parser, the MCP tool list, the catalog, and the job index are all generated from those definitions, never hand-kept.
 - **What everything requires lives in core.** The changelog mechanics stand in core by the standing ruling, though the `doc` group serves the command; the same rule places the registry, the contract kit, and the shared lookups here.
 - **Bounded output, whole record.** Every command ends with the machine-readable `RESULT` line and the exit-code convention; a body that exceeds the stdout budget is kept whole in the output store and the caller is served the bounded form with the route to the whole.
@@ -29,3 +29,5 @@ The core platform is the layer every toolset stands on. It ships the `gameright`
 | The registry and the MCP surface | [core-platform-registry-and-mcp.md](core-platform-registry-and-mcp.md) |
 | The changelog | [core-platform-changelog.md](core-platform-changelog.md) |
 | Status, watch, and sweep | [core-platform-status-and-watch.md](core-platform-status-and-watch.md) |
+
+- **The guarded seam is not a requirement.** The law is the dependency direction: core requires no other package, and every other package may require core, never the reverse (the Author's ruling on GR #2937, 2026-12-30 — design statement 76). A deferred, guarded import of a toolset's module — one that degrades in plain words with the toolset absent and leaves core standing whole — is the federation seam the federation runs on, not a requirement and not a breach of this platform's law. The status packet's db leg reading signal's statusread under that guard is the standing specimen.

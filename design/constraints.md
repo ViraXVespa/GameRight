@@ -8,7 +8,7 @@ Hard invariants that every change in GameRight must uphold.
 
 ## Architecture & command invariants
 
-- **Federated, one-way dependency graph**: `gameright-core` never imports any toolset package. Toolsets register commands via `gameright.commands` entry points; an uninstalled toolset degrades to a plain-words `INFO` naming its distribution, never a crash or silent skip.
+- **Federated, one-way dependency graph**: `gameright-core` never requires any toolset package. Toolsets register commands via `gameright.commands` entry points; an uninstalled toolset degrades to a plain-words `INFO` naming its distribution, never a crash or silent skip.
 - **Define once, serve everywhere**: CLI, MCP tool list, and `generated/catalog.md` derive from one command definition. Never duplicate command definitions across surfaces.
 - **Bounded output & `RESULT` grammar**: Every command bounds stdout (overflowing to `_logs/output-store` with a handle for `gameright look output`) and closes with one machine-readable `RESULT <PASS|FAIL|INFO> ...` line.
 - **Fail loudly, confess bypasses**: A missing or invalid required asset/dependency fails loudly in plain words; never invent a silent fallback without owner approval. Any baseline raise carries an explicit reason and issue number.

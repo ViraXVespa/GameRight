@@ -2598,7 +2598,7 @@
           "pillar": "P1",
           "manual": "landed in the pre-issue-tracking build-out (0.1.0); its state is certified by the shipped packages and the changelog, not by an issue",
           "status": "done",
-          "want": "Every command is defined once in its toolset; core discovers toolsets through the gameright.commands entry point and never imports one."
+          "want": "Every command is defined once in its toolset; core discovers toolsets through the gameright.commands entry point and never requires one."
         },
         {
           "id": "contract-kit",
@@ -5722,6 +5722,17 @@
       "author": "Vira (the Author)",
       "supersedes_id": null,
       "created_at": "2026-12-30T17:25:00.039503-05:00"
+    },
+    {
+      "id": 76,
+      "piece": "design/core-platform.md",
+      "kind": "declaration",
+      "body": "Core should never require any other packages... That's how packages work... (the Author, 2026-12-30 16:20 CST, verbatim.) The law is the dependency direction: gameright-core requires no other package — every other package may require core, never the reverse. The guarded federation form governs under it: a deferred, guarded import of a toolset's module, which degrades in plain words with the toolset absent and leaves core standing whole, is the federation seam, not a requirement. gameright-signal's charter restates to the law (core never requires signal), and the status packet's deferred, guarded import of signal's statusread stands as the seam it is. The charters' and corpus's absolute form (never imports) is superseded by this statement wherever it stands.",
+      "standing": "standing",
+      "source": "the Author's ruling on GR #2937's charter question, 2026-12-30",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T17:29:52.086613-05:00"
     }
   ]
 }
