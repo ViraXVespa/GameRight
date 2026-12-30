@@ -235,6 +235,18 @@ sphere's rule carried per row in the movement
 branch. The page binds it as the `flow` member
 and draws it as the Work panel's flow section,
 riding the standing gather the wake leg wakes.
+The lane's two derivations bind under the same
+definitions (GR #2872): the enrolment standing
+(`standing_surface_enrolments`, GR #2851) as the
+`enrolments` member, and the surface activity
+(`standing_surface_activity`, GR #2753 — the
+serve access record's standing read, GR #2760)
+as the `surface_activity` member. A derivation
+the Monitor makes stands in the Monitor's read
+or it stands nowhere a consumer reads: a view
+that stands only in the db is not a binding,
+and the served composition is where the page's
+model is read from.
 
 ## The zoom binds the level (GR #2803)
 

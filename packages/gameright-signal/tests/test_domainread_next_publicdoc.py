@@ -33,6 +33,7 @@ class DomainReadPostgres_part12:
             "triggers", "queue", "work_records", "conditions",
             "condition_kinds", "corrections", "correction_kinds",
             "figures", "extents", "flow",
+            "enrolments", "surface_activity",
         })
         self.assertIsInstance(page["presentation"]["generation"], int)
         self.assertEqual(

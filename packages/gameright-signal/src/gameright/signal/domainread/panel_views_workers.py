@@ -25,15 +25,36 @@ _PANEL_VIEW_PART_0 = (
         # time is the Monitor's derivation's to state.
         # A worker no observation stands under gains
         # nothing from the term and derives as it
-        # always has. A worker shows no sign of life when
-        # it stands open, is no desk or Orchestrator root
-        # (the assignments table names the roots, and a
-        # root's silence is its standing, as the fold's
-        # job holders stood outside its aging), stands
+        # always has. A desk root's movement stands in
+        # the same derivation (GR #2871): a root has no
+        # session of its own in the record — no
+        # observation stands under a desk's name, and
+        # its own row's traces end at its creation —
+        # while its recorded activity stands whole
+        # under its tree, in its workers' movements
+        # above. A root's last movement is therefore
+        # the greatest of its own traces and its
+        # tree's movements (the ancestor chain
+        # standing_workers walks, read back over the
+        # tree), so the desk's stamp is a derivation
+        # over its recorded activity and moves when
+        # that activity moves, automatically — the
+        # Author's test (2026-12-30): the timestamp
+        # updates with the recorded activity, or the
+        # form is the defect. No writer keeps it
+        # current; the derivation is the keeping.
+        # A worker shows no sign of life when
+        # it stands open, stands
         # under no open flag stop (a stopped worker never
         # ages, GR #1693: the stop explains the silence),
         # and its last movement stands more than the
-        # stale age behind the head. The trace set is
+        # stale age behind the head. A desk root is no
+        # exception (GR #2871): it ages on its tree's
+        # movement as any worker ages on its own — the
+        # old form exempted the roots wholesale and
+        # called a three-day-old stamp fresh on the
+        # exemption; the cured form states a silent
+        # tree's silence as stale, on the root's row. The trace set is
         # the movement the house already reads (GR
         # #1931): beside the traces above, the pull
         # requests the worker holds or its Jobs name —
@@ -50,7 +71,14 @@ _PANEL_VIEW_PART_0 = (
         # below).
         "standing_worker_movements",
         f"""CREATE OR REPLACE VIEW standing_worker_movements AS
-WITH movements AS (
+WITH RECURSIVE chain AS (
+    SELECT id AS worker_id, id AS ancestor_id, parent_id
+    FROM workers
+    UNION ALL
+    SELECT c.worker_id, w.id, w.parent_id
+    FROM chain c JOIN workers w ON w.id = c.parent_id
+),
+own AS (
     SELECT w.id AS worker_id,
            GREATEST(
                lower(w.sys_period),
@@ -91,14 +119,28 @@ WITH movements AS (
            ) AS last_movement
     FROM workers w
 ),
+tree AS (
+    SELECT c.ancestor_id AS root_id,
+           max(o.last_movement) AS tree_movement
+    FROM chain c
+    JOIN own o ON o.worker_id = c.worker_id
+    WHERE c.parent_id IS NULL
+    GROUP BY c.ancestor_id
+),
+movements AS (
+    SELECT o.worker_id,
+           GREATEST(
+               o.last_movement,
+               COALESCE(t.tree_movement, o.last_movement)
+           ) AS last_movement
+    FROM own o
+    LEFT JOIN tree t ON t.root_id = o.worker_id
+),
 head AS (
     SELECT max(last_movement) AS head_moment FROM movements
 )
 SELECT m.worker_id, m.last_movement, h.head_moment,
        (w.standing = 'open'
-        AND NOT EXISTS (
-            SELECT 1 FROM assignments a
-            WHERE a.root_worker_id = w.id)
         AND NOT EXISTS (
             SELECT 1 FROM flag_stops f
             WHERE f.worker_id = w.id AND f.cleared_at IS NULL)
