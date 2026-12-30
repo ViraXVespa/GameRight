@@ -8,9 +8,10 @@ from test_domainassign_2 import DomainAssignPostgres_part2
 from test_domainassign_3 import DomainAssignPostgres_part3
 from test_domainassign_4 import DomainAssignPostgres_part4
 from test_domainassign_5 import DomainAssignPostgres_part5
+from test_domainassign_6 import DomainAssignPostgres_part6
 
 
-class DomainAssignPostgresTests(unittest.TestCase, DomainAssignPostgres_part2, DomainAssignPostgres_part3, DomainAssignPostgres_part4, DomainAssignPostgres_part5):
+class DomainAssignPostgresTests(unittest.TestCase, DomainAssignPostgres_part2, DomainAssignPostgres_part3, DomainAssignPostgres_part4, DomainAssignPostgres_part5, DomainAssignPostgres_part6):
     """The assignment act over a real Postgres server.
     The class stands only where
     ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable

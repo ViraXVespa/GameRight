@@ -1,19 +1,28 @@
 """The dispatch/finish wrapper (plan §3.3; issue #1018): the
-shipped producer of the runtime adapter's emission log.
+shipped producer of the house's worker emissions.
 
 One act, run by a desk at the moment of movement — the same act
-that dispatches a worker or closes one out appends one record,
-in the adapter's contract shape, to the deployment's emissions
-file (``emissions.jsonl`` beside the deployment's configuration,
-or a file named outright):
+that dispatches a worker or closes one out builds one record,
+in the adapter's contract shape:
 
     {"act": "started" | "finished",
      "worker": {the WorkerRecord the wrapper reports},
      "proof_ref": "the finish's proof (finished only)"}
 
-The runtime adapter's emissions intake tails that file and
-derives the event; the journal's dedupe on the derived key is
-the backstop if a record is ever appended twice.
+and carries it into the layer in the act itself (GR #2820):
+the record derives through the shipped deriver — the intake's
+single conversion point — and the derived event publishes
+through the serve's signed ``/events`` route under the
+emitting surface's credential, the carriage the deliveries
+ride. No file and no poller stands in the path: the act
+reports the serve's answer, or fails in plain words having
+written nothing. The layer's dedupe on the derived key is
+the backstop if an act is ever fired twice. (The retired
+carriage — an append to a deployment's emissions file, a
+poller tailing it into the layer — stands in git history
+and on GR #2820's face; the adapter's emissions intake
+stands for the stores that carry that shape, a surface's
+own local store among them.)
 
 The worker's own viewer line is part of the act, as the
 deployment form stated it under #951: required on both

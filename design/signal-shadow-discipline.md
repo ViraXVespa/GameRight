@@ -66,3 +66,59 @@ is a later, named act under the Author's corrected
 gate terms as the design record states them — a clean
 pass goes live in the act with a status line; only
 unreliability reaches her as a decision.
+
+## The desk set (GR #2808)
+
+The desks are the Author's side chats. A desk is a
+working surface with seats and a board: in the layer's
+terms, a root of kind `desk` in `workers` that seats
+join by name, named by an entry in `assignments`. A
+repository is a desk's claim ground, not its identity:
+a desk owns the repository its chat's work stands on
+where it owns one, and stands **unbound** where it
+does not — the entry's `repository_id` NULL, the
+schema's own stated form ("the relation stated without
+a repository scope"), over which the draw reads
+nothing. The record act's original derivation (one
+desk per declared repository, the desk named by its
+repository) stands as the bootstrap for a deployment
+that declares no desks; it is not the set's source
+where a declaration stands.
+
+The set's authored home is the deployment's
+declaration (`desks` in its configuration): per desk
+its chat's name, its repository where it owns one, its
+seat cap where one is ruled. Populate's assignment leg
+carries the declaration by reconciling the layer's set
+to it whole: a stated desk stands — **renamed in
+place** where its repository's binding carries another
+name (the binding is the desk's ground; the name is
+the desk's own; the history twins carry the prior
+form) — and a desk standing in the layer that the
+declaration does not state is **retired** in the act:
+its entries removed (the twin carries them) and its
+root's standing closed, the record of its workers and
+its history standing whole under the closed root. Two
+guards bound the repo-derived carry-in: it never
+re-stands a root that stands closed (a retired desk is
+re-stood only by a declaration naming it), and it
+never renames a root the assignments bind to a
+repository.
+
+The page reads the set as the layer states it: the
+bar's Desks figure counts the standing set (the open
+rows of kind `desk`), and the scene's desk tier keys
+from the same rows. A desk's **activity** is a read
+over that record, never a second standing: a desk is
+active with work in hand (an open worker under it —
+its own root row is the desk itself, not a worker it
+holds — or an open item it holds), or with its last movement
+inside the layer's stale age — the quiet age the page
+already reads. The default picture draws active desks
+only: an inactive desk stands down out of the scene —
+hidden, not finished — while the bar's figures and
+the panels read the record whole either way, and the
+settings surface's Inactive desks switch reveals the
+whole set. That drawing form landed with the page's
+layout course (GR #2767), consuming the reconciled
+set this section states as its population.

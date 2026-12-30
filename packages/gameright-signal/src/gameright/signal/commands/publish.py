@@ -96,9 +96,10 @@ def publish_cmd(ctx) -> tuple[str, dict]:
 
 
 def emit_cmd(ctx) -> tuple[str, dict]:
-    """The dispatch/finish wrapper (§3.3; issue #1018): append
-    one emission record to the deployment's emissions file.
-    The wrapper's own module (``emit``) carries the act."""
+    """The dispatch/finish wrapper (§3.3; issue #1018): build
+    one emission record and publish its derived event through
+    the serve's signed route in the act (GR #2820). The
+    wrapper's own module (``emit``) carries the act."""
     from ..emit import run_emit
 
     return _emit(ctx, run_emit(ctx.args))

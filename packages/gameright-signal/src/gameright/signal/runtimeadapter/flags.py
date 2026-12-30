@@ -8,8 +8,8 @@ class EmissionRefused(ValueError):
     plain words (#1577). The refusal is a visible state, not a
     silence: the deriver raises it with the reason, and the
     door carrying the record announces it where the record
-    died — the carrying poller's log and its refused firing —
-    before its cursor passes the line."""
+    died — the emit act's own refusal, stated in the act that
+    fired it (GR #2820)."""
 
 
 def _derive_flag(adapter: "RuntimeAdapter", worker: WorkerRecord,

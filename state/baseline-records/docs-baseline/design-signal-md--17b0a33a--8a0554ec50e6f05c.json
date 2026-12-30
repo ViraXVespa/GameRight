@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "design/signal.md"
+  },
+  "entry": {
+    "path": "design/signal.md",
+    "bytes": 8698,
+    "raises": [
+      {
+        "from": null,
+        "to": 8698,
+        "reason": "GR #2776's landed Document acts: GR #1760's three open questions and the layer's unnamed members entered the stores piece (PRs #2818, #2829)",
+        "issue": "#2776"
+      }
+    ]
+  }
+}
