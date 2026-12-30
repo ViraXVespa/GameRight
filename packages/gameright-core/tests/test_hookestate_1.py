@@ -33,7 +33,7 @@ class CarriedSetTests(unittest.TestCase):
     def test_the_carried_set_stands_whole(self):
         carried = hookestate.carried_files()
         self.assertEqual(
-            len([r for r in carried if r.startswith("definitions/")]), 20
+            len([r for r in carried if r.startswith("definitions/")]), 18
         )
         self.assertEqual(
             len([r for r in carried if r.startswith("archive/")]), 6
@@ -93,7 +93,7 @@ class InstallAndCheckTests(unittest.TestCase):
     def test_a_restamped_definition_still_reads_as_carried(self):
         home = _home()
         hookestate.build_hook_estate(home)
-        target = home / "hooks" / "definitions" / "wiring-fired.json"
+        target = home / "hooks" / "definitions" / "library-sweep.json"
         record = json.loads(target.read_text(encoding="utf-8"))
         record["updated_at_ms"] = record.get("updated_at_ms", 0) + 1
         target.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
@@ -104,14 +104,14 @@ class InstallAndCheckTests(unittest.TestCase):
     def test_a_changed_definition_fails_the_check(self):
         home = _home()
         hookestate.build_hook_estate(home)
-        target = home / "hooks" / "definitions" / "wiring-fired.json"
+        target = home / "hooks" / "definitions" / "library-sweep.json"
         record = json.loads(target.read_text(encoding="utf-8"))
         record["enabled"] = False
         target.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         checked = hookestate.build_hook_estate(home, check=True)
         self.assertEqual(checked.status, "FAIL")
         self.assertIn(
-            "differs definitions/wiring-fired.json", "\n".join(checked.lines)
+            "differs definitions/library-sweep.json", "\n".join(checked.lines)
         )
 
     def test_uninstall_removes_carried_and_leaves_drift(self):
@@ -122,7 +122,7 @@ class InstallAndCheckTests(unittest.TestCase):
         found = hookestate.build_hook_estate(home, uninstall=True)
         self.assertEqual(found.status, "PASS")
         self.assertFalse(
-            (home / "hooks" / "definitions" / "wiring-fired.json").exists()
+            (home / "hooks" / "definitions" / "library-sweep.json").exists()
         )
         self.assertTrue(target.exists())
         self.assertIn("left standing scripts/wiring-fired.sh", "\n".join(found.lines))

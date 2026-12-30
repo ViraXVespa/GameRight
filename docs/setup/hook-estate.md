@@ -69,7 +69,21 @@ deleted from the record: its definition moves to the
 estate's archive leg with its ground stated in
 `estate.md` (the heartbeat's archived record names the
 Author's 2026-12-18 removal ruling, and stands as a
-record only — no heartbeat hook is installed from it).
+record only — no heartbeat hook is installed from it),
+or — where the retirement's act removes the definition
+outright, as GR #2897 retired wiring-fired and
+orchestrator-first-movement — its script stands in the
+set's scripts as a record with its ground and its ask's
+carrier stated beside it.
+
+Two runtime behaviors shape the estate's standing
+forms, and the setup act carries them as they stand:
+the runtime invokes hook scripts with `$0` = bash, so a
+script keys its identity off the runtime's
+`HATCH_HOOK_ID`, never its own filename; and an update
+to a hook versions its script into a `-2` file
+(`hooks.update`), which is why the staffing family's
+generic script stands under four `-2` names.
 
 ## The estate, per surface kind
 
