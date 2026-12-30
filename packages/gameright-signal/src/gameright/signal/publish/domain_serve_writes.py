@@ -142,6 +142,53 @@ class DomainServeWrites:
                     str(refs.get("detail") or "")), []
             return [], [etype]
 
+    def write_delivery(self, kind: str, summary: str, refs: dict, *,
+                       sender: str = "", ask: str = "",
+                       addressee: str = "", reply_to=None) -> dict:
+        """One delivery written through the serve (GR
+        #2759): the signed write route's landing. The
+        sender is the verified presentation's surface
+        key, named by the handler from the presentation
+        it verified — never a body field — and the row
+        stands through the same ``write_delivery`` the
+        direct form uses, its derivation unchanged (a
+        reply's address read off the original row's
+        sender, the enrollment resolutions in the
+        write's own transaction). The write lands under
+        the serve's write lock on its write connection,
+        committed on success; a refusal rolls the
+        transaction back whole, so no half-row stands.
+        The answer carries the stood row in the read's
+        form. Empty terms stand as the direct form's
+        unnamed terms (None), in the write's own
+        vocabulary."""
+        from ..domainwrite.deliveries import write_delivery as _write
+
+        with self._write_lock:
+            try:
+                row = _write(
+                    self._write_db, kind, summary, refs,
+                    sender=sender or None, ask=ask or None,
+                    addressee=addressee or None,
+                    reply_to=reply_to)
+                self._write_db.commit()
+            except Exception:
+                self._write_db.rollback()
+                raise
+        (row_id, desk, row_kind, row_summary, row_refs,
+         delivered_at, row_sender, row_ask, row_addressee) = row
+        if isinstance(row_refs, str):
+            import json
+
+            row_refs = json.loads(row_refs or "{}")
+        return {
+            "id": row_id, "desk": desk, "kind": row_kind,
+            "summary": row_summary, "refs": row_refs,
+            "sender": row_sender, "ask": row_ask,
+            "addressee": row_addressee,
+            "delivered_at": delivered_at,
+        }
+
     def write_observations(self, items: list[dict], *,
                            default_desk: str = "", surface: str = "") -> dict:
         """Validate and land one or more surface observations

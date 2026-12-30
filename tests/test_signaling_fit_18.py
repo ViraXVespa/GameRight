@@ -149,7 +149,7 @@ class SignalingFit18Tests(SignalingFitFixture):
             self._stand_full_set(page)
             facts = page.evaluate("""() => {
               const g = document.querySelector(
-                '#tree [data-node="journal"]');
+                '#tree [data-node="record"]');
               if (!g) return { stands: false };
               const rect = g.querySelector('rect');
               return {
@@ -157,7 +157,7 @@ class SignalingFit18Tests(SignalingFitFixture):
                 aria: g.getAttribute('aria-label'),
                 texts: [...g.querySelectorAll('text')]
                   .map(t => t.textContent),
-                edge: !!document.getElementById('edge-journal'),
+                edge: !!document.getElementById('edge-record'),
                 ledger: !!rect &&
                   (+rect.getAttribute('height') >
                    +rect.getAttribute('width'))
@@ -171,7 +171,7 @@ class SignalingFit18Tests(SignalingFitFixture):
                              "no link runs from the head to "
                              "the journal — it stands as the "
                              "chain's own (GR #1461)")
-            self.assertIn("Journal", facts["aria"])
+            self.assertIn("Record", facts["aria"])
             joined = " ".join(facts["texts"])
             self.assertIn(f"{total} entries", joined)
             self.assertIn("in the last hour", joined)

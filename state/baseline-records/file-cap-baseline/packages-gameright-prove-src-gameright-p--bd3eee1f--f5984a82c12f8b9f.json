@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinereport/baselines.py"
+  },
+  "entry": {
+    "path": "packages/gameright-prove/src/gameright/prove/baselinereport/baselines.py",
+    "bytes": 12135,
+    "raises": [
+      {
+        "from": null,
+        "to": 10938,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 10938,
+        "to": 12135,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

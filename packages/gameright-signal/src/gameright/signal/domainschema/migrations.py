@@ -29,10 +29,30 @@ _TWIN_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
 #: re-formed enroll act stood gains confirmed_at by
 #: this statement, in the same idempotent form — on a
 #: fresh table the spec already carries the column
-#: and the statement changes nothing.
+#: and the statement changes nothing. The instance
+#: grain's columns (GR #2766) stand in the same form:
+#: the type reference, the display name, the device
+#: leg's recorded login, and coverage's uptake pair.
 _SURFACE_COLUMN_ADDITIONS: tuple[str, ...] = (
     "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
     " confirmed_at TIMESTAMPTZ",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " type_id INTEGER",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " display_name TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " login TEXT",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " uptake_bundle_at TIMESTAMPTZ",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " uptake_cadence TEXT NOT NULL DEFAULT ''",
+    # The revocation stamp (GR #2795), in the same
+    # form: a surfaces table stood before the stamp
+    # stood gains it here; on a fresh table the spec
+    # already carries it and the statement changes
+    # nothing.
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " revoked_at TIMESTAMPTZ",
 )
 
 
@@ -159,6 +179,18 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     " ADD COLUMN IF NOT EXISTS beneath_head TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE worktree_queue"
     " ADD COLUMN IF NOT EXISTS beneath_conflict TEXT NOT NULL DEFAULT ''",
+    # The holding worker's name (GR #2790), on a
+    # database that already stands, in the same
+    # form: a taken worktree_queue row carries the
+    # name of the worker that took it, recorded by
+    # the binding whether or not the holder's Job
+    # stood to be linked in the act, so the cycle's
+    # reap can read the finish from the named
+    # worker where no link stands. On a fresh
+    # database the spec already stated it. No check
+    # joins it: the workers table judges the name.
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS worker TEXT NOT NULL DEFAULT ''",
 )
 
 
@@ -262,6 +294,8 @@ _INDEXES: tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS worktree_queue_state"
     " ON worktree_queue(state, prepped_at)",
     "CREATE INDEX IF NOT EXISTS samples_at ON samples(at)",
+    "CREATE INDEX IF NOT EXISTS host_samples_host_at"
+    " ON host_samples(host, at)",
     "CREATE INDEX IF NOT EXISTS trigger_fires_trigger"
     " ON trigger_fires(trigger_id, fired_at)",
     "CREATE INDEX IF NOT EXISTS reconciler_corrections_kind"

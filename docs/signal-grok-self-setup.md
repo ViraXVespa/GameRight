@@ -23,6 +23,7 @@ read did not return.
 | --- | --- |
 | [what-you-are-in-the-system.md](signal-grok-self-setup/what-you-are-in-the-system.md) | What you are in the system |
 | [what-you-are-handed.md](signal-grok-self-setup/what-you-are-handed.md) | What you are handed |
+| [going-to-help.md](signal-grok-self-setup/going-to-help.md) | Going to help — setting yourself up as a desk for a project |
 | [the-reporting-rule.md](signal-grok-self-setup/the-reporting-rule.md) | The reporting rule |
 | [the-emit-form-publish-never-emit.md](signal-grok-self-setup/the-emit-form-publish-never-emit.md) | The emit form — publish, never emit |
 | [reading-back-cheaply.md](signal-grok-self-setup/reading-back-cheaply.md) | Reading back — cheaply |

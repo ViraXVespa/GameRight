@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import os
+import re
 import time
 from pathlib import Path
 from gameright.core.found import Found
@@ -18,6 +19,28 @@ from ..sources import WorkerRecord
 
 
 _ACTS = ("started", "finished", "flag-stopped", "flag-cleared")
+
+#: The course form a worker id carries (GR #2790):
+#: a desk prefix, then the course — the card's number
+#: opening a slugged name (``gr-2790-worktree-queue-feed``
+#: carries the course ``2790-worktree-queue-feed``, the
+#: standing convention the queue's taken rows record).
+#: An id carrying no such form — a desk's standing
+#: workers, the runtime's own ids — derives nothing.
+_COURSE_FORM = re.compile(r"^[A-Za-z]+-(\d+(?:-[a-z0-9]+)+)$")
+
+
+def _course_from_worker(worker_id: str) -> str:
+    """The course a started emission's worker id
+    carries, where it carries one (GR #2790): the
+    design's claim form — the claim flags the need —
+    read off the claim the desk already makes, so the
+    dispatch take fires on the standing dispatch form
+    and no dispatcher restates the course beside it.
+    An explicit course always wins; this derivation
+    stands only where none is named."""
+    match = _COURSE_FORM.match(worker_id or "")
+    return match.group(1) if match else ""
 
 
 def run_emit(args) -> Found:
@@ -146,6 +169,8 @@ def run_emit(args) -> Found:
         door=door,
         parent=str(getattr(args, "parent", "") or ""),
         readonly=bool(getattr(args, "readonly", False)) if kind == "started" else False,
+        agent_id=str(getattr(args, "agent_id", "") or "") if kind == "started" else "",
+        private=bool(getattr(args, "private", False)) if kind == "started" else False,
     )
     record = {"act": kind, "worker": worker.record_dict(),
               "proof_ref": str(getattr(args, "proof", "") or "") if kind == "finished" else ""}
@@ -153,10 +178,25 @@ def run_emit(args) -> Found:
         record["flag"] = flag
         record["at"] = now
     course = str(getattr(args, "course", "") or "")
+    derived = False
+    if kind == "started" and not course and not worker.readonly:
+        # The course the worker id carries (GR #2790):
+        # the desk's standing dispatch names the worker
+        # and the issue, and the take fires on that
+        # claim as it stands. A read-only worker — the
+        # Audit form, which takes no tree — derives
+        # nothing, as it names no course.
+        course = _course_from_worker(worker_id)
+        derived = bool(course)
     tree = None
     if kind == "started" and course:
         tree, refusal = _dispatch_tree(args, course, worker_id, now)
         if refusal is not None:
+            if derived:
+                refusal = (
+                    f"the course {course} stands derived "
+                    f"from the worker id (GR #2790): "
+                    f"{refusal}")
             return Found(
                 lines=[refusal], status="FAIL",
                 fields={"ok": False,

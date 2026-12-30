@@ -15,10 +15,12 @@ from gameright.core.surfacecredential import SURFACE_HEADER, VERIFIER_HEADER
 from ..surfaceauth import SurfaceRegistry
 from ..surfaceauth.registry import SurfaceRows
 from .domain_serve import DomainServe
-from .domain_serve_health import PublicDocumentComposer
 from .receipts import ReceiptLatch, ViewerWindow
 from .domain_handler_reads import DomainHandlerReads
 from .domain_handler_writes import DomainHandlerWrites
+from .domain_handler_delivery import DomainHandlerDelivery
+from .domain_handler_declare import DomainHandlerDeclare
+from .domain_handler_bundle import DomainHandlerBundle
 from .domain_handler_owner import DomainHandlerOwner
 from ..ownerauth import OwnerGate
 
@@ -93,18 +95,17 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
         view_scope, privacy_marks=marks)
     server = ThreadingHTTPServer((host, port), handler)
     stop = threading.Event()
-    # The public document's composer (GR #2420,
-    # slice 3): the refresher's partner. It holds no
-    # marks of this serve's own (GR #2580): each whole
-    # refresh composes the public document under the
-    # layer's marks record, read from the layer at
-    # compose time, and a change in that record forces
-    # the refresh that recomposes it. The MarksFile
-    # above stands for the credentialed read's pass —
-    # this serve's own answers, not the shared
-    # document.
-    domain.start_refresher(
-        stop, public_composer=PublicDocumentComposer())
+    # The refresher stands alone (GR #2776): no
+    # composer rides it — the page's read binds the
+    # layer's views at read time, and the refresher's
+    # own marks watch (GR #2580) marks a refresh
+    # where the layer's marks record moves, so the
+    # generation the pages hold advances under them.
+    # The MarksFile above stands for the
+    # credentialed read's pass — this serve's own
+    # answers; the public read censors under the
+    # layer's record, read at the read.
+    domain.start_refresher(stop)
     # The standing sampler (GR #2010): the series'
     # writer on its own cadence, beside the refresher —
     # the viewer count is the handler's standing window,
@@ -132,7 +133,38 @@ def publish_event(base_url: str, signed: dict, event: dict) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
-class DomainHandler(DomainHandlerOwner, BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites):
+def post_delivery(base_url: str, signed: dict, delivery: dict) -> dict:
+    """The delivery write's client (GR #2759): POST one
+    delivery to a deployment's serve under a surface's
+    signed headers, through the route whose sender is
+    the verified presentation — the body carries no
+    sender. The answer is the stood row in the read's
+    form. A refusal raises RuntimeError carrying the
+    serve's own words, so the caller answers in plain
+    words and lands nothing."""
+    request = urllib.request.Request(
+        base_url.rstrip("/") + "/deliveries",
+        data=json.dumps(delivery).encode("utf-8"),
+        headers={**signed, "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        try:
+            detail = json.loads(detail).get("error", detail)
+        except ValueError:
+            pass
+        raise RuntimeError(
+            f"the serve refused the delivery write: {detail}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(
+            f"the serve could not be reached: {exc.reason}") from exc
+
+
+class DomainHandler(DomainHandlerOwner, BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites, DomainHandlerDelivery, DomainHandlerDeclare, DomainHandlerBundle):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *args):  # the domain rows are the log

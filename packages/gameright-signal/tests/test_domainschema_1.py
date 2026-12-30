@@ -24,13 +24,17 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "worktree_queue", "desk_queue", "work_records",
                 "routing_measures", "triggers",
                 "trigger_fires", "flag_stops", "samples",
+                "host_samples",
                 "sanitized_texts", "deliveries",
                 "reconciler_corrections", "relay_entries",
                 "wake_entries", "assignment_shadow",
                 "surface_observations", "pushes",
                 "schema_standings", "deployment_cycle_standings", "surfaces",
+                "surface_types",
                 "owner_notes",
                 "chains", "chain_legs", "chain_joints",
+                "private_marks",
+                "surface_relations",
             },
         )
 

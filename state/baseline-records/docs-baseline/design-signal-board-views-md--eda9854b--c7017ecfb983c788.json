@@ -1,0 +1,25 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "design/signal-board-views.md"
+  },
+  "entry": {
+    "path": "design/signal-board-views.md",
+    "bytes": 10750,
+    "raises": [
+      {
+        "from": null,
+        "to": 8968,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: design/signal-board-views.md stands on main at 8968 bytes over its tier, unrecorded - a landing of the morning's signal census course that no bank has met yet; the first enforcing-surface change to meet it banks it here.",
+        "issue": "#2271"
+      },
+      {
+        "from": 8968,
+        "to": 10750,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the three discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/agentfeed.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/agentfeed.py",
+    "bytes": 40796,
+    "raises": [
+      {
+        "from": null,
+        "to": 22690,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 22690,
+        "to": 32455,
+        "reason": "Bank file-cap growth standing on origin/main plus the Grok Bot driver files (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 32455,
+        "to": 40796,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

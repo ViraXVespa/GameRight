@@ -9,7 +9,7 @@ def register_status_claims_check(registry: Registry) -> None:
         Command(
             name="claims-check",
             group="status",
-            help="Read the claims ledger across the watched repos: every §3 claim parsed in the §3 grammar, its liveness computed over 2 hours. A lapsed claim is flagged, never a failure; a malformed claim is named with its defect. Reads only.",
+            help="Read the claims ledger across watched repos (§3 grammar, liveness 2 hours). Default: the flagged form — live claims as per-repo counts, flagged set whole; --all the whole ledger. Lapsed: flagged, not a failure. Reads only.",
             handler="gameright.core.statusclaims:claims_check",
             args=(
                 Arg(
@@ -24,6 +24,11 @@ def register_status_claims_check(registry: Registry) -> None:
                     "repo",
                     many=True,
                     help="Watch this repo (owner/name) instead of the configured pool; repeatable.",
+                ),
+                Arg(
+                    "all",
+                    kind="flag",
+                    help="Serve the whole ledger — one line per claim, every state — instead of the default flagged form: the live claims as per-repo counts and the flagged set in full (issue #2724).",
                 ),
             ),
             access="read",

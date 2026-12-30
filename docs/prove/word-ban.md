@@ -44,6 +44,15 @@ terrains, stated on the check's own face:
   trees, and generated surfaces, which are derived content
   judged at their sources.
 
+The standalone command serves the verdict form
+(issue #2725): a pass serves the verdict and its counts —
+the reported ground's census carried as its count, its
+hit lines behind `--all`, which serves the whole census
+byte-identical to the standing body — and a failure
+serves its hit lines whole, the exception a failure
+carries. Under the umbrella the check's own record
+stands as it composes it.
+
 A class may carry a `reason` — why it stands on the list,
 in plain words, for whoever finds the list — and a failure
 prints the failing classes' reasons beside the verdict, so

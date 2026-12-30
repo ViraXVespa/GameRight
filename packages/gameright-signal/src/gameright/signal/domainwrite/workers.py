@@ -39,6 +39,16 @@ writes on ``workers`` and ``work_records``:
   states it. The statement is the lifecycle's own —
   never a derivation, as the board's grouping rule
   bars one.
+
+- The private sphere's gate (GR #2793) stands ahead
+  of every landing in this module, in the write's
+  own transaction: a started event carrying the
+  dispatch's private standing records the mark in
+  the layer (``privatemarks``) under every name the
+  record states and lands nothing else; any event
+  under a marked name lands nothing. The launcher's
+  terminal write (``worker_close``) takes the same
+  gate by name.
 """
 from .. import domainwake
 from ..statevocabulary import desk_name
@@ -64,7 +74,41 @@ class WorkerWrites:
         }.get(_field(event, "type"))
         if handler is None:
             return []
-        return self._transact(lambda: handler(event))
+        return self._transact(lambda: self._gated(event, handler))
+
+    def _gated(self, event, handler) -> list[str]:
+        """The private sphere's gate (GR #2793), standing
+        in the write's own transaction ahead of every
+        worker landing: a started event carrying the
+        dispatch's private standing records the mark in
+        the layer — under the worker's name and the
+        agent id its refs state, the two names the
+        ingestion paths key differently — and lands
+        nothing else, no row and no Job; and any event
+        under a name a mark already stands on lands
+        nothing, whatever its kind. The mark is read in
+        this transaction, so the mark and the landing
+        it refuses never stand in a torn order."""
+        from ..privatemarks import is_marked, record_mark
+
+        name = str(_field(event, "worker") or "")
+        if not name:
+            return handler(event)
+        refs = _field(event, "refs") or {}
+        if (_field(event, "type") == "worker.started"
+                and refs.get("private")):
+            names = [name]
+            agent_id = str(refs.get("agent_id") or "")
+            if agent_id and agent_id != name:
+                names.append(agent_id)
+            landed = record_mark(
+                self.db, names,
+                float(_field(event, "occurred_at") or 0.0),
+                str(_field(event, "sub_contact") or ""))
+            return ["worker.private_marked"] if landed else []
+        if is_marked(self.db, name):
+            return []
+        return handler(event)
 
     def _worker_issue(self, event) -> int | None:
         """The domain issue one worker event names, or

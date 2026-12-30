@@ -116,6 +116,8 @@ Generic tooling (any project):
   Orchestrator, sessions under `~/.grok/sessions`, and
   the four placements (this PC or a remote server, your
   host or someone else's).
+- [signal-grok-build-setup.md](../docs/signal-grok-build-setup.md) —
+  Grok Build's cloud-oidc walk.
 - [slice.md](../protocol/slice.md) — the worker protocol in
   `gameright-core`: a slice's session-plan card seeded from
   the carried map, its tool-maintained context index, and

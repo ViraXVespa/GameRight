@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema/tables_surfaces.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainschema/tables_surfaces.py",
+    "bytes": 12581,
+    "raises": [
+      {
+        "from": null,
+        "to": 12581,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

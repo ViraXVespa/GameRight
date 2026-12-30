@@ -1,9 +1,11 @@
 from __future__ import annotations
+import json
+import queue
 import time
 import urllib.parse
 import urllib.request
 from .. import privacy, statevocabulary
-from .page_shape import project_series, withhold_marked_titles
+from .page_shape import withhold_marked_titles
 from .receipts import PAGE_ORIGIN
 
 
@@ -45,9 +47,72 @@ class DomainHandlerReads:
             "error": f"the domain layer does not answer: {exc}",
         }, cors_origin=cors_origin)
 
+    #: The wake channel's heartbeat cadence (GR #2687):
+    #: a comment frame on an otherwise silent channel,
+    #: so the proxies between the page and the serve do
+    #: not idle the channel out. It carries nothing and
+    #: wakes nothing — the page's re-read is woken by a
+    #: wake frame alone.
+    _WAKE_HEARTBEAT_SECONDS = 25.0
+
+    def _send_wake(self) -> None:
+        """The page's push channel (GR #2687): a
+        server-sent-events feed carrying wakes and
+        nothing else. The serve holds the channel; the
+        wake hub's subscribers stand here; a wake frame
+        names the generation a completed refresh landed,
+        and the page answers it with its standing
+        conditional re-read of /state. The channel
+        carries no record — a generation number is the
+        whole payload — so it stands public like the
+        page's own /state leg, on the page's origin.
+        A serve standing no hub refuses by name, in
+        GR #2142's form: the channel declared not
+        standing rather than a connection dropped."""
+        hub = getattr(
+            self.__class__._serve.domain, "wake_hub", None)
+        if hub is None:
+            self._send(503, {
+                "error": "the wake channel does not stand on "
+                         "this serve — no wake hub stands in "
+                         "its composition",
+            }, cors_origin=PAGE_ORIGIN)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header(
+            "Access-Control-Allow-Origin", PAGE_ORIGIN)
+        self.end_headers()
+        wakes = hub.subscribe()
+        try:
+            self.wfile.write(b"retry: 3000\n\n")
+            self.wfile.flush()
+            while True:
+                try:
+                    generation = wakes.get(
+                        timeout=self._WAKE_HEARTBEAT_SECONDS)
+                except queue.Empty:
+                    frame = b": heartbeat\n\n"
+                else:
+                    frame = (
+                        "event: wake\ndata: "
+                        + json.dumps({"generation": generation})
+                        + "\n\n").encode("utf-8")
+                self.wfile.write(frame)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            hub.unsubscribe(wakes)
+
     def do_GET(self) -> None:  # noqa: N802 - the server's own naming
         if self.path == "/" or self.path == "/page":
             self._send_page()
+            return
+        if self.path == "/wake" or self.path.startswith("/wake?"):
+            self._send_wake()
             return
         if self.path == "/state" or self.path.startswith("/state?"):
             # Two reads (GR #2301). The signaling page's
@@ -59,11 +124,12 @@ class DomainHandlerReads:
             # panels whole (GR #1732). The sample lands in
             # the samples table either way; marked repos'
             # titles are withheld on both legs — at the
-            # serve on the credentialed leg, at refresh
-            # in the public composition (GR #2420,
-            # slice 3: the public leg answers from the
-            # maintained projection the refresh stores,
-            # one row read and a send). Both reads carry
+            # serve on the credentialed leg, at the read
+            # on the public leg, under the layer's own
+            # marks record (GR #2580; GR #2776: the public
+            # leg reads the views the page binds and takes
+            # the marks pass at the read — no composed
+            # document stands on its path). Both reads carry
             # the generation as their validator and answer
             # it conditionally (GR #2420, slice 1), and
             # travel compressed when the reader offers
@@ -84,8 +150,8 @@ class DomainHandlerReads:
             # design/signal-livestream-mode.md). Any
             # other value, and no value, leaves the mode
             # off. The public leg takes no part in this:
-            # its document is the stored projection,
-            # whose member list is closed, so a public
+            # its answer is the bindings' rows, whose
+            # member list the views close, so a public
             # read naming the parameter behaves exactly
             # as one that does not — no switch stands on
             # the public read in any form.
@@ -131,52 +197,75 @@ class DomainHandlerReads:
             # either read — a reader presenting the
             # credential the write routes check takes
             # the prepared document whole; a reader
-            # without one takes the public document.
+            # without one takes the page's bindings.
             if self._agent() is None:
-                # The public leg (GR #2420, slice 3):
-                # the refresh maintains the public
-                # projection as a stored document, so
-                # this read is one row and a send — the
-                # composed document is not fetched, the
-                # marks are not walked, no row is
-                # projected here. The per-request
+                # The public leg (GR #2776): the page's
+                # state read from the read layer's
+                # bindings — each member the rows of
+                # the view its picture binds, in the
+                # view's own shape, read at this read's
+                # moment over the prepared panels. No
+                # composed document stands on the path:
+                # the maintained projection the refresh
+                # stored (GR #2420, slice 3) stands
+                # retired whole. The marks pass stands
+                # here, at the read, under the layer's
+                # own record (GR #2580): where no record
+                # stands the read refuses by name rather
+                # than answer uncensored — the retired
+                # composer's refusal at the seam,
+                # carried to the read. The per-request
                 # members join at the send, as they
-                # always stood outside the composition:
+                # always stood outside any composition:
                 # the served moment, the viewers, the
                 # sibling series read (GR #1818 — beside
-                # the document, never inside it). The
-                # sample lands from the public document:
-                # its workers panel carries the figures'
+                # the state, never inside it). The
+                # sample lands from the answer: its
+                # workers member carries the figures'
                 # fields, so the sample states the same
-                # standing set the full document's does.
+                # standing set the prepared state's does.
                 try:
-                    public = (
+                    page = (
                         self.__class__._serve.domain
-                        .read_public_state())
+                        .read_page_state())
+                    standing = (
+                        self.__class__._serve.domain
+                        .layer_marks())
                 except Exception as exc:
                     self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
                     return
-                if public is None:
+                if page["presentation"].get("generation") is None:
                     self._send(503, {
                         "error": "the prepared state does not stand yet"
                                  " — no composition has landed on this layer",
                     }, cors_origin=PAGE_ORIGIN)
                     return
+                if standing is None:
+                    self._send(503, {
+                        "error": "the layer's marks record does not stand"
+                                 " — the public read waits on the"
+                                 " derivation that writes it (GR #2580)",
+                    }, cors_origin=PAGE_ORIGIN)
+                    return
+                marks, _marks_read_at = standing
+                withhold_marked_titles(page["state"], marks)
                 etag = _state_etag(
-                    public["presentation"].get("generation"))
+                    page["presentation"].get("generation"))
                 answer = {
-                    **public,
+                    "envelope": statevocabulary.STATE_ENVELOPE,
+                    "state": page["state"],
+                    "presentation": page["presentation"],
                     "served_at": served_at,
                     "viewers": watching,
                     "view_scope": (
                         list(self.__class__._serve.view_scope)
                         if self.__class__._serve.view_scope else None),
-                    "series": project_series(
+                    "series": (
                         self.__class__._serve.domain.read_series(
                             served_at)),
                 }
                 self.__class__._serve.domain.note_sample(
-                    served_at, watching, public)
+                    served_at, watching, answer)
                 self._send(200, answer, cors_origin=PAGE_ORIGIN,
                            headers={"ETag": etag} if etag else None)
                 return
@@ -217,7 +306,10 @@ class DomainHandlerReads:
                 # beside the document, never inside it.
                 "series": self.__class__._serve.domain.read_series(served_at),
             }
-            if livestream_stated:
+            if livestream_stated and not (
+                    self._surface is not None
+                    and self.__class__._serve.surfaces.relation(
+                        self._surface["key"]) is not None):
                 # The texts join at the send (GR #2422,
                 # slice C), beside the document as the
                 # series stands: the author's-ingress
@@ -227,7 +319,15 @@ class DomainHandlerReads:
                 # livestream's surfaces draw from. With
                 # the mode off no member stands in the
                 # answer: absent, not empty, as the
-                # route's own read carries it.
+                # route's own read carries it. The one
+                # exception (GR #2795): the texts never
+                # join for a surface standing in a
+                # desk-for relation — they are the
+                # Author's own ingress, house-side
+                # material, and a helper stating the
+                # mode receives the standing document
+                # without the member, exactly as a
+                # mode-off read carries it.
                 try:
                     payload["texts"] = (
                         self.__class__._serve.domain
@@ -255,12 +355,44 @@ class DomainHandlerReads:
             # table (GR #1769): the rows standing
             # undelivered for one desk — the wake form's
             # one question. Gated on the surface's credential.
-            if self._agent() is None:
+            agent = self._agent()
+            if agent is None:
                 self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             query = urllib.parse.parse_qs(
                 urllib.parse.urlparse(self.path).query)
             desk = (query.get("desk") or [""])[0]
+            surfaces = self.__class__._serve.surfaces
+            if surfaces.relation(agent) is not None:
+                # A helper's read scope (GR #2795): its
+                # own key's rows and the pending set of
+                # the desk it works for — the two reads
+                # the standing form carries, and no
+                # third. A read naming any other desk is
+                # refused in plain words; a read naming
+                # none takes the two sets together.
+                effective = surfaces.relation_desk(agent)
+                if desk and desk != agent and desk != effective:
+                    self._send(403, {
+                        "error": f"the read names desk {desk}, which is"
+                                 f" not the desk {agent} works for"
+                                 f" ({effective}) or its own key — a"
+                                 " helper reads its own desk's traffic"
+                                 " and no other desk's"})
+                    return
+                try:
+                    if desk:
+                        rows = self.__class__._serve.domain.deliveries(desk)
+                    else:
+                        own = self.__class__._serve.domain.deliveries(agent)
+                        works = self.__class__._serve.domain.deliveries(effective)
+                        rows = sorted([*own, *works],
+                                      key=lambda row: row["id"])
+                except Exception as exc:
+                    self._refuse_layer(exc)
+                    return
+                self._send(200, {"deliveries": rows})
+                return
             try:
                 rows = self.__class__._serve.domain.deliveries(desk or None)
             except Exception as exc:
@@ -275,7 +407,8 @@ class DomainHandlerReads:
             # GR #1729 derivation on its new home. A
             # repo standing under the deployment's
             # privacy marks contributes no claim rows.
-            if self._agent() is None:
+            agent = self._agent()
+            if agent is None:
                 self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             try:
@@ -288,6 +421,20 @@ class DomainHandlerReads:
                 claim for claim in claims
                 if not marks.marks_repo(claim["repo"])
             ]
+            surfaces = self.__class__._serve.surfaces
+            if surfaces.relation(agent) is not None:
+                # A helper's claims scope (GR #2795):
+                # the primary's public record alone —
+                # the claims standing on the repository
+                # the layer carries under the desk's own
+                # name, desks being named by their
+                # repos. Another project's claims do
+                # not stand in its answer.
+                effective = surfaces.relation_desk(agent)
+                claims = [
+                    claim for claim in claims
+                    if claim["repo"].split("/")[-1] == effective
+                ]
             self._send(200, {
                 "claims": claims,
                 "span": {"standing_claims": len(claims)},

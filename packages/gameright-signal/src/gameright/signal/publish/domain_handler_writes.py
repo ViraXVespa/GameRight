@@ -17,6 +17,15 @@ from .domain_handler_reads import DomainHandlerReads
 
 class DomainHandlerWrites:
     def do_POST(self) -> None:  # noqa: N802 - the server's own naming
+        if self.path == "/surfaces/declare":
+            self._post_surface_declare()
+            return
+        if self.path == "/surfaces/credential-bundle":
+            self._post_surface_credential_bundle()
+            return
+        if self.path == "/deliveries":
+            self._post_delivery_write()
+            return
         if self.path == "/deliveries/ack":
             # The acknowledgement on the domain
             # deliveries table (GR #1769): the wake's
@@ -32,6 +41,27 @@ class DomainHandlerWrites:
                 self._send(400, {"error": "the body must be a JSON object with an ids list"})
                 return
             desk = str(data.get("desk") or "").strip() or None
+            surfaces = self.__class__._serve.surfaces
+            if surfaces.relation(agent) is not None:
+                # A helper's ack scope (GR #2795): the
+                # desk it works for and the rows
+                # addressed to its own key — an ack
+                # naming another desk is refused, and
+                # rows of another desk mark nothing,
+                # however the ack names them.
+                effective = surfaces.relation_desk(agent)
+                if desk and desk != effective and desk != agent:
+                    self._send(403, {
+                        "error": f"the ack names desk {desk}, which is"
+                                 f" not the desk {agent} works for"
+                                 f" ({effective}) or its own key — a"
+                                 " helper's ack reaches only its own"
+                                 " desk's traffic"})
+                    return
+                marked = self.__class__._serve.domain.ack_deliveries_scoped(
+                    ids, desk=effective, addressee=agent)
+                self._send(200, {"marked": marked})
+                return
             if desk:
                 marked = self.__class__._serve.domain.ack_deliveries(ids, desk=desk)
             else:
@@ -88,6 +118,36 @@ class DomainHandlerWrites:
                     + " — source_key is the event's dedupe identity (see the setup steps)",
                 })
                 return
+            surfaces = self.__class__._serve.surfaces
+            if surfaces.relation(agent) is not None:
+                # A helper's movements stand on its
+                # primary's record alone (GR #2795):
+                # the repo the event itself carries —
+                # its own repo field, or the head of its
+                # refs' issue_ref, in the write side's
+                # standing resolution — names the
+                # project the movement claims, and an
+                # event naming another desk's repository
+                # is refused at the gate and lands
+                # nothing. An event naming no repo
+                # claims nothing and passes as it stands.
+                repo = str(data.get("repo") or "")
+                if not repo:
+                    refs = data.get("refs")
+                    ref = (str(refs.get("issue_ref") or "")
+                           if isinstance(refs, dict) else "")
+                    if "#" in ref:
+                        repo = ref.rpartition("#")[0]
+                effective = surfaces.relation_desk(agent)
+                if repo and repo.split("/")[-1] != effective:
+                    self._send(400, {
+                        "error": f"the event names {repo}, which is not"
+                                 f" the record of the desk {agent} works"
+                                 f" for ({effective}) — a helper's"
+                                 " movements publish on its primary's"
+                                 " record alone, and this publication"
+                                 " lands nothing"})
+                    return
             data.setdefault("occurred_at", time.time())
             data.setdefault("provenance", "reported")
             data.setdefault("source_hash", "")

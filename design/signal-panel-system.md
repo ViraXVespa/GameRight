@@ -101,3 +101,4 @@ sorting are the reader's configuration of the
 standing views, not new views: the four views above
 are the set, and the legs govern how a reader
 narrows and orders them.
+

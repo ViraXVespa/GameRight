@@ -1,7 +1,7 @@
 from __future__ import annotations
 from gameright.core.found import Found
 from .common import _emit
-from .relay import _relay_connect
+from .relay import _relay_connect, _relay_dsn
 
 
 def deliver_cmd(ctx) -> tuple[str, dict]:
@@ -51,7 +51,27 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     write whole, in plain words. The
     DSN comes from --dsn, from a deployment that
     declares the domain layer, or from the DSN
-    environment variable; it is never printed."""
+    environment variable; it is never printed.
+    The route the write takes (GR #2759): a DSN
+    standing takes the direct form above, untouched.
+    With no DSN standing, a serve URL named — by
+    --serve-url, or by the surface configuration
+    --surface names (its serve_url) — takes the
+    signed route instead: the write travels as a
+    signed POST to the serve's /deliveries, the body
+    carrying no sender, and the serve takes the
+    sender from the verified presentation. On that
+    route --persona names a persona the presenting
+    surface hosts as the delivery's sender (GR
+    #2759, defect 2): the serve verifies the name
+    against the registry's host relation and the
+    row's sender stands as the persona only where
+    the relation holds; the direct form takes no
+    persona, and refuses one named. With
+    neither standing, the write answers with the
+    standing DSN refusal. An ambient configuration
+    the caller did not name routes nothing: the
+    write's route is the caller's declared form."""
     addressee = str(getattr(ctx.args, "to", "") or "").strip()
     reply_text = str(
         getattr(ctx.args, "reply_to", "") or "").strip()
@@ -68,6 +88,7 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
                        "whole"],
                 status="FAIL", fields={"ok": False}))
     summary = str(getattr(ctx.args, "summary", "") or "").strip()
+    persona = str(getattr(ctx.args, "persona", "") or "").strip() or None
     ask = str(getattr(ctx.args, "ask", "") or "").strip() or None
     kind = str(getattr(ctx.args, "kind", "") or "").strip() \
         or "desk.notice"
@@ -124,6 +145,35 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
                 status="FAIL", fields={"ok": False}))
     else:
         refs = {}
+    if not _relay_dsn(ctx):
+        from .deliver_serve import deliver_via_serve
+
+        served = deliver_via_serve(
+            ctx, kind, summary, refs, sender_config=named,
+            ask=ask, addressee=addressee or None,
+            reply_to=reply_to, persona=persona)
+        if served is not None:
+            return served
+    if persona:
+        # The persona sender stands on the signed
+        # serve route alone (GR #2759, defect 2):
+        # the serve verifies the named persona
+        # against the registry's host relation for
+        # the presentation it verified, and the
+        # direct form verifies no presentation — a
+        # persona named here would stand on the
+        # body's say-so, which the form refuses.
+        return _emit(ctx, Found(
+            lines=[f"the persona sender {persona!r} stands "
+                   "on the signed serve route, where the "
+                   "serve verifies the persona against the "
+                   "host relation its registry carries for "
+                   "the presenting surface: name a serve "
+                   "route (--serve-url, or a surface "
+                   "configuration naming one, with no DSN "
+                   "standing) — the direct form takes no "
+                   "persona"],
+            status="FAIL", fields={"ok": False}))
     db, refusal = _relay_connect(ctx)
     if refusal is not None:
         return _emit(ctx, refusal)
@@ -175,3 +225,4 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
             status="FAIL", fields={"ok": False}))
     finally:
         db.close()
+

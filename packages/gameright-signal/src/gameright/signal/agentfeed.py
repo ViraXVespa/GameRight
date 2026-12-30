@@ -97,6 +97,20 @@ it; with one, the view reads its lifecycle off the
 newest such row, as it does for the transcript
 derivation's workers.
 
+Since GR #2785 the derivation reads a second leg beside
+this store — the runtime leg (``runtimeleg``): the
+runtime's own agent records, joined by agent id. A row
+is created with its lifecycle binding — the agent id,
+and the process anchor the creation read states (the
+seat's newest exec instance, refreshed at each movement
+read) — and on whole-root cycles a worker whose session
+stands terminal in the runtime's record closes on that
+record, with its moment, ahead of the stale-age
+derivation. The leg's schema check is
+deployment-triggered and its failure is the leg's named
+silence, carried on the monitor as it is read; while
+the leg stands down it closes nothing.
+
 The wake is GR #1723's settled form: the watchdog
 package's filesystem events as the accelerator (the
 ``watch`` extra), the kept cursor as the truth, a slow
@@ -107,6 +121,7 @@ first cycle a silent baseline, as every adapter's is.
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -120,8 +135,39 @@ __all__ = [
     "AgentFeedReader",
     "FeedMonitorRunner",
     "accelerator_standing",
+    "find_anchor_pid",
     "run_feed_monitor",
 ]
+
+
+def find_anchor_pid(log_path) -> int | None:
+    """The standing process behind one exec session, read
+    from the process table (GR #2785's anchor leg): the
+    exec's own process holds its proc log open, so the
+    log's path among a process's open files is the join
+    from the table to the seat's newest exec instance.
+    None where no process holds it — the anchor's tree
+    stands empty."""
+    target = str(log_path)
+    try:
+        entries = os.listdir("/proc")
+    except OSError:
+        return None
+    for entry in entries:
+        if not entry.isdigit():
+            continue
+        fd_dir = Path("/proc") / entry / "fd"
+        try:
+            fds = os.listdir(fd_dir)
+        except OSError:
+            continue
+        for fd in fds:
+            try:
+                if os.readlink(fd_dir / fd) == target:
+                    return int(entry)
+            except OSError:
+                continue
+    return None
 
 #: The tool name a proc log's activity states: the surface
 #: a backgrounded exec session's output is an act of.
@@ -344,12 +390,23 @@ class AgentFeedMonitor:
     name = "agentfeed"
 
     def __init__(self, reader=None, *, root=None, sub_contacts=None,
-                 sink=None, cursor=None):
+                 sink=None, cursor=None, runtime_leg=None,
+                 anchor_pid_of=None):
         if reader is None:
             reader = AgentFeedReader(root)
         self.reader = reader
         self.sub_contacts = dict(sub_contacts or {})
         self.sink = sink
+        # The runtime leg (GR #2785): the second reader leg,
+        # joined by agent id; None where a deployment has
+        # not stood one, and the derivation then carries
+        # the filesystem leg alone, as it stood before.
+        self.runtime_leg = runtime_leg
+        self._anchor_pid_of = anchor_pid_of or find_anchor_pid
+        # The leg's named silence as the last cycle read
+        # it — the picture's statement that the leg is
+        # down, carried beside the derivation.
+        self.last_leg_silence: str | None = None
         self._agents: dict[str, dict] = {}
         if cursor:
             cursor = dict(cursor)
@@ -360,6 +417,7 @@ class AgentFeedMonitor:
                     "last": float(state["last"]),
                     "opened": bool(state.get("opened")),
                     "finished": bool(state.get("finished")),
+                    "anchor": state.get("anchor"),
                 }
             self._cursor = cursor or None
         else:
@@ -367,6 +425,14 @@ class AgentFeedMonitor:
         self._baseline = False
         self._derived: set[str] = set()
         self._screens: dict[str, str] = {}
+
+    def runtime_leg_standing(self) -> str | None:
+        """The runtime leg's named silence where it stands
+        down; None where it stands, or where no leg does."""
+        if self.runtime_leg is None:
+            return None
+        self.last_leg_silence = self.runtime_leg.standing()
+        return self.last_leg_silence
 
     # -- the kept frontier --
 
@@ -442,15 +508,34 @@ class AgentFeedMonitor:
             if state is None:
                 self._agents[agent] = {
                     "first": at, "last": at,
-                    "opened": False, "finished": False}
+                    "opened": False, "finished": False,
+                    "anchor": None}
                 openings.append((agent, at, False))
-                continue
-            state["first"] = min(state["first"], at)
-            state["last"] = max(state["last"], at)
-            if state["finished"]:
-                state["finished"] = False
-                openings.append((agent, at, True))
+                state = self._agents[agent]
+            else:
+                state["first"] = min(state["first"], at)
+                state["last"] = max(state["last"], at)
+                if state["finished"]:
+                    state["finished"] = False
+                    openings.append((agent, at, True))
+            if write["form"] == "exec":
+                state["anchor"] = self._anchor_of(write)
         return openings
+
+    def _anchor_of(self, write) -> dict:
+        """The process anchor a movement read states
+        (GR #2785): the seat's newest exec instance — its
+        session, named by its proc log's filename; the log
+        itself; and the standing process the table joins
+        to it, where one holds the log open. Recorded at
+        the row's creation and refreshed at each movement
+        read, as the design states."""
+        name = Path(write["rel"]).name
+        session = name.removeprefix("proc_").removesuffix(".log")
+        log_path = self.reader.root / write["rel"]
+        return {"session": session, "log": write["rel"],
+                "pid": self._anchor_pid_of(log_path),
+                "at": write["at"]}
 
     def _seed_census(self):
         """Widen the scaffolding with the reader's
@@ -465,7 +550,8 @@ class AgentFeedMonitor:
             if state is None:
                 self._agents[agent] = {
                     "first": first, "last": last,
-                    "opened": False, "finished": False}
+                    "opened": False, "finished": False,
+                    "anchor": None}
             else:
                 state["first"] = min(state["first"], first)
                 state["last"] = max(state["last"], last)
@@ -485,11 +571,34 @@ class AgentFeedMonitor:
         the stale age behind the head — and none of it
         lands. Movement is what changes after it."""
         head = self._head()
-        for state in self._agents.values():
+        records = self._runtime_records()
+        for agent, state in self._agents.items():
             state["opened"] = True
+            record = records.get(agent)
+            if record is not None and record.terminal:
+                # Not marked, and nothing lands: the
+                # runtime closure is the next whole-root
+                # cycle's to land, so the standing row
+                # closes on the record through the
+                # derivation's ordinary form, not the
+                # baseline's silence.
+                state["finished"] = False
+                continue
             state["finished"] = bool(
                 head is not None
                 and head - state["last"] > STALE_AGE_SECONDS)
+
+    def _runtime_records(self) -> dict:
+        """The runtime leg's verified population, or none
+        where no leg stands or the leg stands down — its
+        named silence carried on the monitor as it is
+        read."""
+        if self.runtime_leg is None:
+            return {}
+        self.last_leg_silence = self.runtime_leg.standing()
+        if self.last_leg_silence is not None:
+            return {}
+        return self.runtime_leg.records()
 
     def _started_event(self, agent: str, stamp: float,
                        returned: bool, now: float):
@@ -503,10 +612,21 @@ class AgentFeedMonitor:
             source_key=f"runtime:{agent}:started:{stamp:.3f}",
             source_record={"worker": agent, "state": "running",
                            "started_at": stamp,
+                           # The row is created WITH its
+                           # lifecycle binding (GR #2785):
+                           # the agent id the runtime leg
+                           # joins on, and the process anchor
+                           # the creation read states — part
+                           # of the row's standing, not an
+                           # enrichment a later pass may add.
+                           "agent_id": agent,
+                           "anchor": self._agents.get(agent, {})
+                           .get("anchor"),
                            "ground": ground},
             ingress=self.name,
             sub_contact=self._desk_of(agent), worker=agent,
-            refs={"issue_ref": "", "parent": ""},
+            refs={"issue_ref": "", "parent": "",
+                  "agent_id": agent},
             summary=f"Worker {agent} started (derived: "
                     f"{'its return' if returned else 'its first recorded act'})",
             label="",
@@ -535,6 +655,70 @@ class AgentFeedMonitor:
             summary=f"Worker {agent} finished (derived: "
                     f"no sign of life past the stale age)",
         )
+
+    def _runtime_finished_event(self, agent: str, record,
+                                state: dict, now: float):
+        anomaly = state["last"] > record.updated_at
+        source_record = {
+            "worker": agent, "state": "finished",
+            "finished_at": record.updated_at,
+            "agent_id": agent,
+            "ground": "the runtime's own record: the "
+                      "session stands terminal "
+                      f"({record.status}) with its moment",
+            "runtime_status": record.status,
+            "runtime_created_at": record.created_at,
+            "anchor": state.get("anchor")}
+        if anomaly:
+            # The disagreement stated, not assumed
+            # (GR #2673): the ending is the lifecycle
+            # leg's fact; movement after it stands as
+            # the anomaly it is.
+            source_record["anomaly"] = (
+                "movement in the filesystem leg after the "
+                "runtime record's terminal moment")
+        refs = {"issue_ref": "", "proof_ref": "", "parent": ""}
+        summary = (f"Worker {agent} finished (the runtime "
+                   f"record: {record.status})")
+        if anomaly:
+            refs["anomaly"] = source_record["anomaly"]
+            summary += (" — movement after the record's "
+                        "terminal moment stands as an anomaly")
+        return make_event(
+            "worker.finished", occurred_at=record.updated_at,
+            observed_at=now, provenance="observed",
+            source_key=f"runtime:{agent}:finished:"
+                       f"runtime:{record.updated_at:.3f}",
+            source_record=source_record,
+            ingress=self.name,
+            sub_contact=self._desk_of(agent), worker=agent,
+            refs=refs,
+            summary=summary,
+        )
+
+    def _derive_runtime_finishes(self, now: float) -> list:
+        """The runtime leg's closures, on a whole-root
+        cycle: each opened worker, not already finished,
+        whose session stands terminal in the runtime's
+        record closes with its moment. A worker the leg
+        states as still running closes nothing here — its
+        stale filesystem silence derives the filesystem
+        form's finish, species unstated, as it stands."""
+        records = self._runtime_records()
+        if not records:
+            return []
+        events = []
+        for agent in sorted(self._agents):
+            state = self._agents[agent]
+            if state["finished"] or not state["opened"]:
+                continue
+            record = records.get(agent)
+            if record is None or not record.terminal:
+                continue
+            state["finished"] = True
+            events.append(self._runtime_finished_event(
+                agent, record, state, now))
+        return events
 
     def _derive_finishes(self, now: float) -> list:
         """The finishes a whole-root cycle derives: each
@@ -607,6 +791,11 @@ class AgentFeedMonitor:
             events.append(self._started_event(
                 agent, stamp, returned, now))
         if only is None:
+            # The runtime leg closes first: a session the
+            # record states terminal closes on the record,
+            # and the stale-age derivation then states its
+            # finish only for the workers the leg leaves.
+            events.extend(self._derive_runtime_finishes(now))
             events.extend(self._derive_finishes(now))
         events.sort(key=lambda e: (e.occurred_at,
                                    _TYPE_ORDER.get(e.type, 9)))
@@ -782,7 +971,8 @@ class FeedMonitorRunner:
                     # ground, not a second error to stack
 
 
-def run_feed_monitor(db, root, *, sub_contacts=None, **runner_kw):
+def run_feed_monitor(db, root, *, sub_contacts=None,
+                     runtime_leg=None, **runner_kw):
     """The deployment's standing form: the Monitor over
     the agents folder at ``root``, its movements landing
     through the domain sink on ``db``, served on
@@ -792,7 +982,7 @@ def run_feed_monitor(db, root, *, sub_contacts=None, **runner_kw):
 
     monitor = AgentFeedMonitor(
         AgentFeedReader(root), sub_contacts=sub_contacts,
-        sink=DomainSurfaceSink(db),
+        sink=DomainSurfaceSink(db), runtime_leg=runtime_leg,
         cursor=_kept_cursor(runner_kw.get("cursor_path")))
     runner = FeedMonitorRunner(monitor, **runner_kw)
     runner.serve()

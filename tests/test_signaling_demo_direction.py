@@ -113,7 +113,7 @@ class SignalingDemoDirectionTests(SignalingPageFixture):
         self.assertIn("in the last hour", page)
         self.assertIn("function linePastLabel(", page)
         for key in (
-                "journal-store", "signal-serve",
+                "domain-store", "signal-serve",
                 "github-access-token", "github-webhook",
                 "emit-door", "publish-door",
                 "staffing-evaluation", "board-router",

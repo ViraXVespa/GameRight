@@ -224,18 +224,27 @@ def _unique_text(chunks: list[str]) -> str:
 def _about_text(registry: Registry, group: str) -> str:
     """The text ``gameright <group> about`` prints for this registry.
 
-    The line shape is the handler's (``definitions.about``). The
-    status group's worked example is included, because that about
-    prints it.
+    The line shape is the handler's (``definitions.about``): the
+    default index form — the header, each command's one-line
+    purpose (the job line), and the closing pointer to the whole
+    form. The status group's worked example stands in the whole
+    form only, so it is not part of this text.
     """
     purpose = dict(registry.groups())[group]
     lines = [f"{group} — {purpose}"]
     for command in registry.commands(group):
-        lines.append(f"  gameright {command.id:<18} {command.help}")
+        lines.append(
+            f"  gameright {command.id:<18} {job_line(command.help)}"
+        )
     if group == "status":
-        from ..statuspacket import about_lines
-
-        lines.extend(about_lines())
+        lines.append(
+            "  every command's full text, and the design/status.yaml "
+            "worked example: gameright status about --all"
+        )
+    else:
+        lines.append(
+            f"  every command's full text: gameright {group} about --all"
+        )
     return "\n".join(lines)
 
 

@@ -79,15 +79,17 @@ def _landing_head_problems(
     took the count before the head was merged up over it — or
     a number set by hand at the serializing point: refused
     with the expected assignment named, the refusal carrying
-    the cure (the working name restored, the act re-run on the
-    landing head's tree). A planner problem naming this entry
-    (its assignment name already pending at the base) is the
-    verdict's own and stands in the planner's words. The shape
-    stands down — None, and the standing form refusal speaks —
-    when the epoch was not gathered (the gather's own epoch
-    problem names the broken declaration) or the planner
-    computes no step and names no problem for the entry, a
-    state the planner's weekly path does not produce.
+    the cure (the working name restored — the assignment is
+    then the machinery's at the merge, DD #3131, never an act
+    a seat runs on the head's tree). A planner problem naming
+    this entry (its assignment name already pending at the
+    base) is the verdict's own and stands in the planner's
+    words. The shape stands down — None, and the standing form
+    refusal speaks — when the epoch was not gathered (the
+    gather's own epoch problem names the broken declaration)
+    or the planner computes no step and names no problem for
+    the entry, a state the planner's weekly path does not
+    produce.
     """
     if cs.epoch is None:
         return None
@@ -117,42 +119,58 @@ def _landing_head_problems(
         "machinery's over the standing base (a landing that "
         "slipped in between took the count, or the number was "
         f"set by hand). Return the entry to its working name "
-        f"next-{entry.slug}.md and re-run the landing act "
-        "(doc changelog land --merged) on the landing head's "
-        "tree: the assignment is the machinery's output, "
+        f"next-{entry.slug}.md: the assignment is then the "
+        "machinery's at the merge (DD #3131) — the landing "
+        "course runs the merge act on the merged tree — "
         "verified here by recomputation, never a hand-carried "
-        "number"
+        "number and never an act a seat runs on the head's "
+        "tree"
     ]
 
 
 def _landing_head_unnumbered(
-    cs: ChangeSet,
+    cs: ChangeSet, positions: dict | None = None,
 ) -> list[str] | None:
-    """Refuse a landing head's still-unnumbered subjects
-    (DD #3095 slice 1), or None to stand down.
+    """Judge a landing head's still-unnumbered subjects
+    (DD #3131), or None to stand down.
 
-    The carried-label judgment above reads the entries a
-    change numbers; a subject the landing act would number
-    that still stands under its working name in the head's
-    pool drew no judgment at all — the entry-mode form checks
-    read its headers and let the head pass uncomposed, and the
-    renames claim fires only when a removal stands in the set,
-    so a subject never renamed was silent. At a head
-    containing the base ref's tip that silence is the
-    uncomposed landing landing: the merge act numbers every
-    subject on the landing tree (``_landing_subjects`` — the
-    base pool's standing working entries and the change's own
-    added entries, each once, in the one ordering), so the
-    check recomputes the same plan over the base chain and
-    refuses each subject still standing under its working
-    name, naming the assignment the planner computes for it.
-    A planner problem naming the subject is the verdict's own
-    and stands in the planner's words. The shape stands down
-    — None — when the epoch was not gathered (the gather's
-    own epoch problem names the broken declaration); a subject
-    the planner computes no step and names no problem for
-    stands down on its own, a state the planner's weekly path
-    does not produce.
+    An unnumbered entry at a head containing the base
+    ref's tip is the expected state, not a landing
+    unperformed: the assignment stands at the merge —
+    the landing course runs the merge act on the
+    merged tree as the landing's second half, and
+    landings no consumer drives take it from the
+    post-merge leg — so no head needs its number
+    before it merges, and no seat runs an act on the
+    head's tree to put one there. (The refusal this
+    replaces, DD #3095 slice 1, priced the silence of
+    an unnumbered subject at the tip in the form
+    standing then, when the landing head's own course
+    was where the assignment was performed; DD #3131
+    moved the performance to the merge, and the
+    expectation moved with it.)
+
+    The judgment that stands is the recomputation:
+    the check re-runs the landing planner over the
+    base chain (``_landing_subjects`` — the base
+    pool's standing working entries and the change's
+    own added entries, each once, in the one ordering)
+    and judges each subject against the number the
+    merge act will assign — recorded on the verdict
+    as the subject's position-to-be, the handler's
+    print naming it the label the landing assigns if
+    the chain stands as read. A planner problem
+    naming the subject is the verdict's own and
+    stands in the planner's words: it names an
+    assignment the merge act itself would refuse,
+    and the check names it at the head rather than
+    letting the merge meet it first. The shape stands
+    down — None — when the epoch was not gathered
+    (the gather's own epoch problem names the broken
+    declaration); a subject the planner computes no
+    step and names no problem for stands down on its
+    own, a state the planner's weekly path does not
+    produce.
     """
     if cs.epoch is None:
         return None
@@ -185,17 +203,7 @@ def _landing_head_unnumbered(
         )
         if step is None:
             continue
-        problems.append(
-            f"{subject.name}: this change stands at its landing "
-            f"head — its head contains the base ref's tip — so "
-            f"the count it will carry is the machinery's "
-            f"assignment at the landing, and the landing planner "
-            f"over the base chain assigns {step.new_name}: the "
-            "entry stands unnumbered at the tip, a landing not "
-            "performed. Run the landing act (doc changelog land "
-            "--merged) on the landing head's tree: the "
-            "assignment is the machinery's output, verified here "
-            "by recomputation, never a hand-carried number"
-        )
+        if positions is not None:
+            positions[subject.name] = step.label
     return problems
 

@@ -14,10 +14,14 @@ The page carries no deployment fact of its own — no endpoint
 URL, no desk population, no timezone: everything it shows it
 fetches from the record the serve composes, relative to its
 own origin, so the same page serves any deployment as it
-stands. It polls the standing state on a slow cadence; the
-diagnostic surface a house grows over a standing chain
-(the repo's ``site/signaling``) is a different, larger thing,
-and this page does not pretend to be it.
+stands. It stands on the wake form (GR #2687): the serve
+holds its push channel (``/wake``), a wake wakes its re-read
+of the standing state, and its slow-cadence read stands only
+as the named fallback, on the one condition that the push
+channel cannot stand or does not stand. The diagnostic
+surface a house grows over a standing chain (the repo's
+``site/signaling``) is a different, larger thing, and this
+page does not pretend to be it.
 """
 
 from __future__ import annotations
@@ -138,7 +142,39 @@ function read() {
     });
 }
 read();
-setInterval(read, 15000);
+// The wake form (GR #2687): the serve holds this page's
+// push channel, and a wake on it wakes the re-read above.
+// The slow-cadence read stands as the named fallback, on
+// the one condition that the push channel cannot stand or
+// does not stand: while the channel stands open, no
+// interval read runs; where it errors or cannot be
+// constructed, the interval stands until the channel
+// reopens.
+var fallbackPoll = null;
+function startFallback() {
+  if (fallbackPoll === null) {
+    fallbackPoll = setInterval(read, 15000);
+  }
+}
+function stopFallback() {
+  if (fallbackPoll !== null) {
+    clearInterval(fallbackPoll);
+    fallbackPoll = null;
+  }
+}
+var wakeChannel = null;
+try {
+  wakeChannel = new EventSource("/wake");
+} catch (err) {
+  wakeChannel = null;
+}
+if (wakeChannel === null) {
+  startFallback();
+} else {
+  wakeChannel.addEventListener("wake", function () { read(); });
+  wakeChannel.onopen = function () { stopFallback(); };
+  wakeChannel.onerror = function () { startFallback(); };
+}
 </script>
 </body>
 </html>

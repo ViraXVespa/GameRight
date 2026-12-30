@@ -26,10 +26,18 @@ def _started_refs(worker: WorkerRecord) -> dict:
     parent, and — where the record states it — the worker's
     read-only standing (#1453), carried as a ref so the
     pool-staffing comparison reads the class from the fold
-    the way it reads the gpu lane's job ids."""
+    the way it reads the gpu lane's job ids. The agent id
+    and the private standing (#2793) ride the same form:
+    the id the Monitor's legs key on, and the dispatch's
+    mark, which the write side reads off the refs to
+    record the mark in the layer and land nothing."""
     refs = {"issue_ref": worker.issue_ref, "parent": worker.parent}
     if worker.readonly:
         refs["readonly"] = True
+    if worker.agent_id:
+        refs["agent_id"] = worker.agent_id
+    if worker.private:
+        refs["private"] = True
     return refs
 
 

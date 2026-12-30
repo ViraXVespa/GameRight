@@ -27,7 +27,7 @@ class SignalingShellTests(unittest.TestCase):
             "signaling/movements.json",
             files,
             "the generator renders no export feed for the demo — "
-            "the board's data path is the live journal",
+            "the board's data path is the live record",
         )
 
     def test_demo_generation_is_deterministic(self):

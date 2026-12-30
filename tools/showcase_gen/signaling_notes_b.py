@@ -73,11 +73,11 @@
 # as failure). Two contracts stand: the domain document — the
 # read layer's prepared presentation state (GR #1767), which
 # the page lives whole in the domain life (GR #1818) — and the
-# journal form of the plan §3.6 envelope, which the state and
+# feed form of the plan §3.6 envelope, which the state and
 # feed lives below read on a deployment that still serves it.
 # The boot takes the domain life from the answer's shape when
 # the answer is the domain document; against the domain serve
-# no part of the page fetches or derives from the journal feed,
+# no part of the page fetches or derives from the feed,
 # which that deployment refuses (GR #1769).
 #
 # Discipline the page is built under (plan §3.7/§4.5): current
@@ -85,14 +85,14 @@
 # read from a maintained copy; a stale feed renders as stale,
 # visibly — and the bar is seconds, so the banner fires at one
 # minute; elapsed time counts only from a sourced start (a claim
-# or a worker-start event in the journal), and anything else reads
+# or a worker-start event in the record), and anything else reads
 # "elapsed unknown" rather than a fabricated number.
 #
 # Viewer lines (issue #951, the Author's direction and her
 # rendering term, 2026-12-17): an item may carry a line of at
 # most 15 words in plain language for an outside viewer —
 # authored by the worker doing the work on its own emission, or
-# extracted by the journal's derivation from the text the event
+# extracted by the record's derivation from the text the event
 # carries, the item's served fields naming which (`line`,
 # `line_source`). The line lives on the item's face: in its
 # flyout, and travelling with its worker in the scene —

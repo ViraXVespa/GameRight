@@ -26,16 +26,35 @@ class DomainServeReads:
         finally:
             db.close()
 
-    def read_public_state(self) -> dict | None:
-        """The composed public document, from the read
-        layer alone (domainread.read_public_state) —
-        the public /state leg's one row (GR #2420,
-        slice 3), or None while no composition stands."""
+    def read_page_state(self) -> dict:
+        """The page's state, from the read layer's
+        bindings alone (domainread.read_page_state,
+        GR #2776): the views the page's pictures
+        bind, read at the read's moment — no
+        composed document stands between the layer
+        and the page."""
         from .. import domainread
 
         db = self._connect()
         try:
-            return domainread.read_public_state(db)
+            return domainread.read_page_state(db)
+        finally:
+            db.close()
+
+    def layer_marks(self):
+        """The layer's privacy marks record (GR
+        #2580), read at the read's moment through
+        the read layer (domainread.read_layer_marks):
+        the (marks, read_at) pair, or None where no
+        record stands. The public leg censors under
+        the layer's record, as the retired composer
+        did at compose time — the censorship is the
+        layer's, never this serve's own standing."""
+        from .. import domainread
+
+        db = self._connect()
+        try:
+            return domainread.read_layer_marks(db)
         finally:
             db.close()
 
@@ -296,12 +315,14 @@ class DomainServeReads:
         slice 2) where one stands — the enrolled surface
         or persona key the delivery addresses; an
         address-less row is the crossing's form. The
-        argument may stand as an address itself: a
-        surfaces-table key resolves to its row's desk
-        before the read — the desk demoted to the
-        routing resolution — and a string standing as
-        no key reads as a desk name, as it did before
-        the address stood. Each row carries its ask
+        argument may stand as an address itself, and in
+        the instance grain (GR #2766) the two reads part:
+        a surfaces-table key reads the instance's own
+        pending set — the rows addressed to that key,
+        a sibling instance's rows never standing in it —
+        and a string standing as no key reads as a desk
+        name, the desk's whole set, as it did before the
+        address stood. Each row carries its ask
         whole (GR #2448): what the delivery asks its
         addressed surface to take up, or None in the
         notice form, a delivery that asks for
@@ -313,13 +334,19 @@ class DomainServeReads:
                     "SELECT desk FROM surfaces WHERE key = %s",
                     (desk,)).fetchone()
                 if resolved is not None:
-                    desk = resolved[0]
-                rows = db.execute(
-                    "SELECT id, desk, sender, addressee, kind,"
-                    " summary, ask, refs, created_at"
-                    " FROM deliveries WHERE desk = %s"
-                    " AND delivered_at IS NULL ORDER BY id",
-                    (desk,)).fetchall()
+                    rows = db.execute(
+                        "SELECT id, desk, sender, addressee, kind,"
+                        " summary, ask, refs, created_at"
+                        " FROM deliveries WHERE addressee = %s"
+                        " AND delivered_at IS NULL ORDER BY id",
+                        (desk,)).fetchall()
+                else:
+                    rows = db.execute(
+                        "SELECT id, desk, sender, addressee, kind,"
+                        " summary, ask, refs, created_at"
+                        " FROM deliveries WHERE desk = %s"
+                        " AND delivered_at IS NULL ORDER BY id",
+                        (desk,)).fetchall()
             else:
                 rows = db.execute(
                     "SELECT id, desk, sender, addressee, kind,"
@@ -356,6 +383,31 @@ class DomainServeReads:
                     "UPDATE deliveries SET delivered_at = now()"
                     " WHERE id = ANY(%s) AND delivered_at IS NULL",
                     (list(ids),)).rowcount
+            db.commit()
+            return int(marked)
+        finally:
+            db.close()
+
+    def ack_deliveries_scoped(self, ids: list[int], *, desk: str,
+                              addressee: str) -> int:
+        """Mark outbox rows delivered, inside one
+        helper's reach (GR #2795): the rows standing on
+        the desk it works for, and the rows addressed
+        to its own key — a row of another desk, however
+        the ack names it, marks nothing. The scoped
+        form stands beside the standing ack, which
+        every surfaced without a relation still
+        travels; the scope is the relation's, read by
+        the handler from the registry."""
+        if not ids:
+            return 0
+        db = self._connect()
+        try:
+            marked = db.execute(
+                "UPDATE deliveries SET delivered_at = now()"
+                " WHERE id = ANY(%s) AND delivered_at IS NULL"
+                " AND (desk = %s OR addressee = %s)",
+                (list(ids), desk, addressee)).rowcount
             db.commit()
             return int(marked)
         finally:

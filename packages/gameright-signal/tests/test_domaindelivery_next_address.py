@@ -189,12 +189,21 @@ class AddressedDeliveryAddressPostgresTests(unittest.TestCase):
         self.db.commit()
         by_key = _Reads().deliveries("graphpaw")
         by_desk = _Reads().deliveries("Refactorer")
-        self.assertEqual(
-            [row["id"] for row in by_key],
-            [row["id"] for row in by_desk])
+        # The instance grain (GR #2766): the key read is
+        # the instance's own pending set — the row
+        # addressed to graphpaw, and no other — while
+        # the desk read stands as the routing resolution
+        # it reads through, the addressed row and the
+        # address-less row beside it.
         self.assertEqual(
             [row["addressee"] for row in by_key],
+            ["graphpaw"])
+        self.assertEqual(
+            [row["addressee"] for row in by_desk],
             ["graphpaw", None])
+        self.assertEqual(
+            [row["id"] for row in by_key],
+            [row["id"] for row in by_desk][:1])
 
     def test_the_references_refuse_keys_with_no_row(self):
         import psycopg

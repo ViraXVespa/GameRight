@@ -5,6 +5,7 @@ from .. import statusactive, statuspacket
 from ..found import Found, _root
 from .section import _domain_read, compute_section
 from .lines import _ledger_lines, section_lines
+from .bodyform import flagged_body
 from .board import _read_board
 
 
@@ -129,7 +130,7 @@ def run_claims_check(
 
 def claims_check(ctx) -> tuple[str, dict]:
     """Handler for ``gameright status claims-check``."""
-    found, _section = run_claims_check(
+    found, section = run_claims_check(
         _root(ctx),
         requester=str(
             getattr(ctx.args, "requester", "")
@@ -137,5 +138,9 @@ def claims_check(ctx) -> tuple[str, dict]:
         ),
         repos_override=getattr(ctx.args, "repo", None) or None,
     )
+    # The served body is the flagged form (GR #2724); --all
+    # serves the run's whole ledger, as it always has.
+    if not bool(getattr(ctx.args, "all", False)):
+        found = flagged_body(found, section)
     ctx.out.extend(found.lines)
     return found.status, dict(found.fields)

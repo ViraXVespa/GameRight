@@ -121,7 +121,8 @@ def assign_grouping_in(db, worker_id: int, grouping: GroupingHead, *,
                 member.repository_id)
         issue_id, repository_id, number, claimed_at = claimed
         tree = db.execute(
-            _ASSIGNMENT_WORKTREE_TAKE_SQL, {"repo": repository_id}
+            _ASSIGNMENT_WORKTREE_TAKE_SQL,
+            {"repo": repository_id, "worker": worker_id}
         ).fetchone()
         if tree is None:
             return GroupingSeating(

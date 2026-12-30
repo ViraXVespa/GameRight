@@ -96,10 +96,12 @@ class MigrationTailCompositionTests(unittest.TestCase):
         self.assertEqual(statements[at:at + len(tail)], tail)
         from gameright.signal.domainschema.tables_surfaces import (
             _SURFACE_SEED,
+            _TYPES_SEED,
         )
+        seeds = _TYPES_SEED + _SURFACE_SEED
         self.assertEqual(
-            statements[at + len(tail):at + len(tail) + len(_SURFACE_SEED)],
-            _SURFACE_SEED)
+            statements[at + len(tail):at + len(tail) + len(seeds)],
+            seeds)
 
 
 if __name__ == "__main__":

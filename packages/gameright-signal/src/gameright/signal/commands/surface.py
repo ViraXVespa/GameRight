@@ -39,16 +39,47 @@ def surface_setup_cmd(ctx) -> tuple[str, dict]:
     serve_url = _arg(ctx, "serve_url")
     if not serve_url:
         return _fail(ctx, "name the serve (--serve-url)")
+    declare_for = _arg(ctx, "declare_for")
     try:
         path, config = surfacesetup.declare(
             surface, serve_url, client_id=_arg(ctx, "client_id"),
             credential=_arg(ctx, "credential"), out=_arg(ctx, "out"))
         lines = [f"{surface}: credential {config['credential']}", f"configuration: {path}"]
         lines += surfacesetup.sign_in(path, config, say=lambda s: print(s, file=sys.stderr, flush=True))
-    except (ValueError, cred.CredentialProblem) as exc:
+        declared = None
+        if declare_for:
+            # The self-declaration (GR #2795): the
+            # helper form of the setup — the sign-in
+            # above is the presentation the declaration
+            # is made under, and the serve enrols the
+            # instance over the row it writes.
+            declared = surfacesetup.declare_at_serve(
+                path, config, type_name=_arg(ctx, "declare_type"),
+                mode=_arg(ctx, "mode"), primary=declare_for,
+                display_name=_arg(ctx, "display_name"))
+            relation = declared.get("relation") or {}
+            lines.append(
+                f"{surface} stands enrolled, working as {relation.get('mode', '')}"
+                f" for {relation.get('primary', '')} — its desk-for relation"
+                " stands in the registry as data.")
+        # The credential bundle (GR #2464): the
+        # supply the Author ruled part of any surface
+        # install, drawn after the sign-in — and after
+        # the self-declaration where one stands, since
+        # the declaration is what stands the row the
+        # receipt's presentation verifies against. A
+        # serve that refuses it fails the setup loudly:
+        # a store left unprovisioned is a sign-in that
+        # dies at its first refresh, which is the
+        # defect this act exists to close.
+        lines += surfacesetup.provision(path, config)
+    except (ValueError, RuntimeError, cred.CredentialProblem) as exc:
         return _fail(ctx, str(exc))
-    return _emit(ctx, Found(lines=lines, status="PASS", fields={
-        "ok": True, "surface": surface, "credential": config["credential"], "config": str(path)}))
+    fields = {"ok": True, "surface": surface, "credential": config["credential"],
+              "config": str(path)}
+    if declared is not None:
+        fields["declared"] = declared
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
 
 
 def _app(ctx, deployment: str):
@@ -80,11 +111,31 @@ def surface_cmd(ctx) -> tuple[str, dict]:
         return _app(ctx, deployment)
     if not deployment:
         return _fail(ctx, "name the deployment (--deployment DIR)")
-    if action not in ("enroll", "revoke", "list"):
-        return _fail(ctx, "action is enroll, revoke, list or app")
+    if action not in ("enroll", "revoke", "list", "coverage"):
+        return _fail(ctx, "action is enroll, revoke, list, coverage or app")
     config = load_deployment(deployment)
     try:
         registry = _registry(deployment, config)
+        if action == "coverage":
+            entries = registry.rows.coverage()
+            lines = []
+            for entry in entries:
+                head = entry["display_name"] or entry["key"]
+                lines.append(f"{entry['key']} ({head}, type"
+                             f" {entry['type'] or 'unnamed'}, desk {entry['desk']}):")
+                for element in entry["elements"]:
+                    if element[0] == "routes":
+                        for form, standing in element[1].items():
+                            state = ("taken up" if standing[0] else
+                                     "open" if standing[0] is not None else "underivable")
+                            lines.append(f"  route {form}: {state} — {standing[1]}")
+                    else:
+                        state = "taken up" if element[1] else "open"
+                        lines.append(f"  {element[0]}: {state} — {element[2]}")
+            return _emit(ctx, Found(lines=lines or ["no surfaces configured"],
+                                    status="INFO",
+                                    fields={"surfaces": ", ".join(
+                                        e["key"] for e in entries)}))
         if action == "enroll":
             if _arg(ctx, "verifier_hash") or _arg(ctx, "subject") or _arg(ctx, "audience") or _arg(ctx, "repos"):
                 return _fail(ctx, "enroll takes no binding: a hash or claims offered to it enrol"
@@ -92,7 +143,19 @@ def surface_cmd(ctx) -> tuple[str, dict]:
                                   " surface's first verified presentation (GR #2406)")
             row = registry.enroll(
                 surface, shape=_arg(ctx, "shape"), desk=_arg(ctx, "desk"),
-                credential=_arg(ctx, "credential"), host=_arg(ctx, "host"))
+                credential=_arg(ctx, "credential"), host=_arg(ctx, "host"),
+                type_name=_arg(ctx, "type"), display_name=_arg(ctx, "display_name"),
+                login=_arg(ctx, "login"),
+                bundle=bool(_arg(ctx, "bundle_taken_up")), cadence=_arg(ctx, "cadence"))
+            if _arg(ctx, "bundle_taken_up") or _arg(ctx, "cadence"):
+                stated = []
+                if row["uptake_bundle_at"]:
+                    stated.append("bundle taken up")
+                if row["uptake_cadence"]:
+                    stated.append(f"cadence: {row['uptake_cadence']}")
+                return _emit(ctx, Found(lines=[f"{surface}: uptake stated ({'; '.join(stated)})"],
+                                        status="PASS", fields={"ok": True, "surface": surface,
+                                                                "uptake": "; ".join(stated)}))
             if row["enrolled"]:
                 return _emit(ctx, Found(lines=[f"confirmed {surface} ({row['credential']}, desk {registry.desk(surface)})"],
                                         status="PASS", fields={"ok": True, "surface": surface, "confirmed": True}))
@@ -111,6 +174,9 @@ def surface_cmd(ctx) -> tuple[str, dict]:
         return _fail(ctx, str(exc))
     lines = [f"{r['key']}: {r['shape']}, desk {r['desk']}, {r['credential']}, "
              f"{'enrolled' if r['enrolled'] else 'not enrolled'}"
+             + (f", type {r['type']}" if r.get('type') else "")
+             + (f", name {r['display_name']}"
+                if r.get('display_name') and r['display_name'] != r['desk'] else "")
              + (f", host {r['host']}" if r.get('host') else "") for r in rows]
     return _emit(ctx, Found(lines=lines or ["no surfaces configured"], status="INFO",
                             fields={"surfaces": ", ".join(r["key"] for r in rows)}))

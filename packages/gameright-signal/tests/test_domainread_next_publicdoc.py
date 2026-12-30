@@ -4,47 +4,107 @@ from gameright.signal import domainread  # noqa: E402
 
 
 class DomainReadPostgres_part12:
-    def test_the_public_document_stands_empty_until_composed(self):
-        # GR #2420, slice 3: the maintained projection's
-        # table stands with the read layer, and no public
-        # document answers until a composition stores one.
+    def test_the_composed_document_table_does_not_stand(self):
+        # GR #2776: the maintained projection's table
+        # stands retired — the read layer's apply drops
+        # it where a layer still carries it, and no
+        # public document answers from a store: the
+        # page's state is the bindings' read.
         row = self.db.execute(
             "SELECT to_regclass('presentation_public_state')"
         ).fetchone()
-        self.assertEqual(row[0], "presentation_public_state")
-        self.assertIsNone(domainread.read_public_state(self.db))
+        self.assertIsNone(row[0])
+        self.assertFalse(hasattr(domainread, "read_public_state"))
+        self.assertFalse(hasattr(domainread, "store_public_state"))
 
-    def test_the_public_document_round_trips_and_replaces_whole(self):
-        document = {
-            "envelope": "signaling-state/1",
-            "state": {"issues": [], "workers": []},
-            "presentation": {"generation": 41},
-        }
-        domainread.store_public_state(self.db, 41, document)
+    def test_the_page_state_reads_the_bindings_in_their_shapes(self):
+        # The page's state, read from the bindings
+        # (GR #2776): each member the rows of the view
+        # its picture binds, in the view's own shape —
+        # the binding's columns named, no panel field
+        # the picture does not read, and the standing
+        # generation beside them.
+        domainread.refresh_presentation(self.db)
         self.db.commit()
-        self.assertEqual(domainread.read_public_state(self.db), document)
+        page = domainread.read_page_state(self.db)
+        state = page["state"]
+        self.assertEqual(set(state), {
+            "workers", "issues", "pull_requests", "flag_stops",
+            "triggers", "queue", "work_records", "conditions",
+            "condition_kinds", "corrections", "correction_kinds",
+            "figures", "extents",
+        })
+        self.assertIsInstance(page["presentation"]["generation"], int)
+        self.assertEqual(
+            {w["name"] for w in state["workers"]},
+            {"GameRight", "gr-1767-read-seat"})
+        self.assertEqual(set(state["workers"][0]), {
+            "id", "name", "kind", "standing", "parent_id",
+            "desk_name", "current_item", "last_movement", "stale",
+            "stale_since", "quiet_kind", "quiet_object", "door",
+        })
+        self.assertEqual(
+            {i["number"] for i in state["issues"]},
+            {1767, 1950, 1951})
+        for row in state["issues"]:
+            self.assertEqual(set(row), {
+                "id", "repo_owner", "repo_name", "number", "title",
+                "state", "milestone", "is_claimed", "claimed_by",
+                "claimed_by_name", "claimed_by_desk_name",
+                "claimed_at",
+            })
+        self.assertEqual(
+            [p["number"] for p in state["pull_requests"]], [1771])
+        self.assertEqual(state["extents"], {"workers": 2})
+        self.assertEqual(len(state["flag_stops"]), 1)
+        self.assertEqual(state["flag_stops"][0]["species"], "approval")
+        self.assertEqual(len(state["work_records"]), 1)
+        self.assertEqual(state["work_records"][0]["number"], 1771)
+        self.assertEqual(
+            [t["name"] for t in state["triggers"]], ["size-sweep"])
+        kinds = {k["condition"] for k in state["condition_kinds"]}
+        self.assertTrue(
+            all(c["condition"] in kinds for c in state["conditions"]))
 
-        replacement = {
-            "envelope": "signaling-state/1",
-            "state": {"issues": [{"id": 1}], "workers": []},
-            "presentation": {"generation": 42},
-        }
-        domainread.store_public_state(self.db, 42, replacement)
+    def test_the_bindings_bound_the_page_answer(self):
+        # The cap's specimen (GR #2776): a layer whose
+        # finished work and closed issues stand in the
+        # thousands reads a page answer whose bounded
+        # members stand at their bounds — the completed
+        # window at a hundred, the Board's member at
+        # its open population — and the whole answer
+        # under the Author's 500 KB ceiling.
+        import json
+
+        self.db.execute(
+            "INSERT INTO work_records (worker_id, issue_id, desk,"
+            " door, started_at, finished_at, outcome)"
+            " SELECT %s, %s, 'GameRight', 'signal.page',"
+            " '2026-12-22T08:00:00Z', '2026-12-22T09:00:00Z',"
+            " 'finished' FROM generate_series(1, 3000)",
+            (self.seat, self.issue))
+        self.db.execute(
+            "INSERT INTO issues (repository_id, number, title, state)"
+            " SELECT %s, 100000 + n, 'a closed row', 'closed'"
+            " FROM generate_series(1, 3000) AS n",
+            (self.repo,))
         self.db.commit()
-        self.assertEqual(domainread.read_public_state(self.db), replacement)
-        row = self.db.execute(
-            "SELECT generation FROM presentation_public_state"
-            " WHERE panel = 'state'"
-        ).fetchone()
-        self.assertEqual(row[0], 42)
-        count = self.db.execute(
-            "SELECT count(*) FROM presentation_public_state"
-        ).fetchone()[0]
-        self.assertEqual(count, 1)
+        domainread.refresh_presentation(self.db)
+        self.db.commit()
+        page = domainread.read_page_state(self.db)
+        self.assertEqual(len(page["state"]["work_records"]), 100)
+        self.assertEqual(len(page["state"]["issues"]), 3)
+        self.assertLess(
+            len(json.dumps(page, default=str).encode("utf-8")),
+            500_000)
 
-    def test_the_read_layer_still_stands_after_the_public_table(self):
+    def test_the_read_layer_still_stands_after_the_bindings(self):
         report = domainread.apply_read_layer(self.db)
         self.assertTrue(report["standing"])
+        row = self.db.execute(
+            "SELECT to_regclass('presentation_public_state')"
+        ).fetchone()
+        self.assertIsNone(row[0])
 
     def test_no_layer_marks_record_stands_before_a_derivation(self):
         # GR #2580: the layer's marks record is the

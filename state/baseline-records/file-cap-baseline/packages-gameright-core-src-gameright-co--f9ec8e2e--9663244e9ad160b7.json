@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/watchact/composeperform.py"
+  },
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/watchact/composeperform.py",
+    "bytes": 19302,
+    "raises": [
+      {
+        "from": null,
+        "to": 18508,
+        "reason": "GR #2540: the composition merge step learns the fold; the design account and specimens grow with it",
+        "issue": "#2540"
+      },
+      {
+        "from": 18508,
+        "to": 19302,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

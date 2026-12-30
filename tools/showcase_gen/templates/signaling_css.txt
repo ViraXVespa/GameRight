@@ -52,6 +52,66 @@ body {
   background: var(--blocked); color: #fff; font-weight: 600; border-radius: 6px;
   font-size: 12px;
 }
+/* The owner's door (GR #2797, on GR #2338's gate): a
+   pill standing at the top right beside the status
+   indicator, in the corner controls' card form. While
+   no session stands it names its act ("Sign in");
+   while one stands it carries the owner's login — the
+   session's standing shown in the control's own form
+   (§6.5's rule: a button names its act, state shows in
+   the control's form). Its card stands over the
+   scene's corner in the status card's form, wider, as
+   it carries work: the gate's two sign-in flows, and
+   behind the session the note intake — the note box,
+   its drop act, and her notes read back with their
+   homes and standings. */
+.ownerbtn {
+  position: fixed; top: 8px; right: 48px; z-index: 6;
+  height: 30px; padding: 0 12px; max-width: 46vw;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; line-height: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ownerbtn.on { color: var(--ink); border-color: var(--ink); }
+.ownerpop {
+  position: fixed; top: 44px; right: 10px; z-index: 6;
+  width: min(340px, calc(100vw - 20px));
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 12px;
+}
+.ownerpop[hidden] { display: none; }
+.ownerpop a { color: var(--ink); }
+.ownerline { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.ownerline:empty { display: none; }
+.ownerauth { display: flex; flex-direction: column; gap: 8px; }
+.owneract {
+  background: var(--card2); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer;
+}
+.owneract.quiet { background: var(--card); color: var(--muted);
+  font-size: 13px; }
+.ownerwho { font-size: 14px; color: var(--ink); margin: 0 0 10px; }
+.ownerwho .ownername { font-weight: 700; }
+.ownercode { font-size: 22px; font-weight: 700; letter-spacing: 2px;
+  color: var(--ink); margin: 2px 0 10px; }
+#notetext {
+  width: 100%; min-height: 74px; resize: vertical;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; font: inherit; font-size: 14px;
+}
+.ownerrow { display: flex; align-items: center; gap: 10px;
+  margin-top: 10px; }
+#noteslist { list-style: none; margin: 12px 0 0; padding: 10px 0 0;
+  border-top: 1px solid var(--line); }
+#noteslist:empty { display: none; }
+#noteslist li { margin: 0 0 9px; font-size: 13px; }
+#noteslist .note-text { color: var(--ink); display: block;
+  white-space: pre-line; }
+#noteslist .note-home { color: var(--muted); font-size: 12px; }
 /* The scene is the main area (the re-derived §6.3): it takes
    the height the page leaves above the dock — the status
    indicator floats over its top right corner and takes no
@@ -81,7 +141,7 @@ body {
   animation: scenebreath 7s ease-in-out infinite;
 }
 @keyframes scenebreath { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-/* A journal with no signal yet (GR #1335): the scene is
+/* A record with no signal yet (GR #1335): the scene is
    mostly black, and the house's desks stand in it as
    inactive monitors. The breath stays down so the dark
    reads as empty, not as a living room. */
@@ -162,7 +222,7 @@ body {
 .legend .sw.hldr { width: 11px; height: 11px; border-radius: 0;
   background: hsl(152, 52%, 58%); transform: rotate(45deg);
   margin: 0 9px 0 4px; }
-.legend .sw.jrnl { width: 10px; height: 14px; border-radius: 2px;
+.legend .sw.rec { width: 10px; height: 14px; border-radius: 2px;
   background: #0b0b0d; border: 1px solid var(--ink);
   margin: 0 7px 0 2px; vertical-align: -3px; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;

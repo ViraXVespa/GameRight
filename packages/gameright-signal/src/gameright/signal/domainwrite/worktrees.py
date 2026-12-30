@@ -170,6 +170,14 @@ class WorktreeWrites:
             )
         worker = str(_field(change, "worker") or "")
         if worker:
+            # The take records its holder's name on the
+            # row (GR #2790), whether or not the Job
+            # link stands below: the link is the reap's
+            # first read, the name its standing second.
+            self.db.execute(
+                "UPDATE worktree_queue SET worker = %s WHERE id = %s",
+                (worker, row_id),
+            )
             job = self.db.execute(
                 "SELECT wr.id FROM work_records wr"
                 " JOIN workers w ON w.id = wr.worker_id"
@@ -200,7 +208,10 @@ class WorktreeWrites:
         stands (at a first dispatch it does not yet —
         the emission's own ingestion opens it — and the
         row records the take without the link, the
-        ``assigned`` act's own boundary). The binding
+        ``assigned`` act's own boundary); the holder's
+        name stands recorded on the row either way
+        (GR #2790), the reap's second read where the
+        link never stood. The binding
         also stands the job's first phase (GR #2361,
         the phase choreography): the take verified the
         tree prepared before it bound, so the row
@@ -227,12 +238,13 @@ class WorktreeWrites:
                 "UPDATE worktree_queue SET name = %s,"
                 " path = %s, state = 'taken', taken_at = %s,"
                 " ready = 1, in_use = 0, job_phase = 0,"
-                " role = %s, merge_beneath = %s, routing = %s"
+                " role = %s, merge_beneath = %s, routing = %s,"
+                " worker = %s"
                 " WHERE id = %s AND state = 'prepped'"
                 " RETURNING id",
                 (name, path, stamp, str(role),
                  1 if merge_beneath else 0, str(routing),
-                 int(row_id)),
+                 str(worker), int(row_id)),
             ).fetchone()
             if row is None:
                 return []

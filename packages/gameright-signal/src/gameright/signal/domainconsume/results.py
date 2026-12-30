@@ -142,13 +142,20 @@ class LandingResult:
     unmarked, retried on the next movement), the
     standing open rows the cheap gate turned away,
     the grounds deduped against this consumer's
-    standing crank record, and the wake's dead
+    standing crank record, the post-merge leg's
+    assignments (DD #3131: subject and the merge
+    act's answer — assigned, none standing, or the
+    derivation's own stand-down) and its refusals
+    (subject and ground — unmarked, retried on the
+    tree's next movement), and the wake's dead
     letters."""
 
     cranked: list = field(default_factory=list)
     refused: list = field(default_factory=list)
     not_green: int = 0
     deduped: int = 0
+    assigned: list = field(default_factory=list)
+    assignment_refused: list = field(default_factory=list)
     dead_letters: list = field(default_factory=list)
 
 

@@ -79,13 +79,22 @@ class RegistryTests(_Tmp):
         self.assertIsNone(reg.verify("muse", "ghu_owner", "v-grok-bot"))
         self.assertIsNone(reg.verify("unknown", "ghu_owner", "v-grok-bot"))
 
-    def test_github_attests_the_owner_before_the_row_is_read(self):
+    def test_the_app_check_refuses_before_the_row_is_read(self):
+        # The separated checks (GR #2766): the App check
+        # attests the token's login before the row is
+        # read — a foreign App's token is refused there,
+        # whoever it attests — and the identity check
+        # then reads the attested login against the
+        # row's recorded login alone, so a stranger's
+        # token, minted by the one App for another
+        # GitHub user, is refused against the row.
         reg, _ = registry(self.root, "grok-bot")
-        reg.github.tokens["ghu_other"] = ("Iv1.signal", "stranger")
         reg.github.tokens["ghu_foreign"] = ("Iv1.foreign", "owner")
         with mock.patch.object(reg.rows, "get", side_effect=AssertionError("row read")):
-            self.assertIsNone(reg.verify("grok-bot", "ghu_other", "v-grok-bot"))
             self.assertIsNone(reg.verify("grok-bot", "ghu_foreign", "v-grok-bot"))
+        reg.github.tokens["ghu_other"] = ("Iv1.signal", "stranger")
+        self.assertIsNone(reg.verify("grok-bot", "ghu_other", "v-grok-bot"))
+        self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
 
     def test_the_retired_token_never_reaches_github(self):
         reg, _ = registry(self.root, "grok-bot")
@@ -95,15 +104,24 @@ class RegistryTests(_Tmp):
     def test_revocation_clears_the_binding_at_once(self):
         # The ruled form (GR #2406): revocation clears the
         # binding the moment it lands — the row stands
-        # unenrolled, its hash gone — and the surface's next
-        # verified presentation enrols the binding it
-        # presents, the revoked one refused from then on.
+        # unenrolled, its hash gone. The stamp's form
+        # (GR #2795): the revoked row enrols nothing at
+        # its own next presentation, however sound — the
+        # stamp tells revocation apart from a row that
+        # never enrolled — until a host re-declaration
+        # clears it, when the next verified presentation
+        # enrols the binding it presents, the revoked one
+        # refused from then on.
         reg, _ = registry(self.root, "grok-bot", "muse")
         self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
         reg.revoke("grok-bot")
         row = reg.rows.get("grok-bot")
         self.assertFalse(row["enrolled"])
         self.assertIsNone(row["verifier_hash"])
+        self.assertIsNotNone(row["revoked_at"])
+        self.assertIsNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
+        reg.enroll("grok-bot", type_name="grok-bot")
+        self.assertIsNone(reg.rows.get("grok-bot")["revoked_at"])
         self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
         self.assertIsNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
         self.assertIsNotNone(reg.verify("muse", "ghu_owner", "v-muse"))
@@ -342,7 +360,13 @@ class HostEnrollReformTests(_Tmp):
         row = self.rows.get("grok-bot")
         self.assertFalse(row["enrolled"])
         self.assertIsNone(row["confirmed_at"])
-        # The surface's next verified presentation re-enrols it.
+        # Under the stamp (GR #2795) the surface's next
+        # presentation enrols nothing; a host
+        # re-declaration clears the stamp, and the
+        # presentation after it re-enrols the row —
+        # unconfirmed, as a fresh enrolment stands.
+        self.assertIsNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
+        self.reg.enroll("grok-bot", type_name="grok-bot")
         self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
         self.assertIsNone(self.rows.get("grok-bot")["confirmed_at"])
 
@@ -528,7 +552,7 @@ class ClientTests(_Tmp):
             self.assertIsNotNone(reg.rows.get("grok-bot")["confirmed_at"])
             listing = _ctx(action="list", deployment=str(self.root))
             surface_cmd(listing)
-            self.assertIn("grok-bot: cloud, desk Grok Bot, github-device, enrolled", listing.out)
+            self.assertIn("grok-bot: cloud, desk Grok Bot, github-device, enrolled, type grok-bot", listing.out)
             self.assertEqual(surface_cmd(_ctx(action="revoke", deployment=str(self.root),
                                               surface="grok-bot"))[0], "PASS")
 

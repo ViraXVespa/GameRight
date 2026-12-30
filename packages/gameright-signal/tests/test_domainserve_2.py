@@ -80,6 +80,17 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
         self.db.commit()
         domainschema.apply_schema(self.db)
         domainread.apply_read_layer(self.db)
+        # The layer's marks record stands, as the
+        # derivation leaves it on a layer it has read
+        # (GR #2580): the public read censors under
+        # the record at read time (GR #2776), and a
+        # layer carrying no record refuses the public
+        # read by name — the marks specimens store
+        # and strike their own records over this one.
+        domainread.store_layer_marks(self.db, {
+            "ViraXVespa/GameRight": False,
+        }, read_at=1000.0)
+        self.db.commit()
 
         self.domain = publish.DomainServe(self.dsn)
         self._tmp = tempfile.TemporaryDirectory()
@@ -157,16 +168,10 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
             if record is not None:
                 break
         self.assertIsNotNone(record)
-        # The public document composes at the refresh,
-        # in the serve loop's form (GR #2420, slice 3):
-        # the public leg answers from the stored
-        # projection the composer maintains, so the
-        # composition stands before the public read.
-        from gameright.signal.publish.domain_serve_health import (
-            PublicDocumentComposer)
-
-        PublicDocumentComposer().compose(conn, record)
-        conn.commit()
+        # The public leg reads the refresh's bindings
+        # at the read (GR #2776): no composition stands
+        # between the refresh and the public read — the
+        # views the page binds are read as they stand.
         status, public = self._request("GET", "/state")
         self.assertEqual(status, 200)
         self.assertIsInstance(public["state"]["workers"], list)

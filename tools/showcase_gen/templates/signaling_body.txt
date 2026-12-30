@@ -7,7 +7,7 @@
 <span><span class="sw wrkr"></span>Worker</span>
 <span><span class="sw ro"></span>Read-only worker</span>
 <span><span class="sw hldr"></span>Job holder</span>
-<span><span class="sw jrnl"></span>Journal</span>
+<span><span class="sw rec"></span>Record</span>
 <p class="legendstory"><a href="story.html">How this page got its
 shape — the signal chain&rsquo;s story</a></p>
 <p class="legendstory"><a href="facepalm.html">The ultimate
@@ -20,6 +20,43 @@ facepalm — the joke that got counted</a></p>
 <div id="statuspop" class="statuspop" hidden>
 <p id="feedline" class="feedline">reading the record&hellip;</p>
 <div id="stale" class="stale" hidden></div>
+</div>
+<button type="button" id="ownerbtn" class="ownerbtn"
+  aria-label="Owner sign-in" aria-expanded="false">Sign in</button>
+<div id="ownerpop" class="ownerpop" hidden>
+<div id="ownerout">
+<p class="ownerline">The owner&rsquo;s door. Sign in with
+GitHub to drop design notes from this page.</p>
+<div class="ownerauth">
+<button type="button" id="ownerweb" class="owneract">Sign in
+with GitHub</button>
+<button type="button" id="ownerdevice" class="owneract
+quiet">Use a device code instead</button>
+</div>
+<div id="ownerdevicebox" hidden>
+<p class="ownerline">Enter this code at <a id="ownerdeviceurl"
+href="https://github.com/login/device">github.com/login/device</a>:</p>
+<p class="ownercode" id="ownercode"></p>
+</div>
+<p class="ownerline" id="ownerline"></p>
+</div>
+<div id="ownerin" hidden>
+<p class="ownerwho">Signed in as <span class="ownername"
+id="ownername"></span></p>
+<label class="ownerline" for="notetext">A design note for the
+house. A repo: or card: line in the note homes it; without
+one it lands in GameRight&rsquo;s design inbox.</label>
+<textarea id="notetext"
+  placeholder="the note, its marks in its lines"></textarea>
+<div class="ownerrow">
+<button type="button" id="notedrop" class="owneract">Drop the
+note</button>
+<button type="button" id="ownerlogout" class="owneract
+quiet">Sign out</button>
+</div>
+<p class="ownerline" id="noteline"></p>
+<ul id="noteslist"></ul>
+</div>
 </div>
 <main class="sig-main depth-3" id="main">
 <div id="tree" class="tree"><div id="treefit" class="treefit"></div>
@@ -65,6 +102,8 @@ agent(s) to begin!</p>
 </div></div>
 <label class="setrow"><span class="setlabel">Animations</span>
 <input type="checkbox" id="animswitch" role="switch"></label>
+<label class="setrow"><span class="setlabel">Inactive desks</span>
+<input type="checkbox" id="inactiveswitch" role="switch"></label>
 <div class="setact">
 <button type="button" id="resetview" class="navreset">Reset view</button>
 </div>
@@ -94,7 +133,7 @@ agent(s) to begin!</p>
 <script>
 "use strict";
 // The fold is the demo's stated form of the signal catalogue
-// (plan §5) over the §3.6 envelope: the journal folds per item,
+// (plan §5) over the §3.6 envelope: the record folds per item,
 // per worker, per desk, and the page renders the fold — never the
 // stream. Two panels stand outside the fold since GR #1732:
 // the Work panel and the Board bind the read layer's prepared
@@ -107,7 +146,7 @@ agent(s) to begin!</p>
 // owns (their events carry the owning desk's stamp, or resolve
 // through the job's issue), and its repos' GitHub movement,
 // resolved through REPO_DESKS. The derivation is this page's,
-// over the feed alone — a pure function of the journal's events,
+// over the feed alone — a pure function of the record's events,
 // current state only.
 const MOVING = new Set(["claim taken", "worker started", "pr opened",
   "pr updated", "job started", "issue opened", "issue reopened",
@@ -121,9 +160,9 @@ const BLOCKED = new Set(["ci red", "pr ci red", "pr conflicted",
 const TERMINAL = new Set(["pr merged", "pr closed", "worker finished",
   "job finished", "job failed", "issue closed",
   "worker orphan finish"]);
-// The orphan finish (GR #1419, GR #1697): the journal flags
+// The orphan finish (GR #1419, GR #1697): the record flags
 // a finish that landed with no standing start under its key
-// — the work it names is done, and the flag is the journal's
+// — the work it names is done, and the flag is the record's
 // word for its finish, so an item whose latest work event
 // is the flag stands closed, never working. Before the flag
 // stood in this set the fold classed it as movement by
@@ -159,12 +198,12 @@ const STATE_WORDS = {
   "claim released": "released"
 };
 const OWNER = "ViraXVespa";
-// The board's data path is the live journal (the Author's
+// The board's data path is the live record (the Author's
 // correction, 2026-12-17): this page fetches the serving
 // endpoint at view time — never an export. The endpoint URL is
 // the §13 settlement's to name (the read contract stands on
 // #952's face); these constants are the lines that change when
-// the settlement lands. The feed route is the journal form's
+// the settlement lands. The feed route is the feed form's
 // endpoint, read only by that form's lives; the state route
 // (STATE_URL, at the data path below) is the domain life's.
 // Empty means not named yet, and the page renders that state
@@ -189,7 +228,7 @@ const fmtDay = new Intl.DateTimeFormat("en-US", { timeZone: TZ,
 // through here (epoch seconds become milliseconds; an ISO string
 // still parses, so a fixture feed keeps working). Date.parse on
 // an epoch number is NaN, and formatting NaN throws — the page
-// rendered its fixtures and choked on the real journal (#996).
+// rendered its fixtures and choked on the real record (#996).
 function tsMs(v) {
   if (typeof v === "number") return v * 1000;
   const ms = Date.parse(v);
@@ -204,6 +243,8 @@ const DESK_TABLE = [
   [/orchestrator|main/i, "Orchestrator", 45, 72, 46, "circle"],
   [/depthdriver|\bhq\b/i, "DepthDriver", 18, 82, 46, "square"],
   [/gameright/i, "GameRight", 152, 52, 40, "square"],
+  [/whatdwellsbelow-demo|wdb-demo/i, "WhatDwellsBelow-demo",
+    272, 45, 62, "square"],
   [/whatdwellsbelow|wdb/i, "WhatDwellsBelow", 252, 45, 62, "square"],
   [/market/i, "Marketing", 332, 52, 52, "square"],
   [/critic/i, "The Critic", 210, 62, 48, "square"],
@@ -240,7 +281,7 @@ const FORMATION_STYLE = { h: 45, s: 72, l: 46 };
 // its own signal where its lifecycle states one (the
 // envelope's `phase` field, design/signal.md); where none
 // stands stated, the board derives a coarse read from what
-// the journal can see (workerPhase) and names the read as
+// the record can see (workerPhase) and names the read as
 // its own — the two kinds are never dressed as each other,
 // and the derivation never names "understand": that step is
 // the worker's alone to state.
@@ -304,7 +345,7 @@ const REPO_DESKS = {
 };
 // The desk names the record carried before the naming rule
 // (#1367): the desks' names are their repos' names, and
-// "HQ"/"hub" retire. The journal is append-only — historical
+// "HQ"/"hub" retire. The record is append-only — historical
 // events keep the stamps their sources wrote — so the fold
 // reads a retired stamp as the standing name, and one desk
 // never stands as two. "Orchestrator" is the same seam from
@@ -358,10 +399,10 @@ function deskFor(e, ref) {
   return null;
 }
 // An event's item, read from the envelope's refs — a dict, in
-// the shapes the journal's adapters actually serve: a GitHub
+// the shapes the record's adapters actually serve: a GitHub
 // issue or PR by number, a worker emission's issue_ref, a
 // queue job by its job_id. (The fold once read refs as a list
-// of numbered refs — a shape the journal never served, so no
+// of numbered refs — a shape the record never served, so no
 // item ever formed from the live feed and every desk read
 // idle over a busy house: the #996 family, again.)
 function itemRef(e) {
@@ -454,7 +495,7 @@ function refLink(r) {
   return a;
 }
 function liveChip(key) {
-  const chip = el("span", "chip", "journal only");
+  const chip = el("span", "chip", "record only");
   chip.dataset.live = key;
   return chip;
 }
@@ -524,6 +565,11 @@ let viewScope = null;
 // at both ends, nothing travelling) is unchanged.
 let animOn = false;
 let flowOn = true;
+// The inactive desks' reveal (the Author's word,
+// 2026-12-29): off by default — the scene draws the
+// active desks — and the settings switch stands it
+// on to reveal the whole set.
+let showInactiveDesks = false;
 // The monitor panel's state (§6.2): the stage (0 shut,
 // 1 open, 2 the selected monitor expanded to fill the
 // panel), the area the resting
@@ -577,10 +623,10 @@ let lastScrubEnd = 0;
 // rendering of the event, absent whole with the mode
 // off, and never a trigger, a control, or a stored key.
 // The mode is a viewing state, not a lock: it gates
-// this page's carrying, never the journal's record.
+// this page's carrying, never the record itself.
 let liveOn = false;
 let liveSince = 0;
-// The page's place against the journal (GR #1493, #1511).
+// The page's place against the record (GR #1493, #1511).
 // journalMark is the head the server has named; consumedSeq
 // is the head this page has applied. A gap is a fault.
 // reconnecting stays up until a current answer is applied,
@@ -726,7 +772,7 @@ function fold(events) {
     if (normType(e.type) === "principal directed") continue;
     // A facepalm event (#1377) is the principal's act in
     // the direction's sense: it folds into no item's state, no
-    // desk, and no worker. The journal's past events stay
+    // desk, and no worker. Past events of the kind stay
     // in the record (#1566 left the kind there). The page
     // carries the marker only as livestream rendering of
     // the event itself (#1488), never as a trigger. This
@@ -840,7 +886,7 @@ function fold(events) {
         // carries no flag forward, so a stop carried on the
         // lifecycle itself ends the same way.
         w.flagLoose = null;
-        // The lifecycle matching (#1222): the journal carries
+        // The lifecycle matching (#1222): the record carries
         // two forms of a worker's start and finish — the
         // reader-observed form and the desk-emitted form —
         // and they do not always carry the same item ref: a
@@ -1115,12 +1161,12 @@ function fold(events) {
   // The channel's standing read (#951): the tenant is the job
   // whose start no finish has matched; behind it stand the
   // feeder's staged jobs — queued and not yet started, plus
-  // the tenant's own staged-next where the journal names one
-  // and it resolves to a job the journal carries. A tenant is
+  // the tenant's own staged-next where the record names one
+  // and it resolves to a job the record carries. A tenant is
   // productive only when its own record declares the class —
   // anything else on the channel is background, and never
   // reads as the channel productively used. No tenant and
-  // staged work standing is the held state — the journal
+  // staged work standing is the held state — the record
   // cannot say whether the feeder holds it on a live wait
   // (a rest) or it waits unfed (the defect the standing GPU
   // rule names), and the graph does not choose; no tenant
@@ -1162,13 +1208,13 @@ function gpuClassWord(j) {
 }
 
 // The PRs a worker carries (#951, the Author's direction of
-// 2026-12-17 18:07 CST): the pull requests the journal's own
+// 2026-12-17 18:07 CST): the pull requests the record's own
 // GitHub movement associates with the worker's work in hand —
 // a PR the fold already ties to the worker, a PR that IS the
 // work in hand, or a PR whose own opening movement names the
 // worker's issue (the house's PR titles name the issue they
 // serve: "(#951)", "(issue #946, ...)"). No other association
-// is claimed: a PR the journal cannot tie to the work does not
+// is claimed: a PR the record cannot tie to the work does not
 // stand on the worker.
 function workerPrs(w, items) {
   const cur = workerCurrent(w);
@@ -1195,13 +1241,13 @@ function workerPrs(w, items) {
 //   lifecycle — the signal the Author directed, carried
 //   verbatim, never second-guessed by the board;
 // - derived: the board's coarse read of a worker that
-//   stated none, from what the journal can see — a PR
+//   stated none, from what the record can see — a PR
 //   standing in review for the work reads prove; the
 //   worker's own movement past its start reads implement;
 //   a worker that has only started reads gather. The
 //   movement's evidence is the worker's own direct record
 //   (its activity and screen movements stand in the
-//   journal under its own name), never the current item's
+//   record under its own name), never the current item's
 //   event list: a worker's movements carry tool and screen
 //   refs, not its item's ref, so an item-scoped read sees
 //   none of them and every worker without a standing PR
@@ -1294,7 +1340,7 @@ function workerState(w) {
 }
 // When the worker's current work began, from its own lifecycle
 // alone: the earliest standing started's moment (§6.8's task
-// total — a duplicate started in the journal's second form
+// total — a duplicate started in the record's second form
 // never restarts it, #1222), or its open job's start. Anything
 // else is "elapsed unknown", never a number borrowed from the
 // item's traffic.
@@ -1438,7 +1484,7 @@ function linePastLabel(label, line) {
 // identifier never stands as a name — it is for joins in the
 // feed, not for a viewer's eye. The line is the worker's own
 // newest, else its work's; the activity is the newest the
-// journal carries for it, in its own words. The reference is
+// record carries for it, in its own words. The reference is
 // the record's own issue reference (workerRef), which the
 // tree — not the face — falls back to when no label stands.
 //
@@ -1446,7 +1492,7 @@ function linePastLabel(label, line) {
 // the app screen's newest action title for the worker, with
 // its thread's status title — the runtime's generated
 // presentation of the work, not the worker's authored line
-// and not the journal's own activity. It ages out
+// and not the record's own activity. It ages out
 // as stated: it stands while its event is within
 // SCREEN_FRESH_MS of the page's render clock — three poll
 // cycles at the poller's stated five-minute cadence —
@@ -1460,8 +1506,8 @@ const SCREEN_FRESH_MS = 15 * 60 * 1000;
 // heads the worker's card while the actual task stands below
 // as the line. A scaffolding-shaped label is not a name: the
 // face refuses it and falls to the work's title and the line,
-// which also cures the labels the standing journal already
-// carries, since the journal is append-only. The reader's
+// which also cures the labels the standing record already
+// carries, since the record is append-only. The reader's
 // derivation skips the slot at its source in the same act.
 const SCAFFOLD_LABEL = /^TASK\s*\([^)]*\)\s*:?\s*$/i;
 function isScaffoldLabel(s) {
@@ -1469,7 +1515,7 @@ function isScaffoldLabel(s) {
 }
 // Internal turn-states (#1222): the runtime records a turn
 // that ended with no act under its own name — nothing_to_do
-// in the journal's evidence (288 in the current window) —
+// in the record's evidence (288 in the current window) —
 // and that name is the machinery's vocabulary for an absence,
 // never a worker's current act. The face skips a turn-state
 // for the worker's newest real act; the tool names that ARE
@@ -1540,12 +1586,12 @@ function widget(label, value, hue, action) {
   return m;
 }
 
-// The movement figures (#1081): rates the journal states
+// The movement figures (#1081): rates the record states
 // from its own events — the counted kinds stand stated
 // here (an issue opened, a PR opened, a PR merged — a
 // landing — a worker started, a worker finished), and
-// nothing but the journal's events feeds them: a figure the
-// journal cannot state from its own record is not shown.
+// nothing but the record's events feeds them: a figure the
+// record cannot state from its own record is not shown.
 // The window is stated, never silently chosen: the
 // figures read the last hour; when the hour holds no
 // counted movement at all, the row reads the last day
@@ -1553,8 +1599,8 @@ function widget(label, value, hue, action) {
 // of one window, and every figure's label names its window.
 // A rate over the day is the day's count divided by its
 // hours, stated to one decimal where it is not whole. An
-// empty journal states no figures: the feedline already
-// says the journal is empty, and a row of zeroes would read
+// empty record states no figures: the feedline already
+// says the record is empty, and a row of zeroes would read
 // a stillness into silence. The row stands in the tiles'
 // subpanel (the Author's corrected #1165), not on the
 // standing page.
@@ -1670,7 +1716,7 @@ function setDepth(n, scroll) {
 // shows the monitor inactive rather than a fabricated
 // audience. Each monitor's chart traces its count over the
 // feed's own window: Desks and Workers by folding the
-// journal's events up to each sampled moment (the same
+// record's events up to each sampled moment (the same
 // fold the scene stands on, so the chart and the scene can
 // never disagree), Users by the counts this viewing has
 // itself observed at each serving.
@@ -1765,7 +1811,7 @@ function seriesCountsAt(series, t) {
   }
   return { desks, workers };
 }
-// The counts as they stood at a moment: the journal's
+// The counts as they stood at a moment: the record's
 // events up to that moment, folded by the page's own fold.
 function countsAt(events, t) {
   const served = currentSeries(lastFeed);
@@ -1809,7 +1855,7 @@ function usersAt(t) {
 // The monitors' series over the feed's window, folded once
 // per feed: ~40 samples from the first event's moment to
 // the serving, the window padded to at least ten minutes so
-// a young journal still draws a trace with room in it.
+// a young record still draws a trace with room in it.
 function monitorSeries(events, feed) {
   if (feed && feed.state) {
     // The state life (#1260): the series is the host's —
@@ -2098,7 +2144,7 @@ function monitorTap(key) {
 // expanded monitor's chart reads that monitor's count at
 // the dragged moment — the tooltip follows the thumb and
 // tells the monitor's value at that time, folded from
-// the journal at that moment, never read off the trace's
+// the record at that moment, never read off the trace's
 // pixels. The three monitors scrub separately, as they
 // stand separately.
 function wireScrub(sec, chart, series, mon) {
@@ -2110,7 +2156,7 @@ function wireScrub(sec, chart, series, mon) {
       (ev.clientX - r.left) / r.width));
     const t = series.t0 + (series.t1 - series.t0) * frac;
     // This monitor's reading at the dragged moment: the
-    // desks and workers counts fold from the journal at
+    // desks and workers counts fold from the record at
     // the moment (countsAt); the users reading stands on
     // the viewer samples, as it always has.
     let value;
@@ -2135,7 +2181,7 @@ function wireScrub(sec, chart, series, mon) {
     if (stateLife && mon.key !== "users") {
       // The scrub's exact read (#1260): the value above
       // is the served series' sampled read; the host's
-      // point query folds the journal at the dragged
+      // point query folds the record at the dragged
       // moment itself, and its answer replaces the sample
       // when it lands — a drag's last query is the one
       // that stands.
@@ -2338,11 +2384,11 @@ window.addEventListener("popstate", () => {
 // chain standing with its last firing, its cadence, and its
 // state, in plain words, so the Author can see every signal
 // as it happens and diagnose from the page. The census —
-// each trigger's identity, its journal presence, and its
+// each trigger's identity, its record presence, and its
 // gap — stands recorded in design/signal.md and on #1173's
 // face; this table is its page form, in census order.
 //
-// The census is the journal lives' row source (GR #1860):
+// The census is the feed lives' row source (GR #1860):
 // their served records carry no standing triggers table,
 // and the census is the identity set those lives state.
 // The domain life's rows come from the served document's
@@ -2351,27 +2397,27 @@ window.addEventListener("popstate", () => {
 // through triggerRows() — so in the deployment's standing
 // life this array is read by no surface: the counter, the
 // panel, and the scene's points all state the table's
-// rows, and the census's 31 journal-era entries no longer
+// rows, and the census's 31 feed-era entries no longer
 // stand as the page's trigger count against the table's
 // own rows.
 //
 // A trigger's firing is a `trigger.fired` event in the
-// journal (the type normalized: "trigger fired") whose refs
+// record (the type normalized: "trigger fired") whose refs
 // carry the trigger's key and its outcome — delivered,
 // quiet, latched, refused, or failed, failures and refusals
 // included. Where a trigger's firing already stands in the
-// journal as its own events, the fold reads those instead:
+// record as its own events, the fold reads those instead:
 // the webhooks' payload deliveries (ingress github-webhook,
 // per repo — a receipt naming the repo speaks for that
 // repo's row, and a receipt naming no repo, an unverified
 // delivery's refusal, stands on every webhook row, the
 // latest state winning by time) and the emit route's
-// accepted emissions (the journal's reported-provenance
+// accepted emissions (the record's reported-provenance
 // events). The view authors nothing: it folds the feed as
 // served, and a trigger with no firing in the feed's window
 // reads as never fired, not as absent. A cyclic trigger
 // traces at a coarser cadence than its cycle (the census's
-// stated scale, so the journal carries traces, not floods);
+// stated scale, so the record carries traces, not floods);
 // its row reads stale when its last firing stands older
 // than its stated trace span, and a refused or failed
 // outcome stands as the row's state until a later firing
@@ -2381,7 +2427,7 @@ window.addEventListener("popstate", () => {
 // stands on its census row beside its cadence (GR #1246;
 // the routing census on #1233's face, read from the
 // system's live consumers): delivered to a named consumer,
-// acted on where it fires, journaled only, or cannot fire.
+// acted on where it fires, recorded only, or cannot fire.
 // The board-event router has landed (GR #1172): a webhook
 // is delivered to the seat holding the work through it. The
 // row's `route` is the scene's short word for the fact,
@@ -2395,14 +2441,14 @@ window.addEventListener("popstate", () => {
 // travels to — another trigger's key where the routing
 // names that consumer (the notices reach the listener,
 // the listener's wake is its own act, the readers and
-// the queue land in the journal, a staffing cycle
+// the queue land in the record, a staffing cycle
 // reaches the evaluation, the warden relaunches the
 // reader), "root"
 // where the firing lands on the head's place — the
 // surface's own (an interaction drawn by the flow layer,
-// not a standing parentage, GR #1461), "journal"
-// where the firing lands in the journal and nowhere else
-// (GR #1515: the journal stands drawn as the chain's own
+// not a standing parentage, GR #1461), "record"
+// where the firing lands in the record and nowhere else
+// (GR #1515: the record stands drawn as the chain's own
 // point, so the route the census names has its terminus
 // in the scene), or "self" where the trigger acts where
 // it fires, so its flow is a ring on its own point. A row
@@ -2431,34 +2477,34 @@ const TRIGGERS = [
     cadence: "fires on each delivery",
     route: "through the router",
     routing: "Delivered to the seat holding the work through the board-event router." },
-  { key: "queue-poller", kind: "cycle", staleAfter: 900, flow: "journal",
+  { key: "queue-poller", kind: "cycle", staleAfter: 900, flow: "record",
     name: "Queue poller",
     cadence: "checks every 20 seconds; traces every 5 minutes",
-    route: "journal only",
-    routing: "Recorded in the journal; the GPU facts it reads also reach DepthDriver through the smoke-fallback hook." },
+    route: "record only",
+    routing: "Recorded in the record; the GPU facts it reads also reach DepthDriver through the smoke-fallback hook." },
   { key: "runtime-poller", kind: "cycle", staleAfter: 900,
-    flow: "journal",
+    flow: "record",
     name: "Runtime poller",
     cadence: "checks every 5 seconds; traces every 5 minutes",
-    route: "journal only",
-    routing: "Recorded in the journal. It publishes the worker lifecycle here; it does not deliver to the evaluator." },
+    route: "record only",
+    routing: "Recorded in the record. It publishes the worker lifecycle here; it does not deliver to the evaluator." },
   { key: "script-reader", kind: "cycle", staleAfter: 900,
-    flow: "journal",
+    flow: "record",
     name: "Script reader",
     cadence: "reads every 3 seconds; traces every 5 minutes",
-    route: "journal only",
-    routing: "Recorded in the journal. Staffing is computed from its events; the firing itself lands here." },
+    route: "record only",
+    routing: "Recorded in the record. Staffing is computed from its events; the firing itself lands here." },
   { key: "safety-pass", kind: "event", flow: "self",
     name: "Safety pass",
     cadence: "fires when a cycle holds a line back",
     route: "acts where it fires",
     routing: "Acts where it fires: the withholding itself is the act." },
   { key: "activity-poller", kind: "cycle", staleAfter: 900,
-    flow: "journal",
+    flow: "record",
     name: "Activity poller",
     cadence: "runs every 5 minutes",
-    route: "journal only",
-    routing: "Recorded in the journal and shown here; nothing carries it onward." },
+    route: "record only",
+    routing: "Recorded in the record and shown here; nothing carries it onward." },
   { key: "staffing-runner", kind: "cycle", staleAfter: 900,
     flow: "staffing-evaluation",
     name: "Staffing runner",
@@ -2468,29 +2514,29 @@ const TRIGGERS = [
   { key: "staffing-listener", kind: "event",
     flow: "self",
     name: "Staffing listener",
-    cadence: "wakes on each journal notice",
+    cadence: "wakes on each record notice",
     route: "acts where it fires",
     routing: "Its wake is the act: the listener runs the staffing cycle in-process, not as a second component.",
     note: "stands with the Postgres switch (#1180): each " +
       "notice wakes the staffing cycle, which fires under " +
       "this key" },
-  { key: "emit-route", kind: "event", flow: "journal",
+  { key: "emit-route", kind: "event", flow: "record",
     name: "Emit route",
     cadence: "fires on each emission and each refusal",
-    route: "journal only",
-    routing: "A refusal is recorded in the journal; this page is its only reader." },
+    route: "record only",
+    routing: "A refusal is recorded in the record; this page is its only reader." },
   { key: "board-reconciler", kind: "cycle", staleAfter: 3900,
-    flow: "journal",
+    flow: "record",
     name: "Board reconciler",
     cadence: "checks every 30 minutes",
-    route: "journal only",
-    routing: "Recorded in the journal: flags written into the journal are not posted on the face; a reconcile act still records on the board." },
+    route: "record only",
+    routing: "Recorded in the record: flags written into the record are not posted on the face; a reconcile act still records on the board." },
   { key: "figure-reconciler", kind: "cycle", staleAfter: 3900,
     flow: "self",
     name: "Figure reconciler",
     cadence: "runs on the deployment's reconciler cycle",
-    route: "journal only",
-    routing: "Recorded in the journal and shown here: each served figure is compared against its primary, and a divergence stands as its own journal event (reconcile.diverged) naming the figure, the derived value, and the primary value." },
+    route: "record only",
+    routing: "Recorded in the record and shown here: each served figure is compared against its primary, and a divergence stands as its own record event (reconcile.diverged) naming the figure, the derived value, and the primary value." },
   { key: "warden", kind: "event", flow: "script-reader",
     name: "Warden",
     cadence: "fires when it relaunches the reader",
@@ -2512,11 +2558,11 @@ const TRIGGERS = [
   { key: "postgres-notify", kind: "event",
     flow: "staffing-listener",
     name: "Postgres notices",
-    cadence: "on each journal entry",
+    cadence: "on each record entry",
     route: "reaches the listener",
     routing: "Delivered to the staffing listener: every notice is its wake.",
     note: "stands with the Postgres switch (#1180): under " +
-      "that backend every journal entry is a notice, and " +
+      "that backend every record entry is a notice, and " +
       "the switch's act records its firings under this key" },
   { key: "router-listen", kind: "event",
     name: "Board-event router",
@@ -2524,48 +2570,48 @@ const TRIGGERS = [
     route: "delivered to the holder",
     routing: "Delivered to the seat holding the work: a board event reaches its holder's inbox as it lands; a pass that routes nothing fires nothing (#1498). A merge also wakes the staged successor's holder, addressed from the predecessor's staging record (#1503).",
     note: "landed as the board-event router (#1172); its firing is scoped to its routings (#1498); the landing wake stands with #1503" },
-  { key: "assigner", kind: "event", flow: "journal",
+  { key: "assigner", kind: "event", flow: "record",
     name: "Assigner (shadow)",
     cadence: "fires on each landing in the GameRight pool",
-    route: "journal only",
-    routing: "Journal only — the shadow's record: it computes the freed seat's next assignment from the board's declarations and standing order and dispatches nothing. The live flip is the Author's, on the record (#1187).",
-    note: "stands with the shadow assigner (#1187): its computations and comparisons stand in the journal as assignment.shadow events" },
+    route: "record only",
+    routing: "Record only — the shadow's record: it computes the freed seat's next assignment from the board's declarations and standing order and dispatches nothing. The live flip is the Author's, on the record (#1187).",
+    note: "stands with the shadow assigner (#1187): its computations and comparisons stand in the record as assignment.shadow events" },
   // The chain's standing components (GR #1560), drawn from
   // the registry's seed under their own names. The triggers
   // above already draw queue-poller, runtime-poller, and
   // board-reconciler; these rows are the rest of that seed.
   // A name here is the firing's label, so a firing of the
   // key reads as the component, not as the raw key.
-  { key: "journal-store", kind: "event", flow: "self",
-    name: "Journal store",
+  { key: "domain-store", kind: "event", flow: "self",
+    name: "Domain store",
     cadence: "stands with the record",
     route: "the record itself",
     routing: "The typed store the chain reads. It stands as the record, not as a firing that travels." },
-  { key: "signal-serve", kind: "event", flow: "journal",
+  { key: "signal-serve", kind: "event", flow: "record",
     name: "Signal serve",
     cadence: "on each delivery it derives",
-    route: "journal only",
-    routing: "The publish server derives a delivery's movement, then records it in the journal." },
+    route: "record only",
+    routing: "The publish server derives a delivery's movement, then records it in the record." },
   { key: "github-access-token", kind: "event", flow: "self",
     name: "GitHub access",
     cadence: "stands with the serve",
     route: "stands with the serve",
-    routing: "The deployment's GitHub access, held on the journal's host. It stands with the serve; it does not fire." },
-  { key: "github-webhook", kind: "event", flow: "journal",
+    routing: "The deployment's GitHub access, held on the serve's host. It stands with the serve; it does not fire." },
+  { key: "github-webhook", kind: "event", flow: "record",
     name: "GitHub webhook ingress",
     cadence: "fires on each delivery",
-    route: "journal only",
-    routing: "GitHub deliveries enter here. The server derives the movement, and the record lands in the journal." },
-  { key: "emit-door", kind: "event", flow: "journal",
+    route: "record only",
+    routing: "GitHub deliveries enter here. The server derives the movement, and the record lands in the layer." },
+  { key: "emit-door", kind: "event", flow: "record",
     name: "Emit door",
     cadence: "fires on each reported movement",
-    route: "journal only",
-    routing: "Reported movements enter through POST /events and land in the journal." },
-  { key: "publish-door", kind: "event", flow: "journal",
+    route: "record only",
+    routing: "Reported movements enter through POST /events and land in the layer." },
+  { key: "publish-door", kind: "event", flow: "record",
     name: "Outside publish door",
     cadence: "fires on each outside delivery",
-    route: "journal only",
-    routing: "Outside the house, POST /events lands here under a surface's own credential, and the record lands in the journal." },
+    route: "record only",
+    routing: "Outside the house, POST /events lands here under a surface's own credential, and the record lands in the layer." },
   { key: "staffing-evaluation", kind: "event", flow: "wake-delivery",
     name: "Staffing evaluation",
     cadence: "fires when the comparison raises a wake",
@@ -2576,11 +2622,11 @@ const TRIGGERS = [
     cadence: "fires when it matches a board event",
     route: "delivered to the holder",
     routing: "Board events matched to desks and holders, as a query over the claims table. A delivery reaches the seat holding the work." },
-  { key: "wiring-consumer", kind: "event", flow: "journal",
+  { key: "wiring-consumer", kind: "event", flow: "record",
     name: "Wiring consumer",
     cadence: "fires when a wiring condition stands",
-    route: "journal only",
-    routing: "The wiring spec's conditions, read over the journal and recorded there." },
+    route: "record only",
+    routing: "The wiring spec's conditions, read over the record and recorded there." },
   { key: "deployment-updater", kind: "event", flow: "self",
     name: "Deployment updater",
     cadence: "fires when it carries landed main",
@@ -2594,8 +2640,8 @@ const TRIGGERS = [
   { key: "signal-page", kind: "event", flow: "self",
     name: "Signal page",
     cadence: "stands while the page is open",
-    route: "reads the journal",
-    routing: "The diagnostic page. It reads the journal and draws this scene; it does not fire into the chain." }
+    route: "reads the record",
+    routing: "The diagnostic page. It reads the record and draws this scene; it does not fire into the chain." }
 ];
 // The triggers' evidence, in the shape triggerFiring
 // reads: the firing events, the latest webhook delivery per
@@ -2610,7 +2656,7 @@ let currentEvidence = null;
 // standing table's rows where the record carries them —
 // the domain life's record states them from the served
 // document's triggers member (domainToRecord) — and the
-// census below where it does not: the journal lives'
+// census below where it does not: the feed lives'
 // served records carry no standing table, and their rows
 // are the census, as they stood. One source per life,
 // read through this one accessor by the counter, the
@@ -2655,19 +2701,19 @@ function stateEvidence(trig) {
   return { fired: (trig && trig.fired) || [], webhooks,
     reported: trig ? trig.reported : null };
 }
-// The journal's own intake, in the shape the host's fold
-// carries (statefold's journal_evidence): the count that
+// The record's own intake, in the shape the host's fold
+// carries: the count that
 // landed in the window, the count in the head's trailing
 // hour, the latest entry, and the kinds' counts, largest
 // first. Two sources build it — the page's own fold over
 // the feed's events (the legacy life), and the host's
 // fold, whose state record carries the same read (#1260)
-// — so the journal point's state is one fold's output
+// — so the record point's state is one fold's output
 // under either life, never two derivations.
-let currentJournal = null;
-function journalEvidence(events, journalTotal) {
+let currentRecord = null;
+function recordFromFeed(events, recordTotal) {
   if (!events.length) {
-    return { total: journalTotal || 0, window: 0, lastHour: 0,
+    return { total: recordTotal || 0, window: 0, lastHour: 0,
       latest: null, kinds: [] };
   }
   let head = events[0];
@@ -2689,13 +2735,13 @@ function journalEvidence(events, journalTotal) {
       (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
     .slice(0, 6)
     .map(([type, count]) => ({ type, count }));
-  return { total: typeof journalTotal === "number"
-      ? journalTotal : events.length,
+  return { total: typeof recordTotal === "number"
+      ? recordTotal : events.length,
     window: events.length, lastHour,
     latest: { type: normType(head.type), at: head.occurred_at },
     kinds: top };
 }
-function stateJournal(j, windowEvents) {
+function recordFromState(j, windowEvents) {
   if (!j) {
     // A record that predates the leg: the window's count
     // is the one intake fact it carries, and the point
@@ -2861,7 +2907,7 @@ function renderTriggers(feed) {
 // placed in it. In the domain life the rows are the
 // standing table's and the points stand as its own chain
 // (GR #1860, standingTriggerPoints); the homes are the
-// journal lives' geography. Each point's label carries its routing
+// feed lives' geography. Each point's label carries its routing
 // class in its own line (nodeGroup), so the geography
 // and the label state the same routing fact. A point's
 // state is the panel fold's state (triggerState) read in
@@ -2877,7 +2923,7 @@ function renderTriggers(feed) {
 // cannot disagree about the state; each surface speaks
 // it in its own word (the scene's "firing" is the card's
 // "standing"), as the lane's points speak the channel's
-// state in the scene's words, not the journal's.
+// state in the scene's words, not the record's.
 const TRIG_STYLE = { h: 190, s: 55, l: 62 };
 function triggerSceneState(row, f, now) {
   const { state } = triggerState(row, f, now);
@@ -2930,18 +2976,18 @@ function triggerSceneState(row, f, now) {
 //   the work), the router timers (the router family's
 //   own engine, standing with its family because
 //   nothing runs it anywhere else), and the board
-//   reconciler (its flags land in the journal; a reconcile
+//   reconciler (its flags land in the record; a reconcile
 //   act still records on the board).
 //   The three serve every board and every desk alike,
 //   so their place is the chain itself, beside the
-//   journal every board's events land in — the
+//   record every board's events land in — the
 //   spanning is the placement's reason, named here
 //   rather than hidden in a branch, and the dealing
 //   scatters the chain among the desks' blocks as it
 //   deals every block;
 // - the wake chain stands as a chain of the chain's
 //   own: the emit route (the lifecycle enters the
-//   journal by it), the Postgres notices each entry
+//   record by it), the Postgres notices each entry
 //   raises, the staffing listener each notice wakes,
 //   and the staffing runner. The listener runs the
 //   cycle in-process; the runner stays in this chain
@@ -2949,7 +2995,7 @@ function triggerSceneState(row, f, now) {
 //   that reads it stands in the component chain;
 // - the runtime's readers stand as a chain of the
 //   chain's own: the runtime poller and the script
-//   reader (both publish into the journal), the safety
+//   reader (both publish into the record), the safety
 //   pass that rides the
 //   reader's cycle, the activity poller reading the
 //   same runtime, and the chain's keepers — the warden
@@ -2971,10 +3017,10 @@ function triggerSceneState(row, f, now) {
 //   no trigger entry, no layer entry, no connection.
 //   Livestream mode renders the marker as part of
 //   that mode; with the mode off it stands nowhere.
-// - the journal stands as the chain's own point (GR
+// - the record stands as the chain's own point (GR
 //   #1515): it is the record every point's firing
 //   lands in — the chain's sink, presupposed by every
-//   "journal only" route the census names. Every
+//   "record only" route the census names. Every
 //   desk's work reaches it alike, so its place is the
 //   chain itself, as the boards' round trip stands
 //   unparented for the same reason;
@@ -2993,7 +3039,7 @@ function triggerSceneState(row, f, now) {
 // rows are the standing table's and the points stand as
 // the table's own chain (standingTriggerPoints, GR
 // #1860); the homes and chains stated here are the
-// journal lives' geography.
+// feed lives' geography.
 const TRIG_CHAINS = [
   ["router-listen", "router-timers", "board-reconciler",
     "figure-reconciler"],
@@ -3001,7 +3047,7 @@ const TRIG_CHAINS = [
     "staffing-runner"],
   ["runtime-poller", "script-reader", "safety-pass",
     "activity-poller", "warden", "boot-recovery"],
-  ["journal-store", "signal-serve", "github-webhook",
+  ["domain-store", "signal-serve", "github-webhook",
     "emit-door", "publish-door", "github-access-token"],
   ["staffing-evaluation", "board-router", "wiring-consumer",
     "deployment-updater", "wake-delivery", "signal-page"]
@@ -3068,19 +3114,19 @@ function triggerChains(events, now) {
     return head;
   }).filter(Boolean);
 }
-// The journal's point (GR #1515): the chain's sink drawn
+// The record's point (GR #1515): the chain's sink drawn
 // as a point of the chain — the destination the census's
-// "journal only" routes name, standing in the scene at
+// "record only" routes name, standing in the scene at
 // last. Its face is its intake, folded from the feed
-// (journalEvidence) or read from the state record
-// (stateJournal) — one fold's output under either life,
+// (recordFromFeed) or read from the state record
+// (recordFromState) — one fold's output under either life,
 // carried on the point as the trigger points carry
 // their rows.
-const JOURNAL_STYLE = { h: 40, s: 25, l: 58 };
-function journalPoint() {
-  return { id: "journal", kind: "journal", label: "Journal",
-    style: JOURNAL_STYLE,
-    journal: currentJournal || { total: 0, lastHour: 0,
+const RECORD_STYLE = { h: 40, s: 25, l: 58 };
+function recordPoint() {
+  return { id: "record", kind: "record", label: "Record",
+    style: RECORD_STYLE,
+    record: currentRecord || { total: 0, lastHour: 0,
       latest: null, kinds: [] },
     desk: null, children: [] };
 }
@@ -3102,12 +3148,12 @@ function laneTriggerPoints(events, now) {
 // The standing table's points (GR #1860): in the domain
 // life the scene's trigger points derive from the served
 // document's rows, as the counter and the panel do — the
-// census's homes and chains are journal-era geography (a
+// census's homes and chains are feed-era geography (a
 // desk's webhook, the lane's poller, the chains' stated
 // order) with no standing-table counterpart, and no
 // geography is invented for the rows here. The rows stand
 // as one chain of the chain's own off the root, in the
-// table's order — the form the journal point stands down
+// table's order — the form the record point stands down
 // from in this life (GR #1818): the chain terminates at
 // the layer's own rows. Each point's state is its row's
 // own fold (standingFiring, through triggerPoint), so a
@@ -3126,7 +3172,7 @@ function standingTriggerPoints(events, now) {
 // The board views' derivations (GR #1351, restored from
 // the page's own history — the interim page's sections
 // before the #1207 rebuild, re-derived over the fold's
-// items): Open issues — the journal's items standing
+// items): Open issues — the record's items standing
 // open whose kind is issue, newest work movement first;
 // Recently closed — terminal items whose last work
 // movement stands within the hour (the retired Landed in
@@ -3242,7 +3288,7 @@ function renderBoard(feed, folded, now) {
     latest: 10 };
   const cap = caps[selectedBoard];
   const empties = {
-    open: "No open issues stand in the journal's window.",
+    open: "No open issues stand in the record's window.",
     closed: "Nothing closed in the last hour.",
     waiting: "Nothing is waiting.",
     latest: "No movements stand in the window."
@@ -3332,7 +3378,7 @@ function renderWidgets(values, series, folded, now) {
     } else {
       // The triggers' number is the standing rows' count
       // (GR #1860): the table's own extent in the domain
-      // life, the census's in the journal lives — the
+      // life, the census's in the feed lives — the
       // same rows the panel states, read through the one
       // accessor, so the number and the panel agree by
       // construction.
@@ -3365,9 +3411,9 @@ function renderWidgets(values, series, folded, now) {
 // — the Board panel's restored views, and the movement
 // figures housed in the Agents panel under the monitors
 // (#1165's corrected form, carried into the derivation) —
-// rates the journal states from its own events, each
+// rates the record states from its own events, each
 // figure labelled in plain words with its window (the
-// window is stated at movementFigures). An empty journal
+// window is stated at movementFigures). An empty record
 // states no figures — the row stands hidden rather than
 // zeroed.
 function renderMonitors(events, feed, now, counts, folded) {
@@ -3491,7 +3537,7 @@ function clearReconnecting() {
 }
 // Quiet, behind, or reconnecting (GR #1493). The numbers
 // are the ones the load already holds: the last firing
-// from the evidence, the gap between the journal's mark
+// from the evidence, the gap between the record's mark
 // and the seq this page has applied. A gap of zero with
 // a fresh serve reads quiet and names the last firing.
 // A gap reads as a fault and never as quiet. A stale
@@ -3501,8 +3547,8 @@ function clearReconnecting() {
 function paintLiveness(feed, now) {
   const stale = document.getElementById("stale");
   if (feed.domain) {
-    // The domain life (GR #1818): no journal stands behind
-    // this viewing, so the journal's marks cannot speak for
+    // The domain life (GR #1818): no feed stands behind
+    // this viewing, so the feed's marks cannot speak for
     // it — liveness is the document's own freshness: the
     // newest answer's served moment, kept by the prepared
     // poll whether the answer moved the generation or not.
@@ -3524,11 +3570,11 @@ function paintLiveness(feed, now) {
     return;
   }
   const events = feed.events || [];
-  const hasJournal = feed.state
+  const hasRecord = feed.state
     ? (feed.state.windowEvents || 0) > 0
     : events.length > 0;
-  if (!hasJournal) {
-    noteFace("The journal is empty — no movements recorded yet.");
+  if (!hasRecord) {
+    noteFace("The record is empty — no movements recorded yet.");
     stale.hidden = true;
     setStatusDot("");
     return;
@@ -3601,9 +3647,9 @@ function render(feed) {
     : triggerEvidence(events);
   currentTriggerRows = (feed.state && feed.state.triggers &&
     feed.state.triggers.rows) || null;
-  currentJournal = feed.state
-    ? stateJournal(feed.state.journal, feed.state.windowEvents)
-    : journalEvidence(events, feed.journalTotal);
+  currentRecord = feed.state
+    ? recordFromState(feed.state.journal, feed.state.windowEvents)
+    : recordFromFeed(events, feed.recordTotal);
   paintLiveness(feed, now);
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
@@ -3754,7 +3800,7 @@ function render(feed) {
 // the tenant.
 // No verifier node or link is drawn, and the legend carries no
 // Verifier entry: the category stands removed until verification
-// movement by a distinct actor exists in the journal to earn the
+// movement by a distinct actor exists in the record to earn the
 // slot back (the Author's ruling, 2026-12-17: "Take the Verifier
 // entry off the legend until something earns it.").
 // ------------------------------------------------------------------
@@ -3777,7 +3823,7 @@ function svgEl(tag, attrs) {
 // house's root desk; the point itself still reads
 // Muse. The desk seam is a
 // different question and stands as GR #1367 left it:
-// the main desk's style row and the journal's retired
+// the main desk's style row and the record's retired
 // stamps key on the role name still, folding to Main
 // Chat (DESK_ALIASES, mainDeskOf).
 const SURFACE_NAME = "Muse";
@@ -3874,6 +3920,22 @@ function deskHasWork(d, ownItems) {
   return (d.workers || []).some(w => w.open) ||
     (ownItems || []).some(itemOpen);
 }
+// A desk's activity, the read the domain life's
+// default picture draws by (the Author's word,
+// 2026-12-29: inactive desks are not visible by
+// default): a desk is active with work in hand, or
+// with movement inside the quiet age — the same read
+// the quiet form (nodeQuiet, GR #1470) dims by,
+// consumed here for standing. GR #2808 prices the
+// activity read from the layer's record; the scene
+// consumes this fold-side form of it, and the seam
+// stands on GR #2767's record.
+function deskActive(d, ownItems) {
+  if (deskHasWork(d, ownItems)) return true;
+  const last = d && d.last;
+  if (!last) return false;
+  return renderNow - tsMs(last) <= QUIET_MS;
+}
 // Inactive boards and quiet triggers (GR #1470) take the
 // stale worker's form (GR #1365): dimmed, dashed, still
 // present. A desk with work in hand never dims (#1436).
@@ -3884,7 +3946,7 @@ function deskHasWork(d, ownItems) {
 function nodeQuiet(n) {
   if (!n) return false;
   if (n.forceQuiet) return true;
-  if (n.kind === "desk") {
+  if (n.kind === "desk" || n.kind === "band") {
     if (deskHasWork(n.desk, n.deskItems)) return false;
     const last = n.desk && n.desk.last;
     if (!last) return true;
@@ -4022,7 +4084,7 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     // dynamically accommodate and display something like
     // a Covening" — a session that convenes participants
     // from across desks around a proceeding of its own).
-    // The journal names a convening by the shared work:
+    // The record names a convening by the shared work:
     // a proceeding — an item that is not a queue job —
     // held open at once by standing workers of two or
     // more desks. While that holding stands, the layout
@@ -4033,7 +4095,7 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     // dissolves and the participants stand under their
     // own desks again — the desks' places never depended
     // on it, and read back as they were. The rule is the
-    // one rule for every convening the journal can name
+    // one rule for every convening the record can name
     // this way: a Covening is its type case, not a
     // special case in the code.
     const convened = new Set();
@@ -4102,6 +4164,24 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // stands in the form as the rule's own read, so
       // the drawing and the counts state one rule.
       if (!deskStands(d, ownItems) && !vw.length) continue;
+      if (lastFeed && lastFeed.domain &&
+          !showInactiveDesks && !deskActive(d, ownItems)) {
+        // The default picture draws the active desks
+        // (the Author's word, 2026-12-29): a desk
+        // with no standing activity stands down out
+        // of the scene — hidden, not finished; the
+        // settings switch (Inactive desks) reveals
+        // the whole set, in the quiet form where it
+        // stands, and the bar's figures and the
+        // panels read the record whole either way.
+        // The standing-down is the domain life's
+        // form, as the band's is: its desks are the
+        // layer's declared set, the population the
+        // Author reads. The journal lives'
+        // populations are their own record and stand
+        // whole.
+        continue;
+      }
       // The desk tier (GR #1818, the truth pass,
       // retiring GR #1464's boards layer): a desk node
       // stands at the workers' depth as the tree's
@@ -4156,8 +4236,35 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     }
     root.openItems = rootItems.filter(itemOpen);
     if (mainDesk) {
-      for (const n of (standingNodes.get(mainDesk) || [])) {
-        if (!convened.has(n.id)) root.children.push(n);
+      const bandNodes = (standingNodes.get(mainDesk) || [])
+        .filter(n => !convened.has(n.id));
+      if (mainDesk.band && bandNodes.length) {
+        // The root's band as a drawn place (GR #2767):
+        // where the record marks the main desk as its
+        // band — the domain life's desk-less rows, keyed
+        // under the Orchestrator's name by the adapter —
+        // the band stands as a place of its own in the
+        // dealing: a head in the house-place form,
+        // labelled with its place phrase, its workers
+        // stacked beneath it as a desk's stand beneath
+        // their desk, their links running to the head.
+        // The unmarked main desk — the journal lives'
+        // own desk — keeps the standing form below: its
+        // workers at the root itself. The head carries
+        // no face lines and no desk items: the root's
+        // face keeps the main desk's unheld work (§6.3)
+        // in every life, and the band's face is its
+        // members, a tap away in its flyout. The head
+        // stands when a member stands; an empty band
+        // stands nowhere.
+        const bn = { id: "band", kind: "band",
+          label: "At the root", desk: mainDesk,
+          deskItems: [], openItems: [],
+          children: bandNodes };
+        byId.set(bn.id, bn);
+        root.children.push(bn);
+      } else {
+        for (const n of bandNodes) root.children.push(n);
       }
     }
   }
@@ -4222,7 +4329,7 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
   // stands over them. The chains and the Author's own
   // point stand as blocks among the desks in the
   // dealing, each point a censused trigger with its
-  // state folded from the journal, placed where its
+  // state folded from the record, placed where its
   // function lives (the homes and their reasons are
   // stated at TRIG_CHAINS); the desk-homed points stand
   // in their desks' places (the desk loop above), and
@@ -4237,10 +4344,10 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
   // root's own point with the rest of the class (GR
   // #1344).
   //
-  // The chains, the Author's point and the journal are
+  // The chains, the Author's point and the record are
   // the chain's own (GR #1461): shared infrastructure
   // every surface uses, attached to the chain — the
-  // journal its sink — and not to any surface. They
+  // record its sink — and not to any surface. They
   // stand in root.children for the dealing alone, each
   // carrying the chainOwn mark, and the layout's place
   // walk draws no lineage line from any of them to the
@@ -4280,19 +4387,19 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
         root.children.push(p);
       }
     }
-    // The journal's own point (GR #1515) stands with
+    // The record's own point (GR #1515) stands with
     // the Author's point as the chain's own (GR #1461):
     // the record every firing lands in, attached to
     // the chain it terminates, homed at no desk and no
     // surface. It stands with the trigger points whose
     // routes it terminates — with the triggers layer
-    // off, no journal-routed firing stands to arrive,
+    // off, no record-routed firing stands to arrive,
     // and the sink stands down with its traffic. In the
-    // domain life (GR #1818) no journal stands behind
+    // domain life (GR #1818) no feed stands behind
     // the page at all, and the point stands down with
     // it: the chain terminates at the layer's own rows.
     if (!domainLife) {
-      const jn = journalPoint();
+      const jn = recordPoint();
       byId.set(jn.id, jn);
       jn.chainOwn = true;
       root.children.push(jn);
@@ -4325,13 +4432,13 @@ function nodeState(n) {
     const sc = n.trig.scene;
     return { cls: sc.cls, word: sc.word };
   }
-  if (n.kind === "journal") {
-    // The journal's state is its intake's tense (GR
+  if (n.kind === "record") {
+    // The record's state is its intake's tense (GR
     // #1515): entries landing within the head's trailing
     // hour read as the record receiving; a window with
     // entries but a quiet last hour stands at rest; an
     // empty window has taken nothing yet.
-    const j = n.journal;
+    const j = n.record;
     if (!j || !j.total) {
       return { cls: "idle", word: "no entries yet" };
     }
@@ -4928,7 +5035,7 @@ function layoutTree(root) {
         : n.kind === "trigger" && n.home ? n.home
         : realParent;
       // A chain-own point (GR #1461: a chain's head,
-      // the Author's point, the journal) draws no
+      // the Author's point, the record) draws no
       // lineage line: it stands in the dealing as the
       // chain's own block, attached to the chain, and
       // its layout parentage under the root is the
@@ -4982,7 +5089,8 @@ function layoutTree(root) {
 function chainDrop(p, c) {
   let drop;
   if (p.kind === "root") drop = ROOT_DROP;
-  else if (p.kind === "desk" || p.kind === "formation") {
+  else if (p.kind === "desk" || p.kind === "formation" ||
+      p.kind === "band") {
     drop = DESK_DROP;
   }
   // The lane's head drops to its first point by the
@@ -5032,7 +5140,7 @@ function doorLabelHalf(n) {
 }
 function leftExt(n) {
   if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     return deskHalf(n);
   }
   // A trigger point's label, measured on the rendered
@@ -5042,9 +5150,9 @@ function leftExt(n) {
   // size) — the points' extent is the wider measure
   // halved, with margin, not the GPU rows' measure.
   if (n.kind === "trigger") return 62;
-  // The journal's lines run to the trigger points'
+  // The record's lines run to the trigger points'
   // measure: its name and the two intake lines under it.
-  if (n.kind === "journal") return 62;
+  if (n.kind === "record") return 62;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   // A worker's own left reach is its halo; a door band's
@@ -5055,7 +5163,8 @@ function leftExt(n) {
   return 21;
 }
 function rightExt(n) {
-  if (n.kind === "desk" || n.kind === "formation") {
+  if (n.kind === "desk" || n.kind === "formation" ||
+      n.kind === "band") {
     return deskHalf(n);
   }
   if (n.kind === "root") {
@@ -5066,7 +5175,7 @@ function rightExt(n) {
     return 19 + Math.min((n.tagText || "").length, 22) * 5.8;
   }
   if (n.kind === "trigger") return 62;
-  if (n.kind === "journal") return 62;
+  if (n.kind === "record") return 62;
   if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held") return 62;
   return 21;
@@ -5088,7 +5197,7 @@ function deskHalf(n) {
 }
 function bottomExt(n) {
   if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     // The lane's head (GR #1344) carries no face lines:
     // its extent is the bare head's — square and name.
     const open = n.kind === "formation"
@@ -5102,9 +5211,9 @@ function bottomExt(n) {
   // A trigger point's label stands taller (#1270): its
   // name's lines and the routing line under them.
   if (n.kind === "trigger") return 62;
-  // The journal's label stands taller still (GR #1515):
+  // The record's label stands taller still (GR #1515):
   // its name and the two intake lines under it.
-  if (n.kind === "journal") return 76;
+  if (n.kind === "record") return 76;
   if (n.kind === "worker") return 22;
   return 20;
 }
@@ -5136,13 +5245,14 @@ function bottomExt(n) {
 // is stated in detailFor's order, never a node's place:
 // degradation draws less, it never re-lays out.
 const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
-// The vertical fill's cap (#1234): the layout's drops
-// stretch by at most this much to take the area's
-// height. Past it the composition's own measures — drops
-// sized for the labels standing in them — would sprawl
-// past recognition; the cap is the fill's stated limit,
-// and a tree that reaches it has still grown threefold
-// into the room it was given.
+// The vertical fill's cap (#1234): the blocks' spread
+// grows by at most this much to take the area's
+// height. Past it the dealing's own measures — the
+// rows and their gaps, sized for the places standing
+// in them — would sprawl past recognition; the cap
+// is the fill's stated limit, and a tree that reaches
+// it has still grown threefold into the room it was
+// given.
 const FILL_CAP = 3;
 let treeFit = { s: 1, tx: 0, ty: 0 };
 let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22,
@@ -5164,18 +5274,36 @@ function computeFit(w, h, aw, ah) {
 // tree whenever the width bound the scale). The scene's
 // layout is derived against the whole of its area: when
 // the fit's scale — the width's ratio, where it binds —
-// leaves the area's height standing unused, the layout's
-// drops stretch by the one factor that takes the height
-// whole, capped at FILL_CAP. The stretch is a function
-// of the laid-out tree and the area alone: a node's
-// column, its band, and its order never change — only
-// the air between the rows breathes — so position
+// leaves the area's height standing unused, the height
+// is taken by the tree's shape, capped at FILL_CAP
+// (GR #2767, restating the fill's first form, which
+// stretched the layout's drops: a parent's pitch to
+// its child is the composition's own measure — a desk
+// and its workers, a head and its band — and the
+// stretched drop dealt children far from their parents
+// over a wide shallow tree and left the field's
+// middle empty). What grows by the fill factor is
+// each block's distance from the top: the blocks the
+// dealing stands — a desk's place, the band, a
+// convening, the lane, a chain, each a block of the
+// root's children, a run of worker children (the
+// journal lives' root band, the main desk's workers
+// standing at the root) one block together, as the
+// chain the layout feeds them in is one path — keep
+// their insides whole, every drop inside a block
+// standing as the layout dealt it, and the places
+// spread over the area's height between them. The
+// spread is a function of the laid-out tree and the
+// area alone: a node's column, its band, its place
+// inside its block, and its order never change — only
+// the air between the places breathes — so position
 // stability stands as it stood under the fit, and the
-// shapes at the places are the layout's own, undistorted
-// (the stretch moves places; it never scales a drawing).
-// A tree already taller than its area keeps its layout
-// whole: the fit's scale and the reader's navigation
-// (#1239) are its room.
+// shapes at the places are the layout's own,
+// undistorted (the spread moves places; it never
+// scales a drawing, and it never pulls a child from
+// its parent). A tree already taller than its area
+// keeps its layout whole: the fit's scale and the
+// reader's navigation (#1239) are its room.
 function fillVertical(root, laid, area) {
   if (!laid.width || !laid.height || !area.w || !area.h) {
     return laid.height;
@@ -5188,14 +5316,41 @@ function fillVertical(root, laid, area) {
   const fill = Math.min(FILL_CAP,
     (area.h / s0) / laid.height);
   if (fill <= 1) return laid.height;
-  let bottom = 0;
-  (function stretch(n) {
-    n.y = TOP_PAD + (n.y - TOP_PAD) * fill;
-    if (!n.placeholder) {
-      bottom = Math.max(bottom, n.y + bottomExt(n));
+  // The blocks, in the data tree's own terms: each of
+  // the root's children heads a block, and a run of
+  // worker children is one block together (above).
+  const blocks = [];
+  let run = null;
+  for (const c of root.children) {
+    if (c.kind === "worker") {
+      if (!run) { run = []; blocks.push(run); }
+      run.push(c);
+    } else {
+      run = null;
+      blocks.push([c]);
     }
-    for (const c of n.children) stretch(c);
-  })(root);
+  }
+  let bottom = root.y + bottomExt(root);
+  for (const block of blocks) {
+    let top = Infinity;
+    for (const head of block) {
+      (function scan(n) {
+        if (!n.placeholder && n.y < top) top = n.y;
+        for (const c of n.children) scan(c);
+      })(head);
+    }
+    if (!isFinite(top)) continue;
+    const shift = (top - TOP_PAD) * (fill - 1);
+    for (const head of block) {
+      (function move(n) {
+        n.y += shift;
+        if (!n.placeholder) {
+          bottom = Math.max(bottom, n.y + bottomExt(n));
+        }
+        for (const c of n.children) move(c);
+      })(head);
+    }
+  }
   return bottom + 8;
 }
 // What thins as the view's scale shrinks, in order (the
@@ -5251,11 +5406,13 @@ function edgeId(id) {
 function edgeColour(n) {
   if (n.style && (n.kind.indexOf("gpu") === 0 ||
       n.kind.indexOf("trigger") === 0 ||
-      n.kind === "journal")) {
+      n.kind === "record")) {
     const s = n.style;
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
   }
-  if (n.kind === "formation") return "#ece9e0";
+  if (n.kind === "formation" || n.kind === "band") {
+    return "#ece9e0";
+  }
   const s = n.desk.style;
   if (n.kind === "desk") {
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
@@ -5273,7 +5430,7 @@ function edgeColour(n) {
 // - a PR standing merged: a green disc with a white tick;
 // - a PR in review: an amber disc with white pause bars —
 //   CI still running is its standing read until the live
-//   read replaces it: the mark is born at the journal's
+//   read replaces it: the mark is born at the record's
 //   state and the live CI read (resolveLive, pr-verify's
 //   semantics) repaints it through its data-ci-mark-for key;
 // - CI red, or a PR closed unmerged: a red disc with a
@@ -5281,11 +5438,11 @@ function edgeColour(n) {
 //   well as colour, so it reads at a glance, colour-blind
 //   or not.
 // The disc names the worker's head PR — the newest
-// the journal ties to the work, the same PR that rides the
+// the record ties to the work, the same PR that rides the
 // pop-up's meta line. The detail (the failing checks named,
 // the PR list, the line) stands one tap away in the flyout;
 // the state never is. A failed live read leaves the mark at
-// its journal state; nothing is invented.
+// its record state; nothing is invented.
 function prMarkClass(pr) {
   if (!pr) return "ci-none";
   if (pr.prState === "merged") return "ci-green";
@@ -5481,6 +5638,17 @@ function nodeGroup(n) {
     shape = svgEl("rect", { "class": "shape",
       x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
+  } else if (n.kind === "band") {
+    // The root band's head (GR #2767): the house-place
+    // form, as a convening stands — a desk-sized square
+    // in the Orchestrator's treatment, dark and
+    // light-edged, no desk's colour in it: the place is
+    // the root's own, and its members keep the root's
+    // gold beneath it, which is how the band reads as
+    // standing at the root and not as a seventh desk.
+    shape = svgEl("rect", { "class": "shape",
+      x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
+      fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
   } else if (n.kind === "gpu") {
     // The lane's head takes the place-head form (GR
     // #1344): a square in its own colour, desk-sized —
@@ -5491,8 +5659,8 @@ function nodeGroup(n) {
     shape = svgEl("rect", { "class": "shape",
       x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "hsl(262, 45%, 62%)" });
-  } else if (n.kind === "journal") {
-    // The journal's form (GR #1515): a ledger — a page
+  } else if (n.kind === "record") {
+    // The record's form (GR #1515): a ledger — a page
     // of the record, standing taller than wide, in the
     // house places' treatment (dark with its light edge,
     // as the root and a convening stand), its ruled
@@ -5658,7 +5826,7 @@ function nodeGroup(n) {
     g.appendChild(ciMark(n));
   } else if (n.kind === "gpu-tenant" || n.kind === "gpu-staged" ||
       n.kind === "gpu-rest" || n.kind === "gpu-held" ||
-      n.kind === "trigger" || n.kind === "journal") {
+      n.kind === "trigger" || n.kind === "record") {
     // A lane point's standing tag (#1241): the issue
     // number its job's record carries, beside the point
     // where the workers' tags stand — the same place, the
@@ -5684,15 +5852,15 @@ function nodeGroup(n) {
         t.textContent = ln;
         g.appendChild(t);
       });
-    if (n.kind === "journal") {
-      // The journal's intake, on the graph itself (GR
+    if (n.kind === "record") {
+      // The record's intake, on the graph itself (GR
       // #1515), in the route line's place and form: what
       // landed, and at what rate — the count in the
       // window and the count in its last hour, in two
       // short lines under the name, legible at scene
       // scale with no tap, as a trigger's routing stands
       // in its own line.
-      const j = n.journal;
+      const j = n.record;
       const lines = j && j.total
         ? [j.total + " entries",
            (j.lastHour != null ? j.lastHour : 0) +
@@ -5710,7 +5878,7 @@ function nodeGroup(n) {
       // The point's routing, on the graph itself (#1270;
       // the Author's question of 2026-12-18 18:42 CST:
       // "What good does it do me to state their routing
-      // in a journal without showing it on the graph?"):
+      // in a record without showing it on the graph?"):
       // the census's short word for where the firing goes
       // stands in the point's own label, under its name,
       // in its own line and its own style — legible at
@@ -5728,7 +5896,7 @@ function nodeGroup(n) {
       g.appendChild(rt);
     }
   } else if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     // A desk's name stands centred under its square — the
     // columns form gives a desk one slot of width, and a
     // side label would run into the next column. A
@@ -5736,7 +5904,10 @@ function nodeGroup(n) {
     // stands in the same place (GR #1350). The lane's
     // head stands in the same form (GR #1344): its name
     // centred beneath its square, and no face lines — the
-    // lane's work stands as its points, below.
+    // lane's work stands as its points, below. The band's
+    // head stands in the same form (GR #2767): its place
+    // phrase centred beneath its square, and no face
+    // lines — the band's face is its members, below it.
     const t = svgEl("text", { "class": "tlabel deskname",
       x: n.x, y: n.y + 30 });
     t.textContent = n.label;
@@ -5789,7 +5960,7 @@ function nodeGroup(n) {
   });
   return g;
 }
-// The empty picture (GR #1335): a journal with no signal
+// The empty picture (GR #1335): a record with no signal
 // yet draws the house's desks as inactive monitors on a
 // mostly black scene. The desks are not removed — the
 // fold still seeded them, and this drawing reads the
@@ -5847,7 +6018,7 @@ function renderTree(folded, deskItems, events, now) {
   // events list nor a window count — its feed object
   // holds events empty by construction — so presence
   // reads the folded record itself (domainStanding):
-  // the journal lives' tests read this life as no
+  // the feed lives' tests read this life as no
   // signal yet on every render, and the scene stood
   // in its empty form over a full record, its workers
   // nowhere, for the whole of the QA watch (GR #1818).
@@ -6118,12 +6289,12 @@ function zoomViewAt(mx, my, f) {
 // text where it stands fresh, else the work label, else the
 // current activity, else the movement's own summary — never
 // the bare reference, which is the standing tag's job), with
-// its associated PR named where the journal ties one to it.
+// its associated PR named where the record ties one to it.
 // The screen text joins at exactly this function (#1169):
 // the activity poller — an agent-mediated poll of the
 // runtime's activity records, on a stated five-minute
 // cadence — carries per-agent title and status keyed by
-// agent id into the journal as worker screen events, and
+// agent id into the record as worker screen events, and
 // where one names a worker, its title takes the place of
 // the fallback supply below the authored line (the label,
 // the activity, the movement's own summary) — never the
@@ -6148,7 +6319,7 @@ function popupTextFor(e, node, folded) {
     // supply, #1169: the app screen's title for the worker,
     // the runtime's generated presentation of the work),
     // else its work label, else its current activity in the
-    // journal's own words, else the movement's own summary.
+    // record's own words, else the movement's own summary.
     // The screen text takes the place of the fallback
     // supplies only: an authored line, the movement's or the
     // worker's, always stands ahead of it. The bare
@@ -6199,7 +6370,7 @@ function showTravelers(events, byId, folded) {
   // The last six movements travel; a principal event is
   // not a movement in that traffic and never competes
   // with it for the slice (#1401): in the state life a
-  // patch batches everything the journal did while the
+  // patch batches everything the record did while the
   // patch was being computed, and a direction or a
   // facepalm landing mid-batch fell off the slice
   // unseen — the Author's word dropped by the crowd it
@@ -6319,7 +6490,7 @@ function showTravelers(events, byId, folded) {
 // worker the shadow computed it for; a PR's merge
 // travels from the repo's webhook point to the worker
 // holding the PR, and the item closes in the scene as
-// it lands. The layer is driven by the journal's
+// it lands. The layer is driven by the record's
 // standing event forms alone — trigger.fired receipts,
 // assignment.shadow computations, pr merged events —
 // nothing is invented for the page.
@@ -6407,7 +6578,7 @@ function flowRowFor(e) {
   // The flow's row match reads the surfaces' one source
   // (GR #1860): a firing names its trigger against the
   // rows the page stands — the standing table's rows in
-  // the domain life, the census in the journal lives.
+  // the domain life, the census in the feed lives.
   for (const row of triggerRows()) {
     if (row.key !== key) continue;
     if (!row.repo) { match = row; break; }
@@ -6486,8 +6657,8 @@ function showFlow(events, byId, folded) {
       if (row.flow === "self") target = source;
       else if (row.flow === "root") {
         target = byId.get("root") || null;
-      } else if (row.flow === "journal") {
-        target = byId.get("journal") || null;
+      } else if (row.flow === "record") {
+        target = byId.get("record") || null;
       } else {
         target = byId.get("trigger:" + row.flow) || null;
       }
@@ -6607,7 +6778,7 @@ function showPanel(n, now) {
   // circles.
   const fig = el("span",
     "fig " + (n.kind === "root" ? "circle"
-      : n.kind === "journal" ? "ledger"
+      : n.kind === "record" ? "ledger"
       : n.kind === "worker"
         ? (n.w.jobHolder ? "diamond"
           : n.w.readonly ? "tri hollow" : "tri")
@@ -6622,7 +6793,7 @@ function showPanel(n, now) {
     fig.style.background = "#0b0b0d";
     fig.style.border = "1px solid #ece9e0";
   }
-  if (n.kind === "journal") {
+  if (n.kind === "record") {
     // The ledger's treatment, as on its point (GR #1515).
     fig.style.background = "#0b0b0d";
     fig.style.border = "1px solid #ece9e0";
@@ -6645,12 +6816,14 @@ function showPanel(n, now) {
     ? workerPanelBody(n, now)
     : n.kind === "formation"
       ? formationPanelBody(n, now)
+      : n.kind === "band"
+        ? bandPanelBody(n, now)
       : n.kind.indexOf("gpu") === 0
         ? gpuPanelBody(n, now)
         : n.kind.indexOf("trigger") === 0
           ? triggerPanelBody(n, now)
-          : n.kind === "journal"
-            ? journalPanelBody(n, now)
+          : n.kind === "record"
+            ? recordPanelBody(n, now)
             : deskPanelBody(n, now));
   anchorPanel(n);
 }
@@ -6675,21 +6848,21 @@ function triggerPanelBody(n, now) {
   if (row.note) box.appendChild(el("p", "counts", row.note));
   return box;
 }
-// The journal point's flyout (GR #1515): the record's
+// The record point's flyout (GR #1515): the record's
 // own account of itself — how much landed in the
 // window, at what rate, what landed last, and of what
 // kinds — the intake its face carries in short, in
 // full here, as the lane's points carry their channel's
 // account.
-function journalPanelBody(n, now) {
+function recordPanelBody(n, now) {
   const box = el("div");
-  const j = n.journal || { total: 0, window: 0, lastHour: 0,
+  const j = n.record || { total: 0, window: 0, lastHour: 0,
     latest: null, kinds: [] };
   box.appendChild(el("p", "counts",
     "The chain's record: every firing, movement and " +
     "receipt the house's work leaves stands written " +
     "here, in the order it landed. The routes the " +
-    "census names as journal only land at this point."));
+    "census names as record only land at this point."));
   box.appendChild(el("p", "counts",
     j.total
       ? j.total + " entries — " +
@@ -6720,8 +6893,8 @@ function gpuPanelBody(n, now) {
   const g = n.gpu;
   // The channel in plain words (#951): who holds it and on
   // what class, what stands staged behind the tenant, and —
-  // at rest — what the journal itself says about the rest.
-  // The journal carries no wait identity for a rest: that is
+  // at rest — what the record itself says about the rest.
+  // The record carries no wait identity for a rest: that is
   // a named supply gap, recorded on #951, and the panel
   // says so rather than inventing a name for the wait.
   if (g.queueRead && g.queueRead.state === "unreadable") {
@@ -6745,7 +6918,7 @@ function gpuPanelBody(n, now) {
     box.appendChild(el("p", "counts",
       "No tenant, and work stands staged in the feeder, " +
       "not running. Whether the feeder holds it on a live " +
-      "wait or it waits unfed, the journal does not say — " +
+      "wait or it waits unfed, the record does not say — " +
       "the wait's identity is a supply gap, recorded on " +
       "#951. An idle lane with work waiting unfed is the " +
       "defect the standing GPU rule names; a feeder holding " +
@@ -6756,8 +6929,8 @@ function gpuPanelBody(n, now) {
     box.appendChild(el("p", "counts",
       "At rest: no tenant, nothing staged." +
       (g.idle && g.idle.summary
-        ? " The journal's own read: " + g.idle.summary + "." : "") +
-      " The journal names no wait for this rest — that " +
+        ? " The record's own read: " + g.idle.summary + "." : "") +
+      " The record names no wait for this rest — that " +
       "identity is a supply gap, recorded on #951."));
   }
   if (g.staged.length) {
@@ -6779,7 +6952,7 @@ function deskPanelBody(n, now) {
   const d = n.desk;
   if (!d && !(n.deskItems || []).length) {
     box.appendChild(el("p", "counts",
-      "No signal from this desk in the journal yet."));
+      "No signal from this desk in the record yet."));
     return box;
   }
   // The root may carry work no desk owns (deskItemsOf's
@@ -6869,6 +7042,55 @@ function formationPanelBody(n, now) {
     list.appendChild(li);
   }
   box.appendChild(list);
+  return box;
+}
+// The root band's flyout (GR #2767): what the place
+// is, stated in plain words, and its members standing
+// in it with their own faces — the same facts the
+// graph draws, one tap away as every node's detail
+// stands. The band is not a desk: no desk's work
+// accounting stands on its face, only the standing
+// of the workers the record gives no desk.
+function bandPanelBody(n, now) {
+  const box = el("div");
+  box.appendChild(el("p", "counts",
+    "A place at the root — workers standing whose " +
+    "rows name no desk. The record gives them no desk " +
+    "to hang on, so they stand here, at the " +
+    "Orchestrator's place, in their own names."));
+  const d = n.desk;
+  const os = deskOpenState(d || { workers: [] }, []);
+  const openWorkers = d ? d.workers.filter(w => w.open) : [];
+  box.appendChild(el("p", "counts",
+    openWorkers.length +
+    (openWorkers.length === 1 ? " worker" : " workers") +
+    " standing at the root" +
+    (os.mv ? " · " + os.mv + " moving" : "") +
+    (os.wt ? " · " + os.wt + " waiting" : "") +
+    (os.bk ? " · " + os.bk + " blocked" : "") +
+    (d && d.last ? " · last movement " + ago(d.last, now) : "")));
+  const list = el("ul");
+  for (const w of openWorkers) {
+    const li = el("li");
+    const face = workerFace(w);
+    li.appendChild(document.createTextNode(face.name + " — "));
+    if (face.item) {
+      li.appendChild(itemLine(face.item));
+    } else if (face.activity) {
+      li.appendChild(document.createTextNode(face.activity));
+    } else {
+      li.appendChild(document.createTextNode("nothing in hand"));
+    }
+    const past = linePastLabel(face.name, face.line);
+    if (past) li.appendChild(el("span", "vline", past));
+    list.appendChild(li);
+  }
+  if (list.children.length) {
+    box.appendChild(list);
+  } else {
+    box.appendChild(el("p", "counts",
+      "Nothing standing here right now."));
+  }
   return box;
 }
 function workerPanelBody(n, now) {
@@ -6994,7 +7216,7 @@ function workerPanelBody(n, now) {
   // status title where one stands and differs — the
   // runtime's generated presentation of the work, standing
   // as its own line beside the authored line and the
-  // journal's activity, displacing neither.
+  // record's activity, displacing neither.
   if (face.screen) {
     box.appendChild(el("p", "activity",
       "Screen: " + face.screen +
@@ -7010,10 +7232,10 @@ function workerPanelBody(n, now) {
   }
   // The worker's PRs and their CI (#951, the Author's
   // direction of 2026-12-17 18:07 CST): each associated PR
-  // stands with its journal state, and its CI line is filled
+  // stands with its record state, and its CI line is filled
   // by the live read (resolveLive) in pr-verify's semantics —
   // green, still running, or red with the failing checks
-  // named. A worker the journal ties to no PR says so
+  // named. A worker the record ties to no PR says so
   // plainly.
   const prs = workerPrs(w, lastItems);
   if (prs.length) {
@@ -7043,12 +7265,12 @@ function workerPanelBody(n, now) {
     }
   } else {
     box.appendChild(el("p", "counts",
-      "No PR yet — the journal names none for this work."));
+      "No PR yet — the record names none for this work."));
   }
   if (!face.item && !face.activity) {
     box.appendChild(el("p", "counts",
       w.open ? "Nothing in hand right now."
-        : "The work it did stands in the journal."));
+        : "The work it did stands in the record."));
   }
   return box;
 }
@@ -7064,7 +7286,7 @@ function viewerLineEl(item) {
   if (!item.line) return null;
   return el("span", "vline", item.line);
 }
-// An item's title in a line: the journal's own title where an
+// An item's title in a line: the record's own title where an
 // opening movement carried one, shortened; where it carries
 // none, the span stands empty under its data-title-for key
 // until the live GitHub resolution fills it. A line never
@@ -7147,7 +7369,7 @@ function resolveLive(items, folded) {
   let settled = 0, read = 0;
   // The per-item chips carry the live read on the items
   // themselves; the page keeps one quiet freshness line (the
-  // journal's), and no second summary line stands.
+  // record's), and no second summary line stands.
   const finish = () => {};
   if (!keys.length) { finish(); return; }
   for (const key of keys) {
@@ -7175,15 +7397,15 @@ function resolveLive(items, folded) {
             .forEach(n => { n.textContent = " " + shortTitle(data.title); });
         }
       })
-      .catch(() => { /* the line stands on the journal's record */ })
+      .catch(() => { /* the line stands on the record */ })
       .finally(() => { settled += 1; if (settled === keys.length) finish(); });
   }
-  // The workers' PRs' CI (#951): for each PR the journal
+  // The workers' PRs' CI (#951): for each PR the record
   // ties to an open worker's work — and only those, so the
   // read stays the size of the open set — fetch the PR's
   // head and its check runs, and fill every CI line the
   // panels and pop-ups carry for it. A failed read leaves
-  // the line at its journal state; nothing is invented.
+  // the line at its record state; nothing is invented.
   if (!folded || !folded.workers) return;
   const ciWanted = new Map();
   for (const w of folded.workers.values()) {
@@ -7216,10 +7438,10 @@ function resolveLive(items, folded) {
           });
         // The same verdict repaints the worker's standing
         // indicator on its node (#951): the mark was born at
-        // the journal's state, and the live read — pr-verify's
+        // the record's state, and the live read — pr-verify's
         // semantics, through ciVerdict — is what colours it.
         // A verdict with no class (no checks read) leaves the
-        // mark at its journal state.
+        // mark at its record state.
         if (v.cls) {
           document.querySelectorAll(
             '[data-ci-mark-for="' + key + '"]')
@@ -7227,7 +7449,7 @@ function resolveLive(items, folded) {
               "class", "cimark " + v.cls));
         }
       })
-      .catch(() => { /* the CI line stands at its journal state */ });
+      .catch(() => { /* the CI line stands at its record state */ });
   }
 }
 
@@ -7346,18 +7568,25 @@ function depthStopFor(depth, layers) {
 // from the last feed and the dealing re-forms around
 // what remains; the header's counts are untouched (a
 // hidden class is hidden, not finished). The desk tier
-// carries no switch (GR #1818, the truth pass): the
-// boards switch that governed the desk nodes' standing
-// stands retired with the layer it governed.
+// carries no layer switch (GR #1818, the truth pass):
+// the boards switch that governed the desk nodes'
+// standing stands retired with the layer it governed.
+// The tier's default standing set is activity-bound
+// instead (the Author's word, 2026-12-29, GR #2767):
+// the default picture draws the active desks, and the
+// settings surface's Inactive desks switch — a view
+// choice in the §6.5 form, not a layer switch —
+// reveals the whole set.
 
 // The settings surface (§6.5's form rule, #1207, as
 // corrected by the witness findings, #1219): settings
 // live in a settings surface, opened by the gear button
 // standing in the bar's one row beside the monitor
 // widget — the button names its act by its icon — and
-// the surface carries the animations switch and the
-// depth control, each setting's state showing in its
-// own form. No control on the page carries a
+// the surface carries the animations switch, the
+// inactive desks switch and the depth control, each
+// setting's state showing in its own form. No
+// control on the page carries a
 // state-sentence: a button names its act, and state
 // shows in the control's form (the depth control's
 // standing stop, the switch's throw, the monitor widget
@@ -7378,7 +7607,7 @@ settingsBtn.addEventListener("click", () => {
 // #1219): a tiny tappable dot in the top right of the
 // screen — not a title block. Its colour is the feed's
 // state (live, stale, down, or the muted standing dot
-// before the first read and on an empty journal), and a
+// before the first read and on an empty record), and a
 // tap opens the card that states the state in words —
 // the feed line and, when it stands, the stale warning —
 // over the scene's corner. The state is set where the
@@ -7417,14 +7646,30 @@ animSwitch.addEventListener("change", () => {
   document.body.classList.toggle("noflow", !flowOn);
   storePageSettings();
 });
+// The inactive desks' switch: the reveal for the
+// desks the default picture stands down (the
+// Author's word, 2026-12-29). Its act re-renders
+// from the last feed with the whole set standing —
+// a revealed inactive desk draws in the quiet form
+// (nodeQuiet) until its own movement wakes it.
+const inactiveSwitch = document.getElementById("inactiveswitch");
+inactiveSwitch.checked = showInactiveDesks;
+inactiveSwitch.addEventListener("change", () => {
+  showInactiveDesks = inactiveSwitch.checked;
+  storePageSettings();
+  if (lastFeed) render(lastFeed);
+});
 // The settings that keep the Author's choice (GR #1495).
 // The census is the keys the surface stores: the
-// animations switch, and the depth slider's composed
-// depth and four layer values — the layer switches
-// stand retired into the slider's stops and the stored
-// shape is unchanged. (A stored setting carrying the
-// retired boards key is read past: nothing applies it,
-// and the next store writes the surface as it stands.)
+// animations switch, the inactive desks' switch (the
+// Author's word, 2026-12-29 — the reveal for the
+// default picture's stood-down desks), and the depth
+// slider's composed depth and four layer values — the
+// layer switches stand retired into the slider's stops
+// and the stored shape is unchanged. (A stored setting
+// carrying the retired boards key is read past: nothing
+// applies it, and the next store writes the surface as
+// it stands.)
 // Reset view is an act, not a choice. The
 // first view, with nothing stored, leaves the shipped
 // defaults standing and writes nothing. Livestream mode
@@ -7434,6 +7679,7 @@ function storePageSettings() {
   try {
     localStorage.setItem(PAGE_SETTINGS_KEY, JSON.stringify({
       anim: animSwitch.checked,
+      inactive: showInactiveDesks,
       depth: depthLevel,
       triggers: !!layerOn.triggers,
       lanes: !!layerOn.lanes,
@@ -7456,6 +7702,10 @@ function applyPageSettings() {
     flowOn = data.anim;
     document.body.classList.toggle("noanim", !animOn);
     document.body.classList.toggle("noflow", !flowOn);
+  }
+  if (typeof data.inactive === "boolean") {
+    showInactiveDesks = data.inactive;
+    inactiveSwitch.checked = data.inactive;
   }
   // The depth and the layer keys read together: the
   // stored composition stands at its stop (depthStopFor)
@@ -7541,7 +7791,7 @@ function stateToFold(record) {
   for (const name of Object.keys(record.desks || {})) {
     const r = record.desks[name];
     const d = { name: r.name, style: r.style, workers: [],
-      last: r.last };
+      last: r.last, band: !!r.band };
     d.workers = (r.workers || []).map(k => workers.get(k))
       .filter(Boolean);
     desks.set(name, d);
@@ -7563,13 +7813,13 @@ function stateToFold(record) {
 // The page's data path (#1223, the Author's mechanism
 // direction of 2026-12-18 12:40 CST): staged gathers and
 // delta gathers, never a whole-window fetch after the first
-// staged load. The journal's sequence is the cursor: the
+// staged load. The record's sequence is the cursor: the
 // endpoint serves each event's seq and the head seq as
 // `latest`. The first load takes the newest slice and
 // paints from it; backfill stages walk the window behind
 // the paint until it stands whole; from then on a
 // long-polled delta gather — the endpoint's wait form,
-// woken by the journal's own appends — applies only the
+// woken by the record's own appends — applies only the
 // events since the cursor to the standing scene. An
 // endpoint that does not yet serve the sequence (the
 // standing deployment, until it upgrades onto this build)
@@ -7617,15 +7867,255 @@ let feedServedAt = null;
 let feedViewers = null;
 let deltaLoopId = 0;
 // The state life's standing state: the record as applied,
-// the journal sequence it stands at, the long series the
+// the record sequence it stands at, the long series the
 // expansion fetched (keyed by the cursor it was read at),
 // and whether this viewing lives the state life at all.
 // The state route stands on its own constant (GR #1818): it
 // is the domain life's endpoint, not a derivation from the
 // feed's — the domain deployment serves this route and
 // refuses the feed, so a page that derived its state route
-// from the journal's would hang over a healthy serve.
+// from the feed's would hang over a healthy serve.
 const STATE_URL = "https://vincentv-laptop.tail34b98c.ts.net/state";
+// The wake route (GR #2687): the serve's push channel for
+// this page, on the state route's own origin — the serve
+// holds the channel, a notice on the layer wakes the
+// serve's refresh, and the refresh's landing wakes this
+// page's re-read. It is derived from the state route's
+// constant for the same reason the state route stands on
+// its own: the wake reaches the deployment that serves
+// the document, never a derivation from another life's
+// endpoint.
+const WAKE_URL = STATE_URL.replace(/\/state$/, "/wake");
+// The owner's door (GR #2797, on GR #2338's gate):
+// the pill at the top right is this page's side of
+// the serve's owner gate. The serve's routes stand
+// as they landed — the web flow's authorize and
+// callback, the device flow's start and poll, the
+// session read, the sign-out, and the intake behind
+// the session — on the state route's own origin,
+// derived from its constant for the state route's
+// own reason (see WAKE_URL above): the door reaches
+// the deployment that serves the document. The
+// browser holds only the serve's opaque session
+// cookie; the door's reads and writes carry it by
+// credential, the serve's answers admit this page's
+// origin, and her token never reaches the page.
+const AUTH_URL = STATE_URL.replace(/\/state$/, "/auth");
+const INTAKE_URL = STATE_URL.replace(/\/state$/, "/intake/notes");
+const ownerBtn = document.getElementById("ownerbtn");
+const ownerPop = document.getElementById("ownerpop");
+const ownerOut = document.getElementById("ownerout");
+const ownerIn = document.getElementById("ownerin");
+const ownerLine = document.getElementById("ownerline");
+const noteLine = document.getElementById("noteline");
+let ownerName = null;
+let ownerPoll = null;
+function ownerAsk(path, options) {
+  return fetch(path, Object.assign(
+    { credentials: "include", cache: "no-store" }, options || {}))
+    .then(resp => resp.json().catch(() => ({}))
+      .then(data => ({ status: resp.status, data })));
+}
+function ownerStopPoll() {
+  if (ownerPoll !== null) {
+    clearInterval(ownerPoll);
+    ownerPoll = null;
+  }
+}
+function ownerShow(session) {
+  ownerName = session ? session.owner : null;
+  ownerBtn.textContent = ownerName || "Sign in";
+  ownerOut.hidden = !!ownerName;
+  ownerIn.hidden = !ownerName;
+  if (ownerName) {
+    document.getElementById("ownername").textContent = ownerName;
+    ownerReadNotes();
+  }
+}
+function ownerReadSession() {
+  return ownerAsk(AUTH_URL + "/session").then(answer => {
+    if (answer.status === 200 && answer.data.owner) {
+      ownerShow(answer.data);
+      return true;
+    }
+    ownerShow(null);
+    return false;
+  }).catch(() => { ownerShow(null); return false; });
+}
+ownerBtn.addEventListener("click", () => {
+  ownerPop.hidden = !ownerPop.hidden;
+  ownerBtn.classList.toggle("on", !ownerPop.hidden);
+  ownerBtn.setAttribute("aria-expanded", String(!ownerPop.hidden));
+  if (!ownerPop.hidden && ownerName) ownerReadNotes();
+});
+// The web flow (the design's first form): the page
+// sends the browser to the serve's authorize step —
+// a new tab where the browser allows one, so this
+// page stands while GitHub and the serve's callback
+// complete the sign-in; the card polls the session
+// read until the session the callback stands
+// appears. Where no new tab can open, the send takes
+// this tab, and the session the flow stands shows
+// itself on the page's next boot read.
+document.getElementById("ownerweb").addEventListener("click", () => {
+  ownerLine.textContent = "GitHub holds the approval — " +
+    "this card watches for the session.";
+  const sent = window.open(AUTH_URL + "/authorize", "_blank");
+  if (!sent) {
+    window.location = AUTH_URL + "/authorize";
+    return;
+  }
+  ownerStopPoll();
+  let tries = 0;
+  ownerPoll = setInterval(() => {
+    tries += 1;
+    ownerReadSession().then(standing => {
+      if (standing) {
+        ownerStopPoll();
+        ownerLine.textContent = "";
+      } else if (tries >= 72) {
+        ownerStopPoll();
+        ownerLine.textContent = "No session stands yet — " +
+          "begin again once the approval completes.";
+      }
+    });
+  }, 2500);
+});
+// The device flow, for where a browser redirect
+// cannot complete: the serve opens the grant and
+// answers where to go and the code to enter; the
+// card shows both and polls the serve's poll at the
+// grant's own interval until the grant completes,
+// expires, or stands refused — each end named in the
+// serve's words.
+let deviceTimer = null;
+function deviceStop() {
+  if (deviceTimer !== null) {
+    clearTimeout(deviceTimer);
+    deviceTimer = null;
+  }
+}
+document.getElementById("ownerdevice").addEventListener("click", () => {
+  deviceStop();
+  ownerStopPoll();
+  ownerLine.textContent = "Opening a device grant…";
+  ownerAsk(AUTH_URL + "/device/start", { method: "POST" })
+    .then(answer => {
+      if (answer.status !== 200) {
+        ownerLine.textContent = answer.data.error ||
+          "The serve could not open a device grant.";
+        return;
+      }
+      const box = document.getElementById("ownerdevicebox");
+      box.hidden = false;
+      document.getElementById("ownercode").textContent =
+        answer.data.user_code || "";
+      const url = document.getElementById("ownerdeviceurl");
+      const uri = answer.data.verification_uri ||
+        "https://github.com/login/device";
+      url.href = uri;
+      url.textContent = uri.replace(/^https:\/\//, "");
+      ownerLine.textContent = "Waiting for the approval at GitHub.";
+      const step = () => {
+        ownerAsk(AUTH_URL + "/device/poll", { method: "POST" })
+          .then(poll => {
+            if (poll.status === 200 &&
+                poll.data.state === "signed-in") {
+              deviceStop();
+              box.hidden = true;
+              ownerLine.textContent = "";
+              ownerShow(poll.data);
+              return;
+            }
+            if (poll.status === 202) {
+              deviceTimer = setTimeout(step,
+                Math.max(1, answer.data.interval || 5) * 1000);
+              return;
+            }
+            deviceStop();
+            ownerLine.textContent = poll.data.error ||
+              (poll.data.state === "expired"
+                ? "The grant expired unapproved — begin again."
+                : "The grant stands refused.");
+          })
+          .catch(() => { deviceTimer = setTimeout(step, 5000); });
+      };
+      deviceTimer = setTimeout(step,
+        Math.max(1, answer.data.interval || 5) * 1000);
+    })
+    .catch(() => {
+      ownerLine.textContent = "The serve does not answer right now.";
+    });
+});
+// The intake (GR #2338): a note drops as one layer
+// row, its home derived at the write from the note's
+// own marks; the return read shows her notes with
+// their homes and standings — standing, or homed,
+// with the landing's address where one stands.
+function ownerReadNotes() {
+  if (!ownerName) return;
+  ownerAsk(INTAKE_URL).then(answer => {
+    const list = document.getElementById("noteslist");
+    list.innerHTML = "";
+    if (answer.status !== 200) return;
+    (answer.data.notes || []).forEach(note => {
+      const item = document.createElement("li");
+      const text = document.createElement("span");
+      text.className = "note-text";
+      text.textContent = note.body || "";
+      const home = document.createElement("span");
+      home.className = "note-home";
+      let line = note.home_repo || "";
+      if (note.home_issue) line += " #" + note.home_issue;
+      if (note.home_kind) line += " (" + note.home_kind + ")";
+      line += " — " + (note.state || "");
+      if (note.homed_ref) line += " · " + note.homed_ref;
+      home.textContent = line;
+      item.appendChild(text);
+      item.appendChild(home);
+      list.appendChild(item);
+    });
+  }).catch(() => {});
+}
+document.getElementById("notedrop").addEventListener("click", () => {
+  const box = document.getElementById("notetext");
+  const text = box.value.trim();
+  if (!text) {
+    noteLine.textContent = "The note carries no text yet.";
+    return;
+  }
+  noteLine.textContent = "Dropping the note…";
+  ownerAsk(INTAKE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  }).then(answer => {
+    if (answer.status === 201) {
+      box.value = "";
+      const home = answer.data.home || {};
+      noteLine.textContent = "Standing — homed to " +
+        (home.repo || "") +
+        (home.issue ? " #" + home.issue : "") + ".";
+      ownerReadNotes();
+      return;
+    }
+    noteLine.textContent = answer.data.error ||
+      "The serve refused the note.";
+  }).catch(() => {
+    noteLine.textContent = "The serve does not answer right now.";
+  });
+});
+document.getElementById("ownerlogout").addEventListener("click", () => {
+  deviceStop();
+  ownerStopPoll();
+  ownerAsk(AUTH_URL + "/logout", { method: "POST" })
+    .then(() => ownerShow(null))
+    .catch(() => ownerShow(null));
+});
+// The boot read: a session already standing shows
+// itself without a tap — the door reads the session
+// once as the page stands up.
+ownerReadSession();
 let stateLife = false;
 // The domain life's standing state (GR #1818): whether this
 // viewing lives it, the presentation generation the page
@@ -7680,7 +8170,7 @@ function stateFeedObject(transients) {
     served_at: feedServedAt, viewers: feedViewers,
     events: transients || [], state: stateRecord };
 }
-function noteJournal(data, consumed) {
+function noteRecord(data, consumed) {
   if (typeof data.latest === "number") journalMark = data.latest;
   else if (typeof data.to === "number") journalMark = data.to;
   if (typeof consumed === "number") consumedSeq = consumed;
@@ -7696,7 +8186,7 @@ function applyStateAnswer(data) {
   if ("view_scope" in data) viewScope = data.view_scope || null;
   stateRecord = data.state;
   stateCursor = data.latest;
-  noteJournal(data, data.latest);
+  noteRecord(data, data.latest);
   clearReconnecting();
   render(stateFeedObject([]));
 }
@@ -7709,14 +8199,14 @@ function applyStateAnswer(data) {
 // that document since GR #1732; this life extends the same
 // binding to the whole page: the scene, the monitors, and
 // the triggers draw from the document's rows, and no part
-// of the page fetches or derives from the journal feed,
+// of the page fetches or derives from the feed,
 // which the domain deployment refuses with the retirement
 // named. The boot reads the first answer by its shape, as
 // every life on this page is read: an answer in the domain
 // document's shape (preparedShapeOk — the panels' own gate)
 // takes this life; any other answer falls to the state and
 // feed lives below, which stand as the read of a deployment
-// that still serves the journal form. Against the domain
+// that still serves the feed form. Against the domain
 // serve only this life can engage.
 //
 // The document replaces the record whole at each applied
@@ -7863,7 +8353,7 @@ function domainToRecord(state, data) {
     // residue the layer itself has aged out — it stands
     // whole in the document, and the Work panel's
     // prepared bind states it there in its own words,
-    // each stale worker named stale. The journal lives'
+    // each stale worker named stale. The feed lives'
     // fold is untouched: their aged form is their own
     // derivation (GR #1365), fed by their own record.
     // A document carrying no stale field reads unaged,
@@ -7927,7 +8417,7 @@ function domainToRecord(state, data) {
       // for a worker standing open but not running
       // stands in the scene (the dimmed form, the dashed
       // halo, the state named in the node's own label —
-      // GR #1365's form, which the journal life's fold
+      // GR #1365's form, which the feed life's fold
       // feeds from its own derivation). The domain life
       // takes the standing from the document's row, in
       // the record's own fields, and derives none of
@@ -7954,7 +8444,7 @@ function domainToRecord(state, data) {
       // The worker's standing door, as the layer states
       // it on the row (GR #2011): the door stated on its
       // open lifecycle, carried through the fold the
-      // journal life takes from its lifecycles — the
+      // feed life takes from its lifecycles — the
       // scene bands the desk's workers by it and the
       // flyout names it. A row carrying none states
       // none: the worker stands ungrouped, as the
@@ -7980,8 +8470,20 @@ function domainToRecord(state, data) {
     }
     deskOf(it.desk);
   }
+  // The band's mark (GR #2767): the desk the adapter
+  // keys desk-less rows under is the root's band, not
+  // a desk — the tree builder stands it as a drawn
+  // place of its own, a head the band's workers hang
+  // on, where the unmarked form dissolves it into the
+  // root. The mark stands only where the layer
+  // carries the kind field: without the declared set
+  // there is no band distinction to state, and a desk
+  // the record names stands as it names it.
+  if (kindFieldCarried && desks["Orchestrator"]) {
+    desks["Orchestrator"].band = true;
+  }
   // The shades, dealt as the fold deals them (the
-  // journal fold's closing act, per desk in the
+  // feed fold's closing act, per desk in the
   // workers' standing order): the record this adapter
   // states is the only one the domain life's drawing
   // reads, and a worker whose shade stands unstated
@@ -8007,7 +8509,7 @@ function domainToRecord(state, data) {
   const jobs = {};
   let tenant = null;
   const staged = [];
-  for (const q of (state.resources && state.resources.queue) || []) {
+  for (const q of state.queue || []) {
     if (q.queue !== "gpu") continue;
     const job = { title: q.worker_name || q.kind ||
         ("queue entry " + q.id),
@@ -8118,7 +8620,14 @@ function domainToRecord(state, data) {
         : Object.keys(desks).length },
     triggers: { fired, webhooks: {}, reported: null,
       rows: standingRows },
-    figures: state.figures || {},
+    // The figures bind the layer's figures view as
+    // its rows stand (GR #2776): the fold builds the
+    // figure map from the rows — the binding's own
+    // conversion, in the page, over the db's shape.
+    figures: Array.isArray(state.figures)
+      ? Object.fromEntries(state.figures.map(
+          f => [f.flag, f.hits]))
+      : (state.figures || {}),
     // The monitors' series, as the serve states it
     // (GR #1818, the truth pass): the answer carries
     // the series read from the layer's samples table —
@@ -8195,7 +8704,7 @@ function applyPatchAnswer(data) {
   stateRecord.windowEvents = data.windowEvents;
   if (data.journal) stateRecord.journal = data.journal;
   stateCursor = data.to;
-  noteJournal(data, data.to);
+  noteRecord(data, data.to);
   clearReconnecting();
   render(stateFeedObject(data.transients || []));
 }
@@ -8321,17 +8830,17 @@ function fetchFeed(query) {
     .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
     .then(data => {
       if (!feedShapeOk(data)) {
-        throw new Error("the journal's answer is not in the feed shape the contract states");
+        throw new Error("the record's answer is not in the feed shape the contract states");
       }
       return data;
     });
 }
 function feedDown() {
   document.getElementById("feedline").textContent =
-    "The live journal could not be read — nothing on this page is current.";
+    "The live record could not be read — nothing on this page is current.";
   const stale = document.getElementById("stale");
   stale.hidden = false;
-  stale.textContent = "Journal unreadable. Treat every line below as unverified.";
+  stale.textContent = "Record unreadable. Treat every line below as unverified.";
   setStatusDot("down");
 }
 function bootDown() {
@@ -8340,8 +8849,8 @@ function bootDown() {
   // the domain answer's own terms — the serve could not
   // be reached, or its answer is not the domain document
   // this page reads. A retired layer is never named for
-  // the domain answer's failure; the journal's name in
-  // feedDown stands only where a journal life itself
+  // the domain answer's failure; the feed's name in
+  // feedDown stands only where a feed life itself
   // failed.
   document.getElementById("feedline").textContent =
     bootFailure === "shape"
@@ -8500,11 +9009,11 @@ function load() {
     // back to an export to look alive.
     render({ envelope: "signaling-journal/1", served_at: null, events: [] });
     document.getElementById("feedline").textContent =
-      "The live journal endpoint is not named yet — the §13 " +
+      "The live record endpoint is not named yet — the §13 " +
       "settlement names it, and this page lights up when it stands.";
     const stale = document.getElementById("stale");
     stale.hidden = false;
-    stale.textContent = "Not connected to the live journal yet. " +
+    stale.textContent = "Not connected to the live record yet. " +
       "Nothing on this page is current.";
     setStatusDot("down");
     return;
@@ -8516,13 +9025,13 @@ function load() {
     // document first (GR #1818): the deployment the page
     // stands against serves the read layer's prepared
     // document there and refuses the feed, so the domain
-    // life is tried before any journal form. The answer is
+    // life is tried before any feed form. The answer is
     // read by its shape, as every life on this page is read:
     // the domain document's shape takes the domain life
     // whole; any other answer — or no answer — falls to the
     // state form's try below, and from there to the feed
     // lives, which stand as the read of a deployment that
-    // still serves the journal form.
+    // still serves the feed form.
     feedMode = "domain-try";
     fetchState("")
       .then(data => {
@@ -8664,8 +9173,8 @@ function loadStaged() {
       // while passes remain the face says the page is
       // reconnecting — a verdict is stated only at the
       // limit's end, by bootDown, in the failing answer's
-      // own terms. The journal's name is not spent here:
-      // no journal life stood to fail.
+      // own terms. The feed's name is not spent here:
+      // no feed life stood to fail.
       bootPasses += 1;
       if (bootPasses >= BOOT_PASS_LIMIT) {
         feedMode = "down";
@@ -8705,12 +9214,14 @@ function loadStaged() {
 // page is: an answer that is not the prepared document —
 // the standing deployment's record, until the cutover
 // (GR #1769) stands the new layer up — leaves the panels
-// on the lives they already live, and the prepared poll
-// simply finds nothing to bind yet. The poll is the
+// on the lives they already live, and the prepared gather
+// simply finds nothing to bind yet. The gather is the
 // panels' own — and, since GR #1818, the domain life's
 // carriage besides: where the page lives that life, this
-// same poll's answers drive the whole page, in the domain
-// life's section above.
+// same gather's answers drive the whole page, in the
+// domain life's section above. What wakes the gather is
+// the wake (GR #2687), at the boot below; the poll is
+// its named fallback, on the channel's failure alone.
 let preparedRecord = null;
 let preparedGeneration = null;
 function preparedShapeOk(data) {
@@ -8721,7 +9232,7 @@ function preparedShapeOk(data) {
     typeof data.presentation.generation === "number");
 }
 function fetchPrepared() {
-  // The prepared poll's fetch, in its conditional form
+  // The prepared gather's fetch, in its conditional form
   // (GR #2420, slice 1): the page holds the standing
   // generation in preparedGeneration and sends it as
   // the request's validator — while that generation
@@ -8887,7 +9398,7 @@ function renderWorkPrepared(now) {
   for (const p of s.pull_requests) {
     if (p.state === "open") openPrs += 1;
   }
-  for (const q of (s.resources || {}).queue || []) {
+  for (const q of s.queue || []) {
     if (q.state === "started") started += 1;
     if (q.state === "queued") queued += 1;
   }
@@ -8973,41 +9484,59 @@ function renderWorkPrepared(now) {
   }
   // The noticing (GR #1822): the reconciler's conditions
   // as standing state, in the same grammar as the work
-  // above — each standing instance named with its
-  // ground, and the reconciler's corrections beside
-  // them as counts by class with their recent grounds.
-  // The section binds the prepared document's members
-  // and derives nothing of its own; a document without
-  // the members states the case in plain words.
+  // above — each kind stated with its standing count,
+  // its window's instances named with their grounds,
+  // and the reconciler's corrections beside them as
+  // counts by class with their recent grounds. The
+  // section binds the layer's own views (GR #2776):
+  // the kinds view states how many stand of each
+  // kind, the window view names the newest instances
+  // its definition bounds, and a kind standing past
+  // its window states the remainder as a count — the
+  // full set stands behind the signed read. A state
+  // without the members states the case in plain words.
   children.push(el("div", "tileshead", "The noticing"));
-  if (Array.isArray(s.conditions) && Array.isArray(s.corrections)) {
-    if (!s.conditions.length) {
+  if (Array.isArray(s.condition_kinds) &&
+      Array.isArray(s.conditions)) {
+    if (!s.condition_kinds.length) {
       children.push(el("div", "tilesempty",
         "No condition stands — nothing the reconciler " +
         "watches for is standing."));
     } else {
-      const list = el("ul", "pwork");
-      for (const c of s.conditions) {
-        const li = el("li", null);
-        li.appendChild(el("span", "pwname", c.condition));
-        li.appendChild(document.createTextNode(" · "));
-        li.appendChild(el("span", "pwitem",
-          c.key + " — " + c.ground));
-        list.appendChild(li);
+      const kinds = s.condition_kinds.slice().sort(
+        (a, b) => b.standing - a.standing);
+      for (const k of kinds) {
+        children.push(el("div", "pdesk",
+          k.standing + " standing · " + k.condition));
+        const rows = s.conditions.filter(
+          c => c.condition === k.condition);
+        const list = el("ul", "pwork");
+        for (const c of rows) {
+          const li = el("li", null);
+          li.appendChild(el("span", "pwname", c.condition));
+          li.appendChild(document.createTextNode(" · "));
+          li.appendChild(el("span", "pwitem",
+            c.key + " — " + c.ground));
+          list.appendChild(li);
+        }
+        children.push(list);
+        if (k.standing > rows.length) {
+          children.push(el("div", "tilesempty",
+            "… and " + (k.standing - rows.length) +
+            " more standing — the window names the " +
+            "newest; the full set stands behind the " +
+            "signed read."));
+        }
       }
-      children.push(list);
     }
-    if (s.corrections.length) {
-      const counts = new Map();
-      for (const c of s.corrections) {
-        counts.set(c.kind, (counts.get(c.kind) || 0) + 1);
-      }
-      const line = [...counts.entries()]
-        .map(([k, n]) => n + " " + k).join(" · ");
+    if (Array.isArray(s.correction_kinds) &&
+        s.correction_kinds.length) {
+      const line = s.correction_kinds
+        .map(c => c.standing + " " + c.kind).join(" · ");
       children.push(el("div", "pdesk",
         "Corrections standing in the record — " + line));
       const list = el("ul", "pwork");
-      for (const c of s.corrections.slice(0, 5)) {
+      for (const c of s.corrections || []) {
         const li = el("li", null);
         li.appendChild(el("span", "pwname", c.kind));
         li.appendChild(document.createTextNode(" · "));
@@ -9031,9 +9560,10 @@ function renderWorkPrepared(now) {
 // rows the settled design names as this tab's source,
 // which the layer carries since GR #1786: the
 // standing_work_records view states the finished Job
-// rows, each carrying its completion moment, and
-// standing_state carries them as the member this tab
-// reads. A state document without the member leaves
+// rows, each carrying its completion moment, and the
+// page binds its window view (GR #2776: the newest
+// hundred, the bound the view's definition carries)
+// as the member this tab reads. A state document without the member leaves
 // the tab stating the case in plain words rather than
 // reading completed work off rows that are not there.
 // Filtering narrows the
@@ -9229,13 +9759,59 @@ document.addEventListener("keydown", (ev) => {
 });
 
 load();
-// The prepared life's own poll (GR #1732): the Work and
-// Board panels' bind, on its own cadence, beside the
-// lives above — and, since GR #1818, the domain life's
-// carriage: in that life this poll is the page's only
-// fetch, and its answers drive the whole page.
+// The prepared life's carriage (GR #1732, GR #1818): the
+// Work and Board panels' bind — and, in the domain life,
+// the page's only fetch, its answers driving the whole
+// page. Its first gather stands at the boot, as it always
+// has. What wakes every gather after the first is the
+// wake (GR #2687): the serve holds this page's push
+// channel (WAKE_URL), a notice on the layer wakes the
+// serve's refresh, and the refresh's landing wakes the
+// re-read here — the consumption design's form, in which
+// there is no interval to poll on. The poll stands as
+// the named fallback, on the one condition that the push
+// channel cannot stand or does not stand: where the
+// client carries no EventSource, or the channel stands
+// in its error state (the path or the serve not holding
+// it), the standing 15-second conditional poll runs;
+// when the channel reopens — EventSource's own retry
+// stands it back up — the poll stops. A page on the
+// fallback reads as one whose wake channel stands closed
+// and whose poll timer stands running.
 gatherPrepared();
-setInterval(gatherPrepared, 15000);
+let wakeChannel = null;
+let wakeFallbackPoll = null;
+function startWakeFallback() {
+  if (wakeFallbackPoll === null) {
+    wakeFallbackPoll = setInterval(gatherPrepared, 15000);
+  }
+}
+function stopWakeFallback() {
+  if (wakeFallbackPoll !== null) {
+    clearInterval(wakeFallbackPoll);
+    wakeFallbackPoll = null;
+  }
+}
+function standWake() {
+  if (typeof EventSource === "undefined") {
+    startWakeFallback();
+    return;
+  }
+  try {
+    wakeChannel = new EventSource(WAKE_URL);
+  } catch (err) {
+    wakeChannel = null;
+    startWakeFallback();
+    return;
+  }
+  wakeChannel.addEventListener("wake", () => {
+    stopWakeFallback();
+    gatherPrepared();
+  });
+  wakeChannel.onopen = () => { stopWakeFallback(); };
+  wakeChannel.onerror = () => { startWakeFallback(); };
+}
+standWake();
 // The heartbeat (§6.9): in the legacy life it is the poll
 // itself, as it was; in the staged life it retries a
 // backfill the network interrupted and keeps the timers
@@ -9250,15 +9826,15 @@ setInterval(() => {
   else if (feedMode === "domain") {
     // The domain life's heartbeat paints the face alone
     // (GR #1818 QA): the scene is the record's picture
-    // and changes when the record changes — the
-    // prepared poll applies every moved generation — so
-    // a standing record is not repainted on this tick;
-    // the whole scene rebuilt every ten seconds over an
-    // unchanged record was the blink. What the tick
-    // keeps honest in this life is liveness: the face
-    // reads the newest answer's age, and an aged-out
-    // serve turns the face to reconnecting until the
-    // poll's next answer clears it.
+    // and changes when the record changes — the wake's
+    // gather applies every moved generation (GR #2687)
+    // — so a standing record is not repainted on this
+    // tick; the whole scene rebuilt every ten seconds
+    // over an unchanged record was the blink. What the
+    // tick keeps honest in this life is liveness: the
+    // face reads the newest answer's age, and an
+    // aged-out serve turns the face to reconnecting
+    // until the next answer clears it.
     if (lastFeed) paintLiveness(lastFeed, Date.now());
   }
   else if (lastFeed) render(lastFeed);

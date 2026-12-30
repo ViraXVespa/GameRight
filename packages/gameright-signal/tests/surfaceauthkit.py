@@ -8,9 +8,21 @@ import urllib.error
 from pathlib import Path
 
 from gameright.core import surfacecredential as cred
-from gameright.signal.domainschema.tables_surfaces import SURFACE_ROWS
+from gameright.signal.domainschema.tables_surfaces import SURFACE_ROWS, SURFACE_TYPE_ROWS
 from gameright.signal.surfaceauth import SurfaceRegistry
 from gameright.signal.surfaceauth.registry import app_path, save_app
+
+# The fake's type table, in the schema seed's own
+# form: ids in the seed's order, the list facts
+# comma-joined as the table stores them.
+_TYPE_ROWS = [
+    {"id": index + 1, "name": name, "shape": shape,
+     "credential_forms": ", ".join(credentials), "desk_binding": desk,
+     "route_forms": ", ".join(routes), "setup_population": ", ".join(setup)}
+    for index, (name, shape, credentials, desk, routes, setup)
+    in enumerate(SURFACE_TYPE_ROWS)
+]
+_TYPE_IDS = {t["name"]: t["id"] for t in _TYPE_ROWS}
 
 
 class FakeGitHub:
@@ -30,24 +42,85 @@ class FakeGitHub:
 
 
 class MemoryRows:
-    """The surfaces table's four seeded rows, in memory."""
+    """The surfaces table's four seeded rows, in memory.
+
+    The seed carries the instance grain as the migrated
+    layer carries it (GR #2766): each standing row's
+    type, its display name (its desk's name, as the
+    settlement's table carries them), and the device
+    rows' recorded login — the fake's owner login,
+    "owner", as the layer's carries the Author's."""
 
     def __init__(self):
         self.rows = {}
+        self.relations = {}
         for key, shape, desk, credential in SURFACE_ROWS:
-            self.configure(key, shape, desk, credential)
+            self.configure(key, shape, desk, credential,
+                           type_id=_TYPE_IDS[key], display_name=desk,
+                           login="owner" if credential == "github-device" else None)
+
+    def _typed(self, row):
+        row = dict(row)
+        row["type"] = next((t["name"] for t in _TYPE_ROWS
+                            if t["id"] == row.get("type_id")), None)
+        return row
 
     def all(self):
-        return [dict(r) for _, r in sorted(self.rows.items())]
+        return [self._typed(r) for _, r in sorted(self.rows.items())]
 
     def get(self, key):
         row = self.rows.get(key)
-        return dict(row) if row else None
+        return self._typed(row) if row else None
 
-    def configure(self, key, shape, desk, credential, host=None):
+    def configure(self, key, shape, desk, credential, host=None, *, type_id=None,
+                  display_name="", login=None):
+        standing = self.rows.get(key) or {}
         self.rows[key] = {"key": key, "shape": shape, "desk": desk, "credential": credential,
                           "verifier_hash": None, "subject": None, "audience": None, "repos": [],
-                          "enrolled": False, "confirmed_at": None, "host": host}
+                          "enrolled": False, "confirmed_at": None, "revoked_at": None,
+                          "host": host,
+                          "type_id": type_id if type_id is not None
+                          else standing.get("type_id"),
+                          "display_name": display_name or standing.get("display_name", ""),
+                          "login": login if login is not None
+                          else standing.get("login"),
+                          "uptake_bundle_at": standing.get("uptake_bundle_at"),
+                          "uptake_cadence": standing.get("uptake_cadence", "")}
+
+    def type_row(self, name):
+        return next((dict(t) for t in _TYPE_ROWS if t["name"] == name), None)
+
+    def type_rows(self):
+        return [dict(t) for t in _TYPE_ROWS]
+
+    def identity_holder(self, type_id, *, verifier_hash="", subject=""):
+        if not type_id or not (verifier_hash or subject):
+            return None
+        for key, row in self.rows.items():
+            if row.get("type_id") != type_id:
+                continue
+            if verifier_hash and row.get("verifier_hash") == verifier_hash:
+                return key
+            if subject and row.get("subject") == subject:
+                return key
+        return None
+
+    def record_login(self, key, login):
+        row = self.rows.get(key)
+        if not row or row.get("login"):
+            return False
+        row["login"] = login
+        return True
+
+    def record_uptake(self, key, *, bundle=False, cadence=""):
+        row = self.rows.get(key)
+        if not row or not (bundle or cadence):
+            return False
+        if bundle:
+            row["uptake_bundle_at"] = "recorded"
+        if cadence:
+            row["uptake_cadence"] = cadence
+        return True
 
     def enroll_personas(self, host):
         host_row = self.rows.get(host)
@@ -86,11 +159,28 @@ class MemoryRows:
         if not row or not row["enrolled"]:
             return False
         self.configure(key, row["shape"], row["desk"], row["credential"])
+        # The stamp lands after the configure that
+        # clears it (GR #2795): a re-declaration is
+        # what clears a revocation, never the
+        # revocation's own act.
+        self.rows[key]["revoked_at"] = "recorded"
         for other in self.rows.values():
             if other.get("host") == key and other["enrolled"]:
                 other["enrolled"] = False
                 other["confirmed_at"] = None
         return True
+
+    def set_relation(self, subject, mode, primary):
+        self.relations[subject] = {"subject": subject, "mode": mode,
+                                   "primary": primary}
+
+    def relation(self, subject):
+        found = self.relations.get(subject)
+        return dict(found) if found else None
+
+    def desk_stands(self, name):
+        return bool(name) and any(
+            row["desk"] == name for row in self.rows.values())
 
 
 def registry(root, *surfaces, desk: str = ""):

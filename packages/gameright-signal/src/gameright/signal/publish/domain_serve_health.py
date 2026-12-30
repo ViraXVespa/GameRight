@@ -2,105 +2,39 @@ from __future__ import annotations
 import threading
 
 
-class PublicDocumentComposer:
-    """The public document's composition (GR #2420,
-    slice 3), standing in the refresher's neighbourhood:
-    at each whole refresh the composer takes the
-    standing full document, walks the marks over it,
-    projects the page's shape, and stores the result
-    in the read layer's maintained projection — so the
-    serve's public read is one row read and a send, and
-    the per-request composition stage 1 priced (the
-    fetch and parse of the stored document, the marks
-    walk, the per-row projection, the serialization)
-    stands paid once per generation instead of once
-    per poll per viewer.
-
-    The marks are the layer's own (GR #2580): the
-    composer reads the layer's marks record at compose
-    time, on the refresher's connection, and composes
-    under it — never under the composing serve's own
-    deployment marks, which govern only that serve's
-    credentialed answers. Any serve stood against the
-    layer therefore composes the same censorship, and
-    a serve holding lesser marks of its own cannot
-    un-compose the shared document. The composer
-    remembers the marks it composed under, and the
-    refresher's loop reads :meth:`marks_changed` each
-    cycle — a change in the record forces a refresh,
-    and the recomposition follows it, never a request.
-    A deferred refresh composes nothing: its panels
-    stand part-refreshed, and the retry that completes
-    it composes then."""
+class LayerMarksWatch:
+    """The refresher loop's marks watch (GR #2580,
+    carried to the read by GR #2776): the layer's
+    marks record, watched across cycles. The public
+    read censors under the record at read time, so
+    no recomposition follows a change — but the
+    pages holding the standing generation must
+    learn the record moved, and the generation is
+    what they hold: where the record's read moment
+    differs from the one this watch last stood
+    under, the loop marks a refresh, the refresh
+    advances the generation, and the wake carries
+    the pages to a re-read under the new record.
+    A cycle where no record stands marks nothing —
+    the read's own refusal names that case."""
 
     def __init__(self):
-        self._composed_marks = None
-        self._composed_read_at = None
+        self._read_at = None
 
-    def marks_changed(self, db) -> bool:
-        """Whether the layer's marks record differs from
-        the marks the standing public document was
-        composed under. Before the first composition the
-        answer is yes — a document composed under no
-        recorded marks is not known to stand under
-        these. Where no record stands, a composition is
-        owed only where no document stands either: where
-        one stands, the refusal at the seam in
-        :meth:`compose` holds it, and the record's own
-        landing is what this read answers to then."""
+    def changed(self, db) -> bool:
         from .. import domainread
 
         standing = domainread.read_layer_marks(db)
         if standing is None:
-            return self._composed_marks is None and \
-                domainread.read_public_state(db) is None
-        marks, read_at = standing
-        if self._composed_marks is None:
+            return False
+        _marks, read_at = standing
+        if self._read_at is None:
+            self._read_at = read_at
+            return False
+        if read_at != self._read_at:
+            self._read_at = read_at
             return True
-        return marks.fulls != self._composed_marks.fulls or \
-            read_at != self._composed_read_at
-
-    def compose(self, db, record) -> None:
-        """Compose and store the public document from
-        the standing full document, on the refresher's
-        own connection, at the refresh the record
-        names. The stored document carries the full
-        document's own generation — the version it was
-        composed from, whatever cycle carried it.
-
-        The refusal at the seam (GR #2580): where a
-        public document already stands and the layer's
-        marks record does not, composing here would
-        store an unmarked composition over a standing
-        one — the composer stores nothing, and the
-        document stands as last composed until the
-        record lands. Where no document stands yet,
-        composition proceeds under no marks; there is
-        nothing to un-compose."""
-        if record["deferred"]:
-            return
-        from .. import domainread, privacy, statevocabulary
-        from .page_shape import (
-            project_public_state, withhold_marked_titles)
-
-        standing = domainread.read_layer_marks(db)
-        if standing is None:
-            if domainread.read_public_state(db) is not None:
-                return
-            marks, read_at = privacy.EMPTY_MARKS, None
-        else:
-            marks, read_at = standing
-        document = domainread.read_state(db)
-        withhold_marked_titles(document["state"], marks)
-        public = project_public_state({
-            "envelope": statevocabulary.STATE_ENVELOPE,
-            "state": document["state"],
-            "presentation": document["presentation"],
-        })
-        generation = public["presentation"]["generation"]
-        domainread.store_public_state(db, generation, public)
-        self._composed_marks = marks
-        self._composed_read_at = read_at
+        return False
 
 
 class DomainServeHealth:
@@ -188,8 +122,7 @@ class DomainServeHealth:
                 row[1].isoformat() if row and row[1] else None),
         }
 
-    def start_refresher(self, stop: threading.Event,
-                        public_composer=None) -> None:
+    def start_refresher(self, stop: threading.Event) -> None:
         """The presentation refresher, standing in the
         serve's process: it listens for the read layer's
         change notices and refreshes the prepared state —
@@ -207,18 +140,24 @@ class DomainServeHealth:
         dying silently at its first error while the
         serve answered on with the frozen document.
 
-        Where a public composer stands (GR #2420,
-        slice 3), each cycle first asks it whether the
-        layer's marks record moved under the standing
-        public document — a move marks a refresh, so
-        the recomposition follows the refresh — and
-        each completed refresh hands the composer its
-        record on this same connection."""
+        Each cycle also reads the marks watch
+        (GR #2580, carried to the read by GR #2776):
+        where the layer's marks record moved, a
+        refresh is marked, so the generation advances
+        and the pages re-read under the new record —
+        the public read censors at read time, and
+        the generation is the pages' notice that
+        their held document's censorship is stale.
+        A refresh that completes whole publishes its
+        generation to the serve's wake hub (GR #2687),
+        so the pages the wake wakes re-read the state
+        that landed, never one still in flight."""
         from ..domainread import PresentationRefresher
 
         def run() -> None:
             conn = None
             refresher = None
+            marks_watch = LayerMarksWatch()
             try:
                 while not stop.is_set():
                     try:
@@ -226,21 +165,30 @@ class DomainServeHealth:
                             # The ear stands outside the
                             # read bound (GR #1642): its
                             # poll is a driver wait, and
-                            # the composition it drives
+                            # the refresh it drives
                             # is bounded by its own cycle
                             # forms, not the read seam's.
                             conn = self._connect(bound=False)
                             refresher = PresentationRefresher(conn)
                             refresher.listen()
                             refresher.mark("restand")
-                        if public_composer is not None \
-                                and public_composer.marks_changed(conn):
+                        if marks_watch.changed(conn):
                             refresher.mark("marks")
                         refresher.poll(timeout=5.0)
                         record = refresher.refresh_pending()
                         if record is not None \
-                                and public_composer is not None:
-                            public_composer.compose(conn, record)
+                                and not record["deferred"]:
+                            # The page's wake (GR #2687):
+                            # a refresh that completed whole
+                            # wakes the
+                            # pages holding the push channel,
+                            # carrying the generation it
+                            # landed. A deferred cycle wakes
+                            # nothing: its retry completes
+                            # the refresh, and wakes then.
+                            hub = getattr(self, "wake_hub", None)
+                            if hub is not None:
+                                hub.publish(record["generation"])
                     except Exception:
                         if conn is not None:
                             try:

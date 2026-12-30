@@ -356,3 +356,23 @@ phases as its slices — and files against this
 document; the desk's gap statement stands on GR
 #2246's
 face.
+
+The draw is fed on the desk's standing dispatch
+form (GR #2790). A `started` emission naming no
+course derives it from its worker id where the id
+carries the course form — the remainder after the
+desk prefix, where that remainder opens with the
+card's number — and takes the tree in the act,
+exactly as an emission naming its course does; an
+explicit course always wins, and a read-only
+worker (the Audit form, which takes no tree)
+derives nothing. The binding records the holding
+worker's name on the row on every take path —
+the dispatch binding and the assignment draw
+alike — whether or not the Job link stands, and
+the cycle's reap reads the finish from the named
+worker where no link stands: a take whose holder
+stands finished is reaped by the release act, as
+a Job-finished take is reaped, and a take whose
+holder stands open on either read is never
+reaped on the other.
