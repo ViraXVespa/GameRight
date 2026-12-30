@@ -1,11 +1,14 @@
-"""``gameright doc design-note`` / ``design-cross`` / ``design-render``:
-the design database (GR #2750) — the design corpus as an actual
-database, the repo docs as its generated render, and design-note
-dispatch as a reflex.
+"""``gameright doc design-note`` / ``design-fact`` / ``design-cross``
+/ ``design-render``: the design database (GR #2750; the fact route,
+GR #2852) — the design corpus as an actual database, the repo docs
+as its generated render, and design-note dispatch as a reflex.
 
 - ``design-note`` is the write route: a design note dispatched in
   the act it arises, landing as a statement row with its home
   derived in the act (``store.dispatch_note``).
+- ``design-fact`` is the fact stratum's edit route: one fact record
+  stated or restated whole on its piece, the render leg following
+  in the same act (``store.state_fact``).
 - ``design-cross`` is the crossing: a tree's standing corpus gains
   its rows — every piece censused, the fact stratum's records
   crossed whole (``crossing.cross_tree``).
@@ -19,6 +22,7 @@ adapts.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from . import crossing, render, schema, store
@@ -64,6 +68,65 @@ def design_note(ctx) -> tuple[str, dict]:
         f"on {ctx.args.piece} ({ctx.args.kind})."
     )
     return "PASS", {"statement": note_id, "piece": ctx.args.piece}
+
+
+def design_fact(ctx) -> tuple[str, dict]:
+    """State or restate one fact record, the render following in
+    the same act, so the tree's rendered corpus never stands
+    behind the rows."""
+    raw = ctx.args.record
+    try:
+        record = json.loads(raw)
+    except (TypeError, ValueError):
+        ctx.out.line(
+            f"The record is not JSON: {raw!r}. A fact record is "
+            "stated as JSON text, whole. Nothing was written."
+        )
+        return "FAIL", {"error": "malformed-record"}
+    root = _root(ctx)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            stated = store.state_fact(
+                conn,
+                piece_path=ctx.args.piece,
+                fact_key=ctx.args.key,
+                record=record,
+                ordinal=getattr(ctx.args, "ordinal", None),
+            )
+            written = render.render_tree(conn, root)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "state-refused"}
+    finally:
+        conn.close()
+    if stated["supersedes"] is None:
+        ctx.out.line(
+            f"Stated fact {stated['key']!r} on {stated['piece']} "
+            f"(fact {stated['id']})."
+        )
+    else:
+        ctx.out.line(
+            f"Restated fact {stated['key']!r} on {stated['piece']} "
+            f"(fact {stated['id']}), superseding the record that "
+            "stood there."
+        )
+    ctx.out.line(
+        f"Rendered {written['fact_files']} fact files and the snapshot "
+        f"({written['snapshot']}) from the design database."
+    )
+    return "PASS", {
+        "fact": stated["id"],
+        "piece": stated["piece"],
+        "key": stated["key"],
+        "superseded": stated["supersedes"] is not None,
+        "fact_files": written["fact_files"],
+    }
 
 
 def design_cross(ctx) -> tuple[str, dict]:
