@@ -3,7 +3,7 @@
 Detection for :mod:`gameright.core.cisetup`'s generation
 (issue #806): the shapes a coupled consumer's standing
 workflow carries that the published-install generation did
-not emit — the coupling installs, and the guard-gated job
+not emit — the coupling path steps, and the guard-gated job
 shape — read from the declarations the tree itself commits,
 so generation can carry the tree's form instead of silently
 reverting it at a regeneration.
@@ -15,8 +15,8 @@ Two declarations, both the tree's own:
   tree *consumes* — a partner entry carrying ``packages`` —
   whose name or URL names gameright makes the tree a coupled
   consumer of the harness. The generated jobs then check the
-  partner out beside the tree and install its toolsets
-  editable from that checkout through the tree's own
+  partner out beside the tree and consume its toolsets by
+  path from that checkout through the tree's own
   coupling tool (``tools/coupling.py``, which the pattern
   has every coupled tree carry), so CI judges with the
   partner's live main — the same tree a coupled workstation
@@ -25,11 +25,11 @@ Two declarations, both the tree's own:
   consumes, and generation stands each job surface on
   that list (issue #826): a surface whose check a toolset
   the declaration does not consume registers is not
-  wired. The install itself no longer stands on that
-  list: the coupling setup derives what it installs from
+  wired. The path set itself no longer stands on that
+  list: the coupling tool derives what it serves from
   the partner tree's own declaration (issue #1004), so a
   distribution joining the partner enters every coupled
-  install with no consumer's list changing by hand — the
+  consumption with no consumer's list changing by hand — the
   declared list remains the tree's statement of what it
   consumes, which is what the surface wiring reads.
   The declaration's optional ``[ci]`` table carries the one

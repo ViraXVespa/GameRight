@@ -6,24 +6,44 @@ from .setup import CLASSIFY_IF, GATE_IF, _checkout_step, _install_step, _partner
 
 def _version_step(form: CiForm = None) -> list[str]:
     if isinstance(form, CoupledForm):
-        # The coupled report names the partner's core dist:
-        # the partner's packages release together, so its
-        # version is the coupled tree's — the substrate's
-        # identity, named before any check runs, the same
-        # provenance discipline as the published form's.
+        # The coupled report names the partner tree itself
+        # (GR #2924): no install stands to interrogate, so the
+        # version is read from the partner checkout's own
+        # declaration — the pyproject naming version_dist,
+        # scanned across the checkout's root and packages/* —
+        # and the head from the checkout's git, both named
+        # before any check runs, the same provenance discipline
+        # as the published form's. Either unnamed fails the
+        # job: a check that cannot name the tree it judges
+        # with must not pass.
+        read_version = (
+            "import pathlib, sys, tomllib; "
+            "root = pathlib.Path(sys.argv[1]); dist = sys.argv[2]; "
+            "cands = [root / 'pyproject.toml', "
+            "*sorted(root.glob('packages/*/pyproject.toml'))]; "
+            "print(next((str(d['project']['version']) for p in cands "
+            "if p.is_file() and (d := tomllib.loads(p.read_text(encoding='utf-8')))"
+            ".get('project', {}).get('name') == dist "
+            "and 'version' in d['project']), ''))"
+        )
         script = "\n".join(
             [
-                f"version=$(python3 -m pip show {form.version_dist} | sed -n 's/^Version: //p')",
-                'if [ -z "$version" ]; then',
-                '  echo "The installed gameright version could not be named; a check that cannot name the version it judges with must not pass."',
+                f"version=\"$(python3 -c '{read_version}' "
+                f"{form.checkout_path} {form.version_dist})\"",
+                f'head="$(git -C {form.checkout_path} rev-parse HEAD)"',
+                'if [ -z "$version" ] || [ -z "$head" ]; then',
+                '  echo "The coupled tree\'s version or head could not be named; a check that cannot name the tree it judges with must not pass."',
                 "  exit 1",
                 "fi",
-                'echo "gameright $version"',
-                'echo "gameright $version" >> "$GITHUB_STEP_SUMMARY"',
+                'echo "gameright $version — coupled tree at $head"',
+                "{",
+                '  echo "## gameright $version (coupled tree)"',
+                '  echo "This job consumes the coupled checkout at $head by path and proves against that tree (GR #2924: no install stands between the tree and the checks)."',
+                '} >> "$GITHUB_STEP_SUMMARY"',
             ]
         )
         return [
-            "      - name: Report the installed gameright version",
+            "      - name: Report the coupled gameright version",
             *_run_lines(script),
         ]
     if isinstance(form, HomeForm):

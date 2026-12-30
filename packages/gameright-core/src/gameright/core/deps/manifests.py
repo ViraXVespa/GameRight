@@ -273,20 +273,54 @@ def _provider_manifest_sources() -> list[tuple[str, tuple[Path, ...]]]:
     surface. Several entry points from one distribution (the Godot
     toolset registers three) resolve to the same set and are
     read once.
+
+    The coupled tree's providers stand behind the installed
+    ones (GR #2924): where the running core stands in a coupled
+    source tree, a provider no installed entry point carries
+    anchors its manifest set by its module's place in the
+    tree, owned by the distribution name its own pyproject
+    declares.
     """
     from importlib.metadata import entry_points
 
-    from ..registry import ENTRY_POINT_GROUP
+    from ..registry import ENTRY_POINT_GROUP, pathfind
 
     found: dict[str, tuple[str, tuple[Path, ...]]] = {}
-    for ep in entry_points(group=ENTRY_POINT_GROUP):
+    installed = list(entry_points(group=ENTRY_POINT_GROUP))
+    for ep in installed:
         paths = _anchor_manifests(ep.module)
         if not paths:
             continue
         owner = ep.dist.name if ep.dist is not None else ep.name
         key = "\n".join(str(p) for p in paths)
         found.setdefault(key, (owner, paths))
+    tree = pathfind.coupled_tree()
+    if tree is not None:
+        carried = {ep.name for ep in installed}
+        for entry in pathfind.tree_entry_points(tree):
+            if entry.name in carried:
+                continue
+            paths = _anchor_manifests_in_tree(entry)
+            if not paths:
+                continue
+            key = "\n".join(str(p) for p in paths)
+            found.setdefault(key, (entry.dist, paths))
     return [found[key] for key in sorted(found, key=lambda k: found[k][0])]
+
+
+def _anchor_manifests_in_tree(entry) -> tuple[Path, ...]:
+    """The bundled manifest set of a tree provider's toolset,
+    anchored by the module's place in the tree: its anchored
+    data directories in longest-prefix order, the first
+    carrying a set. Empty when the toolset bundles no
+    manifest."""
+    from ..registry import pathfind
+
+    for data_dir in pathfind.package_data_dirs(entry):
+        found = manifest_set_at(data_dir)
+        if found:
+            return found
+    return ()
 
 
 def manifest_sources() -> list[tuple[str, tuple[Path, ...]]]:

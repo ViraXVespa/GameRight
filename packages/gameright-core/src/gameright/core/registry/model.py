@@ -141,11 +141,30 @@ def _provider_registrars() -> list:
     whatever toolsets are installed are the surface. A provider whose
     module cannot be imported is a broken install, so its error
     propagates rather than silently shrinking the surface.
+
+    The coupled tree's providers stand behind the installed ones
+    (GR #2924): where the running core stands in a coupled source
+    tree, the tree's own declarations (registry.pathfind) name
+    providers no installed entry point carries, and those load by
+    path — a distribution standing in both forms registers once,
+    from its install. No tree standing is the ordinary case, and
+    the installed form stands alone.
     """
     from importlib.metadata import entry_points
 
-    providers = entry_points(group=ENTRY_POINT_GROUP)
-    return [ep.load() for ep in sorted(providers, key=lambda ep: ep.name)]
+    providers = sorted(
+        entry_points(group=ENTRY_POINT_GROUP), key=lambda ep: ep.name
+    )
+    registrars = [ep.load() for ep in providers]
+    from . import pathfind
+
+    tree = pathfind.coupled_tree()
+    if tree is not None:
+        carried = {ep.name for ep in providers}
+        for entry in pathfind.tree_entry_points(tree):
+            if entry.name not in carried:
+                registrars.append(pathfind.load_tree_registrar(entry))
+    return registrars
 
 
 def module_registrars(package: str, *, prefix: str = "", skip: tuple = ()) -> list:
