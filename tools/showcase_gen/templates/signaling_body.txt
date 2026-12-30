@@ -3920,15 +3920,16 @@ function deskHasWork(d, ownItems) {
   return (d.workers || []).some(w => w.open) ||
     (ownItems || []).some(itemOpen);
 }
-// A desk's activity, the read the default picture
-// draws by (the Author's word, 2026-12-29: inactive
-// desks are not visible by default): a desk is active
-// with work in hand, or with movement inside the quiet
-// age — the same read the quiet form (nodeQuiet, GR
-// #1470) dims by, consumed here for standing. GR #2808
-// prices the activity read from the layer's record;
-// the scene consumes this fold-side form of it, and
-// the seam stands on GR #2767's record.
+// A desk's activity, the read the domain life's
+// default picture draws by (the Author's word,
+// 2026-12-29: inactive desks are not visible by
+// default): a desk is active with work in hand, or
+// with movement inside the quiet age — the same read
+// the quiet form (nodeQuiet, GR #1470) dims by,
+// consumed here for standing. GR #2808 prices the
+// activity read from the layer's record; the scene
+// consumes this fold-side form of it, and the seam
+// stands on GR #2767's record.
 function deskActive(d, ownItems) {
   if (deskHasWork(d, ownItems)) return true;
   const last = d && d.last;
@@ -4163,7 +4164,8 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // stands in the form as the rule's own read, so
       // the drawing and the counts state one rule.
       if (!deskStands(d, ownItems) && !vw.length) continue;
-      if (!showInactiveDesks && !deskActive(d, ownItems)) {
+      if (lastFeed && lastFeed.domain &&
+          !showInactiveDesks && !deskActive(d, ownItems)) {
         // The default picture draws the active desks
         // (the Author's word, 2026-12-29): a desk
         // with no standing activity stands down out
@@ -4172,6 +4174,12 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
         // the whole set, in the quiet form where it
         // stands, and the bar's figures and the
         // panels read the record whole either way.
+        // The standing-down is the domain life's
+        // form, as the band's is: its desks are the
+        // layer's declared set, the population the
+        // Author reads. The journal lives'
+        // populations are their own record and stand
+        // whole.
         continue;
       }
       // The desk tier (GR #1818, the truth pass,
@@ -5402,7 +5410,9 @@ function edgeColour(n) {
     const s = n.style;
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
   }
-  if (n.kind === "formation") return "#ece9e0";
+  if (n.kind === "formation" || n.kind === "band") {
+    return "#ece9e0";
+  }
   const s = n.desk.style;
   if (n.kind === "desk") {
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
