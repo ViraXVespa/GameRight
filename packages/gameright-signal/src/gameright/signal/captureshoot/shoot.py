@@ -118,11 +118,25 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                 page.wait_for_timeout(settle_ms)
 
                 def set_depth(n: int) -> None:
+                    # The page's depth control is the
+                    # settings panel's slider (GR #2020's
+                    # reduction, PR #2432): its first
+                    # three stops stand at depths 1, 2
+                    # and 3, and the scene answers on the
+                    # slider's input event. The panel's
+                    # retired depth buttons stand nowhere
+                    # in the page; this leg drives the
+                    # slider that stands.
                     page.click("#settingsbtn")
                     wait(page, "!document.getElementById("
                                "'settingspanel').hidden")
-                    page.click(
-                        f'#settingspanel [data-depth="{n}"]')
+                    page.evaluate(
+                        "(n) => { const s = document"
+                        ".getElementById('depthslider');"
+                        " s.value = String(n - 1);"
+                        " s.dispatchEvent(new Event("
+                        "'input', {bubbles: true})); }",
+                        n)
                     wait(page, "document.getElementById("
                                f"'main').className.includes("
                                f"'depth-{n}')")
@@ -155,20 +169,43 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                 wait(page, "document.getElementById("
                            "'nodepanel').hidden")
 
-                page.click('.mcell[data-monitor="desks"]')
+                # The bar's widgets carry their panel's
+                # key (the panel census, GR #1351): the
+                # agents widget opens the panel on the
+                # selected monitor — Desks standing.
+                page.click('.mwidget[data-panel="agents"]')
                 wait(page, "!document.getElementById("
                            "'monitorpanel').hidden")
                 page.wait_for_timeout(settle_ms)
                 take(page, "panel-standing")
+
+                # The trigger cards stand in their
+                # own panel page, hidden while another
+                # panel stands: open the Triggers panel
+                # before the cards' captures, or every
+                # card's rectangle reads as the hidden
+                # page's zero.
+                page.click('.mwidget[data-panel='
+                           '"triggers"]')
+                wait(page, "!document.getElementById("
+                           "'panel-triggers').hidden")
+                page.wait_for_timeout(settle_ms)
 
                 from gameright.signal import capturecards
                 capturecards.capture_cards(
                     page, staging, dsf, rows, wait)
                 # A monitor's tap selects it; the tap on
                 # the selected monitor expands it. The
-                # panel stood opened on Desks, so Workers
-                # takes two taps — click until the state
-                # stands, at most twice.
+                # cards' captures stood on the Triggers
+                # panel, so re-open the agents panel
+                # first; Workers then takes two taps —
+                # click until the state stands, at most
+                # twice.
+                page.click('.mwidget[data-panel='
+                           '"agents"]')
+                wait(page, "!document.getElementById("
+                           "'panel-agents').hidden")
+                page.wait_for_timeout(settle_ms)
                 for _ in range(2):
                     page.click(
                         '.monitor[data-monitor="workers"]')
