@@ -138,6 +138,11 @@ class SignalingDemoTriggersTests(SignalingPageFixture):
         # state's panels as domainread states them — the
         # one exception named, the work_records member the
         # completed tab binds, which GR #1786 carries.
+        # The public leg's members are the read layer's
+        # bindings (GR #2776): the queue stands at the
+        # state's top as its own member — the resources
+        # member the composed document carried stands
+        # retired with it.
         import sys
         src = ROOT / "packages" / "gameright-signal" / "src"
         if str(src) not in sys.path:
@@ -156,8 +161,9 @@ class SignalingDemoTriggersTests(SignalingPageFixture):
         section = page[page.index("let preparedRecord"):
                        page.index("// The flyout's dismissals")]
         for member in ("workers", "issues", "pull_requests",
-                       "flag_stops", "resources", "work_records"):
+                       "flag_stops", "queue", "work_records"):
             self.assertIn("." + member, section)
+        self.assertNotIn(".resources", section)
 
 if __name__ == "__main__":
     unittest.main()
