@@ -27,7 +27,7 @@ def render_site(
 
     # The signaling demo (issues #953, #962): the page shell, under
     # signaling/ so the floor's own pages are untouched. The shell
-    # fetches the live journal at view time; the generator renders
+    # fetches the live record at view time; the generator renders
     # no feed for it.
     files["signaling/index.html"] = _signaling_page(stamp)
     files["signaling/story.html"] = _signaling_story_page(stamp)

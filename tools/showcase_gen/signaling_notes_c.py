@@ -114,7 +114,7 @@
 # Author's missing-75% term on #1351, 2026-12-19 17:41
 # CST), enumerated from the page's own history — the
 # interim page's sections before the #1207 rebuild:
-# Open issues (the journal's open issue items standing
+# Open issues (the record's open issue items standing
 # as their own view, under her name for them), Recently
 # closed (the retired Landed in the last hour, under
 # her name: terminal items whose last work movement

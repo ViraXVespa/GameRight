@@ -65,12 +65,12 @@ class SignalingFit19Tests(SignalingFitFixture):
             self.assertIn("through the router",
                           arias["trigger:webhook:GameRight"]
                           ["aria"])
-            self.assertIn("journal only",
+            self.assertIn("record only",
                           arias["trigger:queue-poller"]["aria"])
             self.assertTrue(
                 arias["trigger:queue-poller"]["aria"]
                 .endswith("firing"))
-            self.assertIn("journal only",
+            self.assertIn("record only",
                           arias["trigger:runtime-poller"]["aria"])
             self.assertIn("reaches the evaluation",
                           arias["trigger:staffing-runner"]
@@ -87,9 +87,9 @@ class SignalingFit19Tests(SignalingFitFixture):
             self.assertIn("through the router",
                           arias["trigger:webhook:GameRight"]
                           ["texts"])
-            self.assertIn("journal only",
+            self.assertIn("record only",
                           arias["trigger:queue-poller"]["texts"])
-            self.assertIn("journal only",
+            self.assertIn("record only",
                           arias["trigger:runtime-poller"]
                           ["texts"])
             self.assertIn("reaches the evaluation",
@@ -112,7 +112,7 @@ class SignalingFit19Tests(SignalingFitFixture):
                 .textContent;
             }""")
             self.assertIn(
-                "Recorded in the journal; the GPU facts "
+                "Recorded in the record; the GPU facts "
                 "it reads also reach DepthDriver through the "
                 "smoke-fallback hook.", text)
             page.evaluate("""() => {
@@ -148,12 +148,12 @@ class SignalingFit19Tests(SignalingFitFixture):
                 "and a wake it raises is a delivery row.")
             self.assertEqual(
                 routes["Runtime poller"],
-                "Recorded in the journal. It publishes the "
+                "Recorded in the record. It publishes the "
                 "worker lifecycle here; it does not deliver "
                 "to the evaluator.")
             self.assertEqual(
                 routes["Script reader"],
-                "Recorded in the journal. Staffing is "
+                "Recorded in the record. Staffing is "
                 "computed from its events; the firing itself "
                 "lands here.")
             self.assertEqual(
@@ -163,13 +163,13 @@ class SignalingFit19Tests(SignalingFitFixture):
                 "component.")
             self.assertEqual(
                 routes["Queue poller"],
-                "Recorded in the journal; the GPU facts it "
+                "Recorded in the record; the GPU facts it "
                 "reads also reach DepthDriver through the "
                 "smoke-fallback hook.")
             self.assertEqual(
                 routes["Board reconciler"],
-                "Recorded in the journal: flags written into "
-                "the journal are not posted on the face; a "
+                "Recorded in the record: flags written into "
+                "the record are not posted on the face; a "
                 "reconcile act still records on the board.")
             self.assertEqual(
                 routes["Router timers"],
