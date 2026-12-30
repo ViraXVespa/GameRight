@@ -141,7 +141,7 @@ body {
   animation: scenebreath 7s ease-in-out infinite;
 }
 @keyframes scenebreath { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
-/* A journal with no signal yet (GR #1335): the scene is
+/* A record with no signal yet (GR #1335): the scene is
    mostly black, and the house's desks stand in it as
    inactive monitors. The breath stays down so the dark
    reads as empty, not as a living room. */
@@ -222,7 +222,7 @@ body {
 .legend .sw.hldr { width: 11px; height: 11px; border-radius: 0;
   background: hsl(152, 52%, 58%); transform: rotate(45deg);
   margin: 0 9px 0 4px; }
-.legend .sw.jrnl { width: 10px; height: 14px; border-radius: 2px;
+.legend .sw.rec { width: 10px; height: 14px; border-radius: 2px;
   background: #0b0b0d; border: 1px solid var(--ink);
   margin: 0 7px 0 2px; vertical-align: -3px; }
 .legend .dash { display: inline-block; width: 18px; border-top: 2px dashed #e88bb0;

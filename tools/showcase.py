@@ -25,12 +25,12 @@ The floor is GENERATED, never hand-written:
   the framing instead; a command with neither fails the build.
 
 The site also carries the signaling demo (issues #953, #962) under
-``signaling/``: a page rendering the signaling journal as the
+``signaling/``: a page rendering the signaling record as the
 house at work — the desks by colour, their workers on their
 work, and what is waiting. The page is a static shell that
-fetches the live journal's serving endpoint at view time (the
+fetches the live record's serving endpoint at view time (the
 Author's correction, 2026-12-17: the board's data path is the
-live journal, not an export).
+live record, not an export).
 
 Validation is part of generation: every catalog command must be
 framed (an example or a produces line) and every framing key must

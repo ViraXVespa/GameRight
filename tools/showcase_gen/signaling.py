@@ -4,8 +4,8 @@ from .page import _page
 from .templates import _template
 
 
-# The §3.6 envelope the journal's endpoint serves and the page
-# folds. The generator no longer reads a journal — the tuple
+# The §3.6 envelope the feed's endpoint serves and the page
+# folds. The generator no longer reads a feed — the tuple
 # stands here as the contract's stated form in the codebase,
 # and the demo's tests pin the page's feed shape against it.
 # `line` is the envelope's own field (the authored viewer line);

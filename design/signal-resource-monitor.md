@@ -115,3 +115,30 @@ composed the job from a job-less event's worker and flat
 refs stood for the held outbox's flat population (GR
 #2470) and was struck when that population stood drained;
 the rows it landed stand as written history, untouched.
+
+**The sampling leg (GR #2788).** The Monitor also
+samples the host it runs on — the leg its name always
+implied and the queue system never carried. The CPU
+Audit (GR #2711) found the layer holding no load
+figure for any machine, so a change's effect on this
+VM's CPU stood unanswerable; the leg is the priced
+smallest form that makes the next change's effect
+readable. A supervised runner in the VM deployment,
+in the Surface Monitor runner's shape, samples every
+sixty seconds into the sibling table `host_samples`:
+the host's three load averages (the one line
+`/proc/loadavg` carries) and the standing workers
+count at the same moment, so each row prices its own
+traffic. Every row carries the machine's boot stamp,
+so a VM replacement bounds one machine's span inside
+the series instead of silently mixing two machines'
+loads into one day. The read is `gameright signal
+host-load`: per working day, the fifteen-minute
+load's median and p90, the shares of the day over
+the saturation line (1.5 — this VM's shared CPUs)
+and inside the crisis band (9.0 — where every crisis
+spot read the house holds stood), against the
+standing workers the same rows carry. The table's
+retention stands under GR #1760's open history
+question, as the samples series' does; at one row
+a minute the table grows 1,440 rows a day.
