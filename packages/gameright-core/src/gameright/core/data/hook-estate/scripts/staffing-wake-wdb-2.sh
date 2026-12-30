@@ -12,6 +12,20 @@
 # hook wakes its desk's chat when an undisposed wake routed
 # to that desk stands past its cursor.
 #
+# Re-pointed by GR #2928 from the local SSH forward to the
+# route the serve itself publishes: the credentialed /state
+# over the Tailscale HTTPS route. The design of record
+# carries no SSH anywhere in the signaling system (the
+# Author, 2026-12-30: "Why would you need ssh for any part of
+# the signaling system...?") — the forward was an accretion
+# from the deployment's earlier form, the hooks' local read
+# hung off the laptop serve's local port, and its outages
+# (the unsupervised keeper, then a supervised unit
+# crash-looping on a proxy environment variable) were the
+# accretion's price. The signed credentialed form is
+# unchanged; only the route moved. The local 18790 route
+# stands retired with this re-pointing.
+#
 # The read presents the VM's enrolled surface credential: the
 # signed headers come from the deployment venv's
 # gameright.core.surfacecredential in the act — the module
@@ -53,7 +67,7 @@ esac
 
 DEPLOY="$HOME/workspace/coordination/signal-deployment"
 STATE="$HOME/hooks/state/$ID-layer.json"
-ENDPOINT="http://127.0.0.1:18790"
+ENDPOINT="https://vincentv-laptop.tail34b98c.ts.net"
 BATCH=25
 FAIL_BOUND=3
 
