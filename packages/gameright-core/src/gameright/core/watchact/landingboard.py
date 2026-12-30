@@ -91,6 +91,7 @@ def default_board(repo: str, pr: int) -> dict:
     return {
         "number": int(pr),
         "state": pr_obj.get("state") or "",
+        "base_ref": base,
         "draft": bool(pr_obj.get("draft")),
         "labels": [str(label.get("name") or "")
                    for label in pr_obj.get("labels") or []],

@@ -53,6 +53,7 @@ class MemoryRows:
 
     def __init__(self):
         self.rows = {}
+        self.relations = {}
         for key, shape, desk, credential in SURFACE_ROWS:
             self.configure(key, shape, desk, credential,
                            type_id=_TYPE_IDS[key], display_name=desk,
@@ -76,7 +77,8 @@ class MemoryRows:
         standing = self.rows.get(key) or {}
         self.rows[key] = {"key": key, "shape": shape, "desk": desk, "credential": credential,
                           "verifier_hash": None, "subject": None, "audience": None, "repos": [],
-                          "enrolled": False, "confirmed_at": None, "host": host,
+                          "enrolled": False, "confirmed_at": None, "revoked_at": None,
+                          "host": host,
                           "type_id": type_id if type_id is not None
                           else standing.get("type_id"),
                           "display_name": display_name or standing.get("display_name", ""),
@@ -157,11 +159,28 @@ class MemoryRows:
         if not row or not row["enrolled"]:
             return False
         self.configure(key, row["shape"], row["desk"], row["credential"])
+        # The stamp lands after the configure that
+        # clears it (GR #2795): a re-declaration is
+        # what clears a revocation, never the
+        # revocation's own act.
+        self.rows[key]["revoked_at"] = "recorded"
         for other in self.rows.values():
             if other.get("host") == key and other["enrolled"]:
                 other["enrolled"] = False
                 other["confirmed_at"] = None
         return True
+
+    def set_relation(self, subject, mode, primary):
+        self.relations[subject] = {"subject": subject, "mode": mode,
+                                   "primary": primary}
+
+    def relation(self, subject):
+        found = self.relations.get(subject)
+        return dict(found) if found else None
+
+    def desk_stands(self, name):
+        return bool(name) and any(
+            row["desk"] == name for row in self.rows.values())
 
 
 def registry(root, *surfaces, desk: str = ""):

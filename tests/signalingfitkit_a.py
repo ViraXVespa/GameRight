@@ -6,6 +6,15 @@ import unittest
 from pathlib import Path
 
 
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:  # pragma: no cover - environment without the browser
+    sync_playwright = None
+
+from signalingfitfeeds_a import CORS  # noqa: F401
+from signalingfitfeeds_i import PREPARED_DOCUMENT, _page_html  # noqa: F401
+
+
 
 class SignalingFitKitA:
     @classmethod

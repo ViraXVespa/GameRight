@@ -256,6 +256,61 @@ def statement(facts: dict, outcome: dict) -> str:
     return "\n".join(lines)
 
 
+def assignment_statement(facts: dict, assignment: dict) -> str:
+    """The assignment's statement on the landed PR's
+    face (DD #3131): the merge act ran on the merged
+    tree as the landing's second half, and the
+    numbers it assigned stand named — the landing
+    readable whole from the record, its entry's
+    number the machinery's output, no hand in it."""
+    lines = [
+        f"**{STATEMENT_HEAD} — head {facts.get('head_sha', '')}: "
+        "the merge act's assignment.**",
+        "",
+        "- the merge act ran on the merged tree "
+        f"({facts.get('merge_sha', '')}) and assigned, in "
+        "landing order: "
+        + ", ".join(assignment.get("assigned") or []),
+    ]
+    if assignment.get("commit"):
+        lines.append(
+            f"- its mechanical commit stands pushed to "
+            f"{facts.get('base_ref') or 'the base branch'} at "
+            f"{assignment['commit']}")
+    lines += [
+        "",
+        "The assignment is the machinery's at the merge "
+        "(DD #3131): the entry rode unnumbered, and no "
+        "seat's hand numbered it.",
+    ]
+    return "\n".join(lines)
+
+
+def assignment_refusal(facts: dict, assignment: dict) -> str:
+    """The assignment refusal's statement on the
+    landed PR's face (DD #3131): the merge stands —
+    the landing is not undone — and the assignment
+    the merge act could not perform stands named with
+    its ground, owned from here by the landing
+    consumer's post-merge leg, never by a seat's hand
+    running the act to cure it."""
+    lines = [
+        f"**{STATEMENT_HEAD} — head {facts.get('head_sha', '')}: "
+        "the merge act's assignment refused.**",
+        "",
+        f"- the ground: {assignment.get('ground', '')}",
+        "",
+        "The PR stands landed; its entry stands "
+        "versionless in the pool on the base branch. "
+        "The assignment is the landing consumer's "
+        "post-merge leg's work item (DD #3131) — it "
+        "runs the identical merge act over the merged "
+        "tree in landing order — and no seat cures it "
+        "by hand.",
+    ]
+    return "\n".join(lines)
+
+
 def refusal(facts: dict, outcome: dict) -> str:
     """The refusal's statement on the PR's face: the
     ground that held, stated once per head — the

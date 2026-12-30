@@ -21,6 +21,43 @@ facepalm — the joke that got counted</a></p>
 <p id="feedline" class="feedline">reading the record&hellip;</p>
 <div id="stale" class="stale" hidden></div>
 </div>
+<button type="button" id="ownerbtn" class="ownerbtn"
+  aria-label="Owner sign-in" aria-expanded="false">Sign in</button>
+<div id="ownerpop" class="ownerpop" hidden>
+<div id="ownerout">
+<p class="ownerline">The owner&rsquo;s door. Sign in with
+GitHub to drop design notes from this page.</p>
+<div class="ownerauth">
+<button type="button" id="ownerweb" class="owneract">Sign in
+with GitHub</button>
+<button type="button" id="ownerdevice" class="owneract
+quiet">Use a device code instead</button>
+</div>
+<div id="ownerdevicebox" hidden>
+<p class="ownerline">Enter this code at <a id="ownerdeviceurl"
+href="https://github.com/login/device">github.com/login/device</a>:</p>
+<p class="ownercode" id="ownercode"></p>
+</div>
+<p class="ownerline" id="ownerline"></p>
+</div>
+<div id="ownerin" hidden>
+<p class="ownerwho">Signed in as <span class="ownername"
+id="ownername"></span></p>
+<label class="ownerline" for="notetext">A design note for the
+house. A repo: or card: line in the note homes it; without
+one it lands in GameRight&rsquo;s design inbox.</label>
+<textarea id="notetext"
+  placeholder="the note, its marks in its lines"></textarea>
+<div class="ownerrow">
+<button type="button" id="notedrop" class="owneract">Drop the
+note</button>
+<button type="button" id="ownerlogout" class="owneract
+quiet">Sign out</button>
+</div>
+<p class="ownerline" id="noteline"></p>
+<ul id="noteslist"></ul>
+</div>
+</div>
 <main class="sig-main depth-3" id="main">
 <div id="tree" class="tree"><div id="treefit" class="treefit"></div>
 <p id="empty" class="empty" hidden>No one&rsquo;s here! Connect your
@@ -65,6 +102,8 @@ agent(s) to begin!</p>
 </div></div>
 <label class="setrow"><span class="setlabel">Animations</span>
 <input type="checkbox" id="animswitch" role="switch"></label>
+<label class="setrow"><span class="setlabel">Inactive desks</span>
+<input type="checkbox" id="inactiveswitch" role="switch"></label>
 <div class="setact">
 <button type="button" id="resetview" class="navreset">Reset view</button>
 </div>
@@ -204,6 +243,8 @@ const DESK_TABLE = [
   [/orchestrator|main/i, "Orchestrator", 45, 72, 46, "circle"],
   [/depthdriver|\bhq\b/i, "DepthDriver", 18, 82, 46, "square"],
   [/gameright/i, "GameRight", 152, 52, 40, "square"],
+  [/whatdwellsbelow-demo|wdb-demo/i, "WhatDwellsBelow-demo",
+    272, 45, 62, "square"],
   [/whatdwellsbelow|wdb/i, "WhatDwellsBelow", 252, 45, 62, "square"],
   [/market/i, "Marketing", 332, 52, 52, "square"],
   [/critic/i, "The Critic", 210, 62, 48, "square"],
@@ -524,6 +565,11 @@ let viewScope = null;
 // at both ends, nothing travelling) is unchanged.
 let animOn = false;
 let flowOn = true;
+// The inactive desks' reveal (the Author's word,
+// 2026-12-29): off by default — the scene draws the
+// active desks — and the settings switch stands it
+// on to reveal the whole set.
+let showInactiveDesks = false;
 // The monitor panel's state (§6.2): the stage (0 shut,
 // 1 open, 2 the selected monitor expanded to fill the
 // panel), the area the resting
@@ -3874,6 +3920,22 @@ function deskHasWork(d, ownItems) {
   return (d.workers || []).some(w => w.open) ||
     (ownItems || []).some(itemOpen);
 }
+// A desk's activity, the read the domain life's
+// default picture draws by (the Author's word,
+// 2026-12-29: inactive desks are not visible by
+// default): a desk is active with work in hand, or
+// with movement inside the quiet age — the same read
+// the quiet form (nodeQuiet, GR #1470) dims by,
+// consumed here for standing. GR #2808 prices the
+// activity read from the layer's record; the scene
+// consumes this fold-side form of it, and the seam
+// stands on GR #2767's record.
+function deskActive(d, ownItems) {
+  if (deskHasWork(d, ownItems)) return true;
+  const last = d && d.last;
+  if (!last) return false;
+  return renderNow - tsMs(last) <= QUIET_MS;
+}
 // Inactive boards and quiet triggers (GR #1470) take the
 // stale worker's form (GR #1365): dimmed, dashed, still
 // present. A desk with work in hand never dims (#1436).
@@ -3884,7 +3946,7 @@ function deskHasWork(d, ownItems) {
 function nodeQuiet(n) {
   if (!n) return false;
   if (n.forceQuiet) return true;
-  if (n.kind === "desk") {
+  if (n.kind === "desk" || n.kind === "band") {
     if (deskHasWork(n.desk, n.deskItems)) return false;
     const last = n.desk && n.desk.last;
     if (!last) return true;
@@ -4102,6 +4164,24 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // stands in the form as the rule's own read, so
       // the drawing and the counts state one rule.
       if (!deskStands(d, ownItems) && !vw.length) continue;
+      if (lastFeed && lastFeed.domain &&
+          !showInactiveDesks && !deskActive(d, ownItems)) {
+        // The default picture draws the active desks
+        // (the Author's word, 2026-12-29): a desk
+        // with no standing activity stands down out
+        // of the scene — hidden, not finished; the
+        // settings switch (Inactive desks) reveals
+        // the whole set, in the quiet form where it
+        // stands, and the bar's figures and the
+        // panels read the record whole either way.
+        // The standing-down is the domain life's
+        // form, as the band's is: its desks are the
+        // layer's declared set, the population the
+        // Author reads. The journal lives'
+        // populations are their own record and stand
+        // whole.
+        continue;
+      }
       // The desk tier (GR #1818, the truth pass,
       // retiring GR #1464's boards layer): a desk node
       // stands at the workers' depth as the tree's
@@ -4156,8 +4236,35 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     }
     root.openItems = rootItems.filter(itemOpen);
     if (mainDesk) {
-      for (const n of (standingNodes.get(mainDesk) || [])) {
-        if (!convened.has(n.id)) root.children.push(n);
+      const bandNodes = (standingNodes.get(mainDesk) || [])
+        .filter(n => !convened.has(n.id));
+      if (mainDesk.band && bandNodes.length) {
+        // The root's band as a drawn place (GR #2767):
+        // where the record marks the main desk as its
+        // band — the domain life's desk-less rows, keyed
+        // under the Orchestrator's name by the adapter —
+        // the band stands as a place of its own in the
+        // dealing: a head in the house-place form,
+        // labelled with its place phrase, its workers
+        // stacked beneath it as a desk's stand beneath
+        // their desk, their links running to the head.
+        // The unmarked main desk — the journal lives'
+        // own desk — keeps the standing form below: its
+        // workers at the root itself. The head carries
+        // no face lines and no desk items: the root's
+        // face keeps the main desk's unheld work (§6.3)
+        // in every life, and the band's face is its
+        // members, a tap away in its flyout. The head
+        // stands when a member stands; an empty band
+        // stands nowhere.
+        const bn = { id: "band", kind: "band",
+          label: "At the root", desk: mainDesk,
+          deskItems: [], openItems: [],
+          children: bandNodes };
+        byId.set(bn.id, bn);
+        root.children.push(bn);
+      } else {
+        for (const n of bandNodes) root.children.push(n);
       }
     }
   }
@@ -4982,7 +5089,8 @@ function layoutTree(root) {
 function chainDrop(p, c) {
   let drop;
   if (p.kind === "root") drop = ROOT_DROP;
-  else if (p.kind === "desk" || p.kind === "formation") {
+  else if (p.kind === "desk" || p.kind === "formation" ||
+      p.kind === "band") {
     drop = DESK_DROP;
   }
   // The lane's head drops to its first point by the
@@ -5032,7 +5140,7 @@ function doorLabelHalf(n) {
 }
 function leftExt(n) {
   if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     return deskHalf(n);
   }
   // A trigger point's label, measured on the rendered
@@ -5055,7 +5163,8 @@ function leftExt(n) {
   return 21;
 }
 function rightExt(n) {
-  if (n.kind === "desk" || n.kind === "formation") {
+  if (n.kind === "desk" || n.kind === "formation" ||
+      n.kind === "band") {
     return deskHalf(n);
   }
   if (n.kind === "root") {
@@ -5088,7 +5197,7 @@ function deskHalf(n) {
 }
 function bottomExt(n) {
   if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     // The lane's head (GR #1344) carries no face lines:
     // its extent is the bare head's — square and name.
     const open = n.kind === "formation"
@@ -5136,13 +5245,14 @@ function bottomExt(n) {
 // is stated in detailFor's order, never a node's place:
 // degradation draws less, it never re-lays out.
 const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
-// The vertical fill's cap (#1234): the layout's drops
-// stretch by at most this much to take the area's
-// height. Past it the composition's own measures — drops
-// sized for the labels standing in them — would sprawl
-// past recognition; the cap is the fill's stated limit,
-// and a tree that reaches it has still grown threefold
-// into the room it was given.
+// The vertical fill's cap (#1234): the blocks' spread
+// grows by at most this much to take the area's
+// height. Past it the dealing's own measures — the
+// rows and their gaps, sized for the places standing
+// in them — would sprawl past recognition; the cap
+// is the fill's stated limit, and a tree that reaches
+// it has still grown threefold into the room it was
+// given.
 const FILL_CAP = 3;
 let treeFit = { s: 1, tx: 0, ty: 0 };
 let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22,
@@ -5164,18 +5274,36 @@ function computeFit(w, h, aw, ah) {
 // tree whenever the width bound the scale). The scene's
 // layout is derived against the whole of its area: when
 // the fit's scale — the width's ratio, where it binds —
-// leaves the area's height standing unused, the layout's
-// drops stretch by the one factor that takes the height
-// whole, capped at FILL_CAP. The stretch is a function
-// of the laid-out tree and the area alone: a node's
-// column, its band, and its order never change — only
-// the air between the rows breathes — so position
+// leaves the area's height standing unused, the height
+// is taken by the tree's shape, capped at FILL_CAP
+// (GR #2767, restating the fill's first form, which
+// stretched the layout's drops: a parent's pitch to
+// its child is the composition's own measure — a desk
+// and its workers, a head and its band — and the
+// stretched drop dealt children far from their parents
+// over a wide shallow tree and left the field's
+// middle empty). What grows by the fill factor is
+// each block's distance from the top: the blocks the
+// dealing stands — a desk's place, the band, a
+// convening, the lane, a chain, each a block of the
+// root's children, a run of worker children (the
+// journal lives' root band, the main desk's workers
+// standing at the root) one block together, as the
+// chain the layout feeds them in is one path — keep
+// their insides whole, every drop inside a block
+// standing as the layout dealt it, and the places
+// spread over the area's height between them. The
+// spread is a function of the laid-out tree and the
+// area alone: a node's column, its band, its place
+// inside its block, and its order never change — only
+// the air between the places breathes — so position
 // stability stands as it stood under the fit, and the
-// shapes at the places are the layout's own, undistorted
-// (the stretch moves places; it never scales a drawing).
-// A tree already taller than its area keeps its layout
-// whole: the fit's scale and the reader's navigation
-// (#1239) are its room.
+// shapes at the places are the layout's own,
+// undistorted (the spread moves places; it never
+// scales a drawing, and it never pulls a child from
+// its parent). A tree already taller than its area
+// keeps its layout whole: the fit's scale and the
+// reader's navigation (#1239) are its room.
 function fillVertical(root, laid, area) {
   if (!laid.width || !laid.height || !area.w || !area.h) {
     return laid.height;
@@ -5188,14 +5316,41 @@ function fillVertical(root, laid, area) {
   const fill = Math.min(FILL_CAP,
     (area.h / s0) / laid.height);
   if (fill <= 1) return laid.height;
-  let bottom = 0;
-  (function stretch(n) {
-    n.y = TOP_PAD + (n.y - TOP_PAD) * fill;
-    if (!n.placeholder) {
-      bottom = Math.max(bottom, n.y + bottomExt(n));
+  // The blocks, in the data tree's own terms: each of
+  // the root's children heads a block, and a run of
+  // worker children is one block together (above).
+  const blocks = [];
+  let run = null;
+  for (const c of root.children) {
+    if (c.kind === "worker") {
+      if (!run) { run = []; blocks.push(run); }
+      run.push(c);
+    } else {
+      run = null;
+      blocks.push([c]);
     }
-    for (const c of n.children) stretch(c);
-  })(root);
+  }
+  let bottom = root.y + bottomExt(root);
+  for (const block of blocks) {
+    let top = Infinity;
+    for (const head of block) {
+      (function scan(n) {
+        if (!n.placeholder && n.y < top) top = n.y;
+        for (const c of n.children) scan(c);
+      })(head);
+    }
+    if (!isFinite(top)) continue;
+    const shift = (top - TOP_PAD) * (fill - 1);
+    for (const head of block) {
+      (function move(n) {
+        n.y += shift;
+        if (!n.placeholder) {
+          bottom = Math.max(bottom, n.y + bottomExt(n));
+        }
+        for (const c of n.children) move(c);
+      })(head);
+    }
+  }
   return bottom + 8;
 }
 // What thins as the view's scale shrinks, in order (the
@@ -5255,7 +5410,9 @@ function edgeColour(n) {
     const s = n.style;
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
   }
-  if (n.kind === "formation") return "#ece9e0";
+  if (n.kind === "formation" || n.kind === "band") {
+    return "#ece9e0";
+  }
   const s = n.desk.style;
   if (n.kind === "desk") {
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
@@ -5478,6 +5635,17 @@ function nodeGroup(n) {
     // fills it, and its participants keep their own desks'
     // colours beneath it, which is how the grouping reads
     // as cross-desk at a glance.
+    shape = svgEl("rect", { "class": "shape",
+      x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
+      fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
+  } else if (n.kind === "band") {
+    // The root band's head (GR #2767): the house-place
+    // form, as a convening stands — a desk-sized square
+    // in the Orchestrator's treatment, dark and
+    // light-edged, no desk's colour in it: the place is
+    // the root's own, and its members keep the root's
+    // gold beneath it, which is how the band reads as
+    // standing at the root and not as a seventh desk.
     shape = svgEl("rect", { "class": "shape",
       x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
@@ -5728,7 +5896,7 @@ function nodeGroup(n) {
       g.appendChild(rt);
     }
   } else if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     // A desk's name stands centred under its square — the
     // columns form gives a desk one slot of width, and a
     // side label would run into the next column. A
@@ -5736,7 +5904,10 @@ function nodeGroup(n) {
     // stands in the same place (GR #1350). The lane's
     // head stands in the same form (GR #1344): its name
     // centred beneath its square, and no face lines — the
-    // lane's work stands as its points, below.
+    // lane's work stands as its points, below. The band's
+    // head stands in the same form (GR #2767): its place
+    // phrase centred beneath its square, and no face
+    // lines — the band's face is its members, below it.
     const t = svgEl("text", { "class": "tlabel deskname",
       x: n.x, y: n.y + 30 });
     t.textContent = n.label;
@@ -6645,6 +6816,8 @@ function showPanel(n, now) {
     ? workerPanelBody(n, now)
     : n.kind === "formation"
       ? formationPanelBody(n, now)
+      : n.kind === "band"
+        ? bandPanelBody(n, now)
       : n.kind.indexOf("gpu") === 0
         ? gpuPanelBody(n, now)
         : n.kind.indexOf("trigger") === 0
@@ -6869,6 +7042,55 @@ function formationPanelBody(n, now) {
     list.appendChild(li);
   }
   box.appendChild(list);
+  return box;
+}
+// The root band's flyout (GR #2767): what the place
+// is, stated in plain words, and its members standing
+// in it with their own faces — the same facts the
+// graph draws, one tap away as every node's detail
+// stands. The band is not a desk: no desk's work
+// accounting stands on its face, only the standing
+// of the workers the record gives no desk.
+function bandPanelBody(n, now) {
+  const box = el("div");
+  box.appendChild(el("p", "counts",
+    "A place at the root — workers standing whose " +
+    "rows name no desk. The record gives them no desk " +
+    "to hang on, so they stand here, at the " +
+    "Orchestrator's place, in their own names."));
+  const d = n.desk;
+  const os = deskOpenState(d || { workers: [] }, []);
+  const openWorkers = d ? d.workers.filter(w => w.open) : [];
+  box.appendChild(el("p", "counts",
+    openWorkers.length +
+    (openWorkers.length === 1 ? " worker" : " workers") +
+    " standing at the root" +
+    (os.mv ? " · " + os.mv + " moving" : "") +
+    (os.wt ? " · " + os.wt + " waiting" : "") +
+    (os.bk ? " · " + os.bk + " blocked" : "") +
+    (d && d.last ? " · last movement " + ago(d.last, now) : "")));
+  const list = el("ul");
+  for (const w of openWorkers) {
+    const li = el("li");
+    const face = workerFace(w);
+    li.appendChild(document.createTextNode(face.name + " — "));
+    if (face.item) {
+      li.appendChild(itemLine(face.item));
+    } else if (face.activity) {
+      li.appendChild(document.createTextNode(face.activity));
+    } else {
+      li.appendChild(document.createTextNode("nothing in hand"));
+    }
+    const past = linePastLabel(face.name, face.line);
+    if (past) li.appendChild(el("span", "vline", past));
+    list.appendChild(li);
+  }
+  if (list.children.length) {
+    box.appendChild(list);
+  } else {
+    box.appendChild(el("p", "counts",
+      "Nothing standing here right now."));
+  }
   return box;
 }
 function workerPanelBody(n, now) {
@@ -7346,18 +7568,25 @@ function depthStopFor(depth, layers) {
 // from the last feed and the dealing re-forms around
 // what remains; the header's counts are untouched (a
 // hidden class is hidden, not finished). The desk tier
-// carries no switch (GR #1818, the truth pass): the
-// boards switch that governed the desk nodes' standing
-// stands retired with the layer it governed.
+// carries no layer switch (GR #1818, the truth pass):
+// the boards switch that governed the desk nodes'
+// standing stands retired with the layer it governed.
+// The tier's default standing set is activity-bound
+// instead (the Author's word, 2026-12-29, GR #2767):
+// the default picture draws the active desks, and the
+// settings surface's Inactive desks switch — a view
+// choice in the §6.5 form, not a layer switch —
+// reveals the whole set.
 
 // The settings surface (§6.5's form rule, #1207, as
 // corrected by the witness findings, #1219): settings
 // live in a settings surface, opened by the gear button
 // standing in the bar's one row beside the monitor
 // widget — the button names its act by its icon — and
-// the surface carries the animations switch and the
-// depth control, each setting's state showing in its
-// own form. No control on the page carries a
+// the surface carries the animations switch, the
+// inactive desks switch and the depth control, each
+// setting's state showing in its own form. No
+// control on the page carries a
 // state-sentence: a button names its act, and state
 // shows in the control's form (the depth control's
 // standing stop, the switch's throw, the monitor widget
@@ -7417,14 +7646,30 @@ animSwitch.addEventListener("change", () => {
   document.body.classList.toggle("noflow", !flowOn);
   storePageSettings();
 });
+// The inactive desks' switch: the reveal for the
+// desks the default picture stands down (the
+// Author's word, 2026-12-29). Its act re-renders
+// from the last feed with the whole set standing —
+// a revealed inactive desk draws in the quiet form
+// (nodeQuiet) until its own movement wakes it.
+const inactiveSwitch = document.getElementById("inactiveswitch");
+inactiveSwitch.checked = showInactiveDesks;
+inactiveSwitch.addEventListener("change", () => {
+  showInactiveDesks = inactiveSwitch.checked;
+  storePageSettings();
+  if (lastFeed) render(lastFeed);
+});
 // The settings that keep the Author's choice (GR #1495).
 // The census is the keys the surface stores: the
-// animations switch, and the depth slider's composed
-// depth and four layer values — the layer switches
-// stand retired into the slider's stops and the stored
-// shape is unchanged. (A stored setting carrying the
-// retired boards key is read past: nothing applies it,
-// and the next store writes the surface as it stands.)
+// animations switch, the inactive desks' switch (the
+// Author's word, 2026-12-29 — the reveal for the
+// default picture's stood-down desks), and the depth
+// slider's composed depth and four layer values — the
+// layer switches stand retired into the slider's stops
+// and the stored shape is unchanged. (A stored setting
+// carrying the retired boards key is read past: nothing
+// applies it, and the next store writes the surface as
+// it stands.)
 // Reset view is an act, not a choice. The
 // first view, with nothing stored, leaves the shipped
 // defaults standing and writes nothing. Livestream mode
@@ -7434,6 +7679,7 @@ function storePageSettings() {
   try {
     localStorage.setItem(PAGE_SETTINGS_KEY, JSON.stringify({
       anim: animSwitch.checked,
+      inactive: showInactiveDesks,
       depth: depthLevel,
       triggers: !!layerOn.triggers,
       lanes: !!layerOn.lanes,
@@ -7456,6 +7702,10 @@ function applyPageSettings() {
     flowOn = data.anim;
     document.body.classList.toggle("noanim", !animOn);
     document.body.classList.toggle("noflow", !flowOn);
+  }
+  if (typeof data.inactive === "boolean") {
+    showInactiveDesks = data.inactive;
+    inactiveSwitch.checked = data.inactive;
   }
   // The depth and the layer keys read together: the
   // stored composition stands at its stop (depthStopFor)
@@ -7541,7 +7791,7 @@ function stateToFold(record) {
   for (const name of Object.keys(record.desks || {})) {
     const r = record.desks[name];
     const d = { name: r.name, style: r.style, workers: [],
-      last: r.last };
+      last: r.last, band: !!r.band };
     d.workers = (r.workers || []).map(k => workers.get(k))
       .filter(Boolean);
     desks.set(name, d);
@@ -7636,6 +7886,236 @@ const STATE_URL = "https://vincentv-laptop.tail34b98c.ts.net/state";
 // the document, never a derivation from another life's
 // endpoint.
 const WAKE_URL = STATE_URL.replace(/\/state$/, "/wake");
+// The owner's door (GR #2797, on GR #2338's gate):
+// the pill at the top right is this page's side of
+// the serve's owner gate. The serve's routes stand
+// as they landed — the web flow's authorize and
+// callback, the device flow's start and poll, the
+// session read, the sign-out, and the intake behind
+// the session — on the state route's own origin,
+// derived from its constant for the state route's
+// own reason (see WAKE_URL above): the door reaches
+// the deployment that serves the document. The
+// browser holds only the serve's opaque session
+// cookie; the door's reads and writes carry it by
+// credential, the serve's answers admit this page's
+// origin, and her token never reaches the page.
+const AUTH_URL = STATE_URL.replace(/\/state$/, "/auth");
+const INTAKE_URL = STATE_URL.replace(/\/state$/, "/intake/notes");
+const ownerBtn = document.getElementById("ownerbtn");
+const ownerPop = document.getElementById("ownerpop");
+const ownerOut = document.getElementById("ownerout");
+const ownerIn = document.getElementById("ownerin");
+const ownerLine = document.getElementById("ownerline");
+const noteLine = document.getElementById("noteline");
+let ownerName = null;
+let ownerPoll = null;
+function ownerAsk(path, options) {
+  return fetch(path, Object.assign(
+    { credentials: "include", cache: "no-store" }, options || {}))
+    .then(resp => resp.json().catch(() => ({}))
+      .then(data => ({ status: resp.status, data })));
+}
+function ownerStopPoll() {
+  if (ownerPoll !== null) {
+    clearInterval(ownerPoll);
+    ownerPoll = null;
+  }
+}
+function ownerShow(session) {
+  ownerName = session ? session.owner : null;
+  ownerBtn.textContent = ownerName || "Sign in";
+  ownerOut.hidden = !!ownerName;
+  ownerIn.hidden = !ownerName;
+  if (ownerName) {
+    document.getElementById("ownername").textContent = ownerName;
+    ownerReadNotes();
+  }
+}
+function ownerReadSession() {
+  return ownerAsk(AUTH_URL + "/session").then(answer => {
+    if (answer.status === 200 && answer.data.owner) {
+      ownerShow(answer.data);
+      return true;
+    }
+    ownerShow(null);
+    return false;
+  }).catch(() => { ownerShow(null); return false; });
+}
+ownerBtn.addEventListener("click", () => {
+  ownerPop.hidden = !ownerPop.hidden;
+  ownerBtn.classList.toggle("on", !ownerPop.hidden);
+  ownerBtn.setAttribute("aria-expanded", String(!ownerPop.hidden));
+  if (!ownerPop.hidden && ownerName) ownerReadNotes();
+});
+// The web flow (the design's first form): the page
+// sends the browser to the serve's authorize step —
+// a new tab where the browser allows one, so this
+// page stands while GitHub and the serve's callback
+// complete the sign-in; the card polls the session
+// read until the session the callback stands
+// appears. Where no new tab can open, the send takes
+// this tab, and the session the flow stands shows
+// itself on the page's next boot read.
+document.getElementById("ownerweb").addEventListener("click", () => {
+  ownerLine.textContent = "GitHub holds the approval — " +
+    "this card watches for the session.";
+  const sent = window.open(AUTH_URL + "/authorize", "_blank");
+  if (!sent) {
+    window.location = AUTH_URL + "/authorize";
+    return;
+  }
+  ownerStopPoll();
+  let tries = 0;
+  ownerPoll = setInterval(() => {
+    tries += 1;
+    ownerReadSession().then(standing => {
+      if (standing) {
+        ownerStopPoll();
+        ownerLine.textContent = "";
+      } else if (tries >= 72) {
+        ownerStopPoll();
+        ownerLine.textContent = "No session stands yet — " +
+          "begin again once the approval completes.";
+      }
+    });
+  }, 2500);
+});
+// The device flow, for where a browser redirect
+// cannot complete: the serve opens the grant and
+// answers where to go and the code to enter; the
+// card shows both and polls the serve's poll at the
+// grant's own interval until the grant completes,
+// expires, or stands refused — each end named in the
+// serve's words.
+let deviceTimer = null;
+function deviceStop() {
+  if (deviceTimer !== null) {
+    clearTimeout(deviceTimer);
+    deviceTimer = null;
+  }
+}
+document.getElementById("ownerdevice").addEventListener("click", () => {
+  deviceStop();
+  ownerStopPoll();
+  ownerLine.textContent = "Opening a device grant…";
+  ownerAsk(AUTH_URL + "/device/start", { method: "POST" })
+    .then(answer => {
+      if (answer.status !== 200) {
+        ownerLine.textContent = answer.data.error ||
+          "The serve could not open a device grant.";
+        return;
+      }
+      const box = document.getElementById("ownerdevicebox");
+      box.hidden = false;
+      document.getElementById("ownercode").textContent =
+        answer.data.user_code || "";
+      const url = document.getElementById("ownerdeviceurl");
+      const uri = answer.data.verification_uri ||
+        "https://github.com/login/device";
+      url.href = uri;
+      url.textContent = uri.replace(/^https:\/\//, "");
+      ownerLine.textContent = "Waiting for the approval at GitHub.";
+      const step = () => {
+        ownerAsk(AUTH_URL + "/device/poll", { method: "POST" })
+          .then(poll => {
+            if (poll.status === 200 &&
+                poll.data.state === "signed-in") {
+              deviceStop();
+              box.hidden = true;
+              ownerLine.textContent = "";
+              ownerShow(poll.data);
+              return;
+            }
+            if (poll.status === 202) {
+              deviceTimer = setTimeout(step,
+                Math.max(1, answer.data.interval || 5) * 1000);
+              return;
+            }
+            deviceStop();
+            ownerLine.textContent = poll.data.error ||
+              (poll.data.state === "expired"
+                ? "The grant expired unapproved — begin again."
+                : "The grant stands refused.");
+          })
+          .catch(() => { deviceTimer = setTimeout(step, 5000); });
+      };
+      deviceTimer = setTimeout(step,
+        Math.max(1, answer.data.interval || 5) * 1000);
+    })
+    .catch(() => {
+      ownerLine.textContent = "The serve does not answer right now.";
+    });
+});
+// The intake (GR #2338): a note drops as one layer
+// row, its home derived at the write from the note's
+// own marks; the return read shows her notes with
+// their homes and standings — standing, or homed,
+// with the landing's address where one stands.
+function ownerReadNotes() {
+  if (!ownerName) return;
+  ownerAsk(INTAKE_URL).then(answer => {
+    const list = document.getElementById("noteslist");
+    list.innerHTML = "";
+    if (answer.status !== 200) return;
+    (answer.data.notes || []).forEach(note => {
+      const item = document.createElement("li");
+      const text = document.createElement("span");
+      text.className = "note-text";
+      text.textContent = note.body || "";
+      const home = document.createElement("span");
+      home.className = "note-home";
+      let line = note.home_repo || "";
+      if (note.home_issue) line += " #" + note.home_issue;
+      if (note.home_kind) line += " (" + note.home_kind + ")";
+      line += " — " + (note.state || "");
+      if (note.homed_ref) line += " · " + note.homed_ref;
+      home.textContent = line;
+      item.appendChild(text);
+      item.appendChild(home);
+      list.appendChild(item);
+    });
+  }).catch(() => {});
+}
+document.getElementById("notedrop").addEventListener("click", () => {
+  const box = document.getElementById("notetext");
+  const text = box.value.trim();
+  if (!text) {
+    noteLine.textContent = "The note carries no text yet.";
+    return;
+  }
+  noteLine.textContent = "Dropping the note…";
+  ownerAsk(INTAKE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  }).then(answer => {
+    if (answer.status === 201) {
+      box.value = "";
+      const home = answer.data.home || {};
+      noteLine.textContent = "Standing — homed to " +
+        (home.repo || "") +
+        (home.issue ? " #" + home.issue : "") + ".";
+      ownerReadNotes();
+      return;
+    }
+    noteLine.textContent = answer.data.error ||
+      "The serve refused the note.";
+  }).catch(() => {
+    noteLine.textContent = "The serve does not answer right now.";
+  });
+});
+document.getElementById("ownerlogout").addEventListener("click", () => {
+  deviceStop();
+  ownerStopPoll();
+  ownerAsk(AUTH_URL + "/logout", { method: "POST" })
+    .then(() => ownerShow(null))
+    .catch(() => ownerShow(null));
+});
+// The boot read: a session already standing shows
+// itself without a tap — the door reads the session
+// once as the page stands up.
+ownerReadSession();
 let stateLife = false;
 // The domain life's standing state (GR #1818): whether this
 // viewing lives it, the presentation generation the page
@@ -7989,6 +8469,18 @@ function domainToRecord(state, data) {
       continue;
     }
     deskOf(it.desk);
+  }
+  // The band's mark (GR #2767): the desk the adapter
+  // keys desk-less rows under is the root's band, not
+  // a desk — the tree builder stands it as a drawn
+  // place of its own, a head the band's workers hang
+  // on, where the unmarked form dissolves it into the
+  // root. The mark stands only where the layer
+  // carries the kind field: without the declared set
+  // there is no band distinction to state, and a desk
+  // the record names stands as it names it.
+  if (kindFieldCarried && desks["Orchestrator"]) {
+    desks["Orchestrator"].band = true;
   }
   // The shades, dealt as the fold deals them (the
   // feed fold's closing act, per desk in the

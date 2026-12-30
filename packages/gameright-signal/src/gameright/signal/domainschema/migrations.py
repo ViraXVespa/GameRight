@@ -46,6 +46,13 @@ _SURFACE_COLUMN_ADDITIONS: tuple[str, ...] = (
     " uptake_bundle_at TIMESTAMPTZ",
     "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
     " uptake_cadence TEXT NOT NULL DEFAULT ''",
+    # The revocation stamp (GR #2795), in the same
+    # form: a surfaces table stood before the stamp
+    # stood gains it here; on a fresh table the spec
+    # already carries it and the statement changes
+    # nothing.
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " revoked_at TIMESTAMPTZ",
 )
 
 

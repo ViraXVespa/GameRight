@@ -35,11 +35,13 @@ _COLUMNS = ("key", "shape", "desk", "credential", "verifier_hash", "subject", "a
 # carried.
 _READ_COLUMNS = ("key", "type_id", "type", "shape", "desk", "display_name", "credential",
                  "verifier_hash", "login", "subject", "audience", "repos",
-                 "confirmed_at", "uptake_bundle_at", "uptake_cadence", "host")
+                 "confirmed_at", "uptake_bundle_at", "uptake_cadence", "host",
+                 "revoked_at")
 _SELECT = (
     "SELECT s.key, s.type_id, t.name, s.shape, s.desk, s.display_name, s.credential,"
     " s.verifier_hash, s.login, s.subject, s.audience, s.repos,"
     " s.confirmed_at, s.uptake_bundle_at, s.uptake_cadence, s.host,"
+    " s.revoked_at,"
     " s.enrolled_at IS NOT NULL FROM surfaces s"
     " LEFT JOIN surface_types t ON t.id = s.type_id")
 
@@ -120,7 +122,8 @@ class SurfaceRows:
                   " login = COALESCE(EXCLUDED.login, surfaces.login),"
                   " host = EXCLUDED.host,"
                   " verifier_hash = NULL, subject = NULL,"
-                  " audience = NULL, repos = '{}', enrolled_at = NULL, confirmed_at = NULL",
+                  " audience = NULL, repos = '{}', enrolled_at = NULL, confirmed_at = NULL,"
+                  " revoked_at = NULL",
                   (key, type_id, shape, desk, display_name, credential, login, host),
                   fetch=False)
 
@@ -267,8 +270,17 @@ class SurfaceRows:
                          (subject, audience, list(repos), key), fetch=False) > 0
 
     def revoke(self, key: str) -> bool:
+        # The revocation stamp (GR #2795) lands with
+        # the clearing: a stamped row enrols nothing
+        # at any presentation until a host
+        # re-declaration clears it, so revocation
+        # holds against the revoked surface's own
+        # next presentation — told apart from a row
+        # that merely never enrolled, whose first
+        # verified presentation still enrols it.
         gone = self._run("UPDATE surfaces SET verifier_hash = NULL, subject = NULL, audience = NULL,"
-                         " repos = '{}', enrolled_at = NULL, confirmed_at = NULL"
+                         " repos = '{}', enrolled_at = NULL, confirmed_at = NULL,"
+                         " revoked_at = now()"
                          " WHERE key = %s AND enrolled_at IS NOT NULL",
                          (key,), fetch=False) > 0
         # A host's personas unenrol with it (GR #2271,
@@ -280,6 +292,48 @@ class SurfaceRows:
                   " WHERE host = %s AND enrolled_at IS NOT NULL",
                   (key,), fetch=False)
         return gone
+
+    def set_relation(self, subject: str, mode: str, primary: str) -> None:
+        """Stand an instance's desk-for relation
+        (GR #2795): the subject instance, the mode it
+        stands in, and the primary it works for — the
+        relational configuration the routing reads
+        beside the registry's desk field. One row per
+        subject; a re-declaration restates it."""
+        self._run("INSERT INTO surface_relations (subject_key, mode, primary_name)"
+                  " VALUES (%s, %s, %s)"
+                  " ON CONFLICT (subject_key) DO UPDATE SET"
+                  " mode = EXCLUDED.mode, primary_name = EXCLUDED.primary_name,"
+                  " declared_at = now()",
+                  (subject, mode, primary), fetch=False)
+
+    def relation(self, subject: str) -> dict | None:
+        """An instance's desk-for relation, or None
+        where the instance stands in no working-as
+        mode — every standing house surface reads
+        None here, and takes no scoping from it."""
+        rows = self._run(
+            "SELECT subject_key, mode, primary_name FROM surface_relations"
+            " WHERE subject_key = %s", (subject,))
+        if not rows:
+            return None
+        return {"subject": rows[0][0], "mode": rows[0][1],
+                "primary": rows[0][2]}
+
+    def desk_stands(self, name: str) -> bool:
+        """Whether a desk stands in the layer under
+        this name: a surface stands at it, or traffic
+        stands addressed to it. The declaration's
+        primary is read against this — a desk-for
+        declaration names a desk the layer carries,
+        never one it has never heard of."""
+        if not name:
+            return False
+        rows = self._run(
+            "SELECT 1 FROM surfaces WHERE desk = %s"
+            " UNION ALL SELECT 1 FROM deliveries WHERE desk = %s"
+            " LIMIT 1", (name, name))
+        return bool(rows)
 
 
 class SurfaceRegistry:
@@ -402,6 +456,133 @@ class SurfaceRegistry:
     def desk(self, key: str) -> str:
         return self.rows.get(key)["desk"]
 
+    def relation(self, key: str) -> dict | None:
+        """An instance's desk-for relation (GR #2795),
+        or None where it stands in no working-as mode."""
+        return self.rows.relation(key)
+
+    def relation_desk(self, key: str) -> str | None:
+        """The desk an instance's relation resolves to
+        — the desk it works for: the primary surface's
+        desk where the primary stands as a registry
+        key, the primary itself where it names a desk.
+        None where the instance stands in no relation.
+        The routing reads this beside the desk field,
+        under the same standing: a relation on an
+        unenrolled instance resolves for no route."""
+        relation = self.rows.relation(key)
+        if relation is None:
+            return None
+        primary = self.rows.get(relation["primary"])
+        if primary is not None:
+            return primary["desk"]
+        return relation["primary"]
+
+    def attest_standalone(self, token: str, verifier: str = "") -> dict | None:
+        """A presentation's standalone proof, before
+        any row stands (GR #2795): the fact a
+        self-declaration stands on. On the cloud leg,
+        the token verifies on its own proof and its
+        recordable claims are the identity; on the
+        device leg, the App check attests the token's
+        login and the verifier stands present — its
+        hash is the identity the enrolment will bind.
+        None where the presentation proves nothing
+        standalone: a declaration made on it declares
+        nothing and enrols nothing."""
+        if not token:
+            return None
+        now = self._clock()
+        if token.startswith("ghu_"):
+            if not verifier:
+                return None
+            login = self._attested_login(token, now)
+            if login is None:
+                return None
+            return {"method": GITHUB_DEVICE, "login": login,
+                    "verifier_hash": verifier_hash(verifier)}
+        if token.count(".") == 2:
+            claims = oidc.recordable(token, self._keys, now)
+            if claims is None:
+                return None
+            return {"method": CLOUD_OIDC, "claims": claims}
+        return None
+
+    def declare(self, key: str, *, type_name: str, display_name: str = "",
+                mode: str, primary: str, token: str,
+                verifier: str = "") -> dict:
+        """A surface's self-declaration (GR #2795):
+        the helper case of the declaration act, made
+        by the surface itself over the signed route.
+        The declaration writes the registry row and
+        its desk-for relation; the presentation that
+        carries it — proved standalone first — is the
+        instance's first verified presentation, and
+        enrolment completes over the just-written row
+        by the standing verify, in that order
+        (GR #2320's form stands: the declaration
+        declares, the credential verifies, and the
+        credential creates nothing). Every refusal
+        stands in plain words and writes nothing."""
+        check_name(key)
+        proof = self.attest_standalone(token, verifier)
+        if proof is None:
+            raise ValueError(
+                "the presentation does not prove standalone — a declaration"
+                " is made under a presentation that verifies on its own"
+                " proof (the cloud token's signature and claims, or the"
+                " device token's App attestation with its verifier), and"
+                " this one does not")
+        if self.rows.get(key) is not None:
+            raise ValueError(
+                f"{key} already stands declared in the registry — a declared"
+                " instance is re-declared by the host act, never by this"
+                " route")
+        trow = self.rows.type_row(type_name)
+        if trow is None:
+            raise ValueError(f"{type_name} is not a standing surface type")
+        forms = _split(trow["credential_forms"])
+        if proof["method"] not in forms:
+            raise ValueError(
+                f"a {type_name} instance presents {' or '.join(forms)}, not"
+                f" {proof['method']} — the declaration's presentation is not"
+                " in its type's form")
+        if mode not in ("pseudo-desk", "co-orchestrator"):
+            raise ValueError(
+                "the declaration names its mode — pseudo-desk or"
+                " co-orchestrator; orchestration is a mode, and a helper"
+                " instance stands in one of the two")
+        primary_row = self.rows.get(primary)
+        if primary_row is None and not self.rows.desk_stands(primary):
+            raise ValueError(
+                f"{primary} names neither a standing surface nor a desk"
+                " standing in the layer — a desk-for declaration names the"
+                " desk it works for, and the layer carries no such desk")
+        if proof["method"] == GITHUB_DEVICE:
+            holder = self.rows.identity_holder(
+                trow["id"], verifier_hash=proof["verifier_hash"])
+            identity = "its verifier"
+        else:
+            holder = self.rows.identity_holder(
+                trow["id"], subject=proof["claims"]["subject"])
+            identity = "its subject"
+        if holder is not None:
+            raise ValueError(
+                f"the attested identity already stands on {holder}, another"
+                f" row of the {type_name} type — one identity stands on"
+                " exactly one row of its type, and this declaration enrols"
+                " no second")
+        self.enroll(key, type_name=type_name, display_name=display_name,
+                    login=proof.get("login") or "")
+        self.rows.set_relation(key, mode, primary)
+        row = self.verify(key, token, verifier)
+        if row is None:
+            raise ValueError(
+                f"{key} stands declared but its presentation did not enrol"
+                f" it — the declaration stands and {identity} did not verify"
+                " against the row it wrote; the host act reads the row")
+        return row
+
     def app(self) -> dict | None:
         """The one App's configuration as this serve
         holds it (client ID, secret, owner), or None
@@ -473,6 +654,14 @@ class SurfaceRegistry:
         except Exception:
             return None
         if row is None or row["credential"] != method:
+            return None
+        if row.get("revoked_at"):
+            # A revoked row enrols nothing (GR #2795):
+            # the stamp tells revocation apart from a
+            # row that never enrolled, and it stands
+            # until a host re-declaration clears it —
+            # the revoked surface's own presentation,
+            # however sound, is refused here.
             return None
         if method == GITHUB_DEVICE:
             recorded = row.get("login")

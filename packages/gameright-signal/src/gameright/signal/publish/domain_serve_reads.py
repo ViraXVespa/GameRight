@@ -387,3 +387,28 @@ class DomainServeReads:
             return int(marked)
         finally:
             db.close()
+
+    def ack_deliveries_scoped(self, ids: list[int], *, desk: str,
+                              addressee: str) -> int:
+        """Mark outbox rows delivered, inside one
+        helper's reach (GR #2795): the rows standing on
+        the desk it works for, and the rows addressed
+        to its own key — a row of another desk, however
+        the ack names it, marks nothing. The scoped
+        form stands beside the standing ack, which
+        every surfaced without a relation still
+        travels; the scope is the relation's, read by
+        the handler from the registry."""
+        if not ids:
+            return 0
+        db = self._connect()
+        try:
+            marked = db.execute(
+                "UPDATE deliveries SET delivered_at = now()"
+                " WHERE id = ANY(%s) AND delivered_at IS NULL"
+                " AND (desk = %s OR addressee = %s)",
+                (list(ids), desk, addressee)).rowcount
+            db.commit()
+            return int(marked)
+        finally:
+            db.close()

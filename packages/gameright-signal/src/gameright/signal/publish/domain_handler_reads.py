@@ -306,7 +306,10 @@ class DomainHandlerReads:
                 # beside the document, never inside it.
                 "series": self.__class__._serve.domain.read_series(served_at),
             }
-            if livestream_stated:
+            if livestream_stated and not (
+                    self._surface is not None
+                    and self.__class__._serve.surfaces.relation(
+                        self._surface["key"]) is not None):
                 # The texts join at the send (GR #2422,
                 # slice C), beside the document as the
                 # series stands: the author's-ingress
@@ -316,7 +319,15 @@ class DomainHandlerReads:
                 # livestream's surfaces draw from. With
                 # the mode off no member stands in the
                 # answer: absent, not empty, as the
-                # route's own read carries it.
+                # route's own read carries it. The one
+                # exception (GR #2795): the texts never
+                # join for a surface standing in a
+                # desk-for relation — they are the
+                # Author's own ingress, house-side
+                # material, and a helper stating the
+                # mode receives the standing document
+                # without the member, exactly as a
+                # mode-off read carries it.
                 try:
                     payload["texts"] = (
                         self.__class__._serve.domain
@@ -344,12 +355,44 @@ class DomainHandlerReads:
             # table (GR #1769): the rows standing
             # undelivered for one desk — the wake form's
             # one question. Gated on the surface's credential.
-            if self._agent() is None:
+            agent = self._agent()
+            if agent is None:
                 self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             query = urllib.parse.parse_qs(
                 urllib.parse.urlparse(self.path).query)
             desk = (query.get("desk") or [""])[0]
+            surfaces = self.__class__._serve.surfaces
+            if surfaces.relation(agent) is not None:
+                # A helper's read scope (GR #2795): its
+                # own key's rows and the pending set of
+                # the desk it works for — the two reads
+                # the standing form carries, and no
+                # third. A read naming any other desk is
+                # refused in plain words; a read naming
+                # none takes the two sets together.
+                effective = surfaces.relation_desk(agent)
+                if desk and desk != agent and desk != effective:
+                    self._send(403, {
+                        "error": f"the read names desk {desk}, which is"
+                                 f" not the desk {agent} works for"
+                                 f" ({effective}) or its own key — a"
+                                 " helper reads its own desk's traffic"
+                                 " and no other desk's"})
+                    return
+                try:
+                    if desk:
+                        rows = self.__class__._serve.domain.deliveries(desk)
+                    else:
+                        own = self.__class__._serve.domain.deliveries(agent)
+                        works = self.__class__._serve.domain.deliveries(effective)
+                        rows = sorted([*own, *works],
+                                      key=lambda row: row["id"])
+                except Exception as exc:
+                    self._refuse_layer(exc)
+                    return
+                self._send(200, {"deliveries": rows})
+                return
             try:
                 rows = self.__class__._serve.domain.deliveries(desk or None)
             except Exception as exc:
@@ -364,7 +407,8 @@ class DomainHandlerReads:
             # GR #1729 derivation on its new home. A
             # repo standing under the deployment's
             # privacy marks contributes no claim rows.
-            if self._agent() is None:
+            agent = self._agent()
+            if agent is None:
                 self._send(401, {"error": "a credential verifying the declared surface is required"})
                 return
             try:
@@ -377,6 +421,20 @@ class DomainHandlerReads:
                 claim for claim in claims
                 if not marks.marks_repo(claim["repo"])
             ]
+            surfaces = self.__class__._serve.surfaces
+            if surfaces.relation(agent) is not None:
+                # A helper's claims scope (GR #2795):
+                # the primary's public record alone —
+                # the claims standing on the repository
+                # the layer carries under the desk's own
+                # name, desks being named by their
+                # repos. Another project's claims do
+                # not stand in its answer.
+                effective = surfaces.relation_desk(agent)
+                claims = [
+                    claim for claim in claims
+                    if claim["repo"].split("/")[-1] == effective
+                ]
             self._send(200, {
                 "claims": claims,
                 "span": {"standing_claims": len(claims)},

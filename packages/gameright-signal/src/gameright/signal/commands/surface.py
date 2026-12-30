@@ -39,16 +39,47 @@ def surface_setup_cmd(ctx) -> tuple[str, dict]:
     serve_url = _arg(ctx, "serve_url")
     if not serve_url:
         return _fail(ctx, "name the serve (--serve-url)")
+    declare_for = _arg(ctx, "declare_for")
     try:
         path, config = surfacesetup.declare(
             surface, serve_url, client_id=_arg(ctx, "client_id"),
             credential=_arg(ctx, "credential"), out=_arg(ctx, "out"))
         lines = [f"{surface}: credential {config['credential']}", f"configuration: {path}"]
         lines += surfacesetup.sign_in(path, config, say=lambda s: print(s, file=sys.stderr, flush=True))
-    except (ValueError, cred.CredentialProblem) as exc:
+        declared = None
+        if declare_for:
+            # The self-declaration (GR #2795): the
+            # helper form of the setup — the sign-in
+            # above is the presentation the declaration
+            # is made under, and the serve enrols the
+            # instance over the row it writes.
+            declared = surfacesetup.declare_at_serve(
+                path, config, type_name=_arg(ctx, "declare_type"),
+                mode=_arg(ctx, "mode"), primary=declare_for,
+                display_name=_arg(ctx, "display_name"))
+            relation = declared.get("relation") or {}
+            lines.append(
+                f"{surface} stands enrolled, working as {relation.get('mode', '')}"
+                f" for {relation.get('primary', '')} — its desk-for relation"
+                " stands in the registry as data.")
+        # The credential bundle (GR #2464): the
+        # supply the Author ruled part of any surface
+        # install, drawn after the sign-in — and after
+        # the self-declaration where one stands, since
+        # the declaration is what stands the row the
+        # receipt's presentation verifies against. A
+        # serve that refuses it fails the setup loudly:
+        # a store left unprovisioned is a sign-in that
+        # dies at its first refresh, which is the
+        # defect this act exists to close.
+        lines += surfacesetup.provision(path, config)
+    except (ValueError, RuntimeError, cred.CredentialProblem) as exc:
         return _fail(ctx, str(exc))
-    return _emit(ctx, Found(lines=lines, status="PASS", fields={
-        "ok": True, "surface": surface, "credential": config["credential"], "config": str(path)}))
+    fields = {"ok": True, "surface": surface, "credential": config["credential"],
+              "config": str(path)}
+    if declared is not None:
+        fields["declared"] = declared
+    return _emit(ctx, Found(lines=lines, status="PASS", fields=fields))
 
 
 def _app(ctx, deployment: str):

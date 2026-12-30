@@ -209,14 +209,18 @@ def _entry_mode_problems(cs: ChangeSet, problems: list[str], renames, positions)
                     "bump byte-identical"
                 )
     if cs.derivation == "weekly" and cs.head_contains_base:
-        # The landing head's other half (DD #3095 slice 1):
-        # the loop above judges the numbers a change carries;
-        # a subject the landing act would number that still
-        # stands under its working name is judged here, in
-        # landinghead.py's recomputation — on every other head
-        # the working name is the entry's lawful ride and no
-        # judgment stands.
-        unnumbered = _landing_head_unnumbered(cs)
+        # The landing head's other half (DD #3131): the
+        # loop above judges the numbers a change carries;
+        # a subject the merge act will number that still
+        # stands under its working name is the expected
+        # state at the tip — the assignment stands at the
+        # merge — and is judged here against the number
+        # the merge act will assign, recorded as its
+        # position-to-be, in landinghead.py's
+        # recomputation. On every other head the working
+        # name is the entry's lawful ride and no judgment
+        # stands.
+        unnumbered = _landing_head_unnumbered(cs, positions)
         if unnumbered:
             problems.extend(unnumbered)
     if cs.derivation == "pooled":

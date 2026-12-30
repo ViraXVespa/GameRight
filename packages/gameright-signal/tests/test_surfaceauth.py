@@ -104,15 +104,24 @@ class RegistryTests(_Tmp):
     def test_revocation_clears_the_binding_at_once(self):
         # The ruled form (GR #2406): revocation clears the
         # binding the moment it lands — the row stands
-        # unenrolled, its hash gone — and the surface's next
-        # verified presentation enrols the binding it
-        # presents, the revoked one refused from then on.
+        # unenrolled, its hash gone. The stamp's form
+        # (GR #2795): the revoked row enrols nothing at
+        # its own next presentation, however sound — the
+        # stamp tells revocation apart from a row that
+        # never enrolled — until a host re-declaration
+        # clears it, when the next verified presentation
+        # enrols the binding it presents, the revoked one
+        # refused from then on.
         reg, _ = registry(self.root, "grok-bot", "muse")
         self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
         reg.revoke("grok-bot")
         row = reg.rows.get("grok-bot")
         self.assertFalse(row["enrolled"])
         self.assertIsNone(row["verifier_hash"])
+        self.assertIsNotNone(row["revoked_at"])
+        self.assertIsNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
+        reg.enroll("grok-bot", type_name="grok-bot")
+        self.assertIsNone(reg.rows.get("grok-bot")["revoked_at"])
         self.assertIsNotNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
         self.assertIsNone(reg.verify("grok-bot", "ghu_owner", "v-grok-bot"))
         self.assertIsNotNone(reg.verify("muse", "ghu_owner", "v-muse"))
@@ -351,7 +360,13 @@ class HostEnrollReformTests(_Tmp):
         row = self.rows.get("grok-bot")
         self.assertFalse(row["enrolled"])
         self.assertIsNone(row["confirmed_at"])
-        # The surface's next verified presentation re-enrols it.
+        # Under the stamp (GR #2795) the surface's next
+        # presentation enrols nothing; a host
+        # re-declaration clears the stamp, and the
+        # presentation after it re-enrols the row —
+        # unconfirmed, as a fresh enrolment stands.
+        self.assertIsNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
+        self.reg.enroll("grok-bot", type_name="grok-bot")
         self.assertIsNotNone(self.reg.verify("grok-bot", "ghu_owner", "v-grok-bot-rotated"))
         self.assertIsNone(self.rows.get("grok-bot")["confirmed_at"])
 

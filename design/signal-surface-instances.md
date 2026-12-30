@@ -133,6 +133,116 @@ on its own proof.
   row of the same type is refused at enrolment on a fresh
   row: one identity stands on exactly one row of its type.
 
+## Self-declaration: the helper case (GR #2795)
+
+The declaration above is the host's act. The helper case
+removes the house hand from it: a stranger's Grok surface,
+told by its own person to go help a named project, declares
+**itself**. The trigger stands in the surface's own setup
+material — a named section of both Grok bundles' walks
+(going-to-help in the Build and Bot bundles) — and the act
+is completable from public material: the endpoint, the
+surface's own key of its own choosing, its type, and its
+own credential's sign-in (the cloud platform mints its
+token; the device leg signs in through the one App,
+approved by its own person — the App's client ID is a
+public identifier, and its secret never leaves the host).
+
+The declaration is one act, at the serve's
+`POST /surfaces/declare` route, taken from the surface's
+own setup command under its fresh presentation:
+
+1. **The presentation proves standalone first** — before
+   any row stands. On the cloud leg the token verifies on
+   its own proof and its recordable claims are the
+   identity; on the device leg the App check attests the
+   token's login and the verifier stands present, its hash
+   the identity the enrolment will bind. A presentation
+   that proves nothing standalone declares nothing.
+2. **The refusals stand in plain words, before anything
+   is written**: the key already standing declared (a
+   declared instance is re-declared by the host act, never
+   by this route); the type not standing; the
+   presentation's method outside the type's forms; the
+   mode outside the two; the primary naming neither a
+   standing surface key nor a desk standing in the layer;
+   the attested identity already standing on another row
+   of the type.
+3. **The write**: the registry row in the standing
+   declaration form — the type supplies the shape, its
+   desk binding as the row's own desk, the first
+   credential form; the display name as declared; the
+   device leg's recorded login the attested login — and
+   the relation row beside it, one transaction, both or
+   neither.
+4. **Enrolment completes in the same act**: the standing
+   verify runs over the just-written row, so GR #2320's
+   form stands whole — the declaration wrote the row, the
+   credential only verified it; the credential creates
+   nothing.
+
+**The relation** stands as registry data in its own
+table, `surface_relations`: the subject instance's key,
+its mode — **pseudo-desk** (working for a desk) or
+**co-orchestrator** (working beside a paired primary;
+orchestration is a mode, not a seat class) — and its
+primary, a desk name or a standing surface key. One
+resolution, read by the same routing that reads the desk
+field: a relation's effective desk is the primary
+surface's desk where the primary stands as a surfaces
+key, else the primary itself as a desk. The row's own
+desk stays its type's binding — the relation stands
+beside the row's desk, not in its place. The relation is
+configuration: it stands across revocation, and routes
+nothing while its subject stands unenrolled. A surface
+with no relation row reads exactly as every standing
+surface reads today; the scoping below is the
+relation's, and no one else's.
+
+**The work surface** the relation opens is bounded in
+the machinery, not in prose:
+
+- **Deliveries**: the helper reads its own key's rows
+  and its effective desk's pending set — the two reads
+  the standing form carries, and no third; a read naming
+  any other desk is refused. Its acknowledgements mark
+  only rows inside that reach.
+- **Claims**: its claims read carries the claims
+  standing on the repository the layer carries under
+  its effective desk's own name — desks being named by
+  their repos — and no other project's.
+- **Movements**: it publishes through the standing
+  `/events` and `/observations` routes under its own
+  key; the event gate reads the repo the event itself
+  carries, and an event naming another desk's
+  repository is refused at the gate, landing nothing.
+- **State**: the credentialed state read stands as it
+  stands, with one named exception — the livestream
+  texts leg never joins for a relation-standing surface.
+  The texts are the Author's own ingress, house-side
+  material; a helper stating the mode receives the
+  document without the member, exactly as a mode-off
+  read carries it.
+- **The private sphere composes by construction**
+  (GR #2793): a marked session stands nowhere in the
+  layer, and a helper travels only the standing routes
+  over those same standings — no new machinery stands
+  between a helper and the marks, and none is needed.
+
+**Revocation gains a stamp.** As the form stood,
+revocation cleared binding and enrolment, and a revoked
+surface re-enrolled at its next verified presentation —
+the house's own re-enrolment path, and a revolving door
+for a stranger's instance. One form now stands for every
+row: revocation stamps `revoked_at` on the row, and a
+stamped row enrols nothing at any presentation until a
+host re-declaration clears the stamp — the enroll act's
+configure path clears it with the binding it resets;
+the bare confirmation path does not. Revocation told
+apart from never-enrolled is what lets the helper case
+stand open: the door is open to declare, and shut means
+shut.
+
 ## Addressing and attribution
 
 A delivery's address is an **instance key** (or a persona key,
@@ -152,12 +262,15 @@ rows and source keys formed from the surface key carry the
 instance key. The layer's record tells two instances of one
 type apart everywhere a surface acts.
 
-**Revocation is per instance**, in its standing form: it
-clears the instance row's binding and enrolment and leaves
-its configuration standing. One instance's compromise or
-retirement never touches its sibling — the sibling's row,
-binding, deliveries and attribution stand as they stood. A
-host instance's revocation clears its personas' enrolment
+**Revocation is per instance**: it clears the instance
+row's binding and enrolment, leaves its configuration
+standing, and stamps the row — a stamped row enrols
+nothing until a host re-declaration clears the stamp
+(the self-declaration section above states the form and
+its ground). One instance's compromise or retirement
+never touches its sibling — the sibling's row, binding,
+deliveries and attribution stand as they stood. A host
+instance's revocation clears its personas' enrolment
 with its own, as it stands today.
 
 ## Reach
