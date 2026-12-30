@@ -172,6 +172,18 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     " ADD COLUMN IF NOT EXISTS beneath_head TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE worktree_queue"
     " ADD COLUMN IF NOT EXISTS beneath_conflict TEXT NOT NULL DEFAULT ''",
+    # The holding worker's name (GR #2790), on a
+    # database that already stands, in the same
+    # form: a taken worktree_queue row carries the
+    # name of the worker that took it, recorded by
+    # the binding whether or not the holder's Job
+    # stood to be linked in the act, so the cycle's
+    # reap can read the finish from the named
+    # worker where no link stands. On a fresh
+    # database the spec already stated it. No check
+    # joins it: the workers table judges the name.
+    "ALTER TABLE worktree_queue"
+    " ADD COLUMN IF NOT EXISTS worker TEXT NOT NULL DEFAULT ''",
 )
 
 

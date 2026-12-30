@@ -184,7 +184,9 @@ def read_queue(db, repo: str) -> list[dict]:
     """The repo's standing worktree_queue rows (state
     ``prepped`` or ``taken``; ``spent`` rows are history),
     with the holding worker's name and its Job's finish
-    where they stand, and a taken row's phase flags
+    where they stand — the name the binding recorded on
+    the row and that worker's own finish where the Job
+    link never stood (GR #2790) — and a taken row's phase flags
     (GR #2361: ``ready``, ``in_use``, ``job_phase`` —
     a prepped row's stand at their defaults, carrying
     no job) and its declared role (slice 3: the role
@@ -206,11 +208,12 @@ def read_queue(db, repo: str) -> list[dict]:
         " wr.finished_at, q.ready, q.in_use, q.job_phase,"
         " q.role, wr.door,"
         " q.merge_beneath, q.beneath_head, q.beneath_conflict,"
-        " q.routing"
+        " q.routing, q.worker, hw.standing"
         " FROM worktree_queue q"
         " JOIN repositories r ON r.id = q.repository_id"
         " LEFT JOIN work_records wr ON wr.id = q.job_id"
         " LEFT JOIN workers w ON w.id = wr.worker_id"
+        " LEFT JOIN workers hw ON hw.name = q.worker"
         " WHERE r.owner = %s AND r.name = %s"
         " AND q.state IN ('prepped', 'taken')"
         " ORDER BY q.path, q.prepped_at",
@@ -226,8 +229,18 @@ def read_queue(db, repo: str) -> list[dict]:
             "job_id": int(r[4]) if r[4] is not None else None,
             "prepped_at": r[5],
             "taken_at": r[6],
-            "worker": str(r[7] or ""),
-            "job_finished": r[8] is not None,
+            # The holder's name: the linked Job's worker
+            # where the link stands, the name the binding
+            # recorded on the row where it does not
+            # (GR #2790).
+            "worker": str(r[7] or r[18] or ""),
+            # The finish the reap reads: the linked
+            # Job's, or — where no link stands — the
+            # recorded worker's own standing (GR #2790).
+            # A take whose holder stands open on either
+            # read is never reaped on the other.
+            "job_finished": r[8] is not None or (
+                r[4] is None and str(r[19] or "") == "finished"),
             "ready": int(r[9]),
             "in_use": int(r[10]),
             "job_phase": int(r[11]),
@@ -688,7 +701,9 @@ class DomainPool:
 
     def cycle(self, repo: str, now: float) -> dict:
         """One pool cycle: reap the takes whose Job stands
-        finished by the release act, stand the pool
+        finished — or whose recorded worker stands
+        finished where the Job link never stood
+        (GR #2790) — by the release act, stand the pool
         back at its configured size, take the
         merge-beneath turn for the flagged taken rows
         (GR #2361, slice 5 — on the fill's fresh refs,

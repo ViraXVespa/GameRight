@@ -167,6 +167,40 @@ is the machinery close's join (GR #1951), a sibling
 this loop does not wait on: the draw reads the row
 as it stands and leaves it standing.
 
+The page is a consumer in this same form (GR #2687).
+The page cannot LISTEN — a document in a browser holds
+no ear on the layer — so the serve holds the page's
+push channel for it: a server-sent-events feed
+(``GET /wake``) standing open in the serve, carrying
+wakes and nothing else. The serve's ear for the page
+is the ear it already stands: the presentation
+refresher LISTENs on the presentation channel, and a
+refresh that completes whole publishes its generation
+to the serve's wake hub after the public composition
+is stored; the hub hands each subscribed page a wake
+frame naming that generation, and the page answers
+with its standing conditional re-read of the composed
+document — the view the serve composes for it (GR
+#2680), never a fuller state the page would filter.
+The wake is struck on the refresh's landing, not on
+the raw notice: the notice fires at the write's
+commit and the composition lands after, so a wake
+struck on the notice would send the page to re-read a
+generation that has not moved, and nothing would wake
+it when the composition lands. No second ear stands
+in the serve for the page's sake. The poll the page
+stood on before this leg is its named fallback, on
+one condition: the push channel cannot stand or does
+not stand — a client carrying no EventSource, or the
+channel in its error state on the path between the
+page and the serve. While the channel stands open no
+interval fetch runs; on its failure the page's
+standing conditional poll runs until the channel
+reopens, and a page on the fallback reads as one whose
+wake channel stands closed and whose poll stands
+running. The deployment's own small page (the serve's
+``/``) stands on the same form against its own origin.
+
 What this build does not carry: the live deployment's
 cutover (GR #1769 — no live consumer is swapped and no
 live database is touched here; standing the

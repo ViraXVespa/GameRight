@@ -7626,6 +7626,16 @@ let deltaLoopId = 0;
 // refuses the feed, so a page that derived its state route
 // from the journal's would hang over a healthy serve.
 const STATE_URL = "https://vincentv-laptop.tail34b98c.ts.net/state";
+// The wake route (GR #2687): the serve's push channel for
+// this page, on the state route's own origin — the serve
+// holds the channel, a notice on the layer wakes the
+// serve's refresh, and the refresh's landing wakes this
+// page's re-read. It is derived from the state route's
+// constant for the same reason the state route stands on
+// its own: the wake reaches the deployment that serves
+// the document, never a derivation from another life's
+// endpoint.
+const WAKE_URL = STATE_URL.replace(/\/state$/, "/wake");
 let stateLife = false;
 // The domain life's standing state (GR #1818): whether this
 // viewing lives it, the presentation generation the page
@@ -8705,12 +8715,14 @@ function loadStaged() {
 // page is: an answer that is not the prepared document —
 // the standing deployment's record, until the cutover
 // (GR #1769) stands the new layer up — leaves the panels
-// on the lives they already live, and the prepared poll
-// simply finds nothing to bind yet. The poll is the
+// on the lives they already live, and the prepared gather
+// simply finds nothing to bind yet. The gather is the
 // panels' own — and, since GR #1818, the domain life's
 // carriage besides: where the page lives that life, this
-// same poll's answers drive the whole page, in the domain
-// life's section above.
+// same gather's answers drive the whole page, in the
+// domain life's section above. What wakes the gather is
+// the wake (GR #2687), at the boot below; the poll is
+// its named fallback, on the channel's failure alone.
 let preparedRecord = null;
 let preparedGeneration = null;
 function preparedShapeOk(data) {
@@ -8721,7 +8733,7 @@ function preparedShapeOk(data) {
     typeof data.presentation.generation === "number");
 }
 function fetchPrepared() {
-  // The prepared poll's fetch, in its conditional form
+  // The prepared gather's fetch, in its conditional form
   // (GR #2420, slice 1): the page holds the standing
   // generation in preparedGeneration and sends it as
   // the request's validator — while that generation
@@ -9229,13 +9241,59 @@ document.addEventListener("keydown", (ev) => {
 });
 
 load();
-// The prepared life's own poll (GR #1732): the Work and
-// Board panels' bind, on its own cadence, beside the
-// lives above — and, since GR #1818, the domain life's
-// carriage: in that life this poll is the page's only
-// fetch, and its answers drive the whole page.
+// The prepared life's carriage (GR #1732, GR #1818): the
+// Work and Board panels' bind — and, in the domain life,
+// the page's only fetch, its answers driving the whole
+// page. Its first gather stands at the boot, as it always
+// has. What wakes every gather after the first is the
+// wake (GR #2687): the serve holds this page's push
+// channel (WAKE_URL), a notice on the layer wakes the
+// serve's refresh, and the refresh's landing wakes the
+// re-read here — the consumption design's form, in which
+// there is no interval to poll on. The poll stands as
+// the named fallback, on the one condition that the push
+// channel cannot stand or does not stand: where the
+// client carries no EventSource, or the channel stands
+// in its error state (the path or the serve not holding
+// it), the standing 15-second conditional poll runs;
+// when the channel reopens — EventSource's own retry
+// stands it back up — the poll stops. A page on the
+// fallback reads as one whose wake channel stands closed
+// and whose poll timer stands running.
 gatherPrepared();
-setInterval(gatherPrepared, 15000);
+let wakeChannel = null;
+let wakeFallbackPoll = null;
+function startWakeFallback() {
+  if (wakeFallbackPoll === null) {
+    wakeFallbackPoll = setInterval(gatherPrepared, 15000);
+  }
+}
+function stopWakeFallback() {
+  if (wakeFallbackPoll !== null) {
+    clearInterval(wakeFallbackPoll);
+    wakeFallbackPoll = null;
+  }
+}
+function standWake() {
+  if (typeof EventSource === "undefined") {
+    startWakeFallback();
+    return;
+  }
+  try {
+    wakeChannel = new EventSource(WAKE_URL);
+  } catch (err) {
+    wakeChannel = null;
+    startWakeFallback();
+    return;
+  }
+  wakeChannel.addEventListener("wake", () => {
+    stopWakeFallback();
+    gatherPrepared();
+  });
+  wakeChannel.onopen = () => { stopWakeFallback(); };
+  wakeChannel.onerror = () => { startWakeFallback(); };
+}
+standWake();
 // The heartbeat (§6.9): in the legacy life it is the poll
 // itself, as it was; in the staged life it retries a
 // backfill the network interrupted and keeps the timers
@@ -9250,15 +9308,15 @@ setInterval(() => {
   else if (feedMode === "domain") {
     // The domain life's heartbeat paints the face alone
     // (GR #1818 QA): the scene is the record's picture
-    // and changes when the record changes — the
-    // prepared poll applies every moved generation — so
-    // a standing record is not repainted on this tick;
-    // the whole scene rebuilt every ten seconds over an
-    // unchanged record was the blink. What the tick
-    // keeps honest in this life is liveness: the face
-    // reads the newest answer's age, and an aged-out
-    // serve turns the face to reconnecting until the
-    // poll's next answer clears it.
+    // and changes when the record changes — the wake's
+    // gather applies every moved generation (GR #2687)
+    // — so a standing record is not repainted on this
+    // tick; the whole scene rebuilt every ten seconds
+    // over an unchanged record was the blink. What the
+    // tick keeps honest in this life is liveness: the
+    // face reads the newest answer's age, and an
+    // aged-out serve turns the face to reconnecting
+    // until the next answer clears it.
     if (lastFeed) paintLiveness(lastFeed, Date.now());
   }
   else if (lastFeed) render(lastFeed);

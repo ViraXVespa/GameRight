@@ -213,7 +213,12 @@ class DomainServeHealth:
         public document — a move marks a refresh, so
         the recomposition follows the refresh — and
         each completed refresh hands the composer its
-        record on this same connection."""
+        record on this same connection. A refresh that
+        completes whole also publishes its generation
+        to the serve's wake hub (GR #2687), after the
+        compose, so the pages the wake wakes re-read
+        the composition that landed, never one still
+        in flight."""
         from ..domainread import PresentationRefresher
 
         def run() -> None:
@@ -241,6 +246,20 @@ class DomainServeHealth:
                         if record is not None \
                                 and public_composer is not None:
                             public_composer.compose(conn, record)
+                        if record is not None \
+                                and not record["deferred"]:
+                            # The page's wake (GR #2687):
+                            # a refresh that completed whole
+                            # — its public composition stored
+                            # by the compose above — wakes the
+                            # pages holding the push channel,
+                            # carrying the generation it
+                            # landed. A deferred cycle wakes
+                            # nothing: its retry completes
+                            # the refresh, and wakes then.
+                            hub = getattr(self, "wake_hub", None)
+                            if hub is not None:
+                                hub.publish(record["generation"])
                     except Exception:
                         if conn is not None:
                             try:

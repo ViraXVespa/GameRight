@@ -127,6 +127,12 @@ WHERE h.claimed_by IN (SELECT id FROM desk_tree)
 # only form: the bare take that once read the
 # prepped stock alone retired with its last caller
 # at GR #2252's landing, its reading folded in here.
+# The take records the holder's name on the row
+# (GR #2790), as the dispatch binding does: the
+# reap's second read where a Job link does not
+# stand. This act links its Job in the same
+# transaction, so the name stands as the record's
+# completeness here, not its load.
 # The phase flags (GR #2361, the phase choreography)
 # start where the draw takes the prepped stock: the
 # fill prepared the tree, so the job's first phase
@@ -139,6 +145,7 @@ _ASSIGNMENT_WORKTREE_TAKE_SQL = """
 UPDATE worktree_queue
 SET state = 'taken',
     taken_at = COALESCE(taken_at, clock_timestamp()),
+    worker = (SELECT name FROM workers WHERE id = %(worker)s),
     ready = CASE WHEN state = 'prepped' THEN 1 ELSE ready END,
     in_use = CASE WHEN state = 'prepped' THEN 0 ELSE in_use END,
     job_phase = CASE WHEN state = 'prepped'
