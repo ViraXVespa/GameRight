@@ -1,5 +1,5 @@
 bump: minor
-ship: gameright-core
+ship: yes
 kind: changed
 
 ## The coupled consumption's no-install form (GR #2924)
