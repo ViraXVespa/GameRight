@@ -153,6 +153,94 @@ class ContestedAndLostTests(unittest.TestCase):
         self.assertIn("head_sha other999", text)
 
 
+class SupersessionTests(unittest.TestCase):
+    """GR #2923's specimens: a completed run
+    superseded by a successor — a run of the same
+    name that started after its completion —
+    no longer stands as the name's word, in any
+    suite; concurrent runs displace nothing."""
+
+    def assemble(self, payload):
+        return statusprcompose.assemble(
+            REPO, 7, pr(), payload, None,
+            {1041: {"state": "open"}}, ("standing", REPO),
+        )
+
+    def test_a_successor_displaces_the_failure_it_succeeds(self):
+        payload = checks(
+            run("tests", conclusion="failure",
+                started="2026-12-15T10:00:00Z",
+                completed_at="2026-12-15T10:02:00Z",
+                check_suite={"id": 1}),
+            run("tests", conclusion="success",
+                started="2026-12-15T11:00:00Z",
+                completed_at="2026-12-15T11:02:00Z",
+                check_suite={"id": 2}),
+            run("prove"),
+        )
+        found = self.assemble(payload)
+        self.assertEqual(found.fields["checks"], "green")
+        self.assertEqual(found.fields["contested"], [])
+
+    def test_a_concurrent_green_displaces_nothing(self):
+        # Issue #865's case, stamps and all: the
+        # green run started before the failure
+        # completed — two events off one push, not
+        # a succession — so the failure still
+        # dominates and the contest still names it.
+        payload = checks(
+            run("tests", conclusion="failure",
+                started="2026-12-15T10:00:00Z",
+                completed_at="2026-12-15T10:10:00Z",
+                check_suite={"id": 1}),
+            run("tests", conclusion="success",
+                started="2026-12-15T10:01:00Z",
+                completed_at="2026-12-15T10:03:00Z",
+                check_suite={"id": 2}),
+            run("prove"),
+        )
+        found = self.assemble(payload)
+        self.assertEqual(found.fields["contested"], ["tests"])
+        self.assertNotEqual(found.fields["checks"], "green")
+
+    def test_equal_stamps_displace_nothing(self):
+        # The boundary: a green that started at the
+        # failure's own completion instant shows no
+        # succession — the cured record's shape
+        # (GR #2593) normalizes a fact's stamps to
+        # one instant, so equality is that shape's
+        # ordinary standing, and issue #865's
+        # dominance holds over it.
+        payload = checks(
+            run("tests", conclusion="failure",
+                started="2026-12-15T10:00:00Z",
+                completed_at="2026-12-15T10:02:00Z",
+                check_suite={"id": 1}),
+            run("tests", conclusion="success",
+                started="2026-12-15T10:02:00Z",
+                completed_at="2026-12-15T10:02:00Z",
+                check_suite={"id": 2}),
+            run("prove"),
+        )
+        found = self.assemble(payload)
+        self.assertEqual(found.fields["contested"], ["tests"])
+        self.assertNotEqual(found.fields["checks"], "green")
+
+    def test_no_completion_stamp_no_displacement(self):
+        # A failure carrying no completed_at cannot
+        # be shown succeeded: a stamp the read does
+        # not carry displaces nothing, and the
+        # contest stands as it stood before the cure.
+        payload = checks(
+            run("tests", conclusion="failure",
+                check_suite={"id": 1}),
+            run("tests", started=T1, check_suite={"id": 2}),
+            run("prove"),
+        )
+        found = self.assemble(payload)
+        self.assertEqual(found.fields["contested"], ["tests"])
+
+
 class UnsettledTests(unittest.TestCase):
     def test_failed_issue_read_stands_unsettled(self):
         found = statusprcompose.assemble(
