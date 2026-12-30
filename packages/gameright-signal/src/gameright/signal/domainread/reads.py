@@ -69,7 +69,13 @@ def read_state(db) -> dict:
 #: under the answer untouched — no field is picked
 #: and no row is filtered here. The triggers bind
 #: their prepared panel directly: the standing
-#: view's shape is already the picture's.
+#: view's shape is already the picture's. The
+#: lane's two derivations bind in the same form
+#: (GR #2872): the enrolment standing and the
+#: surface activity — the serve access record's
+#: standing read — because a derivation the
+#: Monitor makes stands in the Monitor's read,
+#: or it stands nowhere a consumer reads.
 _PAGE_BINDINGS: tuple[tuple[str, str, str], ...] = (
     ("workers", "standing_scene_workers", "id"),
     ("issues", "standing_board_issues", "id"),
@@ -91,6 +97,10 @@ _PAGE_BINDINGS: tuple[tuple[str, str, str], ...] = (
     ("figures", "presentation_figures", "flag"),
     ("flow", "standing_flow_window",
      "at DESC, stream, id DESC"),
+    ("enrolments", "standing_surface_enrolments",
+     "surface"),
+    ("surface_activity", "standing_surface_activity",
+     "surface, instance, route"),
 )
 
 
