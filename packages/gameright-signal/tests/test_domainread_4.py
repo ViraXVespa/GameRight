@@ -140,7 +140,12 @@ class DomainReadPostgres_part3:
         # the lifeless seat's open course, and
         # trigger-never-succeeded (GR #2014) on the
         # fixture's failed-only trigger (GR #2551's
-        # restatement).
+        # restatement) — and, since GR #2871 cured
+        # the stale derivation's assignment-root
+        # exemption, the silent root OldDesk's own
+        # pair: a desk with no sign of life stands
+        # named in the conditions as a seat does,
+        # its silence stated, not exempted.
         self.assertEqual(
             set(by_pair),
             {
@@ -151,7 +156,9 @@ class DomainReadPostgres_part3:
                 ("stranded-resource", "gpu"),
                 ("died-unexpectedly", "gr-died"),
                 ("died-unexpectedly", "gr-lifeless"),
+                ("died-unexpectedly", "OldDesk"),
                 ("quiet-seat-residue", "gr-lifeless"),
+                ("quiet-seat-residue", "OldDesk"),
                 ("seat-held", "gr-stopped"),
                 ("seat-held", "gr-1767-read-seat"),
                 ("pr-undated", "ViraXVespa/GameRight#1771"),
@@ -185,8 +192,13 @@ class DomainReadPostgres_part3:
 
         # The aged standing stands on the worker rows:
         # the lifeless seat aged with its last movement,
-        # the stopped and the root unaged, the died row
-        # carrying its exit state.
+        # the stopped unaged — and, since GR #2871, the
+        # silent root aged as itself: its tree carries
+        # no act newer than its creation, so the root
+        # reads stale on its own row, where the old
+        # form exempted the roots wholesale and called
+        # the stamp fresh. The died row carries its
+        # exit state.
         workers = {
             w[0]: w for w in db.execute(
                 "SELECT name, stale, stale_since, exit_state"
@@ -195,7 +207,8 @@ class DomainReadPostgres_part3:
         self.assertTrue(workers["gr-lifeless"][1])
         self.assertIsNotNone(workers["gr-lifeless"][2])
         self.assertFalse(workers["gr-stopped"][1])
-        self.assertFalse(workers["OldDesk"][1])
+        self.assertTrue(workers["OldDesk"][1])
+        self.assertIsNotNone(workers["OldDesk"][2])
         self.assertEqual(workers["gr-died"][3], "exit code 3")
 
         # The prepared document carries both members,
@@ -227,7 +240,7 @@ class DomainReadPostgres_part3:
             census["reconciler"]["conditions"],
             {"stale-claim": 2, "orphaned-job": 1,
              "stranded-worktree": 1, "stranded-resource": 1,
-             "died-unexpectedly": 2, "quiet-seat-residue": 1,
+             "died-unexpectedly": 3, "quiet-seat-residue": 2,
              "seat-held": 2, "pr-undated": 1,
              "open-course-silence": 1,
              "trigger-never-succeeded": 1},

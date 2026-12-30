@@ -25,7 +25,14 @@ _PANEL_VIEW_PART_5 = (
         # placement the scene itself reads) — over
         # the current set's prepared panel. The
         # panel keeps every standing row; the scene
-        # is this subset, stated here.
+        # is this subset, stated here. A desk head
+        # stands in the set by its assignment even
+        # when its tree stands silent (GR #2871:
+        # the desk set is the declared set, GR
+        # #2808 — a quiet desk is hidden by the
+        # page's reveal, not dropped by the layer),
+        # its stale flag stated on its row; the
+        # not-stale term binds the seats.
         "standing_scene_workers",
         """CREATE OR REPLACE VIEW standing_scene_workers AS
 SELECT w.id, w.name, w.kind, w.standing, w.parent_id,
@@ -34,7 +41,7 @@ SELECT w.id, w.name, w.kind, w.standing, w.parent_id,
        w.quiet_object, w.door
 FROM presentation_workers w
 WHERE w.standing = 'open'
-  AND w.stale IS NOT TRUE
+  AND (w.stale IS NOT TRUE OR w.kind = 'desk')
   AND w.id IS NOT NULL
   AND w.desk_name IS NOT NULL AND w.desk_name <> ''""",
     ),
