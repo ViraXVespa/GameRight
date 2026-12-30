@@ -3,13 +3,13 @@
   "pieces": [
     {
       "path": "design/affected.yaml",
-      "title": "This tree's affected-test declaration (issue #1563): the",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/ci-deviations.toml",
-      "title": "Declared deviations and remainders for this tree's CI",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -64,6 +64,12 @@
     {
       "path": "design/code-map-rows.d/deps.md",
       "title": "deps",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "design/code-map-rows.d/design-database.md",
+      "title": "design-database",
       "stratum": "prose",
       "standing": "standing"
     },
@@ -753,7 +759,7 @@
     },
     {
       "path": "design/platform_cases.yaml",
-      "title": "The platform sweep's cases (GR #2291), run by `gameright prove platform`.",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -825,49 +831,49 @@
     },
     {
       "path": "design/prove_rules.d/catalogs.yaml",
-      "title": "catalogs",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/prove_rules.d/conditional-deps.yaml",
-      "title": "conditional-deps",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/prove_rules.d/contracts.yaml",
-      "title": "contracts",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/prove_rules.d/diff-claim.yaml",
-      "title": "diff-claim",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/prove_rules.d/diff-drift.yaml",
-      "title": "diff-drift",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/prove_rules.d/diff-stale.yaml",
-      "title": "diff-stale",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/prove_rules.d/docs-size.yaml",
-      "title": "docs-size",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/prove_rules.d/file-cap.yaml",
-      "title": "file-cap",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -885,13 +891,13 @@
     },
     {
       "path": "design/prove_rules.d/load-graph.yaml",
-      "title": "load-graph",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/prove_rules.d/script-cap.yaml",
-      "title": "script-cap",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -903,7 +909,7 @@
     },
     {
       "path": "design/prove_rules.d/word-ban.yaml",
-      "title": "The banned-word census (issue #1900): a banned form",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -933,7 +939,7 @@
     },
     {
       "path": "design/roadmap.yaml",
-      "title": "Roadmap — the single source of truth for this project's plan.",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -945,31 +951,31 @@
     },
     {
       "path": "design/routes.d/adopting.yaml",
-      "title": "adopting",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/agent-routes.yaml",
-      "title": "agent-routes",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/conventions.yaml",
-      "title": "conventions",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/core.yaml",
-      "title": "core",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/doc.yaml",
-      "title": "doc",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -981,133 +987,133 @@
     },
     {
       "path": "design/routes.d/flow.yaml",
-      "title": "flow",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/game-setup.yaml",
-      "title": "game-setup",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/godot-ship.yaml",
-      "title": "godot-ship",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/godot-shot.yaml",
-      "title": "godot-shot",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/godot.yaml",
-      "title": "godot",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/img.yaml",
-      "title": "img",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/install.yaml",
-      "title": "install",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/job-cycle.yaml",
-      "title": "job-cycle",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/look.yaml",
-      "title": "look",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/media.yaml",
-      "title": "media",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/non-godot.yaml",
-      "title": "non-godot",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/prove.yaml",
-      "title": "prove",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/publishing.yaml",
-      "title": "publishing",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/roadmaps.yaml",
-      "title": "roadmaps",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/setup.yaml",
-      "title": "setup",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/signal.yaml",
-      "title": "signal",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/skills.yaml",
-      "title": "skills",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/slice.yaml",
-      "title": "slice",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/status.yaml",
-      "title": "status",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/sweep.yaml",
-      "title": "sweep",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.d/watch.yaml",
-      "title": "watch",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
     {
       "path": "design/routes.yaml",
-      "title": "This tree's layout declarations for the GameRight tools.",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -1473,7 +1479,7 @@
     },
     {
       "path": "design/word-ban.toml",
-      "title": "This tree's banned-word census (issue #1900): the classes",
+      "title": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
       "stratum": "fact",
       "standing": "standing"
     },
@@ -5527,6 +5533,479 @@
       "author": "the GR #2750 build seat",
       "supersedes_id": null,
       "created_at": "2026-12-29T23:17:17.234676-05:00"
+    },
+    {
+      "id": 19,
+      "piece": "design/affected.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 20,
+      "piece": "design/ci-deviations.toml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 21,
+      "piece": "design/platform_cases.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 22,
+      "piece": "design/prove_rules.d/catalogs.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 23,
+      "piece": "design/prove_rules.d/conditional-deps.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 24,
+      "piece": "design/prove_rules.d/contracts.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 25,
+      "piece": "design/prove_rules.d/diff-claim.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 26,
+      "piece": "design/prove_rules.d/diff-drift.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 27,
+      "piece": "design/prove_rules.d/diff-stale.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 28,
+      "piece": "design/prove_rules.d/docs-size.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 29,
+      "piece": "design/prove_rules.d/file-cap.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 30,
+      "piece": "design/prove_rules.d/load-graph.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 31,
+      "piece": "design/prove_rules.d/script-cap.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 32,
+      "piece": "design/prove_rules.d/word-ban.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 33,
+      "piece": "design/roadmap.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 34,
+      "piece": "design/routes.d/adopting.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 35,
+      "piece": "design/routes.d/agent-routes.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 36,
+      "piece": "design/routes.d/conventions.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 37,
+      "piece": "design/routes.d/core.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 38,
+      "piece": "design/routes.d/doc.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 39,
+      "piece": "design/routes.d/flow.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 40,
+      "piece": "design/routes.d/game-setup.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 41,
+      "piece": "design/routes.d/godot-ship.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 42,
+      "piece": "design/routes.d/godot-shot.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 43,
+      "piece": "design/routes.d/godot.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 44,
+      "piece": "design/routes.d/img.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 45,
+      "piece": "design/routes.d/install.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 46,
+      "piece": "design/routes.d/job-cycle.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 47,
+      "piece": "design/routes.d/look.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 48,
+      "piece": "design/routes.d/media.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 49,
+      "piece": "design/routes.d/non-godot.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 50,
+      "piece": "design/routes.d/prove.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 51,
+      "piece": "design/routes.d/publishing.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 52,
+      "piece": "design/routes.d/roadmaps.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 53,
+      "piece": "design/routes.d/setup.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 54,
+      "piece": "design/routes.d/signal.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 55,
+      "piece": "design/routes.d/skills.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 56,
+      "piece": "design/routes.d/slice.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 57,
+      "piece": "design/routes.d/status.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 58,
+      "piece": "design/routes.d/sweep.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 59,
+      "piece": "design/routes.d/watch.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 60,
+      "piece": "design/routes.yaml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
+    },
+    {
+      "id": 61,
+      "piece": "design/word-ban.toml",
+      "kind": "note",
+      "body": "Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.",
+      "standing": "standing",
+      "source": "crossing:GR#2750",
+      "author": "the crossing",
+      "supersedes_id": null,
+      "created_at": "2026-12-29T23:54:04.649044-05:00"
     }
   ]
 }
