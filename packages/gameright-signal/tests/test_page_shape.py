@@ -77,6 +77,7 @@ class _Domain:
         self.document = document
         self.page_rows = None
         self.samples = 0
+        self.access = []
         self.read_state_calls = 0
         self.read_page_state_calls = 0
 
@@ -138,6 +139,12 @@ class _Domain:
 
     def note_sample(self, served_at, watching, document):
         self.samples += 1
+
+    def note_access(self, surface, route, detail=""):
+        # The serve's access record (GR #2760): the
+        # double records the call as it records the
+        # sample — the surface's method, stood in for.
+        self.access.append((surface, route, detail))
 
 
 class MarksPassTests(unittest.TestCase):
