@@ -101,28 +101,14 @@ class SignalingFit30Tests(SignalingFitFixture):
         finally:
             page.close()
 
-    def test_a_feed_hole_resyncs_from_a_first_slice(self):
-        # The feed life's hole (GR #1511): an empty delta
-        # past the cursor is not a cursor advance. The
-        # page takes a fresh first slice.
-        holder = {"feed": staged_feed(small=True), "hole": True}
-        page = self._open_staged(holder)
-        try:
-            page.wait_for_function(
-                """() => livenessLog.indexOf('Reconnecting') >= 0
-                   && document.getElementById('feedline')
-                        .textContent.indexOf('gap 0') >= 0""",
-                timeout=20000)
-            limits = [q for q in holder["queries"]
-                      if q.startswith("limit=")]
-            self.assertGreaterEqual(len(limits), 2)
-            text = page.evaluate(
-                "() => document.getElementById('feedline')"
-                ".textContent")
-            self.assertTrue(text.startswith("Quiet"), text)
-            self.assertNotIn("Behind", text)
-        finally:
-            page.close()
+    # Retired with the system it judged (GR #2894): the
+    # feed hole and its first-slice resync were the feed
+    # life's own forms (GR #1511) — a cursor the retired
+    # /feed window could no longer answer. The standing
+    # lives hold no cursor; there is no hole to resync
+    # from. Its specimen
+    # (test_a_feed_hole_resyncs_from_a_first_slice)
+    # retired in the same act.
 
     def test_a_background_tab_reestablishes_its_pull(self):
         # Returning to the foreground (GR #1511) starts a

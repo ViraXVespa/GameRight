@@ -6,14 +6,13 @@ class SignalingFitKitD:
     def _open_prepared(self, holder):
         """Open the page against an endpoint that answers
         the state route with the prepared document (GR
-        #1732): the feed route serves a journal whose fold
-        disagrees with the document — the live-shaped feed
-        stands many workers where the document stands
-        three — so the panels' reading the document, never
-        the fold, is the specimen. The state life rejects
-        the document by its own shape check (it carries no
-        signaling-state envelope) and the page lives the
-        feed life for its scene, as it stands."""
+        #1732): the specimen is the page's reading the
+        document whole — scene and panels alike — never a
+        fold of events. The feed route answers 410, the
+        standing serve's own answer for the retired route
+        (GR #2894): the journal that once stood behind it
+        disagreeing with the document is read by nothing,
+        which is the specimen's second half."""
         page = self._browser.new_page(
             viewport={"width": 360, "height": 800},
             device_scale_factor=2)
@@ -25,9 +24,8 @@ class SignalingFitKitD:
                           body=json.dumps(holder["prepared"]))
 
         def feed_route(route):
-            route.fulfill(status=200, content_type="application/json",
-                          headers=CORS,
-                          body=json.dumps(holder["feed"]))
+            route.fulfill(status=410, content_type="text/plain",
+                          headers=CORS, body="gone")
 
         page.route("**/state**", state_route)
         page.route("**/feed**", feed_route)
@@ -83,10 +81,8 @@ class SignalingFitKitD:
                           body=json.dumps(holder["prepared"]))
 
         def feed_route(route):
-            route.fulfill(status=200,
-                          content_type="application/json",
-                          headers=CORS,
-                          body=json.dumps(holder["feed"]))
+            route.fulfill(status=410, content_type="text/plain",
+                          headers=CORS, body="gone")
 
         page.route("**/state**", state_route)
         page.route("**/feed**", feed_route)

@@ -101,68 +101,14 @@ class SignalingFit22Tests(SignalingFitFixture):
         finally:
             page.close()
 
-    def test_the_first_paint_is_staged_and_the_window_backfills(self):
-        holder = {"feed": staged_feed()}
-        page = self._open_staged(holder)
-        try:
-            # The first paint stands from the newest slice: the
-            # worker whose start stands in it is on the scene
-            # while the backfill is still walking — the worker
-            # whose start stands at the window's far end is
-            # not yet there.
-            page.wait_for_selector(
-                '#tree [data-node="worker:GameRight|w-new"]',
-                timeout=15000)
-            self.assertIsNone(page.query_selector(
-                '#tree [data-node="worker:GameRight|w-old"]'))
-            # The backfill completes the window behind the
-            # paint: the far worker stands without any
-            # whole-window fetch ever being asked.
-            page.wait_for_selector(
-                '#tree [data-node="worker:GameRight|w-old"]',
-                timeout=15000)
-            queries = holder["queries"]
-            self.assertTrue(queries[0].startswith("limit="))
-            self.assertTrue(any(
-                q.startswith("before_seq=") for q in queries))
-            self.assertTrue(all(queries),
-                            "a bare whole-window fetch was asked")
-        finally:
-            page.close()
-
-    def test_a_delta_applies_to_the_standing_scene(self):
-        holder = {"feed": staged_feed(small=True)}
-        page = self._open_staged(holder)
-        try:
-            page.wait_for_selector(
-                '#tree [data-node="worker:GameRight|w-first"]',
-                timeout=15000)
-            now = int(time.time())
-            holder["feed"]["events"].extend([
-                dict(_seq_event(
-                    7, "worker started", now - 5,
-                    worker="w-late", sub_contact="GameRight",
-                    summary="worker started",
-                    refs={"issue_ref": "GameRight#1222"})),
-                dict(_seq_event(
-                    8, "worker activity", now - 4,
-                    worker="w-late", sub_contact="GameRight",
-                    summary="Reading the derivation record",
-                    refs={})),
-            ])
-            # The delta gather wakes on the append and applies
-            # only what moved: the new worker stands on the
-            # scene, and no request after the first ever asked
-            # for the window again.
-            page.wait_for_selector(
-                '#tree [data-node="worker:GameRight|w-late"]',
-                timeout=20000)
-            asked = holder["queries"]
-            self.assertTrue(asked[0].startswith("limit="))
-            for q in asked[1:]:
-                self.assertTrue(
-                    q.startswith("from_seq=") or
-                    q.startswith("before_seq="),
-                    f"a non-delta request stood: {q!r}")
-        finally:
-            page.close()
+    # Retired with the system they judged (GR #2894): the
+    # staged first paint and the delta gather were the feed
+    # life's own forms — the sequence contract's slices,
+    # backfill and cursor deltas over the retired /feed
+    # route. The page's standing lives take the served
+    # document whole; no staged paint or delta application
+    # stands to judge. Their specimens
+    # (test_the_first_paint_is_staged_and_the_window_
+    # backfills, test_a_delta_applies_to_the_standing_scene)
+    # and the kit's staged endpoint (_open_staged) and
+    # fixture (staged_feed) retired in the same act.
