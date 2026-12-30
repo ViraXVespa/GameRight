@@ -23,11 +23,11 @@ class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDerived, Ref
     notice naming a workers row that stands finished is
     the trigger; a notice naming a worker standing open
     (a start) moves nothing, and a notice naming another
-    table is counted, not acted on. The cycle's
-    transaction carries the whole act per finish: the
-    reads that judge it, the draw itself under a
-    savepoint, and the outcome row — so the seating and
-    its record stand or fall together.
+    table is counted, not acted on. Each finish's act
+    runs in its own transaction (GR #2867): the reads
+    that judge it, the draw itself under a savepoint,
+    and the outcome row — so the seating and its
+    record stand or fall together.
 
     The draw keys on the observed finish beside the
     written one (GR #2180): a finished observation's
@@ -35,7 +35,7 @@ class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDerived, Ref
     surface_observations (the schema's trigger, in
     the presentation trigger's idiom), and the cycle
     it wakes runs the observed sweep in the same
-    transaction — the join's whole form (the sweep's
+    cycle — the join's whole form (the sweep's
     read, the span the twins dedupe on, the ground
     the outcomes carry) stands in the observed piece
     composed into this class.
@@ -109,34 +109,49 @@ class RefillConsumer(WakeReread, RefillReads, RefillObserved, RefillDerived, Ref
     # -- the cycle --
 
     def _act(self, notices, dead):
+        # The grain is the finish (GR #2867): each
+        # finish's act — a notice's refill, one observed
+        # or derived candidate's draw, one discharge
+        # wake's disposition — runs in its own
+        # transaction, the draw's savepoint form inside
+        # it untouched. The cycle's memory (the desks
+        # answered, the groupings seated, the outcomes
+        # standing) is carried in the consumer's own
+        # state across the commits, exactly as it was
+        # carried across the pass-long transaction's
+        # span; the discharge consumption at the cycle's
+        # end reads that memory, not the transaction.
+        # The form this replaces held the whole cycle —
+        # notices, both sweeps, the discharge — in one
+        # transaction, and its share locks stood against
+        # the layer's adoption for the cycle's whole
+        # span (the refill specimen on GR #2867's face).
         result = RefillResult(dead_letters=list(dead))
         self._cycle_desks: dict = {}
         self._cycle_seated: dict = {}
         self._cycle_answered: set = set()
-
-        def cycle():
-            for notice in notices:
-                table = notice.payload.get("table")
-                if table == "surface_observations":
-                    # A finished observation landed (GR
-                    # #2180): the sweep runs in this
-                    # cycle, on the standing state.
-                    self._sweep_observed(result)
-                    continue
-                if table != "workers":
-                    result.no_row += 1
-                    continue
-                self._refill(result, int(notice.payload.get("id") or 0))
-            # The standing-rows derivation (GR #2252):
-            # the cycle's candidates do not end at the
-            # notices it was handed — the finishes and
-            # stops the standing rows state derive here,
-            # before the discharge consumption reads the
-            # cycle's outcomes.
-            self._sweep_derived(result)
-            self._dispose_discharge_wakes(result)
-            return result
-
-        return self._transact(cycle)
+        for notice in notices:
+            table = notice.payload.get("table")
+            if table == "surface_observations":
+                # A finished observation landed (GR
+                # #2180): the sweep runs in this
+                # cycle, on the standing state.
+                self._sweep_observed(result)
+                continue
+            if table != "workers":
+                result.no_row += 1
+                continue
+            self._transact(
+                lambda notice=notice: self._refill(
+                    result, int(notice.payload.get("id") or 0)))
+        # The standing-rows derivation (GR #2252):
+        # the cycle's candidates do not end at the
+        # notices it was handed — the finishes and
+        # stops the standing rows state derive here,
+        # before the discharge consumption reads the
+        # cycle's outcomes.
+        self._sweep_derived(result)
+        self._dispose_discharge_wakes(result)
+        return result
 
     # -- the discharge wakes' consumption (GR #1890) --
