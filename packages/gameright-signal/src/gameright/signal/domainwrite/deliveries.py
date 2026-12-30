@@ -66,7 +66,33 @@ the addressed surface's pending set as a
 delivery, the card post the public record of an
 exchange and no longer its channel. The reply's
 address is derived here, from the original row,
-never chosen by the reply's writer."""
+never chosen by the reply's writer.
+
+The address's resolution reads the relation's
+mode (GR #2845, GR #2846): a mode is a
+communication topology, and the routing reads
+the mode, not the relation's existence alone.
+Where the addressed instance stands in a
+relation, the mode governs where the row
+stands. A pseudo-desk instance's only contact
+point is its primary: a delivery addressed to
+it stands at the primary's contact, in the
+primary's form — re-addressed to the primary's
+key where the primary stands as a key, the
+addressed instance carried in the refs under
+the derived ``addressed_to`` key; resolved to
+the primary's desk where the primary names a
+desk, the desk's pending set being the contact.
+A co-orchestrator subject takes the same
+resolution for the routed kind alone — a
+delivery carrying an ask, work for its side,
+which goes through its orchestrator and is
+taken up through it; a delivery carrying no
+ask is communication, and the pair's
+communication is direct, standing as addressed.
+A reply's derived address passes through the
+same resolution, as every derived address
+does."""
 
 import json
 
@@ -159,6 +185,19 @@ _ORIGINAL_SENDER = (
 )
 
 
+#: The relation's read (GR #2845, GR #2846): the
+#: addressed instance's desk-for relation, read
+#: in the write's own transaction beside the
+#: address's resolution — the mode the instance
+#: stands in, and the primary it works for. A
+#: surface standing in no relation reads no row
+#: here, and its address resolves as it has.
+_ADDRESS_RELATION = (
+    "SELECT mode, primary_name FROM surface_relations"
+    " WHERE subject_key = %s"
+)
+
+
 def write_delivery(db, kind: str, summary: str,
                    refs, sender: str | None = None,
                    ask: str | None = None,
@@ -206,6 +245,28 @@ def write_delivery(db, kind: str, summary: str,
     at the crossing's end (GR #2271, slice 4),
     and standing rows written address-less stand
     as history.
+
+    The relation's routing (GR #2845, GR #2846)
+    stands in the same resolution: where the
+    addressed instance stands in a relation, its
+    mode is read in the write's own transaction
+    and governs the row's standing. A
+    pseudo-desk address resolves through its
+    primary — to the primary's key and desk
+    where the primary stands as a key, the
+    addressed instance standing in the refs
+    under the derived ``addressed_to`` key (a
+    derived value, standing over a caller-given
+    value for that key, as the reply's link
+    stands); to the primary's desk alone where
+    the primary names a desk. A co-orchestrator
+    address resolves the same way where the
+    delivery carries an ask — the routed kind —
+    and stands as addressed where it carries
+    none. A routed write whose refs stand in a
+    non-object form refuses whole, as a reply's
+    does: the derived key stands in the refs'
+    object form.
 
     The reply (GR #2271, slice 3) stands where
     reply_to names the delivery being answered:
@@ -302,6 +363,51 @@ def write_delivery(db, kind: str, summary: str,
             "— and this key does not: the write refuses "
             "whole and no row stands")
     desk = resolved[0]
+    relation = db.execute(
+        _ADDRESS_RELATION, (addressee,)).fetchone()
+    if relation is not None:
+        mode, primary_name = relation
+        # The routed kinds (GR #2845, GR #2846):
+        # a pseudo-desk address routes whole, a
+        # co-orchestrator address routes where
+        # the delivery carries an ask — work for
+        # its side — and stands as addressed
+        # where it carries none, the pair's
+        # communication being direct.
+        if mode == "pseudo-desk" or (
+                mode == "co-orchestrator" and ask):
+            primary_row = db.execute(
+                _ADDRESS_RESOLUTION,
+                (primary_name,)).fetchone()
+            if primary_row is not None:
+                # The primary stands as a key: the
+                # row stands at the primary's
+                # contact, in the primary's form —
+                # addressed to the primary, on the
+                # primary's desk, the addressed
+                # instance standing in the refs
+                # under the derived key.
+                if not isinstance(refs, dict):
+                    raise ValueError(
+                        "the routed delivery's refs"
+                        " stand in a non-object form,"
+                        " and the routed address —"
+                        " the addressed instance,"
+                        " under the addressed_to key"
+                        " — stands in the refs'"
+                        " object form: the write"
+                        " refuses whole and no row"
+                        " stands")
+                refs = {**refs, "addressed_to": addressee}
+                addressee = primary_name
+                desk = primary_row[0]
+            else:
+                # The primary names a desk: the
+                # desk's pending set is the
+                # contact, and the row resolves
+                # to it, the address standing as
+                # written.
+                desk = primary_name
     row = db.execute(
         _DELIVERY_WRITE,
         (desk, kind, summary, ask,

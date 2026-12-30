@@ -235,20 +235,33 @@ class ServeRouteDeclarePostgresTests(unittest.TestCase):
 
                 # A delivery addressed to the helper,
                 # written by a house surface through the
-                # standing signed route.
+                # standing signed route. The helper
+                # stands pseudo-desk for the DepthDriver
+                # desk: the write's address resolution
+                # reads the mode (GR #2845) and the row
+                # stands at the primary's contact — on
+                # the primary's desk, the address
+                # standing as written.
                 status, answer = call("POST", "/deliveries", muse, {
                     "summary": "Addressed to the helper", "to": HELPER})
                 self.assertEqual(status, 201, answer)
+                self.assertEqual(answer["desk"], "DepthDriver")
+                self.assertEqual(answer["addressee"], HELPER)
+                addressed_row = answer["id"]
 
-                # Leg 2 — deliveries: its desk's set and
-                # its own, another desk's refused, and
-                # the ack scoped to its reach.
+                # Leg 2 — deliveries: its reads travel
+                # through the primary (GR #2845) — the
+                # desk's set alone, the delivery
+                # addressed to it standing there;
+                # another desk's refused, and the ack
+                # scoped to the desk it works for.
                 status, answer = call(
                     "GET", "/deliveries?desk=DepthDriver", helper)
                 self.assertEqual(status, 200)
                 self.assertEqual(
                     [row["summary"] for row in answer["deliveries"]],
-                    ["For the DepthDriver desk"])
+                    ["For the DepthDriver desk",
+                     "Addressed to the helper"])
                 status, answer = call(
                     "GET", "/deliveries?desk=GameRight", helper)
                 self.assertEqual(status, 403)
@@ -270,6 +283,9 @@ class ServeRouteDeclarePostgresTests(unittest.TestCase):
                 self.assertEqual(answer["marked"], 0)
                 status, answer = call("POST", "/deliveries/ack", helper,
                                       {"ids": [depth_row]})
+                self.assertEqual(answer["marked"], 1)
+                status, answer = call("POST", "/deliveries/ack", helper,
+                                      {"ids": [addressed_row]})
                 self.assertEqual(answer["marked"], 1)
                 status, answer = call("POST", "/deliveries/ack", helper,
                                       {"ids": [game_row], "desk": "GameRight"})

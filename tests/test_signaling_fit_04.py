@@ -80,7 +80,15 @@ class SignalingFit04Tests(SignalingFitFixture):
                             w["GameRight|w-loose"]["cx"])
             self.assertEqual(w["GameRight|w-chain-a"]["door"],
                              "the rename chain")
-            self.assertEqual(w["GameRight|w-chain-a"]["phase"], "prove")
+            # The phase value that stood here (the worker's
+            # stated "prove") was the fold's stated-phase
+            # carriage, retired with the feed life
+            # (GR #2894): the read layer's worker rows state
+            # no phase, and the page derives the phase from
+            # the record's evidence alone. The door facts
+            # above are the specimen's standing half — the
+            # door stands on the worker's row, as the layer
+            # states it (GR #2011).
             self.assertEqual(w["GameRight|w-signal-a"]["door"],
                              "the signal family")
             self.assertIsNone(w["GameRight|w-loose"]["door"])

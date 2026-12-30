@@ -145,6 +145,159 @@ class ExpectedVersionTests(unittest.TestCase):
         self.assertEqual((version, source), (None, "no source"))
 
 
+class RegistryLegTests(unittest.TestCase):
+    """The registry leg (GR #2882): the census and the load
+    exercise, planted. A distribution standing in two trees
+    is refused naming both roots; one root — however many
+    metadata forms stand on it — reads as one place; a load
+    refusing the duplicate fails the leg in the raise's own
+    words; a load unexercised for another reason is stated,
+    not judged; the clean form passes with its count."""
+
+    def test_doubled_census_is_refused_naming_both_roots(self):
+        census = {
+            "gameright-prove": [
+                Path("/status/packages/gameright-prove"),
+                Path("/coupled/packages/gameright-prove"),
+            ]
+        }
+        found = setupinstall.judge_registry(census, (269, None))
+        self.assertEqual(found.status, "FAIL")
+        text = "\n".join(found.lines)
+        self.assertIn("/status/packages/gameright-prove", text)
+        self.assertIn("/coupled/packages/gameright-prove", text)
+        self.assertEqual(found.fields["doubled"], 1)
+        self.assertEqual(found.fields["load"], "doubled")
+
+    def test_a_wheel_record_is_an_artifact_stated_not_refused(self):
+        census = {
+            "gameright-core": [
+                Path("/tree/packages/gameright-core"),
+                Path("/wheelhouse/gameright_core-0.3.9-"
+                     "py3-none-any.whl"),
+            ]
+        }
+        found = setupinstall.judge_registry(census, (269, None))
+        self.assertEqual(found.status, "PASS")
+        text = "\n".join(found.lines)
+        self.assertIn("an artifact record stands at", text)
+        self.assertIn("standing in one place.", text)
+        self.assertEqual(found.fields["doubled"], 0)
+        self.assertEqual(found.fields["artifacts"], 1)
+
+    def test_one_root_reads_as_one_place(self):
+        census = {"gameright-prove": [Path("/tree/packages/gameright-prove")]}
+        found = setupinstall.judge_registry(census, (269, None))
+        self.assertEqual(found.status, "PASS")
+        self.assertIn(
+            "gameright-prove: standing in one place.",
+            "\n".join(found.lines),
+        )
+        self.assertEqual(found.fields["doubled"], 0)
+
+    def test_a_load_refusing_the_duplicate_fails_the_leg(self):
+        census = {"gameright-prove": [Path("/tree/packages/gameright-prove")]}
+        found = setupinstall.judge_registry(
+            census,
+            (None, "ValueError: duplicate command definition: "
+                   "prove baselines"),
+        )
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["load"], "refused-duplicate")
+        self.assertIn(
+            "duplicate command definition: prove baselines",
+            "\n".join(found.lines),
+        )
+
+    def test_an_unexercised_load_is_stated_not_failed(self):
+        census = {"gameright-prove": [Path("/tree/packages/gameright-prove")]}
+        found = setupinstall.judge_registry(
+            census, (None, "ModuleNotFoundError: No module named 'cv2'")
+        )
+        self.assertEqual(found.status, "INFO")
+        self.assertEqual(found.fields["load"], "unexercised")
+        self.assertIn("stated, not", "\n".join(found.lines))
+
+    def test_clean_census_and_load_pass_with_the_count(self):
+        census = {
+            dist: [Path(f"/tree/packages/{dist}")]
+            for dist in setupinstall.suite_dists()
+        }
+        found = setupinstall.judge_registry(census, (269, None))
+        self.assertEqual(found.status, "PASS")
+        self.assertIn("269 commands", "\n".join(found.lines))
+        self.assertEqual(found.fields["commands"], 269)
+
+    def test_a_registry_fail_fails_the_whole_read_back(self):
+        with mock.patch.object(
+            setupinstall, "_installed_versions",
+            return_value=_planted(**{"gameright-core": "0.3.2"}),
+        ), mock.patch.object(
+            setupinstall, "_installed_locations",
+            return_value={
+                "gameright-prove": [Path("/a"), Path("/b")]
+            },
+        ), mock.patch.object(
+            setupinstall, "_load_exercise", return_value=(269, None)
+        ):
+            found = setupinstall.build_install_check(
+                Path("/nonexistent"), expect="0.3.2"
+            )
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["registry_doubled"], 1)
+
+
+class RecordRootTests(unittest.TestCase):
+    """A record's root, read from its own provenance: the
+    direct_url's source, the egg-info's package directory,
+    or the record's own place."""
+
+    class _Dist:
+        def __init__(self, path, place, direct=None):
+            self._path = path
+            self._place = place
+            self._direct = direct
+
+        def read_text(self, name):
+            if name == "direct_url.json" and self._direct:
+                return self._direct
+            raise FileNotFoundError(name)
+
+        def locate_file(self, name):
+            return self._place
+
+    def test_direct_url_names_the_source(self):
+        dist = self._Dist(
+            Path("/venv/gameright_prove-0.3.9.dist-info"),
+            Path("/venv"),
+            direct='{"url": "file:///tree/packages/gameright-prove"}',
+        )
+        self.assertEqual(
+            setupinstall._record_root(dist),
+            Path("/tree/packages/gameright-prove"),
+        )
+
+    def test_egg_info_roots_at_its_package_directory(self):
+        dist = self._Dist(
+            Path("/tree/packages/gameright-prove/src/"
+                 "gameright_prove.egg-info"),
+            Path("/tree/packages/gameright-prove/src"),
+        )
+        self.assertEqual(
+            setupinstall._record_root(dist),
+            Path("/tree/packages/gameright-prove"),
+        )
+
+    def test_a_plain_record_roots_at_its_place(self):
+        dist = self._Dist(
+            Path("/venv/gameright_prove-0.3.9.dist-info"),
+            Path("/venv"),
+        )
+        self.assertEqual(
+            setupinstall._record_root(dist), Path("/venv")
+        )
+
+
 class RouteSurfaceTests(unittest.TestCase):
     """The route's surfaces state the same commands the
     machinery enforces: every PyPI name install the route
