@@ -271,3 +271,43 @@ is read by the act from the board (the PR's named
 cards and their labels), not from layer state — the
 layer gates on green alone, and the act's board read
 carries the rest of the judgment whole.
+
+The condition route (GR #2893) is the route out of
+the noticing derivations, in the same form. The
+conditions family pictures a course's death
+(`died-unexpectedly`), a course's silence past the
+standing hour (`open-course-silence`), and a pull
+request's red standing unread past the standing hour
+(`pr-red-standing`) — and a derivation no actor is
+charged from is a dead end: the route is from the
+database to the thing that needs to act on it, the
+owning desk, through the chain's own trigger form,
+and no leg of it addresses or passes through main.
+The ConditionRouteConsumer stands on the domain
+channel and re-reads the standing routed kinds each
+cycle; for each instance it derives the desk that
+owns the work — a worker's desk from the standing
+workers composition, a pull request's from the
+relations that own its repository — and writes that
+desk a delivery, the chain's standing charge: kind
+`condition.routed`, the condition's own ground as
+its summary, the act it carries stated as its ask,
+and a source key composed from the instance's
+identity, against which the charge dedupes whole —
+one instance, one charge, and a re-standing instance
+(a new since) charged afresh. A worker no record
+assigns to a desk earns no delivery; its instance
+stands counted in the cycle's result, its naming in
+the conditions the layer's record of the defect. The
+route sets no bound of its own: it reads the
+conditions as they derive. Its kind set stands
+declared on the consumer; a kind joins it by its own
+course's declaration, as worker-silent (GR #2778)
+will when its branch lands. The boot recovery's
+courses half is this same derivation read in its
+one-shot form in the recovery's act — after the
+units stand restored, the recovery charges each dead
+course's desk through the route, deduped against the
+standing consumer's charges by the same source key —
+so the machinery never again stands green over dead
+work with no act taken.
