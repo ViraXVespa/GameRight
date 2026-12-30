@@ -68,6 +68,53 @@ class SignalingOwnerDoorTests(SignalingPageFixture):
         self.assertIn("ownerReadSession();", page)
         self.assertIn('AUTH_URL + "/session"', page)
 
+    def test_the_controls_stand_in_the_work_panel(self):
+        page = self._page()
+        # The controls the session unlocks stand in
+        # the Work panel (GR #2817), at its head,
+        # outside the slot the gather re-renders — a
+        # half-typed note survives the panel's own
+        # re-rendering. The door's card carries none
+        # of them: between the popover's open and the
+        # scene, only the owner's name and the
+        # sign-out stand.
+        panel = page.index('id="panel-work"')
+        board = page.index('id="panel-board"')
+        for ident in ('id="ownerpanel"', 'id="notetext"',
+                      'id="notedrop"', 'id="noteslist"',
+                      'id="noteline"'):
+            at = page.index(ident)
+            self.assertLess(panel, at)
+            self.assertLess(at, board)
+        self.assertLess(page.index('id="ownerpanel"'),
+                        page.index('id="tilesslot"'))
+        card = page[page.index('id="ownerpop"'):
+                    page.index("<main")]
+        self.assertIn('id="ownerlogout"', card)
+        self.assertNotIn('id="notetext"', card)
+        self.assertNotIn('id="notedrop"', card)
+        self.assertNotIn('id="noteslist"', card)
+
+    def test_the_sign_out_stands_alone_at_the_door(self):
+        page = self._page()
+        # The sign-out and the drop act stand in
+        # different surfaces of the page — the card
+        # and the panel — so no row, and no glance,
+        # holds both: an accidental logout beside the
+        # button she presses to send a note cannot
+        # stand (GR #2817, her note's own words).
+        card = page[page.index('id="ownerin"'):
+                    page.index('id="ownerpanel"')]
+        self.assertIn('id="ownerlogout"', card)
+        self.assertNotIn('id="notedrop"', card)
+        # The session's showing works both surfaces:
+        # the card's two blocks and the panel's two
+        # blocks follow the one standing.
+        self.assertIn("ownerPanelOut.hidden = !!ownerName;",
+                      page)
+        self.assertIn("ownerPanelIn.hidden = !ownerName;",
+                      page)
+
 
 if __name__ == "__main__":
     import unittest

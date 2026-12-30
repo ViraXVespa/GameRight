@@ -60,11 +60,14 @@ body {
    session's standing shown in the control's own form
    (§6.5's rule: a button names its act, state shows in
    the control's form). Its card stands over the
-   scene's corner in the status card's form, wider, as
-   it carries work: the gate's two sign-in flows, and
-   behind the session the note intake — the note box,
-   its drop act, and her notes read back with their
-   homes and standings. */
+   scene's corner in the status card's form: the gate's
+   two sign-in flows, and behind the session the
+   owner's name with the sign-out standing alone. The
+   note intake — the note box, its drop act, and her
+   notes read back with their homes and standings —
+   stands in the Work panel (GR #2817), under the
+   #ownerpanel rules below; the styles here are the
+   controls' own and apply wherever they stand. */
 .ownerbtn {
   position: fixed; top: 8px; right: 48px; z-index: 6;
   height: 30px; padding: 0 12px; max-width: 46vw;
@@ -112,6 +115,14 @@ body {
 #noteslist .note-text { color: var(--ink); display: block;
   white-space: pre-line; }
 #noteslist .note-home { color: var(--muted); font-size: 12px; }
+/* The owner's section in the Work panel (GR #2817):
+   the note controls at the panel's head, above the
+   work areas, parted from them by the one line — the
+   section is her hand in the panel, the areas below
+   are the record's. Its head is the panel's section
+   head (.tileshead), its rows the controls' own. */
+#ownerpanel { border-bottom: 1px solid var(--line);
+  padding-bottom: 6px; margin-bottom: 2px; }
 /* The scene is the main area (the re-derived §6.3): it takes
    the height the page leaves above the dock — the status
    indicator floats over its top right corner and takes no
