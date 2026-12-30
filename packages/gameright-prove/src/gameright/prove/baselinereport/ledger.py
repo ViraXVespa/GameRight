@@ -129,9 +129,14 @@ def _judge_currency(root: Path) -> tuple[dict, str | None]:
     """(fields, line) — the judging install's currency
     against the tree at root, for the read's RESULT: the
     currency fields every baselines read carries, and —
-    when the judge stands behind the tree — the line that
-    names the verdicts above it the instrument's findings,
-    not the tree's (issue #1761). The judge is this
+    when the judge stands behind the tree, or behind its
+    own repo's line — the line that names the verdicts
+    above it the instrument's findings, not the tree's
+    (issue #1761). Where the tree stands in another repo
+    than the judge's source, the currency is the foreign
+    form (issue #2876): weighed on the judge's own line,
+    its standing head carried as `judge_standing_head`
+    where the weighing read one. The judge is this
     command's own, derived the way the dispatch gate
     derives it; a judge that cannot be named, or whose
     provenance cannot be established, stands `unknown` in
@@ -157,6 +162,23 @@ def _judge_currency(root: Path) -> tuple[dict, str | None]:
             "refresh the install from its source checkout "
             "before weighing them (issue #1761)."
         )
+    elif currency.startswith("foreign-"):
+        standing = _judge_mod.source_standing_head(identity)
+        if standing:
+            fields["judge_standing_head"] = standing
+        if currency == "foreign-stale":
+            line = (
+                f"judge currency: STALE on its own line — "
+                f"the judging install's source stands at "
+                f"{source_head[:8]}, behind its own repo's "
+                f"standing head {standing[:8] if standing else 'unread'}; "
+                f"this tree stands in another repo (its head "
+                f"{tree_head[:8]}), so the verdicts above "
+                "are the instrument's findings, not the "
+                "tree's — refresh the install from its "
+                "source checkout before weighing them "
+                "(issue #1761)."
+            )
     return fields, line
 
 

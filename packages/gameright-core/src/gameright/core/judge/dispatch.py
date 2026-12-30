@@ -33,6 +33,57 @@ def source_head(judge: Judge) -> str | None:
     return out.strip() or None
 
 
+def source_standing_head(judge: Judge) -> str | None:
+    """The standing head of the judge's own repo line, read
+    from the source checkout's remote-tracking refs: the
+    upstream of the branch the checkout stands on where one
+    is configured, else the checkout's ``origin/HEAD``. None
+    when the install records no source, no such ref stands,
+    or the ref cannot be read. The read is a local git read
+    and reaches no network, so its freshness is the
+    checkout's own refresh act's standing: a line stands at
+    its last fetch, and the head read here is named in the
+    verdict's fields wherever the foreign weighing uses it,
+    so the ground is always inspectable."""
+    if judge.source is None:
+        return None
+    for ref in ("@{upstream}^{commit}", "origin/HEAD^{commit}"):
+        code, out = _git(
+            judge.source, "rev-parse", "--verify", "--quiet", ref
+        )
+        if code == 0 and out.strip():
+            return out.strip()
+    return None
+
+
+def _foreign_currency(judge: Judge, head: str) -> str:
+    """The currency of a cross-repo judgment, weighed on the
+    judge's own line (issue #2876): ``foreign-current`` when
+    the source head stands at its own repo's standing head,
+    or ahead of it (the readers are the newer form, as in
+    the same-repo ahead case); ``foreign-stale`` when it
+    stands behind it; ``unknown`` when the standing head
+    cannot be read, or the checkout's line has diverged from
+    its own repo's line — provenance the read cannot
+    establish, named as in the same-repo form."""
+    standing = source_standing_head(judge)
+    if standing is None:
+        return "unknown"
+    if standing == head:
+        return "foreign-current"
+    behind, _ = _git(
+        judge.source, "merge-base", "--is-ancestor", head, standing
+    )
+    if behind == 0:
+        return "foreign-stale"
+    ahead, _ = _git(
+        judge.source, "merge-base", "--is-ancestor", standing, head
+    )
+    if ahead == 0:
+        return "foreign-current"
+    return "unknown"
+
+
 def judge_currency(
     judge: Judge, root: Path
 ) -> tuple[str, str | None, str | None]:
@@ -49,10 +100,19 @@ def judge_currency(
       changed — or may have changed — the readers this judge
       reads the tree's declarations with, so its verdicts are
       the instrument's findings, not the tree's;
+    - ``foreign-current`` / ``foreign-stale`` — the tree
+      stands in another repo than the judge's source (the
+      source head is not a commit in the tree's repository
+      at all), so the tree's history cannot weigh the judge:
+      the currency is weighed on the judge's own line, the
+      source head against its own repo's standing head
+      (``source_standing_head``), current or stale in that
+      form (issue #2876);
     - ``unknown`` — either head cannot be read, or the two
       stand on lines neither contains (a diverged checkout,
-      another repo's tree): provenance the read cannot
-      establish is named, never silently weighed as current.
+      a foreign weighing whose standing head cannot be
+      read): provenance the read cannot establish is named,
+      never silently weighed as current.
     """
     code, out = _git(root, "rev-parse", "--verify", "--quiet", "HEAD")
     tree_head = out.strip() if code == 0 and out.strip() else None
@@ -67,7 +127,18 @@ def judge_currency(
     ahead, _ = _git(root, "merge-base", "--is-ancestor", tree_head, head)
     if ahead == 0:
         return "current", head, tree_head
-    return "unknown", head, tree_head
+    # Neither head contains the other. Where the source head
+    # does not stand as a commit in the tree's repository at
+    # all, the tree stands in another repo — the composition's
+    # chaining step judging a DepthDriver tree with the
+    # GameRight install is the standing case — and the
+    # currency is weighed on the judge's own line. Where it
+    # does stand, the two are diverged lines of one repo:
+    # the standing unknown.
+    code, _ = _git(root, "cat-file", "-e", f"{head}^{{commit}}")
+    if code == 0:
+        return "unknown", head, tree_head
+    return _foreign_currency(judge, head), head, tree_head
 
 
 def is_verdict_command(command) -> bool:
