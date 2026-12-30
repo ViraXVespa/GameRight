@@ -25,6 +25,10 @@ def register_prove(registry: Registry) -> None:
                     "root",
                     help="Tree whose carried deps declaration is judged with the toolsets' manifests (default: the tree the working directory stands in, found by walking up for the nearest deps declaration).",
                 ),
+                Arg(
+                    "stood-down",
+                    help="Programs the run's provisioning derivation stood down (comma-separated, issue #2844): a named program this machine lacks is reported as stood down on the derivation — no suite in the run consumes it — never counted missing. The CI tests job passes the derivation's stood-down set; a local run names none.",
+                ),
             ),
             access="read",
         )
