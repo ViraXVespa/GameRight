@@ -23,7 +23,7 @@ from gameright.core.found import (
 from gameright.core.doclayout import tree_path
 from .constants import ACTIONS, ROADMAP_REL, _Refused
 from .derivation_lines import _derivation_line, _door_axis_line, _row_axis_line
-from .derive import _derive
+from .derive import _derive, _stored_derivation
 from .write_actions import _do_add, _do_set, _load, _require_valid
 from .batch import _do_batch
 from .derive_area import _do_capture
@@ -133,13 +133,18 @@ def _dispatch(root: Path, action: str, opts: dict) -> Found:
         return _do_issues(root, rm, opts)
     if action == "capture":
         return _do_capture(root, rm, opts)
+    if action == "check":
+        # The check never derives (#2843): it is a verdict on
+        # a PR, and under the settled law
+        # (design/decoupling-the-division.md) no verdict on
+        # a PR reads main's generated state — the check sits
+        # on the tree alone, its ground named in its output.
+        return _do_check(root, rm, _stored_derivation(rm))
     # The generation actions derive item state from the board
-    # (#260): list, show, render and check all work on the derived
+    # (#260): list, show and render all work on the derived
     # roadmap when the board reads whole, and on the stored
     # fallback — named as such in the output — when it does not.
     d = _derive(root, rm, opts)
-    if action == "check":
-        return _do_check(root, rm, d)
     if action == "diagnose":
         return _do_diagnose(root, rm, d, (_path, _before, rm), opts)
     if action == "batch":
