@@ -11,7 +11,21 @@ _PANEL_VIEW_PART_0 = (
         # its Jobs' starts and finishes, its claims'
         # taken-ats, its flag stops' stops and clears —
         # and the head is the record's own latest such
-        # movement. A worker shows no sign of life when
+        # movement. The session record's acts stand in
+        # the trace set (GR #2857): the newest
+        # surface_observations moment under the
+        # worker's name — the acts the Surface Monitor
+        # derives from the worker's own session record,
+        # in its own course — so a seat inside a build
+        # span, performing no record act while its
+        # session acts on, reads its last movement at
+        # its session's latest act, not at its last
+        # emission-shaped act. The emission record
+        # stands for claims and finishes; the movement
+        # time is the Monitor's derivation's to state.
+        # A worker no observation stands under gains
+        # nothing from the term and derives as it
+        # always has. A worker shows no sign of life when
         # it stands open, is no desk or Orchestrator root
         # (the assignments table names the roots, and a
         # root's silence is its standing, as the fold's
@@ -69,7 +83,11 @@ WITH movements AS (
                    WHERE q.worker_id = w.id), lower(w.sys_period)),
                COALESCE((
                    SELECT max(i.updated_at) FROM issues i
-                   WHERE i.claimed_by = w.id), lower(w.sys_period))
+                   WHERE i.claimed_by = w.id), lower(w.sys_period)),
+               COALESCE((
+                   SELECT max(o.occurred_at)
+                   FROM surface_observations o
+                   WHERE o.worker = w.name), lower(w.sys_period))
            ) AS last_movement
     FROM workers w
 ),
