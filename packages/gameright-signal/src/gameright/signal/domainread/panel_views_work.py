@@ -84,9 +84,44 @@ LEFT JOIN workers w ON w.id = q.worker_id
 LEFT JOIN issues i ON i.id = q.issue_id""",
     ),
     (
+        # The private sphere widened to the queue's
+        # rows (GR #2942, the Author's ruling 2026-12-30,
+        # design statement 75): a marked course's take
+        # stands in the queue's machinery — the tree is
+        # held, the course runs — and this standing read
+        # presents it anonymized: where a private mark
+        # stands under the row's worker name (the row's
+        # own key to the marks table; a queue row carries
+        # no agent id), the presented name is the constant
+        # 'private-take' (rows stand distinguished by the
+        # presented id, this panel's key) and the path is
+        # withheld — any true path can carry the course
+        # name in its segments, and the machinery reads
+        # the true path from the base table, which stands
+        # unchanged: the sphere governs what the chain
+        # shows, not the layer's own bookkeeping. The
+        # scoping is the name match alone, with its
+        # ground: the take and the mark are one dispatch
+        # act — the row is born in the act that states
+        # the mark, under the marked name itself — so no
+        # pre-mark take stands under a course's own
+        # worker name for the never-retroactive rule to
+        # protect, and a row anonymizes in every state
+        # it carries the worker (taken, spent), for as
+        # long as the mark stands. A prepped row carries
+        # no worker and never anonymizes; an unmarked
+        # row presents exactly as it stands.
         "standing_worktree_entries",
         """CREATE OR REPLACE VIEW standing_worktree_entries AS
-SELECT q.id, q.name, q.path,
+SELECT q.id,
+       CASE WHEN EXISTS (
+           SELECT 1 FROM private_marks pm
+           WHERE pm.name = q.worker)
+           THEN 'private-take' ELSE q.name END AS name,
+       CASE WHEN EXISTS (
+           SELECT 1 FROM private_marks pm
+           WHERE pm.name = q.worker)
+           THEN NULL ELSE q.path END AS path,
        q.repository_id,
        r.owner AS repo_owner, r.name AS repo_name,
        q.preparation, q.state, q.job_id,
@@ -328,8 +363,25 @@ WHERE NOT EXISTS (
         # panels.py), so the rows this view reads
         # in a refresh are the rows that cycle
         # prepared.
+        #
+        # The observed branch's desk join takes the
+        # desks set's form (GR #2929): the desk test
+        # stands computed once per query as the
+        # desks set and the branch joins it, as
+        # standing_workers' resolution does — the
+        # per-row form re-evaluated the test over
+        # the workers table for every observed row.
         "standing_current_workers",
         """CREATE OR REPLACE VIEW standing_current_workers AS
+WITH desks AS MATERIALIZED (
+    SELECT d.id, d.name
+    FROM workers d
+    WHERE d.kind = 'desk'
+       OR EXISTS (SELECT 1 FROM assignments a
+                  WHERE a.root_worker_id = d.id)
+       OR EXISTS (SELECT 1 FROM workers c
+                  WHERE c.parent_id = d.id)
+)
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level, w.desk_id, w.desk_name,
        w.direction_relay_id, w.direction_requested,
@@ -354,13 +406,8 @@ SELECT NULL, so.worker, '', 'open',
        true, so.state, so.current_act, so.current_act_at,
        NULL, NULL, NULL
 FROM presentation_surface_observations so
-JOIN workers d
-  ON (d.kind = 'desk'
-      OR EXISTS (SELECT 1 FROM assignments a
-                 WHERE a.root_worker_id = d.id)
-      OR EXISTS (SELECT 1 FROM workers c
-                 WHERE c.parent_id = d.id))
- AND d.name = CASE so.desk
+JOIN desks d
+  ON d.name = CASE so.desk
      WHEN 'DepthDriver HQ' THEN 'DepthDriver'
      WHEN 'WDB hub' THEN 'WhatDwellsBelow'
      WHEN 'WhatDwellsBelow hub' THEN 'WhatDwellsBelow'

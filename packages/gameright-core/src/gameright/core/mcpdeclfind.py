@@ -43,21 +43,39 @@ def declaration_sources() -> list[tuple[str, Path]]:
     bundling one, core's own bundle first when it carries the
     file, then the providers' in owner order. Several entry
     points from one distribution resolve to the same file and
-    are read once."""
+    are read once.
+
+    The coupled tree's providers stand behind the installed
+    ones (GR #2924): where the running core stands in a coupled
+    source tree, a provider no installed entry point carries
+    anchors its declaration by its module's place in the tree,
+    owned by the distribution name its own pyproject declares.
+    """
     from importlib.metadata import entry_points
 
     from .registry import ENTRY_POINT_GROUP
+    from .registry import pathfind
 
     found: dict[str, tuple[str, Path]] = {}
     own = Path(__file__).resolve().parent / "data" / DECLARATION_NAME
     if own.is_file():
         found[str(own)] = (CORE_OWNER, own)
-    for ep in entry_points(group=ENTRY_POINT_GROUP):
+    installed = list(entry_points(group=ENTRY_POINT_GROUP))
+    for ep in installed:
         path = _anchor_declaration(ep.module)
         if path is None:
             continue
         owner = ep.dist.name if ep.dist is not None else ep.name
         found.setdefault(str(path), (owner, path))
+    tree = pathfind.coupled_tree()
+    if tree is not None:
+        carried = {ep.name for ep in installed}
+        for entry in pathfind.tree_entry_points(tree):
+            if entry.name in carried:
+                continue
+            path = pathfind.declaration_for(entry, DECLARATION_NAME)
+            if path is not None:
+                found.setdefault(str(path), (entry.dist, path))
     return [found[key] for key in sorted(found, key=lambda k: found[k][0])]
 
 

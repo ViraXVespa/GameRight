@@ -372,6 +372,7 @@ def pr_verdict(db, owner: str, name: str, number: int) -> dict:
             "status": run["state"],
             "conclusion": run["conclusion"],
             "started": _started_epoch(run["started_at"]),
+            "completed": _started_epoch(run["updated_at"]),
             "suite": run["suite"],
             "run_id": run["run_id"],
             "carried": run,

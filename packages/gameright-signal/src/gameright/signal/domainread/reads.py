@@ -133,6 +133,38 @@ def read_page_state(db) -> dict:
     }
 
 
+def read_wake_entries(db, consumer: str, after_id: int = 0) -> list[dict]:
+    """One desk's wake set, read as its own query
+    (GR #2928, statement 73): the standing wake
+    entries routed to ``consumer``, open, past the
+    reader's cursor — the set the wake hooks consume,
+    asked for in its own terms instead of composed
+    into the whole standing state and sliced out of
+    it on arrival. The view is the route derivation's
+    own (standing_wake_entries, GR #2201); the read
+    picks the fields the wake form carries — the
+    entry's class, its subject in plain words, the
+    refs it names, its moment — and no other member
+    of the standing state is composed or transferred
+    for this reader."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT id, kind, subject, issue_ref,
+               pull_request_ref, worker_name, refs,
+               entered_at
+        FROM standing_wake_entries
+        WHERE open AND consumer = %s AND id > %s
+        ORDER BY id
+        """,
+        (consumer, after_id),
+    )
+    return [
+        {key: _wire(value) for key, value in row.items()}
+        for row in rows
+    ]
+
+
 def read_generation(db) -> int | None:
     """The standing generation alone: the latest refresh
     record's generation, or None while no composition

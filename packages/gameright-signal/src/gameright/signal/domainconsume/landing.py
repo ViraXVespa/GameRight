@@ -62,9 +62,21 @@ the house's GitHub credentials (the act merges
 through them), on its channels alone. It polls
 nothing: a house with no green PR costs it one
 re-read per wake, answered from the rows standing.
+
+The judging pass also carries GR #2535's lag cure
+(GR #2926): a judged-green row whose settlement
+stands past the read layer's lag bound is re-read
+live once and the board's record landed through the
+write side's guarded upsert before the crank is
+weighed, because a pull request whose landing is the
+last thing that happens to it gets no further verdict
+read to cure it by. The cure degrades to the record's
+own word — a failed live read or a refused landing
+leaves the row exactly as it stood.
 """
 import json
 import subprocess
+import time
 from pathlib import Path
 
 from .. import domainwake
@@ -96,7 +108,7 @@ class LandingConsumer(WakeReread):
     def __init__(self, listener_db, db, *, gameright="gameright",
                  state=None, sink=None, execute=None, verdict=None,
                  checkout_root=None, assign=None, ground=None,
-                 app_key=None, app_id=None):
+                 app_key=None, app_id=None, pull_read=None):
         super().__init__(listener_db, db)
         self.gameright = gameright
         self.state = state
@@ -106,6 +118,7 @@ class LandingConsumer(WakeReread):
             from ..domainread import pr_verdict
             verdict = pr_verdict
         self._verdict_fn = verdict
+        self._pull_read_fn = pull_read
         self._cranked: dict[int, str] = {}
         self.checkout_root = (Path(checkout_root)
                               if checkout_root else None)
@@ -133,8 +146,9 @@ class LandingConsumer(WakeReread):
             " JOIN repositories r ON r.id = p.repository_id"
             " WHERE p.state = 'open' ORDER BY p.id")
         judged = []
+        lagging = []
         for row in rows:
-            self._judge(result, row, judged)
+            self._judge(result, row, judged, lagging)
         # The judging pass is the cycle's only standing
         # transaction: close it before any execution
         # runs. An execution is a subprocess act; left
@@ -143,8 +157,15 @@ class LandingConsumer(WakeReread):
         # one such open transaction dammed the layer's
         # adoption whole (GR #2240).
         self.db.commit()
-        for row, subject, fingerprint in judged:
-            self._crank(result, row, subject, fingerprint)
+        for row, subject, fingerprint, verdict in judged:
+            proceed, fingerprint = self._cure_lag(
+                result, row, subject, fingerprint, verdict)
+            if proceed:
+                self._crank(result, row, subject, fingerprint)
+        for row, subject, verdict in lagging:
+            self._cure_lag(
+                result, row, subject, None, verdict,
+                crank=False)
         return result
 
     # -- the post-merge leg (DD #3131) --
@@ -260,7 +281,7 @@ class LandingConsumer(WakeReread):
             gameright=self.gameright,
             credential=credential)
 
-    def _judge(self, result, row, judged):
+    def _judge(self, result, row, judged, lagging):
         subject = (f"{row['owner']}/{row['name']}"
                    f"#{int(row['number'])}")
         verdict = self._verdict_fn(
@@ -279,8 +300,84 @@ class LandingConsumer(WakeReread):
             sort_keys=True, default=str)
         if self._cranked.get(int(row["id"])) == fingerprint:
             result.deduped += 1
+            # A deduped row is never re-cranked, but
+            # the lag cure still reads it (GR #2926):
+            # a landing by another hand leaves the
+            # fingerprint unchanged, so without this
+            # the row's stale standing could never be
+            # cured while this consumer stands.
+            from ..domainread import state_stale
+            if verdict.get("pr_state") == "open" and \
+                    state_stale(verdict.get("checks") or [],
+                                time.time()):
+                lagging.append((row, subject, verdict))
             return
-        judged.append((row, subject, fingerprint))
+        judged.append((row, subject, fingerprint, verdict))
+
+    def _cure_lag(self, result, row, subject, fingerprint,
+                  verdict, *, crank=True):
+        """GR #2535's lag cure, standing in the cycle
+        (GR #2926): a judged-green row whose settlement
+        stands past the read layer's lag bound is
+        re-read live once and the board's record landed
+        through the write side's guarded upsert, in the
+        cure's own transaction in the execution phase.
+        A row the cured record no longer stands open is
+        counted as cured and never cranked; a row still
+        standing open and green proceeds to the crank on
+        its re-judged fingerprint, where a crank stands
+        for it at all. A failed live read or a refused
+        landing leaves the row exactly as it stood —
+        the cure degrades to the record's own word,
+        never a fabricated one. Returns whether the
+        crank proceeds, and on which fingerprint."""
+        from ..domainread import state_stale
+        if verdict.get("pr_state") != "open":
+            return crank, fingerprint
+        if not state_stale(verdict.get("checks") or [],
+                           time.time()):
+            return crank, fingerprint
+        repo = f"{row['owner']}/{row['name']}"
+        number = int(row["number"])
+        record = self._pull_read(repo, number)
+        if record is None:
+            return crank, fingerprint
+        from ..domainwrite import DomainWriter
+        landed = DomainWriter(self.db).land_derived_pull(
+            repo, number, record, time.time())
+        if not landed:
+            return crank, fingerprint
+        cured = self._verdict_fn(
+            self.db, str(row["owner"]), str(row["name"]),
+            number)
+        if cured.get("pr_state") == "open":
+            if cured.get("state") != "green":
+                if crank:
+                    result.not_green += 1
+                return False, fingerprint
+            if not crank:
+                return False, fingerprint
+            return True, json.dumps(
+                {"head": str(row["head"] or ""),
+                 "checks": cured.get("checks") or []},
+                sort_keys=True, default=str)
+        result.cured.append((
+            subject,
+            f"the row stood open past the lag bound on a "
+            f"settled green verdict; the live record "
+            f"landed it {cured.get('pr_state')}"))
+        return False, fingerprint
+
+    def _pull_read(self, repo, number):
+        """One pull request's record, read live through
+        the standing live route (the host's GitHub
+        access): the record the write side's upsert
+        consumes whole. A failed read answers None —
+        the cure degrades to the record's own word."""
+        if self._pull_read_fn is not None:
+            return self._pull_read_fn(repo, number)
+        from ..github_live import GhCliSource
+        return GhCliSource().pull_for(repo, number)
 
     def _crank(self, result, row, subject, fingerprint):
         answered, outcome = self._execute(

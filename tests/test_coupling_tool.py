@@ -1,17 +1,21 @@
-"""The coupling tool's derived install list (issue #1004).
+"""The coupling tool's derived package set (issue #1004,
+GR #2924).
 
-A consumer's coupling declaration used to carry its install
+A consumer's coupling declaration used to carry its package
 list by hand — a copy of the partner tree's distribution
 set with no staleness signal, so a distribution joining the
 partner broke every coupled consumer's CI at its next run,
 surfacing as a resolution error in the consumer's repo.
-These tests pin the cure's two halves: the setup's install
-list is derived from the partner tree's own declaration
-(the root project's pins read through the pyprojects that
-carry them), and the declared list survives as a check —
-a disagreement is a named line at setup, and where no
-derivation stands the declared list stands with the note
-saying it stands unchecked.
+These tests pin the cure's two halves: the set is derived
+from the partner tree's own declaration (the root project's
+pins read through the pyprojects that carry them), and the
+declared list survives as a check — a disagreement is a
+named line at setup, and where no derivation stands the
+declared list stands with the note saying it stands
+unchecked. The set's consumption form is the path set
+(GR #2924): each package mapped to the source directories
+its own declaration names, printed by the path verb as one
+line a shim consumes verbatim.
 """
 from __future__ import annotations
 
@@ -180,6 +184,52 @@ class ResolvePackagesTests(unittest.TestCase):
         self.assertEqual(packages, carried)
         self.assertEqual(len(notes), 1)
         self.assertIn("stands unchecked", notes[0])
+
+
+def _src_pyproject(name: str) -> str:
+    return (
+        _pyproject(name)
+        + "\n[tool.setuptools.packages.find]\n"
+        + 'where = ["src"]\nnamespaces = true\n'
+    )
+
+
+# The harness's standing shape: the root a pure metapackage
+# (an explicit empty package list), each toolset src-layout.
+PATH_FILES = {
+    "pyproject.toml": _pyproject(
+        "gameright", ["gameright-core==1.0", "gameright-doc==1.0"]
+    )
+    + "\n[tool.setuptools]\npackages = []\n",
+    "packages/gameright-core/pyproject.toml": _src_pyproject("gameright-core"),
+    "packages/gameright-doc/pyproject.toml": _src_pyproject("gameright-doc"),
+}
+
+
+class PathSetTests(unittest.TestCase):
+    def partner(self) -> dict:
+        return {
+            "name": "gameright",
+            "packages": [".", "packages/gameright-core",
+                         "packages/gameright-doc"],
+        }
+
+    def test_the_path_set_is_each_packages_declared_src(self):
+        import os
+
+        with make_tree(PATH_FILES) as root:
+            joined, notes = coupling.path_set(self.partner(), Path(root))
+        expected = os.pathsep.join([
+            str((Path(root) / "packages" / "gameright-core" / "src").resolve()),
+            str((Path(root) / "packages" / "gameright-doc" / "src").resolve()),
+        ])
+        self.assertEqual(joined, expected)
+        self.assertEqual(notes, [])
+
+    def test_the_retired_venv_machinery_is_gone(self):
+        for name in ("_venv_coupled_to", "_venv_python",
+                     "_install_editable", "_write_marker", "MARKER"):
+            self.assertFalse(hasattr(coupling, name), name)
 
 
 if __name__ == "__main__":

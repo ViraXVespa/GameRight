@@ -266,6 +266,23 @@ def baselines_report(
             )
         ]
         lines += wrote or [f"{check}: the re-save wrote {rel}."]
+        if landing_with is not None and allowance is not None:
+            # The landing wrote under a raise pair (the
+            # composition act's carry, GR #2932): name
+            # the pair in the report, so the cycle's
+            # record states what the entries carry —
+            # any growth beyond the landing's recorded
+            # claims stands on its entries as recorded
+            # raises under this pair, for the weekly
+            # consolidation act to judge.
+            lines.append(
+                f"{check}: the derivation wrote under "
+                f"the raise pair ({allowance[0]}; "
+                f"{allowance[1]}) — growth beyond the "
+                "landing's recorded claims stands "
+                "carried on its entries as recorded "
+                "raises under that pair."
+            )
         again, again_counts = _judge_mod.classify(_judge_mod.judge(check, root))
         if again == "unjudged" and _recorded_count(root, rel) == 0:
             # The save banked the baseline to empty (its last

@@ -114,6 +114,57 @@ class DomainHandlerReads:
         if self.path == "/wake" or self.path.startswith("/wake?"):
             self._send_wake()
             return
+        if self.path == "/wake-entries" \
+                or self.path.startswith("/wake-entries?"):
+            # One desk's wake set, read as its own
+            # query (GR #2928, statement 73): the
+            # wake hooks' per-reader route — the
+            # entries routed to the named consumer,
+            # open, past the reader's cursor, in the
+            # wake form's fields. Gated on the
+            # surface's credential, as the composed
+            # document's credentialed leg is: the
+            # wake member was the credentialed
+            # document's one standing external read,
+            # and its set route carries the same gate
+            # in its own form. A read naming no
+            # consumer is refused in plain words —
+            # the set is a desk's, or it is not
+            # this route's to answer.
+            agent = self._agent()
+            if agent is None:
+                self._send(401, {"error": "a credential verifying the declared surface is required"})
+                return
+            query = urllib.parse.parse_qs(
+                urllib.parse.urlparse(self.path).query)
+            consumer = (query.get("consumer") or [""])[0]
+            if not consumer:
+                self._send(400, {
+                    "error": "the wake set read names its "
+                             "consumer — ?consumer=<desk>"
+                             "&after=<cursor>"})
+                return
+            try:
+                after = int((query.get("after") or ["0"])[0])
+            except ValueError:
+                self._send(400, {
+                    "error": "the wake set read's cursor "
+                             "is a wake entry id — "
+                             "?after=<id>"})
+                return
+            try:
+                rows = (
+                    self.__class__._serve.domain
+                    .read_wake_entries(consumer, after))
+            except Exception as exc:
+                self._refuse_layer(exc)
+                return
+            self._send(200, {
+                "wake_entries": rows,
+                "consumer": consumer,
+                "after": after,
+            })
+            return
         if self.path == "/state" or self.path.startswith("/state?"):
             # Two reads (GR #2301). The signaling page's
             # domain-life shape goes to a reader without

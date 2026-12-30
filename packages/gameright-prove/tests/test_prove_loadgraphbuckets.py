@@ -1,5 +1,5 @@
 from provekit import *  # noqa: F401,F403
-from provekit import LoadGraphBucketTestsBase  # noqa: E402,F401
+from provebasekit import LoadGraphBucketTestsBase  # noqa: E402,F401
 
 class LoadGraphBucketTests(LoadGraphBucketTestsBase):
     def test_boot_containment_fails_on_an_outside_citation(self):

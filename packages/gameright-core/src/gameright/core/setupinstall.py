@@ -69,6 +69,17 @@ the raise's own words, and a load that cannot be exercised
 whole for another reason (a provider's third-party
 dependency absent — the deps route's judgement, not this
 one's) is stated as unexercised, never silently passed.
+
+The check's third subject is the path form (GR #2924): where
+no GameRight distribution is installed at all and the running
+core stands in a coupled source tree, there is no install to
+read back, but there is a consumption to judge — the tree's
+own declarations serve the surface by path. The version leg
+then reads the tree's declared version, the registry leg
+exercises the load (which composes through the path form),
+and the lines name the form, the tree, and its HEAD. The
+absent-install FAIL stands only where neither an install nor
+the path form stands.
 """
 from __future__ import annotations
 
@@ -364,12 +375,127 @@ def judge_registry(
     return Found(lines=lines, status="PASS", fields=fields)
 
 
+def _coupled_tree() -> Path | None:
+    """The coupled source tree the running core stands in, or
+    None where no tree stands (registry.pathfind's read). The
+    seam the tests plant."""
+    from .registry.pathfind import coupled_tree
+
+    return coupled_tree()
+
+
+def _tree_distributions(root: Path) -> list[str]:
+    """The distribution names a tree's own declarations name:
+    the root project's, then each ``packages/*/`` project's,
+    read as text in the tree's order."""
+    names: list[str] = []
+    candidates = [root / "pyproject.toml"]
+    packages_dir = root / "packages"
+    if packages_dir.is_dir():
+        candidates += sorted(packages_dir.glob("*/pyproject.toml"))
+    for path in candidates:
+        table = _project_table(path)
+        if table is not None:
+            name = table.get("name")
+            if isinstance(name, str) and name and name not in names:
+                names.append(name)
+    return names
+
+
+def _project_table(path: Path) -> dict | None:
+    """A pyproject's [project] table, read as data."""
+    import tomllib
+
+    if not path.is_file():
+        return None
+    try:
+        with path.open("rb") as fh:
+            data = tomllib.load(fh)
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    project = data.get("project")
+    return project if isinstance(project, dict) else None
+
+
+def _tree_head(root: Path) -> str | None:
+    """A tree's HEAD, named by git — None where it cannot be
+    named (no repository, no git), never fabricated."""
+    import subprocess
+
+    try:
+        run = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    head = run.stdout.strip()
+    return head if run.returncode == 0 and head else None
+
+
+def _path_form_check(root: Path, tree: Path, expect: str | None) -> Found:
+    """The read-back where no distribution is installed and a
+    coupled tree stands (GR #2924): the check's subject is the
+    path form — the tree's declared version is the version leg,
+    and the registry leg exercises the load, which now composes
+    through the path form. The lines name the form, the tree,
+    and its HEAD; the absent-install FAIL stands only where
+    neither an install nor the path form stands."""
+    version = expect or _checkout_version(tree)
+    head = _tree_head(tree)
+    lines = [
+        "No GameRight distribution is installed in this "
+        "environment; a coupled tree stands, so the check's "
+        "subject is the path form, not an install.",
+        f"Coupled tree: {tree}"
+        + (f" at {head}." if head else " (its HEAD could not be named)."),
+    ]
+    if version is not None:
+        lines.append(
+            f"The tree declares version {version}"
+            + (" (named by --expect)." if expect else ".")
+        )
+    for dist in _tree_distributions(tree):
+        lines.append(f"{dist}: served by path from the tree.")
+    registry_found = judge_registry(
+        _installed_locations(), _load_exercise()
+    )
+    lines.extend(registry_found.lines)
+    fields: dict = {
+        "form": "path",
+        "tree": str(tree),
+        "installed": 0,
+    }
+    if head:
+        fields["head"] = head
+    if version is not None:
+        fields["expected"] = version
+    for key, value in registry_found.fields.items():
+        fields[f"registry_{key}"] = value
+    if registry_found.status == "FAIL":
+        status = "FAIL"
+    elif version is None or registry_found.status == "INFO":
+        status = "INFO"
+    else:
+        status = "PASS"
+    return Found(lines=lines, status=status, fields=fields)
+
+
 def build_install_check(root: Path, expect: str | None = None) -> Found:
     """The read-back over this environment: resolve the
     expected version, read the installed distributions back,
-    and judge the two against each other."""
+    and judge the two against each other. Where no
+    distribution is installed and a coupled tree stands, the
+    path form is the subject instead (GR #2924)."""
+    installed = _installed_versions()
+    if not any(version is not None for version in installed.values()):
+        tree = _coupled_tree()
+        if tree is not None:
+            return _path_form_check(root, tree, expect)
     expected, source = expected_version(root, expect)
-    found = judge(_installed_versions(), expected)
+    found = judge(installed, expected)
     registry_found = judge_registry(
         _installed_locations(), _load_exercise()
     )

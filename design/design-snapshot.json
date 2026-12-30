@@ -2598,7 +2598,7 @@
           "pillar": "P1",
           "manual": "landed in the pre-issue-tracking build-out (0.1.0); its state is certified by the shipped packages and the changelog, not by an issue",
           "status": "done",
-          "want": "Every command is defined once in its toolset; core discovers toolsets through the gameright.commands entry point and never imports one."
+          "want": "Every command is defined once in its toolset; core discovers toolsets through the gameright.commands entry point and never requires one."
         },
         {
           "id": "contract-kit",
@@ -5579,6 +5579,160 @@
       "author": "the GR #2852 build seat",
       "supersedes_id": null,
       "created_at": "2026-12-30T01:23:39.194363-05:00"
+    },
+    {
+      "id": 63,
+      "piece": "design/design-database.md",
+      "kind": "declaration",
+      "body": "The design database's standing benefit, declared by the Author (2026-12-30 13:41 CST, her words): \"Now, the real benefit of having the design db in the PostgreSQL db, is that you can have workers subscribe to NOTIFY events if the design for the area they are working on changes mid-work.\" In the declaration's terms: a worker subscribes to NOTIFY events on changes to the design for the area it is working on, mid-work; a settlement landing on that area reaches the seats building on the superseded form while they build. The type case it kills stands in the house's record (AGENTS.md, 2026-12-27): the Q2 settlement stood on GR #1724's face while the corpus carried the journal generation's forms, and the house spent a night building and deliberating against the documents' version, including re-putting the settled question twice. The seat's act on receipt is part of this design: re-read the changed piece and reconcile the in-flight work against it — the verified-invalidation rule's positive twin (a settlement landing mid-work stops work built on the superseded form, in motion or not). Standing at the declaration: designed, not standing — the design schema carries no trigger and no channel (verified 2026-12-30: zero triggers on the design schema; the touchers Census's five NOTIFY channels are the signal system's). The capability's build stands filed under GR #2750's remainder.",
+      "standing": "standing",
+      "source": "the Author, main chat 2026-12-30 13:41 CST",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T14:56:21.763171-05:00"
+    },
+    {
+      "id": 64,
+      "piece": "design/design-database.md",
+      "kind": "declaration",
+      "body": "The area keying for design-change NOTIFY (statement 63's subscription), ruled by the Author (2026-12-30 13:42 CST, her words): \"Door/job and code-map row should functionally be the same thing.\" The subscription's area key is therefore the one identity — door/job, which is the code-map row — not two candidate keys: a single identity with two faces, the routing address and the map's row. Wherever the system treats door/job and code-map row as separate keys that can disagree — a jobs map entry without its code-map row, a code-map row whose terrain no door/job names — is the defect form this ruling names; the design-NOTIFY build (GR #2910) prices the standing corpus for that drift in its first act and files any divergence in the act. GR #2856's seam (the doc door's jobs map carrying no design-database entry though its systems record names the design database as a system) stands as the species' standing specimen, its cure priced against this ruling.",
+      "standing": "standing",
+      "source": "the Author, main chat 2026-12-30 13:42 CST",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T15:00:11.632424-05:00"
+    },
+    {
+      "id": 65,
+      "piece": "design/signal-resource-monitor.md",
+      "kind": "declaration",
+      "body": "The queue's default motion is forward (the Author, 2026-12-30: \"Shouldn't that queue work on a 'work is not happening, start the next job' principal?\" — \"principal\" as transmitted, read principle; carried by main as the ruling it is). When work is not happening, the queue starts the next job. Every standing state of the form lane idle + a queued job unstarted is a defect state, in one of two cures: the system's own cycle starts the next eligible job, or the hold that prevents it announces itself to the job's owner in the announcing form — the ground named, the owner charged. Silence is not a third state. The principle governs this resource queue system as one design over both its entries (gpu and heavy-cpu) and, until a cutover is commissioned, the live laptop-named generation that carries the work in its place. Filed as DepthDriver #3173, whose face carries the crossing's standing state and the taxonomy census priced from the live generation's records.",
+      "standing": "standing",
+      "source": "DepthDriver#3173",
+      "author": "Muse (DepthDriver desk seat dd-3173-queue-forward)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T15:00:55.122108-05:00"
+    },
+    {
+      "id": 66,
+      "piece": "design/signal-resource-monitor.md",
+      "kind": "settlement",
+      "body": "The hold taxonomy, settled with the principle (DepthDriver #3173). A hold standing between a queued job and its start is one of three: a safety hold — a predecessor's failure genuinely bars the successor; it keeps gating, and the cycle announces it to the job's owner (the ground named, the owner charged) in the cycle that finds it standing. A sequencing hold — ordering only; the queue evaluates and releases it in its own cycle, no agent act in its path. A relic — a condition whose ground no longer stands; it dissolves in the cycle, the dissolution recorded on the entry's record. One priced gap stands outside the three: a predecessor dispatched without its dispatch identity readable — the failure neither proved nor the ground proved gone; the cycle announces it and never releases it, never silent. Supersession: the release-is-an-agent-act semantics of the live generation's feeder (DD #2394 / #2864) stands superseded where it conflicts — release remains an agent act only where the safety form names it; sequencing releases are the cycle's own act, and relics dissolve in the cycle. The live generation's protocol statement is restated to name this record as the design's home; the hold forms' carriage into this generic system is the cutover's act, commissioned separately, not built under DD #3173.",
+      "standing": "standing",
+      "source": "DepthDriver#3173",
+      "author": "Muse (DepthDriver desk seat dd-3173-queue-forward)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T15:01:03.162987-05:00"
+    },
+    {
+      "id": 67,
+      "piece": "design/coupling.md",
+      "kind": "declaration",
+      "body": "The idea is that one pull from main on DD should also pull in the GameRight repo. I dunno where all of your extra steps and a venv came into this.",
+      "standing": "standing",
+      "source": "the Author, main chat 2026-12-30 14:20 CST, carried by the GameRight desk in the act",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T15:34:29.564641-05:00"
+    },
+    {
+      "id": 68,
+      "piece": "design/coupling.md",
+      "kind": "declaration",
+      "body": "Another part of this setup's concept is that DD workers should be able to fix GR issues they encounter in place (within the GR repo nested within the DD repo) so they can get those freebies when they arise.",
+      "standing": "standing",
+      "source": "the Author, main chat 2026-12-30 14:24 CST, carried by the GameRight desk in the act",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T15:34:43.912075-05:00"
+    },
+    {
+      "id": 69,
+      "piece": "design/design-database.md",
+      "kind": "declaration",
+      "body": "An append or whatever should trigger a lightweight D(ocument) worker to fold everything in where it belongs... Then you can easily tune its protocols to make it as lightweight as possible for that work while still producing the desired results.",
+      "standing": "standing",
+      "source": "the Author, main chat 2026-12-30 14:48 CST, carried by the GameRight desk in the act",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T15:50:39.266741-05:00"
+    },
+    {
+      "id": 70,
+      "piece": "design/design-database.md",
+      "kind": "declaration",
+      "body": "Yup. Then workers working on the areas affected by a design change can get updated by the original row and then optionally opt in to a notification when the consolidation worker completes if the new row may affect their work.",
+      "standing": "standing",
+      "source": "the Author, main chat 2026-12-30 14:52 CST, carried by the GameRight desk in the act",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T15:56:53.665433-05:00"
+    },
+    {
+      "id": 71,
+      "piece": "design/coupling.md",
+      "kind": "settlement",
+      "body": "The coupled consumption needs no install. Priced whole on GR #2919 (GameRight's side 8234196546, scope-corrected 8234227607; DepthDriver's side 8234397973): the consumption takes an import path and an entry point — both standing in path form today — and one load-bearing metadata read, the registry's entry-point discovery, whose path-form equivalent is a build reading the entry-point declarations from the coupled tree's own pyprojects and loading by path. The version naming is answered from the tree's own declarations, not from dist metadata. The prescribed venv with its editable installs, the refresh apparatus, and the hand refresh acts retire as the install's upkeep; the published form's weight in the pricing was zero (the Author, 2026-12-30 14:42 CST). GR #2918 stands dissolved on this settlement; the path-form discovery build carries the form forward.",
+      "standing": "standing",
+      "source": "GR #2919's completed pricing (both desks' faces, 2026-12-30), carried by the GameRight desk in the act",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T16:01:17.683322-05:00"
+    },
+    {
+      "id": 72,
+      "piece": "design/signal-pieces-surface-monitor.md",
+      "kind": "declaration",
+      "body": "Also, 99.9999999999% of db reads/writes should take less than 1s.",
+      "standing": "standing",
+      "source": "the Author, main chat 2026-12-30 15:00 CST, carried by the GameRight desk in the act",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T16:10:27.251562-05:00"
+    },
+    {
+      "id": 73,
+      "piece": "design/signal-consumption-wake-and-reread.md",
+      "kind": "declaration",
+      "body": "Stop reading everything when you need a set of data. That's not how dbs work at all.",
+      "standing": "standing",
+      "source": "the Author, main chat 2026-12-30 15:13 CST, carried by the GameRight desk in the act",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T16:17:28.460311-05:00"
+    },
+    {
+      "id": 74,
+      "piece": "design/signal-consumption-wake-and-reread.md",
+      "kind": "declaration",
+      "body": "Rule the trio one route — emit stands. (the Author, 2026-12-30 16:06 CST, verbatim.) One publication route to the serve stands: signal emit, the route the layer's design has named since GR #2820. signal publish and signal observe consolidate into it and retire as separate commands; the consolidation is mechanics under GR #2935, proceeding with the census's other overlap groups in the same build.",
+      "standing": "standing",
+      "source": "the Author's ruling on the command census's carried question, 2026-12-30 (GR #2931's group 17; the build is GR #2935)",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T17:10:44.113800-05:00"
+    },
+    {
+      "id": 75,
+      "piece": "design/signal-pieces-surface-monitor.md",
+      "kind": "declaration",
+      "body": "Widen the sphere — anonymize a marked course's take in the queue's rows. (the Author, 2026-12-30 16:15 CST, verbatim.) The private sphere (GR #2793) covers the dispatch tree's take: a marked course's take in the worktree queue's rows is anonymized — the take stands in the queue's machinery carrying no name that identifies the marked course — while an unmarked course's take stands normally. The layer's internal record is unchanged: the sphere governs what the chain shows, not the layer's own bookkeeping. The build stands filed as GR #2942; acceptance in the exercise's own form (a marked course beside an unmarked control, the queue's rows read back).",
+      "standing": "standing",
+      "source": "the Author's ruling on GR #2793's open scope question, 2026-12-30 (the build is GR #2942)",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T17:25:00.039503-05:00"
+    },
+    {
+      "id": 76,
+      "piece": "design/core-platform.md",
+      "kind": "declaration",
+      "body": "Core should never require any other packages... That's how packages work... (the Author, 2026-12-30 16:20 CST, verbatim.) The law is the dependency direction: gameright-core requires no other package — every other package may require core, never the reverse. The guarded federation form governs under it: a deferred, guarded import of a toolset's module, which degrades in plain words with the toolset absent and leaves core standing whole, is the federation seam, not a requirement. gameright-signal's charter restates to the law (core never requires signal), and the status packet's deferred, guarded import of signal's statusread stands as the seam it is. The charters' and corpus's absolute form (never imports) is superseded by this statement wherever it stands.",
+      "standing": "standing",
+      "source": "the Author's ruling on GR #2937's charter question, 2026-12-30",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T17:29:52.086613-05:00"
     }
   ]
 }

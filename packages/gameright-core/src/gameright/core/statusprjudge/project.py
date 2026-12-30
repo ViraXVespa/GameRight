@@ -84,6 +84,7 @@ def _project_runs(
                 "status": str(run.get("status") or ""),
                 "conclusion": run.get("conclusion"),
                 "started": _parse_ts(run.get("started_at")),
+                "completed": _parse_ts(run.get("completed_at")),
                 "head_sha": run_head,
                 "run_id": run.get("id"),
                 "suite": suite_id,

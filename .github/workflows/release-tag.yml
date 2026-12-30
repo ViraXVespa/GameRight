@@ -48,6 +48,18 @@ jobs:
           done
           git rev-parse --verify --quiet "$MERGE_SHA^1^{commit}" >/dev/null
           echo "First parent of $MERGE_SHA is present."
+      # GR #2924: the check below consumes the checkout by
+      # path (no install stands), so the registry composes
+      # every tree provider in this bare interpreter — which
+      # therefore carries the registry's load-time dependency
+      # itself: pyyaml, gameright-doc's facts reader's import,
+      # the one module the registrars need at load time
+      # (measured at the cure: with it, the whole registry
+      # composes; without it, the load refuses in plain
+      # words). A provider gaining a load-time dependency
+      # restates this step in its own landing.
+      - name: Install the registry's load-time dependency
+        run: python3 -m pip install pyyaml
       - name: Detect the release and place its tag
         env:
           MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}

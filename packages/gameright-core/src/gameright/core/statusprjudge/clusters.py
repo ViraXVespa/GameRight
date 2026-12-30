@@ -10,12 +10,53 @@ def _failing(fact: dict) -> bool:
     return _settled(fact) and fact["conclusion"] not in GREEN_CONCLUSIONS
 
 
+def _superseded(fact: dict, facts: list[dict]) -> bool:
+    """Whether a completed run's standing is
+    displaced by a successor (GR #2923): a run of
+    the same name that started after this run's
+    completion. The successor speaks for the
+    name from its start, whatever it settles to —
+    the completed run it succeeds no longer stands
+    as the name's word. Runs that started before
+    this run completed are concurrent, not
+    successive — two events off one push, issue
+    #865's case — and displace nothing; a candidate
+    whose start stands at the completion's own
+    instant shows no succession either (the cured
+    record's shape, GR #2593, normalizes a fact's
+    stamps to one instant, so equality is that
+    shape's ordinary standing, and #865's dominance
+    holds over it). A run
+    carrying no readable completion, or a candidate
+    successor carrying no readable start, displaces
+    and is displaced by nothing on that leg: a
+    stamp the read cannot carry sorts as no stamp,
+    as it does everywhere in this derivation."""
+    if not _settled(fact):
+        return False
+    completed = fact.get("completed")
+    if completed is None:
+        return False
+    for other in facts:
+        if other is fact or other["name"] != fact["name"]:
+            continue
+        started = other.get("started")
+        if started is not None and started > completed:
+            return True
+    return False
+
+
 def _judge_clusters(
     facts: list[dict],
 ) -> tuple[list[dict], list[dict]]:
     """(kept runs, contests) over one read's facts.
 
-    The kept set is chosen per name in two steps.
+    A completed run superseded by a successor — a
+    run of the same name that started after its
+    completion (GR #2923) — drops before any
+    clustering: its successor represents it, so it
+    is no loss and no contest. What remains is
+    chosen per name in two steps.
     Within one check suite, the newest cluster rules
     as it always has: every run standing at the
     suite's latest ``started_at`` for that name, so a
@@ -34,6 +75,9 @@ def _judge_clusters(
     before; an unsettled suite beside a failure is
     judged beside it, so the head reads as a wait,
     never green over either."""
+    facts = [
+        fact for fact in facts if not _superseded(fact, facts)
+    ]
     by_name: dict[str, list[dict]] = {}
     for fact in facts:
         by_name.setdefault(fact["name"], []).append(fact)

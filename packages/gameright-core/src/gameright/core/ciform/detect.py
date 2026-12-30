@@ -75,7 +75,7 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
         problems.append(
             f"{COUPLING_REL}'s gameright partner declares no "
             "name, so the coupled CI form cannot name the "
-            "partner its install step binds the checkout path "
+            "partner its path step binds the checkout path "
             "to (issue #1004)."
         )
     slug = _repository_slug(url) if isinstance(url, str) else None
@@ -92,7 +92,7 @@ def _read_coupling(root: Path) -> tuple[CoupledForm | None, list[str]]:
             f"partner, but the tree carries no {COUPLING_TOOL_REL} "
             "— the coupling pattern has every coupled tree "
             "carry its coupling tool, and the coupled CI form "
-            "installs through it."
+            "couples through it."
         )
     python = DEFAULT_PYTHON
     ci_table = data.get("ci")

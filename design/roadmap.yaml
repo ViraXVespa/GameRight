@@ -15,7 +15,7 @@ items:
     pillar: P1
     manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified by the shipped packages and the changelog, not by an issue
     status: done
-    want: Every command is defined once in its toolset; core discovers toolsets through the gameright.commands entry point and never imports one.
+    want: Every command is defined once in its toolset; core discovers toolsets through the gameright.commands entry point and never requires one.
   - id: contract-kit
     title: 'Contract kit: RESULT grammar, stdout budgets'
     pillar: P1

@@ -53,8 +53,8 @@ class CoupledForm:
     (issue #826);
     ``python`` the interpreter version the jobs run;
     ``partner_name`` the partner's declared name — the
-    name the install step binds its checkout path to, so
-    a setup pass runs against the one partner it names
+    name the path step binds its checkout path to, so
+    a coupling pass runs against the one partner it names
     and speaks only about that tree (issue #1004).
     """
 
@@ -104,7 +104,7 @@ def _package_dist(entry: object, partner_name: str) -> str:
     the partner itself, and its distribution carries the
     partner's declared name. The root entry stated by
     its path alone would name ``.`` — a distribution no
-    install carries, so a version report standing on it
+    tree carries under that name, so a version report standing on it
     names nothing (issue #849).
     """
     path = str(entry).rstrip("/")

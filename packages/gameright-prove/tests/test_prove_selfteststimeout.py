@@ -1,5 +1,5 @@
 from provekit import *  # noqa: F401,F403
-from provekit import SelftestsTestsBase  # noqa: E402,F401
+from provebasekit import SelftestsTestsBase  # noqa: E402,F401
 
 class SelftestsTests(SelftestsTestsBase):
     def test_declaration_overrules_the_dispatcher_exclusion(self):

@@ -26,6 +26,7 @@ from .reads import (
     read_panel,  # noqa: F401
     read_series,  # noqa: F401
     read_state,  # noqa: F401
+    read_wake_entries,  # noqa: F401
 )
 from .refresh import (
     PresentationRefresher,  # noqa: F401
