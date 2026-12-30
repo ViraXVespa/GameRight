@@ -1,5 +1,5 @@
 from provekit import *  # noqa: F401,F403
-from provekit import LoadGraphStatusTruthTestsBase  # noqa: E402,F401
+from provebasekit import LoadGraphStatusTruthTestsBase  # noqa: E402,F401
 
 class LoadGraphStatusTruthTests(LoadGraphStatusTruthTestsBase):
     def test_dated_but_placeholder_entry_does_not_flag(self):
