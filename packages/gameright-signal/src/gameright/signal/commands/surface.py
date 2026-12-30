@@ -62,6 +62,17 @@ def surface_setup_cmd(ctx) -> tuple[str, dict]:
                 f"{surface} stands enrolled, working as {relation.get('mode', '')}"
                 f" for {relation.get('primary', '')} — its desk-for relation"
                 " stands in the registry as data.")
+        # The credential bundle (GR #2464): the
+        # supply the Author ruled part of any surface
+        # install, drawn after the sign-in — and after
+        # the self-declaration where one stands, since
+        # the declaration is what stands the row the
+        # receipt's presentation verifies against. A
+        # serve that refuses it fails the setup loudly:
+        # a store left unprovisioned is a sign-in that
+        # dies at its first refresh, which is the
+        # defect this act exists to close.
+        lines += surfacesetup.provision(path, config)
     except (ValueError, RuntimeError, cred.CredentialProblem) as exc:
         return _fail(ctx, str(exc))
     fields = {"ok": True, "surface": surface, "credential": config["credential"],

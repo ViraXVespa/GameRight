@@ -20,6 +20,9 @@ class DomainHandlerWrites:
         if self.path == "/surfaces/declare":
             self._post_surface_declare()
             return
+        if self.path == "/surfaces/credential-bundle":
+            self._post_surface_credential_bundle()
+            return
         if self.path == "/deliveries":
             self._post_delivery_write()
             return

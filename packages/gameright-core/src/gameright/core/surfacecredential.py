@@ -8,6 +8,12 @@ every request carries the declared surface in
 github-device surface also carries its own verifier in
 ``X-GameRight-Verifier``. This lives in core
 because core's claims read presents it too.
+
+A github-device configuration may also carry the App's
+``client_secret``, provisioned by the serve at enrolment
+(GR #2464): the refresh grant sends it when it stands,
+because GitHub's endpoint refuses this App's refresh
+without it.
 """
 from __future__ import annotations
 
@@ -112,6 +118,21 @@ def validate(config: dict) -> dict:
         raise CredentialProblem("the surface configuration names no serve_url")
     if config["credential"] == GITHUB_DEVICE and not config.get("client_id"):
         raise CredentialProblem("github-device needs the gameright-signal App's client_id")
+    if "client_secret" in config:
+        # The App's client secret, provisioned by the
+        # serve at enrolment (GR #2464): it stands in
+        # the configuration so the refresh grant can
+        # send it. Only the device leg can spend it —
+        # the cloud leg holds no store and no refresh —
+        # so a cloud configuration carrying one is
+        # written wrongly, and is refused in plain
+        # words rather than carried silently.
+        if config["credential"] != GITHUB_DEVICE:
+            raise CredentialProblem(
+                "a client_secret stands only on a github-device configuration:"
+                " the cloud-oidc method holds no store for it to sustain")
+        if not str(config.get("client_secret") or "").strip():
+            raise CredentialProblem("the configuration's client_secret stands empty")
     return config
 
 
@@ -242,9 +263,18 @@ def _github_token(path: Path, config: dict, opener=None, clock=time.time) -> str
         if not record.get("refresh_token"):
             raise CredentialProblem(
                 f"{config['surface']}'s sign-in expired: run `gameright signal surface-setup`")
-        answer = _post_form(ACCESS_TOKEN_URL, {
-            "client_id": config["client_id"], "grant_type": "refresh_token",
-            "refresh_token": record["refresh_token"]}, opener)
+        grant = {"client_id": config["client_id"], "grant_type": "refresh_token",
+                 "refresh_token": record["refresh_token"]}
+        if config.get("client_secret"):
+            # The refresh grant carries the App's
+            # secret when the store stands provisioned
+            # (GR #2464): GitHub's endpoint refuses the
+            # grant for this App without it — the refusal
+            # that killed every enrolment at its first
+            # refresh. A store not yet provisioned sends
+            # the grant's old form, as it always has.
+            grant["client_secret"] = config["client_secret"]
+        answer = _post_form(ACCESS_TOKEN_URL, grant, opener)
         return _keep(path, answer, clock())
     finally:
         lock.unlink(missing_ok=True)
