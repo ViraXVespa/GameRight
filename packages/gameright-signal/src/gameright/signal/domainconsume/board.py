@@ -233,21 +233,31 @@ class BoardRouter(WakeReread):
     # -- the cycle --
 
     def _act(self, notices, dead):
+        # The grain is the notice (GR #2867): each
+        # notice's routing runs in its own transaction,
+        # so a cycle resting mid-batch holds no lock
+        # past the notice it stands on. The refusal a
+        # notice earns is recorded against the pass's
+        # result inside its transaction's span, exactly
+        # as the pass-long form recorded it.
         result = RouteResult(dead_letters=list(dead))
+        for notice in notices:
+            self._transact(
+                lambda notice=notice: self._route(result, notice))
+        return result
 
-        def cycle():
-            for notice in notices:
-                try:
-                    if notice.channel == CLAIMS:
-                        self._route_claim(result, notice)
-                    elif notice.payload.get("table") == "issues":
-                        self._route_issue(result, notice)
-                    elif notice.payload.get("table") == "pull_requests":
-                        self._route_pull_request(result, notice)
-                    else:
-                        result.no_row += 1
-                except BoardRouteRefused as refusal:
-                    result.refusals.append(str(refusal))
-            return result
-
-        return self._transact(cycle)
+    def _route(self, result, notice):
+        """One notice's routing, in its own transaction:
+        the class the notice names, dispatched; a
+        refused route recorded, not raised."""
+        try:
+            if notice.channel == CLAIMS:
+                self._route_claim(result, notice)
+            elif notice.payload.get("table") == "issues":
+                self._route_issue(result, notice)
+            elif notice.payload.get("table") == "pull_requests":
+                self._route_pull_request(result, notice)
+            else:
+                result.no_row += 1
+        except BoardRouteRefused as refusal:
+            result.refusals.append(str(refusal))

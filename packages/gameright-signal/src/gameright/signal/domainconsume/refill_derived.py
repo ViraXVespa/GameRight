@@ -102,14 +102,28 @@ class RefillDerived:
         the stops. A candidate whose outcome already
         stands is the standing record's, and the sweep
         passes it (the draw's own dedupe is the second
-        read of the same fact)."""
-        for row in self._derived_finishes():
+        read of the same fact). Each candidate's draw
+        runs in its own transaction (GR #2867): the
+        enumerations commit before the draws they
+        feed, and each entry re-reads its row and its
+        outcome's standing at its act, so the grain
+        states nothing the standing rows no longer
+        state."""
+        finishes = self._derived_finishes()
+        self.db.commit()
+        for row in finishes:
             worker_id = int(row["id"])
             source_key = (
                 f"refill:{worker_id}:{self._closed_span(worker_id)}")
             if self._outcome_standing(source_key):
                 continue
             result.derived += 1
-            self._refill(result, worker_id)
-        for match in self._derived_stops():
-            self._refill_derived_stop(result, match)
+            self._transact(
+                lambda worker_id=worker_id:
+                self._refill(result, worker_id))
+        stops = self._derived_stops()
+        self.db.commit()
+        for match in stops:
+            self._transact(
+                lambda match=match:
+                self._refill_derived_stop(result, match))
