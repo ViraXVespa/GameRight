@@ -25,21 +25,36 @@ from __future__ import annotations
   wake retries. Its firing scope stands adopted whole
   (GR #1498): a pass that matched nothing records
   nothing.
+
+  A condition's config is judged as it is read
+  (GR #2045, the judge in ``triggerconfig`` — the
+  same judge the write side's arming act refuses
+  by): a config standing malformed in the table is
+  refused per row, in plain words — a
+  ``trigger_fires`` row naming the defect, the
+  refusal stamped on the row's config in the fired
+  stamp's own form so it stands once per config
+  standing — and the pass continues over the
+  remaining rows. Before that build a malformed
+  config was a dead pass (a watch naming no panel
+  raised out of the evaluation and failed the whole
+  cycle, every condition behind it blocked) or a
+  silent unarming (a field its view does not carry
+  read as no standing, forever, stated nowhere).
 """
 import json
 from dataclasses import dataclass, field
+from .. import triggerconfig
 from .notices import BoardRouteRefused, DOMAIN, WakeReread
 from .results import WiringResult
 
 
 #: A watch's panel: the standing view it reads, the
 #: columns its natural key names, and the base table
-#: whose sys_period versions the standing.
-_WATCH_PANELS = {
-    "issues": ("standing_issues", "issues"),
-    "pull_requests": ("standing_pull_requests", "pull_requests"),
-    "workers": ("standing_workers", "workers"),
-}
+#: whose sys_period versions the standing. The map
+#: stands in triggerconfig, where the arming act's
+#: judge reads it too — one map, both sides.
+_WATCH_PANELS = triggerconfig.PANELS
 
 
 class WiringConsumer(WakeReread):
@@ -54,6 +69,9 @@ class WiringConsumer(WakeReread):
     announces). A trigger row carrying no watch is not
     this consumer's — the triggers table serves other
     machinery too — and stands skipped, never an error.
+    A row carrying a watch stands judged: a malformed
+    one is refused in plain words, per row, and never
+    takes the pass down with it.
     """
 
     CHANNELS = (DOMAIN,)
@@ -117,18 +135,74 @@ class WiringConsumer(WakeReread):
         result.fired.append(name)
         return int(row_id["id"])
 
+    def _refuse(self, result, trigger, defect):
+        """Refuse one malformed condition, in plain
+        words, per row (GR #2045): the failure stands
+        as a ``trigger_fires`` row carrying the defect,
+        and the refusal is stamped on the row's config
+        under the config standing's fingerprint — so
+        the refusal stands once per config standing, a
+        changed config is judged afresh, and no wake
+        re-records a refusal already standing. The
+        pass continues; this row's condition simply
+        does not stand armed."""
+        config = trigger["config"] or {}
+        if not isinstance(config, dict):
+            config = {}  # the refusal's stamp stands on an
+            # emptied config; the defect's own words in the
+            # failure row are the malformed value's record
+        fingerprint = triggerconfig.standing_fingerprint(config)
+        standing = (config.get("refused") or {}).get("config")
+        if standing == fingerprint:
+            return  # this standing already stands refused,
+            # in plain words, on its own row
+        name = trigger["name"]
+        try:
+            self.db.execute("SAVEPOINT wiring_refuse")
+            self.db.execute(
+                "INSERT INTO trigger_fires (trigger_id, error)"
+                " VALUES (%s, %s)",
+                (trigger["id"], defect),
+            )
+            refused_config = dict(config)
+            refused_config["refused"] = {
+                "config": fingerprint, "defect": defect}
+            self.db.execute(
+                "UPDATE triggers SET config = %s WHERE id = %s",
+                (json.dumps(refused_config, sort_keys=True),
+                 trigger["id"]),
+            )
+            self.db.execute("RELEASE SAVEPOINT wiring_refuse")
+        except Exception as exc:
+            self.db.execute("ROLLBACK TO SAVEPOINT wiring_refuse")
+            self.db.execute("RELEASE SAVEPOINT wiring_refuse")
+            defect = f"{defect} (the refusal itself failed: {exc})"
+        result.failures.append((name, defect))
+
     def _evaluate(self, result, trigger):
         config = trigger["config"] or {}
+        if not isinstance(config, dict):
+            self._refuse(result, trigger,
+                          triggerconfig.judge_config(config))
+            return
         watch = config.get("watch")
         if not watch:
             return  # not this consumer's row; it stands
             # skipped, never an error
+        defect = triggerconfig.judge_config(config)
+        if defect is not None:
+            self._refuse(result, trigger, defect)
+            return
         found, _table = self._watched_row(watch)
         if found is None:
             return  # the watched row does not stand;
             # the condition cannot stand met
         row, version = found
         field = str(watch.get("field") or "")
+        defect = triggerconfig.judge_watch(watch, fields=set(row))
+        if defect is not None:
+            self._refuse(result, trigger, defect)
+            return
         if row.get(field) != watch.get("equals"):
             return  # the standing is not the watched one
         fired = (config.get("fired") or {}).get("version")

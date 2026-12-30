@@ -76,6 +76,36 @@ standing never fires twice. A failed firing is a
 stamp left unwritten so a later wake retries; a pass
 that matched nothing records nothing.
 
+A condition stands on its row through the arming act
+(GR #2045): the write side's `trigger_arm`, reached as
+`gameright signal trigger-arm`, states the config on
+the named row in one transaction, its notice waking
+the consumer like any write's. The config is judged
+before anything is written, by the one judge
+(`triggerconfig` — the same judge the consumer
+refuses by), the watch's field judged against the
+standing view's own columns: a malformed config is
+refused in plain words and no row is written. A
+re-arming that restates the standing watch and
+delivery keeps the row's fired standing; a changed
+watch or delivery states a new condition, its stamps
+fallen. The consumer judges as it reads: a config
+standing malformed in the table is refused per row in
+plain words — a `trigger_fires` row naming the
+defect, the refusal stamped on the row's config under
+the config standing's fingerprint so it stands once
+per standing — and the pass continues over the
+remaining rows; no malformed config stands as a dead
+pass or a silent unarming. The triggers table serves
+two machineries, and the distinction stands stated:
+the producers' rows (their receipts — name, success
+stamp, failure rows) carry no watch and are not this
+consumer's, while the condition rows are; a producer
+row's empty config is its standing form, not an
+unarming. With no watch named, `trigger-arm` is the
+armed state's read: every row's condition or bare
+standing, one line each.
+
 The seat-refill loop (GR #1826) closes the path the
 three consumers left open — from a worker's finish to
 the refill of its seat, which until this build stood
