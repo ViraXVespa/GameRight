@@ -309,3 +309,42 @@ _TABLES_PART_3 = (
         "twin": False,
     },
 )
+
+
+_TABLES_PART_8 = (
+    {
+        # The private sphere's marks (GR #2793): one
+        # row per name a dispatch marked private, in
+        # the dispatch's own act — the worker name the
+        # dispatch emits under, and the seat's agent id
+        # where its started record states it, the two
+        # names the ingestion paths key differently
+        # standing as two rows of one mark (one
+        # marked_at, one stating desk). The row carries
+        # no content of the session: a name, a moment,
+        # a desk — the minimum the paths' checks read.
+        # Every landing point reads this table before
+        # it lands a worker's standing (the write side's
+        # worker events, the Monitor sink's movements),
+        # and the read layer's composed standings
+        # exclude a name whose mark stands at or before
+        # its earliest evidence — the mark governs what
+        # enters from the marked dispatch forward, and
+        # a name whose evidence predates its mark is
+        # pre-mark history the mark does not reach. No
+        # twin stands beside it: a mark is a standing
+        # record that does not change once written —
+        # there is no unmark act; a dispatch that
+        # should not have been private is a new
+        # dispatch, not a retraction.
+        "name": "private_marks",
+        "columns": (
+            ("id", _IDENTITY),
+            ("name", "TEXT NOT NULL UNIQUE"),
+            ("marked_at", "TIMESTAMPTZ NOT NULL"),
+            ("desk", "TEXT NOT NULL DEFAULT ''"),
+        ),
+        "constraints": (),
+        "twin": False,
+    },
+)

@@ -67,6 +67,8 @@ def derive_emission(record, now: float, adapter: "RuntimeAdapter | None" = None)
             phase=record.get("phase", "") or "",
             door=record.get("door", "") or "",
             readonly=bool(record.get("readonly")),
+            agent_id=record.get("agent_id", "") or "",
+            private=bool(record.get("private")),
         )
         if kind == "finished":
             return record.get("desk", ""), adapter.report_finished(

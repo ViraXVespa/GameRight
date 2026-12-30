@@ -230,7 +230,49 @@ Read when: signal — The pieces: the Surface Monitor's store shapes, the Muse d
   movement past the bound with its course open.
   Each population is named against its leg; no
   leg's read is inherited from another's
-  write-down. The
+  write-down. Beside every leg stands the one
+  designed exception (GR #2793): a session a
+  dispatch marks private does not stand in the
+  layer at all — no worker row, no movement, no
+  count in any figure or extent. An unnamed row
+  is not privacy: a privately-run session standing
+  as an unnamed worker row still leaks its
+  existence and its timing, so the exception
+  excludes the standing itself, at every
+  ingestion path. The mark is the dispatch's own
+  act, set in the dispatch act itself: the
+  dispatch states the private standing on its
+  started record (the worker record's `private`,
+  in the read-only standing's form), and the
+  reported path's writer records the mark in the
+  layer's own marks table (`private_marks`) under
+  every name the record states — the worker name
+  the dispatch emits under, and the seat's agent
+  id where the record states it, the two names
+  the paths key differently — landing nothing
+  else for it. Each path then honors the mark at
+  its own landing point, reading the one home:
+  the write side's worker events and the
+  launcher's terminal write check the name before
+  they land; the Monitor's two legs check it at
+  their one landing point, the domain sink, on
+  the connection the sink already holds — the
+  filesystem leg's movements and the runtime
+  leg's terminal closures refused by the same
+  read, each proved at its own path; and the
+  serve's composed standings exclude a name whose
+  mark stands at or before its earliest
+  observation, in their own form beside the
+  landing points' checks. The mark is never
+  inferred from content and never retroactive:
+  it governs what enters from the marked dispatch
+  forward, each path honors it from the moment
+  the mark stands in the layer, and a name whose
+  evidence predates its mark is pre-mark history
+  the mark does not reach. There is no unmark
+  act: a dispatch that should not have been
+  private is a new dispatch, not a retraction.
+  The
   transcript layout this piece carried before —
   `agent-<agent_id>/sessions/<session_id>.jsonl`, one
   transcript per session — was the previous runtime

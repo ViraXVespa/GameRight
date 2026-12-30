@@ -49,6 +49,22 @@ stamp; the stamp keys on the observation's own
 name, and joining the two names is a spawn-record
 fact outside this sink.
 
+The sink is also the private sphere's check for both
+of the Monitor's legs (GR #2793): a movement whose
+worker name — the agent id the filesystem leg derives
+over and the runtime leg joins on — stands under a
+private mark in the layer (``privatemarks``) lands
+nothing here: no observation row, no worker row stood
+up, no liveness stamp. Both legs land through this
+one sink, so the check at this point is each leg's
+own: the filesystem leg's activity and the runtime
+leg's terminal closure are refused by the same read,
+each proved at its own path. The check reads the
+marks on the sink's own connection, in the landing's
+transaction, and stands on driver connections only —
+a unit double has no layer behind it, as the
+connection naming below states for its own act.
+
 ``build_monitor`` stands the Monitor up over the
 Muse surface's standing store for a deployment
 runner: the agents folder the current runtime writes
@@ -122,6 +138,24 @@ class DomainSurfaceSink:
         self._db = None
         self.db = db
 
+    def _marked(self, worker: str) -> bool:
+        """The private sphere's check at this leg's
+        landing point (GR #2793): whether a private mark
+        stands on the movement's worker name — the agent
+        id both of the Monitor's legs key on — read on
+        the connection this sink already holds, ahead of
+        the landing, in the landing's own transaction.
+        The check stands on driver connections only, in
+        the naming's form below: a unit double has no
+        layer standing behind it, so no mark can stand
+        against it and nothing can land in one."""
+        from .domainconn import is_driver_connection
+        from .privatemarks import is_marked
+
+        if not is_driver_connection(self._db):
+            return False
+        return is_marked(self._db, worker)
+
     @property
     def db(self):
         return self._db
@@ -154,7 +188,11 @@ class DomainSurfaceSink:
     def append(self, event) -> bool:
         """Land one derived movement. Returns True where
         the row stands new, False where its source key
-        already stood (the movement landed before)."""
+        already stood (the movement landed before), and
+        False where a private mark stands on the worker
+        (GR #2793: the movement does not stand at all —
+        no observation row, no worker row stood up, no
+        liveness stamp)."""
         kind = _KIND_BY_TYPE.get(str(event.type))
         if kind is None:
             raise ValueError(
@@ -164,6 +202,8 @@ class DomainSurfaceSink:
                 f"screen")
         refs = event.refs or {}
         worker = str(event.worker or "")
+        if worker and self._marked(worker):
+            return False
         occurred = float(event.occurred_at)
         try:
             cursor = self.db.execute(

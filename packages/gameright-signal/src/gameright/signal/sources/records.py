@@ -133,6 +133,26 @@ class WorkerRecord:
     # read-only worker's findings is a separate dispatch and
     # carries no such standing.
     readonly: bool = False
+    # The worker's agent id (#2793): the runtime's own id
+    # for the seat, where the dispatch states it — the id
+    # the Surface Monitor's legs key on, stated on the
+    # started record so the layer's records can join the
+    # two names the paths key differently. An empty id
+    # states nothing.
+    agent_id: str = ""
+    # The worker's private standing (#2793): the dispatch's
+    # own mark, stated by the dispatching desk on the
+    # started emission — the session does not stand in the
+    # layer at all: no row, no movement, no count in any
+    # figure or extent. The runtime adapter carries the
+    # standing into the started event's refs, and the write
+    # side records the mark in the layer (private_marks)
+    # under every name the record states, landing nothing
+    # else for it; every ingestion path honors the mark
+    # from the moment it stands. Never inferred from
+    # content, never retroactive: the mark governs what
+    # enters from the marked dispatch forward.
+    private: bool = False
 
     def record_dict(self) -> dict:
         return asdict(self)

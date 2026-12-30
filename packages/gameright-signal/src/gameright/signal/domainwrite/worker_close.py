@@ -208,6 +208,17 @@ class WorkerCloseWrites:
                 "death without it records nothing true")
 
         def act() -> list[str]:
+            # The private sphere's gate (GR #2793): a
+            # name a private mark stands on takes no
+            # terminal write either — the launcher's
+            # exit for a marked seat lands nothing, as
+            # every worker landing under the mark lands
+            # nothing. The check reads inside the act's
+            # own transaction, as the event gate's does.
+            from ..privatemarks import is_marked
+
+            if is_marked(self.db, name):
+                return []
             # The row as it stands before this act's
             # ensure (GR #2135): whether it stood, and
             # the item it carries — the finish's
