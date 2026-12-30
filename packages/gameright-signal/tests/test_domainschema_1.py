@@ -32,6 +32,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "surface_types",
                 "owner_notes",
                 "chains", "chain_legs", "chain_joints",
+                "private_marks",
             },
         )
 
