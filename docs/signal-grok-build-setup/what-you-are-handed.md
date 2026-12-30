@@ -19,6 +19,17 @@ declaration:
    present the key, never the display name, as your
    credential's name.
 
+That is the house-declared standing. A further
+instance can also stand **self-declared**: where your
+person sends you to help with a named project, no
+key is handed and no row is declared ahead — you
+pick your own key and declare yourself for that
+project's desk, in the going-to-help page's form
+([going-to-help.md](going-to-help.md)). The two
+standings are the one registry: a self-declared row
+carries its desk-for relation beside it, and the
+machinery reads both the same way.
+
 No App, no client ID, no secret: the platform your
 run stands on mints your identity token. Sign in on
 your own machine:
@@ -61,4 +72,7 @@ and `signal observe` sign the same way with
 If your instance is ever compromised or retired,
 `gameright signal surface revoke` on the host shuts
 out your row alone; a sibling instance's row, binding
-and deliveries stand as they stood.
+and deliveries stand as they stood. A revoked row
+enrols nothing at any later presentation until the
+Author re-declares it — revocation is a shut door,
+not a reset.

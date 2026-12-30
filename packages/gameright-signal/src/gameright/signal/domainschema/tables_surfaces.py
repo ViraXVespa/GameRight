@@ -180,6 +180,15 @@ _TABLES_PART_4 = (
             ("repos", "TEXT[] NOT NULL DEFAULT '{}'"),
             ("enrolled_at", "TIMESTAMPTZ"),
             ("confirmed_at", "TIMESTAMPTZ"),
+            # The revocation stamp (GR #2795): a
+            # revoked row enrols nothing at any
+            # presentation until a host re-declaration
+            # clears the stamp — revocation told apart
+            # from never-enrolled, so the act holds
+            # against the revoked surface's own next
+            # presentation. Configure clears it with
+            # the binding it resets.
+            ("revoked_at", "TIMESTAMPTZ"),
             ("uptake_bundle_at", "TIMESTAMPTZ"),
             ("uptake_cadence", "TEXT NOT NULL DEFAULT ''"),
             ("host", "TEXT"),
@@ -193,6 +202,35 @@ _TABLES_PART_4 = (
             " AND cardinality(repos) > 0)"
             " OR (shape = 'persona' AND host IS NOT NULL))",
             "CHECK ((shape = 'persona') = (host IS NOT NULL))",
+        ),
+        "twin": False,
+    },
+    {
+        # The desk-for relation (GR #2795): one row
+        # per instance standing in a working-as mode
+        # — the relational configuration the routing
+        # reads beside the registry's desk field. The
+        # subject is the instance's registry key; the
+        # mode is the mode it stands in (pseudo-desk
+        # for another surface, co-orchestrator beside
+        # a paired primary); the primary names what it
+        # works for — a desk name, or a standing
+        # surface key, which resolves to that surface's
+        # desk at read. The relation is configuration:
+        # it stands across revocation, and routes
+        # nothing while its subject stands unenrolled.
+        # Its subject reference joins deferred in its
+        # own tail fragment, in the presence-guarded
+        # form the address fragment set.
+        "name": "surface_relations",
+        "columns": (
+            ("subject_key", "TEXT PRIMARY KEY"),
+            ("mode", "TEXT NOT NULL"),
+            ("primary_name", "TEXT NOT NULL"),
+            ("declared_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": (
+            "CHECK (mode IN ('pseudo-desk', 'co-orchestrator'))",
         ),
         "twin": False,
     },

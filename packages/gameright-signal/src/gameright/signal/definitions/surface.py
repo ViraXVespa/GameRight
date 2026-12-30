@@ -8,7 +8,7 @@ from .standup import _cmd
 def _register_7(registry: Registry) -> None:
     registry.register(_cmd(
         "surface-setup",
-        "Set up this machine's surface: declare its key, sign in with its credential method, and generate its verifier; enrolment completes at its first verified presentation. With no --surface, list the surfaces.",
+        "Set up this machine's surface: declare its key, sign in with its credential method, and generate its verifier; enrolment completes at its first verified presentation. With --declare-for, a helper instance declares itself: the sign-in is its presentation, and the serve stands its registry row and its desk-for relation in the same act. With no --surface, list the surfaces.",
         "surface_setup_cmd",
         args=(
             Arg("surface", help="The surface key: muse, grok-cli, grok-build or grok-bot."),
@@ -16,6 +16,10 @@ def _register_7(registry: Registry) -> None:
             Arg("client-id", help="Client ID of the gameright-signal GitHub App (github-device)."),
             Arg("credential", help="Credential method for a surface added to the layer: github-device | cloud-oidc."),
             Arg("out", help="Configuration path (default: ~/.config/gameright/surfaces/<surface>.json)."),
+            Arg("declare-for", help="Self-declaration (issue #2795): the primary this instance works for — a desk name, or a standing surface's key. Names the desk-for relation the serve records beside the new row."),
+            Arg("declare-type", help="Self-declaration: the surface type this instance stands as (its kind — grok-build, grok-bot, ...); the type supplies the row's shape, desk binding and credential form."),
+            Arg("mode", help="Self-declaration: the mode this instance works in — pseudo-desk | co-orchestrator."),
+            Arg("display-name", help="Self-declaration: the name the instance is known by, carried on its row beside its key."),
         ), access="write", posture=stand_down(
         "The signal surface-setup surface", "its surface configuration and sign-in"),
     ))
