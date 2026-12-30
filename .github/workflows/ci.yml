@@ -2094,6 +2094,14 @@ jobs:
       # never as missing, so a run opening this chain
       # without a Godot consumer does not fail on the
       # dep no running suite consumes.
+      # GR #2924: the deps proof below consumes the checkout
+      # by path in this interpreter, which therefore carries
+      # the registry's load-time dependency itself (pyyaml —
+      # the one module the tree's registrars need at load
+      # time) before the proof composes the registry.
+      - name: Install the registry's load-time dependency (deps)
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
+        run: python3 -m pip install pyyaml
       - name: Prove the declared deps are present
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
         run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps --stood-down "${{ steps.condgate.outputs.stood_down }}"

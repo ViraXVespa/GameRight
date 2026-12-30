@@ -109,6 +109,21 @@ class CoupledTreeTests(unittest.TestCase):
         registrar(registry)
         self.assertEqual(registry.ids, ["fake.thing"])
 
+    def test_a_missing_load_time_dep_refuses_in_plain_words(self) -> None:
+        fake = self.root / "packages" / "gameright-fake"
+        _write(
+            fake / "src" / "fakeprov.py",
+            "import no_such_module_anywhere_2924\n"
+            "def register(registry):\n    pass\n",
+        )
+        entry = pathfind.tree_entry_points(self.root)[0]
+        with self.assertRaises(ModuleNotFoundError) as caught:
+            pathfind.load_tree_registrar(entry)
+        text = str(caught.exception)
+        self.assertIn("no_such_module_anywhere_2924", text)
+        self.assertIn("gameright-fake", text)
+        self.assertIn("by path", text)
+
     def test_declaration_for_reads_the_trees_bundled_data(self) -> None:
         fake = self.root / "packages" / "gameright-fake"
         _write(fake / "src" / "fakeprov" / "data" / "providers.toml", "x = 1\n")
@@ -167,6 +182,22 @@ class MergeTests(unittest.TestCase):
         pathfind.coupled_tree = lambda: None
         self._plant_installed([])
         self.assertEqual(model._provider_registrars(), [])
+
+    def test_a_register_walk_missing_a_module_refuses_plainly(self) -> None:
+        def broken_registrar(registry: FakeRegistry) -> None:
+            raise ModuleNotFoundError(
+                "No module named 'no_such_module_anywhere_2924'",
+                name="no_such_module_anywhere_2924",
+            )
+
+        pathfind.coupled_tree = lambda: None
+        self._plant_installed([_FakeEntryPoint("fake", broken_registrar)])
+        (registrar,) = model._provider_registrars()
+        with self.assertRaises(ModuleNotFoundError) as caught:
+            registrar(FakeRegistry())
+        text = str(caught.exception)
+        self.assertIn("no_such_module_anywhere_2924", text)
+        self.assertIn("provider fake", text)
 
 
 if __name__ == "__main__":

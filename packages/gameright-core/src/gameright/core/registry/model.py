@@ -134,6 +134,34 @@ class Context:
 ENTRY_POINT_GROUP = "gameright.commands"
 
 
+def _guarded(name: str, registrar):
+    """A provider registrar wrapped so a module its register
+    walk cannot import refuses the composition in plain words
+    (GR #2924): the missing module named, the provider named,
+    the remedy stated — where a bare interpreter consuming
+    the surface (an install, or a tree by path) meets the
+    refusal as a sentence instead of a traceback out of the
+    provider's own definition modules. The refusal still
+    propagates: the surface never silently shrinks."""
+
+    def register(registry):
+        try:
+            return registrar(registry)
+        except ModuleNotFoundError as exc:
+            raise ModuleNotFoundError(
+                f"provider {name}'s register walk cannot load "
+                f"in this interpreter: no module named "
+                f"{exc.name!r}. The interpreter consuming the "
+                "surface carries the providers' load-time "
+                "dependencies itself — install the missing "
+                "module, or the declared dependencies "
+                "(gameright prove deps judges them), and the "
+                "composition stands whole."
+            ) from exc
+
+    return register
+
+
 def _provider_registrars() -> list:
     """Every discovered provider's ``register`` callable, in name order.
 
@@ -155,7 +183,7 @@ def _provider_registrars() -> list:
     providers = sorted(
         entry_points(group=ENTRY_POINT_GROUP), key=lambda ep: ep.name
     )
-    registrars = [ep.load() for ep in providers]
+    registrars = [_guarded(ep.name, ep.load()) for ep in providers]
     from . import pathfind
 
     tree = pathfind.coupled_tree()
@@ -163,7 +191,9 @@ def _provider_registrars() -> list:
         carried = {ep.name for ep in providers}
         for entry in pathfind.tree_entry_points(tree):
             if entry.name not in carried:
-                registrars.append(pathfind.load_tree_registrar(entry))
+                registrars.append(
+                    _guarded(entry.name, pathfind.load_tree_registrar(entry))
+                )
     return registrars
 
 
