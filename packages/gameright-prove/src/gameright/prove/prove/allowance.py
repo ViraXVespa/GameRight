@@ -82,6 +82,7 @@ from ..messagescan import (
 from ..floorcheck import floor_check
 from ..wordban import WORD_BAN_CONFIG, WordClass, load_config, word_ban
 from ..facadegraph import facade_graph
+from .wordbanform import verdict_body
 
 
 def _emit(ctx, found: Found) -> tuple[str, dict]:
@@ -185,9 +186,12 @@ def floor_check_cmd(ctx) -> tuple[str, dict]:
 
 
 def word_ban_cmd(ctx) -> tuple[str, dict]:
-    return _emit(
-        ctx, word_ban(_root(ctx), getattr(ctx.args, "config", None))
-    )
+    found = word_ban(_root(ctx), getattr(ctx.args, "config", None))
+    # The served body is the verdict form (GR #2725); --all
+    # serves the whole census, as it always has.
+    if not bool(getattr(ctx.args, "all", False)):
+        found = verdict_body(found)
+    return _emit(ctx, found)
 
 
 def facade_graph_cmd(ctx) -> tuple[str, dict]:
