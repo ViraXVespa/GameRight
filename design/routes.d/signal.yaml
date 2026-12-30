@@ -41,6 +41,7 @@ jobs:
   setup-shipped-surface: design/signal-setup-shipped-surface.md
   shadow-discipline: design/signal-shadow-discipline.md
   surface-registration: design/signal-surface-registration.md
+  surface-activity: design/signal-surface-activity.md
   surface-adapter: design/signal-surface-adapter.md
   surface-auth: design/signal-surface-auth.md
   surface-instances: design/signal-surface-instances.md
