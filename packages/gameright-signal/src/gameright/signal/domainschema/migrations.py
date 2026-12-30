@@ -298,6 +298,8 @@ _INDEXES: tuple[str, ...] = (
     " ON host_samples(host, at)",
     "CREATE INDEX IF NOT EXISTS serve_access_surface_route_at"
     " ON serve_access(surface, route, at)",
+    "CREATE INDEX IF NOT EXISTS surface_enrolments_surface_at"
+    " ON surface_enrolments(surface, at)",
     "CREATE INDEX IF NOT EXISTS trigger_fires_trigger"
     " ON trigger_fires(trigger_id, fired_at)",
     "CREATE INDEX IF NOT EXISTS reconciler_corrections_kind"

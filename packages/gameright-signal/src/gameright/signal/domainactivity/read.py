@@ -16,6 +16,13 @@ for a surface; it derives nothing itself, so the
 read a desk takes and any panel the serve composes
 from the same view cannot disagree about a
 surface's footprint.
+
+The enrolment standing rides the same read
+(GR #2851): per surface, the latest derived row of
+``standing_surface_enrolments`` — the standing, the
+moment its primary record carries, and the source
+it derived from — carried in the read's
+``enrolments`` member, keyed by surface.
 """
 
 _COLUMNS = (
@@ -75,5 +82,18 @@ def read_activity(db) -> dict:
             " FROM standing_surface_activity"
             " ORDER BY surface, instance, route").fetchall()
     ]
+    enrolments = {
+        row[0]: {
+            "surface": row[0],
+            "standing": row[1],
+            "at": row[2],
+            "source": row[3],
+        }
+        for row in db.execute(
+            "SELECT surface, standing, at, source"
+            " FROM standing_surface_enrolments"
+            " ORDER BY surface").fetchall()
+    }
     now = db.execute("SELECT now()").fetchone()[0]
-    return {"surfaces": surfaces, "rows": rows, "now": now}
+    return {"surfaces": surfaces, "rows": rows,
+            "enrolments": enrolments, "now": now}

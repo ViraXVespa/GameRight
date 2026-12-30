@@ -101,6 +101,51 @@ One row per (surface, instance, route), carrying:
   bounded above by roughly 8,000 rows a day at
   standing rates).
 
+## The enrolment standing (GR #2851)
+
+Each surface's block carries its enrolment standing
+beside the footprint: the derived standing, the
+moment its primary record carries, and the source
+it derived from — from `surface_enrolments`, the
+append-only record the enrolment derivation keeps
+(`domainenrolment`, in the Surface Monitor's
+derivation form), read through
+`standing_surface_enrolments`, the record's
+current-standing view.
+
+The derivation's legs match the places the
+enrolment's moments stand as primary records. The
+registry leg is stamped by the registry's own acts
+— a first verified presentation's enrolment, a
+claims enrolment, a persona's enrolment at its
+host's presentation, a revocation — in the act's
+own statement, at the stamp's own moment; a
+baseline pass carries the standing rows' moments
+into the record for the surfaces enrolled before
+the stamps landed. The store leg derives from a
+surface store's standings on the host where the
+store stands — the credential record's write moment
+(the last issuance) and the standing token's expiry,
+read for those standings alone, never a token
+value: a write moment not yet derived lands as
+renewed at the write moment, and a standing expiry
+the derivation's moment has passed lands as expired
+at the expiry. Its standing caller is the
+deployment's Monitor cycle, on each host where a
+store stands.
+
+A cloud surface's store leg stands unobserved in
+this read — its tokens are minted per request and
+no store stands on any host the derivation reads —
+stated as a named silence, never a zero and never a
+guess. And a moment no primary record carries
+derives nothing: the enrolment moments of
+2026-12-28/29 that stood in no record (the store
+overwritten, the layer's row unmoved) stand as the
+record's stated boundary, filed as GR #2853 — from
+this record's landing forward, no enrolment moment
+of a surface the legs reach stands unrecorded.
+
 ## The instance grain
 
 An act attributed to a persona stands under its

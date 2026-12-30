@@ -176,4 +176,20 @@ LEFT JOIN acts a
   ON a.surface = i.surface AND a.instance = i.instance
  AND a.route = r.route""",
     ),
+    (
+        # The enrolment standing (GR #2851): per
+        # surface, the latest derived row in
+        # surface_enrolments — its standing, the
+        # moment the primary record carries, and the
+        # source it derived from. The record itself
+        # is the derivation's home; this view is only
+        # its current-standing read, as the activity
+        # view is the footprint's.
+        "standing_surface_enrolments",
+        """CREATE OR REPLACE VIEW standing_surface_enrolments AS
+SELECT DISTINCT ON (surface)
+       surface, standing, at, source
+FROM surface_enrolments
+ORDER BY surface, at DESC, id DESC""",
+    ),
 )
