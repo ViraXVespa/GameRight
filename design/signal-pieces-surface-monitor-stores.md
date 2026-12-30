@@ -327,3 +327,82 @@ stores themselves.
    slot over the write-ahead log, is the mechanism,
    adopted then, with its WAL-retention monitoring.
    It is not carried speculatively now.
+
+## The layer's members, named (design-coverage census, 2026-12-29)
+
+The schema's designed members stand named here —
+the tables and standing views a builder of these
+stores reads for, each with its derivation in the
+layer's own form. The census found three tables and
+sixteen standing views named nowhere in the corpus;
+they stand here as the designed members they are.
+
+**Tables.**
+
+- **deployment_cycle_standings** — the deployment
+  updater's per-cycle standing record: one row the
+  cycle writes as it runs (its result, and the
+  failure's standing since when it fails), from
+  which the layer's readers price deployment health.
+- **pull_request_files** — the per-file record
+  under `pull_requests`: a pull request's changed
+  paths as a delivery stated them, keyed by pull
+  request and path; the landing and composition
+  reads walk it, and a delivery carrying no file
+  list writes none.
+- **schema_standings** — the layer's own record of
+  which schema form stands applied: one row the
+  schema's apply writes and the deployment's
+  schema-adopt reads back before its work counts.
+
+**Standing views.** Every standing read is a view
+over the record; these are the family's members.
+
+- **standing_state** — the serve's composed
+  standing read: the prepared panels gathered into
+  the one state document (each panel's rows as
+  JSON, in their standing order) from which the
+  credentialed /state answer and the signal page's
+  document derive.
+- **standing_worker_movements** — the Monitor's
+  movement read: each worker's last movement,
+  derived as the greatest of the moments the record
+  carries for it — its own row's birth, its Jobs'
+  starts and finishes, its claims, its flag stops,
+  and its pull requests' updates — the derivation
+  the standing workers and the reaper read from.
+- **issue_claim** — the claim standing computed at
+  read: an issue's holder, from the issue row's own
+  claim fields, never a second store; the board
+  derivation joins it.
+- **standing_corrections** — the reconciler's
+  corrections as standing rows, over
+  `reconciler_corrections`.
+- **standing_doors** — the door axis: the doors the
+  standing workers state, with their desks, their
+  standing and parked workers, their open Jobs, and
+  their assignments' caps.
+- **standing_figures** — the figures: each flag's
+  standing count over the sanitized texts' flags.
+- **standing_flag_stops** — the flag stops with
+  their workers' names and each stop's open
+  standing, from its cleared moment.
+- **standing_pull_requests** — the pull requests
+  with their repos' names, over `pull_requests`.
+- **standing_relations** — the assignments as
+  relations: their roots, repos, and doors.
+- **standing_relay_entries** — the direction
+  relays with their senders' and targets' names.
+- **standing_resource_entries** — the resource
+  queues' entries with their workers' names and
+  their issues' numbers.
+- **standing_triggers** — the triggers with their
+  last successes and their failed-fire counts.
+- **standing_wake_entries** — the wake entries with
+  their subjects resolved against the issues they
+  name.
+- **standing_work_records** — the Jobs as work
+  records: their workers' names and the items they
+  stand on, finished and open alike.
+- **standing_worktree_entries** — the worktree
+  queue's entries with their repos' names.
