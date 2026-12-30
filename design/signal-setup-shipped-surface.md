@@ -33,9 +33,11 @@ access token in its own step, standing apart from the
 lay-down: the deployment's credential component (GR #1586),
 not a line inside a general configuration passage. The printed steps also stand the
 worker-runtime path up from the same routes: the emit wrapper
-for the desks' reports, and the adapter wiring (emissions file
-in, session-file source as the cross-check, the layer as sink) a
-deployment drives on its own cadence. The same endpoint serves
+for the desks' reports — the record derived in the act and
+published through the serve's signed route (GR #2820) — and
+the adapter wiring (the session-file source as the
+observation cross-check, the layer as sink) the Surface
+Monitor drives on its own cadence. The same endpoint serves
 the layer's standing document, so a page fetches movement at
 view time, seconds fresh, straight from the layer the webhook
 intake writes into.

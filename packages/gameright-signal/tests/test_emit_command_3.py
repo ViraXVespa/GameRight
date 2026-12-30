@@ -4,94 +4,77 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from gameright.signal.runtimeadapter import RuntimeAdapter  # noqa: E402
-from emitcommandkit import _run
+from emitcommandkit import CarriageFixture, _run
 
 
-class FlagActTests(unittest.TestCase):
+class FlagActTests(CarriageFixture, unittest.TestCase):
     """The wrapper's flag acts (issue #1693): the stop and
     its clearance, emitted in the act by the surface that
     sees them — the record carries the species, the act
     blocked and the tree, and no field of it can carry the
-    notice's text. The adapter's intake derives the two
-    events from what the command wrote."""
+    notice's text. The wrapper derives the two events in
+    the act and publishes them through the serve route
+    (GR #2820); the specimen serve's capture is the
+    derivation's output, read here."""
 
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.tmp_path = Path(self._tmpdir.name)
         self.logs = self.tmp_path / "logs"
-        self.emissions = self.tmp_path / "emissions.jsonl"
+        self.stand_carriage(self.tmp_path)
 
     def tearDown(self):
+        self.drop_carriage()
         self._tmpdir.cleanup()
 
     def emit(self, *args: str) -> tuple[int, str]:
         return _run(["signal", "emit", *args], self.logs)
 
-    def test_the_flag_acts_write_their_form_and_the_adapter_derives_them(self):
-        adapter = RuntimeAdapter(emissions_path=str(self.emissions))
-        adapter.poll(now=100.0)  # baseline: the file does not stand yet
+    def test_the_flag_acts_publish_their_form_through_the_carriage(self):
         code, out = self.emit(
             "flag-stopped", "--worker", "w-9", "--issue", "GameRight#1693",
             "--desk", "GameRight desk",
             "--line", "Seat stopped on a review checkpoint",
             "--species", "review-checkpoint",
             "--act-blocked", "the opening reads",
-            "--tree", "seat-1693-flag-signal",
-            "--file", str(self.emissions))
+            "--tree", "seat-1693-flag-signal")
         self.assertEqual(code, 0, out)
         code, out = self.emit(
             "flag-cleared", "--worker", "w-9", "--issue", "GameRight#1693",
             "--desk", "GameRight desk",
             "--line", "Cleared on the review pass",
-            "--clearance", "review-pass",
-            "--file", str(self.emissions))
+            "--clearance", "review-pass")
         self.assertEqual(code, 0, out)
 
-        lines = self.emissions.read_text(encoding="utf-8").splitlines()
-        self.assertEqual(len(lines), 2)
-        stop = json.loads(lines[0])
-        self.assertEqual(stop["act"], "flag-stopped")
-        self.assertEqual(stop["flag"], {
-            "species": "review-checkpoint",
-            "act_blocked": "the opening reads",
-            "tree": "seat-1693-flag-signal"})
-        self.assertIn("at", stop)
-        cleared = json.loads(lines[1])
-        self.assertEqual(cleared["act"], "flag-cleared")
-        self.assertEqual(cleared["flag"], {"clearance": "review-pass"})
-
-        events = adapter.poll(now=300.0)
+        self.assertEqual(len(self.captured), 2)
+        stop, cleared = self.captured
         self.assertEqual(
-            [e.type for e in events],
+            [stop["type"], cleared["type"]],
             ["worker.flag_stopped", "worker.flag_cleared"])
-        self.assertEqual(events[0].worker, "w-9")
-        self.assertEqual(events[0].refs["species"], "review-checkpoint")
-        self.assertEqual(events[0].refs["act_blocked"], "the opening reads")
-        self.assertEqual(events[0].refs["tree"], "seat-1693-flag-signal")
-        self.assertEqual(events[0].refs["issue_ref"], "GameRight#1693")
-        self.assertEqual(events[1].refs["clearance"], "review-pass")
-        self.assertEqual(adapter.intake_errors, 0)
+        self.assertEqual(stop["worker"], "w-9")
+        self.assertEqual(stop["refs"]["species"], "review-checkpoint")
+        self.assertEqual(stop["refs"]["act_blocked"], "the opening reads")
+        self.assertEqual(stop["refs"]["tree"], "seat-1693-flag-signal")
+        self.assertEqual(stop["refs"]["issue_ref"], "GameRight#1693")
+        self.assertEqual(cleared["refs"]["clearance"], "review-pass")
 
     def test_a_stop_without_its_species_is_refused_and_writes_nothing(self):
         code, out = self.emit(
             "flag-stopped", "--worker", "w-9", "--issue", "GameRight#1693",
             "--line", "Seat stopped on a flag",
-            "--act-blocked", "the opening reads", "--tree", "tree-1",
-            "--file", str(self.emissions))
+            "--act-blocked", "the opening reads", "--tree", "tree-1")
         self.assertNotEqual(code, 0)
         self.assertIn("species", out)
-        self.assertFalse(self.emissions.exists())
+        self.assertEqual(self.captured, [])
 
     def test_a_stop_with_a_species_outside_the_pair_is_refused(self):
         code, out = self.emit(
             "flag-stopped", "--worker", "w-9", "--issue", "GameRight#1693",
             "--line", "Seat stopped on a flag", "--species", "mystery",
-            "--act-blocked", "the opening reads", "--tree", "tree-1",
-            "--file", str(self.emissions))
+            "--act-blocked", "the opening reads", "--tree", "tree-1")
         self.assertNotEqual(code, 0)
         self.assertIn("review-checkpoint, approval", out)
-        self.assertFalse(self.emissions.exists())
+        self.assertEqual(self.captured, [])
 
     def test_a_stop_without_the_act_or_the_tree_is_refused(self):
         for missing in ("--act-blocked", "--tree"):
@@ -101,22 +84,20 @@ class FlagActTests(unittest.TestCase):
                 "--line", "Seat stopped on a flag",
                 "--species", "approval",
                 "--act-blocked", "the opening reads",
-                "--tree", "tree-1",
-                "--file", str(self.emissions)]
+                "--tree", "tree-1"]
             idx = args.index(missing)
             del args[idx:idx + 2]
             code, out = self.emit(*args)
             self.assertNotEqual(code, 0, missing)
-            self.assertFalse(self.emissions.exists(), missing)
+            self.assertEqual(self.captured, [], missing)
 
     def test_a_clearance_outside_the_forms_is_refused(self):
         code, out = self.emit(
             "flag-cleared", "--worker", "w-9", "--issue", "GameRight#1693",
-            "--line", "Cleared somehow", "--clearance", "because",
-            "--file", str(self.emissions))
+            "--line", "Cleared somehow", "--clearance", "because")
         self.assertNotEqual(code, 0)
         self.assertIn("re-seat, review-pass", out)
-        self.assertFalse(self.emissions.exists())
+        self.assertEqual(self.captured, [])
 
     def test_a_clearance_carries_the_given_word_record(self):
         # GR #2277: where the owner's word was given,
@@ -126,22 +107,19 @@ class FlagActTests(unittest.TestCase):
             "flag-cleared", "--worker", "w-9", "--issue", "GameRight#1693",
             "--desk", "GameRight desk",
             "--line", "Cleared on the owner's word, re-seated",
-            "--clearance", "re-seat", "--owner-word", "given",
-            "--file", str(self.emissions))
+            "--clearance", "re-seat", "--owner-word", "given")
         self.assertEqual(code, 0, out)
-        cleared = json.loads(
-            self.emissions.read_text(encoding="utf-8").splitlines()[0])
-        self.assertEqual(cleared["flag"], {
-            "clearance": "re-seat", "owner_word": "given"})
+        self.assertEqual(len(self.captured), 1)
+        self.assertEqual(self.captured[0]["refs"]["clearance"], "re-seat")
+        self.assertEqual(self.captured[0]["refs"]["owner_word"], "given")
 
     def test_a_word_record_beyond_the_given_fact_is_refused(self):
         code, out = self.emit(
             "flag-cleared", "--worker", "w-9", "--issue", "GameRight#1693",
             "--line", "Cleared somehow", "--clearance", "re-seat",
-            "--owner-word", "the word itself",
-            "--file", str(self.emissions))
+            "--owner-word", "the word itself")
         self.assertNotEqual(code, 0)
-        self.assertFalse(self.emissions.exists())
+        self.assertEqual(self.captured, [])
 
 
 if __name__ == "__main__":
