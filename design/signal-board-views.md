@@ -223,4 +223,56 @@ series already binds the db and travels beside the
 state, as it always stood. The next binding under
 these definitions is the chain's flow view
 (GR #2798): the signals themselves, moving, read
-from the same record in the same form.
+from the same record in the same form. It stands
+built: `standing_flow_window` — one row per stage
+of the record's own traffic (a delivery at its
+writing and at its delivery, a worker movement as
+the Monitor recorded it, a wake entry at its
+entering and its disposition), each branch's
+newest twenty-five stages and the newest sixty
+overall, the bound the definition's, the private
+sphere's rule carried per row in the movement
+branch. The page binds it as the `flow` member
+and draws it as the Work panel's flow section,
+riding the standing gather the wake leg wakes.
+
+## The zoom binds the level (GR #2803)
+
+The Author's ruling (2026-12-29): different levels
+of content display stand prepared based on the
+zoom level on the graph, and her direct messages
+carry the same treatment, "so everything plays
+out like it does live for me." The rule, stated
+once here beside the principle above: **the levels
+stand in the layer with the item, and the view
+binds the level its zoom names.** A binding whose
+picture reads text at more than one depth carries
+its levels in its definition's own columns — the
+gist, the item's standing viewer line, and the
+detail, the fuller stored text of the same item —
+and the page binds the gist at its outer zoom and
+brings the detail forward as the reader zooms in
+on the item, in the surface's own interaction
+form. No level is composed on the way to the page,
+as no model is: the levels are the record's own
+texts, read in the db's shape. The Author's direct
+messages are items of the same record and stand
+under the same rule — a delivery addressed to or
+from her own surface binds its levels exactly as
+any other item does, no separate handling.
+
+The rule's first surface is the flow (GR #2798):
+its rows carry gist and detail, the Work panel
+reads the gist at rest and brings a row's detail
+forward on the reader's open. The levels' standing
+source, when it stands, is the leveled preparation
+(GR #2802: TextRank prepares the levels, stored
+with the item) — until that build lands, a level
+is the text the record itself carries at that
+depth, the item's own line and its own stored
+fields, and a binding names the seam rather than
+present a prepared level the machinery cannot yet
+prepare. When the preparation stands, the
+bindings' level columns re-point at the prepared
+levels in their own courses; the rule does not
+change.

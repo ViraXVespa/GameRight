@@ -9383,6 +9383,30 @@ function preparedOpenStops() {
   }
   return stops;
 }
+// The flow's open rows (GR #2803): the keys of the
+// flow rows the reader has opened, kept across the
+// gather's re-renders so a row's detail stands
+// forward while the flow moves around it.
+let flowOpen = new Set();
+function flowStageWords(f) {
+  const who = [f.desk, f.actor].filter(Boolean).join(" · ");
+  const what = f.stream === "delivery"
+    ? "delivery " + f.stage
+    : f.stream === "movement"
+      ? (f.kind || "movement")
+      : "wake " + f.stage;
+  return (who ? who + " — " : "") + what;
+}
+function flowDetailText(f) {
+  const parts = [];
+  if (f.subject && f.subject !== f.gist) {
+    parts.push(f.subject);
+  }
+  if (f.detail && f.detail !== f.gist) {
+    parts.push(f.detail);
+  }
+  return parts.join(" — ");
+}
 // The Work panel in the prepared life (the Author's
 // GR #1733 answer: work in hand and related metrics go in
 // the Work panel): the metrics are the prepared state's
@@ -9562,6 +9586,69 @@ function renderWorkPrepared(now) {
   } else {
     children.push(el("div", "tilesempty",
       "The read layer does not carry the noticing yet."));
+  }
+  // The flow (GR #2798): the chain's traffic itself,
+  // bound from the layer's flow view (GR #2776's next
+  // binding) — each stage of the record's own
+  // movement one line, newest first: a delivery's
+  // writing and its landing, a worker's movement as
+  // the Monitor recorded it, a wake's entering and
+  // its disposition. The section rides the prepared
+  // gather as the panel's other sections do — the
+  // wake (GR #2687) moves the generation, the gather
+  // re-renders, and the flow moves as it happens;
+  // the rows are read as they stand, nothing
+  // re-derived. The zoom rule (GR #2803) binds its
+  // levels in this panel's own form: at rest — the
+  // panel's outer zoom — a row reads as its gist,
+  // the item's standing viewer line; a row the
+  // reader opens brings its detail, the fuller
+  // stored text of the same item, forward in place,
+  // and closing returns it. The Author's direct
+  // messages are rows of this stream like any
+  // other, under the same rule. A state without
+  // the member states the case in plain words.
+  children.push(el("div", "tileshead", "The flow"));
+  if (Array.isArray(s.flow)) {
+    if (!s.flow.length) {
+      children.push(el("div", "tilesempty",
+        "No signal has moved in the window the " +
+        "record carries."));
+    } else {
+      const list = el("ul", "pwork flowlist");
+      for (const f of s.flow) {
+        const li = el("li", "flowrow");
+        li.appendChild(el("span", "pwname",
+          flowStageWords(f)));
+        if (f.gist || f.subject || f.kind) {
+          li.appendChild(document.createTextNode(" · "));
+          li.appendChild(el("span", "pwitem",
+            f.gist || f.subject || f.kind || ""));
+        }
+        li.appendChild(document.createTextNode(" · "));
+        li.appendChild(el("span", "flowwhen",
+          ago(f.at, now)));
+        const key = f.stream + ":" + f.id + ":" + f.stage;
+        const detailText = flowDetailText(f);
+        if (detailText) {
+          const detail = el("div", "flowdetail",
+            detailText);
+          detail.hidden = !flowOpen.has(key);
+          li.appendChild(detail);
+          li.classList.add("flowhas");
+          li.addEventListener("click", () => {
+            if (flowOpen.has(key)) flowOpen.delete(key);
+            else flowOpen.add(key);
+            detail.hidden = !flowOpen.has(key);
+          });
+        }
+        list.appendChild(li);
+      }
+      children.push(list);
+    }
+  } else {
+    children.push(el("div", "tilesempty",
+      "The read layer does not carry the flow yet."));
   }
   slot.replaceChildren(...children);
 }
