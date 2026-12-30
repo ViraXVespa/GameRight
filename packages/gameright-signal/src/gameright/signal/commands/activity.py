@@ -107,11 +107,13 @@ def activity_cmd(ctx) -> tuple[str, dict]:
     with none named, one summary line per surface;
     --all carries every surface's route block, and
     --instances the per-instance rows in place of
-    the surface aggregate. Four routes stand
-    unrecorded in the layer — publish, deliveries
-    read, claims read, the signed /state read: the
-    read states each as unrecorded, never as a zero
-    (the set's cure stands filed as issue #2760).
+    the surface aggregate. Every route stands
+    recorded: publish, deliveries read, claims read
+    and the signed /state read read from the serve's
+    access record (issue #2760; they stood
+    unrecorded until it landed, stated as unrecorded
+    and never as a zero — the form the read keeps
+    for any route the view ever marks unrecorded).
     The DSN comes from --dsn, from a deployment that
     declares the domain layer, or from the DSN
     environment variable; it is never printed."""

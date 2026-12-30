@@ -175,6 +175,16 @@ class DomainHandlerReads:
             # answer a mode-on read with the mode-off
             # form's not-modified.
             validator = self.headers.get("If-None-Match")
+            # The presenting surface, verified ahead of
+            # the conditional branch (GR #2760): a
+            # credentialed read answered not-modified is
+            # still a signed state read, and the access
+            # record names it — the verification the leg
+            # decision below already performs, standing
+            # where the conditional answer can read it.
+            # A reader presenting no credential verifies
+            # as no surface and records nothing.
+            presented = self._agent()
             if validator is not None and not livestream_stated:
                 try:
                     generation = (
@@ -189,6 +199,9 @@ class DomainHandlerReads:
                     }, cors_origin=PAGE_ORIGIN)
                     return
                 if _validator_matches(validator, generation):
+                    if presented is not None:
+                        self.__class__._serve.domain.note_access(
+                            presented, "state-read")
                     self._send_not_modified(
                         _state_etag(generation), cors_origin=PAGE_ORIGIN)
                     return
@@ -198,7 +211,7 @@ class DomainHandlerReads:
             # credential the write routes check takes
             # the prepared document whole; a reader
             # without one takes the page's bindings.
-            if self._agent() is None:
+            if presented is None:
                 # The public leg (GR #2776): the page's
                 # state read from the read layer's
                 # bindings — each member the rows of
@@ -336,6 +349,8 @@ class DomainHandlerReads:
                     self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
                     return
             self.__class__._serve.domain.note_sample(served_at, watching, document)
+            self.__class__._serve.domain.note_access(
+                presented, "state-read")
             self._send(200, payload, cors_origin=PAGE_ORIGIN,
                        headers=answer_headers)
             return
@@ -391,6 +406,8 @@ class DomainHandlerReads:
                 except Exception as exc:
                     self._refuse_layer(exc)
                     return
+                self.__class__._serve.domain.note_access(
+                    agent, "deliveries-read")
                 self._send(200, {"deliveries": rows})
                 return
             try:
@@ -398,6 +415,8 @@ class DomainHandlerReads:
             except Exception as exc:
                 self._refuse_layer(exc)
                 return
+            self.__class__._serve.domain.note_access(
+                agent, "deliveries-read")
             self._send(200, {"deliveries": rows})
             return
         if self.path.startswith("/claims"):
@@ -435,6 +454,8 @@ class DomainHandlerReads:
                     claim for claim in claims
                     if claim["repo"].split("/")[-1] == effective
                 ]
+            self.__class__._serve.domain.note_access(
+                agent, "claims-read")
             self._send(200, {
                 "claims": claims,
                 "span": {"standing_claims": len(claims)},

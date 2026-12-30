@@ -66,6 +66,43 @@ _TABLES_PART_3 = (
         "twin": False,
     },
     {
+        # The serve's access record (GR #2760): one
+        # row per verified act on the routes the layer
+        # recorded nowhere — a publication, a
+        # deliveries read, a claims read, a signed
+        # state read — naming the route in its closed
+        # vocabulary, the presenting surface's
+        # verified key, and the moment, with the
+        # publication's event type carried as the
+        # row's detail. The record is the publisher
+        # stamp's home: a publication's acts land on
+        # rows other writers rewrite across their
+        # lives, so the stamp stands on the
+        # publication's own record, in the form
+        # surface_observations stands for movements.
+        # The serve writes it best-effort at the
+        # act's own point — the record is a log,
+        # never a gate on the act it records.
+        # Written once, never rewritten; no twin —
+        # the rows are a traffic record, not a
+        # standing state, and their retention stands
+        # under GR #1760's open history question, as
+        # host_samples' does.
+        "name": "serve_access",
+        "columns": (
+            ("id", _IDENTITY),
+            ("at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("surface", "TEXT NOT NULL"),
+            ("route", "TEXT NOT NULL"),
+            ("detail", "TEXT NOT NULL DEFAULT ''"),
+        ),
+        "constraints": (
+            "CHECK (route IN ('publish', 'deliveries-read',"
+            " 'claims-read', 'state-read'))",
+        ),
+        "twin": False,
+    },
+    {
         # The livestream condensation's output in its
         # own table, read by the page in place of the
         # source rows (GR #1730's direction). The figures

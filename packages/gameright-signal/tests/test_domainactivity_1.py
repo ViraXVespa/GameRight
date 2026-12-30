@@ -200,12 +200,21 @@ class DomainActivityPostgresTests(unittest.TestCase):
             " AND route = 'deliveries-ack'").fetchone()[0]
         self.assertEqual(int(view), hand)
 
-    def test_unrecorded_routes_stand_as_rows(self):
+    def test_access_routes_stand_recorded(self):
+        # GR #2760 retired GR #2753's unrecorded
+        # statement for these routes: the serve's
+        # access record stands, and the view reads the
+        # four routes recorded — on this planted
+        # population no access rows stand, so the
+        # counts stand at zero with no last act, the
+        # recorded form of a silence (a zero the layer
+        # can now prove, where the unrecorded form
+        # stated a silence it could not).
         for route in ("publish", "deliveries-read",
                       "claims-read", "state-read"):
             row = self._view_row("grok-bot", "grok-bot", route)
             self.assertIsNotNone(row, route)
-            self.assertFalse(row[0], route)
+            self.assertTrue(row[0], route)
             self.assertEqual(row[1], 0, route)
             self.assertIsNone(row[2], route)
 

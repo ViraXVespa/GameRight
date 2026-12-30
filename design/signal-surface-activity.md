@@ -64,19 +64,42 @@ One row per (surface, instance, route), carrying:
   a surface's delivery writes, the reply leg among
   them.
 - **publish, deliveries read, claims read, the
-  signed /state read** — unrecorded. A publication
-  lands as the records it writes (worker rows,
-  trigger rows, resource entries) and none carries
-  its publisher; a serve read leaves no row at all,
-  and the layer keeps no serve access log. The view
-  states each of these routes as a row with
-  `recorded = false`, and the command prints it as
-  unrecorded — never as a zero, which would claim a
-  silence the layer cannot prove. The set's cure (a
-  serve-side access record; a publisher stamp on
-  the published acts' writers) stands filed as
-  GR #2760; this read carries the unrecorded
-  statement as its form until that card lands.
+  signed /state read** — `serve_access` (GR #2760):
+  the serve's own access record, one row per
+  verified act naming the route, the presenting
+  surface's verified key and the moment, written by
+  the serve at the act's own point, best-effort in
+  the receipts rule's form — the record is a log,
+  never a gate on the act it records. The publish
+  row is the publisher stamp's home: it carries the
+  verified ingress as its surface and the event type
+  as its detail. The stamp stands there rather than
+  as a column on the rows a publication writes,
+  because those rows stand rewritten by many writers
+  across their lives and a column would name at most
+  their last writer as a false whole. A signed
+  /state read records on both its answer forms (the
+  standing document and the not-modified answer);
+  the public leg — no credential presented — records
+  nothing, and an unverified presentation records
+  nothing: the record names verified acts. These
+  four routes stood `recorded = false` in this
+  read's first form (GR #2753) — the layer recorded
+  the acts a publication writes but not their
+  publisher, and kept no record of a serve read at
+  all; the view stated the fact as a row, never as
+  a zero. GR #2760's landing retires that statement.
+  The counts stand from the record's adoption
+  forward: no backfill stands, because a backfill
+  would fabricate a record the layer never kept.
+  The record is a traffic log, not a standing state:
+  its rows are written once and never rewritten, and
+  their retention stands under GR #1760's open
+  history question, as the host-samples series'
+  does — the record grows at its traffic's own
+  order (the layer's reads in this act priced it
+  bounded above by roughly 8,000 rows a day at
+  standing rates).
 
 ## The instance grain
 

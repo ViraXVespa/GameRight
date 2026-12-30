@@ -170,6 +170,12 @@ class DomainHandlerWrites:
                     "error": f"the domain write refused the "
                              f"publication: {exc}"})
                 return
+            # The publication's stamp (GR #2760): the
+            # verified ingress and the event type, on
+            # the publication's own record in the
+            # serve's access record.
+            self.__class__._serve.domain.note_access(
+                agent, "publish", str(data.get("type") or ""))
             self._send(202, {"writes": writes,
                              "unmapped": unmapped})
             return
