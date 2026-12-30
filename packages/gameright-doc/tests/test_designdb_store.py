@@ -1,0 +1,135 @@
+"""The design database's store, crossing, and render (GR #2750),
+against a scratch PostgreSQL the caller stands: the DSN stands in
+GAMERIGHT_TEST_POSTGRES_DSN (the one DSN form, GR #2632), and the
+whole module skips where it does not — the PG families' standing
+form. The schema these specimens apply is this package's own
+``design`` schema; each case drops and re-applies it, so the
+database it runs against must be a scratch the caller owns.
+"""
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+DSN = os.environ.get("GAMERIGHT_TEST_POSTGRES_DSN")
+
+try:
+    import psycopg  # noqa: F401
+
+    HAVE_DRIVER = True
+except ImportError:
+    HAVE_DRIVER = False
+
+
+@unittest.skipUnless(DSN and HAVE_DRIVER, "no scratch PostgreSQL named")
+class DesignDbStoreTests(unittest.TestCase):
+    def setUp(self):
+        from gameright.doc.designdb import schema, store
+
+        self.store = store
+        self.schema = schema
+        self.conn = store.connect(DSN)
+        with self.conn.transaction():
+            with self.conn.cursor() as cur:
+                cur.execute(f"DROP SCHEMA IF EXISTS {schema.SCHEMA} CASCADE")
+            schema.apply(self.conn)
+
+    def tearDown(self):
+        self.conn.close()
+
+    def _piece(self, path="design/signal.md", stratum="prose"):
+        with self.conn.transaction():
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO design.pieces (path, title, stratum) "
+                    "VALUES (%s, %s, %s)",
+                    (path, "A piece", stratum),
+                )
+
+    def test_apply_is_idempotent(self):
+        with self.conn.transaction():
+            self.schema.apply(self.conn)
+            self.schema.apply(self.conn)
+
+    def test_dispatch_lands_a_row_with_its_home(self):
+        self._piece()
+        with self.conn.transaction():
+            note_id = self.store.dispatch_note(
+                self.conn,
+                piece_path="design/signal.md",
+                kind="settlement",
+                body="The thing is settled thus.",
+                source="GameRight#2750",
+                author="the test",
+            )
+        snapshot = self.store.read_snapshot(self.conn)
+        self.assertEqual(len(snapshot["statements"]), 1)
+        row = snapshot["statements"][0]
+        self.assertEqual(row["id"], note_id)
+        self.assertEqual(row["kind"], "settlement")
+        self.assertEqual(row["body"], "The thing is settled thus.")
+
+    def test_dispatch_to_an_unstanding_piece_refuses(self):
+        with self.assertRaises(self.store.DesignDbError):
+            with self.conn.transaction():
+                self.store.dispatch_note(
+                    self.conn,
+                    piece_path="design/does-not-stand.md",
+                    kind="note",
+                    body="A note with no home.",
+                )
+
+    def test_the_schema_itself_refuses_an_unstanding_piece(self):
+        import psycopg
+
+        with self.assertRaises(psycopg.errors.ForeignKeyViolation):
+            with self.conn.transaction():
+                with self.conn.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO design.statements "
+                        "(piece_id, kind, body) VALUES (999999, 'note', 'x')"
+                    )
+
+    def test_crossing_and_render_agree_as_data(self):
+        from gameright.doc.designdb import crossing, render
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "design").mkdir()
+            (root / "design" / "facts.yaml").write_text(
+                "# The facts piece.\n\nversion: 1\nnames:\n  - one\n  - two\n",
+                encoding="utf-8",
+            )
+            (root / "design" / "piece.md").write_text(
+                "# The prose piece\n\nIts reasoning stands here.\n",
+                encoding="utf-8",
+            )
+            with self.conn.transaction():
+                counts = crossing.cross_tree(self.conn, root)
+            self.assertEqual(counts["pieces"], 2)
+            self.assertEqual(counts["fact_pieces"], 1)
+            self.assertEqual(counts["facts"], 2)
+            # The comment head crossed as a statement on the piece.
+            snapshot = self.store.read_snapshot(self.conn)
+            self.assertEqual(len(snapshot["statements"]), 1)
+            self.assertEqual(snapshot["statements"][0]["body"], "The facts piece.")
+            # The render writes the file back at data identity, and
+            # the drift read agrees.
+            with self.conn.transaction():
+                render.render_tree(self.conn, root)
+            self.assertEqual(render.check_renders(self.conn, root), [])
+            self.assertTrue((root / "design" / "design-snapshot.json").exists())
+            # Re-crossing the rendered tree is idempotent in counts.
+            with self.conn.transaction():
+                again = crossing.cross_tree(self.conn, root)
+            self.assertEqual(again["pieces"], 2)
+            self.assertEqual(again["facts"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

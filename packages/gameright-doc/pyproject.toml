@@ -21,7 +21,16 @@ classifiers = [
     "Topic :: Software Development :: Build Tools",
 ]
 
-dependencies = ["gameright-core"]
+dependencies = ["gameright-core", "pyyaml>=6"]
+
+# The Postgres driver's extra (GR #2750): the design database's
+# driver — the design schema stands on the shared PostgreSQL server
+# beside the signal layer's tables. Optional, in gameright-signal's
+# own form: an install may carry no database-facing surface, and the
+# design route names this extra when a DSN is opened without the
+# driver.
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
 
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to add the

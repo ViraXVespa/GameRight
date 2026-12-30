@@ -1,0 +1,131 @@
+"""``gameright doc design-note`` / ``design-cross`` / ``design-render``:
+the design database (GR #2750) — the design corpus as an actual
+database, the repo docs as its generated render, and design-note
+dispatch as a reflex.
+
+- ``design-note`` is the write route: a design note dispatched in
+  the act it arises, landing as a statement row with its home
+  derived in the act (``store.dispatch_note``).
+- ``design-cross`` is the crossing: a tree's standing corpus gains
+  its rows — every piece censused, the fact stratum's records
+  crossed whole (``crossing.cross_tree``).
+- ``design-render`` is the render leg: the database authors, the
+  docs render — the fact pieces' files and the machine-readable
+  snapshot, one direction only (``render``).
+
+The schema, the store, and the file forms stand in their own
+modules beside this one; this module is the handlers the registry
+adapts.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from . import crossing, render, schema, store
+
+
+def _root(ctx) -> Path:
+    raw = getattr(ctx.args, "root", None)
+    return Path(raw) if raw else Path.cwd()
+
+
+def _connect(ctx):
+    """Open the design database for a handler, or answer with the
+    refusal as the handler's result."""
+    return store.connect(store.resolve_dsn())
+
+
+def design_note(ctx) -> tuple[str, dict]:
+    """Dispatch one note to the design database, in the act."""
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            note_id = store.dispatch_note(
+                conn,
+                piece_path=ctx.args.piece,
+                kind=ctx.args.kind,
+                body=ctx.args.body,
+                standing=getattr(ctx.args, "standing", None) or "standing",
+                source=getattr(ctx.args, "source", None) or "",
+                author=getattr(ctx.args, "author", None) or "",
+            )
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "dispatch-refused"}
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Dispatched to the design database: statement {note_id} "
+        f"on {ctx.args.piece} ({ctx.args.kind})."
+    )
+    return "PASS", {"statement": note_id, "piece": ctx.args.piece}
+
+
+def design_cross(ctx) -> tuple[str, dict]:
+    """Stand a tree's corpus up in the design database."""
+    root = _root(ctx)
+    if not (root / "design").is_dir():
+        ctx.out.line(f"No design/ folder stands under {root}. Nothing crossed.")
+        return "FAIL", {"error": "no-design-folder"}
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            counts = crossing.cross_tree(conn, root)
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Crossed {counts['pieces']} pieces "
+        f"({counts['fact_pieces']} fact pieces, {counts['facts']} fact rows, "
+        f"{counts['statements']} comment-head statements)."
+    )
+    for rel in counts["unclassified"]:
+        ctx.out.line(f"Unclassified by the census's stratum rule: {rel}")
+    for rel, ground in counts["exceptions"]:
+        ctx.out.line(f"Crossing exception: {rel} — {ground}")
+    return "PASS", {
+        "pieces": counts["pieces"],
+        "facts": counts["facts"],
+        "unclassified": len(counts["unclassified"]),
+        "exceptions": len(counts["exceptions"]),
+    }
+
+
+def design_render(ctx) -> tuple[str, dict]:
+    """Render the tree's docs from the database, or check the drift."""
+    root = _root(ctx)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            if getattr(ctx.args, "check", False):
+                drift = render.check_renders(conn, root)
+                for line in drift:
+                    ctx.out.line(line)
+                if drift:
+                    return "FAIL", {"drift": len(drift)}
+                ctx.out.line(
+                    "The fact renders and the standing files agree as data."
+                )
+                return "PASS", {"drift": 0}
+            written = render.render_tree(conn, root)
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Rendered {written['fact_files']} fact files and the snapshot "
+        f"({written['snapshot']}) from the design database."
+    )
+    return "PASS", {"fact_files": written["fact_files"]}

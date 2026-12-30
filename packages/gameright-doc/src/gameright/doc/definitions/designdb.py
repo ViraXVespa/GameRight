@@ -1,0 +1,74 @@
+"""The design database's command definitions (GR #2750): the write
+route, the crossing, and the render leg, in the doc group's registry.
+
+This package registers through the ``gameright.commands`` entry
+point (see this package's pyproject) — core discovers and merges
+these definitions with every other installed provider; nothing here
+is imported by core.
+"""
+
+from __future__ import annotations
+
+from gameright.core.registry import Arg, Command, Registry, flag, read_form
+
+from ..designdb.schema import STATEMENT_KINDS
+
+root_arg = Arg(
+    "root",
+    help="Tree to look in (default: the project tree the working directory is in).",
+)
+
+
+def register_designdb(registry: Registry) -> None:
+    registry.register(
+        Command(
+            name="design-note",
+            group="doc",
+            help="Dispatch a design note to the design database, in the act it arises: one statement row on its piece (the piece must stand; its kind is the statement's kind), written whole through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server).",
+            handler="gameright.doc.designdb:design_note",
+            args=(
+                Arg("piece", help="The piece the note settles or opens: its repo path (e.g. design/signal.md)."),
+                Arg("kind", choices=STATEMENT_KINDS, help="The statement's kind."),
+                Arg("body", help="The note's text, whole."),
+                Arg("standing", choices=("standing", "open", "superseded"), help="The statement's standing (default: standing; a question stands open)."),
+                Arg("source", help="The record the note came from (e.g. GameRight#2750)."),
+                Arg("author", help="The surface dispatching the note (e.g. the GameRight desk)."),
+            ),
+            access=True,
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-cross",
+            group="doc",
+            help="The crossing: stand a tree's design/ corpus up in the design database — every piece a row by the census's stratum rule, the fact pieces' records crossed whole as fact rows, their comment heads lifted to statement rows.",
+            handler="gameright.doc.designdb:design_cross",
+            args=(root_arg,),
+            access=True,
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-render",
+            group="doc",
+            help="The render leg: write the tree's fact files and design/design-snapshot.json from the design database (one direction — the database authors, the docs render). With --check, write nothing and fail naming every fact file whose records differ from its rows'.",
+            handler="gameright.doc.designdb:design_render",
+            args=(
+                root_arg,
+                Arg("check", kind="flag", help="Check only: report drift between the rows and the standing files; write nothing."),
+            ),
+            access=lambda a: not flag(a, "check"),
+            posture=read_form(
+                (("check", False),),
+                "the render, unapplied",
+                specimens=({"check": True}, {}),
+            ),
+        )
+    )
+
+
+#: The definitions composition entry (GR #2460): the package's
+#: definitions entry composes every module exposing ``register``.
+register = register_designdb
