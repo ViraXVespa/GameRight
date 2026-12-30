@@ -170,10 +170,6 @@ FROM (
     FROM surface_observations
     GROUP BY worker
 ) w
-WHERE NOT EXISTS (
-    SELECT 1 FROM private_marks pm
-    WHERE pm.name = w.worker
-      AND pm.marked_at <= w.first_movement_at)
 LEFT JOIN LATERAL (
     SELECT kind, occurred_at
     FROM surface_observations
@@ -196,7 +192,11 @@ LEFT JOIN LATERAL (
     WHERE worker = w.worker AND kind = 'started'
     ORDER BY occurred_at DESC, id DESC
     LIMIT 1
-) started ON true""",
+) started ON true
+WHERE NOT EXISTS (
+    SELECT 1 FROM private_marks pm
+    WHERE pm.name = w.worker
+      AND pm.marked_at <= w.first_movement_at)""",
     ),
     (
         # The current set (GR #1843), joined to the
