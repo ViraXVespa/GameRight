@@ -89,6 +89,8 @@ _PAGE_BINDINGS: tuple[tuple[str, str, str], ...] = (
     ("correction_kinds", "standing_correction_kinds",
      "kind"),
     ("figures", "presentation_figures", "flag"),
+    ("flow", "standing_flow_window",
+     "at DESC, stream, id DESC"),
 )
 
 

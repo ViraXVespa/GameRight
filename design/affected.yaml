@@ -1,129 +1,15 @@
-# This tree's affected-test declaration (issue #1563): the
-# run plan's own configuration — the test roots the selection
-# ranges over, the full triggers, the always-run suite, the
-# no-tests classes, and the door keying for the paths the
-# import graph cannot key. Read by `gameright prove
-# affected-tests`; the derivation's defaults stand where this
-# file is silent, and this file governs where it speaks.
-#
-# The keying half is the door system's: suites key to the
-# doors design/routes.yaml joins to their systems (derived
-# there, never restated here), and the paths: entries below
-# key the change-set paths no test imports — each address
-# judged against the routes map at the read, a door or
-# door.job the map does not carry refused in plain words.
-
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 version: 1
-
-# test_roots: the suites, as the board's aggregated run
-# derives them — the root suite plus one per package.
-test_roots:
-  - tests
-  - packages/gameright-core/tests
-  - packages/gameright-doc/tests
-  - packages/gameright-godot/tests
-  - packages/gameright-godot-shot/tests
-  - packages/gameright-img/tests
-  - packages/gameright-look/tests
-  - packages/gameright-media/tests
-  - packages/gameright-prove/tests
-  - packages/gameright-signal/tests
-
-# full_triggers: a change to any of these judges the whole
-# corpus — the root build declaration carries the install
-# chain, and the two design files are the selection's own
-# declaration and the map it keys from. The workflows are
-# the run plan's text, not its judge: they key to their own
-# area under paths: below (issue #2090 — a CI-only change
-# stood the whole corpus up on this line, 903 of 903 for a
-# change no selected suite touched).
-full_triggers:
-  - pyproject.toml
-  - setup.cfg
-  - design/affected.yaml
-  - design/routes.yaml
-
-# always_suites: the root suite — the tree's guard layer
-# (the package guards and the metapackage records). The routes map declares it
-# doorless because its verdict depends on the tree as a
-# whole; the PR selection therefore unions it whole, the
-# standing tax the precision figure names apart from the
-# change's own selection.
+test_roots: [tests, packages/gameright-core/tests, packages/gameright-doc/tests, packages/gameright-godot/tests, packages/gameright-godot-shot/tests, packages/gameright-img/tests, packages/gameright-look/tests, packages/gameright-media/tests, packages/gameright-prove/tests, packages/gameright-signal/tests]
+full_triggers: [pyproject.toml, setup.cfg, design/affected.yaml, design/routes.yaml]
 always_suites: [tests]
-
-# no_tests: words and generated surfaces — changes that no
-# suite judges. The generated surfaces' freshness is the
-# generated job's own read; the benchmark subjects and the
-# sample project are fixtures other machinery judges (their
-# readers stand in the always-run root suite); the site is
-# assembled output. The roadmap badge is a generated
-# surface standing at the root; the benchmark results are
-# banked records, like the baselines; the CI cache is the
-# board's own artifact, restored into the workspace and
-# swept up as untracked — never a change (issue #2007).
-# The git housekeeping pair stands here together:
-# .gitattributes is merge-time configuration — the regen
-# merge driver's routing — and no suite executes against
-# the committed file (the driver's own tests run on
-# fixture trees); each surface it routes carries its own
-# judge outside the tests job, the generated surfaces the
-# generated job and the baselines the baselines job. It
-# stood unmapped until issue #2090, and one attribute line
-# widened PR #2089's selection to the whole corpus.
-no_tests:
-  - docs/
-  - "*.md"
-  - changelog/
-  - .gitignore
-  - .gitattributes
-  - LICENSE
-  - generated/
-  - roadmap-badge.json
-  - state/baseline-records/
-  - state/benchmarks/results/
-  - "design/*-baseline.json"
-  - site/
-  - state/benchmarks/
-  - examples/
-  - .apt-cache/
-
-# paths: the keying for what the import graph cannot reach.
-# The design baselines and rules are the prove door's
-# machinery — a growth declaration banks against prove's
-# checks, and the suites that judge them are prove's. The
-# tree's tools (the showcase generator and its kin) are the
-# core door's surface, on the record of the showcase work
-# (issue #736). Everything else keys by standing joins: a
-# package's files to its doors, a suite's files to its
-# suite's doors — and a path no join and no entry here keys
-# keeps the safe default, the whole suite.
+no_tests: [docs/, '*.md', changelog/, .gitignore, .gitattributes, LICENSE, generated/, roadmap-badge.json, state/baseline-records/, state/benchmarks/results/, design/*-baseline.json, site/, state/benchmarks/, examples/, .apt-cache/]
 paths:
-  "design/*.json": [prove]
-  "design/*.yaml": [prove]
-  "design/*.toml": [prove]
-  "tools/": [core]
-  # The workflows' own area: the CI-setup suites judge the
-  # run plan's text (prove), and the tree's guards stand in
-  # the always-run root suite — a CI-only change runs those
-  # two and no other area's suites (issue #2090).
-  ".github/workflows/": [prove]
-  # The composed registry's defining surfaces: every
-  # package's definitions family — a definitions package, a
-  # definitions module, its definitions_* siblings — holds
-  # the register functions the gameright.commands entry
-  # points compose the registry from, and a package's
-  # commands modules are what its definitions serve. The
-  # registry is judged whole by core's classification pair
-  # and prove's parity pair, suites no import edge reaches
-  # from a sibling package's change; the owning package's
-  # own tests reaching its definitions therefore cannot be
-  # the only verdict (issues #2189/#2190 — run
-  # 52092930421: signal's adopt-schema act failed both
-  # suites on a range whose selection ran neither). A
-  # change on any of these surfaces, in any package,
-  # selects core and prove beside the owning package's own
-  # suite; the derivation consults these entries beside the
-  # graph for exactly this reason.
-  "packages/*/src/gameright/*/definitions/*.py": [core, prove]
-  "packages/*/src/gameright/*/definitions*.py": [core, prove]
-  "packages/*/src/gameright/*/commands/*.py": [core, prove]
+  design/*.json: [prove]
+  design/*.yaml: [prove]
+  design/*.toml: [prove]
+  tools/: [core]
+  .github/workflows/: [prove]
+  packages/*/src/gameright/*/definitions/*.py: [core, prove]
+  packages/*/src/gameright/*/definitions*.py: [core, prove]
+  packages/*/src/gameright/*/commands/*.py: [core, prove]

@@ -1,0 +1,3 @@
+  exception: design/prove_rules.yaml — comment-only: the file's statement is its comment head; it carries no records to cross
+  exception: design/routes.d/filing.yaml — the general YAML reader refuses this file (the house's subset readers carry it); its records stand for a reader of its own form
+RESULT PASS pieces=250 fact_pieces=49 facts=169 statements=11 unclassified=0

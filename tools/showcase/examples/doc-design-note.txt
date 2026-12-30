@@ -1,0 +1,2 @@
+design note dispatched: statement 18 on design/design-database.md (finding).
+RESULT PASS statement=18 piece=design/design-database.md kind=finding

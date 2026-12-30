@@ -1,11 +1,4 @@
-# Declared deviations and remainders for this tree's CI
-# workflows (GameRight issues #846 and #1734): the
-# deviations name jobs inside the generated workflows this
-# tree's copies deliberately differ on; the remainders
-# name the hand-owned workflows that stand outside the
-# generated set and interact with it, so the register and
-# the tree's workflow files agree. `gameright setup ci
-# --check` judges both halves.
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 
 [[deviation]]
 job = "changelog"

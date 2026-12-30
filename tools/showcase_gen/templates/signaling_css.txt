@@ -471,6 +471,10 @@ body {
 .pwork .pwname { font-weight: 600; }
 .pwork .pwitem { color: var(--ink); }
 .pwork .pwflag { color: var(--dim); }
+.pwork .flowhas { cursor: pointer; }
+.pwork .flowwhen { color: var(--dim); }
+.pwork .flowdetail { font-size: 12px; color: var(--dim);
+  padding: 2px 0 2px 10px; overflow-wrap: anywhere; }
 .btabs { display: flex; gap: 4px; margin: 6px 2px 2px; }
 .btabs button { flex: 0 0 auto; background: var(--card);
   color: var(--muted); border: 1px solid var(--line);

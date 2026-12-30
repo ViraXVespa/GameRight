@@ -1,20 +1,82 @@
-[{"sentence": "the questioned trio, the inefficiency note, the design's own hedges, the ingress set's openness", "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-open-texture-of-the-locked-design.md."},
-{"sentence": "its name and desk identity, reporting path, receiving form and wake, identity split, and setup", "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-grok-build.md."},
-{"sentence": "the Surface Monitor's store shapes, the Muse derivation, and the silence and death legs", "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-pieces-surface-monitor-stores.md."},
-{"sentence": "surface shapes, orchestration as a mode, the support configuration, and Author-primary", "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-surface-adapter-shapes-and-configurations.md."},
-{"sentence": "the claim, the cut, the flags, the phase prep, cleanup, and the merge-beneath flag", "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-worktree-assignment-pool-form.md."},
-{"sentence": "the response each condition kind carries (fired, corrected, or pictured)", "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-reconciler-condition-responses.md."},
-{"sentence": "the standing-condition slices, the firing classes, and systemic-red", "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-reconciler-standing-condition-slices.md."},
-{"sentence": "The 🤦 thing was supposed to be as simple as adding a char check in the output processing and wiring an 'if true' to an event trigger that gets wired to the signal page.", "why": "Both homes are evidence records (state/facepalm-evidence): each angle's record quotes the Author's Question 7 correction on GR #1730's face verbatim and whole, because the quote is the evidence the angle reads. Cutting it from either record would falsify that record; the repeat is the quotation standing in both."},
-{"sentence": "her input enters through the livestream work's own route, is processed into safe and condensed output, and displays only while the livestream is running.", "why": "Both homes are evidence records (state/facepalm-evidence): each angle's record quotes GR #1730's acceptance as designed, verbatim and whole, because the quote is the evidence the angle reads. The repeat is the quotation standing in both records, as the first entry's does."},
-{"sentence": "GR #1716 ×3, #1440 ×2, #1712 ×2, #1730 ×2, singles on GR #1082, #1200, #1201, #1343, #1354, #1377, #1571, #1715, #1725, #1735 and DD #2460.", "why": "The counted by-issue line stands in the census that counted it (state/facepalm-evidence/github-census/CENSUS.md) and in the metric biography that reconciles against it: each record carries the count it answers for, stated identically, so the reconciliation reads without chasing the other file."},
-{"sentence": "1 before (#1334), the pivot itself (#1377's own opening post is the entry), 12 after", "why": "The split figure stands in STAGING's staging record and in the metric biography's reconciliation of it — the same counted fact in the record that staged it and the record that reconciles it, stated identically on purpose."},
-{"sentence": "I taught my clankers to document their failures whenever I use this emoji: 🤦", "why": "The Author's Dec 17 post, quoted verbatim in two evidence angles (board presence and design intent); each angle's record quotes its source whole, and the quote is the evidence."},
-{"sentence": "ViraXVespa, because the house's comments all post under her account", "why": "The attribution clause stands in both evidence records whose counts rest on it (the thread sweep and the 1816 ledger draft): each record states the ground of its own attribution, since the house's comments all post under her account."},
-{"sentence": "[doc.md](../doc/design-documentation-system.md#the-design-documentation-system) specifies,", "why": "The repeated text is a markdown link, not prose: each adopting page that sends the reader to the design documentation system names it with the same link, its path and anchor. The repeat is the routing working as designed; the canonical home is the linked doc itself."},
-{"sentence": "[claims-check-grammar-and-states.md](../status/claims-check-grammar-and-states.md).", "why": "The repeated text is a markdown link, not prose: the practice head page and the practice pages that route the reader to the claims-check grammar name it with the same link. The canonical home is the linked doc itself."},
-{"sentence": "[signal-setup-shipped-surface.md](../../design/signal-setup-shipped-surface.md).", "why": "The repeated text is a markdown link, not prose: the Grok CLI setup head and its corner pages name the shipped-surface design piece with the same link wherever they send the reader to it. The canonical home is the linked doc itself."},
-{"sentence": "[signal-github-access-token.md](../../design/signal-github-access-token.md).", "why": "The repeated text is a markdown link, not prose: the setup corner pages name the GitHub access token design piece with the same link wherever they send the reader to it. The canonical home is the linked doc itself."},
-{"sentence": "[filing-prose-substitutes.md](../../protocol/filing-prose-substitutes.md)", "why": "The repeated text is a markdown link, not prose: the practice pages on filing and on waits name the filing-prose-substitutes protocol piece with the same link wherever they send the reader to it. The canonical home is the linked doc itself."},
-{"sentence": "Per-section caps and a ~12 KB overall cap keep the packet small;", "why": "docs/look.md is the look command's shipped doc and design/look-context.md its design piece; each states the packet's caps in its own account so each reads whole without the other. The wording is the behaviour both texts describe, so the pair stands."},
-{"sentence": "The truths are the keyer's own pinned output, not ground truth", "why": "design/img.md is the img family's head piece and design/img-keyer-constants.md the constants' own piece; the head's summary closes with the constants piece's standing rule because the rule governs the whole family. Each piece reads whole, and the sentence is the rule both state."}]
+[
+  {
+    "sentence": "the questioned trio, the inefficiency note, the design's own hedges, the ingress set's openness",
+    "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-open-texture-of-the-locked-design.md."
+  },
+  {
+    "sentence": "its name and desk identity, reporting path, receiving form and wake, identity split, and setup",
+    "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-grok-build.md."
+  },
+  {
+    "sentence": "the Surface Monitor's store shapes, the Muse derivation, and the silence and death legs",
+    "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-pieces-surface-monitor-stores.md."
+  },
+  {
+    "sentence": "surface shapes, orchestration as a mode, the support configuration, and Author-primary",
+    "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-surface-adapter-shapes-and-configurations.md."
+  },
+  {
+    "sentence": "the claim, the cut, the flags, the phase prep, cleanup, and the merge-beneath flag",
+    "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-worktree-assignment-pool-form.md."
+  },
+  {
+    "sentence": "the response each condition kind carries (fired, corrected, or pictured)",
+    "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-reconciler-condition-responses.md."
+  },
+  {
+    "sentence": "the standing-condition slices, the firing classes, and systemic-red",
+    "why": "design/README.md is the design corpus's topic index, and its entry for a piece carries the piece's own Read-when line so the index reads whole at a glance. The piece's head is the canonical home; the index's copy is the index working as designed, not a second statement of the fact. This entry's piece: signal-reconciler-standing-condition-slices.md."
+  },
+  {
+    "sentence": "The 🤦 thing was supposed to be as simple as adding a char check in the output processing and wiring an 'if true' to an event trigger that gets wired to the signal page.",
+    "why": "Both homes are evidence records (state/facepalm-evidence): each angle's record quotes the Author's Question 7 correction on GR #1730's face verbatim and whole, because the quote is the evidence the angle reads. Cutting it from either record would falsify that record; the repeat is the quotation standing in both."
+  },
+  {
+    "sentence": "her input enters through the livestream work's own route, is processed into safe and condensed output, and displays only while the livestream is running.",
+    "why": "Both homes are evidence records (state/facepalm-evidence): each angle's record quotes GR #1730's acceptance as designed, verbatim and whole, because the quote is the evidence the angle reads. The repeat is the quotation standing in both records, as the first entry's does."
+  },
+  {
+    "sentence": "GR #1716 ×3, #1440 ×2, #1712 ×2, #1730 ×2, singles on GR #1082, #1200, #1201, #1343, #1354, #1377, #1571, #1715, #1725, #1735 and DD #2460.",
+    "why": "The counted by-issue line stands in the census that counted it (state/facepalm-evidence/github-census/CENSUS.md) and in the metric biography that reconciles against it: each record carries the count it answers for, stated identically, so the reconciliation reads without chasing the other file."
+  },
+  {
+    "sentence": "1 before (#1334), the pivot itself (#1377's own opening post is the entry), 12 after",
+    "why": "The split figure stands in STAGING's staging record and in the metric biography's reconciliation of it — the same counted fact in the record that staged it and the record that reconciles it, stated identically on purpose."
+  },
+  {
+    "sentence": "I taught my clankers to document their failures whenever I use this emoji: 🤦",
+    "why": "The Author's Dec 17 post, quoted verbatim in two evidence angles (board presence and design intent); each angle's record quotes its source whole, and the quote is the evidence."
+  },
+  {
+    "sentence": "ViraXVespa, because the house's comments all post under her account",
+    "why": "The attribution clause stands in both evidence records whose counts rest on it (the thread sweep and the 1816 ledger draft): each record states the ground of its own attribution, since the house's comments all post under her account."
+  },
+  {
+    "sentence": "[doc.md](../doc/design-documentation-system.md#the-design-documentation-system) specifies,",
+    "why": "The repeated text is a markdown link, not prose: each adopting page that sends the reader to the design documentation system names it with the same link, its path and anchor. The repeat is the routing working as designed; the canonical home is the linked doc itself."
+  },
+  {
+    "sentence": "[claims-check-grammar-and-states.md](../status/claims-check-grammar-and-states.md).",
+    "why": "The repeated text is a markdown link, not prose: the practice head page and the practice pages that route the reader to the claims-check grammar name it with the same link. The canonical home is the linked doc itself."
+  },
+  {
+    "sentence": "[signal-setup-shipped-surface.md](../../design/signal-setup-shipped-surface.md).",
+    "why": "The repeated text is a markdown link, not prose: the Grok CLI setup head and its corner pages name the shipped-surface design piece with the same link wherever they send the reader to it. The canonical home is the linked doc itself."
+  },
+  {
+    "sentence": "[signal-github-access-token.md](../../design/signal-github-access-token.md).",
+    "why": "The repeated text is a markdown link, not prose: the setup corner pages name the GitHub access token design piece with the same link wherever they send the reader to it. The canonical home is the linked doc itself."
+  },
+  {
+    "sentence": "[filing-prose-substitutes.md](../../protocol/filing-prose-substitutes.md)",
+    "why": "The repeated text is a markdown link, not prose: the practice pages on filing and on waits name the filing-prose-substitutes protocol piece with the same link wherever they send the reader to it. The canonical home is the linked doc itself."
+  },
+  {
+    "sentence": "Per-section caps and a ~12 KB overall cap keep the packet small;",
+    "why": "docs/look.md is the look command's shipped doc and design/look-context.md its design piece; each states the packet's caps in its own account so each reads whole without the other. The wording is the behaviour both texts describe, so the pair stands."
+  },
+  {
+    "sentence": "The truths are the keyer's own pinned output, not ground truth",
+    "why": "design/img.md is the img family's head piece and design/img-keyer-constants.md the constants' own piece; the head's summary closes with the constants piece's standing rule because the rule governs the whole family. Each piece reads whole, and the sentence is the rule both state."
+  }
+]
