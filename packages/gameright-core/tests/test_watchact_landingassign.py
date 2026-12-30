@@ -1,0 +1,398 @@
+from __future__ import annotations
+"""DD #3131: the landing course's assignment — the
+merge act run by the machinery at and after the merge.
+
+The seam specimens judge the act's second half over
+injected seams: on a landing with a checkout root
+standing, the assignment runs on the merged tree and
+its outcome is stated on the PR's face where it
+assigned or refused; with no root it stands down by
+name in the outcome, and no face record rides it. The
+invocation reader's specimens judge the standing
+invocation's own answer forms. The paired-landing
+specimen at the end is the card's discharge: two
+claims-form PRs landing in sequence against a moving
+main on a scratch remote — the first through the
+consumer's own merge course (the act with its real
+assignment performance), the second through a plain
+merge the post-merge leg then assigns — entries
+unnumbered at their heads, consecutive numbers
+assigned by the machinery, no hand touching a number.
+"""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from gameright.core.watchact import landingact, landingassign
+
+
+def _run(name, conclusion="success", status="completed"):
+    return {"name": name, "status": status,
+            "conclusion": conclusion, "head_sha": "abc123"}
+
+
+def _facts(**over):
+    facts = {
+        "number": 3131, "state": "open", "draft": False,
+        "labels": [], "body": "The work.\n\nRefs #3131\n",
+        "head_sha": "abc123", "base_ref": "main",
+        "runs": [_run("tests"), _run("prove"),
+                 _run("changelog-entry")],
+        "required": ["tests", "prove", "changelog-entry"],
+        "cards": {}, "changes_requested": False,
+        "sweep_labels": {"block": "ci-suppressed",
+                         "cure": "cure-ready"},
+        "mergeable": True, "mergeable_state": "clean",
+    }
+    facts.update(over)
+    return facts
+
+
+def _seams(assign_answer):
+    calls = {"records": [], "assigns": []}
+
+    def board(repo, pr):
+        return _facts()
+
+    def record(repo, pr, text):
+        calls["records"].append(text)
+        return True
+
+    def merge(repo, pr, sha):
+        return True, "merge-sha"
+
+    def face(repo, pr):
+        return []
+
+    def assign(repo, base_ref, tree_sha, *, checkout_root):
+        calls["assigns"].append(
+            (repo, base_ref, tree_sha, checkout_root))
+        return assign_answer
+
+    return calls, board, record, merge, face, assign
+
+
+_ENTRY = {"repo": "ViraXVespa/DepthDriver", "pr": 3131,
+          "destination": "watch-land", "branch": ""}
+
+
+class ActAssignmentTests(unittest.TestCase):
+    def test_an_assignment_in_course_is_stated_on_the_face(self):
+        answer = {"form": "assigned",
+                  "assigned": ["0.4.1-alpha.md"],
+                  "commit": "assign-sha", "ground": ""}
+        calls, board, record, merge, face, assign = _seams(answer)
+        events, outcome = landingact.run_land(
+            {}, _ENTRY, board=board, record=record, merge=merge,
+            face=face, assign=assign, checkout_root="/roots")
+        self.assertTrue(outcome["acted"])
+        self.assertEqual(
+            calls["assigns"],
+            [("ViraXVespa/DepthDriver", "main", "merge-sha",
+              "/roots")])
+        self.assertEqual(outcome["assignment"]["form"],
+                         "assigned")
+        self.assertEqual(len(calls["records"]), 2)
+        self.assertIn("the merge act's assignment",
+                      calls["records"][1])
+        self.assertIn("0.4.1-alpha.md", calls["records"][1])
+        self.assertEqual(
+            events[0]["assignment"]["assigned"],
+            ["0.4.1-alpha.md"])
+
+    def test_a_refused_assignment_stands_on_the_face(self):
+        answer = {"form": "refused", "assigned": [],
+                  "ground": "the invocation refused: a problem"}
+        calls, board, record, merge, face, assign = _seams(answer)
+        events, outcome = landingact.run_land(
+            {}, _ENTRY, board=board, record=record, merge=merge,
+            face=face, assign=assign, checkout_root="/roots")
+        # The landing stands; the refusal is the leg's
+        # work item, stated — never a silent swallow.
+        self.assertTrue(outcome["acted"])
+        self.assertEqual(len(calls["records"]), 2)
+        self.assertIn("assignment refused", calls["records"][1])
+        self.assertIn("post-merge leg", calls["records"][1])
+
+    def test_no_root_stands_the_assignment_down_by_name(self):
+        calls, board, record, merge, face, assign = _seams(
+            {"form": "assigned", "assigned": ["x"]})
+        events, outcome = landingact.run_land(
+            {}, _ENTRY, board=board, record=record, merge=merge,
+            face=face, assign=assign)
+        self.assertTrue(outcome["acted"])
+        self.assertEqual(calls["assigns"], [])
+        self.assertEqual(outcome["assignment"]["form"],
+                         "stood-down")
+        self.assertIn("post-merge leg",
+                      outcome["assignment"]["ground"])
+        self.assertEqual(len(calls["records"]), 1)
+
+    def test_nothing_to_assign_posts_no_second_record(self):
+        answer = {"form": "none", "assigned": [], "ground": ""}
+        calls, board, record, merge, face, assign = _seams(answer)
+        events, outcome = landingact.run_land(
+            {}, _ENTRY, board=board, record=record, merge=merge,
+            face=face, assign=assign, checkout_root="/roots")
+        self.assertTrue(outcome["acted"])
+        self.assertEqual(outcome["assignment"]["form"], "none")
+        self.assertEqual(len(calls["records"]), 1)
+
+
+class MergeActReadTests(unittest.TestCase):
+    def _runner(self, code, out):
+        def run(argv, *, cwd=None, timeout=600):
+            self.assertEqual(
+                argv[1:], ["doc", "changelog", "land", "--merged"])
+            return code, out
+        return run
+
+    def test_assign_lines_are_the_assignments(self):
+        outcome = landingassign.run_merge_act(
+            "/tree", gameright="gameright",
+            run=self._runner(
+                0, "assign: next-a.md -> 0.4.1-a.md\n"
+                   "assign: next-b.md -> 0.4.2-b.md\n"))
+        self.assertEqual(outcome["form"], "assigned")
+        self.assertEqual(outcome["assigned"],
+                         ["0.4.1-a.md", "0.4.2-b.md"])
+
+    def test_a_quiet_answer_is_nothing_to_assign(self):
+        outcome = landingassign.run_merge_act(
+            "/tree", gameright="gameright",
+            run=self._runner(0, "nothing stands\n"))
+        self.assertEqual(outcome["form"], "none")
+
+    def test_a_pooled_refusal_is_the_derivations_stand_down(self):
+        outcome = landingassign.run_merge_act(
+            "/tree", gameright="gameright",
+            run=self._runner(
+                1, "landing assigns chain numbers; this repo "
+                   "derives pooled — its entries ride "
+                   "versionless"))
+        self.assertEqual(outcome["form"], "stood-down")
+
+    def test_a_refusal_names_its_ground(self):
+        outcome = landingassign.run_merge_act(
+            "/tree", gameright="gameright",
+            run=self._runner(
+                1, "the first problem\nthe second problem\n"
+                   "RESULT FAIL action=land merged=yes"))
+        self.assertEqual(outcome["form"], "refused")
+        self.assertEqual(
+            outcome["ground"],
+            "the first problem; the second problem")
+
+
+# -- the paired-landing specimen (the card's discharge) --
+
+GAMERIGHT = Path(sys.executable).with_name("gameright")
+
+ENTRY = "bump: patch\nship: yes\nkind: fixed\n\n{prose}\n"
+
+
+def _git(cwd, *args, check=True):
+    proc = subprocess.run(
+        ["git", "-C", str(cwd), *args],
+        capture_output=True, text=True)
+    if check and proc.returncode != 0:
+        raise AssertionError(
+            f"git {' '.join(args)} refused: {proc.stderr}")
+    return proc
+
+
+def _seed_repo(base: Path):
+    """A scratch weekly repo on a bare remote: main
+    carrying the weekly declaration, an epoch, a
+    changelog with one landed release, and one
+    standing numbered entry in its pool."""
+    remote = base / "remote.git"
+    subprocess.run(["git", "init", "--bare", str(remote)],
+                   capture_output=True, check=True)
+    work = base / "work"
+    subprocess.run(["git", "clone", str(remote), str(work)],
+                   capture_output=True, check=True)
+    _git(work, "config", "user.name", "Specimen")
+    _git(work, "config", "user.email", "specimen@example")
+    _git(work, "checkout", "-b", "main")
+    (work / "CHANGELOG.md").write_text(
+        "# Changelog\n\n## 0.2.0 — 2026-12-08\n\nFoundation.\n")
+    pool = work / "changelog" / "unreleased"
+    pool.mkdir(parents=True)
+    (work / "changelog" / "mode").write_text("mode: weekly\n")
+    (work / "changelog" / "epoch").write_text("epoch: 2026-12-08\n")
+    (pool / "0.2.1-standing.md").write_text(
+        ENTRY.format(prose="The standing entry."))
+    (work / "README.md").write_text("scratch\n")
+    _git(work, "add", "-A")
+    _git(work, "commit", "-m", "the standing tree")
+    _git(work, "push", "origin", "main")
+    return remote, work
+
+
+def _branch_with_entry(work, remote, branch, slug):
+    _git(work, "checkout", "main")
+    _git(work, "pull", "--ff-only", "origin", "main")
+    _git(work, "checkout", "-b", branch)
+    pool = work / "changelog" / "unreleased"
+    (pool / f"next-{slug}.md").write_text(
+        ENTRY.format(prose=f"The {slug} entry."))
+    (work / f"{slug}.txt").write_text(f"{slug}\n")
+    _git(work, "add", "-A")
+    _git(work, "commit", "-m", f"the {slug} change")
+    _git(work, "push", "origin", branch)
+    head = _git(work, "rev-parse", "HEAD").stdout.strip()
+    _git(work, "checkout", "main")
+    return head
+
+
+def _remote_pool(remote):
+    proc = subprocess.run(
+        ["git", "--git-dir", str(remote), "ls-tree",
+         "--name-only", "main", "changelog/unreleased/"],
+        capture_output=True, text=True)
+    return sorted(
+        line.rsplit("/", 1)[-1]
+        for line in proc.stdout.splitlines() if line.strip())
+
+
+@unittest.skipUnless(
+    GAMERIGHT.exists(), "the suite's gameright stands beside it")
+class PairedLandingSpecimen(unittest.TestCase):
+    """Two claims-form PRs landing in sequence against
+    a moving main: the first through the landing act's
+    own merge course with the real assignment
+    performance, the second through a plain merge the
+    post-merge leg then assigns. Consecutive numbers,
+    in landing order, no hand touching a number."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        base = Path(self.tmp.name)
+        self.remote, self.work = _seed_repo(base)
+        # The machinery's standing clone, seeded from
+        # the scratch remote as a deployment's stands.
+        self.root = base / "checkouts"
+        self.root.mkdir()
+        slug = "ViraXVespa-DepthDriver"
+        subprocess.run(
+            ["git", "clone", str(self.remote),
+             str(self.root / slug)],
+            capture_output=True, check=True)
+        _git(self.root / slug, "config", "user.name",
+             "Marty (Muse for Vira)")
+        _git(self.root / slug, "config", "user.email",
+             "muse@viraxvespa.local")
+        self.repo = "ViraXVespa/DepthDriver"
+
+    def _admin_merge(self, branch):
+        """A plain merge of the branch into main on the
+        remote, performed by an admin clone: GitHub's
+        merge in local form. Returns the merge sha."""
+        admin = Path(self.tmp.name) / "admin"
+        if not admin.exists():
+            subprocess.run(
+                ["git", "clone", str(self.remote), str(admin)],
+                capture_output=True, check=True)
+            _git(admin, "config", "user.name", "Admin")
+            _git(admin, "config", "user.email", "a@example")
+        _git(admin, "checkout", "main")
+        _git(admin, "pull", "--ff-only", "origin", "main")
+        _git(admin, "fetch", "origin", branch)
+        _git(admin, "merge", "--no-ff", f"origin/{branch}",
+             "-m", f"Merge {branch}")
+        sha = _git(admin, "rev-parse", "HEAD").stdout.strip()
+        _git(admin, "push", "origin", "main")
+        return sha
+
+    def test_the_paired_landing(self):
+        # PR one: a branch carrying its entry unnumbered.
+        head_one = _branch_with_entry(
+            self.work, self.remote, "pr-one", "alpha")
+
+        def board(repo, pr):
+            return _facts(head_sha=head_one)
+
+        records = []
+
+        def record(repo, pr, text):
+            records.append(text)
+            return True
+
+        def merge(repo, pr, sha):
+            return True, self._admin_merge("pr-one")
+
+        def face(repo, pr):
+            return []
+
+        def assign(repo, base_ref, tree_sha, *, checkout_root):
+            return landingassign.default_assign(
+                repo, base_ref, tree_sha,
+                checkout_root=checkout_root,
+                gameright=str(GAMERIGHT))
+
+        events, outcome = landingact.run_land(
+            {}, _ENTRY, board=board, record=record, merge=merge,
+            face=face, assign=assign, checkout_root=self.root)
+        self.assertTrue(outcome["acted"], outcome)
+        self.assertEqual(outcome["assignment"]["form"],
+                         "assigned", outcome["assignment"])
+        assigned_one = outcome["assignment"]["assigned"]
+        self.assertEqual(len(assigned_one), 1)
+        self.assertTrue(
+            assigned_one[0].endswith("-alpha.md"),
+            assigned_one)
+        self.assertIn(assigned_one[0], _remote_pool(self.remote))
+        self.assertTrue(
+            any(assigned_one[0] in text for text in records),
+            records)
+
+        # Main moves under no landing: an unrelated commit.
+        _git(self.work, "pull", "--ff-only", "origin", "main")
+        (self.work / "drift.txt").write_text("drift\n")
+        _git(self.work, "add", "-A")
+        _git(self.work, "commit", "-m", "an unrelated move")
+        _git(self.work, "push", "origin", "main")
+
+        # PR two lands by a plain merge — no consumer
+        # drives it — and its entry stands unnumbered.
+        _branch_with_entry(
+            self.work, self.remote, "pr-two", "beta")
+        self._admin_merge("pr-two")
+        pool = _remote_pool(self.remote)
+        self.assertIn("next-beta.md", pool)
+
+        # The post-merge leg runs the identical merge act
+        # over the merged tree at its standing tip.
+        tip = subprocess.run(
+            ["git", "--git-dir", str(self.remote),
+             "rev-parse", "main"],
+            capture_output=True, text=True).stdout.strip()
+        leg = landingassign.default_assign(
+            self.repo, "main", tip, checkout_root=self.root,
+            gameright=str(GAMERIGHT))
+        self.assertEqual(leg["form"], "assigned", leg)
+        self.assertEqual(len(leg["assigned"]), 1)
+        self.assertTrue(
+            leg["assigned"][0].endswith("-beta.md"), leg)
+
+        # Consecutive numbers, in landing order: alpha
+        # took the week's first count standing, beta the
+        # next, and no working name remains in the pool.
+        def count(name):
+            return int(name.split("-")[0].split(".")[2])
+
+        self.assertEqual(
+            count(leg["assigned"][0]),
+            count(assigned_one[0]) + 1)
+        pool = _remote_pool(self.remote)
+        self.assertNotIn("next-beta.md", pool)
+        self.assertNotIn("next-alpha.md", pool)
+        self.assertIn(leg["assigned"][0], pool)
+
+
+if __name__ == "__main__":
+    unittest.main()
