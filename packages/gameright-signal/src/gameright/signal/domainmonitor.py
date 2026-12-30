@@ -199,7 +199,7 @@ class DomainSurfaceSink:
         return cursor.rowcount > 0
 
 
-def build_monitor(db, root, *, sub_contacts=None):
+def build_monitor(db, root, *, sub_contacts=None, runtime_leg=None):
     """The Surface Monitor standing over the Muse
     surface's standing store at ``root`` — the agents
     folder the current runtime writes — its movements
@@ -214,6 +214,7 @@ def build_monitor(db, root, *, sub_contacts=None):
         AgentFeedReader(root),
         sub_contacts=sub_contacts,
         sink=DomainSurfaceSink(db),
+        runtime_leg=runtime_leg,
     )
 
 

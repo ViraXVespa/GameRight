@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: added
+
+The Surface Monitor gains its runtime leg (issue #2785): a new `runtimeleg` module reads the runtime's own agent records for lifecycle — existence, status, and the termination moment — under a schema check that runs when a deployment change is detected (the boot/update event; a deployment stamp carries the runtime-restart form), a failed check standing the leg in its named silence rather than a wrong standing read from a partial schema. The agents-folder derivation joins the leg by agent id: a worker row is created with its lifecycle binding — the agent id and the process anchor (the seat's newest exec instance, read through its proc log and refreshed at each movement read) — and on its ordinary whole-root cycles a worker whose session stands terminal in the runtime's record closes on that record, with its moment, ahead of the stale-age derivation; movement after the terminal moment stands stated as an anomaly, and a session the record still states as running derives its finish in the filesystem form as before.
