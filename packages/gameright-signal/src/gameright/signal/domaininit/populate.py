@@ -447,8 +447,8 @@ def complete_landings(db, repo: str, landings: list[dict], *,
 
 
 def landings_reconciliation(db, repo: str, eligible: list[int],
-                            absent: list[int],
-                            completion: dict) -> dict:
+                            absent: list[int], completion: dict, *,
+                            eligible_total: int | None = None) -> dict:
     """The landing leg's reconciliation (GR #2869):
     eligibility was read off the tables at the
     catch-up's start; the verdict is read off them
@@ -458,25 +458,37 @@ def landings_reconciliation(db, repo: str, eligible: list[int],
     named a card: a landing no read form names a card
     for stands in ``unnamed``, the read form's limit,
     stated apart so the remainder is never inflated
-    by what the form cannot see. A number the
+    by what the form cannot see. The eligible numbers
+    beyond the run's slice stand in ``deferred``, by
+    number — the per-run bound's own remainder, the
+    next cycles' work, stated apart from the
+    remainder for the same reason: the leg did not
+    fail them, it did not reach them. A number the
     platform stated absent stands named as absent.
     ``linked`` names the pull requests the completion
     entered, with their entry counts."""
     from .pull import read_entryless_landings
 
-    still = set(read_entryless_landings(db, repo)["numbers"])
+    full = read_entryless_landings(db, repo, limit=1 << 30)
+    still = set(full["numbers"])
+    if eligible_total is None:
+        eligible_total = full["eligible_total"]
+    attempted = set(eligible)
+    deferred = [n for n in full["numbers"] if n not in attempted]
     unnamed = [n for n in completion["unnamed"] if n in still]
     remaining = [n for n in eligible
                  if n in still and n not in set(unnamed)]
     return {
         "form": "entry-less-landings",
         "eligible": len(eligible),
+        "eligible_total": eligible_total,
         "absent_on_platform": list(absent),
         "linked": {str(n): c for n, c in
                    completion["written"].items()},
         "missed": {str(n): list(cards) for n, cards in
                    completion["missed"].items()},
         "unnamed": unnamed,
+        "deferred": deferred,
         "remaining_entryless": remaining,
         "reconciled": not remaining,
     }

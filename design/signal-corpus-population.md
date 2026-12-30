@@ -290,7 +290,21 @@ landing the leg lost. Where every landing in the
 era stands entered the leg lands nothing and
 states so. The leg is the catch-up's, on the same
 cadence: a batch landing stands unlinked for at
-most one interval and a run.
+most one interval and a run. The leg attempts a
+bounded slice of its eligibility per run — the
+oldest forty, in merge order. The bound is the
+cadence's own budget made explicit, priced by the
+leg's first live cycle: the era's backlog stood at
+216 entry-less landings, two platform reads each,
+and the runner's 480-second bound killed the cycle
+before anything landed — a leg that cannot finish
+inside the budget lands nothing at all, which is
+the one outcome worse than a stated deferral. The
+reconciliation states the deferred by number,
+apart from the remainder, and successive cycles
+drain the backlog in the same order while the
+steady-state inflow — a few merges an interval —
+stands far under the bound.
 
 Initialization is the setup act's (GR #1834). Where
 a deployment declares `domain_init` in its
