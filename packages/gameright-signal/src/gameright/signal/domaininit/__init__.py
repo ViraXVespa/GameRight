@@ -48,6 +48,7 @@ from .populate import (
     relations_reconciliation,  # noqa: F401
 )
 from .pull import (
+    LANDINGS_PER_RUN,  # noqa: F401
     _iso,  # noqa: F401
     pull_board_relations,  # noqa: F401
     pull_corpus,  # noqa: F401

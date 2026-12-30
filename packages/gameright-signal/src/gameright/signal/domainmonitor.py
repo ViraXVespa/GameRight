@@ -82,6 +82,23 @@ transaction, and stands on driver connections only —
 a unit double has no layer behind it, as the
 connection naming below states for its own act.
 
+The sink also carries the cycle's enrolment pass
+(GR #2883): the enrolment derivation
+(``domainenrolment``, GR #2851) named this cycle as
+its standing caller from its first landing, and the
+call stands here — each cycle the runners run closes
+with the pass over the sink's connection: the
+registry baseline (each surface's standing enrolment
+or revocation moment carried in where no derived row
+stands for it yet) and the store leg for each store
+standing on the cycle's host. The pass is the sink's
+second landing, beside the movements': it derives
+from the layer's own registry rows and the host's
+store files, never from the feed, and its rows stand
+keyed by their source keys, so the cycle's repetition
+lands nothing twice — a hand-run of the derivation
+and the cycle's own pass are one record, never two.
+
 ``build_monitor`` stands the Monitor up over the
 Muse surface's standing store for a deployment
 runner: the agents folder the current runtime writes
@@ -320,6 +337,46 @@ class DomainSurfaceSink:
                 # record
             raise
         return parented
+
+    def derive_enrolments(self, now, *, stores=None) -> list[str]:
+        """The cycle's enrolment pass over this sink's
+        connection (GR #2883): the enrolment derivation
+        (``domainenrolment``'s ``derive_cycle``) run as
+        one leg of the Monitor's cycle — the registry
+        baseline, then the store leg for each store
+        standing on this host, ``stores`` the (surface
+        key, configuration path) pairs where the caller
+        names them and the host's own standing stores
+        where it does not. The pass stands on driver
+        connections only, in the private check's form:
+        a unit double has no layer behind it, so no
+        enrolment can stand against it and the pass
+        derives nothing there. Returns the writes
+        performed."""
+        from .domainconn import is_driver_connection
+        from .domainenrolment import derive_cycle
+
+        if not is_driver_connection(self._db):
+            return []
+        if stores is None:
+            stores = _standing_stores()
+        return derive_cycle(self._db, stores, now=now)
+
+
+def _standing_stores() -> list:
+    """The surface stores standing on this host, as
+    (surface key, configuration path) pairs: the
+    surface store's directory, each configuration
+    standing in it naming its surface by its stem —
+    the enumeration the store's own locate act reads
+    (``surfacecredential``)."""
+    from gameright.core import surfacecredential as cred
+
+    directory = cred.config_dir()
+    if not directory.is_dir():
+        return []
+    return [(path.stem, path)
+            for path in sorted(directory.glob("*.json"))]
 
 
 def build_monitor(db, root, *, sub_contacts=None, runtime_leg=None):
