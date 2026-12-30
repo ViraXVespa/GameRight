@@ -135,10 +135,15 @@ class EmissionFormTests(unittest.TestCase):
         import argparse
         import json
 
+        # A worker name carrying no course form (GR
+        # #2790's derivation derives none from it): the
+        # specimen proves the record's carriage of the
+        # mark, not the dispatch's tree take, which is
+        # the dispatch machinery's own act.
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "emissions.jsonl"
             args = argparse.Namespace(
-                kind="started", worker=MARKED,
+                kind="started", worker="gr-marked-specimen",
                 issue="GameRight#2793", desk=DESK,
                 line="A private course, in plain words",
                 label="", phase="", door="", parent="",
