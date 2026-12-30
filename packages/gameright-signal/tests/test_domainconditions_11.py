@@ -66,6 +66,7 @@ class CompositionTests(unittest.TestCase):
              "trigger-never-succeeded",
              "claim-check-red", "pr-unarmed",
              "pr-green-unlanded", "pr-red-standing",
+             "pr-unarmed-composition-owed",
              "consumer-down", "pr-undated",
              "worker-desk-unresolved"})
 
@@ -81,6 +82,7 @@ class CompositionTests(unittest.TestCase):
                  "trigger-never-succeeded",
                  "claim-check-red", "pr-unarmed",
                  "pr-green-unlanded", "pr-red-standing",
+                 "pr-unarmed-composition-owed",
                  "consumer-down", "pr-undated"}
         self.assertEqual(set(conditions_sql._FIRED_KINDS), fired)
         self.assertEqual(

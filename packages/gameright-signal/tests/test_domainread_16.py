@@ -36,6 +36,30 @@ class DomainReadPostgres_part16:
         return domainread.pr_verdict(
             self.db, "ViraXVespa", "GameRight", 1771)
 
+    def test_the_verdict_carries_the_arming_standing(self):
+        # GR #2884: the row's armed and draft
+        # standings ride the answer and its fields —
+        # the member the serve form carries — so a
+        # desk's read of a pull request names its
+        # arming beside its verdict.
+        self.db.execute(
+            "UPDATE pull_requests SET armed = %s,"
+            " draft = %s WHERE id = %s",
+            (True, False, self.pr))
+        self.db.commit()
+        verdict = self._verdict()
+        self.assertIs(verdict["armed"], True)
+        self.assertIs(verdict["draft"], False)
+        self.assertIs(verdict["fields"]["armed"], True)
+        self.assertIs(verdict["fields"]["draft"], False)
+        self.db.execute(
+            "UPDATE pull_requests SET armed = NULL"
+            " WHERE id = %s", (self.pr,))
+        self.db.commit()
+        verdict = self._verdict()
+        self.assertIsNone(verdict["armed"])
+        self.assertIsNone(verdict["fields"]["armed"])
+
     def test_p5bs_pair_judges_the_failing_twin(self):
         # Run 8's pair, in the record's cured shape:
         # the failing twin settled in its suite; the

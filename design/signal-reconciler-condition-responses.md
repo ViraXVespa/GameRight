@@ -19,9 +19,10 @@ instance: systemic-red, consumer-connection-bound,
 consumer-down, heavy-job-overrun, open-course-silence,
 deployment-cycle-stale, deployment-cycle-failing,
 delivery-unactuated, seat-held, pr-green-unlanded,
-pr-red-standing, claim-check-red, pr-unarmed, pr-undated,
-stale-course, census-disagreement, quiet-seat-residue,
-trigger-never-succeeded, closed-without-verification.
+pr-red-standing, pr-unarmed-composition-owed, claim-check-red,
+pr-unarmed, pr-undated, stale-course, census-disagreement,
+quiet-seat-residue, trigger-never-succeeded,
+closed-without-verification.
 
 **Corrected by the pass**, no wake — the machinery is the
 response: stale-claim, orphaned-job, stranded-worktree,
@@ -92,6 +93,21 @@ red's cause; it judges in the verdict's form,
 so a red standing on transitional facts (no
 head named) pictures here where stale-course's
 head-keyed aggregate cannot see it.
+pr-unarmed-composition-owed (GR #2884) is the
+composition conjunction, minded: an open,
+non-draft pull request in the composition act's
+served scope (DepthDriver) standing with no
+arming in the layer and its head settled red
+past the standing hour — the composition that
+would judge the head runs only on an armed
+pull request (DD #3095), so no composition has
+run and no fold was skipped; the owed act the
+wake names is the arming. It is pr-unarmed's
+composition half: that branch pictures the
+unarmed opening in any repo whatever its head
+stands at; this one pictures the unarmed
+standing whose head's red is the composition's
+own debt, in the verdict's judged form.
 pr-undated (GR #2583) is the standing record's
 own completeness, minded: a pull request's row
 standing without its opened_at past thirty

@@ -131,6 +131,8 @@ class ActFixture(unittest.TestCase):
             self.state, REPO, PR, "watch-compose")
         self.records: list[str] = []
         self.faces: list[str] = []
+        self.disarms: list[tuple] = []
+        self.disarm_answer = (True, "")
 
     def _ident(self, repo):
         _git(repo, "config", "user.email",
@@ -166,6 +168,10 @@ class ActFixture(unittest.TestCase):
         self.records.append(text)
         return True
 
+    def _disarm(self, repo, pr):
+        self.disarms.append((repo, pr))
+        return self.disarm_answer
+
     def _face(self, repo, pr):
         return list(self.faces) + list(self.records)
 
@@ -194,6 +200,7 @@ class ActFixture(unittest.TestCase):
             self.state, self.entry, checkout=self.work,
             board=board or self._board(),
             face=self._face, record=self._record,
+            disarm=self._disarm,
             perform=self._perform(steps or self._steps_ok))
 
     # -- the baseline divergence (GR #2540) --
@@ -323,6 +330,32 @@ class ActTests(ActFixture):
         self.assertEqual(len(self.records), 1)
         self.assertEqual(self._remote_head("feature"),
                          self.feature_sha)
+
+    def test_a_refusal_disarms_and_states_the_hold(self):
+        # GR #2884: the refusal holds the landing —
+        # the disarm is taken in the refusal's act,
+        # and the statement states the hold.
+        events, outcome = self.act(steps=self._steps_refuse)
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "function-refused")
+        self.assertEqual(self.disarms, [(REPO, PR)])
+        self.assertTrue(outcome["disarmed"])
+        self.assertIn("the act has disarmed",
+                      self.records[0])
+        self.assertIn("the landing stands held",
+                      self.records[0])
+
+    def test_a_refusal_whose_disarm_refuses_states_advisory(self):
+        # The disarm itself refused: the refusal
+        # stands in the open as advisory against the
+        # platform's hand, never dressed as a gate.
+        self.disarm_answer = (False, "the mutation refused")
+        events, outcome = self.act(steps=self._steps_refuse)
+        self.assertFalse(outcome["acted"])
+        self.assertFalse(outcome["disarmed"])
+        self.assertIn("stands advisory", self.records[0])
+        self.assertIn("the mutation refused",
+                      self.records[0])
 
     def test_an_unarmed_pr_stands_down_in_silence(self):
         events, outcome = self.act(board=self._board(armed=False))
@@ -484,6 +517,7 @@ class FoldTests(ActFixture):
             self.state, self.entry, checkout=self.work,
             board=self._board(tip_sha="e" * 40),
             face=self._face, record=self._record,
+            disarm=self._disarm,
             perform=self._perform(self._steps_ok))
         self.assertFalse(outcome["acted"])
         self.assertEqual(outcome["reason"], "tip-unfetchable")
