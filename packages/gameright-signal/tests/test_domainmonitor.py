@@ -263,6 +263,66 @@ class DomainMonitorPostgresTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.sink.append(Event())
 
+    def _started_event(self, worker, desk, key):
+        class Event:
+            type = "worker.started"
+            summary = "The brief"
+            refs = {}
+            occurred_at = T0 + 60
+        event = Event()
+        event.worker = worker
+        event.sub_contact = desk
+        event.source_key = key
+        return event
+
+    def _desk_row(self):
+        return self.db.execute(
+            "INSERT INTO workers (name, kind)"
+            " VALUES ('GameRight', 'desk') RETURNING id"
+        ).fetchone()[0]
+
+    def test_a_landing_parents_its_row_under_the_stated_desk(self):
+        # GR #2825: a movement landing through the sink
+        # parents its worker's row under the desk-kind
+        # row the event's stated desk names — the join
+        # WorkerWrites carries on the reported path,
+        # carried to the Monitor's landing point.
+        desk = self._desk_row()
+        self.db.commit()
+        event = self._started_event(
+            "agent-under-test", "GameRight", "specimen:land:1")
+        self.assertTrue(self.sink.append(event))
+        parent = self.db.execute(
+            "SELECT parent_id FROM workers"
+            " WHERE name = 'agent-under-test'",
+        ).fetchone()[0]
+        self.assertEqual(parent, desk)
+
+    def test_the_reconcile_parents_the_standing_row(self):
+        # GR #2825: the lineage reconcile parents a
+        # standing parentless row under its resolved
+        # desk, once; a pair naming no standing desk row
+        # parents nothing, and a row already parented
+        # stands untouched.
+        desk = self._desk_row()
+        event = self._started_event(
+            "agent-under-test", "", "specimen:land:2")
+        self.assertTrue(self.sink.append(event))
+        self.assertEqual(
+            self.sink.reconcile_worker_desks(
+                {"agent-under-test": "GameRight"}), 1)
+        parent = self.db.execute(
+            "SELECT parent_id FROM workers"
+            " WHERE name = 'agent-under-test'",
+        ).fetchone()[0]
+        self.assertEqual(parent, desk)
+        self.assertEqual(
+            self.sink.reconcile_worker_desks(
+                {"agent-under-test": "GameRight"}), 0)
+        self.assertEqual(
+            self.sink.reconcile_worker_desks(
+                {"agent-under-test": "No Such Desk"}), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

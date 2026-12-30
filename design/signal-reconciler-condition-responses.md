@@ -29,7 +29,8 @@ stranded-resource, unclosed-end.
 
 **Pictured only**, each with its consumer named in the prose
 below: schema-unadopted, died-unexpectedly,
-order-nonconformance, stranded-take, wake-undisposed.
+order-nonconformance, stranded-take, wake-undisposed,
+worker-desk-unresolved.
 
 **The escalation set** (GR #2254): each escalates to main past
 the standing hour, past the lead-in its branch already waits:

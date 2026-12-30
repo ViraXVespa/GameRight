@@ -128,9 +128,16 @@ LEFT JOIN repositories r ON r.id = a.repository_id""",
         # observation: finished where a finish stands
         # latest, standing where a start does, observed
         # where movements stand with no lifecycle row
-        # yet. The desk, label, and issue reference ride
-        # the newest started observation, where one
-        # stands. This is the member the page's dynamic
+        # yet. The label and issue reference ride the
+        # newest started observation, where one stands.
+        # The desk rides the newest observation that
+        # states one (GR #2825): every movement carries
+        # the Monitor's desk statement, and the lineage
+        # cure lands in that statement as movements
+        # land — a seat whose started observation
+        # predates the cure states its desk from its
+        # later movements, not from the stale start.
+        # This is the member the page's dynamic
         # components read: a seat's status as an
         # observation, not a stamp.
         #
@@ -162,7 +169,7 @@ SELECT w.worker AS worker,
        act.summary AS current_act,
        act.occurred_at AS current_act_at,
        started.label AS label,
-       started.desk AS desk,
+       desk.desk AS desk,
        started.issue_ref AS issue_ref
 FROM (
     SELECT worker, MAX(occurred_at) AS last_movement_at,
@@ -187,12 +194,19 @@ LEFT JOIN LATERAL (
     LIMIT 1
 ) act ON true
 LEFT JOIN LATERAL (
-    SELECT label, desk, issue_ref
+    SELECT label, issue_ref
     FROM surface_observations
     WHERE worker = w.worker AND kind = 'started'
     ORDER BY occurred_at DESC, id DESC
     LIMIT 1
 ) started ON true
+LEFT JOIN LATERAL (
+    SELECT desk
+    FROM surface_observations
+    WHERE worker = w.worker AND desk <> ''
+    ORDER BY occurred_at DESC, id DESC
+    LIMIT 1
+) desk ON true
 WHERE NOT EXISTS (
     SELECT 1 FROM private_marks pm
     WHERE pm.name = w.worker
@@ -229,16 +243,31 @@ WHERE NOT EXISTS (
         # observed, standing open, its current act the
         # observation's, its item the started row's
         # issue reference where one stands, its desk
-        # joined where the started row's desk names a
-        # standing desk row — and the reported record's
-        # idiom (the row's id, its parent and level,
-        # its quiet ground, its relay, its exit state)
-        # standing null, because the observation states
-        # none of it and the row claims none. The join
-        # key is the worker name, the form the
-        # conditions view already states for its
-        # unclosed-end branch: an observation and an
-        # emission row of the same name are one worker.
+        # joined where the observation's stated desk
+        # names a standing desk row (canonicalized
+        # through the standing vocabulary, as the
+        # reported path's join reads it) — and the
+        # reported record's idiom (the row's id, its
+        # parent and level, its quiet ground, its
+        # relay, its exit state) standing null, because
+        # the observation states none of it and the row
+        # claims none. The join key is the worker name,
+        # the form the conditions view already states
+        # for its unclosed-end branch: an observation
+        # and an emission row of the same name are one
+        # worker.
+        #
+        # The set carries no root population (GR
+        # #2825): a worker whose desk no record assigns
+        # — the reported row the resolution leaves
+        # deskless, the observed name whose stated desk
+        # names no standing desk row — does not stand
+        # here at all. It stands in the conditions
+        # picture under worker-desk-unresolved, as the
+        # derivation defect it is, until a record
+        # assigns it: desk-less is not a category a
+        # worker can stand in, and this set is the
+        # document's workers.
         # A name the two paths key differently (the
         # desks' slug emissions against the feed's
         # agent ids) stands as both — the record never
@@ -315,6 +344,7 @@ FROM standing_workers w
 LEFT JOIN presentation_surface_observations so
   ON so.worker = w.name
 WHERE w.standing <> 'finished'
+  AND w.desk_id IS NOT NULL
 UNION ALL
 SELECT NULL, so.worker, '', 'open',
        NULLIF(so.issue_ref, ''), NULL, NULL,
@@ -324,8 +354,18 @@ SELECT NULL, so.worker, '', 'open',
        true, so.state, so.current_act, so.current_act_at,
        NULL, NULL, NULL
 FROM presentation_surface_observations so
-LEFT JOIN workers d
-  ON d.name = so.desk AND d.kind = 'desk'
+JOIN workers d
+  ON (d.kind = 'desk'
+      OR EXISTS (SELECT 1 FROM assignments a
+                 WHERE a.root_worker_id = d.id)
+      OR EXISTS (SELECT 1 FROM workers c
+                 WHERE c.parent_id = d.id))
+ AND d.name = CASE so.desk
+     WHEN 'DepthDriver HQ' THEN 'DepthDriver'
+     WHEN 'WDB hub' THEN 'WhatDwellsBelow'
+     WHEN 'WhatDwellsBelow hub' THEN 'WhatDwellsBelow'
+     WHEN 'Orchestrator' THEN 'Main Chat'
+     ELSE so.desk END
 WHERE so.state <> 'finished'
   AND NOT EXISTS (
       SELECT 1 FROM standing_workers w

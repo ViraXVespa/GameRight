@@ -15,6 +15,13 @@ from .conditions_declare import CORRECTED, FIRED, PICTURED, Branch
 # correction closes the row); the undisposed wake
 # stands pictured — its naming is itself the act,
 # and its consumer claims it in its own course.
+# The deskless worker stands beside them (GR
+# #2825): a standing worker no record assigns to a
+# desk — pictured, never fired or corrected: there
+# is no root population for it to stand in, its
+# naming here is the layer's record of the defect,
+# and its cure is derivation work of that card's
+# kind, taken by a reader.
 #
 # The quiet seat's arm reads the prepared panels
 # (GR #2617): the movements panel for the seat's
@@ -153,6 +160,56 @@ WHERE e.disposition IS NULL
 """
 
 
+_WORKER_DESK_UNRESOLVED_BRANCH = """SELECT 'worker-desk-unresolved', 'workers', w.id, w.name,
+       'the worker ' || w.name || ' stands with no desk'
+       || ' the record assigns — its parent chain reaches'
+       || ' no desk, and its Jobs, the Monitor''s stated'
+       || ' desk, and its name''s own forms state none;'
+       || ' it stands here as a derivation defect, not'
+       || ' at a root (GR #2825)',
+       lower(w.sys_period)
+FROM workers w
+WHERE w.standing <> 'finished'
+  AND NOT EXISTS (SELECT 1 FROM presentation_workers pw
+                  WHERE pw.id = w.id)
+UNION ALL
+SELECT 'worker-desk-unresolved', 'surface_observations',
+       (SELECT min(o.id) FROM surface_observations o
+        WHERE o.worker = so.worker),
+       so.worker,
+       'the observed worker ' || so.worker || ' stands'
+       || ' with no desk the record assigns — the Monitor'
+       || ' states its desk as '
+       || CASE WHEN so.desk IS NULL OR so.desk = ''
+               THEN 'nothing'
+               ELSE so.desk END
+       || ', which names no standing desk; it stands'
+       || ' here as a derivation defect, not at a root'
+       || ' (GR #2825)',
+       so.last_movement_at
+FROM standing_surface_observations so
+WHERE so.state <> 'finished'
+  AND NOT EXISTS (SELECT 1 FROM workers w
+                  WHERE w.name = so.worker
+                    AND w.standing <> 'finished')
+  AND NOT EXISTS (SELECT 1 FROM workers d
+                  WHERE (d.kind = 'desk'
+                         OR EXISTS (SELECT 1 FROM assignments a
+                                    WHERE a.root_worker_id
+                                        = d.id)
+                         OR EXISTS (SELECT 1 FROM workers c
+                                    WHERE c.parent_id = d.id))
+                    AND d.name = CASE so.desk
+                        WHEN 'DepthDriver HQ'
+                            THEN 'DepthDriver'
+                        WHEN 'WDB hub'
+                            THEN 'WhatDwellsBelow'
+                        WHEN 'WhatDwellsBelow hub'
+                            THEN 'WhatDwellsBelow'
+                        WHEN 'Orchestrator' THEN 'Main Chat'
+                        ELSE so.desk END)"""
+
+
 #: This module's declarations (GR #2356): each
 #: branch's kind and posture, stated once here;
 #: the composition in conditions_sql discovers
@@ -166,4 +223,6 @@ BRANCHES = (
     Branch("unclosed-end", _UNCLOSED_END_BRANCH, CORRECTED),
     Branch("wake-undisposed", _WAKE_UNDISPOSED_BRANCH,
            PICTURED),
+    Branch("worker-desk-unresolved",
+           _WORKER_DESK_UNRESOLVED_BRANCH, PICTURED),
 )

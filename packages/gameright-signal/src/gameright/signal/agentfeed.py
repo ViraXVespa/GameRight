@@ -433,6 +433,14 @@ class AgentFeedMonitor:
         self._baseline = False
         self._derived: set[str] = set()
         self._screens: dict[str, str] = {}
+        # The lineage pairs last handed to the sink's
+        # reconcile (GR #2825): the reconcile re-runs
+        # when the resolution moves, not per cycle.
+        self._lineage_handed: dict = {}
+        # The cycle's lineage roots, read once per poll
+        # (GR #2825): agent id to its chain's root, over
+        # the runtime leg's verified population.
+        self._roots: dict = {}
 
     def runtime_leg_standing(self) -> str | None:
         """The runtime leg's named silence where it stands
@@ -460,8 +468,79 @@ class AgentFeedMonitor:
 
     # -- the derivation --
 
+    def _lineage_roots(self) -> dict:
+        """The lineage's roots over the leg's verified
+        population, read once for the cycle (GR #2825):
+        agent id to the highest ancestor its record's
+        chain names. An empty map where no leg stands,
+        the leg stands down, or the population states
+        no lineage — the derivation then keys on the
+        agent itself, as it stood before the cure."""
+        if self.runtime_leg is None:
+            return {}
+        records = self._runtime_records()
+        if not records or self.last_leg_silence is not None:
+            return {}
+        return {
+            agent: self.runtime_leg.root_of(agent, records)
+            for agent in records}
+
     def _desk_of(self, agent: str) -> str:
-        return self.sub_contacts.get(agent) or presence_key(agent)
+        """The desk a worker's movements state (GR
+        #2825): the deployment's declared name for the
+        root of the agent's lineage — the runtime leg's
+        walk over the records' parent fields — or the
+        root's presence key where no declaration names
+        it: the transcript source's standing form (GR
+        #1323), carried by the feed that replaced it.
+        Before this cure the map keyed on the agent
+        itself and the fallback was the agent's own key,
+        so a seat stated itself as its desk and stood
+        parentless in the layer whatever dispatched it.
+        Where no leg stands, or the leg states no record
+        for the agent, the agent is its own root, as it
+        stood before."""
+        root = self._roots.get(agent) or agent
+        return self.sub_contacts.get(root) or presence_key(root)
+
+    def _lineage_pairs(self) -> dict:
+        """The desk resolution the lineage states, as
+        (agent id, declared desk name) pairs for the
+        sink's reconcile (GR #2825): every agent the
+        leg's verified population names whose root the
+        deployment's declaration names a desk for.
+        Undeclared roots state no pair — their workers
+        resolve in the read layer from the record, or
+        stand in the conditions as the defect."""
+        pairs = {}
+        for agent, root in self._roots.items():
+            desk = self.sub_contacts.get(root) if root else None
+            if desk:
+                pairs[agent] = desk
+        return pairs
+
+    def _reconcile_lineage(self) -> None:
+        """The runtime-records reconcile that feeds
+        parentage (GR #2825): on a whole-root cycle,
+        hand the sink the lineage's resolved pairs, so a
+        standing row under an agent's name takes the
+        parent the lineage names even where no movement
+        of its own will land again. The hand runs only
+        where the pairs have moved since the last cycle
+        — the reconcile is a standing feed, not a
+        per-cycle write — and only to a sink that
+        carries the act; a unit double has no layer
+        behind it and states none."""
+        reconcile = getattr(self.sink, "reconcile_worker_desks",
+                            None)
+        if reconcile is None:
+            return
+        pairs = self._lineage_pairs()
+        if pairs == self._lineage_handed:
+            return
+        self._lineage_handed = pairs
+        if pairs:
+            reconcile(pairs)
 
     def _activity_key(self, agent: str, seq: str) -> str:
         return f"worker.activity|runtime:{agent}:activity:{seq}"
@@ -755,6 +834,7 @@ class AgentFeedMonitor:
         paths on an accelerated cycle; the backstop's
         cycle names none and reconciles the whole root."""
         writes, self._cursor = self.reader.read(self._cursor, only)
+        self._roots = self._lineage_roots()
         first = not self._baseline
         self._baseline = True
         openings = self._note_writes(writes)
@@ -810,6 +890,13 @@ class AgentFeedMonitor:
         if self.sink is not None:
             for event in events:
                 self.sink.append(event)
+        if only is None:
+            # The lineage reconcile rides the whole-root
+            # cycle, as the finishes do (GR #2825): the
+            # population stands whole there, and the
+            # parenting it feeds is a standing read of
+            # it, not a movement's side effect.
+            self._reconcile_lineage()
         return events
 
 

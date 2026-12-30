@@ -167,7 +167,20 @@ Read when: signal — The pieces: the Surface Monitor's store shapes, the Muse d
   carries at its terminal transition (the
   population read whole on GR #2673's face:
   every session the runtime has run carries a
-  terminal status with its moment). A worker
+  terminal status with its moment) — and, since
+  GR #2825, for lineage: each record carries its
+  parent agent id where the runtime's store
+  states one, and the leg states each record's
+  root, the highest ancestor the population
+  names, which may itself stand outside the
+  exported population. The lineage is what the
+  Monitor's desk statement reads: a seat's desk
+  is its dispatching desk, the name the
+  deployment declares for the seat's root, and
+  the Monitor hands the resolved pairs to the
+  sink as a standing reconcile, so a
+  runtime-derived worker's row stands parented
+  under its desk in the layer's own record. A worker
   row's standing derives from both: movement
   from the one, ending from the other, and a
   seat whose runtime row stands terminal with

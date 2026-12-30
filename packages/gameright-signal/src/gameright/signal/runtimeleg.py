@@ -40,6 +40,17 @@ are the runtime's own four — completed, shutdown,
 errored, interrupted — and a record's termination moment
 is its ``updated_at``, the stamp its terminal transition
 wrote.
+
+A record may carry a fifth joined field where the
+export states it (GR #2825): ``parent_agent_id``, the
+agent that dispatched it — the lineage the desk
+resolution reads. The check verifies its kind where it
+stands (text, or null for a root), and a record carrying
+it in a wrong kind is refused as the other joined fields
+are refused. A record stating no parent states no
+lineage: the leg's root walk answers from the records
+that stand, and an agent no record names has no lineage
+here.
 """
 
 from __future__ import annotations
@@ -83,6 +94,12 @@ class RuntimeRecord:
     status: str
     created_at: float
     updated_at: float
+    #: The dispatching agent, where the record states
+    #: one (GR #2825): the lineage's one step, read by
+    #: the leg's root walk. None where the record states
+    #: no parent — a root, or a record the export carries
+    #: without the field.
+    parent_agent_id: str | None = None
 
     @property
     def terminal(self) -> bool:
@@ -114,7 +131,13 @@ def _record_of(raw, where: str) -> RuntimeRecord:
         raise SchemaBreak(
             f"{where}: created_at/updated_at stand not as "
             f"epoch seconds") from None
-    return RuntimeRecord(agent_id, status, created, updated)
+    parent = raw.get("parent_agent_id")
+    if parent is not None and not isinstance(parent, str):
+        raise SchemaBreak(
+            f"{where}: parent_agent_id stands not as text "
+            f"or null")
+    return RuntimeRecord(agent_id, status, created, updated,
+                         parent)
 
 
 def verify_schema(raw_records, where: str) -> dict[str, RuntimeRecord]:
@@ -301,3 +324,38 @@ class RuntimeLeg:
 
     def record(self, agent_id: str) -> RuntimeRecord | None:
         return self.records().get(agent_id)
+
+    def root_of(self, agent_id: str,
+                records: dict | None = None) -> str | None:
+        """The lineage's root for one agent (GR #2825):
+        the highest ancestor the verified population
+        names, walked over the records' parent fields.
+        The root may stand outside the population — a
+        desk's root agent need not be an exported record
+        for its seats' chains to name it — so the walk
+        answers the last id the chain states, the parent
+        a record names whose own record does not stand.
+        A cycle in the stated parents answers the id the
+        walk first revisits, never a loop. None where no
+        record names the agent at all: no lineage stands
+        for it here. While the leg stands down the
+        population is empty and this answers None, as
+        every read does. ``records`` hands the walk a
+        population the caller already read — a cycle
+        that walks many agents reads the source once,
+        not once per walk."""
+        if records is None:
+            records = self.records()
+        if agent_id not in records:
+            return None
+        seen = {agent_id}
+        current = agent_id
+        while True:
+            record = records.get(current)
+            if record is None or not record.parent_agent_id:
+                return current
+            parent = record.parent_agent_id
+            if parent in seen:
+                return current
+            seen.add(parent)
+            current = parent

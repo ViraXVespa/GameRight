@@ -34,8 +34,23 @@ class RefillDraw:
         answered = getattr(self, "_cycle_answered", None)
         if answered is not None:
             answered.add(source_key)
-        desk_id = int(freed["desk_id"])
+        desk_id = freed["desk_id"]
         desk = freed["desk_name"]
+        # A freed worker the derivation assigns no desk
+        # (GR #2825: desk_id stands null where no record
+        # assigns one — the row is stated under no desk,
+        # never as its own) stands in no desk's relation:
+        # the relation refusal below is its outcome, in
+        # its own words, and no row is written.
+        if desk_id is None:
+            result.refusals.append(
+                f"no desk's relation names {freed['name']}: "
+                f"no desk stands over it in the record — "
+                f"the derivation assigns it none; no "
+                f"recipient stands for its refill; no row "
+                f"is written")
+            return
+        desk_id = int(desk_id)
         # The shadow's other grading occasion (GR
         # #1187, slice S1): a seating a surface took by
         # its own call stands in work_records with no
