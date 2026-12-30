@@ -192,74 +192,31 @@ class SurfaceRows:
         return self._run(f"UPDATE surfaces SET {', '.join(sets)} WHERE key = %s",
                          (*params, key), fetch=False) > 0
 
+    def count_observations(self, key: str) -> int:
+        """The layer's record of an instance's published
+        acts: its surface-observation rows, counted by
+        its source keys — the derivation ground the
+        coverage read reads (GR #2766)."""
+        return self._run(
+            "SELECT count(*) FROM surface_observations"
+            " WHERE source_key LIKE %s", (key + ":%",))[0][0]
+
+    def count_deliveries(self, key: str) -> tuple[int, int]:
+        """The deliveries addressed to an instance, and
+        how many of them stand delivered — the coverage
+        read's deliveries derivation (GR #2766)."""
+        row = self._run(
+            "SELECT count(*), count(delivered_at) FROM deliveries"
+            " WHERE addressee = %s", (key,))[0]
+        return row[0], row[1]
+
     def coverage(self) -> list[dict]:
-        """Setup coverage, read as one composition over
-        the two tables (GR #2743, GR #2766): per
-        instance, its type's setup population with each
-        element's standing and ground. The machinery
-        half is derived from the layer's own record —
-        the row's enrolment for the credential, the
-        surface observations and the deliveries for the
-        route forms, the same record the standing
-        surface-activity read reads — never a second
-        store. Two route forms stand with no layer
-        record to derive from — the claims read and
-        the signed state read leave none (the hole
-        GR #2753's pricing named, its record's build
-        GR #2760's) — and their standing reads open
-        with that ground stated, not papered over."""
-        types = {t["id"]: t for t in self.type_rows()}
-        out = []
-        for row in self.all():
-            kind = types.get(row.get("type_id") or 0)
-            routes = _split(kind["route_forms"]) if kind else []
-            population = _split(kind["setup_population"]) if kind else []
-            observed = self._run(
-                "SELECT count(*) FROM surface_observations"
-                " WHERE source_key LIKE %s", (row["key"] + ":%",))[0][0]
-            addressed = self._run(
-                "SELECT count(*), count(delivered_at) FROM deliveries"
-                " WHERE addressee = %s", (row["key"],))[0]
-            route_reads = {}
-            for form in routes:
-                if form in ("events", "observations"):
-                    route_reads[form] = (observed > 0,
-                                         f"{observed} observation row(s) under"
-                                         " the instance's source keys")
-                elif form == "deliveries-read":
-                    route_reads[form] = (addressed[0] > 0,
-                                         f"{addressed[0]} deliver(ies) addressed"
-                                         " to the instance")
-                elif form == "deliveries-ack":
-                    route_reads[form] = (addressed[1] > 0,
-                                         f"{addressed[1]} of them standing"
-                                         " delivered (the ack's mark)")
-                else:
-                    route_reads[form] = (None,
-                                         "no layer record of this route stands"
-                                         " — its standing is not derivable yet")
-            elements = []
-            for element in population:
-                if element == "credential":
-                    elements.append((element, bool(row["enrolled"]),
-                                     "the row's enrolment" if row["enrolled"]
-                                     else "no enrolment stands on the row"))
-                elif element == "routes":
-                    elements.append((element, route_reads))
-                elif element == "bundle":
-                    elements.append((element, bool(row["uptake_bundle_at"]),
-                                     "stated by the surface's uptake"
-                                     if row["uptake_bundle_at"] else
-                                     "not stated — the surface's uptake states it"))
-                elif element == "cadence":
-                    elements.append((element, bool(row["uptake_cadence"]),
-                                     f"stated: {row['uptake_cadence']}"
-                                     if row["uptake_cadence"] else
-                                     "not stated — the surface's uptake states it"))
-            out.append({"key": row["key"], "type": row.get("type") or "",
-                        "display_name": row.get("display_name") or "",
-                        "desk": row["desk"], "elements": elements})
-        return out
+        """Setup coverage over this store — the
+        composition stands in surfaceauth.coverage,
+        beside the registry it reads."""
+        from .coverage import read_coverage
+
+        return read_coverage(self)
 
     def enroll_personas(self, host: str) -> bool:
         """Stamp a host surface's declared persona rows
