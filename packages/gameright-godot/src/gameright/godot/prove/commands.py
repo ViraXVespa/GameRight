@@ -50,6 +50,7 @@ def script_cap_cmd(ctx) -> tuple[str, dict]:
         baseline_base=getattr(ctx.args, "baseline_base", None) or None,
         landing_with=landing_with,
         change_base=getattr(ctx.args, "change_base", None) or None,
+        whole_tree_save=False,
     )
     # A save is an act, not a gate: the gate-off wrap stands
     # only on the read form (issue #1751).
