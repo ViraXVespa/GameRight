@@ -1,0 +1,1 @@
+{"produces":"The persona's webhook registration standing in the deployment's grok-bot-webhooks.json (0600): the persona's webhook routine URL and its HMAC signing secret, read from its file and never printed, which the serve reads to send that persona's signed webhook wakes. Every other persona's registration stands untouched."}

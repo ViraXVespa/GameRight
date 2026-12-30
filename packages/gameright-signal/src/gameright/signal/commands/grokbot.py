@@ -123,3 +123,36 @@ def observe_cmd(ctx) -> tuple[str, dict]:
                 **{k: v for k, v in data.items()
                    if k not in ("ok", "status")}},
     ))
+
+
+def grok_bot_webhook_cmd(ctx) -> tuple[str, dict]:
+    """Register one Grok Bot persona's webhook in the deployment's
+    0600 webhooks file, which the serve reads to send its wakes."""
+    from ..grokbotdriver.webhooks import register_webhook
+
+    deployment = str(getattr(ctx.args, "deployment", None) or "").strip()
+    persona = str(getattr(ctx.args, "persona", None) or "").strip()
+    webhook_url = str(getattr(ctx.args, "webhook_url", None) or "").strip()
+    secret_file = str(getattr(ctx.args, "secret_file", None) or "").strip()
+    if not (deployment and persona and webhook_url and secret_file):
+        return _emit(ctx, Found(
+            lines=["--deployment, --persona, --webhook-url and "
+                   "--secret-file are all required"],
+            status="FAIL",
+            fields={"ok": False},
+        ))
+    try:
+        path = register_webhook(deployment, persona, webhook_url, secret_file)
+    except (ValueError, OSError) as exc:
+        return _emit(ctx, Found(
+            lines=[str(exc)],
+            status="FAIL",
+            fields={"ok": False, "error": str(exc)},
+        ))
+    return _emit(ctx, Found(
+        lines=[f"webhook registered for persona {persona} in {path} (0600)",
+               "the running serve reads the file on its next wake; "
+               "restart it to send this persona's pending deliveries now"],
+        status="PASS",
+        fields={"ok": True, "persona": persona, "webhooks_file": str(path)},
+    ))

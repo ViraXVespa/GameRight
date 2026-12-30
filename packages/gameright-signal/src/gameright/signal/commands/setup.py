@@ -185,6 +185,12 @@ def serve_cmd(ctx) -> tuple[str, dict]:
     # since — and this start takes no step beyond the
     # state poll the serve answers from. The declaration
     # chooses the composition; it commissions no work here.
+    # The serve sends the Grok Bot personas' signed webhook
+    # wakes itself, from a listener thread in its own
+    # process, using the deployment's registered webhooks.
+    from ..grokbotdriver.wakedispatch import start_webhook_wakes
+
+    start_webhook_wakes(config["domain"], deployment)
     serve_domain(config["domain"], str(app_path(deployment)),
                  config["webhook_secret"], config["host"],
                  int(config["port"]), adapter_config,

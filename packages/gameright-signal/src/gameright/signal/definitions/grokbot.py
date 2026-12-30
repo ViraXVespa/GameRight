@@ -22,6 +22,20 @@ def _register_6(registry: Registry) -> None:
     ),
     ))
     registry.register(_cmd(
+        "grok-bot-webhook",
+        "Register one Grok Bot persona's webhook routine URL and HMAC signing secret in the deployment's grok-bot-webhooks.json (0600), which the serve reads to send that persona's signed webhook wakes.",
+        "grok_bot_webhook_cmd",
+        args=(
+            Arg("deployment", required=True, help="The deployment directory the serve runs from."),
+            Arg("persona", required=True, help="The persona's key, lowercase and hyphenated (refactorer, graphpaw, piper, toolio, bottie-boop)."),
+            Arg("webhook-url", required=True, help="The persona routine's webhook URL."),
+            Arg("secret-file", required=True, help="File holding the persona routine's HMAC signing secret (read, never printed)."),
+        ), access="write", posture=stand_down(
+        "The signal grok-bot-webhook surface",
+        "its deployment-side webhook registration write",
+    ),
+    ))
+    registry.register(_cmd(
         "observe",
         "Push one surface observation (started, activity, finished, screen) to the GameRight domain serve's POST /observations endpoint.",
         "observe_cmd",

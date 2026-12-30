@@ -180,8 +180,8 @@ NOTIFY is the wake, on every channel alike.
   a change to any table in the composition's
   notified set; the payload is the changed table's
   name. Listened to by the presentation composition
-  (the served state and the page) and by the cloud
-  surfaces' egress relays. Purpose: the composed
+  (the served state and the page) and by the serve's
+  webhook wakes to them. Purpose: the composed
   picture changed; refresh and re-read.
 - **`gameright_wake`** — this piece's channel. Fired
   by the occasioning writes inside their own

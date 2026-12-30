@@ -52,7 +52,7 @@ setup material, from a 2026-12-28 correction, and it
 is setup material, not architecture**: Bot does not
 get the database — a cloud surface is not handed the
 layer's DSN for its vault; its channels are the
-signed routes, the serve's routes and the relay.
+signed routes and the serve's routes.
 **What forms a surface's reach may take beyond the
 signed routes stands open as design.** The direct
 forms stand as the question's candidates: public
@@ -147,8 +147,8 @@ enrolled surface or persona key, with `--desk`
 standing as the address's resolution during the
 crossing; the serve's pending-set read resolves an
 argument standing as a surfaces key to its row's
-desk and carries the addressee, and the egress's
-pending relay carries the addressee in the posted
+desk and carries the addressee, and the serve's
+pending wake carries the addressee in the posted
 delivery. A write naming no address stands
 address-less in the crossing's form, and the rows
 written before the address stood stand address-less
@@ -175,7 +175,7 @@ takes the reply form through `--reply-to`. The
 serve's pending-set read presents the reply as a
 delivery, its sender, addressee, ask, and refs
 standing in the answer as they stand for every
-row; and the egress's pending relay carries the
+row; and the serve's pending wake carries the
 address-keyed read beside its desk read — the
 undelivered rows standing in a persona's name,
 read by that name — so Bot's routines take
@@ -217,7 +217,7 @@ in the notice form: it asks for nothing and is
 filed quietly by design, and standing rows stand
 ask-less as history. The reads carry the ask
 whole — the serve's `GET /deliveries` answer and
-the relay's webhook payload carry it beside the
+the webhook payload the serve posts carry it beside the
 fields they already carry — so what is being
 asked stands in the row itself, never left to
 the summary's prose to imply.
@@ -264,11 +264,11 @@ surface desking for it listens in its stead and
 appends its pending deliveries to the inbox it
 watches, so the wake reaches it in the inbox form
 rather than by a connection it cannot hold. **Bot's
-wake is the relay/webhook leg**: the house-side relay
-LISTENs on `gameright_presentation` and POSTs signed
-payloads to the desk's webhook routine URL (the Grok
-Bot driver piece) — the layer's own wake reaching the
-cloud surface through the relay, no poll standing in
+wake is the serve's webhook leg**: the domain serve
+LISTENs on `gameright_domain` and POSTs signed
+payloads to the addressee persona's webhook routine
+URL (the Grok Bot driver piece) — the layer's own wake reaching the
+cloud surface from the serve, no poll standing in
 its place. The inbox form above is the form for the
 support configuration it stands in — a local surface
 desking for a surface that can read a store on a
@@ -279,7 +279,7 @@ script, acking the rows it carries in the same poll) is
 the platform-hook form: the hook runtime's cadence is
 that platform's only clock, standing for a desk whose
 platform gives it a hook runtime and no routine the
-relay can POST to. Neither is Bot's wake, and neither
+serve can POST to. Neither is Bot's wake, and neither
 stands as an unnamed alternative to it. A
 surface's platform idiom — polling an endpoint,
 watching a file on a timer — is never the wake form

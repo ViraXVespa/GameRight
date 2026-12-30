@@ -52,6 +52,7 @@ from .setup import (
 from .worktrees import worktrees_cmd  # noqa: F401
 from .grokbot import (
     grok_bot_setup_cmd,  # noqa: F401
+    grok_bot_webhook_cmd,  # noqa: F401
     observe_cmd,  # noqa: F401
 )
 from .surface import (
