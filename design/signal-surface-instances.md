@@ -256,11 +256,39 @@ what passes inside the pairing.
 **The work surface** the relation opens is bounded in
 the machinery, not in prose:
 
-- **Deliveries**: the helper reads its own key's rows
-  and its effective desk's pending set — the two reads
-  the standing form carries, and no third; a read naming
-  any other desk is refused. Its acknowledgements mark
-  only rows inside that reach.
+- **Deliveries**: the write's address resolution
+  reads the mode (GR #2845, GR #2846). A delivery
+  addressed to a pseudo-desk instance stands at its
+  primary's contact, in the primary's form —
+  re-addressed to the primary's key where the primary
+  stands as a key, the addressed instance carried in
+  the refs under the derived `addressed_to` key;
+  resolved to the primary's desk where the primary
+  names a desk. A delivery carrying an ask addressed
+  to a co-orchestrator subject takes the same
+  resolution — work goes through the orchestrator;
+  a delivery carrying no ask is communication and
+  stands as addressed. A pseudo-desk instance's own
+  sends leave from the primary where the primary
+  stands as a key; where the primary names a desk,
+  the sender stands as the instance's own key, its
+  traffic landing on and answered through the
+  desk's contact by the same resolution. On the
+  read side, a pseudo-desk surface reads through
+  its primary — its effective desk's pending set
+  alone, its acknowledgements scoped to that desk;
+  a co-orchestrator reads as one surface with its
+  primary — its own key's rows, its effective
+  desk's set, and the primary's own key's rows
+  across the pairing, its acknowledgements marking
+  its own key's rows and its desk's — save the
+  routed kind: a row carrying an ask addressed to
+  either side of the pair is the primary's to take
+  up, and the subject's acknowledgement marks none
+  of it, on whichever side the row stands; and a
+  primary reading its own key's set reads its
+  co-orchestrator subjects' keyed rows in the same
+  answer. A read naming any other desk is refused.
 - **Claims**: its claims read carries the claims
   standing on the repository the layer carries under
   its effective desk's own name — desks being named by
