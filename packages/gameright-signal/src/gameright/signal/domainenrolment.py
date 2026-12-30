@@ -47,12 +47,16 @@ silences are the sources' own.
 The derivation's standing caller is the deployment's
 Monitor cycle, on each host where a store stands —
 the cycle hands this module the surface's key and its
-store's configuration path; surfaces whose stores
-stand on no host the cycle runs on (a cloud surface's
-tokens are minted per request, and no store stands)
-derive their registry leg alone, and the activity
-read states their store leg unobserved, in
-GR #2753's form."""
+store's configuration path, through the domain sink's
+enrolment pass (``domainmonitor``'s, GR #2883: the
+pass the Monitor runners' cycles close with, the
+registry baseline first and the host's standing
+stores behind it, as ``derive_cycle`` below states
+it); surfaces whose stores stand on no host the cycle
+runs on (a cloud surface's tokens are minted per
+request, and no store stands) derive their registry
+leg alone, and the activity read states their store
+leg unobserved, in GR #2753's form."""
 from __future__ import annotations
 
 import json
@@ -137,4 +141,28 @@ def derive_store(db, surface: str,
             f"surface-store:{surface}:expired:{expires_at.isoformat()}"):
         writes.append("enrolment.expired")
     db.commit()
+    return writes
+
+
+def derive_cycle(db, stores, *, now: datetime) -> list[str]:
+    """The Monitor cycle's enrolment pass (GR #2883):
+    the registry baseline, then the store leg for each
+    of the host's standing stores — ``stores`` the
+    (surface key, configuration path) pairs the cycle
+    hands in, in the order it names them. A store whose
+    credential record does not stand derives nothing
+    (``read_store_standing``'s None — the surface's
+    store stands on another host, or nowhere). Each leg
+    commits its own writes, as the legs do, so a failure
+    in one store's leg reaches the caller with the legs
+    before it standing landed and the failure stated,
+    never swallowed. Returns the writes performed, the
+    baseline's first."""
+    writes = derive_registry_baseline(db)
+    for surface, config_path in stores:
+        standing = read_store_standing(config_path)
+        if standing is None:
+            continue
+        writes.extend(
+            derive_store(db, surface, standing, now=now))
     return writes

@@ -27,6 +27,12 @@ domain connection its deployment carries; this
 module is the form that act stands, in the package,
 so the act is a configuration and not a composition.
 
+The cycle carries the enrolment pass as well
+(GR #2883): the registry baseline and the standing
+stores' moments (``domainenrolment``), run through
+the monitor's sink at each cycle's close, in the
+feed runner's form.
+
 Where the deployment names its emissions file, the
 runner carries the runtime intake over it as well
 (GR #2340): the reported movements — a wrapper's
@@ -39,6 +45,7 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 # The accelerator's engine and its standing statement,
@@ -87,13 +94,47 @@ class GrokMonitorRunner:
         intake stands (GR #2340), its poll runs beside
         the monitor's: the runtime's reported movements
         land through the domain writer in the same
-        cycle. Returns the movements derived."""
-        events = self.monitor.poll(time.time())
+        cycle. The cycle's enrolment pass (GR #2883)
+        closes it, through the monitor's sink. Returns
+        the movements derived."""
+        now = time.time()
+        events = self.monitor.poll(now)
         if self.intake is not None:
-            self.intake.poll(time.time())
+            self.intake.poll(now)
+        self._enrolment_pass(now)
         self.cycles += 1
         self._persist()
         return len(events)
+
+    def _enrolment_pass(self, now: float) -> None:
+        """The cycle's enrolment leg (GR #2883): the
+        enrolment derivation run through the monitor's
+        sink, in the cycle's own act — the registry
+        baseline and the standing stores' moments
+        landing beside the movements, in the feed
+        runner's form. A sink that carries no pass (a
+        monitor standing sinkless, a unit double) skips
+        it whole. The pass's failure states itself in
+        the runner's log and the cycle stands: the
+        movements the cycle derived are landed already,
+        and the next cycle retries the pass."""
+        sink = getattr(self.monitor, "sink", None)
+        derive = getattr(sink, "derive_enrolments", None)
+        if derive is None:
+            return
+        try:
+            writes = derive(
+                datetime.fromtimestamp(now, timezone.utc))
+        except Exception as exc:
+            self.log(f"grok-monitor-runner: the enrolment "
+                     f"pass failed ({exc}) — the cycle's "
+                     f"movements stand, and the next cycle "
+                     f"retries the pass")
+            return
+        if writes:
+            self.log(f"grok-monitor-runner: the enrolment "
+                     f"pass landed {len(writes)} row(s): "
+                     f"{', '.join(writes)}")
 
     def _guarded_cycle(self) -> None:
         try:

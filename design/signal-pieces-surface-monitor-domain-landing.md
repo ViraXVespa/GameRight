@@ -54,7 +54,28 @@ Read when: signal — The pieces: the Surface Monitor's domain landing (GR #1957
   root, and none is inferred) as the surface's rows,
   under the summary's own title; a session a spawn
   joins derives as its worker, its finish from the
-  parent's handoff, exactly as it stood. Egress is the domain
+  parent's handoff, exactly as it stood. The cycle carries a second landing beside the
+  movements' (GR #2883): the enrolment pass — the
+  enrolment derivation (``domainenrolment``,
+  GR #2851) stated the Monitor cycle as its standing
+  caller, and the call stands in the sink: each cycle
+  the runners run closes with the pass over the
+  sink's connection — the registry baseline (each
+  surface's standing enrolment or revocation moment
+  carried in where no derived row stands for it yet)
+  and the store leg for each store standing on the
+  cycle's host (the surface store's directory names
+  them; a host's stores derive on that host's own
+  deployment cycle, by the same code — no transport
+  carries another host's store). The pass derives
+  from the layer's registry rows and the host's store
+  files, never from the feed; its rows stand keyed by
+  their source keys, so a hand-run of the derivation
+  and the cycle's own pass are one record, never two,
+  and the cycle's repetition lands nothing twice. Its
+  failure states itself in the runner's log and the
+  cycle stands — the movements are landed already,
+  and the next cycle retries the pass. Egress is the domain
   consumer on ``gameright_domain`` and the wake
   channel: a NOTIFY wakes a re-read. The desk route
   raises a delivery addressed to this surface's own
