@@ -1,5 +1,5 @@
 from __future__ import annotations
-from gameright.core.registry import Arg, Registry
+from gameright.core.registry import Arg, Registry, stand_down, value
 from .standup import _cmd
 
 
@@ -21,7 +21,9 @@ def _register_10(registry: Registry) -> None:
             Arg("summary", help="The delivery's summary line — the firing stated in plain words."),
             Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ), access="write",
+        ), access=lambda a: value(a, "panel") != "", posture=stand_down(
+        "The wiring arming surface", "its trigger-row condition writes",
+        specimens=({"panel": "issues"}, {})),
     ))
 
 
