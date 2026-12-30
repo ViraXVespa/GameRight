@@ -1,5 +1,5 @@
 from provekit import *  # noqa: F401,F403
-from provekit import LoadGraphBucketTestsBase  # noqa: E402,F401
+from provebasekit import LoadGraphBucketTestsBase  # noqa: E402,F401
 
 class LoadGraphBucketTests(LoadGraphBucketTestsBase):
     def test_declared_buckets_pass(self):

@@ -99,6 +99,19 @@ hand's re-arm once the cure stands on the branch;
 the moved head re-fires the act in the ordinary
 course.
 
+A size verdict is no refusal (GR #2932): the
+chaining step performs the landing derivation
+under the act's own raise pair, so a landing's
+growth beyond the recorded claims is carried to
+the weekly consolidation act as recorded raises
+on the derived entries — never a refusal, never
+a disarm, and no course is told to bank a raise
+in its own course. No size check runs in a
+landing course (GR #2868's confinement); the
+refusals that stand are the work's own (its
+files, its claims' form, a derivation that
+cannot compute), and the hold above is theirs.
+
 The act's limit stands stated, as the landing act's
 does: the consumer's crank record is a cycle's
 memory, and a ground the act answered by standing

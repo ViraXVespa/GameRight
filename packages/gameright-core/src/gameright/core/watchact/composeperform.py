@@ -25,6 +25,24 @@ species — a merge failed on an unfetchable tip
 object, its conflict list empty — refuses under
 its own ground (``tip-unfetchable``), never as a
 merge conflict.
+
+The chaining step is a record act, not a judge
+(GR #2932): it runs the landing derivation under
+the composition act's own raise pair — the reason
+naming the carry to the weekly consolidation act,
+the issue the landing PR itself — so growth a
+landing carries beyond the union of the recorded
+claims is written at its measured size with the
+raise record standing on its entry, carried to
+the weekly act to judge. A size verdict never
+refuses a composition and never disarms one: no
+size check runs outside the weekly sweeps (GR
+#2868's confinement), and claims are the weekly
+act's to write, not a landing's to carry — so
+beyond-claim growth is the ordinary landing, and
+the derivation's refusals that remain are its own
+defects (claims it cannot read, a derivation not
+idempotent), never a size.
 """
 import subprocess
 import sys
@@ -54,6 +72,22 @@ STEP_CHAINING = "baselines chaining"
 STEP_ASSEMBLY = "growth assembly"
 STEP_RENDER = "ledger render"
 STEP_FINGERPRINT = "fingerprint land"
+
+#: The chaining step's raise pair (GR #2932): the
+#: reason the composition act records on every entry
+#: its landing derivation carries past the recorded
+#: claims — in the weekly consolidation act's terms,
+#: because that act is the raise's judge. The pair's
+#: issue is the landing PR itself, composed in
+#: :func:`perform_composition` from the board facts:
+#: the growth's own record in the served repo, the
+#: ref a reader of the entry opens.
+CHAINING_CARRY_REASON = (
+    "carried at landing to the weekly consolidation "
+    "act: growth beyond the landing's recorded "
+    "claims, recorded by the composition act — the "
+    "weekly act judges the growth"
+)
 
 
 
@@ -250,21 +284,29 @@ def _gameright() -> str:
     return str(sibling) if sibling.exists() else "gameright"
 
 
-def run_steps(checkout, *, tip: str, merge_base: str,
-              merged_ref: str) -> tuple[bool, str, str]:
-    """The five functions in standing order over the
-    merged tree. Returns (ok, the step that held, its
-    tail) — a step's nonzero answer refuses the
-    composition with that step's own words standing
-    as the ground."""
+def _steps(tip: str, merge_base: str, merged_ref: str,
+           carry_pair: tuple[str, str] | None = None
+           ) -> list[tuple[str, list[str]]]:
+    """The five functions' invocations, in standing
+    order. The chaining step carries the act's raise
+    pair (GR #2932) where the performance composed
+    one: the derivation then records a landing's
+    beyond-claim growth as raises on its entries
+    instead of refusing it. No pair — a caller that
+    names no landing — leaves the derivation's
+    standing discipline exactly as it stood."""
     gameright = _gameright()
     python = sys.executable
-    steps = [
+    chaining = [gameright, "prove", "baselines", "--save",
+                "--landing-with", merged_ref]
+    if carry_pair is not None:
+        reason, issue = carry_pair
+        chaining += ["--allow-raise", reason,
+                     "--raise-issue", issue]
+    return [
         (STEP_CHANGELOG,
          [gameright, "doc", "changelog", "land", "--merged"]),
-        (STEP_CHAINING,
-         [gameright, "prove", "baselines", "--save",
-          "--landing-with", merged_ref]),
+        (STEP_CHAINING, chaining),
         (STEP_ASSEMBLY,
          [python, "tools/baseline_growth.py", "--assemble",
           "--base", merge_base]),
@@ -276,6 +318,18 @@ def run_steps(checkout, *, tip: str, merge_base: str,
         (STEP_FINGERPRINT,
          [python, "tools/fingerprint_records.py", "land"]),
     ]
+
+
+def run_steps(checkout, *, tip: str, merge_base: str,
+              merged_ref: str,
+              carry_pair: tuple[str, str] | None = None
+              ) -> tuple[bool, str, str]:
+    """The five functions in standing order over the
+    merged tree. Returns (ok, the step that held, its
+    tail) — a step's nonzero answer refuses the
+    composition with that step's own words standing
+    as the ground."""
+    steps = _steps(tip, merge_base, merged_ref, carry_pair)
     for name, argv in steps:
         proc = subprocess.run(
             argv, cwd=str(checkout), capture_output=True,
@@ -453,10 +507,17 @@ def perform_composition(checkout, facts: dict,
                               + ", ".join(conflicts)}
     merged_ref = git.rev_parse("HEAD")
 
-    # The five functions over the merged tree.
+    # The five functions over the merged tree. The
+    # chaining step's raise pair is composed from the
+    # board facts (GR #2932): the issue is the landing
+    # PR itself — the growth's own record in the
+    # served repo — under the act's standing reason.
+    number = facts.get("number")
+    carry_pair = (CHAINING_CARRY_REASON, f"#{number}") \
+        if number else None
     ok, step, tail = steps(
         checkout, tip=tip, merge_base=merge_base,
-        merged_ref=merged_ref)
+        merged_ref=merged_ref, carry_pair=carry_pair)
     if not ok:
         restore()
         return {"acted": False, "reason": "function-refused",
