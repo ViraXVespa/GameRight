@@ -1,1 +1,1 @@
-| design database — design-db: the design corpus as an actual database — its schema on the shared PostgreSQL server, the design-note write route, the crossing, and the render that publishes the docs and the snapshot | `packages/gameright-doc/src/gameright/doc/designdb/` |
+| design database — design-db: the design corpus as an actual database — its schema on the shared PostgreSQL server, the design-note write route, the design-fact edit route, the crossing, and the render that publishes the docs and the snapshot | `packages/gameright-doc/src/gameright/doc/designdb/` |

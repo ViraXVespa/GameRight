@@ -1,0 +1,3 @@
+Restated fact 'version' on design/facts.yaml (fact 1), superseding the record that stood there.
+Rendered 1 fact files and the snapshot (design/design-snapshot.json) from the design database.
+RESULT PASS fact=1 piece=design/facts.yaml key=version superseded=True fact_files=1
