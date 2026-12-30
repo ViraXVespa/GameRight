@@ -1,83 +1,16 @@
-# This tree's banned-word census (issue #1900): the classes
-# `gameright prove word-ban` judges this tree's hand text
-# against. A needle is a literal, or a list of fragments
-# joined at load — the fragment form stands here so the tree
-# carries the class without the literal standing in it.
-#
-# The excluded terrains are never read: the banked baseline
-# records (data the derivation banks, not prose), the
-# shipped changelog (history as it was written), the
-# benchmark records and subject trees (recorded run data
-# and specimens), the generated surfaces (derived content,
-# judged at their sources), and the tools' own log store.
-# The facepalm evidence bundle (state/facepalm-evidence/,
-# homed verbatim under GR #2430) stands in the shipped
-# changelog's company: evidence as it was written, recorded
-# history, not this tree's prose.
-excludes = [
-  "state/baseline-records/*",
-  "CHANGELOG.md",
-  "state/benchmarks/*",
-  "state/facepalm-evidence/*",
-  "generated/*",
-  "_logs/*",
-]
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
+excludes = ["state/baseline-records/*", "CHANGELOG.md", "state/benchmarks/*", "state/facepalm-evidence/*", "generated/*", "_logs/*"]
 
-# The house's banned accounting word family (the Author's
-# ruling of 2026-12-15 — the plain forms are named, stated,
-# recorded). The packages' tests are GR #1841's census
-# ground: they carry the family's words as specimens under
-# test, censused and reported under that card, never failed
-# here. Every other surface is judged — design/signal.md and
-# the docs/signal/ pages included, since GR #1841's
-# machinery act. The replacements are the family's
-# declared plain forms: the changelog check reads them to
-# judge a standing entry's correction a census correction
-# (its carve-out in gameright.core.changelog) — a summary
-# whose whole delta is these forms standing where the
-# family's words stood.
 [[class]]
 name = "the banned word family"
 needles = [["den", "ominat"]]
 replacements = ["name", "names", "named", "naming"]
 reports = ["packages/*/tests/*"]
-# The beats, briefly: her agent used the word for
-# everything, for months, ever since the first Covening;
-# she banned it. The working reason stands as the class's
-# reason, for whoever finds the list.
 reason = "the house's banned accounting word (the Author's ruling of 2026-12-15) — say named, stated, or recorded instead."
 
-# The second class: the agent's flagged buzzword for
-# work that was in fact pinned down (the Author's
-# ruling of 2026-12-27 — the plain forms are pinned
-# down, worked out, named). The word stands in the
-# tree as the watch/triage machinery's own term of
-# art — a module carries it as its name — so that
-# machinery's ground (its modules and tests, its
-# manuals and defining design pieces, the records
-# and specimens that quote it) stands as this class's
-# reports terrain: censused and printed under
-# GR #2305, never failed here, its disposition a
-# separate question. Every other surface is judged.
 [[class]]
 name = "the flagged buzzword"
 needles = [["speci", "ated"], ["speci", "ation"], ["speci", "ates"]]
 replacements = ["pinned down", "worked out", "named"]
-reports = [
-  "packages/*/src/*watch*",
-  "packages/*/src/*triag*",
-  "packages/gameright-prove/src/gameright/prove/prove/about.py",
-  "packages/gameright-signal/src/gameright/signal/domainconsume/course.py",
-  "packages/gameright-core/src/gameright/core/data/skills/resolve-dupes.md",
-  "packages/*/tests/*",
-  "packages/gameright-core/shard-weights.json",
-  "design/prove*",
-  "design/code-map-rows.md",
-  "docs/prove/*",
-  "docs/watch/*",
-  "docs/skills/triaging-prove-failures.md",
-  "state/current-state.md",
-  "state/prove-firing-record.md",
-  "tools/showcase/framing/*",
-]
+reports = ["packages/*/src/*watch*", "packages/*/src/*triag*", "packages/gameright-prove/src/gameright/prove/prove/about.py", "packages/gameright-signal/src/gameright/signal/domainconsume/course.py", "packages/gameright-core/src/gameright/core/data/skills/resolve-dupes.md", "packages/*/tests/*", "packages/gameright-core/shard-weights.json", "design/prove*", "design/code-map-rows.md", "docs/prove/*", "docs/watch/*", "docs/skills/triaging-prove-failures.md", "state/current-state.md", "state/prove-firing-record.md", "tools/showcase/framing/*"]
 reason = "the agent's flagged buzzword (the Author's ruling of 2026-12-27) — say pinned down, worked out, or named instead."

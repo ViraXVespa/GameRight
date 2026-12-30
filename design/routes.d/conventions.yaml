@@ -1,5 +1,4 @@
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/conventions.md
 read_when: this repo's working conventions
-# jobs: none — one body of standing rules, read whole — work is governed by it, not divided by it.
 jobs: {}
-

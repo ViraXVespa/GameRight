@@ -1,3 +1,4 @@
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/routes.md
 read_when: agent routes — the Local, Cloud and Web presets, classifying an agent, or declaring a project's routes
 systems: [agent routes]

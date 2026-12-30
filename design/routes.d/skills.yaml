@@ -1,3 +1,4 @@
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/skills.md
 read_when: the bundled agent skills — loading one, packs, or the task guides
 systems: [skills]
