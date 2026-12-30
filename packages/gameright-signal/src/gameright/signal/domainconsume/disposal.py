@@ -120,44 +120,61 @@ class WakeDisposalConsumer(WakeReread):
     CONNECTION_NAME = "consumer-disposal"
 
     def _act(self, notices, dead):
-        # The cycle is one transaction, in the standing
-        # WakeReread discipline its siblings keep: the
-        # per-row-committing dispose_wake left a cycle
-        # that disposed nothing with no commit at all —
-        # its judgments' reads held their locks open
-        # across the consumer's idle, and one such cycle
-        # dammed the layer's adoption whole (GR #2240).
-        # Inside the transaction the in-transaction
-        # disposition form stands, and the cycle's
-        # commit closes its reads with its writes.
-        def cycle():
-            result = DisposalResult(dead_letters=list(dead))
-            rows = self._rows(
-                "SELECT id, kind, subject, issue_id,"
-                " pull_request_id, worker_id, relay_id, refs,"
-                " entered_at FROM wake_entries"
-                " WHERE disposition IS NULL ORDER BY id")
-            for row in rows:
-                reason = self._passed_ground(row)
-                if reason is None:
-                    result.standing += 1
-                    continue
-                try:
-                    domainwake.dispose_wake_in(
-                        self.db, int(row["id"]), "no-act",
-                        reason=reason)
-                except domainwake.WakeRefusal:
-                    # A consuming act ended the row between
-                    # the read and the write: its record
-                    # stands as that act ended it.
-                    result.already_ended += 1
-                    continue
-                result.disposed.append(ObservedDisposal(
-                    int(row["id"]), str(row["kind"]),
-                    str(row["subject"]), reason))
-            return result
+        # The grain is the row (GR #2867): the pile is
+        # enumerated under a read that commits first,
+        # and each row's judgment reads and its
+        # disposition run in that row's own transaction
+        # — the atomic unit this consumer's own design
+        # already tolerates, since a row ended between
+        # read and write stands counted, never fought
+        # over. The form this replaces held the whole
+        # pile in one transaction: a resting cycle's
+        # share locks then stood against the layer's
+        # adoption for the pass's whole span, and the
+        # adoption's bound expired against it (the
+        # disposal specimen on GR #2867's face). The
+        # older defect the one-transaction form itself
+        # cured (GR #2240 — a cycle that disposed
+        # nothing left its judgments' reads standing
+        # with no commit at all) cannot return here:
+        # the enumeration read commits before the first
+        # row's act, every row's transaction closes its
+        # reads with its writes, and the framework's
+        # boundary closes the tail.
+        result = DisposalResult(dead_letters=list(dead))
+        rows = self._rows(
+            "SELECT id, kind, subject, issue_id,"
+            " pull_request_id, worker_id, relay_id, refs,"
+            " entered_at FROM wake_entries"
+            " WHERE disposition IS NULL ORDER BY id")
+        self.db.commit()
+        for row in rows:
+            self._transact(
+                lambda row=row: self._dispose_row(result, row))
+        return result
 
-        return self._transact(cycle)
+    def _dispose_row(self, result, row):
+        """One row's act, in its own transaction: the
+        ground judged from the layer and, where it
+        stands passed, the no-act disposition written
+        against it."""
+        reason = self._passed_ground(row)
+        if reason is None:
+            result.standing += 1
+            return
+        try:
+            domainwake.dispose_wake_in(
+                self.db, int(row["id"]), "no-act",
+                reason=reason)
+        except domainwake.WakeRefusal:
+            # A consuming act ended the row between
+            # the read and the write: its record
+            # stands as that act ended it.
+            result.already_ended += 1
+            return
+        result.disposed.append(ObservedDisposal(
+            int(row["id"]), str(row["kind"]),
+            str(row["subject"]), reason))
 
     # -- the grounds --
 

@@ -224,13 +224,20 @@ class WiringConsumer(WakeReread):
             result.failures.append((trigger["name"], str(exc)))
 
     def _act(self, notices, dead):
+        # The grain is the trigger (GR #2867): the
+        # standing triggers are enumerated under a read
+        # that commits first, and each trigger's
+        # evaluation runs in its own transaction — its
+        # savepoints stand inside that span exactly as
+        # they stood inside the pass's, and a cycle
+        # resting mid-pass holds no lock past the
+        # trigger it stands on.
         result = WiringResult(dead_letters=list(dead))
-
-        def cycle():
-            triggers = self._rows(
-                "SELECT id, name, config FROM triggers ORDER BY id")
-            for trigger in triggers:
-                self._evaluate(result, trigger)
-            return result
-
-        return self._transact(cycle)
+        triggers = self._rows(
+            "SELECT id, name, config FROM triggers ORDER BY id")
+        self.db.commit()
+        for trigger in triggers:
+            self._transact(
+                lambda trigger=trigger:
+                self._evaluate(result, trigger))
+        return result
