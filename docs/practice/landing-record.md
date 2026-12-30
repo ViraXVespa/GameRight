@@ -51,11 +51,12 @@ direction that costs the next seat its read.
    where the priced one-read fallback was spent, the
    record states it as spent, and where it was not, that
    it was not.
-4. **Claims and growth, in the weekly act's form.** No
-   claims are banked or raised per landing; growth is
-   stated as measurement — the touched files' sizes
-   against their standings — addressed to the first
-   weekly consolidation act.
+4. **Size: nothing.** The record carries no size lines
+   — no claims, no growth measurement. Size checks run
+   only in the weekly consolidation act (the Author's
+   ruling, 2026-12-30), and that act's record is the
+   size system's only voice; a course neither runs the
+   judges nor reports their measures.
 5. **Flags named.** Any execution-risk flag the flight
    met, and the clearance it proceeded under, named on
    the record — never left in the seat's return alone.

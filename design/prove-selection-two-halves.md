@@ -7,7 +7,7 @@ Prove has two halves by design, divided by cost. The cheap half runs local; the 
 
 ## The cheap half — local
 
-The static gates — file-cap, changelog, guards, floor — run in the seat's own tree, in seconds, before the PR. The local half precedes the board, always: a PR red on a cheap gate is a cheap half skipped.
+The static gates — changelog, guards, floor — run in the seat's own tree, in seconds, before the PR. No size gate stands among them: the size checks run only in the weekly consolidation act (the Author's ruling, 2026-12-30; [prove-baselines-and-sizes.md](prove-baselines-and-sizes.md)), never in a course's cheap half. The local half precedes the board, always: a PR red on a cheap gate is a cheap half skipped.
 
 Where the work calls for a local verdict on tests, the local path runs the selection's suites — under the same selection as the board's ([prove-selection-by-reach.md](prove-selection-by-reach.md)), at the same per-class budgets ([prove-selection-budgets.md](prove-selection-budgets.md)). A local full-corpus prove is a deliberate act — a release-form or named full run — never the default path's habit.
 

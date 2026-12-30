@@ -2514,10 +2514,22 @@
       "ordinal": 3
     },
     {
+      "piece": "design/prove_rules.d/docs-size.yaml",
+      "key": "enabled",
+      "record": false,
+      "ordinal": 4
+    },
+    {
       "piece": "design/prove_rules.d/file-cap.yaml",
       "key": "change-base",
       "record": "origin/main",
       "ordinal": 0
+    },
+    {
+      "piece": "design/prove_rules.d/file-cap.yaml",
+      "key": "enabled",
+      "record": false,
+      "ordinal": 1
     },
     {
       "piece": "design/prove_rules.d/load-graph.yaml",
@@ -2533,6 +2545,12 @@
       "key": "change-base",
       "record": "origin/main",
       "ordinal": 0
+    },
+    {
+      "piece": "design/prove_rules.d/script-cap.yaml",
+      "key": "enabled",
+      "record": false,
+      "ordinal": 1
     },
     {
       "piece": "design/prove_rules.d/word-ban.yaml",
@@ -5541,6 +5559,17 @@
       "author": "the GR #2750 build seat",
       "supersedes_id": null,
       "created_at": "2026-12-29T23:17:17.234676-05:00"
+    },
+    {
+      "id": 62,
+      "piece": "design/design-database.md",
+      "kind": "settlement",
+      "body": "The design database gains its fact-edit route (GR #2852): gameright doc design-fact states or restates one fact record whole on its piece, in the siblings' form — the piece checked against the standing pieces (a fact piece only), the record judged before anything is written against the fact stratum's standing form and the piece's file's carriage (the render's dump run in memory over the substituted rows), a restatement naming the record it supersedes in the route's return, the row updated in place, and the render leg following in the same act. A list-grained record already standing may be restated by its [i] key; a new list position is the crossing's act. The settlement stands in design/design-database.md, in the section 'The fact route'.",
+      "standing": "standing",
+      "source": "GameRight#2852",
+      "author": "the GR #2852 build seat",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T01:23:39.194363-05:00"
     }
   ]
 }
