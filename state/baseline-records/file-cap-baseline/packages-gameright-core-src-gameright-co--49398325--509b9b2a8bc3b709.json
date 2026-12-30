@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/watchact/landingassign.py"
+  },
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/watchact/landingassign.py",
+    "bytes": 10569,
+    "raises": [
+      {
+        "from": null,
+        "to": 10569,
+        "reason": "Tonight's landed growth banked whole on its landings' evidence: GR #2820's poller retirement (PR #2832) grew the emit and movement definitions; the privatemarks and domdispatch specimens grew on their landings",
+        "issue": "#2820"
+      }
+    ]
+  }
+}
