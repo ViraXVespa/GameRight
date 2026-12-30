@@ -52,7 +52,7 @@ fact outside this sink.
 The landing also parents the row (GR #2825): where
 the row's parent stands null and the movement's
 stated desk — the lineage's desk, in the Monitor's
-derivation — names a standing desk-kind row in the
+derivation — names a standing desk row in the
 standing vocabulary's form, the row takes that desk
 root as its parent, in the same transaction: the
 reported path's desk join (GR #1817) carried to the
@@ -159,8 +159,8 @@ WHERE name = %s AND standing = 'open'
 #: The desk join at the Monitor's landing point (GR
 #: #2825, the reported path's form at GR #1817): the
 #: row under the movement's worker name, its parent
-#: standing null, takes the desk-kind row the stated
-#: desk names. The join names a desk-kind row only —
+#: standing null, takes the desk row the stated
+#: desk names. The join names a desk row only —
 #: the Monitor states a desk, never a worker parent —
 #: and a desk naming no such row parents nothing.
 _PARENT_SQL = """
@@ -287,8 +287,16 @@ class DomainSurfaceSink:
                 desk = desk_name(
                     str(event.sub_contact or ""))
                 if desk and desk != worker:
-                    self.db.execute(
-                        _PARENT_SQL, (worker, desk))
+                    # The parenting stands on driver
+                    # connections only, in the private
+                    # check's form: a unit double has no
+                    # layer behind it, so nothing parents
+                    # in one.
+                    from .domainconn import (
+                        is_driver_connection)
+                    if is_driver_connection(self._db):
+                        self.db.execute(
+                            _PARENT_SQL, (worker, desk))
             self.db.commit()
         except Exception:
             try:
@@ -303,7 +311,7 @@ class DomainSurfaceSink:
     def reconcile_worker_desks(self, pairs) -> int:
         """The lineage's standing reconcile (GR #2825):
         parent every standing row under an agent's name
-        whose parent stands null under the desk-kind row
+        whose parent stands null under the desk row
         its resolved desk names — the pairs the Monitor
         resolved from the runtime leg's verified
         population (agent id to declared desk name), in
@@ -311,7 +319,7 @@ class DomainSurfaceSink:
         The act stands on driver connections only, in
         the private check's form: a unit double has no
         layer behind it, so nothing parents in one. A
-        pair whose desk names no standing desk-kind row
+        pair whose desk names no standing desk row
         parents nothing — the read layer pictures the
         row under the conditions kind, in its own form."""
         from .domainconn import is_driver_connection

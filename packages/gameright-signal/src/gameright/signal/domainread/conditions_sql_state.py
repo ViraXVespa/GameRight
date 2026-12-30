@@ -169,8 +169,9 @@ _WORKER_DESK_UNRESOLVED_BRANCH = """SELECT 'worker-desk-unresolved', 'workers', 
        || ' at a root (GR #2825)',
        lower(w.sys_period)
 FROM workers w
-JOIN standing_workers sw ON sw.id = w.id
-WHERE w.standing <> 'finished' AND sw.desk_id IS NULL
+WHERE w.standing <> 'finished'
+  AND NOT EXISTS (SELECT 1 FROM presentation_workers pw
+                  WHERE pw.id = w.id)
 UNION ALL
 SELECT 'worker-desk-unresolved', 'surface_observations',
        (SELECT min(o.id) FROM surface_observations o
