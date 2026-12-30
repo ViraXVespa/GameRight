@@ -394,5 +394,89 @@ class PairedLandingSpecimen(unittest.TestCase):
         self.assertIn(leg["assigned"][0], pool)
 
 
+# -- the machinery identity's forms (GR #2815, leg 2) --
+
+from gameright.core.watchact import appcredential
+
+
+class _FakeRun:
+    """The performance's invocations, recorded: the
+    clone and fetches answered as standing, the merge
+    act answering one assignment, the push answered
+    as landed. Every argv stands in ``calls`` for the
+    specimen to read."""
+
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, argv, *, cwd=None, timeout=600):
+        self.calls.append(list(argv))
+        if argv[0] != "git":
+            return 0, ("assign: next-a.md -> 0.4.1-a.md\n")
+        words = [word for word in argv if word != "-c"
+                 and not word.startswith("credential.helper")]
+        if "rev-parse" in words:
+            return 0, "abc123\n"
+        return 0, ""
+
+    def git_calls(self, verb):
+        return [call for call in self.calls
+                if call[0] == "git" and verb in call]
+
+
+class MachineryIdentityTests(unittest.TestCase):
+    def _assign(self, credential):
+        run = _FakeRun()
+        with tempfile.TemporaryDirectory() as root:
+            outcome = landingassign.default_assign(
+                "ViraXVespa/WhatDwellsBelow", "main", "abc123",
+                checkout_root=root, gameright="gameright",
+                run=run, credential=credential)
+        return run, outcome
+
+    def test_a_standing_identity_carries_the_whole_act(self):
+        with tempfile.TemporaryDirectory() as root:
+            key = Path(root) / "gameright-signal-app.pem"
+            key.write_text("specimen key material\n")
+            cred = appcredential.AppCredential(key, "123456")
+            run, outcome = self._assign(cred)
+        self.assertEqual(outcome["form"], "assigned")
+        for verb in ("clone", "fetch", "push"):
+            for call in run.git_calls(verb):
+                self.assertIn("credential.helper=", call)
+                helper = next(
+                    word for word in call
+                    if word.startswith("credential.helper=!"))
+                self.assertIn("appcredential", helper)
+        configs = [call for call in run.calls
+                   if "config" in call and "user.name" in call]
+        self.assertEqual(configs[-1][-1], "gameright-signal[bot]")
+
+    def test_a_configured_identity_not_standing_refuses_the_push(self):
+        with tempfile.TemporaryDirectory() as root:
+            missing = Path(root) / "gameright-signal-app.pem"
+            cred = appcredential.AppCredential(missing, "123456")
+            run, outcome = self._assign(cred)
+        self.assertEqual(outcome["form"], "refused")
+        self.assertEqual(outcome["assigned"], ["0.4.1-a.md"])
+        self.assertIn("machinery identity does not stand",
+                      outcome["ground"])
+        # No push was attempted, and no invocation
+        # borrowed the host's credential in its place:
+        # no credential configuration stands anywhere.
+        self.assertEqual(run.git_calls("push"), [])
+        for call in run.calls:
+            self.assertNotIn("credential.helper=", call)
+
+    def test_no_configuration_keeps_the_standing_form(self):
+        run, outcome = self._assign(None)
+        self.assertEqual(outcome["form"], "assigned")
+        for call in run.calls:
+            self.assertNotIn("credential.helper=", call)
+        configs = [call for call in run.calls
+                   if "config" in call and "user.name" in call]
+        self.assertEqual(configs[-1][-1], "Marty (Muse for Vira)")
+
+
 if __name__ == "__main__":
     unittest.main()

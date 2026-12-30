@@ -95,7 +95,8 @@ class LandingConsumer(WakeReread):
 
     def __init__(self, listener_db, db, *, gameright="gameright",
                  state=None, sink=None, execute=None, verdict=None,
-                 checkout_root=None, assign=None, ground=None):
+                 checkout_root=None, assign=None, ground=None,
+                 app_key=None, app_id=None):
         super().__init__(listener_db, db)
         self.gameright = gameright
         self.state = state
@@ -110,6 +111,16 @@ class LandingConsumer(WakeReread):
                               if checkout_root else None)
         self._assign_fn = assign
         self._ground_fn = ground
+        # The post-merge leg's machinery identity
+        # (GR #2815, leg 2): the deployment names the
+        # App key's path and the App's ID, or neither.
+        # Both standing, the leg's assignment
+        # performance runs under the App's credential;
+        # the key's path standing without the key
+        # itself, the push refuses by name in the
+        # performance's own words.
+        self._app_key = app_key
+        self._app_id = app_id
         self._leg_ground: dict[str, str] = {}
         self._leg_down: set[str] = set()
 
@@ -237,10 +248,17 @@ class LandingConsumer(WakeReread):
         from gameright.core.watchact.landingassign import (
             default_assign,
         )
+        credential = None
+        if self._app_key is not None:
+            from gameright.core.watchact.appcredential import (
+                AppCredential,
+            )
+            credential = AppCredential(self._app_key, self._app_id)
         return default_assign(
             repo, base_ref, tip,
             checkout_root=self.checkout_root,
-            gameright=self.gameright)
+            gameright=self.gameright,
+            credential=credential)
 
     def _judge(self, result, row, judged):
         subject = (f"{row['owner']}/{row['name']}"
