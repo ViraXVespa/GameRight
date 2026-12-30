@@ -26,6 +26,23 @@ class DomainServeReads:
         finally:
             db.close()
 
+    def read_wake_entries(self, consumer: str,
+                          after_id: int = 0) -> list:
+        """One desk's wake set, from the read layer's
+        own query (domainread.read_wake_entries,
+        GR #2928): the wake route's per-reader form —
+        the set a wake hook consumes, read in its own
+        terms, never composed into the whole standing
+        state for the reader to slice."""
+        from .. import domainread
+
+        db = self._connect()
+        try:
+            return domainread.read_wake_entries(
+                db, consumer, after_id)
+        finally:
+            db.close()
+
     def read_page_state(self) -> dict:
         """The page's state, from the read layer's
         bindings alone (domainread.read_page_state,
