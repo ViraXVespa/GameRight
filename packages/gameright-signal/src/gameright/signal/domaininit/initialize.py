@@ -206,7 +206,8 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                 len(relations_pull["parents_read"])),
             landings=landings_reconciliation(
                 db, repo, landing_eligible["numbers"],
-                landings_pull["absent"], landing_completion))
+                landings_pull["absent"], landing_completion,
+                eligible_total=landing_eligible["eligible_total"]))
     pull = pull_corpus(repo, fetcher)
     counts = populate(db, repo, pull, config=config)
     return manifest_for(repo, pull, counts,

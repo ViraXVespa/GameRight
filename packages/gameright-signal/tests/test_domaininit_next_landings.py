@@ -237,6 +237,57 @@ class DomainInitPostgres_part7:
             [n for n, _ in self._entries_for(1910)],
             [1902, 1903])
 
+    def test_the_per_run_bound_defers_the_rest_by_number(self):
+        """The leg's first live cycle priced the
+        unbounded form: the era's backlog outran the
+        runner's bound and nothing landed at all. The
+        leg therefore attempts a bounded slice per
+        run, oldest first, and states the deferred by
+        number: with the bound patched to one and two
+        eligible landings standing, the oldest links,
+        the younger stands deferred — not in the
+        remainder, which is for landings the leg
+        attempted and could not link."""
+        import importlib
+        from unittest import mock
+
+        self._stand_the_layer()
+        corpus = board_corpus()
+        corpus["issues"].append(_pr_record(
+            1912, title="the second batch",
+            state="closed",
+            created_at="2026-12-22T08:55:00Z",
+            updated_at="2026-12-22T09:00:00Z",
+            closed_at="2026-12-22T09:00:00Z",
+            body="A second batch, prose only.\n",
+            merge_commit_sha="batchmergesha1912"))
+        corpus["issues"][-1]["pull_request"]["merged_at"] = \
+            "2026-12-22T09:00:00Z"
+        corpus["pull_commits"][1912] = [
+            _commit("GR #1902: a later leg")]
+        domaininit.populate(self.db, REPO, {
+            "issues": [item for item in corpus["issues"]
+                       if item["number"] == 1912],
+            "comments": [], "requests": [], "rate_before": None,
+            "rate_after": None, "seconds": 0.0})
+        pull_mod = importlib.import_module(
+            "gameright.signal.domaininit.pull")
+        fetcher = GapFetcher(corpus, page_size=2)
+        with mock.patch.object(pull_mod, "LANDINGS_PER_RUN", 1):
+            manifest = domaininit.initialize(
+                self.db, REPO, fetcher, catch_up=True)
+        land = manifest["landings"]
+        self.assertEqual(land["eligible_total"], 2)
+        self.assertEqual(land["eligible"], 1)
+        self.assertEqual(land["linked"], {"1910": 3})
+        self.assertEqual(land["deferred"], [1912])
+        self.assertEqual(land["remaining_entryless"], [])
+        self.assertTrue(land["reconciled"])
+        self.assertEqual(self._entries_for(1912), [])
+        self.assertNotIn(
+            (f"repos/{REPO}/pulls/1912/commits?per_page=100", 1),
+            fetcher.requests)
+
     def test_an_unnamed_landing_is_stated_not_lost(self):
         """A merged pull request no read form names a
         card for — prose body, unnamed commits — stands

@@ -324,7 +324,24 @@ def read_divergent_relations(db, repo: str,
     return sorted(divergent)
 
 
-def read_entryless_landings(db, repo: str) -> dict:
+#: The landing leg's per-run bound (GR #2869): the
+#: landings one catch-up attempts, oldest first. The
+#: leg's first live cycle measured the era's backlog
+#: at 216 entry-less landings — two platform reads
+#: each — and the runner's 480-second bound killed
+#: the cycle before anything landed: a leg that
+#: cannot finish inside the cadence's budget lands
+#: nothing at all. The bound is that budget made
+#: explicit in the leg's own form: each run drains
+#: the oldest slice, the reconciliation states the
+#: deferred by number, and successive cycles clear
+#: the backlog while the steady-state inflow — a few
+#: merges an interval — stands far under the bound.
+LANDINGS_PER_RUN = 40
+
+
+def read_entryless_landings(db, repo: str, *,
+                            limit: int | None = None) -> dict:
     """The landing leg's eligibility (GR #2869): the
     merged pull requests standing with no verification
     entry at all — the landings whose card-to-PR link
@@ -338,29 +355,42 @@ def read_entryless_landings(db, repo: str) -> dict:
     merged, entry-less pull request at or after it.
     Where no entry stands in the repo at all the era
     has not opened and the leg asks nothing. Read off
-    the tables, as every leg's eligibility is."""
+    the tables, as every leg's eligibility is.
+
+    The run's slice is the oldest ``limit`` of the
+    set, in merge order (``LANDINGS_PER_RUN`` where
+    no limit is named): the era's whole backlog is
+    stated in ``eligible_total``, and the numbers
+    beyond the slice are the leg's deferred — the
+    reconciliation names them, and the next cycles'
+    slices reach them in the same order."""
+    if limit is None:
+        limit = LANDINGS_PER_RUN
     owner, _, name = repo.partition("/")
     repo_row = db.execute(
         "SELECT id FROM repositories WHERE owner = %s AND name = %s",
         (owner, name)).fetchone()
     if repo_row is None:
-        return {"era_open": False, "numbers": []}
+        return {"era_open": False, "numbers": [], "eligible_total": 0}
     repo_id = int(repo_row[0])
     era = db.execute(
         "SELECT min(v.entered_at) FROM issue_verifications v"
         " JOIN pull_requests p ON p.id = v.pull_request_id"
         " WHERE p.repository_id = %s", (repo_id,)).fetchone()
     if era is None or era[0] is None:
-        return {"era_open": False, "numbers": []}
+        return {"era_open": False, "numbers": [], "eligible_total": 0}
     rows = db.execute(
         "SELECT p.number FROM pull_requests p"
         " WHERE p.repository_id = %s AND p.merged_at IS NOT NULL"
         " AND p.merged_at >= %s"
         " AND NOT EXISTS (SELECT 1 FROM issue_verifications v"
         " WHERE v.pull_request_id = p.id)"
-        " ORDER BY p.number", (repo_id, era[0])).fetchall()
+        " ORDER BY p.merged_at, p.number",
+        (repo_id, era[0])).fetchall()
+    numbers = [int(row[0]) for row in rows]
     return {"era_open": True,
-            "numbers": [int(row[0]) for row in rows]}
+            "numbers": numbers[:limit],
+            "eligible_total": len(numbers)}
 
 
 def pull_entryless_landings(repo: str, fetcher: CorpusFetcher,

@@ -220,7 +220,9 @@ def render_manifest(manifest: dict) -> list[str]:
         linked = landings["linked"]
         land_line = (
             f"landing heal: {landings['eligible']} merged pull "
-            f"request(s) stood entry-less in the link's era; "
+            f"request(s) attempted of "
+            f"{landings.get('eligible_total', landings['eligible'])} "
+            f"standing entry-less in the link's era; "
             f"{len(linked)} linked")
         if linked:
             land_line += (
@@ -242,6 +244,11 @@ def render_manifest(manifest: dict) -> list[str]:
             land_line += (
                 "; named by no read form: "
                 + ", ".join(str(n) for n in landings["unnamed"]))
+        if landings.get("deferred"):
+            land_line += (
+                f"; {len(landings['deferred'])} deferred past "
+                "this run's slice, by number in the manifest, "
+                "the next cycles' work in the same order")
         if landings["absent_on_platform"]:
             land_line += (
                 "; absent on the platform: "
