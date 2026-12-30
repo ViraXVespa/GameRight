@@ -316,6 +316,105 @@ class DerivedPullPostgresTests(unittest.TestCase):
         self.assertFalse(any(
             "2535" in line for line in verdict["lines"]))
 
+    def _patch_annotations(self, annotations):
+        import gameright.signal.github_live as live
+
+        calls = []
+
+        class _Fake:
+            def pull_for(self, repo, number):
+                return None
+
+            def annotations_for(self, repo, run_id):
+                calls.append((repo, run_id))
+                return annotations
+
+        original = live.GhCliSource
+        live.GhCliSource = _Fake
+        self.addCleanup(
+            setattr, live, "GhCliSource", original)
+        return calls
+
+    def test_the_serve_cures_a_reason_the_record_cannot_state(self):
+        # GR #2864: a red verdict whose failing run's
+        # fact states no reason — the webhook carriage
+        # lands name, state, and conclusion, never the
+        # words the job stated — takes the serve's cure:
+        # the run's annotations read live once, the
+        # reason derived from them in the file form's
+        # own derivation, landed on the standing fact,
+        # and the verdict composed again from the cured
+        # record, naming the check that failed in its
+        # own words beside the job's name.
+        fact = _fact(conclusion="failure")
+        fact["run_id"] = 52697742152
+        self._pr(state="open", head="abc1234",
+                 checks={"Classify the change set": fact})
+        annotations = [
+            {"annotation_level": "failure",
+             "title": "Check the code map",
+             "message": "UNMAPPED packages/gameright-signal/src/gameright/signal/specimen.py",
+             "path": "packages/gameright-signal/src/gameright/signal/specimen.py"},
+            {"annotation_level": "failure",
+             "title": "Check the code map",
+             "message": "RESULT FAIL rows=73 unmapped=1",
+             "path": "packages/gameright-signal/src/gameright/signal/specimen.py"},
+        ]
+        calls = self._patch_annotations(annotations)
+        verdict = self.serve.pr_verdict(
+            "ViraXVespa", "GameRight", 2531)
+        self.assertEqual(verdict["state"], "red")
+        self.assertEqual(verdict["failing"], ["Classify the change set"])
+        (entry,) = verdict["reasons"]
+        self.assertEqual(entry["name"], "Classify the change set")
+        self.assertEqual(entry["conclusion"], "failure")
+        self.assertIn("Check the code map", entry["reason"])
+        self.assertIn("UNMAPPED", entry["reason"])
+        self.assertTrue(any(
+            "2864" in line for line in verdict["lines"]))
+        self.assertEqual(
+            calls, [("ViraXVespa/GameRight", 52697742152)])
+        # The reason stands on the fact in the record,
+        # with its derived ground — so the cure fired
+        # once, and a second read composes from the
+        # record without reading the run again.
+        standing = self.db.execute(
+            "SELECT checks -> 'Classify the change set'"
+            " FROM pull_requests WHERE number = 2531"
+        ).fetchone()[0][""]
+        self.assertEqual(standing["reason"], entry["reason"])
+        self.assertEqual(standing["derived"], "fail-reason re-read")
+        self.assertEqual(standing["run_id"], 52697742152)
+        verdict = self.serve.pr_verdict(
+            "ViraXVespa", "GameRight", 2531)
+        self.assertEqual(verdict["reasons"], [entry])
+        self.assertEqual(
+            calls, [("ViraXVespa/GameRight", 52697742152)])
+
+    def test_the_serve_leaves_a_reason_unstated_when_no_annotation_speaks(self):
+        # The cure degrades to the record's own word:
+        # annotations that state no failure land no
+        # reason, and the verdict stands as composed,
+        # its failing run reason-unavailable.
+        fact = _fact(conclusion="failure")
+        fact["run_id"] = 4242
+        self._pr(state="open", head="abc1234",
+                 checks={"Classify the change set": fact})
+        self._patch_annotations([
+            {"annotation_level": "notice",
+             "title": "a note", "message": "nothing failed here",
+             "path": "README.md"},
+        ])
+        verdict = self.serve.pr_verdict(
+            "ViraXVespa", "GameRight", 2531)
+        self.assertEqual(verdict["state"], "red")
+        self.assertEqual(verdict["reasons"], [])
+        standing = self.db.execute(
+            "SELECT checks -> 'Classify the change set'"
+            " FROM pull_requests WHERE number = 2531"
+        ).fetchone()[0]
+        self.assertNotIn("reason", standing)
+
     def test_the_serve_cures_a_green_row_standing_open(self):
         checks = {"tests": _fact(
             updated_at="2026-12-28T10:00:00Z")}
