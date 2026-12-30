@@ -101,19 +101,23 @@ class SignalingDemoMonitorsTests(SignalingPageFixture):
         self.assertIn("No one&rsquo;s here!", page)
         self.assertIn("Connect your", page)
 
-    def test_a_quiet_receipt_is_not_a_delivery_in_the_pages_fold(self):
-        # GR #1514: the page's own evidence fold reads a
-        # repo's latest webhook delivery from the feed's
-        # events. The intake's receipts carry the webhook
-        # ingress too; counted as deliveries, a no-movement
-        # delivery stood in the fold as a movement. The fold
-        # excludes the receipts — the host's fold reads it
-        # the same way, so the two lives cannot disagree.
+    def test_a_quiet_receipt_is_not_a_delivery_in_the_pages_evidence(self):
+        # GR #1514: the page's evidence reads a repo's
+        # latest webhook delivery. The intake's receipts
+        # carry the webhook ingress too; counted as
+        # deliveries, a no-movement delivery stood as a
+        # movement. The exclusion stood in the page's fold
+        # while the page read events; in the standing form
+        # (GR #2894) the page derives no evidence from
+        # events at all — the served triggers member states
+        # the webhooks and the reported moment as the layer
+        # derived them, receipts never among them, so the
+        # page and the layer cannot disagree.
         page = self._page()
-        evidence = page.split("function triggerEvidence", 1)[1]
+        evidence = page.split("function stateEvidence", 1)[1]
         evidence = evidence.split("\n}\n", 1)[0]
-        self.assertIn('e.ingress === "github-webhook"', evidence)
-        self.assertIn('normType(e.type) !== "trigger fired"',
+        self.assertIn("(trig && trig.webhooks) || {}", evidence)
+        self.assertIn("reported: trig ? trig.reported : null",
                       evidence)
 
     def test_the_orphan_finish_closes_what_it_names(self):
@@ -121,17 +125,21 @@ class SignalingDemoMonitorsTests(SignalingPageFixture):
         # #1419) stands in the page's terminal vocabulary
         # with its own state word — an item whose latest
         # work event is the flag stands closed, never
-        # working — and the fold closes a worker's standing
-        # lifecycle on a finish that names another item
-        # (the mis-keyed finish: the standing projection
-        # closes the worker whole, its rows keyed by desk
-        # and name, never by item), the closed lifecycle
-        # naming its closing movement so the item the start
-        # opened states the finish. Before this, the flag
-        # classed as movement by default and its item stood
-        # open forever, and a mis-keyed finish left its
-        # worker standing in the count with no panel listing
-        # it — the WORK tile counting a ghost.
+        # working — and a finish that names another item
+        # closes the worker it names whole (the mis-keyed
+        # finish: the standing projection closes the worker
+        # whole, its rows keyed by desk and name, never by
+        # item). The closing stood in the page's fold while
+        # the page read events; in the standing form
+        # (GR #2894) the layer's record carries each
+        # worker's standing as it derived it, and the page
+        # reads the worker rows as served — the vocabulary
+        # above is the page's half of the same rule.
+        # Before this, the flag classed as movement by
+        # default and its item stood open forever, and a
+        # mis-keyed finish left its worker standing in the
+        # count with no panel listing it — the WORK tile
+        # counting a ghost.
         page = self._page()
         terminal = page.split("const TERMINAL = new Set([", 1)[1]
         terminal = terminal.split("]);", 1)[0]
@@ -139,31 +147,32 @@ class SignalingDemoMonitorsTests(SignalingPageFixture):
         self.assertIn(
             '"worker orphan finish": "finished — no start stood"',
             page)
-        self.assertIn("The mis-keyed finish (GR #1697)", page)
-        self.assertIn("closedBy: n === \"worker finished\" ? e : null",
+        self.assertIn("open: !!r.open, jobHolder: !!r.jobHolder,",
                       page)
-        self.assertIn("lc.closedBy", page)
+        self.assertIn("for (const key of Object.keys(record.workers || {})) {",
+                      page)
 
     def test_the_flag_stop_stands_on_the_page_as_a_state(self):
         # GR #1693: the flag stop stands in the page's own
         # vocabulary as a named state — the stop classes its
-        # item blocked with its own state word, the fold
-        # carries the stop on the lifecycle it interrupted
-        # (or loose on the worker, where no start landed),
-        # the worker's card names the stop in words, and the
-        # scene node stands dimmed under its own mark,
-        # never breathing as working. Before this, a stopped
-        # seat stood on the page as working until its silence
-        # aged it stale — the stop itself was nowhere.
+        # item blocked with its own state word, the record
+        # carries the stop on the worker it interrupted
+        # (the served flag_stops bound onto the worker rows
+        # the state fold reads), the worker's card names
+        # the stop in words, and the scene node stands
+        # dimmed under its own mark, never breathing as
+        # working. Before this, a stopped seat stood on the
+        # page as working until its silence aged it stale —
+        # the stop itself was nowhere.
         page = self._page()
         blocked = page.split("const BLOCKED = new Set([", 1)[1]
         blocked = blocked.split("]);", 1)[0]
         self.assertIn('"worker flag stopped"', blocked)
         self.assertIn(
             '"worker flag stopped": "stopped on a flag"', page)
-        self.assertIn("The flag stop (GR #1693, the host fold's own)",
+        self.assertIn("for (const f of state.flag_stops || []) {",
                       page)
-        self.assertIn("w.flagLoose = flag", page)
+        self.assertIn("flagStop: r.flagStop || null,", page)
         self.assertIn("Stopped on a flag — ", page)
         self.assertIn('g.setAttribute("data-flag-stop"', page)
         self.assertIn("!w.flagStop", page)
