@@ -418,9 +418,24 @@ class PrivateSpherePostgresTests(unittest.TestCase):
                     for row in state["surface_observations"]}
         self.assertEqual(observed, {CONTROL_AGENT})
         current = {row["name"] for row in state["workers"]}
-        self.assertIn(CONTROL_AGENT, current)
+        # The control's desk resolves nowhere in this
+        # world — no deployment declares its root — so
+        # under the desk resolution (GR #2825) it stands
+        # in no worker set: the document carries no root
+        # population, and the unassigned stand in the
+        # conditions picture as the named defect. The
+        # marked agent stands in neither place: the
+        # sphere's exclusion reaches the picture too,
+        # or the picture itself would carry the trace.
+        self.assertNotIn(CONTROL_AGENT, current)
         self.assertNotIn(MARKED_AGENT, current)
         self.assertNotIn(MARKED, current)
+        pictured = {row[0] for row in self.db.execute(
+            "SELECT key FROM standing_conditions"
+            " WHERE condition = 'worker-desk-unresolved'"
+        ).fetchall()}
+        self.assertIn(CONTROL_AGENT, pictured)
+        self.assertNotIn(MARKED_AGENT, pictured)
 
     def test_a_missed_landing_still_stands_nowhere_in_the_view(self):
         # The serve's own check, proved against a landing

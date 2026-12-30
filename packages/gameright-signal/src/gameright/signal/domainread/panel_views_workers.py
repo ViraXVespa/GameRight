@@ -152,7 +152,44 @@ JOIN workers w ON w.id = m.worker_id""",
     ),
     (
         # The worker rows the surfaces read, with the
-        # quiet's ground stated on the row (GR #1931):
+        # quiet's ground stated on the row (GR #1931)
+        # and the desk resolution stated whole (GR
+        # #2825): a worker's desk is the root of its
+        # parent chain where that root stands as a
+        # desk row — in any of the record's three
+        # forms: by its kind, by its assignment root,
+        # or by standing as a reported worker's stated
+        # parent (the emission's parent statement,
+        # minted by the write path as the wrapper's
+        # word, is a desk statement in the record's
+        # own form); where the chain's
+        # root is no desk, the root's desk resolves
+        # from the root's own records, in the order
+        # the records bind — the root's Jobs' desk
+        # (the started event's sub_contact as the
+        # writer landed it, canonicalized through the
+        # standing vocabulary, its retired aliases
+        # read as their standing names, exactly as
+        # statevocabulary states them); the Monitor's
+        # stated desk for the root's name (the newest
+        # observation that states one, canonicalized
+        # the same way — the lineage's desk, since the
+        # Monitor's cure); the house seat form (the
+        # name's repo shorthand and card number joined
+        # through the mirrored issue to its
+        # repository's assignment root — the wake
+        # routing's standing fallback, GR #2267); and
+        # the name's own opening desk statement (a
+        # standing desk's name the name begins with —
+        # the free-text form). A worker in a chain
+        # inherits its root's resolution. Where no
+        # record assigns a desk, desk_id and desk_name
+        # stand null: the derivation states no worker
+        # as its own desk, and the current set (which
+        # carries only resolved rows) leaves the
+        # unassigned to the conditions picture, where
+        # they stand as the named defect — there is
+        # no root population for them to stand in.
         # an open worker's wait has a kind and an
         # object, derived from the record in the order
         # the waits bind — a direction relay standing
@@ -186,8 +223,80 @@ WITH RECURSIVE chain AS (
     FROM chain c JOIN workers w ON w.id = c.parent_id
 ),
 roots AS (
-    SELECT worker_id, ancestor_id AS desk_id
+    SELECT worker_id, ancestor_id AS root_id
     FROM chain WHERE parent_id IS NULL
+),
+resolved AS (
+    SELECT r.worker_id,
+           COALESCE(
+               CASE WHEN rd.kind = 'desk'
+                    OR EXISTS (SELECT 1 FROM assignments a
+                               WHERE a.root_worker_id = rd.id)
+                    OR EXISTS (SELECT 1 FROM workers c
+                               WHERE c.parent_id = rd.id)
+                    THEN rd.id END,
+               (SELECT d.id FROM work_records j
+                JOIN workers d
+                 ON (d.kind = 'desk'
+                     OR EXISTS (SELECT 1 FROM assignments a
+                                WHERE a.root_worker_id = d.id)
+                     OR EXISTS (SELECT 1 FROM workers c
+                                WHERE c.parent_id = d.id))
+                 AND d.name = CASE j.desk
+                     WHEN 'DepthDriver HQ' THEN 'DepthDriver'
+                     WHEN 'WDB hub' THEN 'WhatDwellsBelow'
+                     WHEN 'WhatDwellsBelow hub'
+                         THEN 'WhatDwellsBelow'
+                     WHEN 'Orchestrator' THEN 'Main Chat'
+                     ELSE j.desk END
+                WHERE j.worker_id = r.root_id
+                ORDER BY j.started_at DESC, j.id DESC
+                LIMIT 1),
+               (SELECT d.id FROM surface_observations o
+                JOIN workers d
+                 ON (d.kind = 'desk'
+                     OR EXISTS (SELECT 1 FROM assignments a
+                                WHERE a.root_worker_id = d.id)
+                     OR EXISTS (SELECT 1 FROM workers c
+                                WHERE c.parent_id = d.id))
+                 AND d.name = CASE o.desk
+                     WHEN 'DepthDriver HQ' THEN 'DepthDriver'
+                     WHEN 'WDB hub' THEN 'WhatDwellsBelow'
+                     WHEN 'WhatDwellsBelow hub'
+                         THEN 'WhatDwellsBelow'
+                     WHEN 'Orchestrator' THEN 'Main Chat'
+                     ELSE o.desk END
+                WHERE o.worker = rd.name AND o.desk <> ''
+                ORDER BY o.occurred_at DESC, o.id DESC
+                LIMIT 1),
+               (SELECT a.root_worker_id FROM issues i
+                JOIN repositories repo
+                  ON repo.id = i.repository_id
+                JOIN assignments a
+                  ON a.repository_id = i.repository_id
+                WHERE repo.name = CASE
+                      WHEN rd.name ~ '^dd-[0-9]+(-|$)'
+                          THEN 'DepthDriver'
+                      WHEN rd.name ~ '^gr-[0-9]+(-|$)'
+                          THEN 'GameRight'
+                      WHEN rd.name ~ '^wdb-[0-9]+(-|$)'
+                          THEN 'WhatDwellsBelow'
+                      END
+                  AND i.number = (regexp_match(
+                      rd.name,
+                      '^(?:dd|gr|wdb)-([0-9]+)(?:-|$)'))[1]::int
+                ORDER BY a.id LIMIT 1),
+               (SELECT d.id FROM workers d
+                WHERE (d.kind = 'desk'
+                       OR EXISTS (SELECT 1 FROM assignments a
+                                  WHERE a.root_worker_id = d.id)
+                       OR EXISTS (SELECT 1 FROM workers c
+                                  WHERE c.parent_id = d.id))
+                  AND rd.name LIKE d.name || ' %'
+                ORDER BY length(d.name) DESC LIMIT 1)
+           ) AS desk_id
+    FROM roots r
+    JOIN workers rd ON rd.id = r.root_id
 ),
 worker_prs AS (
     SELECT w2.id AS worker_id, p.id AS pr_id, p.repository_id,
@@ -282,8 +391,8 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        END AS quiet_object,
        w.door
 FROM workers w
-JOIN roots r ON r.worker_id = w.id
-JOIN workers d ON d.id = r.desk_id
+JOIN resolved r ON r.worker_id = w.id
+LEFT JOIN workers d ON d.id = r.desk_id
 JOIN standing_worker_movements mv ON mv.worker_id = w.id""",
     ),
 )

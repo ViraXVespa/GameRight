@@ -49,6 +49,23 @@ stamp; the stamp keys on the observation's own
 name, and joining the two names is a spawn-record
 fact outside this sink.
 
+The landing also parents the row (GR #2825): where
+the row's parent stands null and the movement's
+stated desk — the lineage's desk, in the Monitor's
+derivation — names a standing desk-kind row in the
+standing vocabulary's form, the row takes that desk
+root as its parent, in the same transaction: the
+reported path's desk join (GR #1817) carried to the
+Monitor's landing point, so a runtime-derived row
+joins its desk at its first landed movement. The
+sink carries the lineage's standing reconcile
+beside the landing (``reconcile_worker_desks``):
+the pairs the Monitor resolves from the runtime
+leg's verified population, applied to every
+standing row under an agent's name whose parent
+stands null — the feed that reaches rows no
+movement of their own will land again.
+
 The sink is also the private sphere's check for both
 of the Monitor's legs (GR #2793): a movement whose
 worker name — the agent id the filesystem leg derives
@@ -86,6 +103,8 @@ deployment is ``grokmonitor``'s.
 
 from __future__ import annotations
 
+from .statevocabulary import desk_name
+
 __all__ = ["DomainSurfaceSink", "build_monitor", "build_grok_monitor"]
 
 _KIND_BY_TYPE = {
@@ -118,6 +137,27 @@ SET alive = %s,
 WHERE name = %s AND standing = 'open'
   AND (last_seen IS NULL
        OR to_timestamp(%s) >= last_seen)
+"""
+
+#: The desk join at the Monitor's landing point (GR
+#: #2825, the reported path's form at GR #1817): the
+#: row under the movement's worker name, its parent
+#: standing null, takes the desk-kind row the stated
+#: desk names. The join names a desk-kind row only —
+#: the Monitor states a desk, never a worker parent —
+#: and a desk naming no such row parents nothing.
+_PARENT_SQL = """
+UPDATE workers w
+SET parent_id = d.id
+FROM workers d
+WHERE w.name = %s AND w.parent_id IS NULL
+  AND w.id <> d.id
+  AND d.name = %s
+  AND (d.kind = 'desk'
+       OR EXISTS (SELECT 1 FROM assignments a
+                  WHERE a.root_worker_id = d.id)
+       OR EXISTS (SELECT 1 FROM workers c
+                  WHERE c.parent_id = d.id))
 """
 
 
@@ -227,6 +267,11 @@ class DomainSurfaceSink:
                     (kind != "finished", occurred,
                      worker, occurred),
                 )
+                desk = desk_name(
+                    str(event.sub_contact or ""))
+                if desk and desk != worker:
+                    self.db.execute(
+                        _PARENT_SQL, (worker, desk))
             self.db.commit()
         except Exception:
             try:
@@ -238,6 +283,44 @@ class DomainSurfaceSink:
             raise
         return cursor.rowcount > 0
 
+    def reconcile_worker_desks(self, pairs) -> int:
+        """The lineage's standing reconcile (GR #2825):
+        parent every standing row under an agent's name
+        whose parent stands null under the desk-kind row
+        its resolved desk names — the pairs the Monitor
+        resolved from the runtime leg's verified
+        population (agent id to declared desk name), in
+        one transaction. Returns the rows parented.
+        The act stands on driver connections only, in
+        the private check's form: a unit double has no
+        layer behind it, so nothing parents in one. A
+        pair whose desk names no standing desk-kind row
+        parents nothing — the read layer pictures the
+        row under the conditions kind, in its own form."""
+        from .domainconn import is_driver_connection
+
+        if not is_driver_connection(self._db):
+            return 0
+        parented = 0
+        try:
+            for agent, desk in pairs.items():
+                desk = desk_name(str(desk or ""))
+                if not desk or desk == agent:
+                    continue
+                cursor = self.db.execute(
+                    _PARENT_SQL, (agent, desk))
+                parented += cursor.rowcount or 0
+            self.db.commit()
+        except Exception:
+            try:
+                self.db.rollback()
+            except Exception:
+                pass  # a lost connection has nothing to
+                # roll back; the original failure is the
+                # record
+            raise
+        return parented
+
 
 def build_monitor(db, root, *, sub_contacts=None, runtime_leg=None):
     """The Surface Monitor standing over the Muse
@@ -245,9 +328,9 @@ def build_monitor(db, root, *, sub_contacts=None, runtime_leg=None):
     folder the current runtime writes — its movements
     landing through the domain sink on ``db``: the form
     a deployment runner stands (``agentfeed``'s runner
-    carries its wake). ``sub_contacts`` maps an agent id
-    to its desk's name, where the deployment declares
-    one."""
+    carries its wake). ``sub_contacts`` maps a lineage
+    root's agent id to its desk's name, where the
+    deployment declares one (GR #2825)."""
     from .agentfeed import AgentFeedMonitor, AgentFeedReader
 
     return AgentFeedMonitor(

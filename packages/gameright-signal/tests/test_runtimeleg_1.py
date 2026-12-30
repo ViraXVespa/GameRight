@@ -191,6 +191,102 @@ class RuntimeLegDerivationTests(unittest.TestCase):
         self.assertIsNotNone(leg.standing())
         self.assertEqual(leg.records(), {})
 
+    # -- the lineage (GR #2825) ---------------------------
+
+    def test_the_root_walk_reads_the_parent_fields(self):
+        root = "eeeeeeee-1111-2222-3333-444444444444"
+        mid = "ffffffff-1111-2222-3333-444444444444"
+        leg = _Leg([
+            _record(status="running", updated=T0 + 100),
+            {"agent_id": mid, "status": "running",
+             "created_at": T0, "updated_at": T0 + 100,
+             "parent_agent_id": root},
+            {"agent_id": AGENT, "status": "running",
+             "created_at": T0, "updated_at": T0 + 100,
+             "parent_agent_id": mid},
+        ]).leg
+        # The walk answers the highest ancestor the
+        # population names — the root itself stands
+        # outside the population, named by the chain.
+        self.assertEqual(leg.root_of(AGENT), root)
+        self.assertEqual(leg.root_of(mid), root)
+        # A record stating no parent is its own root,
+        # and an agent no record names has no lineage.
+        solo = _Leg([_record(status="running",
+                             updated=T0 + 100)]).leg
+        self.assertEqual(solo.root_of(AGENT), AGENT)
+        self.assertIsNone(solo.root_of(root))
+        # A parent in a wrong kind breaks the check as
+        # the other joined fields do.
+        bad = _Leg([{"agent_id": AGENT, "status": "running",
+                     "created_at": T0, "updated_at": T0,
+                     "parent_agent_id": 42}]).leg
+        self.assertIsNotNone(bad.standing())
+
+    def test_the_monitor_states_the_lineage_desk(self):
+        root = "eeeeeeee-1111-2222-3333-444444444444"
+        leg = _Leg([
+            {"agent_id": root, "status": "running",
+             "created_at": T0, "updated_at": T0 + 100},
+            {"agent_id": AGENT, "status": "running",
+             "created_at": T0, "updated_at": T0 + 100,
+             "parent_agent_id": root},
+        ]).leg
+        mon = self.monitor(leg, sub_contacts={root: "GameRight"})
+        mon2 = self.monitor(leg)
+        self.assertEqual(mon.poll(T0 + 10), [])
+        self.assertEqual(mon2.poll(T0 + 10), [])
+        _write(self.log, "first\n", T0 + 100)
+        events = mon.poll(T0 + 110)
+        started = [e for e in events if e.type == "worker.started"]
+        self.assertEqual(len(started), 1)
+        self.assertEqual(started[0].sub_contact, "GameRight")
+        # Undeclared, the root stands under its presence
+        # key — the root's own id, never the seat's.
+        events2 = mon2.poll(T0 + 110)
+        started2 = [e for e in events2
+                    if e.type == "worker.started"]
+        self.assertEqual(started2[0].sub_contact, root)
+
+    def test_the_reconcile_hands_the_pairs_once(self):
+        root = "eeeeeeee-1111-2222-3333-444444444444"
+        leg = _Leg([
+            {"agent_id": root, "status": "running",
+             "created_at": T0, "updated_at": T0 + 100},
+            {"agent_id": AGENT, "status": "running",
+             "created_at": T0, "updated_at": T0 + 100,
+             "parent_agent_id": root},
+        ]).leg
+
+        class Sink:
+            def __init__(self):
+                self.appended = []
+                self.handed = []
+
+            def append(self, event):
+                self.appended.append(event)
+                return True
+
+            def reconcile_worker_desks(self, pairs):
+                self.handed.append(dict(pairs))
+                return 0
+
+        sink = Sink()
+        mon = self.monitor(leg, sub_contacts={root: "GameRight"},
+                           sink=sink)
+        # The baseline poll returns before the cycle's
+        # end; the first whole-root cycle hands the
+        # pairs.
+        mon.poll(T0 + 10)
+        mon.poll(T0 + 20)
+        self.assertEqual(
+            sink.handed,
+            [{root: "GameRight", AGENT: "GameRight"}])
+        # The resolution unmoved, the hand does not run
+        # again on the next whole-root cycle.
+        mon.poll(T0 + 30)
+        self.assertEqual(len(sink.handed), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

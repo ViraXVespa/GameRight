@@ -86,8 +86,16 @@ class DomainReadPostgres_part8:
 
     def test_movements_without_a_lifecycle_row_stand_observed(self):
         # A worker the feed states only in motion — no
-        # started, no finished — stands as observed, its
-        # current act the newest movement's.
+        # started, no finished — stands as observed in
+        # the observations member, its current act the
+        # newest movement's. Its desk stands nowhere:
+        # no movement states one, so under the desk
+        # resolution (GR #2825) it stands in no worker
+        # set — the current set carries no root
+        # population — and stands pictured in the
+        # conditions as worker-desk-unresolved, the
+        # named derivation defect, until a record
+        # assigns it a desk.
         agent = "2177aaaa-0000-4000-8000-000000000002"
         refresher = self._refresher()
         self._observe(agent, "activity", 20,
@@ -96,12 +104,20 @@ class DomainReadPostgres_part8:
                       summary="muse.read: the newest act")
         self.db.commit()
         self._await_refresh(refresher)
-        row = self._current_row(agent)
-        self.assertIsNotNone(row)
-        self.assertTrue(row[8])
-        self.assertEqual(row[9], "observed")
-        self.assertEqual(row[10], "muse.read: the newest act")
-        self.assertIsNone(row[4])  # no started row, no item
+        observed = self.db.execute(
+            "SELECT state, current_act, issue_ref"
+            " FROM standing_surface_observations"
+            " WHERE worker = %s", (agent,)).fetchone()
+        self.assertIsNotNone(observed)
+        self.assertEqual(observed[0], "observed")
+        self.assertEqual(observed[1], "muse.read: the newest act")
+        self.assertIsNone(observed[2])  # no started row, no item
+        self.assertIsNone(self._current_row(agent))
+        pictured = self.db.execute(
+            "SELECT \"table\" FROM standing_conditions"
+            " WHERE condition = 'worker-desk-unresolved'"
+            " AND key = %s", (agent,)).fetchone()
+        self.assertEqual(pictured, ("surface_observations",))
 
     def test_the_emission_row_enriches_and_never_duplicates(self):
         # The fixture seat stands on a reported row; an

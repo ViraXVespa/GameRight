@@ -18,6 +18,44 @@ and nothing is deleted: the record stands whole in
 the workers table, its versions in the history
 twin.
 
+A standing worker's desk derives from the records
+that carry ownership (GR #2825), in this order:
+the parent chain first — a chain whose root is a
+desk row states that desk; where the chain's
+root is no desk, the root's own records resolve
+it — the root's Jobs' desk, canonicalized through
+the standing vocabulary; the Monitor's stated
+desk for the root's name, the newest observation
+that states one, canonicalized the same way; the
+house seat form, the name's shorthand and number
+read through the mirrored issue to its
+repository's assignment root; and the name's own
+opening desk statement, a standing desk's name
+the name begins with. A desk row stands in three
+forms in the record: by its kind, by its
+assignment root, or by standing as a reported
+worker's stated parent — the emission's own
+parent statement, minted by the write path as
+the wrapper's word, is a desk statement in the
+record's own form. A worker in a chain
+inherits its root's resolution. Where nothing
+resolves, the desk stands null: no worker is
+stated as its own desk, and on the root is
+impossible by design — a worker is a desk's
+worker. The current set carries no root
+population: a worker whose desk no record assigns
+stands nowhere in it, and stands instead in the
+conditions picture under worker-desk-unresolved,
+one row per standing instance, its ground stating
+the evidence the record carries and the absence
+that leaves it unassigned — a named derivation
+defect, pictured for its reader, cured by
+derivation work, never by a root row. The desk
+the Monitor states for a worker is itself derived
+from the runtime leg's lineage: the name the
+deployment declares for the worker's lineage
+root.
+
 The current set's existence derives from the
 Surface Monitor's observation (GR #2177), in the
 Q2 settlement's form (GR #1724: observation
