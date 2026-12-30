@@ -378,6 +378,20 @@ class SurfaceRows:
         return {"subject": rows[0][0], "mode": rows[0][1],
                 "primary": rows[0][2]}
 
+    def relations_for_primary(self, primary: str) -> list[dict]:
+        """The relations standing on one primary
+        (GR #2846): the subjects working for the
+        named primary — a surface key, or a desk
+        name — each with its mode. The merged
+        read's other direction: a primary reads
+        its pairing from the same table the
+        subjects' scoping reads."""
+        rows = self._run(
+            "SELECT subject_key, mode, primary_name FROM surface_relations"
+            " WHERE primary_name = %s", (primary,))
+        return [{"subject": row[0], "mode": row[1],
+                 "primary": row[2]} for row in rows]
+
     def desk_stands(self, name: str) -> bool:
         """Whether a desk stands in the layer under
         this name: a surface stands at it, or traffic
@@ -518,6 +532,27 @@ class SurfaceRegistry:
         """An instance's desk-for relation (GR #2795),
         or None where it stands in no working-as mode."""
         return self.rows.relation(key)
+
+    def co_orchestrator_subjects(self, key: str) -> list[str]:
+        """The subject keys standing paired with
+        one surface as co-orchestrators (GR
+        #2846): the relations whose primary names
+        this surface's key, or this surface's
+        desk where the primary names the desk —
+        the pair's other side, for the primary's
+        merged read. A surface with no
+        co-orchestrator subjects reads an empty
+        list, and takes no pairing from it."""
+        row = self.rows.get(key)
+        if row is None:
+            return []
+        names = {key, row["desk"]}
+        subjects = []
+        for name in names:
+            for relation in self.rows.relations_for_primary(name):
+                if relation["mode"] == "co-orchestrator":
+                    subjects.append(relation["subject"])
+        return subjects
 
     def relation_desk(self, key: str) -> str | None:
         """The desk an instance's relation resolves to

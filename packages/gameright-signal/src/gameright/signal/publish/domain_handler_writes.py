@@ -42,12 +42,22 @@ class DomainHandlerWrites:
                 return
             desk = str(data.get("desk") or "").strip() or None
             surfaces = self.__class__._serve.surfaces
-            if surfaces.relation(agent) is not None:
-                # A helper's ack scope (GR #2795): the
-                # desk it works for and the rows
-                # addressed to its own key — an ack
-                # naming another desk is refused, and
-                # rows of another desk mark nothing,
+            relation = surfaces.relation(agent)
+            if relation is not None:
+                # A helper's ack scope (GR #2795),
+                # read by its mode (GR #2845, GR
+                # #2846). A pseudo-desk surface's
+                # acks travel through its primary:
+                # the desk it works for, alone — its
+                # own key is not a contact, and no
+                # row is taken up at it. A
+                # co-orchestrator's scope stands as
+                # it stood: its desk's rows and its
+                # own key's — the primary's keyed
+                # rows are the primary's to take up,
+                # never the subject's. An ack naming
+                # another desk is refused, and rows
+                # of another desk mark nothing,
                 # however the ack names them.
                 effective = surfaces.relation_desk(agent)
                 if desk and desk != effective and desk != agent:
@@ -58,8 +68,22 @@ class DomainHandlerWrites:
                                  " helper's ack reaches only its own"
                                  " desk's traffic"})
                     return
-                marked = self.__class__._serve.domain.ack_deliveries_scoped(
-                    ids, desk=effective, addressee=agent)
+                if relation.get("mode") == "pseudo-desk":
+                    marked = self.__class__._serve.domain.ack_deliveries(
+                        ids, desk=effective)
+                else:
+                    primary = relation.get("primary") or ""
+                    try:
+                        primary_row = surfaces.rows.get(primary)
+                    except Exception:
+                        primary_row = None
+                    pair = (agent, primary) if (
+                        primary_row is not None) else (agent,)
+                    marked = (
+                        self.__class__._serve.domain
+                        .ack_deliveries_scoped(
+                            ids, desk=effective, addressee=agent,
+                            routed_pair=pair))
                 self._send(200, {"marked": marked})
                 return
             if desk:
