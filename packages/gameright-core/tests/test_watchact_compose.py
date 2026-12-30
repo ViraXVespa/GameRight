@@ -176,12 +176,12 @@ class ActFixture(unittest.TestCase):
         return list(self.faces) + list(self.records)
 
     def _steps_ok(self, checkout, *, tip, merge_base,
-                  merged_ref):
+                  merged_ref, carry_pair=None):
         _write(checkout, "derived.txt", "composed\n")
         return True, "", ""
 
     def _steps_refuse(self, checkout, *, tip, merge_base,
-                      merged_ref):
+                      merged_ref, carry_pair=None):
         return False, "baselines chaining", \
             "the claim cannot chain"
 
@@ -398,6 +398,57 @@ class ActTests(ActFixture):
                     "origin/feature")
         self.assertIn("work2.txt", tree)
         self.assertIn("derived.txt", tree)
+
+    def test_the_steps_carry_the_pair_composed_from_the_pr(self):
+        # GR #2932: the performance composes the
+        # chaining step's raise pair from the board
+        # facts — the act's standing reason, the issue
+        # the landing PR itself — and hands it to the
+        # steps seam.
+        seen = {}
+
+        def capturing(checkout, *, tip, merge_base,
+                      merged_ref, carry_pair=None):
+            seen["carry_pair"] = carry_pair
+            _write(checkout, "derived.txt", "composed\n")
+            return True, "", ""
+
+        events, outcome = self.act(steps=capturing)
+        self.assertTrue(outcome["acted"])
+        self.assertEqual(
+            seen["carry_pair"],
+            (composeperform.CHAINING_CARRY_REASON,
+             f"#{PR}"))
+
+
+class ChainingArgvTests(unittest.TestCase):
+    """The chaining step's invocation (GR #2932): with
+    the act's pair it records beyond-claim growth as
+    raises; without one it stands exactly as before."""
+
+    def _chaining(self, steps):
+        return dict(steps)[composeperform.STEP_CHAINING]
+
+    def test_the_pair_rides_the_chaining_invocation(self):
+        steps = composeperform._steps(
+            "tipsha", "base", "mergedref",
+            (composeperform.CHAINING_CARRY_REASON, "#3100"))
+        argv = self._chaining(steps)
+        self.assertEqual(
+            argv[1:5],
+            ["prove", "baselines", "--save", "--landing-with"])
+        self.assertEqual(argv[5], "mergedref")
+        self.assertEqual(
+            argv[6:],
+            ["--allow-raise",
+             composeperform.CHAINING_CARRY_REASON,
+             "--raise-issue", "#3100"])
+
+    def test_no_pair_no_raise_words(self):
+        steps = composeperform._steps("tipsha", "base", "mergedref")
+        argv = self._chaining(steps)
+        self.assertNotIn("--allow-raise", argv)
+        self.assertNotIn("--raise-issue", argv)
 
 
 class FoldTests(ActFixture):
