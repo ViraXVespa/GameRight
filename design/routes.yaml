@@ -177,6 +177,7 @@ indexes:
   core-platform-registry-and-mcp: design/core-platform-registry-and-mcp.md
   core-platform-changelog: design/core-platform-changelog.md
   core-platform-status-and-watch: design/core-platform-status-and-watch.md
+  design-database: design/design-database.md
   doc-system: design/doc-system.md
   doc-system-design-docs: design/doc-system-design-docs.md
   doc-system-roadmap: design/doc-system-roadmap.md
