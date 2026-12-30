@@ -82,12 +82,15 @@ class ConfigExampleTests(unittest.TestCase):
         self.assertEqual(watch.read_for("acme/widgets"), "checkout")
 
     def test_about_prints_the_example_and_the_key_lines(self):
+        # The example stands in the listing's whole form (issue
+        # #2722: the default serves the index, the example behind
+        # --all); this specimen's subject is that form, read whole.
         registry = Registry()
         definitions.register(registry)
         command = registry.get("status", "about")
         stream = io.StringIO()
         out = Reporter(stream)
-        ctx = Context(command, SimpleNamespace(), out, registry)
+        ctx = Context(command, SimpleNamespace(all=True), out, registry)
         status, _fields = definitions.about(ctx)
         self.assertEqual(status, "INFO")
         text = "\n".join(out.buffered)

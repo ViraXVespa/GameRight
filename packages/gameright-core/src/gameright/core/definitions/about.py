@@ -4,39 +4,130 @@ from __future__ import annotations
 from ..registry import Arg, Command, Context, Registry
 
 
-def about(ctx: Context) -> tuple[str, dict]:
-    """Describe this command's phase group and list its commands."""
-    group_help = dict(ctx.registry.groups())[ctx.command.group]
-    ctx.out.line(f"{ctx.command.group} — {group_help}")
-    for cmd in ctx.registry.commands(ctx.command.group):
-        line = f"  gameright {cmd.id:<18} {cmd.help}"
-        if getattr(ctx.args, "verbose", False):
-            line += f"  [{cmd.handler}]"
-        ctx.out.line(line)
-    if ctx.command.group == "status":
-        # The status group carries a config schema (design/
-        # status.yaml) that an adopter must be able to discover
-        # from the CLI alone (#170): its about also prints the
-        # worked example, from the one copy in statuspacket.
-        from .. import statuspacket
+def _prose_line(ctx: Context, cmd: Command) -> str:
+    """One command's standing prose line, as the whole form serves it."""
+    line = f"  gameright {cmd.id:<18} {cmd.help}"
+    if getattr(ctx.args, "verbose", False):
+        line += f"  [{cmd.handler}]"
+    return line
 
-        for line in statuspacket.about_lines():
-            ctx.out.line(line)
-    return "INFO", {"group": ctx.command.group}
+
+def _index_line(ctx: Context, cmd: Command) -> str:
+    """One command's index line: its name and its one-line purpose.
+
+    The purpose is the job index's own derivation (the first sentence
+    of the help, in ``generate.render.job_line``), so this listing
+    and ``generated/jobs.md`` can never disagree about a command's
+    one-line charge.
+    """
+    from ..generate.render import job_line
+
+    line = f"  gameright {cmd.id:<18} {job_line(cmd.help)}"
+    if getattr(ctx.args, "verbose", False):
+        line += f"  [{cmd.handler}]"
+    return line
+
+
+def about(ctx: Context) -> tuple[str, dict]:
+    """Describe this command's phase group and list its commands.
+
+    Three forms (issue #2722): the default serves the index — the
+    header, each command's name and one-line purpose, and a pointer
+    to the whole form; a command's name serves that command's prose
+    line whole; ``--all`` serves the standing listing byte-identical
+    (every command's full text, and for the status group the worked
+    example it has always carried).
+    """
+    group = ctx.command.group
+    group_help = dict(ctx.registry.groups())[group]
+    commands = ctx.registry.commands(group)
+    name = getattr(ctx.args, "name", None)
+    show_all = getattr(ctx.args, "all", False)
+    if name and show_all:
+        ctx.out.line(
+            f"{group} about: a command name and --all are two reads — "
+            "name one command for its full text, or serve the whole "
+            "listing; not both. Nothing was listed."
+        )
+        return "FAIL", {"group": group}
+    if name:
+        for cmd in commands:
+            if cmd.name == name:
+                ctx.out.line(_prose_line(ctx, cmd))
+                return "INFO", {"group": group, "command": cmd.id}
+        names = ", ".join(cmd.name for cmd in commands)
+        ctx.out.line(
+            f"{group} about: no command named '{name}' in the "
+            f"{group} group."
+        )
+        ctx.out.line(f"  the group's commands: {names}")
+        return "FAIL", {"group": group, "command": name}
+    ctx.out.line(f"{group} — {group_help}")
+    if show_all:
+        for cmd in commands:
+            ctx.out.line(_prose_line(ctx, cmd))
+        if group == "status":
+            # The status group carries a config schema (design/
+            # status.yaml) that an adopter must be able to discover
+            # from the CLI alone (#170): its whole form also prints
+            # the worked example, from the one copy in statuspacket.
+            from .. import statuspacket
+
+            for line in statuspacket.about_lines():
+                ctx.out.line(line)
+        return "INFO", {"group": group}
+    for cmd in commands:
+        ctx.out.line(_index_line(ctx, cmd))
+    if group == "status":
+        ctx.out.line(
+            "  every command's full text, and the design/status.yaml "
+            f"worked example: gameright {group} about --all"
+        )
+    else:
+        ctx.out.line(
+            f"  every command's full text: gameright {group} about --all"
+        )
+    return "INFO", {"group": group}
 
 
 def register_about(registry: Registry, group: str) -> None:
     """Register a group's ``about`` command (every group carries one)."""
-    args = ()
+    args = (
+        Arg(
+            "name",
+            kind="positional",
+            optional=True,
+            help=(
+                "One command of the group, named for its full text: "
+                "the read serves that command's standing prose line. "
+                "Omit for the index form."
+            ),
+        ),
+        Arg(
+            "all",
+            kind="flag",
+            help=(
+                "Serve the whole listing: every command's full text "
+                "(and, for status, the design/status.yaml worked "
+                "example). The default serves the index — each "
+                "command's name and one-line purpose."
+            ),
+        ),
+    )
     if group == "look":
-        # One flag, so the definition system has an argument to carry
-        # through the CLI parser and both generated surfaces.
-        args = (Arg("verbose", kind="flag", help="Also show each command's handler path."),)
+        # The look group alone carries the handler-path flag.
+        args = args + (
+            Arg(
+                "verbose",
+                kind="flag",
+                help="Also show each command's handler path.",
+            ),
+        )
     registry.register(
         Command(
             name="about",
             group=group,
-            help=f"Describe the {group} phase group and list its commands.",
+            help=f"List {group} commands; --all: whole, name: one text.",
             handler="gameright.core.definitions:about",
             args=args,
             access="read",
