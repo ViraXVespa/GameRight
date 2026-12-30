@@ -135,7 +135,19 @@ def _reason_from_run(run: object) -> str | None:
     then failure and warning annotations, then a
     short tail of the output text. The tail is the
     fallback, not a second copy of a reason the
-    structured fields already state."""
+    structured fields already state.
+
+    The annotations a board payload carries mix the
+    platform's own with the job's: a runner deprecation
+    warning, the bare exit-code failure, standing
+    beside the words a check stated under its own
+    title (GR #2864's housed form). Where any
+    annotation carries a title, the reason composes
+    from the titled annotations alone — the statement
+    a derivation made under its own name — and the
+    untitled pieces contribute only where no titled
+    piece stands, so a run that states its failure
+    only in the platform's words still reads."""
     if not isinstance(run, dict):
         return None
     parts: list[str] = []
@@ -149,11 +161,20 @@ def _reason_from_run(run: object) -> str | None:
                     parts.append(piece)
     annotations = run.get("annotations")
     if isinstance(annotations, list):
+        titled: list[str] = []
+        untitled: list[str] = []
         for ann in annotations:
             if isinstance(ann, dict):
                 piece = _annotation_piece(ann)
-                if piece and piece not in parts:
-                    parts.append(piece)
+                if piece and piece not in titled and piece not in untitled:
+                    title = ann.get("title")
+                    if isinstance(title, str) and title.strip():
+                        titled.append(piece)
+                    else:
+                        untitled.append(piece)
+        for piece in titled or untitled:
+            if piece not in parts:
+                parts.append(piece)
     if parts:
         return _cap_reason(" — ".join(parts))
     if isinstance(output, dict):
