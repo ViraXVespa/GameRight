@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "signal-boot-recovery",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/signal-boot-recovery-2.sh",
+  "prompt": "A signal-deployment boot recovery just ran: the hook's script found boot drift — one or more of the standing VM-side signal units (the set the deployment's installer declares: currently signal-runtime-poller, signal-queue-poller, signal-reconciler, signal-router, signal-wiring) missing, unregistered, or registered but not active (the state a VM replacement leaves, or a unit that died solo while staying registered), the deployment-update timer not active, and/or one or more of the VM's tool shims (python, godot — the determined set in boot-shims.txt beside the installer, GR #1328) missing or not resolving — and ran the ensure acts (install-boot-units.sh ensure for the units, boot-shims.sh ensure for the shims). The wake payload carries the before-status lines and the ensure outputs for both. Your act: report the restoration in this chat in the recovery report's standing form: what was restored, and the ensure lines quoted (the units' lines and the shims' lines alike). A failure (ensure output not all link=ok enabled=enabled active=active for the units, the timer not active=active, or a shim line not reading resolves=yes) is reported as a failure, plainly — never improvised around: do not restart processes by hand, never pattern-kill, do not edit the units, the shims, or the deployment. Scope: this report only. Standing notes: the script reader leg (signal-warden / reader_tail.py) stands RETIRED on the Author's kill order (2026-12-21, main chat 01:31 CST); the staffing runner stands RETIRED on the Author's order (2026-12-21, GR #1703); the staffing consumer stands RETIRED in full at the GR #1769 cutover (2026-12-22). None of the three is a standing component; their absence is the retirements working, and no act of yours restarts one or treats its absence as a failure. The standing unit set is the installer's declared UNITS — if the payload's unit lines and the installer's set disagree, the installer's set governs what should stand.",
+  "poll_interval_secs": 60,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "09c272fc-b8c7-43f5-ac8f-eb7abafe3686"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797648427517,
+  "updated_at_ms": 1798480211124
+}

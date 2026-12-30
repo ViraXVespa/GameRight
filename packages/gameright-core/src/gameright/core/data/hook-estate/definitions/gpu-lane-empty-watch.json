@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "gpu-lane-empty-watch",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/gpu-lane-empty-watch.sh",
+  "prompt": "The GPU lane watch fired: the laptop queue's GPU lane read pending 0 and running 0 across two consecutive polls. You are the DepthDriver desk acting on DD #2758's standing guard (the lane never stands empty without its successor or its blocker named on the board). In this act: (1) read the queue whole — `python3 ~/workspace/tools/laptop-queue.py status` and the staged set — and DD #2758's standing entries, so the act rests on the current record, not the wake's snapshot; (2) if a GPU successor stands staged or running by the time you read, name it on DD #2758 and stand down; (3) if the lane stands empty with nothing staged, name the blocker on DD #2758 in the standing form — the next preparation from the GPU census's charged order (DD #2758, comment 8032247544) or the staged tenant's identity — and seat that preparation as a desk seat in the same act, charged to stage its run first; (4) report the firing and what stands to the main chat (cd829330-b20f-43c7-927a-873d4668712e) via chat.send_message in the desk's standing form (opens 🤦, closes 🦗, condensed: headline, figures, what's main's). Do not manufacture a run to fill the lane: re-earning standing proof is waste, and verification-class work does not count as a tenant. Emissions through the direct form (~/workspace/coordination/signal-deployment/emit.py on the deployment venv's python) where the act dispatches a seat.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 240,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "20df473f-58e2-4845-874a-ad1c1d7637ea"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1798127839820,
+  "updated_at_ms": 1798442010640
+}

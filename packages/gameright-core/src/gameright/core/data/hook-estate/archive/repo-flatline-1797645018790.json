@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "repo-flatline",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/repo-flatline.sh",
+  "prompt": "The repo-flatline signal fired: no movement — no pushes, no issue or PR activity — on any of DepthDriver, GameRight, or WhatDwellsBelow for over an hour. Verify before surfacing anything: read the three boards, the GPU queue, and the house's active workers, and check the hour against the Author's irregular sleep schedule — a quiet house at a quiet hour is a legitimate state, not a stall. If work is genuinely stalled (a desk waiting on nothing, a queue unfed, a worker dead mid-task), fix what is yours to fix or route it to the owning desk, and surface to the Author only a real stall with its cause named. If the flatline is legitimate quiet, stand down silently.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "main"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797541319190,
+  "updated_at_ms": 1797541328733
+}

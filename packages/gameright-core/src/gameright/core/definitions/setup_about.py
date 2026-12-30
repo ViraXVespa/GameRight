@@ -89,6 +89,37 @@ def register_setup_about(registry: Registry) -> None:
     )
     registry.register(
         Command(
+            name="hook-estate",
+            group="setup",
+            help="The runtime hook estate, carried in the repos (GR #2903): the house's Muse hook definitions, their scripts, and the archived records stand as data in gameright-core (data/hook-estate/, its estate.md naming every member — purpose, the surface it reads, its failure form, its owning card, its standing), and this act installs them into a home's hooks/ so a fresh machine's Muse setup reproduces the estate from the repos alone. With no flag, the install: every carried file written in its standing form; a standing file that differs from the carried one refuses the install in plain words and nothing is written, and --force restates a differing file from the carried copy. --check is the drift read: every carried file read back against the standing estate, each divergence named, and a file standing on the machine that the carried set does not name reported as unrecorded — a hook stood up on a machine and never restated into the package is the defect the read exists to make visible, and the duty travels with it (a hook added or changed on a machine is restated into the package in the same act). --uninstall removes the files standing as the carried set carries them and leaves any other file exactly as it stands. A definition is read with its runtime bookkeeping stamps (created_at_ms, updated_at_ms) set aside — the runtime restamps them by its own acts; scripts are read byte-for-byte. The estate does not carry hook state, hook logs, or the runtime itself. --home names the home to act on (default: the user's home).",
+            handler="gameright.core.hookestate:hook_estate",
+            args=(
+                Arg(
+                    "home",
+                    help="Home whose hooks/ the act installs into or reads (default: the user's home).",
+                ),
+                Arg(
+                    "check",
+                    kind="flag",
+                    help="Drift read only: PASS while the standing estate reads as carried; write nothing.",
+                ),
+                Arg(
+                    "force",
+                    kind="flag",
+                    help="Restate a standing file that differs from the carried form, from the carried copy.",
+                ),
+                Arg(
+                    "uninstall",
+                    kind="flag",
+                    help="Remove the files standing as the carried set carries them; a file that differs is left standing and named.",
+                ),
+            ),
+            access=lambda a: not flag(a, "check"),
+            posture=read_form((("check", True),), "the estate check", specimens=({}, {"check": True})),
+        )
+    )
+    registry.register(
+        Command(
             name="hooks",
             group="setup",
             help="Generated files, regenerated at commit time (issue #1213): a pre-commit hook regenerates the generated surfaces a commit touches and stages what they change into the commit being made, so the surfaces ride the commit that causes them and no bot authors them after the fact. The surfaces are the merge driver's own declarations (the registry surfaces, the roadmap render, the code-map sync, the size baselines, the CI workflows, a carried showcase site; the benchmark summaries stand outside the set, under their own retirement grade), a surface's inputs are its declared sources and its own outputs, and each triggered surface renders twice through the same dispatch the merge resolver and the verify read run and must settle. The hook's act refuses a commit — in plain words, naming the paths — whose triggered surfaces' inputs or outputs carry changes standing outside the commit (the renders read the working tree; the baselines derivation measures all of it), and a baselines derivation that measures growth beyond the change's recorded claims refuses the commit in the derivation's own words: a raise still takes its recorded, deliberate act before the commit, never a silent banking by the hook. With no flag, the install: the hook (a generated shim naming the installing interpreter, stamped with its version) is written into this clone's hooks directory — hooks are the clone's own, never committed — and refreshed on every run; an existing hook this tool did not write is never overwritten, and refuses the install in plain words. --check reads the installed hook against a fresh generation (current, missing, drifted or foreign) and writes nothing; --uninstall removes the hook this tool wrote and leaves any other exactly as it stands.",

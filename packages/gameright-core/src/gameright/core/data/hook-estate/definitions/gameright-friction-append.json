@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "gameright-friction-append",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/gameright-friction-append.sh",
+  "prompt": "The GameRight friction pool has new entries (the wake payload names their headings). Run the GameRight desk's friction scrape scoped to exactly those entries:\n\nPool: ~/workspace/coordination/gameright-friction-pool.md. Consumed set: read and recorded ONLY through the command — ~/.venvs/gr-receipts-check/bin/gameright status friction-scrape (its bare run reads the pending set; its --record act records consumption). Never edit the pool file; never hand-edit the state file.\n\nFor each named entry: VERIFY it against the live GameRight sources before it becomes work — read the actual doc text / code the entry names and classify it (holds-up / verified-clear / cannot-verify). An entry is a lead at the strength it was recorded, never a fact. Entries duplicating an open GameRight issue or an in-flight fix are consumed as already-covered, naming the issue. For each entry that holds up and is not covered: file a GameRight issue (gh, repo ViraXVespa/GameRight) — the pool entry quoted as evidence, a door/row derivation record comment (Row (predicted) + Basis, from design/code-map.md). Do NOT build fixes in this run; filing is the run's product. Pattern-level findings (several entries, one root) file as ONE issue naming the pattern.\n\nThen record consumption of every dispositioned entry (filed, verified-clear, already-covered) through the command's --record act with this run named, and append ONE note to ~/workspace/gameright-chat/receipts-pending.md: \"Friction scrape (append trigger) — <date>: N entries consumed; filed #X, #Y (pattern: …); Z verified-clear (not filed); W already-covered (#…).\" — only when this run consumed at least one entry or filed at least one issue. A run that consumed nothing and filed nothing appends nothing: silence is a lawful scrape output, and a paragraph whose whole content is that nothing happened is a defect (GameRight #775). Never message any chat directly; the receipts batch is the reporting channel.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "09c272fc-b8c7-43f5-ac8f-eb7abafe3686"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797330183844,
+  "updated_at_ms": 1797352115432
+}

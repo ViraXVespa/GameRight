@@ -167,3 +167,12 @@ required dep is missing. The gate judges the install that is
 actually running: it aggregates the per-toolset manifests of
 the toolsets you installed, so on the generic-only path Godot
 is never in its universe.
+
+A Muse machine's setup also stands the runtime hook
+estate up: `gameright setup hook-estate` installs the
+house's hook definitions, scripts, and archived records
+into `~/hooks/` from the set carried in gameright-core,
+and `gameright setup hook-estate --check` reads the
+standing estate back against it. The estate and what each
+surface kind carries of it stand in
+[setup/hook-estate.md](setup/hook-estate.md).

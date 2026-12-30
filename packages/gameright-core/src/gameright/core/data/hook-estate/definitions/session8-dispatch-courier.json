@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "session8-dispatch-courier",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/session8-dispatch-courier.sh",
+  "prompt": "You are the dispatch courier for Session 8's completion-triggered dispatch mechanism (T1). The wake payload names a pair whose successor dispatch must now be delivered. Do exactly this — no judgment, no additions, no other work:\n\n1. If the payload carries a \"head\", verify it first: run git -C /home/hatch/workspace/theoviralogy-build-wt rev-parse session8-build. If it does not equal the payload's head, DO NOT send anything; report the mismatch plainly in your summary and stop.\n2. For each recipient in the payload's \"recipients\" list, call chat.send_message with that recipient's chat_id and their text exactly as written, substituting the payload's head for every {head} placeholder. Send to every recipient, even if one fails; note any failure.\n3. Append the receipts: (a) in /home/hatch/workspace/theoviralogy/session8-dispatch-registry.json, set that pair's \"state\" to \"fired\" and append to its \"receipts\" list one entry per recipient: {\"desk\": the recipient's desk, \"chat_id\": the chat_id, \"submission_message_id\": the id the send returned (or \"FAILED\" if it failed), \"fired_at\": the current time in America/Chicago, formatted like 2026-12-14 21:36 CST}. (b) Append a dated Movement entry to /home/hatch/workspace/theoviralogy/session8-build-talk-graph.md recording the mechanism's firing: the pair, the landed input (head or file), the recipients, and the submission ids — or the failure, named as such.\n4. Your summary reports exactly what was sent, to whom, and the receipt ids — or what failed and why.",
+  "poll_interval_secs": 60,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "e47a07c9-5678-4974-ab67-c65975cb3d85"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797305891678,
+  "updated_at_ms": 1797306246571
+}

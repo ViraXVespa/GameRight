@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "orchestrator-first-movement",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/orchestrator-first-movement.sh",
+  "prompt": "A hook polling the signaling journal's public feed has sighted the first movement record emitted under the `orchestrator` identity (main itself). Verify it directly: fetch https://vincentv-laptop.tail34b98c.ts.net/feed and find the event(s) whose actor is `orchestrator`; read its type, subject, summary, and occurred_at. Then IMMEDIATELY send the named notification to the main chat (chat_id cd829330-b20f-43c7-927a-873d4668712e) via chat.send_message: main is up on the board — its first movement stands in the journal (name the event in plain words: what the movement was, its subject, and when it occurred, in America/Chicago time), and the page (https://viraxvespa.github.io/GameRight/signaling/) now shows the orchestrator among the desks. This notification is the Author's by explicit request (\"Let me know when you're up on the board.\") — it is not a batched receipt and gets no gating. Also state the sighting plainly in your own execute summary for this chat. If the feed read does not confirm an orchestrator event, say so instead of sending.",
+  "poll_interval_secs": 120,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "09c272fc-b8c7-43f5-ac8f-eb7abafe3686"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797526946898,
+  "updated_at_ms": 1797527422991
+}

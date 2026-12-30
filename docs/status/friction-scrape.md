@@ -66,16 +66,19 @@ now share (issue #639), in three parts:
   own RESULT stated form (fire>0); the entry lines
   are the wake's payload, never its trigger.
 
-The hook itself ships in the tree at
-`tools/friction-append-hook.sh` — a thin shell over
-this command, following the house hook protocol (one
-terminal wake or silent decision; the wake payload
-names the fired entries, and the scrape the wake
-carries runs for exactly those). The desk installs
-it beside the house's other hooks; the 4-hourly
-scrape cadence remains as backstop, its role changed
-from the only route to the guarantee behind the
-trigger.
+The hook itself is carried in the hook estate
+(GR #2903) — gameright-core's
+`data/hook-estate/scripts/gameright-friction-append.sh`,
+installed into `~/hooks/` by
+`gameright setup hook-estate` beside the house's other
+hooks ([setup/hook-estate.md](../setup/hook-estate.md)).
+It is a thin shell over this command, following the
+house hook protocol (one terminal wake or silent
+decision; the wake payload names the fired entries,
+and the scrape the wake carries runs for exactly
+those); the 4-hourly scrape cadence remains as
+backstop, its role changed from the only route to the
+guarantee behind the trigger.
 
 The scrape's reporting carries the same discipline
 on both routes: a run that consumed entries appends

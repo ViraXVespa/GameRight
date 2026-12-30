@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "gpu-board-list-derivation",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/gpu-board-list-derivation.sh",
+  "prompt": "The GPU board-list derivation hook woke — its script is mechanical and silent by design (DD #2864: the standing ready list derived from the board every five minutes, the empty standing posted to DD #2758 by the derivation itself), so a wake means the derivation's own record needs a desk read. Act: read the hook's recent logs and the feeder state (`python3 ~/workspace/tools/laptop-queue.py staged` — its board_list section), state what stands on DD #2758 if the lane's standing changed, and report to the DepthDriver desk in the standing form. Do not manufacture a run and do not re-derive by hand what the machinery derives.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 300,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "20df473f-58e2-4845-874a-ad1c1d7637ea"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1798296497414,
+  "updated_at_ms": 1798296609832
+}

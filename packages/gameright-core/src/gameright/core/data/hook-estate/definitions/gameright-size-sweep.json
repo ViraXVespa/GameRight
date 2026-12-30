@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "gameright-size-sweep",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/gameright-size-sweep.sh",
+  "prompt": "A size trigger has fired over a tree the size-sweep trigger declaration watches (GR #1405's machinery). The wake payload names the trigger(s): each with its kind (banked-raise, baseline-red, threshold-crossing, or judge-stale), the repo, the surface, and the measured figures.\n\nRun the sweep the trigger charters: load the bundled GameRight skill `run-a-size-sweep` (`gameright doc skills run-a-size-sweep`) and follow it over the named repo's whole tree, measured from a fresh worktree of its main — not only over the surface that tripped. Land any trims as a refactorer-form PR (one job, one change, the charter's report in the PR body, per protocol/refactorer.md); file every finding the audit cannot cure inside its scope as an issue in the act it is found. Post the sweep's record — the trigger, every surface's before and after, what was trimmed, what could not be cleaned with its headroom figure and reason, and the baseline verdicts after any saves — as a comment on the trigger's named issue where one stands, otherwise on GR #1405, and report the outcome to this chat.\n\nFor a judge-stale trigger the instrument is down, not a tree: the installed judge stands behind its own repo's main, and its verdicts were the instrument's findings, not the trees'. The act is the refresh the trigger entry names as its cure — pull the judge's source checkout ff-only to origin/main, reinstall the status venv from it, and verify the checkout's HEAD equals origin/main with its tree clean — then re-run the trigger read: any baseline verdicts it now returns judge current, and the sweep proceeds on them in the form above.\n\nIf the payload's reads no longer stand when you re-measure (the tree moved under the trigger), say so in the report and stand down: a stale trigger is a note, not a charter.",
+  "poll_interval_secs": 900,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "09c272fc-b8c7-43f5-ac8f-eb7abafe3686"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797715941243,
+  "updated_at_ms": 1797929648078
+}

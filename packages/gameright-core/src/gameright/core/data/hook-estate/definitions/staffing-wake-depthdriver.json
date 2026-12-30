@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "staffing-wake-depthdriver",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/staffing-wake-depthdriver-2.sh",
+  "prompt": "The layer's wake read (GR #2897) has woken the DepthDriver desk: the payload's firings each name a standing wake the layer routes to this desk — its kind, its subject in plain words, the card or pull request it names, the worker it names, and its refs, read from standing_wake_entries in the layer's composed state. Your act, in this chat's own standing form: take each wake up — for a worker-stopped wake, read the named worker's record and act as it directs (deliver the missing piece, revive, re-stage, cure, or file); for a blocker-card or principal-comment wake, read the card and carry the act it occasions; for a standing-condition wake, read the condition's standing and act on the work it names. The wake is a notification, not a dispatch: nothing has been assigned by it, and no seat has been taken. Each wake stands in the layer's wake_entries as its own record. If the payload carries a census instead of firings, the wake hop has just been re-pointed (GR #2897): the census names the backlog standing routed to this desk — its count, its kinds, and its newest 25 carried whole — and the whole population stands in the layer for this desk's triage in its ordinary order; the census is the backlog's arrival, not a new assignment. If the payload carries a failure instead of firings, the wake route itself could not read the layer: the failure named in the payload is the news — record it where this desk records route failures and surface it in this desk's next return to main; never let it pass as routine movement. Do not report wakes to Vira as batched receipts; they are movement, handled in the act.",
+  "poll_interval_secs": 60,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "20df473f-58e2-4845-874a-ad1c1d7637ea"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797731818769,
+  "updated_at_ms": 1798659344743
+}

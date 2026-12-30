@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "smoke-flag-verdict",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/smoke-flag-verdict.sh",
+  "prompt": "The her-flag verdict watch fired (DD #2397): the Author's flag on case action:preview-run (note 3117264b) now stands on a judged verdict in the smoke store; the wake payload carries the store's record whole (the ledger entry and the flag note). You are the DepthDriver desk executing the response act DD #2397 charges, the only agent act in that watch: (1) judge the flag on the evidence — read the payload's record against the smoke watcher's own log and store on the gpu-host, and settle what the verdict means for the flag's subject (the preview-run path the flag was placed on); (2) post the verdict on DD #2397 with the VL-invalidation note — the flag stood invalidated in advance, and the post states the judged verdict, the evidence it rests on, and what the invalidation carries for the flagged run's readings; (3) report to the main chat (cd829330-b20f-43c7-927a-873d4668712e) via chat.send_message in the desk's standing form (opens 🤦, closes 🦗, condensed) in the same act. Nothing smoke-shaped reaches the Author: the Smoke UX hold stands, and this firing is desk-and-main traffic only. When the post and the report stand, the watch's work is done — note the completion on DD #2397; the hook keeps polling and stands silent on the flag's disposition or absence, which is its designed end state.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 300,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "20df473f-58e2-4845-874a-ad1c1d7637ea"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1798288177708,
+  "updated_at_ms": 1798288235706
+}

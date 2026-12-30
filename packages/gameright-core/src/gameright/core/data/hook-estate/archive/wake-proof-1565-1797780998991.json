@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "wake-proof-1565",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/wake-proof-1565.sh",
+  "prompt": "This is the GR #1565 wake-proof specimen arriving in the GameRight desk's chat. The wake payload names one delivery row (kind wake.proof) that stood in a specimen store's deliveries table, addressed to this desk; the platform's addressed delivery carried it here — no journal tail was polled and no cursor file was read to produce it. Your act is one line: note the arrival (the delivery row's id and kind) in this chat and stand down. No work is assigned by this wake, no seat is to be taken, and nothing is to be reported to Vira; the specimen's full record stands on GR #1565's face.",
+  "poll_interval_secs": 60,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "09c272fc-b8c7-43f5-ac8f-eb7abafe3686"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797780956066,
+  "updated_at_ms": 1797780956066
+}

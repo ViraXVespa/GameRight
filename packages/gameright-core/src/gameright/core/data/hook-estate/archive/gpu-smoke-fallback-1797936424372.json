@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "gpu-smoke-fallback",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/gpu-smoke-fallback.sh",
+  "prompt": "The GPU smoke-fallback signal has fired (DD #2394 semantics, re-denominated 2026-12-17 against the self-feeding queue): the GPU channel has been smoke/background-only continuously for more than 5 minutes (the Author's threshold) AND the feeder held no feedable productive work for that whole episode — promotion is the queue's own act now, so this firing means the feeder stood empty of feedable work, or held only unpromotable entries. The wake payload carries the evidence: the smoke-only since time, the GPU lane's reads, the staging owner (staging_owner — the desk that owns staging the channel's next job, derived from the standing staffing record), and the feeder's standing holds (feeder_unpromotable, feeder_condition_holds, feeder_route_holds, feeder_broken_routes).\n\nYour acts, as HQ's response — the agent act is the response, not another watch:\n1. Verify the tenancy live (~/workspace/laptop-queue.py status, plus `laptop-queue.py staged` for the feeder's own read). If a productive job has since taken the channel, or the feeder now holds feedable work, say so and stand down.\n2. Name the defect the firing names: the DepthDriver board's buildable needs:gpu work standing UNSTAGED (read the board live: gh issue list --repo ViraXVespa/DepthDriver --label needs:gpu --state open, judged against the staging order on DD #431), and STAGE the head of it into the feeder — with its route denominated and its payload complete (stage refuses otherwise; a programme's denominated successors stage with their release conditions, --after-entry / --after-job). Staging is the response the signal exists to produce.\n3. If the payload names unpromotable standing entries instead (a dead condition chain, a broken route), name them and their release acts (re-stage the route, or unstage/re-stage the dead successor) as the firing's content, and carry those acts out where they are yours to carry.\n4. Report the firing to the main chat (chat_id cd829330-b20f-43c7-927a-873d4668712e) in HQ's form (open 🤦, close 🦗): the smoke tenant and since-when, the feeder's state, the buildable work that was standing unstaged, and what you staged. If staging is blocked (an evidence-gated fork with no stageable step), name that as the firing's content instead — a denominated wait with its release conditions, not silence.",
+  "poll_interval_secs": 60,
+  "script_timeout_secs": 180,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "20df473f-58e2-4845-874a-ad1c1d7637ea"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797539271676,
+  "updated_at_ms": 1797543263013
+}

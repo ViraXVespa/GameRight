@@ -31,3 +31,4 @@ verify, and stop. The other three do not apply.
 | [corner-3-a-remote-server-you-own.md](signal-grok-cli-setup/corner-3-a-remote-server-you-own.md) | Corner 3 — a remote server you own |
 | [corner-4-a-repo-or-a-server-someone-else-hosts.md](signal-grok-cli-setup/corner-4-a-repo-or-a-server-someone-else-hosts.md) | Corner 4 — a repo or a server someone else hosts |
 | [later-sessions-same-endpoint.md](signal-grok-cli-setup/later-sessions-same-endpoint.md) | Later sessions, same endpoint |
+| [the-hook-estate.md](signal-grok-cli-setup/the-hook-estate.md) | The hook estate — a Muse estate, and your own chain |
