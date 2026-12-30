@@ -1,4 +1,6 @@
 from __future__ import annotations
+import json
+import queue
 import time
 import urllib.parse
 import urllib.request
@@ -45,9 +47,72 @@ class DomainHandlerReads:
             "error": f"the domain layer does not answer: {exc}",
         }, cors_origin=cors_origin)
 
+    #: The wake channel's heartbeat cadence (GR #2687):
+    #: a comment frame on an otherwise silent channel,
+    #: so the proxies between the page and the serve do
+    #: not idle the channel out. It carries nothing and
+    #: wakes nothing — the page's re-read is woken by a
+    #: wake frame alone.
+    _WAKE_HEARTBEAT_SECONDS = 25.0
+
+    def _send_wake(self) -> None:
+        """The page's push channel (GR #2687): a
+        server-sent-events feed carrying wakes and
+        nothing else. The serve holds the channel; the
+        wake hub's subscribers stand here; a wake frame
+        names the generation a completed refresh landed,
+        and the page answers it with its standing
+        conditional re-read of /state. The channel
+        carries no record — a generation number is the
+        whole payload — so it stands public like the
+        page's own /state leg, on the page's origin.
+        A serve standing no hub refuses by name, in
+        GR #2142's form: the channel declared not
+        standing rather than a connection dropped."""
+        hub = getattr(
+            self.__class__._serve.domain, "wake_hub", None)
+        if hub is None:
+            self._send(503, {
+                "error": "the wake channel does not stand on "
+                         "this serve — no wake hub stands in "
+                         "its composition",
+            }, cors_origin=PAGE_ORIGIN)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header(
+            "Access-Control-Allow-Origin", PAGE_ORIGIN)
+        self.end_headers()
+        wakes = hub.subscribe()
+        try:
+            self.wfile.write(b"retry: 3000\n\n")
+            self.wfile.flush()
+            while True:
+                try:
+                    generation = wakes.get(
+                        timeout=self._WAKE_HEARTBEAT_SECONDS)
+                except queue.Empty:
+                    frame = b": heartbeat\n\n"
+                else:
+                    frame = (
+                        "event: wake\ndata: "
+                        + json.dumps({"generation": generation})
+                        + "\n\n").encode("utf-8")
+                self.wfile.write(frame)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            hub.unsubscribe(wakes)
+
     def do_GET(self) -> None:  # noqa: N802 - the server's own naming
         if self.path == "/" or self.path == "/page":
             self._send_page()
+            return
+        if self.path == "/wake" or self.path.startswith("/wake?"):
+            self._send_wake()
             return
         if self.path == "/state" or self.path.startswith("/state?"):
             # Two reads (GR #2301). The signaling page's
