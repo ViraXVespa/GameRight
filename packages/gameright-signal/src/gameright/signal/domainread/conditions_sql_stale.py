@@ -2,6 +2,22 @@ from __future__ import annotations
 from .conditions_declare import FIRED, Branch
 
 
+#: The red leg judges standing facts alone
+#: (GR #2923): a completed fact is displaced —
+#: and counts toward no red — where a successor
+#: fact of the same name on the same head stands,
+#: a fact that started after its completion.
+#: The record carries every suite's run (the fold
+#: keeps one standing run per name per suite), so
+#: a re-run's generation stands beside the run it
+#: succeeded; the branch's red is the standing
+#: runs', not the record's whole history. Runs
+#: that started before the other's completion are
+#: concurrent, not successive, and displace
+#: nothing. The expansion marks each fact with
+#: its displacement beside it, and the red
+#: filters read the mark; settled and movement
+#: accounting stand as they stood.
 _STALE_COURSE_BRANCH = """SELECT 'stale-course', 'pull_requests', pr.id,
        r.owner || '/' || r.name || '#' || pr.number,
        CASE
@@ -37,7 +53,8 @@ JOIN LATERAL (
             WHERE f.value ->> 'head_sha' = pr.head
               AND f.value ->> 'state' = 'completed'
               AND f.value ->> 'conclusion' NOT IN
-                  ('success', 'skipped', 'neutral'))
+                  ('success', 'skipped', 'neutral')
+              AND NOT f.displaced)
             AS red_count,
         string_agg(
             n.key || ' (' || (f.value ->> 'conclusion')
@@ -45,18 +62,42 @@ JOIN LATERAL (
             WHERE f.value ->> 'head_sha' = pr.head
               AND f.value ->> 'state' = 'completed'
               AND f.value ->> 'conclusion' NOT IN
-                  ('success', 'skipped', 'neutral'))
+                  ('success', 'skipped', 'neutral')
+              AND NOT f.displaced)
             AS red_names,
         max(NULLIF(f.value ->> 'updated_at', '')
             ::timestamptz) FILTER (
             WHERE f.value ->> 'head_sha' = pr.head)
             AS last_movement
     FROM jsonb_each(pr.checks) AS n
-    CROSS JOIN LATERAL jsonb_each(
-        CASE WHEN jsonb_typeof(n.value) = 'object'
-                  AND n.value ? 'state'
-             THEN jsonb_build_object('', n.value)
-             ELSE n.value END) AS f
+    CROSS JOIN LATERAL (
+        SELECT f.key, f.value,
+               EXISTS (
+                   SELECT 1
+                   FROM jsonb_each(
+                       CASE WHEN jsonb_typeof(n.value)
+                                     = 'object'
+                                 AND n.value ? 'state'
+                            THEN jsonb_build_object(
+                                '', n.value)
+                            ELSE n.value END) AS g
+                   WHERE g.key <> f.key
+                     AND COALESCE(g.value ->> 'head_sha',
+                                  '')
+                         = COALESCE(f.value
+                                    ->> 'head_sha', '')
+                     AND NULLIF(g.value ->> 'started_at',
+                                '')::timestamptz
+                         > NULLIF(f.value
+                                   ->> 'updated_at', '')
+                            ::timestamptz
+               ) AS displaced
+        FROM jsonb_each(
+            CASE WHEN jsonb_typeof(n.value) = 'object'
+                      AND n.value ? 'state'
+                 THEN jsonb_build_object('', n.value)
+                 ELSE n.value END) AS f
+    ) f
 ) agg ON true
 LEFT JOIN LATERAL (
     SELECT r2.owner || '/' || r2.name || '#'
