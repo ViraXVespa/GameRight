@@ -11,6 +11,20 @@ def _dict_rows(db, sql: str, params=()) -> list[dict]:
         return cur.fetchall()
 
 
+def _wire(value):
+    """A binding row's value in the wire's form: the
+    composed document the bindings replace travelled
+    through the layer's JSON store, which carried
+    moments as their ISO text; the bindings' rows
+    carry the same text, so the answer the serve
+    sends is the document the page has always read."""
+    from datetime import date, datetime
+
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    return value
+
+
 def read_state(db) -> dict:
     """The prepared state whole, in one request: the
     composed document a surface draws, with the refresh
@@ -93,8 +107,12 @@ def read_page_state(db) -> dict:
     public answer has always carried it."""
     state = {}
     for member, view, order in _PAGE_BINDINGS:
-        state[member] = _dict_rows(
+        rows = _dict_rows(
             db, f"SELECT * FROM {view} ORDER BY {order}")
+        state[member] = [
+            {key: _wire(value) for key, value in row.items()}
+            for row in rows
+        ]
     extent = _dict_rows(db, "SELECT * FROM standing_worker_extent")
     state["extents"] = extent[0] if extent else {"workers": 0}
     return {

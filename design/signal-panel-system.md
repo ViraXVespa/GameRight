@@ -101,3 +101,42 @@ sorting are the reader's configuration of the
 standing views, not new views: the four views above
 are the set, and the legs govern how a reader
 narrows and orders them.
+
+## The page's models are the db itself (GR #2776)
+
+The Author's principle, in her words (2026-12-29):
+"Like... The models for your View Models should be
+the db itself." A view's model is the database
+itself: the page's views bind to the layer's own
+tables and views, read through the standing routes,
+in the db's own shape; no composed intermediate
+document re-models the db on the way to the page.
+The direction is GR #2750's — the db authors, the
+surfaces render — stated here once, for the page.
+
+The page's bindings stand in the read layer, one
+view per picture: the scene's workers, the standing
+worker extent, the Board's issues and pull
+requests, the open flag stops, the queue lane, the
+completed-work window, the noticing's kinds and
+its window, the corrections' kinds and its window,
+the figures, the triggers. Each binding carries in
+its definition the two things a picture needs from
+the record: its columns, named; and its bound,
+where the picture reads a window and not the record
+— a view's weight is its definition's bound, a
+bounded current window, never the history. The
+serve's public read places the bindings' rows under
+the answer untouched and takes the privacy marks
+pass at the read, under the layer's own marks
+record; where no record stands the read refuses by
+name. The composed public document the refresh once
+stored stands retired whole — not shrunk, not kept
+beside: one generation stands. The credentialed
+read's full prepared state stands untouched; it is
+a route's answer, not the page's model. The samples
+series already binds the db and travels beside the
+state, as it always stood. The next binding under
+these definitions is the chain's flow view
+(GR #2798): the signals themselves, moving, read
+from the same record in the same form.
