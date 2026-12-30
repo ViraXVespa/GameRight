@@ -35,6 +35,37 @@ _TABLES_PART_3 = (
         "twin": False,
     },
     {
+        # The host-load series (GR #2788): one row per
+        # minute from the VM deployment's sampler — the
+        # host's three load averages and the standing
+        # workers count at the same moment, so each row
+        # prices its own traffic. The boot stamp bounds
+        # one machine's span inside the series: a VM
+        # replacement changes it, and a read crosses
+        # the change knowingly instead of mixing two
+        # machines' loads into one day. Written once,
+        # never rewritten; no twin — the rows are a
+        # record, not a standing state. The CPU Audit
+        # (GR #2711) established the layer carried no
+        # load figure at all before this table; its
+        # retention stands under GR #1760's open
+        # history question, as the samples series'
+        # does.
+        "name": "host_samples",
+        "columns": (
+            ("id", _IDENTITY),
+            ("at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("host", "TEXT NOT NULL"),
+            ("boot", "TEXT NOT NULL"),
+            ("load1", "DOUBLE PRECISION NOT NULL"),
+            ("load5", "DOUBLE PRECISION NOT NULL"),
+            ("load15", "DOUBLE PRECISION NOT NULL"),
+            ("workers_standing", "INTEGER NOT NULL"),
+        ),
+        "constraints": (),
+        "twin": False,
+    },
+    {
         # The livestream condensation's output in its
         # own table, read by the page in place of the
         # source rows (GR #1730's direction). The figures

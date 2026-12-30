@@ -275,6 +275,8 @@ _INDEXES: tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS worktree_queue_state"
     " ON worktree_queue(state, prepped_at)",
     "CREATE INDEX IF NOT EXISTS samples_at ON samples(at)",
+    "CREATE INDEX IF NOT EXISTS host_samples_host_at"
+    " ON host_samples(host, at)",
     "CREATE INDEX IF NOT EXISTS trigger_fires_trigger"
     " ON trigger_fires(trigger_id, fired_at)",
     "CREATE INDEX IF NOT EXISTS reconciler_corrections_kind"
