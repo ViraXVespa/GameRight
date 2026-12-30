@@ -72,7 +72,7 @@ def register_watch_land(registry: Registry) -> None:
                 Arg("pr", type="int", help="The PR to judge and, on a whole pass, land."),
                 Arg("state", help="The watch state file (default: $GAMERIGHT_WATCH_STATE, else watch.json under the user's state directory)."),
                 Arg("sink", help="The event sink file to append the act's events to (JSON lines)."),
-                Arg("checkout_root", help="The checkout root the landing's second half stands its merged-tree checkout under (DD #3131): on a landing, the merge act (doc changelog land --merged) runs on the merged tree there and its mechanical commit pushes as part of the landing. Unset, the assignment stands down by name in the act's answer — it is the landing consumer's post-merge leg's work, in the leg's deployment form."),
+                Arg("checkout-root", help="The checkout root the landing's second half stands its merged-tree checkout under (DD #3131): on a landing, the merge act (doc changelog land --merged) runs on the merged tree there and its mechanical commit pushes as part of the landing. Unset, the assignment stands down by name in the act's answer — it is the landing consumer's post-merge leg's work, in the leg's deployment form."),
             ),
             access="write",
             posture=stand_down(
