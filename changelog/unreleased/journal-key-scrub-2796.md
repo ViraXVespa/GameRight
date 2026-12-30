@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The signal page's key and vocabulary no longer name the retired journal (issue #2796). The key's Journal entry stands as Record — the record point still draws in the scene, and the key carries only what stands — and the journal generation's words are scrubbed from the page's source whole: the generator's templates, its design notes, and its docstrings now speak of the record and the feed. Identifiers the page's own code carried in the old words (the record fold's helpers, the scene's record node and its routes) are renamed with them, and the page family's tests that read the page's face are carried to the new words in the same change. Four standings are named, not renamed, because other surfaces read them as contracts: the page's JOURNAL_URL constant (read out of the page bytes by the capture feed), the journalMark head variable (set directly by the fit suite), the "signaling-journal/1" envelope string (the serve's standing contract value), and the serve's /state answer's journal field (the page reads it; it does not name it).

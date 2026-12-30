@@ -2,19 +2,19 @@
 # the signaling demo (issues #953, #962)
 # --------------------------------------------------------------------------
 #
-# A Pages surface that renders the signaling journal as the house
+# A Pages surface that renders the signaling record as the house
 # at work: the desks — each by its own colour — their workers
 # visualized on the work in their hands, and what is waiting.
 # #953 first shipped this home as a movement feed; the Author's
 # verdict (2026-12-17) was that a feed is the plumbing, not the
 # point, so #962 rebuilt the rendering around the fold: the
-# journal folds per item, per worker, per desk, and the page
+# record folds per item, per worker, per desk, and the page
 # renders current state only — never the stream. The tree build
 # (2026-12-17, the Author's stated direction on #951) then replaced
 # the card view with the tree the reference she sent specifies:
 # The Orchestrator at the root, desks as coloured squares under it,
 # workers as triangles in shades of their desk's colour, laid
-# out by the parentage the journal carries — no parent beyond
+# out by the parentage the record carries — no parent beyond
 # the desk is carried, so three levels is the honest depth.
 # Every node wears its name in first paint (the Author's
 # correction, 2026-12-17, #951): a worker's name is its own
@@ -69,7 +69,7 @@
 # traffic forms no lines; in-hand lines name the work —
 # repo, number, short title. The verifier stands removed
 # from the legend until verification movement earns its slot
-# back: the journal carries no verification movement to
+# back: the record carries no verification movement to
 # name one from. Depth levels Orchestrator / +Desks /
 # +Workers govern how much of the tree stands. The working
 # state animates (her direction, 2026-12-17, superseding the
@@ -103,7 +103,7 @@
 # as everywhere on this page. The movement figures of the
 # same direction stand as their own row of monitors in
 # the tiles' subpanel at the bottom (the bottom panel,
-# below): rates the journal states from its own events,
+# below): rates the record states from its own events,
 # over the window every figure's label names.
 #
 # The door/job groupings (#1162, the step #1080's landing
@@ -164,7 +164,7 @@
 # stands as the mode's moment in it. The mode is
 # named as exactly what it is, a viewing state
 # and no kind of access control (design/signal.md states
-# the mode's whole naming). The journal's
+# the mode's whole naming). The record's
 # direction events
 # (principal.directed: who she directed, at what, and the
 # receiving desk's authored summary as the line) are not

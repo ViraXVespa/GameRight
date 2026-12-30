@@ -111,7 +111,7 @@ class SignalingDemoSupplyTests(SignalingPageFixture):
         self.assertIn("let liveSince = 0;", page)
         self.assertIn("No control on this page sets it", page)
         self.assertIn("a viewing state, not a lock", page)
-        self.assertIn("never the journal's record", page)
+        self.assertIn("never the record itself", page)
 
     def test_the_screen_text_joins_the_popup_supply(self):
         # The activity poller (#1169): the app screen's text
