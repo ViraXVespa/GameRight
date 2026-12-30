@@ -29,10 +29,23 @@ _TWIN_COLUMN_ADDITIONS: tuple[str, ...] = tuple(
 #: re-formed enroll act stood gains confirmed_at by
 #: this statement, in the same idempotent form — on a
 #: fresh table the spec already carries the column
-#: and the statement changes nothing.
+#: and the statement changes nothing. The instance
+#: grain's columns (GR #2766) stand in the same form:
+#: the type reference, the display name, the device
+#: leg's recorded login, and coverage's uptake pair.
 _SURFACE_COLUMN_ADDITIONS: tuple[str, ...] = (
     "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
     " confirmed_at TIMESTAMPTZ",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " type_id INTEGER",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " display_name TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " login TEXT",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " uptake_bundle_at TIMESTAMPTZ",
+    "ALTER TABLE surfaces ADD COLUMN IF NOT EXISTS"
+    " uptake_cadence TEXT NOT NULL DEFAULT ''",
 )
 
 

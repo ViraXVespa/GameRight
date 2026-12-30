@@ -296,12 +296,14 @@ class DomainServeReads:
         slice 2) where one stands — the enrolled surface
         or persona key the delivery addresses; an
         address-less row is the crossing's form. The
-        argument may stand as an address itself: a
-        surfaces-table key resolves to its row's desk
-        before the read — the desk demoted to the
-        routing resolution — and a string standing as
-        no key reads as a desk name, as it did before
-        the address stood. Each row carries its ask
+        argument may stand as an address itself, and in
+        the instance grain (GR #2766) the two reads part:
+        a surfaces-table key reads the instance's own
+        pending set — the rows addressed to that key,
+        a sibling instance's rows never standing in it —
+        and a string standing as no key reads as a desk
+        name, the desk's whole set, as it did before the
+        address stood. Each row carries its ask
         whole (GR #2448): what the delivery asks its
         addressed surface to take up, or None in the
         notice form, a delivery that asks for
@@ -313,13 +315,19 @@ class DomainServeReads:
                     "SELECT desk FROM surfaces WHERE key = %s",
                     (desk,)).fetchone()
                 if resolved is not None:
-                    desk = resolved[0]
-                rows = db.execute(
-                    "SELECT id, desk, sender, addressee, kind,"
-                    " summary, ask, refs, created_at"
-                    " FROM deliveries WHERE desk = %s"
-                    " AND delivered_at IS NULL ORDER BY id",
-                    (desk,)).fetchall()
+                    rows = db.execute(
+                        "SELECT id, desk, sender, addressee, kind,"
+                        " summary, ask, refs, created_at"
+                        " FROM deliveries WHERE addressee = %s"
+                        " AND delivered_at IS NULL ORDER BY id",
+                        (desk,)).fetchall()
+                else:
+                    rows = db.execute(
+                        "SELECT id, desk, sender, addressee, kind,"
+                        " summary, ask, refs, created_at"
+                        " FROM deliveries WHERE desk = %s"
+                        " AND delivered_at IS NULL ORDER BY id",
+                        (desk,)).fetchall()
             else:
                 rows = db.execute(
                     "SELECT id, desk, sender, addressee, kind,"
