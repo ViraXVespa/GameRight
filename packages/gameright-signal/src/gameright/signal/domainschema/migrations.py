@@ -327,6 +327,30 @@ _INDEXES: tuple[str, ...] = (
     " ON issues(state, closed_at)",
     "CREATE INDEX IF NOT EXISTS pull_requests_state_merged_at"
     " ON pull_requests(state, merged_at)",
+    # The standing derivations' access paths (GR #2929):
+    # the observations view's per-worker LATERAL top-1
+    # scans and the workers stack's per-worker aggregate
+    # probes bound columns the schema carried no index
+    # on, so every probe stood a sequential scan over
+    # its whole table and the composed read paid
+    # seconds for derivations whose server cost stands
+    # at milliseconds once the probes bind an index.
+    # The derivations' shapes do not change; the schema
+    # stands the indexes their probes bind, and the
+    # read path meets the standard (statement 72) on
+    # the schema's own form.
+    "CREATE INDEX IF NOT EXISTS surface_observations_worker_kind_occurred"
+    " ON surface_observations(worker, kind, occurred_at DESC, id DESC)",
+    "CREATE INDEX IF NOT EXISTS work_records_worker_id"
+    " ON work_records(worker_id)",
+    "CREATE INDEX IF NOT EXISTS pull_requests_worker_id"
+    " ON pull_requests(worker_id)",
+    "CREATE INDEX IF NOT EXISTS resource_queue_worker_id"
+    " ON resource_queue(worker_id)",
+    "CREATE INDEX IF NOT EXISTS flag_stops_worker_id"
+    " ON flag_stops(worker_id)",
+    "CREATE INDEX IF NOT EXISTS workers_parent_id"
+    " ON workers(parent_id)",
 )
 
 

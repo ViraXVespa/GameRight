@@ -81,17 +81,41 @@ FROM (
                             '')
                    NOT IN ('success', 'skipped',
                            'neutral')
+               AND NOT e.displaced
            ) AS any_failing,
            max(NULLIF(e.value ->> 'updated_at', '')
                ::timestamptz) AS settled_at
     FROM pull_requests p
     JOIN repositories r ON r.id = p.repository_id
     CROSS JOIN LATERAL jsonb_each(p.checks) AS n
-    CROSS JOIN LATERAL jsonb_each(
-        CASE WHEN jsonb_typeof(n.value) = 'object'
-                  AND n.value ? 'state'
-             THEN jsonb_build_object('', n.value)
-             ELSE n.value END) AS e
+    CROSS JOIN LATERAL (
+        SELECT e.key, e.value,
+               EXISTS (
+                   SELECT 1
+                   FROM jsonb_each(
+                       CASE WHEN jsonb_typeof(n.value)
+                                     = 'object'
+                                 AND n.value ? 'state'
+                            THEN jsonb_build_object(
+                                '', n.value)
+                            ELSE n.value END) AS g
+                   WHERE g.key <> e.key
+                     AND COALESCE(g.value ->> 'head_sha',
+                                  '')
+                         = COALESCE(e.value
+                                    ->> 'head_sha', '')
+                     AND NULLIF(g.value ->> 'started_at',
+                                '')::timestamptz
+                         > NULLIF(e.value
+                                   ->> 'updated_at', '')
+                            ::timestamptz
+               ) AS displaced
+        FROM jsonb_each(
+            CASE WHEN jsonb_typeof(n.value) = 'object'
+                      AND n.value ? 'state'
+                 THEN jsonb_build_object('', n.value)
+                 ELSE n.value END) AS e
+    ) e
     WHERE p.state = 'open' AND p.head IS NOT NULL
       AND p.head <> ''
       AND p.draft IS NOT TRUE
@@ -106,6 +130,14 @@ WHERE m.judged > 0 AND m.settled AND NOT m.any_failing
       < clock_timestamp() - interval '30 minutes'"""
 
 
+#: The failing set in every branch of this module
+#: judges standing facts alone (GR #2923): a
+#: completed fact displaced by a successor — a
+#: fact of the same name on the same head that
+#: started after its completion — counts
+#: toward no failing set here; the expansion marks
+#: each fact's displacement beside it.
+#:
 #: The red half: an open pull request whose judged
 #: set stands settled with a failing conclusion,
 #: pictured one hour past the latest failing fact's
@@ -158,6 +190,7 @@ FROM (
                               '')
                      NOT IN ('success', 'skipped',
                              'neutral')
+                 AND NOT e.displaced
            ) AS failing_names,
            max(NULLIF(e.value ->> 'updated_at', '')
                ::timestamptz) FILTER (
@@ -166,15 +199,39 @@ FROM (
                               '')
                      NOT IN ('success', 'skipped',
                              'neutral')
+                 AND NOT e.displaced
            ) AS red_completed
     FROM pull_requests p
     JOIN repositories r ON r.id = p.repository_id
     CROSS JOIN LATERAL jsonb_each(p.checks) AS n
-    CROSS JOIN LATERAL jsonb_each(
-        CASE WHEN jsonb_typeof(n.value) = 'object'
-                  AND n.value ? 'state'
-             THEN jsonb_build_object('', n.value)
-             ELSE n.value END) AS e
+    CROSS JOIN LATERAL (
+        SELECT e.key, e.value,
+               EXISTS (
+                   SELECT 1
+                   FROM jsonb_each(
+                       CASE WHEN jsonb_typeof(n.value)
+                                     = 'object'
+                                 AND n.value ? 'state'
+                            THEN jsonb_build_object(
+                                '', n.value)
+                            ELSE n.value END) AS g
+                   WHERE g.key <> e.key
+                     AND COALESCE(g.value ->> 'head_sha',
+                                  '')
+                         = COALESCE(e.value
+                                    ->> 'head_sha', '')
+                     AND NULLIF(g.value ->> 'started_at',
+                                '')::timestamptz
+                         > NULLIF(e.value
+                                   ->> 'updated_at', '')
+                            ::timestamptz
+               ) AS displaced
+        FROM jsonb_each(
+            CASE WHEN jsonb_typeof(n.value) = 'object'
+                      AND n.value ? 'state'
+                 THEN jsonb_build_object('', n.value)
+                 ELSE n.value END) AS e
+    ) e
     WHERE p.state = 'open' AND p.head IS NOT NULL
       AND p.head <> ''
       AND COALESCE(e.value ->> 'head_sha', '')
@@ -251,6 +308,7 @@ FROM (
                               '')
                      NOT IN ('success', 'skipped',
                              'neutral')
+                 AND NOT e.displaced
            ) AS failing_names,
            max(NULLIF(e.value ->> 'updated_at', '')
                ::timestamptz) FILTER (
@@ -259,15 +317,39 @@ FROM (
                               '')
                      NOT IN ('success', 'skipped',
                              'neutral')
+                 AND NOT e.displaced
            ) AS red_completed
     FROM pull_requests p
     JOIN repositories r ON r.id = p.repository_id
     CROSS JOIN LATERAL jsonb_each(p.checks) AS n
-    CROSS JOIN LATERAL jsonb_each(
-        CASE WHEN jsonb_typeof(n.value) = 'object'
-                  AND n.value ? 'state'
-             THEN jsonb_build_object('', n.value)
-             ELSE n.value END) AS e
+    CROSS JOIN LATERAL (
+        SELECT e.key, e.value,
+               EXISTS (
+                   SELECT 1
+                   FROM jsonb_each(
+                       CASE WHEN jsonb_typeof(n.value)
+                                     = 'object'
+                                 AND n.value ? 'state'
+                            THEN jsonb_build_object(
+                                '', n.value)
+                            ELSE n.value END) AS g
+                   WHERE g.key <> e.key
+                     AND COALESCE(g.value ->> 'head_sha',
+                                  '')
+                         = COALESCE(e.value
+                                    ->> 'head_sha', '')
+                     AND NULLIF(g.value ->> 'started_at',
+                                '')::timestamptz
+                         > NULLIF(e.value
+                                   ->> 'updated_at', '')
+                            ::timestamptz
+               ) AS displaced
+        FROM jsonb_each(
+            CASE WHEN jsonb_typeof(n.value) = 'object'
+                      AND n.value ? 'state'
+                 THEN jsonb_build_object('', n.value)
+                 ELSE n.value END) AS e
+    ) e
     WHERE p.state = 'open' AND p.head IS NOT NULL
       AND p.head <> ''
       AND r.owner = 'ViraXVespa'

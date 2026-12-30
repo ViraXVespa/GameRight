@@ -69,6 +69,17 @@ _PANEL_VIEW_PART_0 = (
         # leaves no trace at all, and that remainder is
         # the quiet ground's to state (standing_workers,
         # below).
+        # The maxima's form (GR #2929): the trace
+        # families' maxima stand computed as grouped
+        # passes — one aggregate per family keyed by
+        # its worker, joined to the worker — the same
+        # maxima the per-worker probes read before, in
+        # one pass per family instead of one probe per
+        # worker per family; the probe-per-worker form
+        # priced the view out of the read standard
+        # (statement 72) on probe multiplicity alone,
+        # and the indexes the schema stands for the
+        # families (the same card) carry the passes.
         "standing_worker_movements",
         f"""CREATE OR REPLACE VIEW standing_worker_movements AS
 WITH RECURSIVE chain AS (
@@ -78,46 +89,68 @@ WITH RECURSIVE chain AS (
     SELECT c.worker_id, w.id, w.parent_id
     FROM chain c JOIN workers w ON w.id = c.parent_id
 ),
+job_m AS (
+    SELECT worker_id,
+           max(GREATEST(started_at,
+               COALESCE(finished_at, started_at))) AS m
+    FROM work_records GROUP BY worker_id
+),
+claim_m AS (
+    SELECT claimed_by AS worker_id,
+           max(claimed_at) AS claimed_m,
+           max(updated_at) AS updated_m
+    FROM issues WHERE claimed_by IS NOT NULL
+    GROUP BY claimed_by
+),
+stop_m AS (
+    SELECT worker_id,
+           max(GREATEST(stopped_at,
+               COALESCE(cleared_at, stopped_at))) AS m
+    FROM flag_stops GROUP BY worker_id
+),
+pr_m AS (
+    SELECT x.worker_id, max(x.updated_at) AS m
+    FROM (
+        SELECT p.worker_id AS worker_id, p.updated_at
+        FROM pull_requests p WHERE p.worker_id IS NOT NULL
+        UNION ALL
+        SELECT j.worker_id, p.updated_at
+        FROM work_records j
+        JOIN pull_requests p ON p.id = j.pull_request_id
+        WHERE j.pull_request_id IS NOT NULL
+    ) x GROUP BY x.worker_id
+),
+queue_m AS (
+    SELECT worker_id,
+           max(GREATEST(queued_at,
+               COALESCE(started_at, queued_at),
+               COALESCE(finished_at, queued_at))) AS m
+    FROM resource_queue WHERE worker_id IS NOT NULL
+    GROUP BY worker_id
+),
+obs_m AS (
+    SELECT worker AS name, max(occurred_at) AS m
+    FROM surface_observations GROUP BY worker
+),
 own AS (
     SELECT w.id AS worker_id,
            GREATEST(
                lower(w.sys_period),
-               COALESCE((
-                   SELECT max(GREATEST(j.started_at,
-                       COALESCE(j.finished_at, j.started_at)))
-                   FROM work_records j
-                   WHERE j.worker_id = w.id), lower(w.sys_period)),
-               COALESCE((
-                   SELECT max(i.claimed_at) FROM issues i
-                   WHERE i.claimed_by = w.id), lower(w.sys_period)),
-               COALESCE((
-                   SELECT max(GREATEST(f.stopped_at,
-                       COALESCE(f.cleared_at, f.stopped_at)))
-                   FROM flag_stops f
-                   WHERE f.worker_id = w.id), lower(w.sys_period)),
-               COALESCE((
-                   SELECT max(p.updated_at) FROM pull_requests p
-                   WHERE p.worker_id = w.id
-                      OR p.id IN (
-                          SELECT j.pull_request_id FROM work_records j
-                          WHERE j.worker_id = w.id
-                            AND j.pull_request_id IS NOT NULL)
-               ), lower(w.sys_period)),
-               COALESCE((
-                   SELECT max(GREATEST(q.queued_at,
-                       COALESCE(q.started_at, q.queued_at),
-                       COALESCE(q.finished_at, q.queued_at)))
-                   FROM resource_queue q
-                   WHERE q.worker_id = w.id), lower(w.sys_period)),
-               COALESCE((
-                   SELECT max(i.updated_at) FROM issues i
-                   WHERE i.claimed_by = w.id), lower(w.sys_period)),
-               COALESCE((
-                   SELECT max(o.occurred_at)
-                   FROM surface_observations o
-                   WHERE o.worker = w.name), lower(w.sys_period))
+               COALESCE(job_m.m, lower(w.sys_period)),
+               COALESCE(claim_m.claimed_m, lower(w.sys_period)),
+               COALESCE(stop_m.m, lower(w.sys_period)),
+               COALESCE(pr_m.m, lower(w.sys_period)),
+               COALESCE(queue_m.m, lower(w.sys_period)),
+               COALESCE(claim_m.updated_m, lower(w.sys_period)),
+               COALESCE(obs_m.m, lower(w.sys_period))
            ) AS last_movement
     FROM workers w
+    LEFT JOIN job_m ON job_m.worker_id = w.id
+    LEFT JOIN claim_m ON claim_m.worker_id = w.id
+    LEFT JOIN stop_m ON stop_m.worker_id = w.id
+    LEFT JOIN pr_m ON pr_m.worker_id = w.id
+    LEFT JOIN queue_m ON queue_m.worker_id = w.id
+    LEFT JOIN obs_m ON obs_m.name = w.name
 ),
 tree AS (
     SELECT c.ancestor_id AS root_id,
@@ -213,6 +246,27 @@ JOIN workers w ON w.id = m.worker_id""",
         # the served state carries it beside the
         # quiet ground, the one an observation and
         # the other the record.
+        # The desk set's form (GR #2929): the desk
+        # test — a worker standing as a desk in any
+        # of the record's three forms, as stated
+        # above — stands computed once per query as
+        # the desks set, and the resolution's probes
+        # join that set; the per-probe form
+        # re-evaluated the test over a full workers
+        # scan for every candidate of every fallback
+        # of every root, and priced the view out of
+        # the read standard (statement 72) on that
+        # repetition alone.
+        # The held requests' form (GR #2929):
+        # worker_prs stands as the union of its two
+        # holdings — the requests the worker holds
+        # directly, and the requests its open Jobs
+        # name — each arm an indexed join, the union
+        # deduping to the pair set the single
+        # OR-join read before; the OR across the two
+        # keyings stood no index could serve, and
+        # the planner answered it with a nested loop
+        # over the whole pair space.
         "standing_workers",
         """CREATE OR REPLACE VIEW standing_workers AS
 WITH RECURSIVE chain AS (
@@ -226,23 +280,25 @@ roots AS (
     SELECT worker_id, ancestor_id AS root_id
     FROM chain WHERE parent_id IS NULL
 ),
+desks AS MATERIALIZED (
+    SELECT d.id, d.name
+    FROM workers d
+    WHERE d.kind = 'desk'
+       OR EXISTS (SELECT 1 FROM assignments a
+                  WHERE a.root_worker_id = d.id)
+       OR EXISTS (SELECT 1 FROM workers c
+                  WHERE c.parent_id = d.id)
+),
 resolved AS (
     SELECT r.worker_id,
            COALESCE(
-               CASE WHEN rd.kind = 'desk'
-                    OR EXISTS (SELECT 1 FROM assignments a
-                               WHERE a.root_worker_id = rd.id)
-                    OR EXISTS (SELECT 1 FROM workers c
-                               WHERE c.parent_id = rd.id)
+               CASE WHEN EXISTS (
+                        SELECT 1 FROM desks dk
+                        WHERE dk.id = rd.id)
                     THEN rd.id END,
                (SELECT d.id FROM work_records j
-                JOIN workers d
-                 ON (d.kind = 'desk'
-                     OR EXISTS (SELECT 1 FROM assignments a
-                                WHERE a.root_worker_id = d.id)
-                     OR EXISTS (SELECT 1 FROM workers c
-                                WHERE c.parent_id = d.id))
-                 AND d.name = CASE j.desk
+                JOIN desks d
+                 ON d.name = CASE j.desk
                      WHEN 'DepthDriver HQ' THEN 'DepthDriver'
                      WHEN 'WDB hub' THEN 'WhatDwellsBelow'
                      WHEN 'WhatDwellsBelow hub'
@@ -253,13 +309,8 @@ resolved AS (
                 ORDER BY j.started_at DESC, j.id DESC
                 LIMIT 1),
                (SELECT d.id FROM surface_observations o
-                JOIN workers d
-                 ON (d.kind = 'desk'
-                     OR EXISTS (SELECT 1 FROM assignments a
-                                WHERE a.root_worker_id = d.id)
-                     OR EXISTS (SELECT 1 FROM workers c
-                                WHERE c.parent_id = d.id))
-                 AND d.name = CASE o.desk
+                JOIN desks d
+                 ON d.name = CASE o.desk
                      WHEN 'DepthDriver HQ' THEN 'DepthDriver'
                      WHEN 'WDB hub' THEN 'WhatDwellsBelow'
                      WHEN 'WhatDwellsBelow hub'
@@ -286,20 +337,15 @@ resolved AS (
                       rd.name,
                       '^(?:dd|gr|wdb)-([0-9]+)(?:-|$)'))[1]::int
                 ORDER BY a.id LIMIT 1),
-               (SELECT d.id FROM workers d
-                WHERE (d.kind = 'desk'
-                       OR EXISTS (SELECT 1 FROM assignments a
-                                  WHERE a.root_worker_id = d.id)
-                       OR EXISTS (SELECT 1 FROM workers c
-                                  WHERE c.parent_id = d.id))
-                  AND rd.name LIKE d.name || ' %'
+               (SELECT d.id FROM desks d
+                WHERE rd.name LIKE d.name || ' %'
                 ORDER BY length(d.name) DESC LIMIT 1)
            ) AS desk_id
     FROM roots r
     JOIN workers rd ON rd.id = r.root_id
 ),
 worker_prs AS (
-    SELECT w2.id AS worker_id, p.id AS pr_id, p.repository_id,
+    SELECT h.worker_id, p.id AS pr_id, p.repository_id,
            p.number, p.updated_at,
            (p.checks <> '{}'::jsonb AND NOT EXISTS (
                SELECT 1 FROM jsonb_each(p.checks) n
@@ -312,12 +358,17 @@ worker_prs AS (
                         ELSE n.value END) e
                WHERE e.value->>'state' IS DISTINCT
                      FROM 'completed')) AS settled
-    FROM workers w2
-    JOIN pull_requests p ON p.state = 'open' AND (
-        p.worker_id = w2.id OR p.id IN (
-            SELECT j.pull_request_id FROM work_records j
-            WHERE j.worker_id = w2.id AND j.finished_at IS NULL
-              AND j.pull_request_id IS NOT NULL))
+    FROM (
+        SELECT p0.worker_id AS worker_id, p0.id AS pr_id
+        FROM pull_requests p0
+        WHERE p0.state = 'open' AND p0.worker_id IS NOT NULL
+        UNION
+        SELECT j.worker_id, j.pull_request_id
+        FROM work_records j
+        WHERE j.finished_at IS NULL
+          AND j.pull_request_id IS NOT NULL
+    ) h
+    JOIN pull_requests p ON p.id = h.pr_id AND p.state = 'open'
 )
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level,

@@ -50,6 +50,14 @@ from .conditions_declare import FIRED, Branch
 # pass's own second phase (domainconsume's
 # conditions), not this branch's: the view pictures
 # the standing; the pass carries its tiers.
+#
+# The failing set judges standing facts alone
+# (GR #2923): a completed fact displaced by a
+# successor — a fact of the same name on the same
+# head that started after its completion —
+# counts toward no member's failing set, in this
+# branch as in the family's; the expansion marks
+# each fact's displacement beside it.
 _BOARD_RED_BRANCH = """SELECT 'systemic-red', 'pull_requests',
        g.first_pr_id,
        r.owner || '/' || r.name,
@@ -81,6 +89,7 @@ FROM (
                                   '')
                          NOT IN ('success', 'skipped',
                                  'neutral')
+                     AND NOT e.displaced
                ) AS failing,
                bool_and(e.value ->> 'state' = 'completed')
                    AS settled,
@@ -91,14 +100,39 @@ FROM (
                                   '')
                          NOT IN ('success', 'skipped',
                                  'neutral')
+                     AND NOT e.displaced
                ) AS completed_at
         FROM pull_requests p
         CROSS JOIN LATERAL jsonb_each(p.checks) AS n
-        CROSS JOIN LATERAL jsonb_each(
-            CASE WHEN jsonb_typeof(n.value) = 'object'
-                      AND n.value ? 'state'
-                 THEN jsonb_build_object('', n.value)
-                 ELSE n.value END) AS e
+        CROSS JOIN LATERAL (
+            SELECT e.key, e.value,
+                   EXISTS (
+                       SELECT 1
+                       FROM jsonb_each(
+                           CASE WHEN jsonb_typeof(n.value)
+                                         = 'object'
+                                     AND n.value ? 'state'
+                                THEN jsonb_build_object(
+                                    '', n.value)
+                                ELSE n.value END) AS g
+                       WHERE g.key <> e.key
+                         AND COALESCE(g.value
+                                      ->> 'head_sha', '')
+                             = COALESCE(e.value
+                                        ->> 'head_sha', '')
+                         AND NULLIF(g.value
+                                    ->> 'started_at', '')
+                             ::timestamptz
+                             > NULLIF(e.value
+                                       ->> 'updated_at', '')
+                                ::timestamptz
+                   ) AS displaced
+            FROM jsonb_each(
+                CASE WHEN jsonb_typeof(n.value) = 'object'
+                          AND n.value ? 'state'
+                     THEN jsonb_build_object('', n.value)
+                     ELSE n.value END) AS e
+        ) e
         WHERE p.state = 'open' AND p.head IS NOT NULL
           AND p.head <> ''
           AND COALESCE(e.value ->> 'head_sha', '')

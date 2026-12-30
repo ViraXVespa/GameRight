@@ -62,8 +62,14 @@ class LandingConsumerPostgresTests(unittest.TestCase):
             return self.answer
 
         listener = psycopg.connect(self.dsn)
+        # The lag cure's live read is doubled as a
+        # failed read (GR #2926): the suite's grounds
+        # are the layer's own rows, and the cure
+        # degrades to the record's own word — the
+        # crank's course below is the standing one.
         self.consumer = domainconsume.LandingConsumer(
-            listener, self.db, execute=execute)
+            listener, self.db, execute=execute,
+            pull_read=lambda repo, number: None)
         self.addCleanup(listener.close)
         self.addCleanup(self.db.close)
 

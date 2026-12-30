@@ -19,7 +19,11 @@ def check_facts(
     and a ``statuses`` list, no ``check_runs``) is
     named as that route's answer, so the artifact is
     recognisable on sight. Kept runs are chosen by
-    ``_judge_clusters``: the newest cluster per name
+    ``_judge_clusters``: a completed run superseded
+    by a successor — a run of the same name that
+    started after its completion (GR #2923) —
+    drops first, represented by its successor; then
+    the newest cluster per name
     within a check suite, and across suites a settled
     failure dominating a disagreeing green (issue
     #865), with each such contest naming the judged

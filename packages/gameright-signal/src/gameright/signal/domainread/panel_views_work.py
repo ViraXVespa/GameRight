@@ -328,8 +328,25 @@ WHERE NOT EXISTS (
         # panels.py), so the rows this view reads
         # in a refresh are the rows that cycle
         # prepared.
+        #
+        # The observed branch's desk join takes the
+        # desks set's form (GR #2929): the desk test
+        # stands computed once per query as the
+        # desks set and the branch joins it, as
+        # standing_workers' resolution does — the
+        # per-row form re-evaluated the test over
+        # the workers table for every observed row.
         "standing_current_workers",
         """CREATE OR REPLACE VIEW standing_current_workers AS
+WITH desks AS MATERIALIZED (
+    SELECT d.id, d.name
+    FROM workers d
+    WHERE d.kind = 'desk'
+       OR EXISTS (SELECT 1 FROM assignments a
+                  WHERE a.root_worker_id = d.id)
+       OR EXISTS (SELECT 1 FROM workers c
+                  WHERE c.parent_id = d.id)
+)
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level, w.desk_id, w.desk_name,
        w.direction_relay_id, w.direction_requested,
@@ -354,13 +371,8 @@ SELECT NULL, so.worker, '', 'open',
        true, so.state, so.current_act, so.current_act_at,
        NULL, NULL, NULL
 FROM presentation_surface_observations so
-JOIN workers d
-  ON (d.kind = 'desk'
-      OR EXISTS (SELECT 1 FROM assignments a
-                 WHERE a.root_worker_id = d.id)
-      OR EXISTS (SELECT 1 FROM workers c
-                 WHERE c.parent_id = d.id))
- AND d.name = CASE so.desk
+JOIN desks d
+  ON d.name = CASE so.desk
      WHEN 'DepthDriver HQ' THEN 'DepthDriver'
      WHEN 'WDB hub' THEN 'WhatDwellsBelow'
      WHEN 'WhatDwellsBelow hub' THEN 'WhatDwellsBelow'
