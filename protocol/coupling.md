@@ -4,11 +4,15 @@ How to set up and read this repo's coupling with DepthDriver. What the coupling 
 
 Per-clone setup is one command — `python3 tools/coupling.py
 setup` — and `python3 tools/coupling.py status` reads the
-coupling's state. The package list a consuming setup
-installs is derived from the partner tree's own
+coupling's state. Consumption is the path form (GR #2924):
+no venv is built and nothing is installed — setup states the
+path set the partner tree's own declaration derives, and
+`python3 tools/coupling.py path --partner <name>` prints that
+set as one line a consumer's shim puts on its import path.
+The package set is derived from the partner tree's own
 declaration, never carried by the consumer (issue #1004):
 on this repo's face that derivation is what a consumer's
-setup reads when it installs this tree. The pattern's guards, the CI form, and the
+path verb reads when it consumes this tree. The pattern's guards, the CI form, and the
 instantiation roster live in the pattern's home and are not
 restated here.
 

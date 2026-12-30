@@ -59,8 +59,8 @@ def _setup_python_step(form: CiForm) -> list[str]:
     tree declares (its coupling declaration's [ci] table, or
     the standing default) and caches pip through
     setup-python, keyed on the tree's coupling tool — the
-    install's input identity, since the install is the
-    coupling setup itself.
+    path derivation's input identity, since the coupling is
+    the tool's path set itself.
     """
     if isinstance(form, CoupledForm):
         return [
@@ -95,27 +95,37 @@ def _partner_checkout_step(form: CoupledForm) -> list[str]:
 
 def _install_step(form: CiForm = None) -> list[str]:
     if isinstance(form, CoupledForm):
-        # The coupled install: the tree's own coupling tool
-        # installs the partner's packages editable from the
-        # checkout above — the list derived there from the
-        # partner tree's own declaration (issue #1004) —
-        # into the job's interpreter (--current), writing
-        # no per-clone config (--no-config). The step names
-        # its partner (--partner): the checkout path binds
-        # to that partner alone, so the pass speaks only
-        # about the tree it actually tried, never another
-        # partner's (issue #1004). No published copy is
-        # installed: the coupled tree is the substrate the
-        # checks judge with, exactly as on a coupled
-        # workstation.
-        return [
-            "      - name: Install gameright (coupled tree)",
-            *_run_lines(
-                f"python3 {COUPLING_TOOL_REL} setup "
+        # The coupled coupling (GR #2924): no install stands —
+        # the tree's own coupling tool prints the partner's
+        # path set from the checkout above, derived there from
+        # the partner tree's own declarations (issue #1004),
+        # and the step puts it on the job's PYTHONPATH through
+        # $GITHUB_ENV, so every later step consumes the coupled
+        # tree as it stands. The step names its partner
+        # (--partner): the checkout path binds to that partner
+        # alone, so the pass speaks only about the tree it
+        # actually tried, never another partner's (issue #1004).
+        # No published copy is installed either: the coupled
+        # tree is the substrate the checks judge with, exactly
+        # as on a coupled workstation. An empty path set fails
+        # the job here — a coupling that cannot name its path
+        # set judges against nothing.
+        script = "\n".join(
+            [
+                f'paths="$(python3 {COUPLING_TOOL_REL} path '
                 f"--partner-path {form.checkout_path} "
-                f"--partner {form.partner_name} "
-                "--current --no-config"
-            ),
+                f'--partner {form.partner_name})"',
+                'if [ -z "$paths" ]; then',
+                '  echo "The coupled tree\'s path set could not be named; a check that cannot name the tree it judges with must not pass."',
+                "  exit 1",
+                "fi",
+                'echo "PYTHONPATH=$paths${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"',
+                'echo "coupled by path: $paths"',
+            ]
+        )
+        return [
+            "      - name: Couple gameright by path (coupled tree)",
+            *_run_lines(script),
         ]
     if isinstance(form, HomeForm):
         # The home install (issue #902): the checkout's own

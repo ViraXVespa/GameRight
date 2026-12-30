@@ -68,23 +68,27 @@ A tree coupled to the harness — its `coupling.toml` names a
 gameright partner it *consumes* (a partner entry carrying
 `packages`) — generates the coupling's CI form. Every job
 checks the partner out at its declared branch under
-`.coupling/<dir>` and installs its toolsets editable from
+`.coupling/<dir>` and consumes its toolsets by path from
 that checkout by running the tree's own coupling tool
-(`tools/coupling.py setup --partner-path … --partner …
---current --no-config` — the partner named, so the pass
-binds its path to that partner alone): CI judges with the
+(`tools/coupling.py path --partner-path … --partner …`
+— the partner named, so the pass binds its path to that
+partner alone) and putting the printed path set on the
+job's PYTHONPATH: CI judges with the
 partner's live main, the same tree a coupled workstation
-judges with, and no job installs a published copy. What
-installs is derived at setup from the partner tree's own
+judges with, and no job installs a published copy — or
+any copy: consumption is the path form, and no install
+stands between the tree and the checks (GR #2924). What
+the path set carries is derived from the partner tree's own
 declaration — its root project's pins read through the
 pyprojects that carry them — so a distribution joining
-the partner enters every coupled install with no
+the partner enters every coupled consumption with no
 consuming tree's list changing by hand (issue #1004); the
 declaration's `packages` remains the tree's statement of
 what it consumes, the list the surface wiring reads. Setup-python caches pip keyed on
 the coupling tool, and the version report names the
-partner's core dist — the partner's packages release
-together, so its version is the coupled tree's. The
+partner tree itself — the version its own declaration
+carries, read from the checkout, beside the checkout's
+HEAD. The
 diff-driven jobs (changelog, prove) take the coupled shape:
 the full checkout, the base ref read from the pull request
 directly, pull requests only, and no second-judge fallback
