@@ -21,6 +21,43 @@ facepalm — the joke that got counted</a></p>
 <p id="feedline" class="feedline">reading the record&hellip;</p>
 <div id="stale" class="stale" hidden></div>
 </div>
+<button type="button" id="ownerbtn" class="ownerbtn"
+  aria-label="Owner sign-in" aria-expanded="false">Sign in</button>
+<div id="ownerpop" class="ownerpop" hidden>
+<div id="ownerout">
+<p class="ownerline">The owner&rsquo;s door. Sign in with
+GitHub to drop design notes from this page.</p>
+<div class="ownerauth">
+<button type="button" id="ownerweb" class="owneract">Sign in
+with GitHub</button>
+<button type="button" id="ownerdevice" class="owneract
+quiet">Use a device code instead</button>
+</div>
+<div id="ownerdevicebox" hidden>
+<p class="ownerline">Enter this code at <a id="ownerdeviceurl"
+href="https://github.com/login/device">github.com/login/device</a>:</p>
+<p class="ownercode" id="ownercode"></p>
+</div>
+<p class="ownerline" id="ownerline"></p>
+</div>
+<div id="ownerin" hidden>
+<p class="ownerwho">Signed in as <span class="ownername"
+id="ownername"></span></p>
+<label class="ownerline" for="notetext">A design note for the
+house. A repo: or card: line in the note homes it; without
+one it lands in GameRight&rsquo;s design inbox.</label>
+<textarea id="notetext"
+  placeholder="the note, its marks in its lines"></textarea>
+<div class="ownerrow">
+<button type="button" id="notedrop" class="owneract">Drop the
+note</button>
+<button type="button" id="ownerlogout" class="owneract
+quiet">Sign out</button>
+</div>
+<p class="ownerline" id="noteline"></p>
+<ul id="noteslist"></ul>
+</div>
+</div>
 <main class="sig-main depth-3" id="main">
 <div id="tree" class="tree"><div id="treefit" class="treefit"></div>
 <p id="empty" class="empty" hidden>No one&rsquo;s here! Connect your
@@ -7400,6 +7437,236 @@ statusBtn.addEventListener("click", () => {
 // (toggleLegend — the tap IS Back form).
 document.getElementById("legendbtn")
   .addEventListener("click", toggleLegend);
+// The owner's door (GR #2797, on GR #2338's gate):
+// the pill at the top right is this page's side of
+// the serve's owner gate. The serve's routes stand
+// as they landed — the web flow's authorize and
+// callback, the device flow's start and poll, the
+// session read, the sign-out, and the intake behind
+// the session — on the state route's own origin,
+// derived from its constant for the state route's
+// own reason (see WAKE_URL above): the door reaches
+// the deployment that serves the document. The
+// browser holds only the serve's opaque session
+// cookie; the door's reads and writes carry it by
+// credential, the serve's answers admit this page's
+// origin, and her token never reaches the page.
+const AUTH_URL = STATE_URL.replace(/\/state$/, "/auth");
+const INTAKE_URL = STATE_URL.replace(/\/state$/, "/intake/notes");
+const ownerBtn = document.getElementById("ownerbtn");
+const ownerPop = document.getElementById("ownerpop");
+const ownerOut = document.getElementById("ownerout");
+const ownerIn = document.getElementById("ownerin");
+const ownerLine = document.getElementById("ownerline");
+const noteLine = document.getElementById("noteline");
+let ownerName = null;
+let ownerPoll = null;
+function ownerAsk(path, options) {
+  return fetch(path, Object.assign(
+    { credentials: "include", cache: "no-store" }, options || {}))
+    .then(resp => resp.json().catch(() => ({}))
+      .then(data => ({ status: resp.status, data })));
+}
+function ownerStopPoll() {
+  if (ownerPoll !== null) {
+    clearInterval(ownerPoll);
+    ownerPoll = null;
+  }
+}
+function ownerShow(session) {
+  ownerName = session ? session.owner : null;
+  ownerBtn.textContent = ownerName || "Sign in";
+  ownerOut.hidden = !!ownerName;
+  ownerIn.hidden = !ownerName;
+  if (ownerName) {
+    document.getElementById("ownername").textContent = ownerName;
+    ownerReadNotes();
+  }
+}
+function ownerReadSession() {
+  return ownerAsk(AUTH_URL + "/session").then(answer => {
+    if (answer.status === 200 && answer.data.owner) {
+      ownerShow(answer.data);
+      return true;
+    }
+    ownerShow(null);
+    return false;
+  }).catch(() => { ownerShow(null); return false; });
+}
+ownerBtn.addEventListener("click", () => {
+  ownerPop.hidden = !ownerPop.hidden;
+  ownerBtn.classList.toggle("on", !ownerPop.hidden);
+  ownerBtn.setAttribute("aria-expanded", String(!ownerPop.hidden));
+  if (!ownerPop.hidden && ownerName) ownerReadNotes();
+});
+// The web flow (the design's first form): the page
+// sends the browser to the serve's authorize step —
+// a new tab where the browser allows one, so this
+// page stands while GitHub and the serve's callback
+// complete the sign-in; the card polls the session
+// read until the session the callback stands
+// appears. Where no new tab can open, the send takes
+// this tab, and the session the flow stands shows
+// itself on the page's next boot read.
+document.getElementById("ownerweb").addEventListener("click", () => {
+  ownerLine.textContent = "GitHub holds the approval — " +
+    "this card watches for the session.";
+  const sent = window.open(AUTH_URL + "/authorize", "_blank");
+  if (!sent) {
+    window.location = AUTH_URL + "/authorize";
+    return;
+  }
+  ownerStopPoll();
+  let tries = 0;
+  ownerPoll = setInterval(() => {
+    tries += 1;
+    ownerReadSession().then(standing => {
+      if (standing) {
+        ownerStopPoll();
+        ownerLine.textContent = "";
+      } else if (tries >= 72) {
+        ownerStopPoll();
+        ownerLine.textContent = "No session stands yet — " +
+          "begin again once the approval completes.";
+      }
+    });
+  }, 2500);
+});
+// The device flow, for where a browser redirect
+// cannot complete: the serve opens the grant and
+// answers where to go and the code to enter; the
+// card shows both and polls the serve's poll at the
+// grant's own interval until the grant completes,
+// expires, or stands refused — each end named in the
+// serve's words.
+let deviceTimer = null;
+function deviceStop() {
+  if (deviceTimer !== null) {
+    clearTimeout(deviceTimer);
+    deviceTimer = null;
+  }
+}
+document.getElementById("ownerdevice").addEventListener("click", () => {
+  deviceStop();
+  ownerStopPoll();
+  ownerLine.textContent = "Opening a device grant…";
+  ownerAsk(AUTH_URL + "/device/start", { method: "POST" })
+    .then(answer => {
+      if (answer.status !== 200) {
+        ownerLine.textContent = answer.data.error ||
+          "The serve could not open a device grant.";
+        return;
+      }
+      const box = document.getElementById("ownerdevicebox");
+      box.hidden = false;
+      document.getElementById("ownercode").textContent =
+        answer.data.user_code || "";
+      const url = document.getElementById("ownerdeviceurl");
+      const uri = answer.data.verification_uri ||
+        "https://github.com/login/device";
+      url.href = uri;
+      url.textContent = uri.replace(/^https:\/\//, "");
+      ownerLine.textContent = "Waiting for the approval at GitHub.";
+      const step = () => {
+        ownerAsk(AUTH_URL + "/device/poll", { method: "POST" })
+          .then(poll => {
+            if (poll.status === 200 &&
+                poll.data.state === "signed-in") {
+              deviceStop();
+              box.hidden = true;
+              ownerLine.textContent = "";
+              ownerShow(poll.data);
+              return;
+            }
+            if (poll.status === 202) {
+              deviceTimer = setTimeout(step,
+                Math.max(1, answer.data.interval || 5) * 1000);
+              return;
+            }
+            deviceStop();
+            ownerLine.textContent = poll.data.error ||
+              (poll.data.state === "expired"
+                ? "The grant expired unapproved — begin again."
+                : "The grant stands refused.");
+          })
+          .catch(() => { deviceTimer = setTimeout(step, 5000); });
+      };
+      deviceTimer = setTimeout(step,
+        Math.max(1, answer.data.interval || 5) * 1000);
+    })
+    .catch(() => {
+      ownerLine.textContent = "The serve does not answer right now.";
+    });
+});
+// The intake (GR #2338): a note drops as one layer
+// row, its home derived at the write from the note's
+// own marks; the return read shows her notes with
+// their homes and standings — standing, or homed,
+// with the landing's address where one stands.
+function ownerReadNotes() {
+  if (!ownerName) return;
+  ownerAsk(INTAKE_URL).then(answer => {
+    const list = document.getElementById("noteslist");
+    list.innerHTML = "";
+    if (answer.status !== 200) return;
+    (answer.data.notes || []).forEach(note => {
+      const item = document.createElement("li");
+      const text = document.createElement("span");
+      text.className = "note-text";
+      text.textContent = note.body || "";
+      const home = document.createElement("span");
+      home.className = "note-home";
+      let line = note.home_repo || "";
+      if (note.home_issue) line += " #" + note.home_issue;
+      if (note.home_kind) line += " (" + note.home_kind + ")";
+      line += " — " + (note.state || "");
+      if (note.homed_ref) line += " · " + note.homed_ref;
+      home.textContent = line;
+      item.appendChild(text);
+      item.appendChild(home);
+      list.appendChild(item);
+    });
+  }).catch(() => {});
+}
+document.getElementById("notedrop").addEventListener("click", () => {
+  const box = document.getElementById("notetext");
+  const text = box.value.trim();
+  if (!text) {
+    noteLine.textContent = "The note carries no text yet.";
+    return;
+  }
+  noteLine.textContent = "Dropping the note…";
+  ownerAsk(INTAKE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  }).then(answer => {
+    if (answer.status === 201) {
+      box.value = "";
+      const home = answer.data.home || {};
+      noteLine.textContent = "Standing — homed to " +
+        (home.repo || "") +
+        (home.issue ? " #" + home.issue : "") + ".";
+      ownerReadNotes();
+      return;
+    }
+    noteLine.textContent = answer.data.error ||
+      "The serve refused the note.";
+  }).catch(() => {
+    noteLine.textContent = "The serve does not answer right now.";
+  });
+});
+document.getElementById("ownerlogout").addEventListener("click", () => {
+  deviceStop();
+  ownerStopPoll();
+  ownerAsk(AUTH_URL + "/logout", { method: "POST" })
+    .then(() => ownerShow(null))
+    .catch(() => ownerShow(null));
+});
+// The boot read: a session already standing shows
+// itself without a tap — the door reads the session
+// once as the page stands up.
+ownerReadSession();
 const animSwitch = document.getElementById("animswitch");
 // The switch is the scene's master (GR #1494): it
 // initializes from the flow state — the content motion
