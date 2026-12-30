@@ -62,15 +62,24 @@ The read also carries its judging install's currency
 (issue #1761): the fields `judge_currency` (current /
 stale / unknown), and `judge_source_head` / `tree_head`
 where the heads can be read — the standing provenance
-weighed by `gameright.core.judge.judge_currency`. A
-stale judge's member verdicts stand as measured (the
-measurement is untouched), and the line after them names
-the finding the instrument's, not the tree's: a consumer
-weighing this read — the size-sweep trigger is the
-standing one — treats a stale verdict as an instrument
-finding and never as a baseline defect against the tree.
-A judge whose provenance cannot be established stands
-`unknown` in the field, never silently current.
+weighed by `gameright.core.judge.judge_currency`. Where
+the tree stands in another repo than the judge's source
+— the composition's chaining step judging a foreign tree
+is the standing case — the tree's history cannot weigh
+the judge, and the currency is the foreign form (issue
+#2876): `foreign-current` / `foreign-stale`, weighed on
+the judge's own line against its standing head, carried
+as `judge_standing_head`. A stale judge's member
+verdicts stand as measured (the measurement is
+untouched), and the line after them names the finding
+the instrument's, not the tree's: a consumer weighing
+this read — the size-sweep trigger is the standing one —
+treats a stale verdict as an instrument finding and
+never as a baseline defect against the tree. A foreign-
+stale judge's line names the same finding in the foreign
+form's own words. A judge whose provenance cannot be
+established stands `unknown` in the field, never
+silently current.
 """
 from __future__ import annotations
 from .baselines import baselines_report  # noqa: F401

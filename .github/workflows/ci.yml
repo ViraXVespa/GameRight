@@ -208,12 +208,19 @@ jobs:
       # The one classify derivation (issue #1966): the
       # tool's own classification, invoked — no copied
       # class lists stand in this workflow.
+      # Each housed step runs through tools/housed-check.sh
+      # (issue #2864): the housing is intentional, and a
+      # failing step states its failure as itself — an
+      # error annotation under the check's own name,
+      # carrying its own ground — so the job's result
+      # never reads as a classification failure when the
+      # classification passed.
       - name: Classify the changed paths
         id: classify
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-        run: gameright prove classify
+        run: bash tools/housed-check.sh "Classify the changed paths" gameright prove classify
       # Issue #2391 (the concurrency course, slice 2):
       # the roadmap and code-map checks stand housed in
       # this job, behind the one classification. They
@@ -229,10 +236,10 @@ jobs:
       # their address moved.
       - name: Check the roadmap
         run: |
-          gameright doc roadmap check --root .
+          bash tools/housed-check.sh "Check the roadmap" gameright doc roadmap check --root .
       - name: Check the code map
         run: |
-          gameright doc code-map check --root .
+          bash tools/housed-check.sh "Check the code map" gameright doc code-map check --root .
       # Issue #2391 (the concurrency course, slice 3): the
       # changelog-entry check stands housed in this job,
       # beside the roadmap and code-map steps slice 2 placed
@@ -269,7 +276,7 @@ jobs:
           git fetch --no-tags origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
           git fetch --no-tags origin "+refs/tags/v*:refs/tags/v*"
           git diff --name-status "$BASE_REF...HEAD" > "$RUNNER_TEMP/change.diff"
-          gameright doc changelog check \
+          bash tools/housed-check.sh "Check the change set's changelog entry" gameright doc changelog check \
             --diff "$RUNNER_TEMP/change.diff" --base-ref "$BASE_REF"
 
   full-loop:

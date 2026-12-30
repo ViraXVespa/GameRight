@@ -108,6 +108,12 @@ states. The file form reads that from the handed
 and summary, its failure and warning annotations,
 or, where those are absent, a short tail of its
 output text. It does not fetch another page. The
+payload's annotations mix the platform's own with
+the job's — where any carries a title, the reason
+composes from the titled annotations alone, the
+statement a derivation made under its own name
+(issue #2864); the untitled pieces contribute only
+where no titled piece stands. The
 serve form spends no GitHub API. It prints a reason
 the serve's answer carries, and where the answer
 carries none it prints an explicit

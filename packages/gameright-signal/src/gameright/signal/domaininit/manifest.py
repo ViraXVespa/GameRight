@@ -8,7 +8,9 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
                  act: str, bound: dict | None = None,
                  gap: dict | None = None,
                  heal: dict | None = None,
-                 divergence: dict | None = None) -> dict:
+                 divergence: dict | None = None,
+                 relations: dict | None = None,
+                 landings: dict | None = None) -> dict:
     """The manifest: what was pulled, when, over how many
     pages, at what measured cost — and what landed,
     reconciled against the corpus's own totals. The
@@ -100,6 +102,16 @@ def manifest_for(repo: str, pull: dict, counts: dict, *,
         # its own section, beside the heal's, on the
         # same terms.
         manifest["divergence"] = divergence
+    if relations is not None:
+        # The relations leg's record (GR #2870):
+        # its own section, beside the divergence
+        # leg's, on the same terms.
+        manifest["relations"] = relations
+    if landings is not None:
+        # The landing leg's record (GR #2869):
+        # its own section, beside the relations
+        # leg's, on the same terms.
+        manifest["landings"] = landings
     return manifest
 
 
@@ -125,6 +137,8 @@ def render_manifest(manifest: dict) -> list[str]:
     bound = manifest.get("bound") or {}
     heal = manifest.get("heal") or {}
     divergence = manifest.get("divergence") or {}
+    relations = manifest.get("relations") or {}
+    landings = manifest.get("landings") or {}
     if bound.get("form") == "watermark":
         lines.append(
             f"bound: since {bound['since']} — the standing "
@@ -174,6 +188,66 @@ def render_manifest(manifest: dict) -> list[str]:
                 + ", ".join(str(n)
                             for n in divergence["absent_on_platform"]))
         lines.append(div_line)
+    if relations:
+        rel_line = (
+            f"relations heal: {relations['standing_parented']} "
+            f"child(ren) stood parented against "
+            f"{relations['board_parents_read']} parent(s) read "
+            f"on the board; {len(relations['divergent'])} stood "
+            f"divergent at the act's start; "
+            f"{len(relations['healed'])} healed")
+        if relations["healed"]:
+            rel_line += (
+                " ("
+                + ", ".join(str(n) for n in relations["healed"])
+                + ")")
+        rel_line += (
+            f"; {len(relations['remaining_divergent'])} "
+            "still stand divergent")
+        if relations["remaining_divergent"]:
+            rel_line += (
+                " ("
+                + ", ".join(str(n)
+                            for n in relations["remaining_divergent"])
+                + ")")
+        if relations["absent_on_platform"]:
+            rel_line += (
+                "; absent on the platform: "
+                + ", ".join(str(n)
+                            for n in relations["absent_on_platform"]))
+        lines.append(rel_line)
+    if landings:
+        linked = landings["linked"]
+        land_line = (
+            f"landing heal: {landings['eligible']} merged pull "
+            f"request(s) stood entry-less in the link's era; "
+            f"{len(linked)} linked")
+        if linked:
+            land_line += (
+                " ("
+                + ", ".join(f"#{n}: {c} entr"
+                            f"{'y' if c == 1 else 'ies'}"
+                            for n, c in linked.items())
+                + ")")
+        land_line += (
+            f"; {len(landings['remaining_entryless'])} still "
+            "stand entry-less")
+        if landings["remaining_entryless"]:
+            land_line += (
+                " ("
+                + ", ".join(str(n)
+                            for n in landings["remaining_entryless"])
+                + ")")
+        if landings["unnamed"]:
+            land_line += (
+                "; named by no read form: "
+                + ", ".join(str(n) for n in landings["unnamed"]))
+        if landings["absent_on_platform"]:
+            land_line += (
+                "; absent on the platform: "
+                + ", ".join(str(n)
+                            for n in landings["absent_on_platform"]))
+        lines.append(land_line)
     return lines + [
         f"cost: {cost['requests_issued']} requests issued "
         f"({cost['seconds']}s; rate counter "

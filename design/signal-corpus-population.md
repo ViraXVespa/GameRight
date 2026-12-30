@@ -192,6 +192,106 @@ being the same command unbidden. The full re-pull
 stands behind the leg as the reconciliation of
 last resort for what it names as its remainder.
 
+The catch-up carries the relations leg beside the
+divergence leg (GR #2870). A sub-issue relation
+stands in no corpus record: the issues endpoint
+states a parent's child count in its summary and
+never the children, so no pull, bound, or state
+read can state the relation itself — the layer
+learns parentage from the `sub_issues` deliveries
+alone. A delivery of exactly that event can be
+refused while the serve stands dark in an adoption
+cycle, and the platform does not redeliver: the
+relation then stands on the board and nowhere in
+the layer, silently, while a neighbouring relation
+whose delivery crossed a live serve stands landed —
+the specimen stood on GR #2861 and GR #2865, both
+parented under GR #2709 on the board and parentless
+in the layer a day later, GR #2867's parentage
+landed minutes after the second loss. The leg
+therefore reads the relation itself rather than
+asking after records: for each candidate parent —
+the board-open records whose summary states
+children, and every parent the layer already
+stands, the second set being what lets the leg see
+a removal, whose parent may stand closed or
+childless by the time it reads — the board's
+sub-issue list is read whole, and the standing
+parentage is read off the tables against it. A
+child is divergent where the board parents it and
+the layer stands it parentless or parented
+elsewhere, or where the layer parents it under a
+parent the leg read and the board's children no
+longer carry it. The divergent land as the
+deliveries that were refused: a `sub_issues`
+delivery through the standing handler, carrying the
+child's and the parent's records as the leg's pull
+read them, so the write that lands is the write the
+refused delivery would have made. The manifest
+states the leg with its own reconciliation in the
+heal's form: the standings read, the divergent by
+number, the healed by number, a parent the platform
+states absent named as absent, and any remainder
+stated by number — read off the tables again after
+the landing, by the same read that chose the
+landings. Where parentage stands in agreement the
+leg lands nothing and states so — agreement is
+read, never assumed, because the relation stands
+in no record the other legs carry. The leg is the
+catch-up's, on the same cadence: a refused relation
+stands divergent for at most one interval and a
+run.
+
+The catch-up carries the landing leg beside the
+relations leg (GR #2869). A landing's card-to-PR
+link is the verification entry, written in the
+merge delivery's own transaction from the cards
+the pull request's body names — its standing
+reference lines and its `Partial:` lines. The batch
+form names its cards in its commits: one PR
+carrying several cards, its leg commits carrying
+the cards at their subjects' heads. A batch
+landing's body therefore names no card the merge
+read can see, its delivery is received and
+processed, and no entry stands — the specimen stood
+on PR #2855, which carried GR #2760, GR #2851 and
+GR #2857 and wrote no link for any of them, against
+GR #2782 → PR #2784's standing link from its body's
+`Closes` line. The leg reads the landing itself
+rather than asking after entries: eligibility is
+the merged pull requests standing with no entry at
+all, bounded by the layer's own era — a pull
+request merged before the repo's first standing
+entry entered predates the link's machinery, and
+its entry-less standing is the record's true state,
+not a loss the leg may rewrite — and each eligible
+landing is re-read from the platform, its own
+record and its commits whole. The link is then
+written from the two naming forms the landing
+itself carries: the body's named cards through the
+merge act's own entry act, and the commit-named
+cards the body did not name through the same entry
+act on the same key, the merge sha the board's
+record states — so the batch form's link stands in
+the same table, in the same shape, as the
+single-card form's. The commit read's discipline
+is the body read's: a card is named at the head of
+a leg commit's subject (`GR #2760: …`), and a
+number elsewhere — a trailing parenthetical, a
+commit body — names nothing. The manifest states
+the leg with its own reconciliation in the heal's
+form: the eligible by count, the linked with their
+entry counts, a named card no issue row stood for
+named as missed, and any remainder stated by
+number. A landing no read form names a card for
+stands in the manifest's unnamed, apart from the
+remainder — the read form's stated limit, not a
+landing the leg lost. Where every landing in the
+era stands entered the leg lands nothing and
+states so. The leg is the catch-up's, on the same
+cadence: a batch landing stands unlinked for at
+most one interval and a run.
+
 Initialization is the setup act's (GR #1834). Where
 a deployment declares `domain_init` in its
 deployment.json, its stand-up names the act as the

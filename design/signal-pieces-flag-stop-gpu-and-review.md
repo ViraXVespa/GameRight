@@ -67,6 +67,58 @@ Read when: signal — The pieces: the flag stop, the GPU lane's account and the 
   approval species escalating in the act) is the
   orchestrator's, and neither half waits on the other
   silently.
+- **The clearance's carriage** (issue #2862): the doctrine
+  half, landed. The standing clearance (the Author's word,
+  2026-12-28) covers three classes of act in words, and
+  every brief carried it — yet the flag arrives on a tool
+  result, where the brief is not in front of the seat, and
+  the seat stopped: five specimens in one night (GR #2841's
+  two seats, the desk's own clone read, the size sweep's
+  baseline read, GR #2864's seat), every one at the same
+  moment — fetched or built content crossing into
+  execution or code-reading — and every release the
+  Author's word at first hand, naming the act. A seat's
+  session holds her word only as a relay, so the carriage
+  is built in three legs. **Brief carriage:** where an act
+  falls in a covered class, the brief quotes the clearance
+  verbatim and names the act's class beside the acts it
+  covers — a paraphrase or a pointer is not the carriage.
+  **Act carriage:** before an act that fetches, checks
+  out, installs or executes, the seat reads the provenance
+  that proves the act's class — the install's `direct_url`
+  records against the tree, the checkout's head against
+  landed main, the deployment's own records for its
+  cycles — and states the class and the clearance in the
+  act itself; an act whose provenance read fails is not
+  the class it claimed and does not proceed on the
+  clearance. **Stop discipline:** a flag landing anyway is
+  never widened past or routed around — the seat emits the
+  stop in the act, names it on its governing card as a
+  specimen of the carriage, and closes its turn; the
+  closing clearance states its form in the vocabulary
+  above. The settlement the flag-stop piece left open
+  stands stated: for the `approval` species the clearance
+  answers to the Author's word, and **her standing
+  clearance is that word, given in advance for its three
+  classes, standing until she revokes it** — inside a
+  class no fresh word is owed, the citation at the act
+  with its provenance proved being the clearance event's
+  substance; a fresh word is owed only outside the
+  classes, and there the boundary stands in her own terms:
+  a new third-party artifact — a freshly fetched model
+  checkpoint, a package the house hasn't landed — still
+  stops. The limit stands stated beside the form: the
+  judgment point is the runtime's and reads the session in
+  front of it, and no house instrument compels it — where
+  it credits only her word at first hand, a relayed
+  citation may still not release the stop in the act. The
+  carriage carries the house's side to that line; past it,
+  the standing fallback is a form, not an improvisation —
+  the desk, whose session carries her words at first hand,
+  executes the act or re-dispatches with the clearance in
+  the successor's brief — and a stop that still lands is
+  priced to the carriage's population, never silently
+  absorbed.
 - **The GPU lane's account** (`signal gpu-account`, issue
   #1330 — the command retired with the journal read path,
   GR #2212, 2026-12-27): the productive account of the GPU channel as a

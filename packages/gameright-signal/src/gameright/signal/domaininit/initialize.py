@@ -3,12 +3,16 @@ from .. import domainschema
 from ..githubadapter import AdapterConfig, parse_ts
 from .corpus import CorpusFetcher, DomainInitError
 from .pull import (
-    _iso, pull_corpus, pull_open_set, pull_undated, read_divergent_numbers,
-    read_open_numbers, read_undated_numbers, read_watermark,
+    _iso, pull_board_relations, pull_corpus, pull_entryless_landings,
+    pull_open_set, pull_undated, read_divergent_numbers,
+    read_divergent_relations, read_entryless_landings, read_open_numbers,
+    read_standing_relations, read_undated_numbers, read_watermark,
 )
 from .populate import (
-    complete_divergence, complete_heal, divergence_reconciliation,
-    gap_reconciliation, heal_reconciliation, populate,
+    complete_divergence, complete_heal, complete_landings,
+    complete_relations, divergence_reconciliation, gap_reconciliation,
+    heal_reconciliation, landings_reconciliation, populate,
+    relations_reconciliation,
 )
 from .manifest import manifest_for
 
@@ -141,13 +145,47 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
             repo, fetcher,
             [n for n in divergent if n not in board_by_number])
         div_records = div_records + div_reread["issues"]
+        # The relations leg's read (GR #2870): the
+        # board's parentage against the standing rows.
+        # A sub-issue relation's delivery can be
+        # refused by a dead serve and is never
+        # redelivered, and no bound or state read can
+        # state the relation — it stands in no corpus
+        # record — so the leg reads the relation
+        # itself, from the board's own sub-issue
+        # lists, for the parents either standing
+        # names. The landing leg's eligibility (GR
+        # #2869) is read beside it: the merged pull
+        # requests standing entry-less inside the
+        # link's era, whose re-read — body and
+        # commits — the leg's pull makes below.
+        standing_parented = len(read_standing_relations(db, repo))
+        relations_pull = pull_board_relations(
+            db, repo, fetcher, board_open)
+        board_relations = relations_pull["relations"]
+        divergent_relations = read_divergent_relations(
+            db, repo, board_relations, relations_pull["parents_read"])
+        landing_eligible = read_entryless_landings(db, repo)
+        landings_pull = pull_entryless_landings(
+            repo, fetcher, landing_eligible["numbers"])
         pull["issues"] = gap_issues + heal_pull["issues"] + div_records
         pull["requests"] = (pull["requests"] + heal_pull["requests"]
                             + open_pull["requests"]
-                            + div_reread["requests"])
+                            + div_reread["requests"]
+                            + relations_pull["requests"]
+                            + landings_pull["requests"])
         counts = populate(db, repo, pull, config=config)
         complete_heal(db, repo, heal_pull["issues"])
         complete_divergence(db, repo, div_records)
+        relation_records = dict(relations_pull["records"])
+        for item in pull["issues"]:
+            relation_records.setdefault(
+                int(item["number"]), item)
+        complete_relations(
+            db, repo, board_relations, divergent_relations,
+            relation_records, config=config)
+        landing_completion = complete_landings(
+            db, repo, landings_pull["landings"], config=config)
         return manifest_for(
             repo, {**pull, "issues": gap_issues}, counts,
             act="caught-up",
@@ -160,7 +198,15 @@ def initialize(db, repo: str, fetcher: CorpusFetcher, *,
                 len(heal_pull["issues"])),
             divergence=divergence_reconciliation(
                 db, repo, board_open, divergent, div_reread["absent"],
-                len(div_reread["issues"]), len(standing_open)))
+                len(div_reread["issues"]), len(standing_open)),
+            relations=relations_reconciliation(
+                db, repo, board_relations,
+                relations_pull["parents_read"], divergent_relations,
+                relations_pull["absent"], standing_parented,
+                len(relations_pull["parents_read"])),
+            landings=landings_reconciliation(
+                db, repo, landing_eligible["numbers"],
+                landings_pull["absent"], landing_completion))
     pull = pull_corpus(repo, fetcher)
     counts = populate(db, repo, pull, config=config)
     return manifest_for(repo, pull, counts,
