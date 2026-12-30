@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gameright.signal.emit.run import _course_from_worker, run_emit  # noqa: E402
+from emitcommandkit import SpecimenServe, specimen_surface  # noqa: E402
 from test_domainpool import REPO, WorktreeQueueWorld, _git  # noqa: E402
 
 
@@ -50,9 +51,23 @@ class DerivedTakeTests(WorktreeQueueWorld):
         self._dsn_before = os.environ.get("GAMERIGHT_DOMAIN_DSN")
         os.environ["GAMERIGHT_DOMAIN_DSN"] = self.dsn
         self.workspace = str(Path(self.clone).parent)
-        self.emissions = Path(self._tmpdir.name) / "emissions.jsonl"
+        # The carriage (GR #2820): a specimen serve
+        # standing and a specimen surface store the
+        # emission's signing resolves — the publish
+        # lands on the specimen, and the take stands
+        # on the scratch layer as before.
+        self.serve = SpecimenServe()
+        xdg = Path(self._tmpdir.name) / "xdg"
+        specimen_surface(xdg, self.serve.url)
+        self._xdg_before = os.environ.get("XDG_CONFIG_HOME")
+        os.environ["XDG_CONFIG_HOME"] = str(xdg)
 
     def tearDown(self):
+        if self._xdg_before is None:
+            os.environ.pop("XDG_CONFIG_HOME", None)
+        else:
+            os.environ["XDG_CONFIG_HOME"] = self._xdg_before
+        self.serve.stop()
         if self._dsn_before is None:
             os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
         else:
@@ -65,7 +80,7 @@ class DerivedTakeTests(WorktreeQueueWorld):
             desk="GameRight", line="specimen dispatch stands",
             course="", readonly=False, repo=REPO,
             workspace=self.workspace, deployment="",
-            file=str(self.emissions))
+            file="")
         for key, value in overrides.items():
             setattr(args, key, value)
         return run_emit(args)

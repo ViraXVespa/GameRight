@@ -56,9 +56,9 @@ canonicalizes exactly as before. One standing is named
 plainly. The live deployment's carry rides its package
 upgrade in the release flow (#1139), the gate the phase
 field's carry rides: the desks' emit form writes the
-door into the emissions record now, and the deployment's
-readers pass it into the layer once the envelope they
-run holds the field.
+door into the emissions record now, and the act's own
+derivation carries it into the layer in the act once
+the envelope it runs holds the field.
 
 The board draws the groupings the supply names (#1162,
 the step #1080's landing record named): a desk's

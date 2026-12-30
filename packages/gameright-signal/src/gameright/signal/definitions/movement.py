@@ -6,7 +6,7 @@ from .standup import _cmd
 def _register_2(registry: Registry) -> None:
     registry.register(_cmd(
         "emit",
-        "The dispatch/finish wrapper: append one worker emission record to a deployment's emissions file, for the runtime adapter's intake.",
+        "The dispatch/finish wrapper: build one worker emission record, derive its event in the act, and publish it through the serve's signed /events route under the emitting surface's credential (GR #2820) — no file and no poller in the path; the act reports the serve's answer or fails in plain words having written nothing.",
         "emit_cmd",
         args=(
             Arg("kind", kind="positional", help="started | finished | flag-stopped | flag-cleared — the wrapper act being reported."),
@@ -29,8 +29,10 @@ def _register_2(registry: Registry) -> None:
             Arg("owner-word", help="The record that the owner's word was given (flag-cleared only, issue #2277): given — where the stop's species is approval, the clearance records it; her word is the authority the clearance answers to, not a form beside the others."),
             Arg("started-at", type="float", help="The start's epoch moment (finished: the start it closes; default: now)."),
             Arg("finished-at", type="float", help="The finish's epoch moment (finished only; default: now)."),
-            Arg("file", help="The emissions file to append to."),
-            Arg("deployment", help="Deployment directory (the emissions file is its emissions.jsonl)."),
+            Arg("file", help="Retired (GR #2820): the emissions file route — an emission publishes through the serve's signed route in the act, and a named --file is refused in plain words as the retired route's signpost."),
+            Arg("deployment", help="Deployment directory: where it declares the domain layer, the dispatch's course tree stands on its declared database."),
+            Arg("serve-url", help="The serve the emission publishes to (default: the surface configuration's serve_url)."),
+            Arg("surface", help="The surface whose credential signs the emission (default: the configuration the surface store resolves)."),
             Arg("course", help="The dispatch's course (started only, issue #2246): the course's tree stands ready in the act — a prepared tree taken from the worktree pool and bound to the course in its slot (branch seat/<course>; the take names the slot, the seat's storage home), or born at the dispatch where the pool stands empty — and the queue row records the take. A dispatch that names no course derives it from the worker id's course form (issue #2790); an id carrying no course form emits exactly as before."),
             Arg("role", help="The course's declared role (started with --course, issue #2361 slice 3): the role the job's first phase runs under, as the course's configuration declares it — the binding records it on the queue row, and the take cuts the tree's protocol and skill set to exactly what the role requires (the tree's design/routes.yaml worktree_roles table, assembled in the tree's protocol-cut dir; the corpus itself untouched). The phases that follow declare theirs at their boundary exits (worktrees exit --role). A role the corpus does not declare, or a set naming a file the tree does not carry, refuses the dispatch. A dispatch that names no role takes its tree uncut, as before."),
             Arg("merge-beneath", kind="flag", help="The merge-beneath flag (started with --course, issue #2361 slice 5): the binding records it on the queue row, and while it stands the queue's cycle pulls origin/main into the job's tree when a main merge lands beneath the job — a clean pull stands as a merge in the tree with the pulled head recorded on the row and the write's NOTIFY fired; a conflicting pull is aborted whole, the tree as it stood, with the conflicted paths recorded on the row and named by the worktrees list read until the worker's own resolving merge clears them; a pull git refuses for another cause defers to the next cycle. A dispatch that does not declare the flag is never pulled."),
@@ -39,7 +41,7 @@ def _register_2(registry: Registry) -> None:
             Arg("workspace", help="The workspace root the course's tree is pooled from (started with --course; default: the home workspace). Name it where the dispatch runs away from the standing root — a root that does not stand refuses the dispatch in plain words, and nothing is emitted."),
             Arg("root", help="The tree whose carried map (design/routes.yaml) the stated door resolves against (default: the nearest tree carrying the map over the working directory)."),
         ), access="write", posture=stand_down(
-        "The signal emit surface", "its append to the emissions file"
+        "The signal emit surface", "its signed publish to the serve's /events route"
     ),
     ))
     registry.register(_cmd(

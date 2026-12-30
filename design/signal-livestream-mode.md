@@ -27,15 +27,16 @@ recorded half-stated. A desk records a direction through
 the publish route (`gameright signal publish
 principal.directed --desk ... --issue-ref ... --line
 "..."`, to an endpoint or straight into the layer) or
-through its deployment's emit form, whose directed act
-the deployment's poller carries into the layer under
-the desk's own name. One standing is named plainly: the
-live deployment's readers run the published package, so
-a direction record's carry into the layer rides the
-deployment's package upgrade in the release flow
-(#1139), the gate the phase and door carries ride — the
-record itself stands in the deployment's emissions file
-from the act of recording.
+through the emit form, whose act derives the record
+and publishes it through the serve's signed route into
+the layer in the act itself, under the desk's own name
+(GR #2820 — no file and no poller stands in the carry).
+One standing is named plainly: the live deployment's
+readers run the published package, so a direction
+record's carry into the layer rides the deployment's
+package upgrade in the release flow (#1139), the gate
+the phase and door carries ride — the record itself
+stands in the layer from the act of recording.
 
 **Recording is not gated by the mode.** A direction is
 recorded when it is received, whether or not any page is

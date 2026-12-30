@@ -31,6 +31,7 @@ from gameright.core import cli  # noqa: E402
 from gameright.signal import (  # noqa: E402
     domaindispatch, domainassign, domainpool,
 )
+from emitcommandkit import SpecimenServe, specimen_surface  # noqa: E402
 from test_domainpool import (  # noqa: E402
     REPO, WorktreeQueueWorld, _git,
 )
@@ -236,6 +237,17 @@ class DispatchEmissionTests(WorktreeQueueWorld):
         super().setUp()
         self._old_home = os.environ.get("HOME")
         self._old_dsn = os.environ.get("GAMERIGHT_DOMAIN_DSN")
+        self._old_xdg = os.environ.get("XDG_CONFIG_HOME")
+        # The carriage (GR #2820): the emission
+        # publishes through a specimen serve under a
+        # specimen surface store — the tree act stands
+        # on the scratch layer as before, and the
+        # publish lands on the specimen.
+        self.serve = SpecimenServe()
+        self.captured = self.serve.captured
+        xdg = Path(self._tmpdir.name) / "xdg"
+        specimen_surface(xdg, self.serve.url)
+        os.environ["XDG_CONFIG_HOME"] = str(xdg)
         home = Path(self._tmpdir.name) / "home"
         workspace = home / "workspace"
         workspace.mkdir(parents=True)
@@ -247,6 +259,11 @@ class DispatchEmissionTests(WorktreeQueueWorld):
         os.environ["GAMERIGHT_DOMAIN_DSN"] = self.dsn
 
     def tearDown(self):
+        if self._old_xdg is None:
+            os.environ.pop("XDG_CONFIG_HOME", None)
+        else:
+            os.environ["XDG_CONFIG_HOME"] = self._old_xdg
+        self.serve.stop()
         if self._old_home is None:
             os.environ.pop("HOME", None)
         else:
@@ -265,8 +282,7 @@ class DispatchEmissionTests(WorktreeQueueWorld):
              "--worker", "seat-a", "--issue", "GameRight#2246",
              "--desk", "GameRight",
              "--line", "a specimen dispatch",
-             "--course", "emit-course",
-             "--file", str(emissions)],
+             "--course", "emit-course"],
             stream=stream, log_root=Path(self._tmpdir.name))
         out = stream.getvalue()
         self.assertEqual(code, 0, out)
@@ -281,7 +297,10 @@ class DispatchEmissionTests(WorktreeQueueWorld):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][0], "emit-course")
         self.assertEqual(rows[0][2], "taken")
-        self.assertIn('"started"', emissions.read_text())
+        self.assertEqual(
+            [event["type"] for event in self.captured],
+            ["worker.started"])
+        self.assertFalse(emissions.exists())
 
     def test_a_missing_workspace_root_refuses_and_emits_nothing(self):
         bare = Path(self._tmpdir.name) / "bare-home"
@@ -294,13 +313,13 @@ class DispatchEmissionTests(WorktreeQueueWorld):
              "--worker", "seat-a", "--issue", "GameRight#2324",
              "--desk", "GameRight",
              "--line", "a specimen dispatch",
-             "--course", "lost-course",
-             "--file", str(emissions)],
+             "--course", "lost-course"],
             stream=stream, log_root=Path(self._tmpdir.name))
         out = stream.getvalue()
         self.assertNotEqual(code, 0, out)
         self.assertIn(str(bare / "workspace"), out)
         self.assertFalse(emissions.exists())
+        self.assertEqual(self.captured, [])
         self.assertEqual(self._queue_rows(), [])
 
     def test_a_named_workspace_root_binds_its_tree(self):
@@ -317,8 +336,7 @@ class DispatchEmissionTests(WorktreeQueueWorld):
              "--desk", "GameRight",
              "--line", "a specimen dispatch",
              "--course", "elsewhere-course",
-             "--workspace", str(other),
-             "--file", str(emissions)],
+             "--workspace", str(other)],
             stream=stream, log_root=Path(self._tmpdir.name))
         out = stream.getvalue()
         self.assertEqual(code, 0, out)
@@ -332,7 +350,10 @@ class DispatchEmissionTests(WorktreeQueueWorld):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][0], "elsewhere-course")
         self.assertEqual(rows[0][2], "taken")
-        self.assertIn('"started"', emissions.read_text())
+        self.assertEqual(
+            [event["type"] for event in self.captured],
+            ["worker.started"])
+        self.assertFalse(emissions.exists())
 
 
 if __name__ == "__main__":

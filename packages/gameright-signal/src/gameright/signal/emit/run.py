@@ -1,9 +1,6 @@
 from __future__ import annotations
-import json
-import os
 import re
 import time
-from pathlib import Path
 from gameright.core.found import Found
 from ..doorresolve import resolve_stated_door
 from ..envelope import (
@@ -141,14 +138,22 @@ def run_emit(args) -> Found:
                     status="FAIL", fields={"ok": False, "reason": "owner word not stated", "owner_word": owner_word})
             flag["owner_word"] = owner_word
 
-    path = getattr(args, "file", None)
-    deployment = getattr(args, "deployment", None)
-    if not path and deployment:
-        path = str(Path(deployment) / "emissions.jsonl")
-    if not path:
+    if getattr(args, "file", None):
+        # The file route stands retired (GR #2820): an
+        # emission no longer appends to a deployment's
+        # emissions file for a poller to carry — the act
+        # publishes through the serve's signed route in
+        # the act itself, below. The named file is the
+        # retired route's signpost, refused in plain
+        # words, and nothing is written to it.
         return Found(
-            lines=["name the emissions file (--file PATH or --deployment DIR)"],
-            status="FAIL", fields={"ok": False})
+            lines=["refused: the emissions file route stands retired "
+                   "(GR #2820) — an emission publishes through the "
+                   "serve's signed route in the act itself; name no "
+                   "--file. The deployment's emissions file carries "
+                   "nothing, and no poller reads it."],
+            status="FAIL", fields={"ok": False,
+                                   "reason": "file route retired"})
 
     now = time.time()
     started_at = float(getattr(args, "started_at", 0.0) or now)
@@ -202,16 +207,20 @@ def run_emit(args) -> Found:
                 fields={"ok": False,
                         "reason": "dispatch tree refused",
                         "course": course})
-    target = Path(path)
-    with target.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(record, sort_keys=True) + "\n")
-        fh.flush()
-        os.fsync(fh.fileno())
-    lines = [f"emitted {kind}: {worker_id} ({worker.issue_ref}) -> {target}"]
+    landed, refusal = _publish(args, record, now)
+    if refusal is not None:
+        return Found(
+            lines=[refusal], status="FAIL",
+            fields={"ok": False, "reason": "publish refused",
+                    "kind": kind, "worker": worker_id})
+    lines = [f"emitted {kind}: {worker_id} ({worker.issue_ref}) "
+             f"-> {landed['serve']}"]
     if door_note:
         lines.append(door_note)
+    lines.append(landed["line"])
     fields = {"ok": True, "kind": kind, "worker": worker_id,
-              "file": str(target), "door": door}
+              "serve": landed["serve"], "door": door,
+              "writes": landed["writes"]}
     if tree is not None:
         slot = str(tree.get("slot") or "")
         tree_role = str(tree.get("role") or "")
@@ -293,3 +302,66 @@ def _dispatch_tree(args, course: str, worker_id: str,
     finally:
         db.close()
     return tree, None
+
+
+def _publish(args, record: dict, now: float):
+    """The emission's carriage (GR #2820): the record
+    derives in the act, through the shipped deriver —
+    the intake's single conversion point, the same
+    conversion the retired poller ran over the file —
+    and the derived event publishes through the
+    serve's signed ``/events`` route under the
+    emitting surface's credential, the carriage the
+    deliveries ride. Returns (standing, None) or
+    (None, the refusal's line): standing carries the
+    serve the write landed on, the answer's line, and
+    its writes. A publish that cannot stand fails the
+    act in plain words and writes nothing anywhere —
+    no file, no queue, no silent hold; the layer
+    dedupes on the event's source_key, so an act
+    re-fired after an uncertain outcome derives the
+    same key and lands once."""
+    from ..runtimeadapter import RuntimeAdapter, derive_emission
+    from ..runtimeadapter.flags import EmissionRefused
+
+    try:
+        _desk, event = derive_emission(record, now, RuntimeAdapter())
+    except EmissionRefused as refusal:
+        return None, f"refused: {refusal}"
+    from gameright.core import surfacecredential as cred
+
+    try:
+        config, signed = cred.signed_headers(
+            str(getattr(args, "surface", "") or "") or None)
+    except cred.CredentialProblem as exc:
+        return None, f"refused: the surface credential cannot sign the emission: {exc}"
+    base = str(getattr(args, "serve_url", "") or "") or str(
+        config.get("serve_url") or "")
+    if not base:
+        return None, (
+            "refused: no serve stands named for the emission — the "
+            "surface configuration names no serve_url, and no "
+            "--serve-url stands beside it")
+    from ..publish import publish_event
+
+    try:
+        result = publish_event(base, signed, event.to_dict())
+    except Exception as exc:
+        return None, (
+            f"refused: the emission did not land at {base}: {exc!r} — "
+            "nothing was written; fire the act again when the route "
+            "stands")
+    if not isinstance(result, dict) or "writes" not in result:
+        keys = (", ".join(sorted(result)) if isinstance(result, dict)
+                else type(result).__name__)
+        return None, (
+            f"refused: the publish answer from {base} is not a domain "
+            f"write ({keys})")
+    writes = [str(item) for item in result.get("writes") or []]
+    unmapped = [str(item) for item in result.get("unmapped") or []]
+    line = ("published: " + ", ".join(writes)) if writes \
+        else "published: no domain write"
+    if unmapped:
+        line += "; unmapped: " + ", ".join(unmapped)
+    return {"serve": base.rstrip("/"), "line": line,
+            "writes": ", ".join(writes)}, None
