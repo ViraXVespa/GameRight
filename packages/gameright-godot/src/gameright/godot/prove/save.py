@@ -48,7 +48,9 @@ def _script_cap_save(
             # The whole-tree form, as in file-cap: it stands
             # only where the weekly consolidation act's
             # charter invokes it — the baselines report's
-            # save route carries this flag (issue #2841).
+            # whole-population invocation carries this
+            # flag, named by --whole-tree-save (issues
+            # #2841, #2887).
             refused = _write_cap_baseline(
                 root, save_baseline, over_map, dupe_map,
                 allowance=allow_raise,

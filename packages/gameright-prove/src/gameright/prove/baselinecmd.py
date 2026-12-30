@@ -6,7 +6,13 @@ the raise pair validated in the #472 shape (a pair, and
 only with --save; a half-pair refuses before any write),
 and --landing-with validated in the #661 shape (it selects
 the save's derivation form, so without --save there is no
-derivation for it to select). The growth-ledger modes
+derivation for it to select). The save's population form
+is validated in the same spirit (issue #2887): --save
+alone is the scoped form, and the whole-population form
+stands only where --whole-tree-save names it — a flag
+that without --save selects no save at all, and with
+--landing-with names a second form over the derivation's
+own, so both refuse before any write. The growth-ledger modes
 (issue #760) are validated in the same spirit: each is
 its own act — a judgement read or the landing assembly —
 and combines with nothing else on the command. The read's
@@ -93,6 +99,40 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
                 ],
                 status="FAIL",
                 fields={"error": "landing-without-save"},
+            ),
+        )
+    whole_tree_flag = bool(getattr(ctx.args, "whole_tree_save", False))
+    if whole_tree_flag and not save_flag:
+        return _emit(
+            ctx,
+            Found(
+                lines=[
+                    "--whole-tree-save names the save's "
+                    "whole-population form — every standing "
+                    "baseline's moves written in one pass, "
+                    "the weekly consolidation act's "
+                    "invocation; without --save there is no "
+                    "save for it to widen. Nothing was "
+                    "written."
+                ],
+                status="FAIL",
+                fields={"error": "whole-tree-save-without-save"},
+            ),
+        )
+    if whole_tree_flag and landing_with is not None:
+        return _emit(
+            ctx,
+            Found(
+                lines=[
+                    "--whole-tree-save names the save's "
+                    "whole-population form and --landing-with "
+                    "its derivation form: each save stands in "
+                    "one form, and the derivation is not a "
+                    "population write. Drop one of the two. "
+                    "Nothing was written."
+                ],
+                status="FAIL",
+                fields={"error": "whole-tree-save-with-landing"},
             ),
         )
     all_flag = bool(getattr(ctx.args, "all", False))
@@ -227,5 +267,6 @@ def baselines_cmd(ctx) -> tuple[str, dict]:
             render=render_flag,
             detail=all_flag,
             only=check_name,
+            whole_tree_save=whole_tree_flag,
         ),
     )

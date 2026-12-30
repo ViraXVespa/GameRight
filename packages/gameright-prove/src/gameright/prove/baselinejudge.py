@@ -149,19 +149,26 @@ def judge(check: str, root: Path) -> Found:
     return script_cap(root)
 
 
-def save(check: str, root: Path, allowance, landing_with=None) -> Found:
+def save(
+    check: str, root: Path, allowance, landing_with=None,
+    whole_tree_save: bool = False,
+) -> Found:
     """One baseline's re-save, through the owning check's own
     --save-baseline path — the only write route there is.
     With landing_with naming a merge's incoming ref the save
     is the check's landing derivation (issue #735): the same
-    route, its derivation form. Without one, this route is
-    the baselines report's own save — the weekly
-    consolidation act's chartered invocation — and carries
-    the whole-tree form (issue #2841): a save from a
-    change's own tree, through the check's standalone
-    command, scopes to the claims standing in that change
-    and never reaches this flag."""
-    whole_tree = landing_with is None
+    route, its derivation form. The plain route is the
+    scoped form (issue #2841): the save judges against the
+    claims standing in the change and writes only that
+    change's records. The whole-tree form — the population
+    written in one pass — stands only where a caller names
+    it in so many words (issue #2887): the baselines
+    report's whole-population invocation, the weekly
+    consolidation act's charter, through the command's
+    --whole-tree-save flag. It is never inferred from the
+    absence of a landing: a save that does not name it
+    cannot reach it."""
+    whole_tree = whole_tree_save
     if check == "file-cap":
         return file_cap(
             root,
