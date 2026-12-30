@@ -21,10 +21,10 @@ def _register_7(registry: Registry) -> None:
     ))
     registry.register(_cmd(
         "surface",
-        "Enrol, revoke or list the layer's surface rows; app prints or configures the one gameright-signal GitHub App.",
+        "Enrol, revoke, list or read the setup coverage of the layer's surface rows; app prints or configures the one gameright-signal GitHub App.",
         "surface_cmd",
         args=(
-            Arg("action", kind="positional", help="enroll | revoke | list | app."),
+            Arg("action", kind="positional", help="enroll | revoke | list | coverage | app."),
             Arg("deployment", help="Deployment directory."),
             Arg("surface", help="The surface key."),
             Arg("verifier-hash", help="github-device: the SHA-256 hash of the surface's verifier."),
@@ -35,6 +35,11 @@ def _register_7(registry: Registry) -> None:
             Arg("desk", help="Add or change a surface row: its desk."),
             Arg("credential", help="Add or change a surface row: github-device | cloud-oidc."),
             Arg("host", help="Declare a persona row (issue #2271, slice 2): the host surface's key. A persona stands on its host — it holds no credential of its own, and its enrolment completes at the host's verified presentation; the credential defaults to the host's method where none is given. Only a persona row names a host."),
+            Arg("type", help="Declare an instance of a surface type (issue #2766): the type supplies the shape, the desk binding and the credential form the declaration leaves unnamed. A kind is a type, not an identity — two instances of one type are two rows, told apart by what their presentations attest."),
+            Arg("display-name", help="Declare the name the Author knows the instance by, carried on its row beside its key."),
+            Arg("login", help="Declare the GitHub login the instance's device presentations attest, recorded on its row: the identity check reads each presentation's attested login against the row's recorded login alone."),
+            Arg("bundle-taken-up", kind="flag", help="State the surface's own uptake on its row (issue #2766): its setup bundle taken up. Coverage's stated half — the layer records the statement, it fabricates none."),
+            Arg("cadence", help="State the surface's cadence in its own words, beside the bundle statement on its row."),
             Arg("client-id", help="app: the gameright-signal App's client ID."),
             Arg("client-secret-file", help="app: the App's client secret (default: <deployment>/gameright-signal.secret)."),
             Arg("owner", help="app: the GitHub login that must have approved each sign-in."),

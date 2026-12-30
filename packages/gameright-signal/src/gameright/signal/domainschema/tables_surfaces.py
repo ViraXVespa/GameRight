@@ -1,8 +1,19 @@
-"""The surfaces' configuration rows (GR #2322)."""
+"""The surfaces' configuration rows (GR #2322),
+re-grained by GR #2743's settlement and GR #2766's
+build: the surface types stand as their own table —
+a kind is a type, not an identity — and the registry
+carries the instances, each row keyed on the key its
+presentation attests, its kind read through the type
+reference, never from the row's key or name."""
 from __future__ import annotations
 
+_IDENTITY = "BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY"
+
 #: The four surfaces the layer stands configured with:
-#: (key, shape, desk, credential method).
+#: (key, shape, desk, credential method). Under the
+#: instance grain these are the standing instances the
+#: migration re-reads in place — each takes its type
+#: from the kind its key has always named.
 SURFACE_ROWS: tuple[tuple[str, str, str, str], ...] = (
     ("muse", "local", "Muse", "github-device"),
     ("grok-cli", "local", "Grok CLI", "github-device"),
@@ -31,7 +42,84 @@ PERSONA_ROWS: tuple[tuple[str, str, str, str], ...] = (
     ("bottie-boop", "grok-bot", "Refactorer", "github-device"),
 )
 
+#: The name the Author knows each persona by — its
+#: display name under the instance grain. (The desk
+#: column above is the routing resolution the relay
+#: keys on, Refactorer for all five; the display name
+#: is the persona's own.)
+PERSONA_DISPLAY_NAMES: dict[str, str] = {
+    "refactorer": "Refactorer",
+    "graphpaw": "GraphPaw",
+    "piper": "Piper",
+    "toolio": "Toolio",
+    "bottie-boop": "Bottie Boop",
+}
+
+# The kinds as the types table's rows (GR #2743): each
+# carries the kind's own facts — its name, its shape,
+# the credential forms a presentation of the kind may
+# carry, the desk an instance of the kind binds to by
+# default, the route forms its reach travels, and the
+# setup population its coverage is read against. A
+# persona holds no credential of its own and travels
+# no route but its deliveries; its population is the
+# uptake-stated half alone.
+SURFACE_TYPE_ROWS: tuple[tuple[str, str, tuple, str, tuple, tuple], ...] = (
+    ("muse", "local", ("github-device",), "Muse",
+     ("events", "observations", "deliveries-read", "deliveries-ack",
+      "claims", "state"),
+     ("credential", "routes", "bundle", "cadence")),
+    ("grok-cli", "local", ("github-device",), "Grok CLI",
+     ("events", "observations", "deliveries-read", "deliveries-ack",
+      "claims", "state"),
+     ("credential", "routes", "bundle", "cadence")),
+    ("grok-build", "cloud", ("cloud-oidc",), "Grok Build",
+     ("events", "observations", "deliveries-read", "deliveries-ack",
+      "claims", "state"),
+     ("credential", "routes", "bundle", "cadence")),
+    ("grok-bot", "cloud", ("github-device",), "Grok Bot",
+     ("events", "observations", "deliveries-read", "deliveries-ack",
+      "claims", "state"),
+     ("credential", "routes", "bundle", "cadence")),
+    ("persona", "persona", (), "",
+     ("deliveries-read", "deliveries-ack"),
+     ("bundle", "cadence")),
+)
+
+# The recorded login the standing rows' restatement
+# carries (GR #2743's table): the device rows' attested
+# GitHub login. The cloud row's identity stands in its
+# recorded subject instead, and the personas record
+# none.
+SURFACE_LOGINS: dict[str, str] = {
+    "muse": "ViraXVespa",
+    "grok-cli": "ViraXVespa",
+    "grok-bot": "ViraXVespa",
+}
+
 _TABLES_PART_4 = (
+    {
+        # The surface types (GR #2743, GR #2766): the
+        # kinds as rows, each carrying the kind's own
+        # facts. An instance's kind is read through its
+        # reference to this table, never from the
+        # instance's key or name — two instances of one
+        # kind are two rows in the registry, told apart
+        # by what their presentations attest, and a
+        # kind's facts change in one place.
+        "name": "surface_types",
+        "columns": (
+            ("id", _IDENTITY),
+            ("name", "TEXT NOT NULL UNIQUE"),
+            ("shape", "TEXT NOT NULL DEFAULT ''"),
+            ("credential_forms", "TEXT NOT NULL DEFAULT ''"),
+            ("desk_binding", "TEXT NOT NULL DEFAULT ''"),
+            ("route_forms", "TEXT NOT NULL DEFAULT ''"),
+            ("setup_population", "TEXT NOT NULL DEFAULT ''"),
+        ),
+        "constraints": (),
+        "twin": False,
+    },
     {
         # One row per surface. Enrollment fills the
         # verifier's hash, or the OIDC claims the
@@ -55,18 +143,45 @@ _TABLES_PART_4 = (
         # address fragment (its target is this same
         # table, carried in one form with the
         # delivery addressee's).
+        # The instance grain (GR #2743, GR #2766): the
+        # row's kind stands as its type_id reference
+        # into surface_types; display_name is the name
+        # the Author knows the instance by (it equals
+        # the desk name where the two have always
+        # agreed, and stands free where they part);
+        # the device leg's recorded login stands beside
+        # the verifier hash it attests — the identity
+        # the identity check reads, recorded at
+        # declaration or at the first verified
+        # presentation; and the uptake columns carry
+        # coverage's stated half (GR #2743): the moment
+        # the surface's own uptake stated its bundle
+        # taken up, and its cadence in its own words —
+        # open until the surface states them, the layer
+        # fabricating neither. The shape, desk and
+        # credential columns stand as the row's own
+        # declaration: a declaration names them or
+        # takes them from its type, and the verify
+        # reads the row, never the type, so a standing
+        # row's facts never move under it when a kind's
+        # facts are restated.
         "name": "surfaces",
         "columns": (
             ("key", "TEXT PRIMARY KEY"),
+            ("type_id", "INTEGER REFERENCES surface_types(id)"),
             ("shape", "TEXT NOT NULL"),
             ("desk", "TEXT NOT NULL"),
+            ("display_name", "TEXT NOT NULL DEFAULT ''"),
             ("credential", "TEXT NOT NULL DEFAULT 'github-device'"),
             ("verifier_hash", "TEXT"),
+            ("login", "TEXT"),
             ("subject", "TEXT"),
             ("audience", "TEXT"),
             ("repos", "TEXT[] NOT NULL DEFAULT '{}'"),
             ("enrolled_at", "TIMESTAMPTZ"),
             ("confirmed_at", "TIMESTAMPTZ"),
+            ("uptake_bundle_at", "TIMESTAMPTZ"),
+            ("uptake_cadence", "TEXT NOT NULL DEFAULT ''"),
             ("host", "TEXT"),
         ),
         "constraints": (
@@ -83,9 +198,31 @@ _TABLES_PART_4 = (
     },
 )
 
+#: The types seed (GR #2766), standing before the
+#: surface seed in the apply: the five kinds as the
+#: types table's rows, each carrying its own facts.
+_TYPES_SEED: tuple[str, ...] = (
+    "INSERT INTO surface_types (name, shape, credential_forms, desk_binding,"
+    " route_forms, setup_population) VALUES "
+    + ", ".join(
+        "('{}', '{}', '{}', '{}', '{}', '{}')".format(
+            name, shape, ", ".join(credentials), desk,
+            ", ".join(routes), ", ".join(setup))
+        for name, shape, credentials, desk, routes, setup
+        in SURFACE_TYPE_ROWS)
+    + " ON CONFLICT (name) DO NOTHING",
+)
+
 _SURFACE_SEED: tuple[str, ...] = (
-    "INSERT INTO surfaces (key, shape, desk, credential) VALUES "
-    + ", ".join(f"('{k}', '{s}', '{d}', '{c}')" for k, s, d, c in SURFACE_ROWS)
+    "INSERT INTO surfaces (key, shape, desk, credential, type_id,"
+    " display_name, login) VALUES "
+    + ", ".join(
+        "('{k}', '{s}', '{d}', '{c}',"
+        " (SELECT id FROM surface_types WHERE name = '{k}'), '{d}', {login})"
+        .format(k=k, s=s, d=d, c=c,
+                login=f"'{SURFACE_LOGINS[k]}'" if k in SURFACE_LOGINS
+                else "NULL")
+        for k, s, d, c in SURFACE_ROWS)
     + " ON CONFLICT (key) DO NOTHING",
 )
 
@@ -94,10 +231,18 @@ _SURFACE_SEED: tuple[str, ...] = (
 #: persona rows declared, unenrolled — their
 #: enrollment completes at their host surface's
 #: verified presentation, by the registry's act.
+#: Under the instance grain (GR #2766) each carries
+#: the persona type and its own display name; its
+#: host stands as its host instance's key, as it
+#: always has.
 _PERSONA_SEED: tuple[str, ...] = (
-    "INSERT INTO surfaces (key, shape, desk, credential, host) VALUES "
+    "INSERT INTO surfaces (key, shape, desk, credential, host, type_id,"
+    " display_name) VALUES "
     + ", ".join(
-        f"('{k}', 'persona', '{d}', '{c}', '{h}')"
+        "('{k}', 'persona', '{d}', '{c}', '{h}',"
+        " (SELECT id FROM surface_types WHERE name = 'persona'),"
+        " '{name}')".format(k=k, d=d, c=c, h=h,
+                            name=PERSONA_DISPLAY_NAMES[k])
         for k, h, d, c in PERSONA_ROWS)
     + " ON CONFLICT (key) DO NOTHING",
 )
