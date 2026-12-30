@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The signal page gains the chain's flow (issue #2798), and the zoom-level rule stands as its first surface (issue #2803). A new binding view in the read layer, standing_flow_window, carries one row per stage of the record's own traffic — a delivery at its writing and at its delivery, a worker movement as the Monitor recorded it, a wake entry at its entering and its disposition — each branch's newest twenty-five stages and the newest sixty overall, the bound the definition's, the private sphere's rule carried per row in the movement branch. The page binds the view as the state answer's flow member and draws it as the Work panel's flow section, riding the standing gather the wake leg wakes. The rows carry the zoom rule's levels in the view's own columns — the gist, the item's standing viewer line, at rest; the detail, its fuller stored text, forward on the reader's open — and the rule stands stated in design/signal-board-views.md beside the ViewModel principle, naming the leveled preparation (issue #2802) as the levels' standing source when it lands.

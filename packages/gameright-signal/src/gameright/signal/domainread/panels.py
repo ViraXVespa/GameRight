@@ -319,6 +319,7 @@ _PAGE_BINDING_VIEWS: tuple[str, ...] = (
     "standing_conditions_window",
     "standing_correction_kinds",
     "standing_corrections_window",
+    "standing_flow_window",
 )
 
 
