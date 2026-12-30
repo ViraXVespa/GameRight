@@ -7,9 +7,10 @@ from .panel_views_status import _PANEL_VIEW_PART_3
 from .panel_views_verification import _PANEL_VIEW_PART_4
 from .panel_views_page import _PANEL_VIEW_PART_5
 from .panel_views_activity import _PANEL_VIEW_PART_6
+from .panel_views_lane import _PANEL_VIEW_PART_7
 
 
-_PANEL_VIEWS: tuple[tuple[str, str], ...] = _PANEL_VIEW_PART_0 + _PANEL_VIEW_PART_1 + _PANEL_VIEW_PART_2 + _PANEL_VIEW_PART_3 + _PANEL_VIEW_PART_4 + _PANEL_VIEW_PART_5 + _PANEL_VIEW_PART_6
+_PANEL_VIEWS: tuple[tuple[str, str], ...] = _PANEL_VIEW_PART_0 + _PANEL_VIEW_PART_1 + _PANEL_VIEW_PART_2 + _PANEL_VIEW_PART_3 + _PANEL_VIEW_PART_4 + _PANEL_VIEW_PART_5 + _PANEL_VIEW_PART_6 + _PANEL_VIEW_PART_7
 
 
 #: The one-read composition: the whole standing state
