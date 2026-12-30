@@ -70,66 +70,8 @@ def grouped_workers_feed() -> dict:
     return {"events": events, "served_at": now, "viewers": 1}
 
 
-def _seq_event(seq, type_, at, **fields):
-    ev = {
-        "event_id": f"seq-{seq}",
-        "type": type_,
-        "occurred_at": at,
-        "observed_at": at,
-        "provenance": "reported",
-        "source_key": f"seq:{seq}",
-        "ingress": "script-reader",
-        "sub_contact": None,
-        "worker": None,
-        "refs": {},
-        "summary": type_,
-        "repo": None,
-        "seq": seq,
-    }
-    ev.update(fields)
-    return ev
-
-
-def staged_feed(small=False):
-    """The sequence contract's window (#1223): events carry
-    their journal seq, and the envelope's head stands as
-    `latest`. The large form holds 2,600 events — a first
-    slice of 1,500 cannot contain the worker whose start
-    stands at seq 5, so its standing on the scene proves
-    the backfill walked; the small form holds one worker's
-    start in six events, for the delta specimen."""
-    now = int(time.time())
-    if small:
-        events = [
-            _seq_event(i, "issue opened", now - 600 + i,
-                       repo="ViraXVespa/GameRight",
-                       refs={"issue": 1222},
-                       summary=f"ViraXVespa/GameRight#1222 filler {i}")
-            for i in range(1, 6)
-        ]
-        events.append(_seq_event(
-            6, "worker started", now - 300, worker="w-first",
-            sub_contact="GameRight", summary="worker started",
-            refs={"issue_ref": "GameRight#1223"}))
-        return {"envelope": "signaling-journal/1",
-                "served_at": now, "viewers": 1, "events": events}
-    events = []
-    for i in range(1, 2601):
-        if i == 5:
-            events.append(_seq_event(
-                i, "worker started", now - 1100, worker="w-old",
-                sub_contact="GameRight", summary="worker started",
-                refs={"issue_ref": "GameRight#1223"}))
-        elif i == 2595:
-            events.append(_seq_event(
-                i, "worker started", now - 120, worker="w-new",
-                sub_contact="GameRight", summary="worker started",
-                refs={"issue_ref": "GameRight#1222"}))
-        else:
-            events.append(_seq_event(
-                i, "issue opened", now - 1200 + i // 3,
-                repo="ViraXVespa/GameRight",
-                refs={"issue": 4000 + i},
-                summary=f"ViraXVespa/GameRight#{4000 + i} filler"))
-    return {"envelope": "signaling-journal/1",
-            "served_at": now, "viewers": 1, "events": events}
+# The sequence-contract fixture (_seq_event, staged_feed)
+# retired with the feed life it fed (GR #2894): the staged
+# slices, backfill and delta forms over the retired /feed
+# route stand nowhere in the page's standing lives, and
+# their specimens retired in the same act.

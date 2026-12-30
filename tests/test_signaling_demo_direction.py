@@ -4,32 +4,41 @@ from signalingdemokit import SignalingPageFixture
 class SignalingDemoDirectionTests(SignalingPageFixture):
     def test_direction_events_fold_into_nothing(self):
         # A direction event (#1082) is the principal's word,
-        # not movement of any item: the fold skips it whole —
-        # it moves no item's state, names no desk into
-        # standing, and holds no worker in hand. Its line
-        # displaces no item's viewer line either: the moves
-        # read it from the events themselves, under the mode.
+        # not movement of any item: it moves no item's
+        # state, names no desk into standing, and holds no
+        # worker in hand. While the page read the feed, its
+        # fold skipped the kind whole; in the standing form
+        # (GR #2894) the page's items and workers are the
+        # served record's rows, and the direction stands
+        # only in the travelers' traffic, separated from
+        # the movements by the principal read — it travels
+        # under the mode, or it stands nowhere on the page.
         page = self._page()
+        self.assertIn("const isPrincipal = e =>", page)
         self.assertIn(
-            'if (normType(e.type) === "principal directed") continue;',
-            page)
-        self.assertIn("it folds into no item's", page)
+            'normType(e.type) === "principal directed" ||', page)
+        self.assertIn("function recordFromState(", page)
+        self.assertIn("function stateToFold(", page)
 
     def test_facepalm_events_fold_into_nothing(self):
         # A facepalm event (#1377, retired whole by #1566 —
         # its kind, its reader, and its carriage on the page
         # are gone) is the principal's act in the
-        # direction's sense, and the standing journal's
-        # record carries its past events still: the fold
-        # skips it whole — it moves no item's state, names
+        # direction's sense: it moves no item's state, names
         # no desk into standing, and holds no worker in
-        # hand. The skip is the record's reading rule, not
+        # hand. The skip stood in the page's fold while the
+        # page read the feed; in the standing form
+        # (GR #2894) the kind stands only in the travelers'
+        # principal read, beside the direction — it travels
+        # under the mode as part of its rendering, and
+        # folds into no item's state anywhere on the page.
+        # The separation is the record's reading rule, not
         # a standing part of the chain.
         page = self._page()
         self.assertIn(
-            'if (normType(e.type) === "principal facepalm") continue;',
-            page)
-        self.assertIn("it folds into no item's state, no", page)
+            'normType(e.type) === "principal facepalm";', page)
+        self.assertIn("const isPrincipal = e =>", page)
+        self.assertIn("function recordFromState(", page)
 
     def test_direction_is_never_collected_into_a_list(self):
         # Direction stands nowhere as a list (§6.3, #1207):
@@ -72,11 +81,12 @@ class SignalingDemoDirectionTests(SignalingPageFixture):
         # The triggers view (§6.6; #1173): the census table
         # stands in the page in census order — every named
         # trigger in the chain, the three webhook rows
-        # first — and the fold reads the journal's
-        # `trigger.fired` events (the type normalized:
-        # "trigger fired") beside the payload evidence the
-        # census names. The census itself stands in
-        # design/signal.md and on #1173's face.
+        # first — and the firing read takes the served
+        # triggers member's fired rows beside the webhook
+        # and reported evidence the census names, as the
+        # layer states them (GR #2894: the page derives no
+        # evidence from events). The census itself stands
+        # in design/signal.md and on #1173's face.
         page = self._page()
         self.assertIn("const TRIGGERS = [", page)
         keys = ["webhook", "queue-poller", "runtime-poller",
@@ -98,9 +108,10 @@ class SignalingDemoDirectionTests(SignalingPageFixture):
                      "WhatDwellsBelow"):
             self.assertIn(f'repo: "{repo}"', page)
             self.assertIn(f"GitHub webhook — {repo}", page)
-        self.assertIn('normType(e.type) === "trigger fired"', page)
-        self.assertIn('e.ingress === "github-webhook"', page)
-        self.assertIn('e.provenance === "reported"', page)
+        self.assertIn("for (const f of ev.fired) {", page)
+        self.assertIn("ev.webhooks.has(row.repo)", page)
+        self.assertIn('row.key === "emit-route" && ev.reported != null',
+                      page)
         self.assertIn("function triggerFiring(", page)
         self.assertIn("function triggerSection(", page)
         self.assertNotIn("still being built", page)

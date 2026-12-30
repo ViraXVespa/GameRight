@@ -87,7 +87,7 @@ def build_signal_capture_review(
             "set": set_name, "build": build, "tree_head": sha,
             "head_source": head_source, "page": page_source,
             "captured_at": datetime.now(timezone.utc).isoformat(),
-            "feed_served_at": shot.get("feed_served_at"),
+            "served_at": shot.get("served_at"),
             "target": {"device_px": list(target),
                        "viewport_css_px": list(css), "dpr": dpr},
             "captures": rows}

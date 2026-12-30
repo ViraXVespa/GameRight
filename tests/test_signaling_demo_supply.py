@@ -17,7 +17,10 @@ class SignalingDemoSupplyTests(SignalingPageFixture):
         self.assertIn("for (const e of w.direct) {", page)
         self.assertIn('key: "job:" + (r.feeder_entry || r.job_id)',
                       page)
-        self.assertIn("gpuAlias", page)
+        # The GPU tenant resolves through the record's
+        # jobs map (GR #2894: the fold's alias read stands
+        # as the record read in the standing form).
+        self.assertIn("jobs.get(record.gpu.tenant)", page)
         self.assertIn("inum || null", page)
         # The prove tie's pattern reaches the page with
         # its non-digit class intact (the #1178 cure):
