@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: fixed
+
+The landing consumer's post-merge assignment leg prepares its merged checkout again (issue #2912): the preparation's re-stand is idempotent whole — the standing worktree's remove carries git's override for a locked registration (an interrupted add leaves it standing "initializing," which a single --force refused, so DepthDriver's and GameRight's legs refused at preparation every cycle), and a path still standing with no registration naming it (an orphan directory, a crashed act's leavings) is cleared as the preparation's own before the add instead of refusing it as "already exists." A push refusal's ground now carries the remote's problem lines whole, not only its last line, and the standing-landing sink event carries the assignment's ground beside its form, so a refused leg is legible from the leg's own records. Specimens stand for each form: the preparation run twice over one root, over an orphan directory, and over a locked registration; the push refusal's remote lines; the event's ground.

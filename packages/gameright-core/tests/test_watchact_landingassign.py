@@ -115,6 +115,12 @@ class ActAssignmentTests(unittest.TestCase):
         self.assertEqual(len(calls["records"]), 2)
         self.assertIn("assignment refused", calls["records"][1])
         self.assertIn("post-merge leg", calls["records"][1])
+        # And the sink event carries the ground beside
+        # the form (GR #2912): a refused leg is legible
+        # from the caller's records, not only the face.
+        self.assertEqual(
+            events[0]["assignment"]["ground"],
+            "the invocation refused: a problem")
 
     def test_no_root_stands_the_assignment_down_by_name(self):
         calls, board, record, merge, face, assign = _seams(
@@ -476,6 +482,146 @@ class MachineryIdentityTests(unittest.TestCase):
         configs = [call for call in run.calls
                    if "config" in call and "user.name" in call]
         self.assertEqual(configs[-1][-1], "Marty (Muse for Vira)")
+
+
+# -- the preparation's re-stand (GR #2912) --
+
+class PreparationRestandTests(unittest.TestCase):
+    """The merged checkout's preparation, run against
+    a scratch remote in the deployment's standing
+    shape: a standing clone under a checkout root,
+    the -merged worktree re-stood per act. The
+    re-stand is idempotent whole — over its own
+    standing worktree, over an orphan directory a
+    crashed act left at the path, and over a locked
+    registration an interrupted add left standing."""
+
+    REPO = "ViraXVespa/DepthDriver"
+    SLUG = "ViraXVespa-DepthDriver"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        base = Path(self.tmp.name)
+        self.remote = base / "remote.git"
+        subprocess.run(["git", "init", "--bare",
+                        str(self.remote)],
+                       capture_output=True, check=True)
+        seed = base / "seed"
+        subprocess.run(["git", "clone", str(self.remote),
+                        str(seed)],
+                       capture_output=True, check=True)
+        _git(seed, "config", "user.name", "Specimen")
+        _git(seed, "config", "user.email", "specimen@example")
+        _git(seed, "checkout", "-b", "main")
+        (seed / "tree.txt").write_text("one\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "the first tree")
+        _git(seed, "push", "origin", "main")
+        self.seed = seed
+        self.root = base / "checkouts"
+        self.root.mkdir()
+        subprocess.run(
+            ["git", "clone", str(self.remote),
+             str(self.root / self.SLUG)],
+            capture_output=True, check=True)
+        self.work = self.root / f"{self.SLUG}-merged"
+
+    def _tip(self):
+        proc = subprocess.run(
+            ["git", "--git-dir", str(self.remote),
+             "rev-parse", "main"],
+            capture_output=True, text=True)
+        return proc.stdout.strip()
+
+    def _advance(self):
+        _git(self.seed, "pull", "--ff-only", "origin", "main")
+        (self.seed / "tree.txt").write_text("two\n")
+        _git(self.seed, "add", "-A")
+        _git(self.seed, "commit", "-m", "the second tree")
+        _git(self.seed, "push", "origin", "main")
+        return self._tip()
+
+    def _head(self, path):
+        return _git(path, "rev-parse", "HEAD").stdout.strip()
+
+    def test_a_preparation_run_twice_stands_both_times(self):
+        first = landingassign.prepare_merged_checkout(
+            self.root, self.REPO, "main", self._tip())
+        self.assertEqual(first, self.work)
+        self.assertEqual(self._head(first), self._tip())
+        # The second act stands over the first's
+        # standing worktree, at the moved tree.
+        tip = self._advance()
+        second = landingassign.prepare_merged_checkout(
+            self.root, self.REPO, "main", tip)
+        self.assertEqual(self._head(second), tip)
+
+    def test_a_preparation_over_an_orphan_directory(self):
+        # A crashed act's leavings: the path stands as
+        # a plain directory, no registration naming it
+        # — the live DepthDriver state that refused
+        # every cycle as "already exists".
+        self.work.mkdir()
+        (self.work / "stale.txt").write_text("leavings\n")
+        stood = landingassign.prepare_merged_checkout(
+            self.root, self.REPO, "main", self._tip())
+        self.assertEqual(self._head(stood), self._tip())
+        self.assertFalse((self.work / "stale.txt").exists())
+
+    def test_a_preparation_over_a_locked_registration(self):
+        # An interrupted add's standing: the worktree
+        # registered and locked "initializing" — the
+        # live GameRight state a single --force
+        # refuses to remove.
+        stood = landingassign.prepare_merged_checkout(
+            self.root, self.REPO, "main", self._tip())
+        gitdir = (self.root / self.SLUG / ".git"
+                  / "worktrees" / self.work.name)
+        (gitdir / "locked").write_text("initializing\n")
+        listing = _git(self.root / self.SLUG, "worktree",
+                       "list", "--porcelain").stdout
+        self.assertIn("locked initializing", listing)
+        tip = self._advance()
+        restood = landingassign.prepare_merged_checkout(
+            self.root, self.REPO, "main", tip)
+        self.assertEqual(self._head(restood), tip)
+
+
+class PushGroundTests(unittest.TestCase):
+    """A push refusal's ground is the remote's whole
+    answer — its problem lines, not only its last
+    line (GR #2912): the tail alone ("failed to push
+    some refs") names nothing, and the leg's records
+    are where its desk reads."""
+
+    def test_the_push_refusal_carries_the_remote_lines(self):
+        def run(argv, *, cwd=None, timeout=600):
+            if "push" in argv:
+                return 1, (
+                    "remote: error: GH006: Protected "
+                    "branch update failed\n"
+                    " ! [remote rejected] HEAD -> main "
+                    "(protected branch hook declined)\n"
+                    "error: failed to push some refs to "
+                    "'https://github.com/x.git'")
+            if argv[0] != "git":
+                return 0, "assign: next-a.md -> 0.4.1-a.md\n"
+            if "rev-parse" in argv:
+                return 0, "abc123\n"
+            return 0, ""
+
+        with tempfile.TemporaryDirectory() as root:
+            outcome = landingassign.default_assign(
+                "ViraXVespa/WhatDwellsBelow", "main",
+                "abc123", checkout_root=root,
+                gameright="gameright", run=run)
+        self.assertEqual(outcome["form"], "refused")
+        self.assertEqual(outcome["assigned"], ["0.4.1-a.md"])
+        self.assertIn("GH006", outcome["ground"])
+        self.assertIn("remote rejected", outcome["ground"])
+        self.assertIn("failed to push some refs",
+                      outcome["ground"])
 
 
 if __name__ == "__main__":

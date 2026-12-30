@@ -52,6 +52,7 @@ does not stand refuses the push by name — the
 performance never borrows the host's credential
 for an act the configuration names as the App's.
 """
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -85,13 +86,32 @@ def _ground(out: str) -> str:
     return _tail(out)
 
 
+def _registered_worktree(clone, work, run) -> bool:
+    """Whether a worktree registration names
+    ``work``: the clone's own list, read in the act.
+    A read that refuses answers as registered — the
+    preparation's clearing hand never moves on a
+    ground it could not read."""
+    code, out = run(["git", "worktree", "list",
+                     "--porcelain"], cwd=clone)
+    if code:
+        return True
+    target = f"worktree {work}"
+    return any(line.strip() == target
+               for line in out.splitlines())
+
+
 def prepare_merged_checkout(root, repo: str, base_ref: str,
                             tree_sha: str, *, run=None,
                             credential=None) -> Path:
     """Stand a clean worktree of ``repo``'s merged
     tree at ``tree_sha`` under ``root``: the standing
     clone fetched fresh, the worktree re-stood at the
-    named tree. Raises with the ground on any step
+    named tree. The re-stand is idempotent whole: a
+    prior act's standing — a live registration, a
+    locked one, an orphan directory at the path —
+    is the preparation's own to clear, never a
+    refusal. Raises with the ground on any step
     the ground refuses.
 
     Where ``credential`` stands — the machinery
@@ -151,9 +171,29 @@ def prepare_merged_checkout(root, repo: str, base_ref: str,
             raise RuntimeError(
                 f"git fetch answered: {_tail(out)}")
     work = root / f"{slug}-merged"
-    run(["git", "worktree", "remove", "--force", str(work)],
-        cwd=clone)
+    # The re-stand, idempotent whole (GR #2912): a
+    # prior act's registration comes down however it
+    # stands — a locked registration (an interrupted
+    # add leaves it standing "initializing") refuses
+    # a single --force, so the remove carries git's
+    # own override for the locked case; prune clears
+    # the registrations whose trees are gone; and a
+    # path still standing with no registration naming
+    # it is a crashed act's leavings — an orphan
+    # directory — cleared here as the preparation's
+    # own, because left standing it refuses the add
+    # as "already exists" though no worktree stands
+    # there. A registered path is never cleared by
+    # this hand: the registration read is the guard.
+    run(["git", "worktree", "remove", "--force", "--force",
+         str(work)], cwd=clone)
     run(["git", "worktree", "prune"], cwd=clone)
+    if work.exists() and not _registered_worktree(
+            clone, work, run):
+        if work.is_dir() and not work.is_symlink():
+            shutil.rmtree(work)
+        else:
+            work.unlink()
     code, out = run(
         ["git", "worktree", "add", "--detach", str(work),
          tree_sha], cwd=clone)
@@ -245,7 +285,7 @@ def default_assign(repo: str, base_ref: str, tree_sha: str,
         return {"form": "refused",
                 "assigned": outcome["assigned"],
                 "ground": "the assignment commit's push "
-                          f"refused: {_tail(out)} — the "
+                          f"refused: {_ground(out)} — the "
                           "entries stand versionless on the "
                           "moved tree, the post-merge leg's "
                           "work"}
