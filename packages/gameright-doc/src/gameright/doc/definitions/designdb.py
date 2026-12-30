@@ -9,7 +9,7 @@ is imported by core.
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry, flag, read_form
+from gameright.core.registry import Arg, Command, Registry, flag, read_form, stand_down
 
 from ..designdb.schema import STATEMENT_KINDS
 
@@ -34,7 +34,10 @@ def register_designdb(registry: Registry) -> None:
                 Arg("source", help="The record the note came from (e.g. GameRight#2750)."),
                 Arg("author", help="The surface dispatching the note (e.g. the GameRight desk)."),
             ),
-            access=True,
+            access="write",
+            posture=stand_down(
+                "The design-note dispatch", "its statement-row writes"
+            ),
         )
     )
 
@@ -45,7 +48,11 @@ def register_designdb(registry: Registry) -> None:
             help="The crossing: stand a tree's design/ corpus up in the design database — every piece a row by the census's stratum rule, the fact pieces' records crossed whole as fact rows, their comment heads lifted to statement rows.",
             handler="gameright.doc.designdb:design_cross",
             args=(root_arg,),
-            access=True,
+            access="write",
+            posture=stand_down(
+                "The design crossing",
+                "its piece, fact and statement row writes",
+            ),
         )
     )
 
@@ -61,9 +68,9 @@ def register_designdb(registry: Registry) -> None:
             ),
             access=lambda a: not flag(a, "check"),
             posture=read_form(
-                (("check", False),),
-                "the render, unapplied",
-                specimens=({"check": True}, {}),
+                (("check", True),),
+                "the drift check, nothing written",
+                specimens=({}, {"check": True}),
             ),
         )
     )
