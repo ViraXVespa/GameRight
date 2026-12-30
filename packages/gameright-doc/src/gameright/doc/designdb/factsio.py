@@ -154,7 +154,12 @@ class _RenderDumper(yaml.SafeDumper):
     """The render's YAML form, matched to the corpus's standing
     shape: a list of scalars stands in flow form (``[a, b]``), as
     the hand-written files carry it and their readers expect;
-    anything deeper stands in block form."""
+    anything deeper stands in block form, its sequences indented
+    under their key — the block style the corpus's line readers
+    (the roadmap's above all) are written against."""
+
+    def increase_indent(self, flow=False, indentless=False):
+        return super().increase_indent(flow, False)
 
 
 def _render_sequence(dumper, data):
