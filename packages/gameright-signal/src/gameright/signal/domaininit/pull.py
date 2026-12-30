@@ -6,7 +6,7 @@ from ..domainwrite import (
 )
 from .corpus import (
     COMMENTS_ENDPOINT, CorpusFetcher, ENDPOINTS, ISSUES_ENDPOINT,
-    OPEN_SET_ENDPOINT,
+    OPEN_SET_ENDPOINT, PULL_COMMITS_ENDPOINT, SUB_ISSUES_ENDPOINT,
 )
 
 
@@ -190,6 +190,219 @@ def pull_undated(repo: str, fetcher: CorpusFetcher,
         else:
             records.append(record)
     return {"issues": records, "requests": requests,
+            "absent": absent}
+
+
+def read_standing_relations(db, repo: str) -> dict[int, int]:
+    """The standing parentage (GR #2870): each child
+    number the layer parents, against its parent's
+    number — read off the issues table's own
+    ``parent_id``, resolved to numbers in the same
+    repo. This is the relations leg's table side: the
+    standings the board's read is reconciled against.
+    A child whose parent row stands in another repo
+    (the handler's cross-repo form) resolves through
+    that row's own number; parentage is a relation
+    between numbers here, as the board states it."""
+    owner, _, name = repo.partition("/")
+    rows = db.execute(
+        "SELECT i.number, p.number FROM issues i"
+        " JOIN repositories r ON r.id = i.repository_id"
+        " JOIN issues p ON p.id = i.parent_id"
+        " WHERE r.owner = %s AND r.name = %s",
+        (owner, name)).fetchall()
+    return {int(child): int(parent) for child, parent in rows}
+
+
+def pull_board_relations(db, repo: str, fetcher: CorpusFetcher,
+                         board_open: list[dict]) -> dict:
+    """The board's parentage, read at its source (GR
+    #2870): for each candidate parent, the sub-issue
+    list read whole — each page a request in the act's
+    own record, as every pull records its pages. The
+    candidates are read off the two standings, never
+    guessed: the board-open records whose own summary
+    states children stand on the board, and the
+    parents the layer already stands — the second set
+    is what lets the leg see a removal, whose parent
+    may stand closed or childless on the board by the
+    time the leg reads. A standing parent the board's
+    open set does not carry is re-read by number in
+    the undated heal's read form, so a parent the
+    platform states absent is named, not silently
+    dropped from the read. Returns the board's
+    relations as child number against parent number,
+    the requests issued, and the absent parents."""
+    standing = read_standing_relations(db, repo)
+    candidates: set[int] = set(standing.values())
+    for item in board_open:
+        summary = item.get("sub_issues_summary") or {}
+        if int(summary.get("total") or 0) > 0:
+            candidates.add(int(item["number"]))
+    open_numbers = {int(item["number"]) for item in board_open}
+    open_records = {int(item["number"]): item for item in board_open}
+    requests: list[dict] = []
+    relations: dict[int, int] = {}
+    records: dict[int, dict] = {}
+    absent: list[int] = []
+    for parent in sorted(candidates):
+        if parent in open_records:
+            records[parent] = open_records[parent]
+        elif parent in standing.values():
+            record = fetcher.fetch_issue(repo, parent)
+            requests.append({
+                "endpoint": f"repos/{repo}/issues/{parent}",
+                "page": 1,
+                "items": 1 if record is not None else 0})
+            if record is None:
+                absent.append(parent)
+                continue
+            records[parent] = record
+        endpoint = SUB_ISSUES_ENDPOINT.format(repo=repo, number=parent)
+        pages = fetcher.fetch_sub_issues(repo, parent)
+        if pages is None:
+            absent.append(parent)
+            continue
+        for number, page in enumerate(pages, start=1):
+            requests.append({"endpoint": endpoint, "page": number,
+                             "items": len(page)})
+            for child in page:
+                relations[int(child["number"])] = parent
+                records[int(child["number"])] = child
+    # The removal direction's records: a standing child
+    # of a read parent that the board's read does not
+    # carry is a removal candidate, and its clearing
+    # delivery — like every delivery — carries the
+    # child's own record, so the leg re-reads it by
+    # number here, in the heal's read form. A child the
+    # board still carries needs no second read: its
+    # record stands in the parent's list above.
+    for child, parent in sorted(standing.items()):
+        if parent not in candidates or child in records:
+            continue
+        if relations.get(child) == parent:
+            continue
+        record = fetcher.fetch_issue(repo, child)
+        requests.append({
+            "endpoint": f"repos/{repo}/issues/{child}",
+            "page": 1, "items": 1 if record is not None else 0})
+        if record is not None:
+            records[child] = record
+    return {"relations": relations, "requests": requests,
+            "absent": sorted(set(absent)),
+            "parents_read": sorted(candidates),
+            "records": records}
+
+
+def read_divergent_relations(db, repo: str,
+                             board_relations: dict[int, int],
+                             parents_read: list[int]) -> list[int]:
+    """The relations read (GR #2870): the child numbers
+    whose standing parentage the board's read
+    contradicts, in either direction — a child the
+    board parents whose row stands parentless or
+    parented elsewhere (its relation's delivery was
+    the refused one), and a child the layer parents
+    under a parent the leg read whose board children
+    do not carry it (the relation stands removed on
+    the board, its clearing delivery the refused
+    one). Only parents the leg read ground the second
+    direction: a standing parent outside the read
+    states nothing either way. The read is the leg's
+    verdict as well as its eligibility: run again
+    after the landing, against the same board read,
+    it names what still stands divergent."""
+    standing = read_standing_relations(db, repo)
+    divergent: set[int] = set()
+    for child, parent in board_relations.items():
+        if standing.get(child) != parent:
+            divergent.add(child)
+    read_set = set(parents_read)
+    for child, parent in standing.items():
+        if parent in read_set and board_relations.get(child) != parent:
+            divergent.add(child)
+    return sorted(divergent)
+
+
+def read_entryless_landings(db, repo: str) -> dict:
+    """The landing leg's eligibility (GR #2869): the
+    merged pull requests standing with no verification
+    entry at all — the landings whose card-to-PR link
+    no delivery wrote. The set is bounded by the
+    layer's own era: a pull request merged before the
+    repo's first standing entry entered predates the
+    link's machinery, and its entry-less standing is
+    the record's true state, not a loss the leg may
+    rewrite — so eligibility opens at the earliest
+    standing entry's ``entered_at`` and names every
+    merged, entry-less pull request at or after it.
+    Where no entry stands in the repo at all the era
+    has not opened and the leg asks nothing. Read off
+    the tables, as every leg's eligibility is."""
+    owner, _, name = repo.partition("/")
+    repo_row = db.execute(
+        "SELECT id FROM repositories WHERE owner = %s AND name = %s",
+        (owner, name)).fetchone()
+    if repo_row is None:
+        return {"era_open": False, "numbers": []}
+    repo_id = int(repo_row[0])
+    era = db.execute(
+        "SELECT min(v.entered_at) FROM issue_verifications v"
+        " JOIN pull_requests p ON p.id = v.pull_request_id"
+        " WHERE p.repository_id = %s", (repo_id,)).fetchone()
+    if era is None or era[0] is None:
+        return {"era_open": False, "numbers": []}
+    rows = db.execute(
+        "SELECT p.number FROM pull_requests p"
+        " WHERE p.repository_id = %s AND p.merged_at IS NOT NULL"
+        " AND p.merged_at >= %s"
+        " AND NOT EXISTS (SELECT 1 FROM issue_verifications v"
+        " WHERE v.pull_request_id = p.id)"
+        " ORDER BY p.number", (repo_id, era[0])).fetchall()
+    return {"era_open": True,
+            "numbers": [int(row[0]) for row in rows]}
+
+
+def pull_entryless_landings(repo: str, fetcher: CorpusFetcher,
+                            numbers: list[int]) -> dict:
+    """The landing leg's pull (GR #2869): each eligible
+    pull request re-read from the platform — its own
+    record by number (pull requests stand in the
+    issues endpoint, the record carrying the body the
+    merge delivery read and the merge commit's sha),
+    and its commits whole, paged and counted like
+    every pull — the two reads the standing link is
+    derived from: the body's naming lines, and the
+    batch form's naming in its commits. A number the
+    platform positively states absent is named in
+    ``absent`` and lands nothing, under the standing
+    rule."""
+    requests: list[dict] = []
+    landings: list[dict] = []
+    absent: list[int] = []
+    for number in numbers:
+        record = fetcher.fetch_issue(repo, number)
+        requests.append({
+            "endpoint": f"repos/{repo}/issues/{number}",
+            "page": 1, "items": 1 if record is not None else 0})
+        if record is None:
+            absent.append(number)
+            continue
+        endpoint = PULL_COMMITS_ENDPOINT.format(
+            repo=repo, number=number)
+        pages = fetcher.fetch_pull_commits(repo, number)
+        commits: list[dict] = []
+        if pages is None:
+            absent.append(number)
+            continue
+        for page_number, page in enumerate(pages, start=1):
+            requests.append({"endpoint": endpoint,
+                             "page": page_number,
+                             "items": len(page)})
+            commits.extend(page)
+        landings.append({"number": number, "record": record,
+                         "commits": commits})
+    return {"landings": landings, "requests": requests,
             "absent": absent}
 
 

@@ -25,6 +25,28 @@ COMMENTS_ENDPOINT = "repos/{repo}/issues/comments?per_page=100"
 OPEN_SET_ENDPOINT = "repos/{repo}/issues?state=open&per_page=100"
 
 
+#: The sub-issue list endpoint (GR #2870): the
+#: relations leg's read — a parent's children as the
+#: board stands them, paged like every corpus read.
+#: The board is the only carrier of the relation; a
+#: delivery of it can be refused and never
+#: redelivered, so the standing parentage is read
+#: here, never inferred from the layer's own rows.
+SUB_ISSUES_ENDPOINT = (
+    "repos/{repo}/issues/{number}/sub_issues?per_page=100")
+
+
+#: The pull-request commit list endpoint (GR #2869):
+#: the landing leg's read — a merged pull request's
+#: commits as the board stands them, paged like
+#: every corpus read. The batch form names its cards
+#: in its commits; the merge delivery reads only the
+#: body's naming lines, so the standing link for a
+#: batch is read here, from the commits themselves.
+PULL_COMMITS_ENDPOINT = (
+    "repos/{repo}/pulls/{number}/commits?per_page=100")
+
+
 ENDPOINTS = (ISSUES_ENDPOINT, COMMENTS_ENDPOINT)
 
 
@@ -70,6 +92,33 @@ class CorpusFetcher(Protocol):
         no record (a hard deletion — the heal counts
         it and lands nothing, as the gap form counts
         a comment whose issue stands outside it)."""
+        ...
+
+    def fetch_sub_issues(self, repo: str,
+                         number: int) -> list[list[dict]] | None:
+        """One parent's children as the board stands
+        them (GR #2870): the relations leg's read —
+        the endpoint's pages of child records, or
+        None where the platform positively states the
+        number carries no record at all. The relation
+        stands nowhere else: a refused delivery of it
+        is never redelivered, so this read is the only
+        ground the standing parentage can be
+        reconciled against."""
+        ...
+
+    def fetch_pull_commits(self, repo: str,
+                           number: int) -> list[list[dict]] | None:
+        """One pull request's commits as the board
+        stands them (GR #2869): the landing leg's
+        read — the endpoint's pages of commit records,
+        each commit's message among its facts, or None
+        where the platform positively states the
+        number carries no record at all. The batch
+        form names its cards in these commits; the
+        merge delivery read only the body's naming
+        lines, so this read is the ground the standing
+        card-to-PR link is reconciled against."""
         ...
 
     def rate_remaining(self) -> int | None:
