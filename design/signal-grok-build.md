@@ -78,7 +78,8 @@ says ViraXVespa; the token's acts say the integration.
    `surfaces` table.
 3. Read `AGENTS.md`, classify by shape (Cloud), and
    take `protocol/surface-cloud.md`; the outside-
-   ingress walk (`docs/signal-grok-self-setup.md`)
+   ingress walk in Build's own form
+   (`docs/signal-grok-build-setup.md`, GR #2744)
    carries the reporting half.
 4. The setup's proof act: a `signal observe` started
    observation under its own name, read back from the
