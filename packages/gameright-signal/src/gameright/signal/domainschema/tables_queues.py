@@ -54,6 +54,17 @@ _TABLES_PART_2 = (
         # the corpus's declared table judges the
         # name, as it judges the role's. Stock
         # carries no routing, as it carries no job.
+        # The row also carries the holding worker's
+        # name (GR #2790): the binding records it at
+        # the take, whether or not the holder's Job
+        # stands to be linked in the act — at a first
+        # dispatch it does not yet, the emission's own
+        # ingestion opens it, and a take whose link
+        # never stood would otherwise stand beyond
+        # every reap, both reaps keying on the Job.
+        # The cycle reads the finish from the named
+        # worker where no link stands. Stock carries
+        # no worker, as it carries no job.
         "name": "worktree_queue",
         "columns": (
             ("id", _IDENTITY),
@@ -63,6 +74,7 @@ _TABLES_PART_2 = (
             ("preparation", "TEXT NOT NULL DEFAULT ''"),
             ("state", "TEXT NOT NULL DEFAULT 'prepped'"),
             ("job_id", "BIGINT"),
+            ("worker", "TEXT NOT NULL DEFAULT ''"),
             ("prepped_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
             ("taken_at", "TIMESTAMPTZ"),
             ("ready", "SMALLINT NOT NULL DEFAULT 0"),
