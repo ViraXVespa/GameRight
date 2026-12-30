@@ -14,7 +14,7 @@ def _register_9(registry: Registry) -> None:
             Arg("instances", kind="flag", help="The per-instance rows in place of the surface aggregate."),
             Arg("dsn", help="The Postgres DSN of the domain layer; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
             Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ),
+        ), access="read",
     ))
 
 
