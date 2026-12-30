@@ -32,8 +32,11 @@ This repo's face, stated in the pattern's four terms:
 - **Forward carrier** — DepthDriver's hooks advance this repo:
   DepthDriver's `tools/coupling.py advance`, run by its
   `.githooks` on its pulls, fast-forwards this checkout to
-  GameRight main, and refreshes DepthDriver's consuming venv
-  (editable installs of this tree) when the tree moved.
+  GameRight main. No refresh follows the move: consumption is
+  the path form (GR #2924) — DepthDriver consumes this tree by
+  the path set its own declarations derive, read at invocation,
+  so a tree that moved is consumed moved, with no consuming
+  venv and no editable install standing between.
 - **Reverse carrier** — this repo's hooks: `.githooks/post-merge`
   and `.githooks/post-checkout` run this repo's
   `tools/coupling.py advance`, fast-forwarding the coupled

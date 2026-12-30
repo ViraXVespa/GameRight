@@ -15,6 +15,7 @@ environment this suite itself runs in, against the
 checkout at the repo root.
 """
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -343,6 +344,83 @@ class LiveReadBackTests(unittest.TestCase):
 
         version, _source = setupinstall.expected_version(ROOT, None)
         self.assertEqual(version, __version__)
+
+
+class PathFormCheckTests(unittest.TestCase):
+    """GR #2924: where no distribution is installed and a
+    coupled tree stands, the check's subject is the path
+    form — the tree's declared version and a registry leg
+    over the path-composed load. The absent-install FAIL
+    stands only where neither form stands."""
+
+    def setUp(self):
+        self._versions = setupinstall._installed_versions
+        self._locations = setupinstall._installed_locations
+        self._tree = setupinstall._coupled_tree
+        self._head = setupinstall._tree_head
+        self._exercise = setupinstall._load_exercise
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "tree"
+        (self.root / "packages").mkdir(parents=True)
+        (self.root / "pyproject.toml").write_text(
+            '[project]\nname = "gameright"\nversion = "9.9.9"\n'
+            'dependencies = ["gameright-core"]\n',
+            encoding="utf-8",
+        )
+        core = self.root / "packages" / "gameright-core"
+        core.mkdir()
+        (core / "pyproject.toml").write_text(
+            '[project]\nname = "gameright-core"\nversion = "9.9.9"\n',
+            encoding="utf-8",
+        )
+        # The version leg's read: the checkout's core __init__.
+        init = core / "src" / "gameright" / "core" / "__init__.py"
+        init.parent.mkdir(parents=True)
+        init.write_text('__version__ = "9.9.9"\n', encoding="utf-8")
+        setupinstall._installed_versions = lambda: {
+            name: None for name in setupinstall.suite_dists()
+        }
+        # The path form's premise: no distribution stands
+        # installed, so the census plants empty — the registry
+        # leg then judges the load alone.
+        setupinstall._installed_locations = lambda: {}
+
+    def tearDown(self):
+        setupinstall._installed_versions = self._versions
+        setupinstall._installed_locations = self._locations
+        setupinstall._coupled_tree = self._tree
+        setupinstall._tree_head = self._head
+        setupinstall._load_exercise = self._exercise
+        self.tmp.cleanup()
+
+    def test_the_path_form_is_the_subject_where_a_tree_stands(self):
+        setupinstall._coupled_tree = lambda: self.root
+        setupinstall._tree_head = lambda root: "a" * 40
+        setupinstall._load_exercise = lambda: (270, None)
+        found = setupinstall.build_install_check(Path("."))
+        self.assertEqual(found.status, "PASS")
+        self.assertEqual(found.fields["form"], "path")
+        self.assertEqual(found.fields["expected"], "9.9.9")
+        self.assertEqual(found.fields["head"], "a" * 40)
+        text = "\n".join(found.lines)
+        self.assertIn("path form", text)
+        self.assertIn(str(self.root), text)
+
+    def test_a_registry_refusal_still_refuses_the_path_form(self):
+        setupinstall._coupled_tree = lambda: self.root
+        setupinstall._tree_head = lambda root: "a" * 40
+        setupinstall._load_exercise = lambda: (
+            0,
+            "duplicate command definition: fake.thing",
+        )
+        found = setupinstall.build_install_check(Path("."))
+        self.assertEqual(found.status, "FAIL")
+
+    def test_no_install_and_no_tree_is_the_absent_fail(self):
+        setupinstall._coupled_tree = lambda: None
+        found = setupinstall.build_install_check(Path("."))
+        self.assertEqual(found.status, "FAIL")
+        self.assertNotIn("form", found.fields)
 
 
 if __name__ == "__main__":
