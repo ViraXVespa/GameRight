@@ -73,6 +73,28 @@ host, reading the client secret from
 in `<deployment>/gameright-signal-app.json` (mode 0600).
 The client secret never enters the layer.
 
+**The serve provisions the secret to the surfaces**
+(GR #2464; the Author's ruling, 2026-12-29: the
+secret's supply is an automatic part of any surface
+install — no step of hers, no manual supply leg). The
+secret never ships in the package and never travels a
+chat, a record, or her hand. The serve — whose
+deployment already holds the serve-side copy above —
+answers `POST /surfaces/credential-bundle` to a
+verified `github-device` presentation with the App's
+credential bundle, its client ID and client secret,
+over the signed channel the presentation just proved.
+The bundle answers the presenting instance alone: the
+route takes no key, so a bundle for another instance
+is not a request it can be given; an unverified
+presentation receives nothing, a revoked row's
+presentation verifies nothing and so provisions
+nothing, and a verified `cloud-oidc` instance is
+refused in plain words — it holds no store and no
+refresh for a secret to sustain. Where the bundle
+stands in the surface's own store and what the
+refresh does with it stand under Setup and enrolment.
+
 ## Setup and enrolment
 
 `gameright signal surface-setup --surface <key>
@@ -86,6 +108,31 @@ Setup prints only the verifier's SHA-256 hash. Nothing
 in setup waits on a second act: setup is complete when
 it prints, and enrolment completes at the surface's
 first verified presentation.
+
+Setup's closing act draws the **credential bundle**
+(GR #2464): under its fresh sign-in — and, in the
+helper flow, after its self-declaration, which stands
+the row the receipt's presentation verifies against —
+setup presents to the serve's bundle route and writes
+the App's client secret into its configuration as the
+`client_secret` field, through the store's standing
+atomic write. The receipt is part of the install, not
+a step after it: no person supplies anything, and a
+serve that refuses the bundle fails the setup loudly,
+because a store left unprovisioned is a sign-in that
+dies at its first refresh. A configuration already
+carrying the secret is not re-provisioned — the
+receipt fetches nothing and writes nothing — and a
+re-declaration of the configuration carries the secret
+while the App stands unchanged, dropping it with the
+credential record where the client ID changes. The
+refresh grant sends the secret when it stands in the
+configuration and its old form when it does not;
+GitHub's endpoint refuses this App's refresh without
+it, which is the refusal that killed every enrolment
+at its first refresh before the bundle stood (the
+diagnosis stands on GR #2464's face). The device flow
+itself is secretless by design and is untouched.
 
 **Enrolment completes at first verified presentation**
 (the Author's ruling, 2026-12-28 01:03 CST: "Rule it —
