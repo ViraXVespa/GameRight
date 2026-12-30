@@ -127,7 +127,7 @@ class SignalingFit37Tests(SignalingFitFixture):
                                    timeout=15000)
             page.wait_for_timeout(700)
             page.click("#settingsbtn")
-            page.click("#inactivedeskswitch")
+            page.click("#inactiveswitch")
             page.wait_for_timeout(700)
             nodes = page.evaluate("""() => [...document
               .querySelectorAll('#tree [data-node]')].map(g =>

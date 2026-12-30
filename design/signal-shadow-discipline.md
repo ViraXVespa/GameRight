@@ -110,11 +110,14 @@ bar's Desks figure counts the standing set (the open
 rows of kind `desk`), and the scene's desk tier keys
 from the same rows. A desk's **activity** is a read
 over that record, never a second standing: a desk is
-active when it has a worker in hand (an open seat
-placed under it, its own root row not counting) or
-movement under its name within the layer's stale age
-of the document's head. The page's default view draws
-active desks only; the full set stands behind the
-settings surface's switch (Show inactive desks),
-hidden, not deleted, and reachable on the Author's
-ask.
+active with work in hand (an open worker under it, or
+an open item it holds), or with its last movement
+inside the layer's stale age — the quiet age the page
+already reads. The default picture draws active desks
+only: an inactive desk stands down out of the scene —
+hidden, not finished — while the bar's figures and
+the panels read the record whole either way, and the
+settings surface's Inactive desks switch reveals the
+whole set. That drawing form landed with the page's
+layout course (GR #2767), consuming the reconciled
+set this section states as its population.
