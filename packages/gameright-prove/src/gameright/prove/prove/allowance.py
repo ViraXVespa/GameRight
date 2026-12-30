@@ -162,7 +162,13 @@ def catalogs(ctx) -> tuple[str, dict]:
 
 def conditional_deps(ctx) -> tuple[str, dict]:
     if bool(getattr(ctx.args, "exercise", False)):
-        return _emit(ctx, exercise_conditional_deps(_root(ctx)))
+        raw = str(getattr(ctx.args, "sets", "") or "").strip()
+        only = (
+            [name.strip() for name in raw.split(",") if name.strip()]
+            if raw
+            else None
+        )
+        return _emit(ctx, exercise_conditional_deps(_root(ctx), only=only))
     return _emit(ctx, conditional_deps_check(_root(ctx)))
 
 

@@ -2,13 +2,32 @@ from __future__ import annotations
 from .derive import Derivation
 
 
+def _ground_line() -> str:
+    """The ground line the roadmap check names its verdict on
+    (design/prove.md: every check names its ground — a stated
+    expectation against a stated source): the source as
+    stored in design/roadmap.yaml and the files standing in
+    the checkout. No board stands in the check (#2843): the
+    board-derived state is computed by the generation
+    actions and the landing regeneration, never by a check."""
+    return (
+        "ground: the tree — the source as stored in "
+        "design/roadmap.yaml and the files standing in the "
+        "checkout; the check reads no board"
+    )
+
+
 def _derivation_line(d: Derivation, cited: int) -> str | None:
     """The provenance line a generation surface prints about the
     state it just rendered: that the board was read (and where
     it disagrees with the stored fallback), or that it could not
     be and the state shown is source-state, UNMEASURED. None
     when the roadmap cites nothing — there is nothing to derive
-    and nothing to confess."""
+    and nothing to confess. The check's grounded sitting names
+    its ground instead: there is no derivation in the check
+    to confess the absence of."""
+    if d.grounded:
+        return _ground_line()
     if not cited:
         return None
     if d.live:

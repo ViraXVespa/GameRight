@@ -105,6 +105,11 @@ RENDER_COMMANDS = {
     # Under a stood-down gate (issue #1943) the render form
     # reports that growth as a measurement instead: the gate's
     # configuration, not the render, decides what refuses.
+    # And the verify read in its scoped (change) form
+    # adjudicates a raise-alone refusal as measurement on its
+    # own face (issue #2841): the render still refuses, the
+    # read — not a landing — reports the growth and stands
+    # the surface as committed.
     "baselines": ("prove", "baselines", "--save", "--landing-with", "HEAD", "--render"),
 }
 

@@ -28,6 +28,7 @@ def _claimed_size_map(
     anchor_records: dict[str, dict] | None = None,
     *,
     rise_covered=None,
+    chain_records: dict[str, dict] | None = None,
 ) -> tuple[dict[str, int], list[str]]:
     """({name: bytes}, problems) — the base's recorded sizes
     for one record kind (files, or the component tier's
@@ -42,7 +43,14 @@ def _claimed_size_map(
     the change's merge base, issue #1243), the scoped rule
     (_claimed_entry_problems) judges instead: the claim is
     taxed for its own moves, not for the base's declared
-    movement after the merge base.
+    movement after the merge base. chain_records, where
+    they stand, are the tree's standing history for this
+    kind — every record that states an entry, its chained
+    records and its standing claims alike, gathered as
+    one raises list per entry: the scoped rule reads them
+    beside the claim, so a record a banking landing wrote
+    after the claim was written does not read as the
+    claim's removal (issue #2840).
 
     rise_covered, when given, is the component tier's
     claims-coverage predicate (issue #2026) —
@@ -94,6 +102,7 @@ def _claimed_size_map(
                 _recorded_size(anchor_record),
                 anchor_record,
                 rise_covered=excused,
+                chain_record=(chain_records or {}).get(name),
             )
         if entry_problems:
             problems += entry_problems

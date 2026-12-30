@@ -150,6 +150,41 @@ class VerifyTests(unittest.TestCase):
         worktrees = git(tree.work, "worktree", "list", "--porcelain").stdout
         self.assertEqual(worktrees.count("worktree "), 1)
 
+    def test_a_change_read_measures_a_raise_alone_refusal(self):
+        # Issue #2841: the baselines witness in the scoped
+        # (change) form — the measured file grows beyond its
+        # record with no claim under it, so the derivation
+        # refuses on the raise alone. In a change read that
+        # growth is measurement for the weekly consolidation
+        # act, not the head's failure: the read stands PASS,
+        # names the surface measured, and writes nothing.
+        # The unscoped read of the same tree keeps today's
+        # form — it stands in the tree's own course, not a
+        # change's, and the refusal fails it in its own words.
+        try:
+            from gameright.prove import baselinerecords  # noqa: F401
+        except ImportError:
+            self.skipTest("prove toolset not installed in this environment")
+        tree = baselines_tree()
+        self._trees.append(tree)
+        (tree.work / "src" / "big.py").write_text(
+            "# " + "x" * 257 + "\n", encoding="utf-8", newline="\n"
+        )
+        commit_all(tree.work, "Grow beyond the record, unclaimed")
+        found = verify_generated(tree.work, changed=["src/big.py"])
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["stale"], "")
+        report = "\n".join(found.lines)
+        self.assertIn("measured: the baselines surface", report)
+        self.assertIn("src/big.py", report)
+        self.assertEqual(git(tree.work, "status", "--porcelain").stdout, "")
+        worktrees = git(tree.work, "worktree", "list", "--porcelain").stdout
+        self.assertEqual(worktrees.count("worktree "), 1)
+        unscoped = verify_generated(tree.work)
+        self.assertEqual(unscoped.status, "FAIL", unscoped.lines)
+        self.assertEqual(unscoped.fields["error"], "render-failed")
+        self.assertEqual(unscoped.fields["surface"], "baselines")
+
     def test_a_stale_tree_input_surface_fails_by_name(self):
         # The baselines witness: shrink the measured file
         # below its cap and commit the change without

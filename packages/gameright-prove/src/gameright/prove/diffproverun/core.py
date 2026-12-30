@@ -128,9 +128,12 @@ class _ProveDiffRun(_ProveDiffRunStage1, _ProveDiffRunStage2, _ProveDiffRunStage
     `change-base` declaration: the selected baseline checks
     judge the change set against the baselines as they stand
     at the ref, the working baseline files read only as
-    claims, stale reported and never taxed — the judgement
-    a pull request's own checks run, where the baselines
-    themselves bank at landing.
+    claims — the judgement a pull request's own checks run.
+    In that form the movement is measurement, never the
+    head's failure (issue #2841): the baselines bank in the
+    weekly consolidation act, and the checks fail a change
+    only on the claims' form, the problems in the records
+    the change itself carries.
 
     A size check whose ruleset entry declares `gate: off`
     (issue #1751) still runs when selected and reports in

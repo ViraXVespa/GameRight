@@ -82,6 +82,10 @@ is named in the setup report as declared-but-not-
 provisioned, on the record, never silently dropped.
 """
 from __future__ import annotations
+from .change import (  # noqa: F401
+    ChangeProvisioning,
+    read_change_provisioning,
+)
 from .install import provisioning_steps  # noqa: F401
 from .read import (
     APT_RECIPES,  # noqa: F401

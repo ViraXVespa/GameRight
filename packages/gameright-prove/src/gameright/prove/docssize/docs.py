@@ -107,6 +107,7 @@ def docs_size(
     baseline_base: str | None = None,
     landing_with: str | None = None,
     change_base: str | None = None,
+    whole_tree_save: bool = False,
 ) -> Found:
     """List docs at or over the size limit, largest first (a sweep).
 
@@ -163,20 +164,32 @@ def docs_size(
     conflict to resolve by hand. Growth beyond every claim
     is refused under the same never-up discipline.
 
+    Without `landing_with`, a save from a change's own tree
+    is scoped, as in file-cap (issue #2841): judged against
+    the union of the claims standing in that change, minting
+    only what the union does not cover; the whole-tree save
+    stands only on the baselines report's save route, the
+    weekly consolidation act's chartered invocation.
+
     With `change_base` naming a git ref, the judgement is a
     change judgement instead (issue #873): the change is
     judged against the baseline as it stands at that ref —
     the base's baselines — with the working file read only
     as claims (an upward claim applies where its raise
     records chain from the base value to the claimed value).
-    New and grown debt against that anchor fails, as the
-    change's own; stale is reported and never taxed, because
-    it banks at landing, where the baseline is re-derived
-    from the landed tree. The change form joins no save, no
-    --baseline-base and no disabled baseline, and the flat
-    sweep carries no baseline for it to anchor on."""
+    The movement against that anchor — new, grown and
+    stale alike — is measurement, never the head's failure
+    (issue #2841, GR #2675's design): the movement lines are
+    the weekly consolidation act's working list, claims are
+    that act's to write, and the chain's verdict is a
+    landing-act signal on main. The one failure the form
+    carries is the claims' form — the problems in the
+    records the change itself carries. The change form
+    joins no save, no --baseline-base and no disabled
+    baseline, and the flat sweep carries no baseline for it
+    to anchor on."""
     from ..docssizerun import _DocsSizeRun
-    return _DocsSizeRun(root, limit=limit, tiers=tiers, components=components, list_all=list_all, baseline=baseline, save_baseline=save_baseline, allow_raise=allow_raise, baseline_base=baseline_base, landing_with=landing_with, change_base=change_base).execute()
+    return _DocsSizeRun(root, limit=limit, tiers=tiers, components=components, list_all=list_all, baseline=baseline, save_baseline=save_baseline, allow_raise=allow_raise, baseline_base=baseline_base, landing_with=landing_with, change_base=change_base, whole_tree_save=whole_tree_save).execute()
 
 
 # The demo's --dupes minimum: a normalized sentence shorter than

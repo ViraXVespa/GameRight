@@ -1,5 +1,6 @@
 from __future__ import annotations
 from .. import baselinerecords
+from ..ruleset import prove_ruleset
 from ..filecap import (
     FILE_CAP_BASELINE,
     FILE_CAP_BYTES,
@@ -16,16 +17,19 @@ from ..filecap import (
     _dupe_baseline_fields,
     _dupe_baseline_lines,
     _dupe_split,
+    _landing_cap_payload,
     _load_cap_baseline,
     _missing_root,
     _raise_refusal_remedy,
     _rel,
+    _store_baseline,
     _typed_files,
     _write_cap_baseline,
     _write_cap_baseline_at_landing,
     band_floor,
     baseline_base_problems,
     change_baseline,
+    change_claims,
     code_roots,
     file_components,
     file_types,
@@ -39,6 +43,7 @@ class _FileCapRunStage3:
     def _stage3(self) -> bool:
         if self.save_baseline:
             self.defect: list[str] = []
+            self.scoped_save = False
             if self.landing_with is not None:
                 self.claims, self.problem = landing_claims(
                     self.root, self.save_baseline, self.landing_with
@@ -64,7 +69,12 @@ class _FileCapRunStage3:
                         None if self.sliced else self.component_members
                     ),
                 )
-            else:
+            elif self.whole_tree_save:
+                # The whole-tree form, standing only where
+                # the weekly consolidation act's charter
+                # invokes it — the baselines report's save
+                # route carries this flag (issue #2841); a
+                # save from a change's own tree never does.
                 self.refused = _write_cap_baseline(
                     self.root, self.save_baseline, self.over_map, self.dupe_map,
                     allowance=self.allow_raise,
@@ -74,6 +84,79 @@ class _FileCapRunStage3:
                         None if self.sliced else self.component_members
                     ),
                 )
+            else:
+                # The scoped save (issue #2841): a save from a
+                # change's own tree judges against the union
+                # of the claims standing in that change, in
+                # the derivation's form — it mints only what
+                # the union does not cover, never the whole
+                # tree's growth under this change's pair. The
+                # whole-tree form stands only where the
+                # weekly consolidation act's charter invokes
+                # it (the baselines report's save). Where no
+                # claim stands anywhere the save is an
+                # introduction and the plain writer judges it.
+                _rules, _rules_problem = prove_ruleset(self.root)
+                _ref = (
+                    _rules.get("file-cap", {}).get("change_base")
+                    if _rules
+                    else None
+                )
+                self.claims, self.problem = change_claims(
+                    self.root, self.save_baseline, _ref
+                )
+                if self.problem:
+                    self.result = Found(
+                        lines=[self.header] + self.lines + [self.problem],
+                        status="FAIL",
+                        fields={
+                            **self.fields,
+                            "error": "change-claims-unreadable",
+                            "baseline": self.save_baseline,
+                        },
+                    )
+                    return True
+                self.scoped_save = self.claims is not None
+                if self.claims is None:
+                    self.refused = _write_cap_baseline(
+                        self.root, self.save_baseline, self.over_map, self.dupe_map,
+                        allowance=self.allow_raise,
+                        components=None if self.sliced else self.component_totals,
+                        measured=self.sized,
+                        component_members=(
+                            None if self.sliced else self.component_members
+                        ),
+                    )
+                else:
+                    # The derivation's computation with the
+                    # in-branch store: the payload is judged
+                    # against the union, and the store writes
+                    # it as this change's claims — a branch
+                    # does not write chained records; chaining
+                    # stands at the landing.
+                    _payload, self.refused, self.defect = (
+                        _landing_cap_payload(
+                            self.save_baseline, self.claims,
+                            self.over_map, self.dupe_map,
+                            allowance=self.allow_raise,
+                            components=(
+                                None if self.sliced
+                                else self.component_totals
+                            ),
+                            measured=self.sized,
+                            component_members=(
+                                None if self.sliced
+                                else self.component_members
+                            ),
+                        )
+                    )
+                    if _payload is not None:
+                        try:
+                            _store_baseline(
+                                self.root, self.save_baseline, _payload
+                            )
+                        except ValueError as exc:
+                            self.refused = [str(exc)]
             if self.defect:
                 self.result = Found(
                     lines=[self.header] + self.lines + self.defect + ["Nothing was written."],
@@ -156,6 +239,53 @@ class _FileCapRunStage3:
                         "baselined": self.written,
                         "dupes_baselined": len(self.dupe_map),
                         "landing_with": self.landing_with,
+                    },
+                )
+                return True
+            if self.scoped_save:
+                if baselinerecords.records_stand(
+                    self.root, self.save_baseline
+                ):
+                    self.lines.append(
+                        f"baseline: claimed {self.written} standing "
+                        f"file(s) and {len(self.dupe_map)} duplicate "
+                        f"basename(s) for {self.save_baseline} — "
+                        "derived against the union of the claims "
+                        "standing in this change; the claims stand "
+                        "unchained and chain at the landing"
+                        + (
+                            f"; {len(self.component_totals)} component "
+                            "total(s) claimed with them"
+                            if self.component_totals
+                            else ""
+                        )
+                    )
+                else:
+                    self.lines.append(
+                        f"baseline: derived against the claims "
+                        f"standing in this change — wrote "
+                        f"{self.written} standing file(s) and "
+                        f"{len(self.dupe_map)} duplicate basename(s) "
+                        f"to {self.save_baseline} from the tree's "
+                        "measurements, judged against the union of "
+                        "the change's recorded claims, and verified "
+                        "idempotent before writing"
+                        + (
+                            f"; {len(self.component_totals)} component "
+                            "total(s) banked with them"
+                            if self.component_totals
+                            else ""
+                        )
+                    )
+                self.result = Found(
+                    lines=[self.header] + self.lines,
+                    status="PASS",
+                    fields={
+                        **self.fields,
+                        "baseline": self.save_baseline,
+                        "baselined": self.written,
+                        "dupes_baselined": len(self.dupe_map),
+                        "save_form": "scoped",
                     },
                 )
                 return True

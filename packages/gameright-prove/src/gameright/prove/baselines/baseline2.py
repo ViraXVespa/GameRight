@@ -13,11 +13,12 @@ def _change_baseline_lines(
     measured: dict[str, int],
 ) -> list[str]:
     """The change judgement's report lines for the size half:
-    the standing ratchet's rows, with the verdicts the change
-    form gives them — new and grown are the change's own debt,
-    and a stale row names its remedy as the landing's, not the
-    change's. `measured` is every file the check walked
-    (issue #924), as in _baseline_lines."""
+    the standing ratchet's rows, with the standing the change
+    form gives them (issue #2841, GR #2675's design) — new,
+    grown and stale alike are measurement, the weekly
+    consolidation act's working list, and no row is the
+    change's debt or its failure. `measured` is every file
+    the check walked (issue #924), as in _baseline_lines."""
     lines = [
         f"change baseline: {rel} as it stands at {ref} records "
         f"{len(recorded)} standing file(s); "
@@ -26,13 +27,14 @@ def _change_baseline_lines(
     for path, size in sorted(new.items(), key=lambda row: (-row[1], row[0])):
         lines.append(
             f"NEW\t{size}\t{path} — over the limit and not in "
-            f"the baseline at {ref}"
+            f"the baseline at {ref}; the new entry is "
+            "measurement for the weekly consolidation act"
         )
     for path, size in sorted(grown.items(), key=lambda row: (-row[1], row[0])):
         lines.append(
             f"GREW\t{size}\t{path} — the baseline at {ref} "
-            f"records {recorded[path]} bytes; growth the change "
-            "does not declare is the change's own debt"
+            f"records {recorded[path]} bytes; the growth is "
+            "measurement for the weekly consolidation act"
         )
     for path, banked in sorted(stale.items()):
         now = measured.get(path)
@@ -51,15 +53,14 @@ def _change_baseline_lines(
             )
     if new or grown:
         lines.append(
-            "The change is judged on its own debt: the growth "
-            "above stands undeclared in this change. Growth is "
-            "declared in the act that causes it, as one of the "
-            "change's own steps — the baseline re-saved with "
-            "the raise pair (--allow-raise \"<reason>\" "
-            "--raise-issue #<issue>), and the growth checks "
-            "re-run against current main before the change is "
-            "pushed — so the claim stands in the change and "
-            "the landing honours it"
+            "The growth above is measurement, not this "
+            "change's debt: on a change the size judges "
+            "report the movement, and the weekly "
+            "consolidation act writes the claims for the "
+            "week's standing growth in one pass — no claim "
+            "is asked of this change and no re-save stands "
+            "in its course. The chain's verdict on the "
+            "movement is a landing-act signal on main"
         )
     return lines
 
@@ -92,8 +93,8 @@ def _change_dupe_baseline_lines(
             f"DUPE-GREW\t{base}\t" + " | ".join(paths)
             + f" — the baseline at {ref} records "
             + " | ".join(recorded[base])
-            + "; more paths than recorded, undeclared, is the "
-            "change's own debt"
+            + "; more paths than recorded is measurement "
+            "for the weekly consolidation act"
         )
     for base, seen in sorted(stale.items()):
         now = current.get(base)
@@ -106,15 +107,14 @@ def _change_dupe_baseline_lines(
         )
     if new or grown:
         lines.append(
-            "The change is judged on its own debt: the duplicate "
-            "above stands undeclared in this change. A duplicate "
-            "is declared in the act that causes it, as one of the "
-            "change's own steps — the baseline re-saved with "
-            "the raise pair (--allow-raise \"<reason>\" "
-            "--raise-issue #<issue>), and the growth checks "
-            "re-run against current main before the change is "
-            "pushed — so the claim stands in the change and "
-            "the landing honours it"
+            "The duplicate above is measurement, not this "
+            "change's debt: on a change the size judges "
+            "report the movement, and the weekly "
+            "consolidation act writes the claims for the "
+            "week's standing growth in one pass — no claim "
+            "is asked of this change and no re-save stands "
+            "in its course. The chain's verdict on the "
+            "movement is a landing-act signal on main"
         )
     return lines
 
@@ -145,8 +145,9 @@ def _change_component_baseline_lines(
     for name, total in sorted(grown.items(), key=lambda row: (-row[1], row[0])):
         lines.append(
             f"COMPONENT-GREW\t{total}\t{name} — the baseline "
-            f"at {ref} records {recorded[name]} bytes; growth "
-            "the change does not declare is the change's own debt"
+            f"at {ref} records {recorded[name]} bytes; the "
+            "growth is measurement for the weekly "
+            "consolidation act"
         )
     for name, banked in sorted(stale.items()):
         now = current.get(name)
@@ -159,14 +160,13 @@ def _change_component_baseline_lines(
         )
     if new or grown:
         lines.append(
-            "The change is judged on its own debt: the "
-            "subsystem's total above stands undeclared in this "
-            "change. Growth is declared in the act that causes "
-            "it, as one of the change's own steps — the baseline "
-            "re-saved with the raise pair (--allow-raise "
-            "\"<reason>\" --raise-issue #<issue>), and the "
-            "growth checks re-run against current main before "
-            "the change is pushed — so the claim stands in "
-            "the change and the landing honours it"
+            "The subsystem's growth above is measurement, "
+            "not this change's debt: on a change the size "
+            "judges report the movement, and the weekly "
+            "consolidation act writes the claims for the "
+            "week's standing growth in one pass — no claim "
+            "is asked of this change and no re-save stands "
+            "in its course. The chain's verdict on the "
+            "movement is a landing-act signal on main"
         )
     return lines

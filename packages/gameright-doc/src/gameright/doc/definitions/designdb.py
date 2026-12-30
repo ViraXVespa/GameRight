@@ -1,5 +1,6 @@
-"""The design database's command definitions (GR #2750): the write
-route, the crossing, and the render leg, in the doc group's registry.
+"""The design database's command definitions (GR #2750; the fact
+route, GR #2852): the write route, the fact-edit route, the
+crossing, and the render leg, in the doc group's registry.
 
 This package registers through the ``gameright.commands`` entry
 point (see this package's pyproject) — core discovers and merges
@@ -37,6 +38,26 @@ def register_designdb(registry: Registry) -> None:
             access="write",
             posture=stand_down(
                 "The design-note dispatch", "its statement-row writes"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-fact",
+            group="doc",
+            help="State or restate one fact record in the design database, in the siblings' form: one fact row whole, written through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server). The piece must stand and be a fact piece; the record is judged against the fact stratum's standing form and the piece's file's carriage before anything is written; a restatement names the record it supersedes. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
+            handler="gameright.doc.designdb:design_fact",
+            args=(
+                Arg("piece", help="The fact piece the record stands on: its repo path (e.g. design/routes.d/doc.yaml)."),
+                Arg("key", help="The record's key on its piece: a mapping key, or the [i] key of a list-grained record already standing."),
+                Arg("record", help="The record as JSON text, whole."),
+                Arg("ordinal", type="int", help="The record's ordinal on its piece (default: a restated record keeps its standing ordinal; a new record appends after the piece's last)."),
+                root_arg,
+            ),
+            access="write",
+            posture=stand_down(
+                "The design-fact statement", "its fact-row writes and the render that follows"
             ),
         )
     )

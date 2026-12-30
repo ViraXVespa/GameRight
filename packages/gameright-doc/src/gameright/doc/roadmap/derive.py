@@ -42,10 +42,18 @@ class Derivation:
     degradation (no routes file, or an unreadable one).
     `join` is the tree's declared row→door join, when its
     records stand to build one — the render's door naming
-    for row items stands on it."""
+    for row items stands on it. `grounded` marks the one
+    derivation that is no derivation at all: the roadmap
+    check's sitting, where the stored source stands as the
+    check's stated ground and no board is attempted — the
+    check's verdict on it is whole (PASS, or FAIL on the
+    source's own problems), where a derivation that merely
+    failed to read the board degrades its surfaces to INFO
+    confessions."""
 
     rm: Roadmap
     live: bool
+    grounded: bool = False
     note: str = ""
     board_line: str = ""
     changed: list[str] = dc_field(default_factory=list)
@@ -63,6 +71,25 @@ class Derivation:
     )
     door_note: str = ""
     join: roadmap_doors.Join | None = None
+
+
+def _stored_derivation(rm: Roadmap) -> Derivation:
+    """The derivation the roadmap check sits on: the source
+    itself, read from the tree, no board attempted (#2843).
+    The check is a verdict on a PR, and the settled law
+    (design/decoupling-the-division.md) is that no verdict
+    on a PR reads main's generated state — the board-derived
+    state is the generation actions' and the landing
+    regeneration's to compute. So the check judges what
+    stands in the checkout: the source as stored in
+    design/roadmap.yaml, its citations and marks, the
+    declared join, and the regeneration's input files.
+    `grounded` names the sitting so the check's forms state
+    that ground instead of confessing an unread board."""
+    return Derivation(
+        rm=rm, live=False, grounded=True,
+        note="the check's ground is the tree: the source as stored",
+    )
 
 
 def _derive(root: Path, rm: Roadmap, opts: dict) -> Derivation:

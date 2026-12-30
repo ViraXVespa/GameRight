@@ -62,8 +62,12 @@ class DiagnoseTests(DiagnoseCase):
         self.assertEqual(self.stored_status("landed-piece"), "done")
         self.assertEqual(self.stored_status("open-piece"), "planned")
         # The proof is the pair, re-run under both judges.
+        # The check itself sits on the tree alone (#2843): the
+        # offline run is the check — its ground is the tree,
+        # so its verdict is whole where the board-blind judge
+        # inside diagnose still stands INFO.
         self.assertEqual(self.run_board("check").status, "PASS")
-        self.assertEqual(self.run_offline("check").status, "INFO")
+        self.assertEqual(self.run_offline("check").status, "PASS")
 
     def test_board_movement_is_the_divergence_and_fix_bridges_it(self):
         # Surfaces rendered as stored; the board has since

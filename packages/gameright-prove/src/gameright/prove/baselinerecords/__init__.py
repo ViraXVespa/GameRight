@@ -94,6 +94,7 @@ from .entry import (
     claims_standing,  # noqa: F401
     fold_baseline,  # noqa: F401
     fold_baseline_at_ref,  # noqa: F401
+    fold_baseline_history,  # noqa: F401
     materialize,  # noqa: F401
     payload_text,  # noqa: F401
 )

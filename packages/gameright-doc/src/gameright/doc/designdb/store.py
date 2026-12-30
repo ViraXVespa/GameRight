@@ -1,15 +1,23 @@
-"""The design database's store: the write route and the reads
-(GR #2750).
+"""The design database's store: the write routes and the reads
+(GR #2750; the fact route, GR #2852).
 
-The write route is the reflex's destination: a design note arising
-anywhere in the chain is dispatched here in the act it arises, as one
-row written whole in one transaction — the layer's own write
-discipline, carried to the design schema. The home is derived in the
-act: the dispatcher names the piece the note settles or opens, the
-store checks it against the standing pieces, and a piece that does
-not stand is refused in plain words — standing a piece up is the
-census's or the scaffold's act, never a silent insert on the note's
-way through.
+The write routes are the reflex's destinations: a design note
+arising anywhere in the chain is dispatched here in the act it
+arises, as one row written whole in one transaction — the layer's
+own write discipline, carried to the design schema. The home is
+derived in the act: the dispatcher names the piece the note settles
+or opens, the store checks it against the standing pieces, and a
+piece that does not stand is refused in plain words — standing a
+piece up is the census's or the scaffold's act, never a silent
+insert on the note's way through.
+
+The fact route (``state_fact``) is the same form one stratum down:
+one fact record stated or restated whole on its piece, its record
+judged against the fact stratum's standing form and the piece's own
+file's carriage before anything is written, a restatement naming
+the record it supersedes — the row is the record's standing form,
+and the supersession is the route's act to name, as a note's
+dispatch names the statement it writes.
 
 Reach: the shared PostgreSQL server answers directly over the
 tailnet (the corrected ground on GR #2750's face), so a desk or a
@@ -23,8 +31,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
-from . import schema
+from . import factsio, schema
 
 
 class DesignDbError(Exception):
@@ -110,6 +119,148 @@ def dispatch_note(
             (piece_id, kind, body, standing, source, author, supersedes_id),
         )
         return cur.fetchone()[0]
+
+
+#: A list-grained record's key: its ordinal in brackets, the grain
+#: ``factsio.split_records`` states. A standing key of this form may
+#: be restated; a new one is the crossing's act, not the route's —
+#: a list's positions are stated whole by its file, and inserting
+#: one record re-ordinals the tail behind it.
+_LIST_KEY = re.compile(r"^\[\d+\]$")
+
+
+def state_fact(
+    conn,
+    *,
+    piece_path: str,
+    fact_key: str,
+    record,
+    ordinal: int | None = None,
+) -> dict:
+    """State one fact record whole on its piece, or restate the
+    record standing at its key (GR #2852).
+
+    The piece must stand and be a fact piece; the key must be a
+    mapping key, or the key of a list-grained record already
+    standing. The record is judged before anything is written: it
+    must be JSON-carried data, and the piece's file form must carry
+    it among the piece's standing records — the judgment is the
+    render's own dump, run in memory over the substituted rows, so
+    a record the file cannot carry is refused in the writer's words
+    and nothing is written.
+
+    A restatement names the record it supersedes in the return: the
+    standing record the route replaced, read before the write. The
+    row itself is updated in place — the row is the record's
+    standing form, its key and (unless the caller names one) its
+    ordinal kept, its ``updated_at`` carrying the act's moment; the
+    chain of what a record superseded reads in the route's returns
+    and the render's history, as the snapshot's stable order makes
+    its diffs read as the rows' changes and nothing else.
+
+    Returns the stated row's identity and the superseded record:
+    ``{"id", "piece", "key", "record", "supersedes"}``, where
+    ``supersedes`` is the prior record at the key, or None where
+    the route stated a new one. Runs in the caller's transaction.
+    """
+    if not fact_key or not fact_key.strip():
+        raise DesignDbError("The fact's key is empty. Nothing was written.")
+    try:
+        record = factsio.json_normalize(record)
+        json.dumps(record, ensure_ascii=False)
+    except (TypeError, ValueError) as exc:
+        raise DesignDbError(
+            f"The record at {fact_key!r} is not JSON-carried data "
+            f"({exc.__class__.__name__}): a fact record is a JSON "
+            "value — a mapping, a list, or a scalar. Nothing was written."
+        ) from exc
+    with conn.cursor() as cur:
+        cur.execute(
+            f"SELECT id, stratum FROM {schema.SCHEMA}.pieces WHERE path = %s",
+            (piece_path,),
+        )
+        row = cur.fetchone()
+        if row is None:
+            raise DesignDbError(
+                f"The piece {piece_path} does not stand in the design "
+                "database. A fact's home must be a standing piece — "
+                "stand it up by the census or the scaffold first. "
+                "Nothing was written."
+            )
+        piece_id, stratum = row
+        if stratum != "fact":
+            raise DesignDbError(
+                f"The piece {piece_path} is a prose piece: it carries "
+                "no fact records — its statements travel the "
+                "design-note route. Nothing was written."
+            )
+        cur.execute(
+            f"""SELECT id, fact_key, record::text, ordinal
+                FROM {schema.SCHEMA}.facts
+                WHERE piece_id = %s ORDER BY ordinal""",
+            (piece_id,),
+        )
+        standing = [
+            (r[0], r[1], json.loads(r[2]), r[3]) for r in cur.fetchall()
+        ]
+    mine = next((s for s in standing if s[1] == fact_key), None)
+    if mine is None and _LIST_KEY.match(fact_key):
+        raise DesignDbError(
+            f"{fact_key!r} is a list-grained key and no record stands "
+            "at it: a list's positions are stated whole by its file's "
+            "crossing — one record inserted re-ordinals the tail. "
+            "Restate a standing list record by its key, or cross the "
+            "piece. Nothing was written."
+        )
+    triples = [(key, rec, ordi) for _, key, rec, ordi in standing]
+    if mine is None:
+        new_ordinal = (
+            ordinal
+            if ordinal is not None
+            else (max((ordi for _, _, _, ordi in standing), default=-1) + 1)
+        )
+        triples.append((fact_key, record, new_ordinal))
+    else:
+        new_ordinal = ordinal if ordinal is not None else mine[3]
+        triples = [
+            (key, record if key == fact_key else rec,
+             new_ordinal if key == fact_key else ordi)
+            for key, rec, ordi in triples
+        ]
+    try:
+        factsio.dump_fact_file(piece_path, factsio.join_records(triples))
+    except factsio.FactsIoError as exc:
+        raise DesignDbError(
+            f"The piece's file form cannot carry this record: {exc} "
+            "Nothing was written."
+        ) from exc
+    record_text = json.dumps(record, ensure_ascii=False)
+    with conn.cursor() as cur:
+        if mine is None:
+            cur.execute(
+                f"""INSERT INTO {schema.SCHEMA}.facts
+                    (piece_id, fact_key, record, ordinal)
+                    VALUES (%s, %s, %s::json, %s) RETURNING id""",
+                (piece_id, fact_key, record_text, new_ordinal),
+            )
+            fact_id = cur.fetchone()[0]
+            supersedes = None
+        else:
+            cur.execute(
+                f"""UPDATE {schema.SCHEMA}.facts
+                    SET record = %s::json, ordinal = %s, updated_at = now()
+                    WHERE id = %s""",
+                (record_text, new_ordinal, mine[0]),
+            )
+            fact_id = mine[0]
+            supersedes = mine[2]
+    return {
+        "id": fact_id,
+        "piece": piece_path,
+        "key": fact_key,
+        "record": record,
+        "supersedes": supersedes,
+    }
 
 
 def read_snapshot(conn) -> dict:

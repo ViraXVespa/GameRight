@@ -170,23 +170,29 @@ class _FileCapRunStage4:
                 )
         self.lines += self.base_problems
         self.lines += self.change_claim_problems
-        # In the change form stale is reported, never taxed (issue
-        # #873): the shrink banks at landing, so only the change's
-        # own debt — new, grown, and claims its records do not
-        # cover — fails the run.
-        self.stale_counted = (
-            0
-            if self.change_base is not None
-            else len(self.stale) + len(self.d_stale) + len(self.c_stale)
-        )
-        self.problems = (
-            len(self.new) + len(self.grown)
-            + len(self.d_new) + len(self.d_grown)
-            + len(self.c_new) + len(self.c_grown)
-            + self.stale_counted
-            + len(self.base_problems)
-            + len(self.change_claim_problems)
-        )
+        # In the change form the movement is measurement, never
+        # the head's failure (issue #2841, GR #2675's design):
+        # new, grown and stale alike stand in the lines above
+        # as the weekly consolidation act's working list, and
+        # claims are that act's to write, not a change's. The
+        # one failure the form carries is the claims' form —
+        # the problems in the records the change itself
+        # carries, computed by the change judgement above.
+        # The chain's verdict stands in the bare form, a
+        # landing-act signal on main. (Stale was already
+        # untaxed here, issue #873; the cure carries the same
+        # standing to the whole movement.)
+        if self.change_base is not None:
+            self.problems = len(self.change_claim_problems)
+        else:
+            self.problems = (
+                len(self.new) + len(self.grown)
+                + len(self.d_new) + len(self.d_grown)
+                + len(self.c_new) + len(self.c_grown)
+                + len(self.stale) + len(self.d_stale) + len(self.c_stale)
+                + len(self.base_problems)
+                + len(self.change_claim_problems)
+            )
         self.fields = _baseline_fields(self.fields, self.baseline_rel, self.standing, self.new, self.grown, self.stale)
         self.fields = _dupe_baseline_fields(self.fields, self.d_standing, self.d_new, self.d_grown, self.d_stale)
         if self.recorded_components or self.component_totals:

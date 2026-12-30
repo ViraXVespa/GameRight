@@ -175,6 +175,76 @@ class DocsSizeTests(DocsSizeTestsBase):
         self.assertEqual(found.fields["error"], "size-baseline-unreadable")
 
 
+class DocsSizeChangeBaseTests(DocsSizeTestsBase):
+    """Issue #2841: the docs-size change form. The movement —
+    grown and stale alike — is measurement, the weekly
+    consolidation act's working list; the one failure the
+    form carries is the claims' form. The bare form keeps
+    the chain's verdict whole."""
+    def _commit_all(self, message: str) -> None:
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", message)
+    def _base_with_a_doc(self) -> None:
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "test@example.com")
+        git(self.root, "config", "user.name", "Test")
+        write(self.root, "docs/guide.md", "x" * 13_000)
+        self._save_docs_baseline()
+        self._commit_all("a standing doc, baselined")
+    def test_growth_and_staleness_are_measurement_in_the_change_form(self):
+        self._base_with_a_doc()
+        write(self.root, "docs/guide.md", "x" * 13_500)
+        found = docs_size(self.root, tiers=self.TIERS, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields.get("unbaselined"), 1)
+        self.assertTrue(
+            any(line.startswith("GREW") for line in found.lines),
+            found.lines,
+        )
+        write(self.root, "docs/guide.md", "x" * 12_500)
+        found = docs_size(self.root, tiers=self.TIERS, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields.get("stale"), 1)
+        # The same tree in the bare form: the chain's verdict
+        # stands as it stands today.
+        found = docs_size(self.root, tiers=self.TIERS)
+        self.assertEqual(found.status, "FAIL", found.lines)
+    def test_a_malformed_claim_fails_the_change_form(self):
+        self._base_with_a_doc()
+        write(self.root, "docs/guide.md", "x" * 13_500)
+        write(
+            self.root,
+            "design/docs-baseline.json",
+            json.dumps(
+                [
+                    {
+                        "path": "docs/guide.md",
+                        "bytes": 13_500,
+                        "raises": [
+                            {
+                                "from": 13_000,
+                                "to": 13_500,
+                                "reason": "",
+                                "issue": "#2841",
+                            }
+                        ],
+                    }
+                ],
+                indent=2,
+            )
+            + "\n",
+        )
+        found = docs_size(self.root, tiers=self.TIERS, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        # Two claims'-form problems, both in the records the
+        # change itself carries: the record states no reason,
+        # and the rise it was meant to cover stands uncovered.
+        self.assertEqual(found.fields.get("change_claim_problems"), 2)
+        self.assertTrue(
+            any("cannot stand" in line for line in found.lines),
+            found.lines,
+        )
+
 class DocsSaveReadBackTests(DocsSizeTestsBase):
     """Issue #2550, the read-back half in the docs
     writer's form: a save whose written baseline cannot

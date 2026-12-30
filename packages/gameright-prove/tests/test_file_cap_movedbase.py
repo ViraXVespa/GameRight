@@ -78,12 +78,18 @@ class FileCapMovedBaseTests(FileCapMovedBaseTestsBase):
             found.lines,
         )
 
-    def test_undeclared_growth_still_fails_against_a_moved_base(self):
+    def test_undeclared_growth_is_measurement_against_a_moved_base(self):
+        # Issue #2841: against a moved base as against any
+        # anchor, undeclared growth is measurement in the
+        # change form — the claims'-form failures above stand
+        # (a removed record, a chain from no waypoint, a
+        # malformed record), and the movement is not among
+        # them. The GREW line stands; the head stands green.
         self._diverged_base()
         sized(self.root, "src/big.py", 250)
         self._commit_all("the change, claiming nothing")
         found = file_cap(self.root, change_base="moved-base")
-        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.status, "PASS", found.lines)
         self.assertTrue(
             any(
                 line.startswith("GREW") and "src/big.py" in line

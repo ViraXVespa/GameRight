@@ -26,6 +26,7 @@ def script_cap(
     baseline_base: str | None = None,
     landing_with: str | None = None,
     change_base: str | None = None,
+    whole_tree_save: bool = False,
 ) -> Found:
     """Duplicate .gd basenames, stray .gd files, oversize scripts.
 
@@ -78,12 +79,24 @@ def script_cap(
     moved the same baseline is an ordinary event, not a
     conflict to resolve by hand.
 
+    Without `landing_with`, a save from a change's own tree
+    is scoped, as in file-cap (issue #2841): judged against
+    the union of the claims standing in that change, minting
+    only what the union does not cover; the whole-tree save
+    stands only on the baselines report's save route, the
+    weekly consolidation act's chartered invocation.
+
     With `change_base` naming a git ref, the judgement is a
     change judgement (issue #873): judged against the baseline
-    at that ref, the working file read only as claims. New and
-    grown debt fails; stale is reported and never taxed. Strays
-    fail as they always have. The change form joins no save,
-    no --baseline-base, no disabled baseline and no --limit.
+    at that ref, the working file read only as claims. The
+    movement — new, grown and stale alike — is measurement,
+    the weekly consolidation act's working list, never the
+    head's failure (issue #2841, GR #2675's design); the one
+    failure the form carries beside strays is the claims'
+    form, the problems in the records the change itself
+    carries. Strays fail as they always have. The change form
+    joins no save, no --baseline-base, no disabled baseline
+    and no --limit.
     """
     measured_out = _script_cap_measure(root, limit)
     if isinstance(measured_out, Found):
@@ -97,7 +110,7 @@ def script_cap(
         return refused
     saved = _script_cap_save(
         allow_raise, dupe_map, fields, landing_with, lines, measured, over_map,
-        problem, root, save_baseline, stray
+        problem, root, save_baseline, stray, whole_tree_save=whole_tree_save
     )
     if isinstance(saved, Found):
         return saved
@@ -148,22 +161,28 @@ def script_cap(
             )
     lines += base_problems
     lines += change_claim_problems
-    # In the change form stale is reported, never taxed (issue
-    # #873): the shrink banks at landing. Strays are not
-    # baseline debt in any form and fail as they always have.
-    stale_counted = (
-        0
-        if change_base is not None
-        else len(stale) + len(d_stale)
-    )
-    problems = (
-        len(new) + len(grown)
-        + len(d_new) + len(d_grown)
-        + stale_counted
-        + len(stray)
-        + len(base_problems)
-        + len(change_claim_problems)
-    )
+    # In the change form the movement is measurement, never
+    # the head's failure (issue #2841, GR #2675's design):
+    # new, grown and stale alike stand in the lines above as
+    # the weekly consolidation act's working list, and the
+    # one failure the form carries beside strays is the
+    # claims' form — the problems in the records the change
+    # itself carries. Strays are not baseline debt in any
+    # form and fail as they always have. The chain's verdict
+    # stands in the bare form, a landing-act signal on main.
+    # (Stale was already untaxed here, issue #873; the cure
+    # carries the same standing to the whole movement.)
+    if change_base is not None:
+        problems = len(stray) + len(change_claim_problems)
+    else:
+        problems = (
+            len(new) + len(grown)
+            + len(d_new) + len(d_grown)
+            + len(stale) + len(d_stale)
+            + len(stray)
+            + len(base_problems)
+            + len(change_claim_problems)
+        )
     fields = _baseline_fields(fields, baseline_rel, standing, new, grown, stale)
     fields = _dupe_baseline_fields(fields, d_standing, d_new, d_grown, d_stale)
     if base_problems:

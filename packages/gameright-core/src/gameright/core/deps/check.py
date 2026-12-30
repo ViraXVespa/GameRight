@@ -128,6 +128,21 @@ def deps(ctx) -> tuple[str, dict]:
         }
     statuses = check_all(manifest)
     platform = detect_platform()
+    # The run's provisioning derivation's stood-down set
+    # (issue #2844): a program a gated step stood down —
+    # named by the CI tests job from the derivation's own
+    # read — is reported as stood down on that derivation,
+    # never counted missing. Its absence is the
+    # derivation's verdict (no suite in this run consumes
+    # it), in issue #2211's form; a local run names none.
+    stood_down = {
+        name.strip()
+        for name in str(
+            getattr(getattr(ctx, "args", None), "stood_down", "") or ""
+        ).split(",")
+        if name.strip()
+    }
+    stood_down_seen: list[str] = []
     missing_required: list[str] = []
     missing_optional: list[str] = []
     not_applicable: list[str] = []
@@ -145,6 +160,15 @@ def deps(ctx) -> tuple[str, dict]:
         if status.found:
             version = f" {status.version}" if status.version else ""
             ctx.out.line(f"ok       {label}{version} — {status.where}")
+            continue
+        if dep.name in stood_down:
+            stood_down_seen.append(dep.name)
+            ctx.out.line(
+                f"stood down  {label} — the run's provisioning "
+                "derivation names no consuming suite for it in "
+                "this run, so its absence is the derivation's "
+                "verdict, not a gap (issue #2844)"
+            )
             continue
         bucket = missing_required if dep.required else missing_optional
         bucket.append(dep.name)
@@ -166,6 +190,7 @@ def deps(ctx) -> tuple[str, dict]:
         "missing_required": len(missing_required),
         "missing_optional": len(missing_optional),
         "not_applicable": len(not_applicable),
+        "stood_down": len(stood_down_seen),
     }
     if carried is not None:
         fields["carried_manifest"] = str(carried)

@@ -199,6 +199,60 @@ with no relation row reads exactly as every standing
 surface reads today; the scoping below is the
 relation's, and no one else's.
 
+**What the modes mean for communication** (the Author's
+declaration, 2026-12-29):
+
+> "Right, so in co-orchestrator mode, the surfaces
+> should basically merge into one coordinated surface.
+> Desks should be able to communicate with one another,
+> but work for one side should go through its
+> orchestrator. Desks can communicate directly with one
+> another when needed, though. Pseudo desk mode turns
+> the surface into a desk for another surface, with its
+> only contact point being the surface root. In
+> standalone, no direct messages between surfaces
+> occurs unless another surface becomes paired with it
+> as a co-orchestrator or desk."
+
+The relation states *that* a surface works for another;
+this settles what the standing does to the traffic
+between them. A mode is a communication topology, and
+the routing reads the mode — not the relation's
+existence alone:
+
+- **Co-orchestrator** — the paired surfaces basically
+  merge into one coordinated surface. Communication
+  between the pair's desks is direct and standing, in
+  the addressed form. Work is the routed kind: work for
+  one side goes through its orchestrator — in the pair,
+  the primary — and is taken up through it; direct
+  desk-to-desk work stands when needed, as the
+  exception the need names, never the default route.
+  And the pair reads as one surface: the merged pair's
+  traffic is the pair's own, read across the pairing,
+  not a stranger's reach bounded at the primary's desk.
+- **Pseudo-desk** — the surface stands as a desk for
+  another surface, and its only contact point is the
+  surface root: the primary surface itself. Nothing
+  addresses the pseudo-desk instance directly, and the
+  instance addresses nothing directly; its traffic
+  lands on the primary and leaves from the primary, the
+  primary's desk being the desk it stands as. Its work
+  surface is the primary's record — the scoping below —
+  reached through that one contact alone.
+- **Standalone** — a surface standing in no relation
+  carries no direct messages between surfaces: no
+  addressed delivery to another surface, and none taken
+  up from one, unless a pairing stands between them in
+  one of the two modes. Standalone is the default
+  standing, not a lesser one: the chain's surfaces meet
+  through pairings, or they do not meet.
+
+The work surface below states the boundary every mode
+shares at its outer edge — no paired surface reaches
+another desk's traffic; the topology above governs
+what passes inside the pairing.
+
 **The work surface** the relation opens is bounded in
 the machinery, not in prose:
 
@@ -344,4 +398,4 @@ credential only verifies the declared identity, and never
 creates it.
 
 Refs: GR #2320, GR #2322, GR #2406, GR #2497, GR #2709,
-GR #2750, GR #2753, GR #2759.
+GR #2749, GR #2750, GR #2753, GR #2759.

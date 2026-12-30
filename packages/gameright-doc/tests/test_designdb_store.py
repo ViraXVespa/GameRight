@@ -124,11 +124,19 @@ class DesignDbStoreTests(unittest.TestCase):
                 render.render_tree(self.conn, root)
             self.assertEqual(render.check_renders(self.conn, root), [])
             self.assertTrue((root / "design" / "design-snapshot.json").exists())
-            # Re-crossing the rendered tree is idempotent in counts.
+            # Re-crossing the rendered tree is idempotent whole:
+            # counts, statements, and titles. The rendered file's
+            # only head is the render's generated notice — it never
+            # lifts as a statement and never titles the piece.
             with self.conn.transaction():
                 again = crossing.cross_tree(self.conn, root)
             self.assertEqual(again["pieces"], 2)
             self.assertEqual(again["facts"], 2)
+            self.assertEqual(again["statements"], 0)
+            snapshot = self.store.read_snapshot(self.conn)
+            self.assertEqual(len(snapshot["statements"]), 1)
+            titles = {p["path"]: p["title"] for p in snapshot["pieces"]}
+            self.assertEqual(titles["design/facts.yaml"], "The facts piece.")
 
 
 if __name__ == "__main__":

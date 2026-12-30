@@ -22,7 +22,12 @@ from .constants import BADGE_REL, BEGIN, DOC_REL, END, README_REL
 from .derive import Derivation
 from .model import Roadmap
 from .derived_state import _counts
-from .derivation_lines import _derivation_line, _door_axis_line, _row_axis_line
+from .derivation_lines import (
+    _derivation_line,
+    _door_axis_line,
+    _ground_line,
+    _row_axis_line,
+)
 from .divergence import _derived_divergence, _derived_lines
 from .freshness import _freshness, _regen_note
 from .evidence import _load_join
@@ -39,20 +44,25 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     markers (the render refuses without them) and readable
     surface files. The rendered surfaces' freshness is
     REPORTED, never judged (#733): each behind-or-missing
-    surface earns a regeneration note on this judge's own
-    basis (the DERIVED state when the board was read, the
-    stored fallback when it was not), with its cause when
-    the derivation ran (#563), per `_regen_note` — the
-    surfaces are derived content, and their freshness is the
-    landing regeneration's office, not this change's defect.
+    surface earns a regeneration note on the sitting judge's
+    own basis, with its cause when the judge's basis carries
+    one (#563), per `_regen_note` — the surfaces are derived
+    content, and their freshness is the landing
+    regeneration's office, not this change's defect.
     A stated state (#757) is named with its
     stated evidence, never judged: it is standing by design on
     both judges' bases, since the board-blind judge reads
-    the same stored status the derivation honors. The
-    derivation pass's degradation discipline is
-    unchanged: when it cannot run the check degrades to INFO
-    (never a silent PASS over unread reality, never a FAIL
-    for being offline)."""
+    the same stored status the derivation honors.
+    The check action itself sits on the grounded sitting
+    (#2843, `_stored_derivation`): its ground is the tree,
+    its verdict whole on that ground — PASS, or FAIL on the
+    source's own problems — and no board read stands in it,
+    so neither the unreadable-read form nor the
+    zero-derivation form can arise in it. The INFO
+    degradation below serves the remaining sittings (the
+    board-reading judge within `diagnose`, whose derivation
+    may not run): never a silent PASS over unread reality,
+    never a FAIL for being offline."""
     problems = roadmap_problems(rm)
     problems += citation_problems(rm)
     # The declared row→door join, checked like the code-map
@@ -97,7 +107,13 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
             "landing regeneration refuses, so the surfaces it would "
             "refresh stand unrefreshable"
         )
-    freshness = _freshness(root, rm, eff, d.live)
+    # The freshness basis: the derived state when the board
+    # was read, the stored state otherwise — and on the
+    # grounded sitting the stored state IS the basis, so a
+    # behind surface attributes on it (the SOURCE cause:
+    # it disagrees with the source as stored), never to a
+    # board this judge does not read.
+    freshness = _freshness(root, rm, eff, d.live or d.grounded)
     notes = [
         _regen_note(subject, state, cause)
         for subject, state, cause in freshness
@@ -107,7 +123,9 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
         found = _problems_found(problems, rm)
         found.fields["regen"] = len(notes)
         found.lines += notes
-        if not d.live and cited:
+        if d.grounded:
+            found.lines.append(_ground_line())
+        elif not d.live and cited:
             found.lines.append(
                 "the derivation pass did not run: " + d.note
                 + " — the rendered surfaces were compared against "
@@ -130,6 +148,11 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     note = _derivation_line(d, cited)
     if note:
         lines.append(note)
+    elif d.grounded:
+        # The ground is named even when nothing is cited:
+        # every check names its ground (design/prove.md),
+        # cited or not.
+        lines.append(_ground_line())
     derived = _derived_divergence(d, rm)
     if derived:
         lines.append(
@@ -151,6 +174,6 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
         pen_done=pen_done, problems=0, regen=len(notes),
         derived=len(derived),
     )
-    if not d.live and cited:
+    if not d.live and cited and not d.grounded:
         return Found(lines=lines, status="INFO", fields=fields)
     return _pass(lines, **fields)

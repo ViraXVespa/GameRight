@@ -155,6 +155,50 @@ class ExerciseTests(unittest.TestCase):
         self.assertLess(heavy, friend)
 
 
+class ScopedExerciseTests(unittest.TestCase):
+    """Issue #2844: the exercise scoped to the sets a run
+    names — the CI tests job's form, where the provisioning
+    derivation names the change's set alone. Unnamed, the
+    exercise keeps its whole-corpus form (the tests above);
+    a name no declaration carries fails in plain words."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_tree(Path(self._tmp.name))
+        write(
+            self.root,
+            "packages/alpha/tests/test_engine.py",
+            "import wobble\n",
+        )
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_only_the_named_set_is_exercised(self):
+        runner = StubRunner()
+        found = exercise_conditional_deps(
+            self.root, runner=runner, only=["fixture-alpha[heavy]"]
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["sets"], 1)
+        self.assertEqual(len(runner.installs()), 1, runner.installs())
+        text = "\n".join(found.lines)
+        self.assertIn("the 1 set(s) this run names, of 2 declared", text)
+        self.assertIn("set fixture-alpha[heavy]:", text)
+        self.assertNotIn("set fixture-alpha[friend]:", text)
+
+    def test_an_unknown_set_name_fails_in_plain_words(self):
+        runner = StubRunner()
+        found = exercise_conditional_deps(
+            self.root, runner=runner, only=["fixture-alpha[nope]"]
+        )
+        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.fields["error"], "unknown-sets")
+        text = "\n".join(found.lines)
+        self.assertIn("fixture-alpha[nope]", text)
+        self.assertEqual(runner.installs(), [])
+
+
 class OverlapRunner:
     """The first set's venv creation waits for the second
     set's to begin: the exercise can only pass if the sets
