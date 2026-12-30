@@ -73,6 +73,20 @@ stale distribution in plain words: the installed version,
 the expected version, and the upgrade command that remedies
 it. A distribution that is not installed is a stated fact,
 not a failure: partial installs are the supported shape.
+The read-back also exercises the registry in the
+environment the install stands in: it reads every suite
+distribution's standing records and loads the command
+registry whole, so a doubled environment — two copies of
+one distribution standing in different trees on one path
+set, an install beside a coupled checkout's copy — is
+refused at install time, naming both roots, instead of
+dying as a duplicate command definition at a handed
+invocation's last act. Two records rooted in the same
+tree (an editable install's dist-info beside its own
+tree's egg-info) are one package in two metadata forms
+and are stated, not refused; a record rooted at a built
+wheel file is an artifact standing in the environment,
+stated likewise.
 
 ## Pick and choose
 
