@@ -230,13 +230,14 @@ UNION ALL
 SELECT stream, kind, stage, at, desk, actor, subject,
        gist, detail, id
 FROM (
-    SELECT 'delivery'::text, d.kind,
-           'delivered'::text, d.delivered_at,
-           d.desk, d.sender, d.addressee, d.summary,
+    SELECT 'delivery'::text AS stream, d.kind AS kind,
+           'delivered'::text AS stage, d.delivered_at AS at,
+           d.desk AS desk, d.sender AS actor,
+           d.addressee AS subject, d.summary AS gist,
            COALESCE(NULLIF(d.ask, ''),
                CASE WHEN d.refs = '{}'::jsonb THEN ''
-                    ELSE d.refs::text END, ''),
-           d.id
+                    ELSE d.refs::text END, '') AS detail,
+           d.id AS id
     FROM deliveries d
     WHERE d.delivered_at IS NOT NULL
     ORDER BY d.delivered_at DESC, d.id DESC
@@ -246,10 +247,12 @@ UNION ALL
 SELECT stream, kind, stage, at, desk, actor, subject,
        gist, detail, id
 FROM (
-    SELECT 'movement'::text, o.kind, o.kind,
-           o.occurred_at, o.desk, o.worker, o.issue_ref,
-           COALESCE(NULLIF(o.label, ''), o.summary),
-           o.summary, o.id
+    SELECT 'movement'::text AS stream, o.kind AS kind,
+           o.kind AS stage, o.occurred_at AS at,
+           o.desk AS desk, o.worker AS actor,
+           o.issue_ref AS subject,
+           COALESCE(NULLIF(o.label, ''), o.summary) AS gist,
+           o.summary AS detail, o.id AS id
     FROM surface_observations o
     WHERE NOT EXISTS (
         SELECT 1 FROM private_marks pm
@@ -265,12 +268,13 @@ UNION ALL
 SELECT stream, kind, stage, at, desk, actor, subject,
        gist, detail, id
 FROM (
-    SELECT 'wake'::text, we.kind, 'entered'::text,
-           we.entered_at, ''::text, ''::text, we.subject,
-           we.subject,
+    SELECT 'wake'::text AS stream, we.kind AS kind,
+           'entered'::text AS stage, we.entered_at AS at,
+           ''::text AS desk, ''::text AS actor,
+           we.subject AS subject, we.subject AS gist,
            CASE WHEN we.refs = '{}'::jsonb THEN ''
-                ELSE we.refs::text END,
-           we.id
+                ELSE we.refs::text END AS detail,
+           we.id AS id
     FROM wake_entries we
     ORDER BY we.entered_at DESC, we.id DESC
     LIMIT 25
@@ -279,9 +283,11 @@ UNION ALL
 SELECT stream, kind, stage, at, desk, actor, subject,
        gist, detail, id
 FROM (
-    SELECT 'wake'::text, we.kind, we.disposition,
-           we.disposed_at, ''::text, ''::text, we.subject,
-           we.subject, we.disposition_reason, we.id
+    SELECT 'wake'::text AS stream, we.kind AS kind,
+           we.disposition AS stage, we.disposed_at AS at,
+           ''::text AS desk, ''::text AS actor,
+           we.subject AS subject, we.subject AS gist,
+           we.disposition_reason AS detail, we.id AS id
     FROM wake_entries we
     WHERE we.disposed_at IS NOT NULL
     ORDER BY we.disposed_at DESC, we.id DESC

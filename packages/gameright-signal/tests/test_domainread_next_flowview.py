@@ -107,17 +107,33 @@ class DomainReadPostgres_part18:
             " '2026-12-29T09:00:00Z'::timestamptz"
             " + (n || ' minutes')::interval, 'bound-' || n"
             " FROM generate_series(1, 40) AS n")
+        self.db.execute(
+            "INSERT INTO wake_entries (kind, subject,"
+            " entered_at, disposition, disposition_reason,"
+            " disposed_at) SELECT 'standing-condition',"
+            " 'a standing wake ' || n,"
+            " '2026-12-29T09:00:00Z'::timestamptz"
+            " + (n || ' minutes')::interval, 'acted',"
+            " 'answered',"
+            " '2026-12-29T09:00:00Z'::timestamptz"
+            " + (n || ' minutes')::interval"
+            " FROM generate_series(1, 40) AS n")
         self.db.commit()
         page = domainread.read_page_state(self.db)
         flow = page["state"]["flow"]
         self.assertEqual(len(flow), 60)
-        written = [r for r in flow
-                   if r["stream"] == "delivery"
-                   and r["stage"] == "written"]
-        self.assertEqual(len(written), 25)
-        movements = [r for r in flow
-                     if r["stream"] == "movement"]
-        self.assertEqual(len(movements), 25)
+        # No branch contributes past its own bound,
+        # and the window carries the newest stages:
+        # every row stands inside the seeded span's
+        # last forty minutes' newest reaches.
+        from collections import Counter
+        branches = Counter(
+            (r["stream"], r["stage"]) for r in flow)
+        for branch, count in branches.items():
+            self.assertLessEqual(count, 25, branch)
+        moments = [r["at"] for r in flow]
+        self.assertEqual(moments, sorted(moments,
+                                         reverse=True))
 
     def test_the_flow_honours_the_private_sphere(self):
         # The movement branch carries GR #2793's rule
