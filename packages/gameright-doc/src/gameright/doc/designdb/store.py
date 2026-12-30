@@ -21,6 +21,7 @@ tables.
 """
 from __future__ import annotations
 
+import json
 import os
 
 from . import schema
@@ -129,12 +130,21 @@ def read_snapshot(conn) -> dict:
             }
             for r in cur.fetchall()
         ]
+        # The record is read as its text (::text): the driver parses
+        # a json value where it can, and a string-valued record then
+        # comes back indistinguishable from unparsed text — the text
+        # form is one form for every record, parsed here once.
         cur.execute(
-            f"""SELECT f.piece_id, f.fact_key, f.record, f.ordinal
+            f"""SELECT f.piece_id, f.fact_key, f.record::text, f.ordinal
                 FROM {schema.SCHEMA}.facts f ORDER BY f.piece_id, f.ordinal"""
         )
         facts = [
-            {"piece_id": r[0], "key": r[1], "record": r[2], "ordinal": r[3]}
+            {
+                "piece_id": r[0],
+                "key": r[1],
+                "record": json.loads(r[2]),
+                "ordinal": r[3],
+            }
             for r in cur.fetchall()
         ]
         cur.execute(

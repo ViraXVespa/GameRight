@@ -1,56 +1,5 @@
-# Roadmap — the single source of truth for this project's plan.
-#
-# Edit through `gameright doc roadmap` (pillar / milestone / add /
-# set), or by hand in this exact block style; refresh the README
-# progress block and ROADMAP.md with `gameright doc roadmap render`,
-# and let `gameright doc roadmap check` catch a stale render.
-#
-# This roadmap is in pillar mode (roadmap model v3): the pillars
-# are parallel themes worked across simultaneously, and items
-# name their pillar directly. It was converted from the retired
-# #118 layered shape (pillars over milestones M1–M3) in the v3
-# build — M1/M2's items sit in P1, M3's in P2.
-#
-# A pillar's state is DERIVED from its items, never written here:
-# planned = no items yet, audited = items exist and none has
-# started, in-progress = some pieces done or started but not all
-# done, done = every piece done. pending-verification does not
-# count as done.
-#
-# P4 was added 2026-12-14 (issue #582): the completion programme
-# — the Author's directive to complete everything planned, fix
-# the rough edges, and run every Muse-runnable benchmark
-# before the handover to Grok — tracked here line by line so
-# this roadmap is the programme's true shape. The handover has
-# since happened: the Grok restoration closed 2026-12-26 and
-# Grok Bot stood down, and the programme's lines that remain
-# open stand open on their own facts — the handover line itself
-# (grok-handover) among them, as the Author's call. P3 stays the
-# stretch pillar: while P4's plan work stands open, P3's items
-# count as beyond the plan, which is where the gated listings
-# work in fact sits.
-#
-# P5 was added 2026-12-18 (issue #1182): the signaling build —
-# the journal, the deployment, the diagnostic page and its
-# supply, and the machinery around them — tracked here line by
-# line from the family's own milestone, so the status flow's
-# roadmap read shows the family's state. Its items are grouped
-# by body of work (core, deployment, reader, page, supply,
-# domain, router, claims, queue, assignment, release, shadow,
-# roadmap). The pillar's first generation was the journal
-# build; the domain generation succeeded it at the 2026-12-22
-# cutover — PostgreSQL the standing store, the journal retired
-# as the standing system — and the pillar's lines now span both
-# generations, the journal-era lines standing as their closed
-# record and the domain generation's lines (the cutover, the
-# design of record, the page programme, the packet legs, the
-# journal retirement) standing at the pillar's end. The shadow
-# run's item cites #1065, whose milestone is the dated
-# shadow-run milestone; it stands in this pillar by family
-# grouping.
-
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 mode: pillars
-
 pillars:
   P1: The harness
   P2: Portability in practice
@@ -60,1536 +9,1358 @@ pillars:
   P4: The completion programme
   P5: Signaling
   P6: The ground-up reassessment
-
 items:
-  - id: define-once-registry
-    title: Define-once command registry
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-    want: >-
-      Every command is defined once in its toolset; core discovers toolsets
-      through the gameright.commands entry point and never imports one.
-  - id: contract-kit
-    title: "Contract kit: RESULT grammar, stdout budgets"
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-  - id: generated-surfaces
-    title: Generated CLI, MCP and catalog surfaces
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-    want: >-
-      The CLI parser, the MCP tool list and the command catalog all generate
-      from the one registry definition, with a staleness check in CI.
-  - id: changelog-mechanics
-    title: Changelog mechanics and derived versions
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-  - id: doc-toolset
-    title: Doc toolset
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-  - id: look-toolset
-    title: Look toolset
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-  - id: prove-toolset
-    title: Prove toolset
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-  - id: media-toolset
-    title: Media toolset
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-  - id: img-toolset
-    title: Img toolset
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-  - id: godot-toolsets
-    title: Godot and Godot shot toolsets (optional)
-    pillar: P1
-    manual: >-
-      landed in the pre-issue-tracking build-out (0.1.0); its state is
-      certified by the shipped packages and the changelog, not by an issue
-    status: done
-  - id: code-map-python
-    title: Code-map support for Python codebases
-    pillar: P2
-    issue: 93
-    status: done
-    want: >-
-      doc code-map check's live-file universe is .gd-only; Python codebases
-      get no UNMAPPED/DUPLICATE verification (issue #93).
-  - id: roadmap-support
-    title: "Roadmap support: single source of truth, dynamic README progress"
-    pillar: P2
-    issue: 94
-    status: done
-    want: >-
-      This roadmap: design/roadmap.yaml as the one source, gameright doc
-      roadmap to edit and render it (issue #94).
-  - id: second-reference-project
-    title: A second, non-WDB reference project on the generic path
-    pillar: P2
-    issue: 97
-    status: done
-    want: >-
-      The reframe's named follow-up: portability proven against a project that
-      is not WhatDwellsBelow, not just structural.
-  - id: roadmap-model-v2
-    title: "Roadmap model v2: pillars, holding pen, subgroups, audited, badge"
-    issue: 118
-    status: done
-    want: >-
-      The roadmap model grows a pillar layer, a holding pen for unassigned
-      work, conditional subgroups, the derived audited state, and a shields
-      badge surface (issue #118).
-  - id: roadmap-issue-labels
-    title: "Roadmap reports: GitHub issue labels tie issues to milestones"
-    issue: 119
-    status: done
-    want: >-
-      Labels (milestone:<id>) tie GitHub issues to milestones programmatically
-      and roadmap reports reconcile them (issue #119; sequenced after #118).
-  - id: roadmap-model-v3
-    title: "Roadmap model v3: milestone-mode or pillar-mode, stretch, deadlines and pace"
-    issue: 134
-    status: done
-    want: >-
-      The roadmap is one shape or the other (issue #134): milestone mode works
-      its groups in sequence, pillar mode works across its pillars at once;
-      stretch work counts only once the plan is done; deadlines read a fussy
-      pace estimate. Plus the worker guide, docs/roadmaps.md.
-  - id: roadmap-sync
-    title: "Roadmap sync: pull tagged GitHub issues into the source"
-    issue: 144
-    status: done
-  - id: status-packet
-    title: "Status packet tool: watched-repo progress packets for report generation"
-    issue: 148
-    status: done
-  - id: sample-project
-    title: "Sample project: a clone-in-two-minutes worked example"
-    pillar: P3
-    issue: 124
-    status: done
-  - id: directory-listings
-    title: "Directory listings: MCP registries, PyPI discovery, relevant awesome-lists"
-    pillar: P3
-    issue: 125
-    status: done
-  - id: social-preview
-    title: Repo social preview image
-    pillar: P3
-    issue: 126
-    status: done
-  - id: prove-programme
-    title: "Portable Prove programme: user-configurable cases, routing, shots flows"
-    pillar: P4
-    issue: 545
-    status: done
-    group: prove
-    want: >-
-      Cases are per-tree data (design/prove_cases.yaml) judged by a closed
-      harness vocabulary (exit / result / expect / shot); routing lives on
-      the case; shots flows are a case kind; coverage reads four zeros — no
-      uncovered areas, no unrouted cases, no unproved cases, no unreached
-      shot states without a skip reason. Slices: all six have landed — S1
-      (declaration + coverage read), S2 (the runner + verdict ledger), S3
-      (shot cases), S4 derivation, S5 the setup skills and S6 the Full
-      setup benchmark, which ran in full: 18 of 18 runs complete, 99 of 99
-      custody mutations caught, the four zeros read on every run. S6 is the
-      programme's proof at the publication bar: a Godot subject and a
-      non-Godot Python control brought to full coverage by an unaided
-      agent, correctness proved both ways with scoring keys in scorer
-      custody, cost recorded with the instrument named, scenario profiles
-      measured as a dimension of the run. One remainder stands outside the
-      programme: the released-version re-run of the S6 matrix, owed to the
-      first release carrying the completed skills coverage series (#583);
-      the handover line waits for it, and its record stands on #545's
-      face.
-  - id: round3-gdload-token
-    title: "prove gd-load: the RESULT token names the missing project file (trace X)"
-    pillar: P4
-    issue: 580
-    status: done
-    group: prove
-    want: >-
-      Round-3 trace X: the RESULT token godot=missing names a missing
-      project.godot one step after deps found the Godot binary; the token
-      should name the project file that is actually missing. A string-level
-      correction, pinned by tests both ways.
-  - id: guip-mechanics
-    title: "GUIP mechanics: steps as data, toggleable, benchmarked before Jan 1"
-    pillar: P4
-    issue: 552
-    status: done
-    group: guip
-    want: >-
-      Each step of the Gather–Understand–Implement–Prove flow is declared in
-      design/flow.yaml, removable and testable in isolation; step language
-      is a bundled skill, and an experiment can select variants without
-      editing the declaration; project steps route in beside the harness's
-      own. Slices: all six have landed — S1 (declaration + flow check), S2
-      (the step-language store), S3 the two core Gather arms, S4 the
-      Understand/Implement runners and test rig, S5 the Prove binding and
-      S6 the benchmark matrix, which ran complete: 99 rows validated,
-      every runnable cell at n≥3, zero underscoping drift in 90 runs. S6
-      is the programme's proof at the publication bar, landed before
-      Jan 1, 2027: three subjects, per-step
-      toggle arms, the four-scenario Gather settlement (disabled / no
-      packet / session-plan flow / GameRight flow), language-variant deltas,
-      medians at n≥3, rows into state/benchmarks/results/flow.jsonl, underscoping
-      verdicts on every arm and unusable results logged as first-class
-      data. The local-model Gather arm is a stretch goal beyond this
-      programme, not a cell in its matrix.
-  - id: flow-reentry-loop
-    title: "Flow: the one-corrective-edit / implement re-entry loop"
-    pillar: P4
-    issue: 611
-    status: done
-    group: guip
-    want: >-
-      The GUIP discipline's bounded loop, named as #552 S5's remainder and
-      filed by the forgot-to-build audit (2026-12-14): a run whose Implement
-      step fails verification gets one corrective edit and a re-entry into
-      Implement under the same run — the edit and the re-attempt first-class
-      in the run record, the discipline's counting read from the records,
-      a second failure terminal. S4's terminal-state rule forbids the naive
-      form; the slice designs the re-entry against it.
-  - id: roadmap-render-stored-state
-    title: "doc roadmap render: live-derived states written over stored statuses, silently"
-    pillar: P4
-    issue: 613
-    status: done
-    group: doc
-    want: >-
-      The render derives item states live and writes the surfaces from
-      them, but stays silent when a written state disagrees with the
-      source's stored status — while CI's check, its derivation pass
-      unable to run there, compares the surfaces against the stored
-      statuses and fails the tree as stale. Filed from PR #612's two
-      failed runs (2026-12-14): the render names the divergence per item
-      at render time, or offers to bring the stored statuses along under
-      an explicit flag. The defect is the silence, not the choice.
-  - id: agent-routes
-    title: "Agent routes: Local / Cloud / Web incorporations, generated per agent"
-    pillar: P4
-    issue: 557
-    status: done
-    group: routes
-    want: >-
-      A route is a capability vector — reach, code access, execution,
-      persistence — with Local / Cloud / Web presets and named agent
-      profiles over them; the starter generates the route protocols and the
-      per-agent incorporation files, and the skills store gains the route
-      dimension. Slices: S1 (the route model as data + docs) and S2
-      (starter generation) have landed; S3 the drift check and S4 the
-      skills dimension remain.
-  - id: guided-scenario-setup
-    title: "Guided scenario setup: the installation adjusts to the project's scenario"
-    pillar: P4
-    issue: 556
-    status: done
-    group: routes
-    want: >-
-      The starter takes the project's usage scenario (a shared multi-agent
-      repo, a solo-operator repo) as a plan input beside the route and
-      agent inputs — scenario selects module and CI defaults, routes select
-      the agent-facing files, neither implies the other — and the lay-down
-      carries what the scenario needs and omits what it does not.
-  - id: bundled-skills
-    title: "Bundled agent skills: the store, the first skill, the acceptance corpus"
-    pillar: P4
-    issue: 543
-    status: done
-    group: skills
-    want: >-
-      Skills ship as package data in gameright-core behind gameright doc
-      skills — strict header, size caps, the list derived at run time —
-      beginning with oversized-files, the demo's oversized-file doctrine in
-      portable form. Acceptance is measured per skill: a fresh agent given
-      only the skill runs the operation end-to-end, completion / tokens /
-      steps against the no-skill path, every row into the benchmark corpus
-      (state/benchmarks/runner/skillrecord.py). The follow-on coverage series is
-      its own item (skills-coverage-series).
-  - id: skills-coverage-series
-    title: "Skills coverage series: the candidate operations, each acceptance-measured"
-    pillar: P4
-    issue: 583
-    status: done
-    group: skills
-    want: >-
-      The corpus's coverage series names fifteen candidate operations;
-      fourteen stand acceptance-measured, and the fifteenth
-      (install-and-adopt) measures when its fixed text passes a clean
-      coherence sweep. In batches under the landed acceptance discipline: the
-      skill authored into the store, a fresh agent running its operation from
-      the skill alone, completion / graded quality / total tokens / steps
-      measured against the no-skill path, rows appended to the corpus with the
-      harness version named. The final four operations measure under the
-      widened schema — n=3 per arm, graded outcomes, per-skill drain
-      stated on the fixed probe set; the eleven measured earlier stand
-      under their n=1 schema, named as such. Quotable only at the benchmark
-      publication bar (released version, medians at n≥3, tokens split
-      input/output, instrument named).
-  - id: pr-verify-mechanization
-    title: "Mechanize verify-and-merge: the merge verdict as a command"
-    pillar: P4
-    issue: 729
-    status: done
-    group: skills
-    want: >-
-      The shape audit stated verify-and-merge mechanical — one named
-      probe and a verdict derived by fixed rules, carried as agent prose.
-      Mechanize it in the type case's disposition shape (#717): gameright
-      status pr-verify derives the merge verdict (and, over a merged PR
-      read, the landing verdict) from the connector's saved canonical
-      reads; the skill stands reduced to the invocation and the judgement
-      residue; the refused-route guard (#672) is amended to judge the new
-      shape, the refusal and its symptom standing on the command's own
-      surface.
-  - id: docs-relaunch-proof
-    title: "Benchmark docs: the with-arm install topology, proved by cold walks"
-    pillar: P4
-    issue: 539
-    status: done
-    group: docs
-    want: >-
-      The benchmark and usage docs state the with-arm install topology
-      unambiguously — the install belongs to the run and nothing else, job
-      cells never install, check-env verifies the install before the
-      prompt — and the setup flow carries the proof-skip record, so a
-      returning agent re-runs only the steps whose inputs changed. The fix
-      carried a proof obligation, discharged by fresh-agent cold walks: the
-      fixed docs walked zero-hunt, and the round-3 re-run against published
-      0.3.2 completed three of three with zero improvised steps.
-  - id: round3-closing-set
-    title: "Docs: the closing set lives on the route page (traces V + W)"
-    pillar: P4
-    issue: 579
-    status: done
-    group: docs
-    want: >-
-      Round-3 traces V + W: the new-project route is found at once but
-      assembled across four to five pages, the closing checks sitting deep
-      in adopting.md; and adopting.md's closing table leads with the PASS
-      expectation for the step-2 lookups where a new tree answers INFO.
-      Carry the closing set onto the route page and give the lookups line
-      both expectations in place.
-  - id: roadmap-rework
-    title: "Roadmap rework: the completion programme tracked on the roadmap"
-    pillar: P4
-    issue: 582
-    status: done
-    group: docs
-    want: >-
-      This rework: the audit of the whole completion programme against this
-      roadmap, every gap closed — the programme's chains, findings, text
-      fixes and benchmark programmes tracked with their issue citations, so
-      the roadmap the status packet reads from GitHub main is the
-      programme's true shape.
-  - id: round3-benchmark-text
-    title: "Benchmark text: check-env's probe target, the WITHOUT arm's halves, the pin wording"
-    pillar: P4
-    issue: 581
-    status: done
-    group: benchmarks
-    want: >-
-      Round-3 traces Y + Z: state/benchmarks/README names check-env's probe
-      target as a tool that does not exist (the gameright_doc root, op
-      changelog) and overstates the WITHOUT arm's halves; attrs-boot's
-      subject record calls its 0.3.0 pin the current published line. Text
-      fixes, verified against the runner's own prints.
-  - id: guip-migration
-    title: "GUIP migration and the demo completeness sweep"
-    pillar: P4
-    issue: 544
-    status: done
-    group: migration
-    want: >-
-      The Gather–Understand–Implement–Prove flow migrated from the
-      WhatDwellsBelow-demo harness as docs/job-cycle.md with its index and
-      adoption pointers, verified by a fresh-agent readback (eight of eight
-      rules stated back from the doc alone); the completeness sweep
-      reconciled the preservation enumeration — 21 migrated, 4 partial, 0
-      absent — and filed its six findings as the sweep items below.
-  - id: sweep-diff-detectors
-    title: The demo's diff-semantic prove detectors did not migrate
-    pillar: P4
-    issue: 546
-    status: done
-    group: migration
-    want: >-
-      The demo's diff-semantic prove detectors have no GameRight
-      counterpart; migrate them into the prove family or record the
-      disposition on the issue.
-  - id: sweep-refactor-recipe
-    title: The starter's refactor recipe is thinner than the demo's recipe it replaces
-    pillar: P4
-    issue: 548
-    status: done
-    group: migration
-    want: >-
-      Bring the starter's refactor recipe to parity with the demo's recipe
-      it replaces.
-  - id: sweep-warnscan-selection
-    title: warnscan lost its run-selection surface
-    pillar: P4
-    issue: 549
-    status: done
-    group: migration
-    want: >-
-      warnscan lost its run-selection surface in the migration; restore the
-      selection surface.
-  - id: sweep-slice-disposition
-    title: The demo's slice/session machinery has no counterpart and no recorded disposition
-    pillar: P4
-    issue: 550
-    status: done
-    group: migration
-    want: >-
-      The demo's slice/session machinery (slice.py) has no GameRight
-      counterpart and no recorded disposition; give it one — a counterpart
-      or a recorded decision.
-  - id: sweep-bot-status-queue
-    title: bot-status does not surface the tree's open task queue
-    pillar: P4
-    issue: 551
-    status: done
-    group: migration
-    want: >-
-      bot-status does not surface the tree's open task queue; surface it.
-  - id: friction-filecap-result
-    title: "prove file-cap: the baseline-raise refusal's remedy reaches the RESULT line"
-    pillar: P4
-    issue: 561
-    status: done
-    group: findings
-    want: >-
-      prove file-cap: the baseline-raise refusal's remedy never reaches the
-      RESULT line or the CI summary; carry it there.
-  - id: friction-baseline-rewrite
-    title: "prove baselines: a re-save touches only the entries it changed"
-    pillar: P4
-    issue: 562
-    status: done
-    group: findings
-    want: >-
-      prove baselines: a re-save reformats every entry it did not change (a
-      full indent=2 rewrite); make the writer touch only what changed.
-  - id: friction-roadmap-staleness
-    title: "doc roadmap check: a stale render names what staled it"
-    pillar: P4
-    issue: 563
-    status: done
-    group: findings
-    want: >-
-      doc roadmap check: a stale render does not say whether your change
-      staled it or the board moved under your branch; name the source of
-      the staleness.
-  - id: friction-changelog-concurrent
-    title: "changelog: sequential derivation names its blindness to concurrent entries"
-    pillar: P4
-    issue: 564
-    status: done
-    group: findings
-    want: >-
-      changelog: sequential derivation is blind to concurrent in-flight
-      entries and does not name its blindness; name it.
-  - id: friction-changelog-check-perf
-    title: "changelog check: a scoped form for the base-tree read"
-    pillar: P4
-    issue: 565
-    status: done
-    group: findings
-    want: >-
-      changelog check: the base-tree read is one git show per file — too
-      slow for a pre-PR gate, with no scoped form; give it one.
-  - id: friction-version-lag
-    title: "Consumer version lag is invisible: name the running version and its distance"
-    pillar: P4
-    issue: 566
-    status: done
-    group: findings
-    want: >-
-      Consumer version lag is invisible: no surface names the running
-      gameright version or its distance from current; name it.
-  - id: look-context-root
-    title: "look context: a nonexistent --root is disclosed on the run's face"
-    pillar: P4
-    issue: 554
-    status: done
-    group: findings
-    want: >-
-      look context with a nonexistent --root discloses the fact only when
-      the target matches nothing; disclose it on the run's face either way.
-  - id: shot-protocol-spellings
-    title: "Shot protocol: consumer-side spellings as a machine-readable artifact"
-    issue: 477
-    status: done
-    want: >-
-      Generate the consumer-side spellings of the shot protocol as a
-      machine-readable artifact from protocol.py, the single source of
-      truth. Open board work outside the completion programme's named set;
-      held in the pen so the roadmap's coverage of the open board is
-      complete.
-  - id: benchmark-host-path
-    title: "Benchmarks: job prompts pin a host path, so byte-identical runs are host-locked"
-    issue: 486
-    status: done
-    want: >-
-      Job prompts pin a host path, so byte-identical runs are host-locked.
-      The campaign runs were settled by the desk's comparability call on
-      the benchmark record; the issue stands open as the general protocol
-      question. Held in the pen: open board work outside the completion
-      programme's named set.
-  - id: prove-published-catalogs
-    title: "prove job installs published gameright, so catalogs fails on newer commands"
-    issue: 489
-    status: done
-    want: >-
-      The prove job installs published gameright, so catalogs fails on
-      commands newer than the release. The registry-growth deadlock behind
-      it was fixed for the generated prove job (the ciprove divergence
-      fallback); whether this issue still states live work beyond that fix
-      is the desk's call — it is tracked here meanwhile so the roadmap's
-      coverage of the open board is complete.
-  - id: pack-configuration
-    title: "Pack configuration mechanism: a pack's configuration modifies a member skill at load"
-    pillar: P4
-    issue: 713
-    status: done
-    group: skills
-    want: >-
-      A pack names its members in the store's data shape and may carry a
-      per-member configuration — route selection, step disable, step replace —
-      that the load applies: the assembled text differs from the member's
-      resolved form exactly where the configuration says, the load's record
-      states pack and version, base version, form and modifications per
-      skill, and an inapplicable modification refuses in plain words with
-      nothing applied. Threshold and parameter binding are refused as forms in
-      v1: a skill declares no named parameters for a configuration to bind.
-      The mechanism is the product surface the skill-packs item's
-      configuration rows are stated against.
-  - id: skill-packs
-    title: "Skill packs: skills measured in conjunction, configurations stated"
-    pillar: P4
-    issue: 663
-    status: done
-    group: skills
-    want: >-
-      Skills are tested not only singly but as packs — the landing pack, the
-      prove pack, the full-flow pack — on composite fixtures that decompose
-      into the singles' fixtures, against no-pack and against the sum of the
-      pack's singles, per dimension, under the coverage series' widened
-      schema. Seven interaction failure classes are recorded with class
-      whether or not they changed the outcome, plus an eighth, configuration
-      interference. Drain is stated on the fixed probe set per dimension:
-      extra context carried, graded quality delta, bleed incidents by class.
-      Pack rows state their configuration, including every member-skill
-      modification it applies; the configuration rows run against the
-      pack-configuration mechanism. Fixtures build after the singles corpus
-      completes.
-  - id: landing-issue-coverage
-    title: "Landing path: the build's issue coverage read on the landing-check verdict"
-    pillar: P4
-    issue: 722
-    status: done
-    want: >-
-      Wire the landing-check's uncovered-set read into the landing path for
-      new-issue builds: when a build names its issue (--issue), the gate reads
-      the tree's roadmap and warns — never silently passes — when no item
-      cites the issue, or when the citing item's stored status is planned over
-      a build that exists. The remedy rides the warning: add the item through
-      the roadmap's own machinery in the same landing, or record the
-      exemption.
-  - id: install-route-upgrade
-    title: "Install route: upgrade semantics prescribed, the install read back and judged"
-    pillar: P4
-    issue: 782
-    status: done
-    want: >-
-      The documented install route states an upgrade, not a no-op: every
-      prescribed name install carries pip install --upgrade, and the route's
-      own machinery reads the install back — gameright setup install-check
-      judges the installed distributions against the expected version and
-      refuses a stale one in plain words naming both versions, so the version
-      lag is caught at install time instead of surfacing as a gate that cannot
-      pass.
-  - id: roadmap-regeneration-at-landing
-    title: "Roadmap renders stop paying the gate tax: regeneration at landing"
-    pillar: P4
-    issue: 733
-    status: done
-    want: >-
-      Derived content carries no decisions, so it pays no adjudication (the
-      direction on #731): the roadmap check stops failing a change for a
-      rendered surface behind its source — freshness becomes a regeneration
-      note stated on the sitting judge's own basis (derived live / stored
-      blind), with the #563 causes named — and still fails authored defects,
-      including the surfaces the landing regeneration itself would refuse.
-      Diagnose keeps the stored-vs-derived divergence as its one failure:
-      authored source data no regeneration settles. The auto-render verifies
-      the regeneration idempotent on the landed tree — a second render pass
-      that moves anything fails the run and commits nothing. The DepthDriver
-      symptom carried here (DD #2099) is consumer evidence for the harness
-      fix; its consumer-side clearing is the consumer desk's landing act.
-  - id: shot-protocol-regeneration-at-landing
-    title: "Shot protocol artifact stops paying the gate tax: regeneration at landing"
-    pillar: P4
-    issue: 737
-    status: done
-    want: >-
-      Derived content carries no decisions, so it pays no adjudication (the
-      direction on #731): the godot-shot package's generated
-      shot_protocol.json stops being hand-carried through protocol changes.
-      The protocolgen check fails only authored defects — a file that is not
-      the generator's JSON, carries no producer stamp, or was hand-edited
-      apart from its stamp — while a genuine emission behind the generator,
-      byte drift under a matching stamp, and a missing file are regeneration
-      notes. The watcher's reconcile act re-emits the artifact at landing from
-      the merged tree's own generator (the tree's source dirs on PYTHONPATH —
-      the installed gameright renders only its own protocol), emitted twice
-      and verified idempotent, then read clean by the tree's own check; a
-      merge conflict on the artifact is taken by neither side. The DepthDriver
-      symptom that instances this mechanism is consumer evidence for the
-      harness fix; its consumer-side clearing is the consumer desk's landing
-      act.
-  - id: pr-verify-body-scan
-    title: "pr-verify body scan: closing phrases in a PR's own text flagged before merge"
-    pillar: P4
-    issue: 787
-    status: done
-    want: >-
-      gameright status pr-verify scans the PR read's own text for a closing
-      keyword beside an issue reference — the phrases GitHub's auto-close
-      parser acts on, negated or not — and flags any hit on the verdict as a
-      named section before merge, naming the matched text and the issue it
-      would close; the scan flags and never blocks, and states itself
-      unrun over a read that carries no body.
-  - id: roadmap-milestone-field
-    title: "Roadmap milestones: the native GitHub Milestone field, adopted by tooling"
-    pillar: P4
-    issue: 836
-    status: done
-    want: >-
-      The roadmap's groups are the units its issues tie to, but the tie lived
-      only inside the source: GitHub's native Milestone field carried nothing,
-      so no issue could be assigned to, filtered by, or progress-tracked
-      against its group. The adoption is harness tooling in the coupled,
-      consumer-adoptable form: doc roadmap milestones reads a tree's roadmap
-      of record and creates or renames that repo's native milestones from it
-      (one per group, titled by the derived form), assigns each open issue to
-      the milestone its roadmap tie names, and the drift read checks the field
-      so it cannot rot silently. GameRight's board is the first adopter;
-      DepthDriver and WhatDwellsBelow adopt through the same mechanism as
-      their own acts, retiring their milestone label simulation into the
-      native field.
-  - id: signaling-core
-    title: "The signaling build: the core first, as GameRight's opening component"
-    pillar: P5
-    issue: 951
-    ahead: >-
-      The family builds under this umbrella: its beats (#952, #953, #962)
-      stand closed and the pillar's landed work stands across its groups; the
-      umbrella closes when the family completes.
-    status: done
-    group: core
-    want: >-
-      Workers report movement to an append-only journal; the desks and the
-      Author are signaled by events, not attention — prevention, not patrols.
-      The umbrella for the whole signaling family: the core first, then the
-      page, its supply, and the machinery around them.
-  - id: signaling-test-act
-    title: "Signaling Beat 2 — the test act: notify-only prototype, the scripted movement suite, and the §13 journal settlement"
-    pillar: P5
-    issue: 952
-    status: done
-    group: core
-    want: >-
-      The test act: a notify-only prototype, the scripted movement suite, and
-      the §13 journal settlement — the design's first standing proof.
-  - id: signaling-demo-first
-    title: "The signaling demo: a simple Pages surface rendering the journal's live movements"
-    pillar: P5
-    issue: 953
-    status: done
-    group: core
-    want: >-
-      A simple Pages surface rendering the journal's live movements — the
-      signal system's first public face.
-  - id: signaling-demo-rework
-    title: "The signaling demo, reworked: the house at work — desks by colour, workers visualized on their work"
-    pillar: P5
-    issue: 962
-    status: done
-    group: core
-    want: >-
-      The demo reworked: the house at work — desks by colour, workers
-      visualized on their work.
-  - id: signaling-deployment
-    title: "Signaling: The deployment: endpoint on the gpu-host, Funnel, and the public page"
-    pillar: P5
-    issue: 1064
-    status: done
-    group: deployment
-    want: >-
-      The deployment: the endpoint on the gpu-host, the Funnel, and the public
-      page — the laptop is the data host, serving the journal the page reads.
-  - id: signaling-boot-relaunch
-    title: "Signaling: The relay stall of 2026-12-17 and the boot-time relaunch"
-    pillar: P5
-    issue: 1070
-    status: done
-    group: deployment
-    want: >-
-      The relay stall of 2026-12-17 and the boot-time relaunch: the VM-side
-      supervisors run as systemd services, restored by the recovery ensure
-      after a VM replacement.
-  - id: signaling-windowless
-    title: "Signaling: The windowless conversion of the endpoint's supervision"
-    pillar: P5
-    issue: 1074
-    status: done
-    group: deployment
-    want: >-
-      The windowless conversion of the endpoint's supervision on the laptop.
-  - id: signal-shadow-run
-    title: "Signaling: the shadow run — the journal's completeness, measured"
-    pillar: P5
-    issue: 1065
-    status: done
-    group: shadow
-    want: >-
-      The shadow run stood as the journal's completeness measure (bars of
-      seven days, thirty landings, ten GPU transitions). Removed on the
-      Author's order, 2026-12-18 — the system works; the bars retired unmet,
-      and its tracking issue closed as removed. This line stands settled to
-      that truth.
-  - id: signal-script-reader
-    title: "Signaling: The script reader: the file-route worker relay"
-    pillar: P5
-    issue: 1066
-    status: done
-    group: reader
-    want: >-
-      The script reader: the file-route worker relay — session files are the
-      substrate, and a worker's lifecycle events carry its parent's refs.
-  - id: signal-work-labels
-    title: "Signaling: Work labels: the reader's derivation of a worker's plain label"
-    pillar: P5
-    issue: 1067
-    status: done
-    group: reader
-    want: >-
-      Work labels: the reader's derivation of a worker's plain label from its
-      session record.
-  - id: signal-safety-pass
-    title: "Signaling: The safety pass: credential-shape screening on relayed summaries"
-    pillar: P5
-    issue: 1068
-    status: done
-    group: reader
-    want: >-
-      The safety pass: credential-shape screening on relayed summaries, so no
-      secret shape rides the journal.
-  - id: signal-supervision
-    title: "Signaling: Supervision hardening: the warden, pidfile discipline, adoption"
-    pillar: P5
-    issue: 1069
-    status: done
-    group: reader
-    want: >-
-      Supervision hardening: the warden, pidfile discipline, adoption.
-  - id: signal-reader-empty-cycle
-    title: "Signaling: The reader's empty-cycle cost"
-    pillar: P5
-    issue: 1076
-    status: done
-    group: reader
-    want: >-
-      The reader's empty-cycle cost, measured and cured.
-  - id: signal-activity-poller
-    title: "Signaling: The activity poller: the app screen's text joined to the page's workers"
-    pillar: P5
-    issue: 1169
-    status: done
-    group: reader
-    want: >-
-      The activity poller: the app screen's text joined to the page's workers
-      — the popup supply prefers the authored line, then the screen text
-      inside its freshness window.
-  - id: signal-tree-build
-    title: "Signaling: The tree build, as landed (PR #1023)"
-    pillar: P5
-    issue: 1071
-    status: done
-    group: page
-    want: >-
-      The tree build, as landed: desks as squares in distinct colours, workers
-      as triangles in shades of their spawner, the living scene fitted whole.
-  - id: signal-viewer-lines
-    title: "Signaling: Viewer lines and the page face (PRs #1028, #1030, #1032)"
-    pillar: P5
-    issue: 1072
-    status: done
-    group: page
-    want: >-
-      Viewer lines and the page face: every board line fifteen words at most,
-      authored by the worker doing the work, its provenance carried.
-  - id: signal-viewer-count
-    title: "Signaling: The viewer count monitor (PR #1026)"
-    pillar: P5
-    issue: 1073
-    status: done
-    group: page
-    want: >-
-      The viewer count monitor, standing with the livestream's viewer lines.
-  - id: signal-face-cure
-    title: "Signaling: The face cure in flight: tree labels, room, fallback, animation, stability"
-    pillar: P5
-    issue: 1077
-    status: done
-    group: page
-    want: >-
-      The face cure in flight: tree labels, room, fallback, animation,
-      stability.
-  - id: signal-plain-words
-    title: "Signaling: The plain-words cure: the bar, deduplication, and the authored supply"
-    pillar: P5
-    issue: 1078
-    status: done
-    group: page
-    want: >-
-      The plain-words cure: the bar, deduplication, and the authored supply.
-  - id: signal-door-job-step
-    title: "Signaling: The door/job step: groupings from the dispatch structure, the page following her spec"
-    pillar: P5
-    issue: 1080
-    status: done
-    group: page
-    want: >-
-      The door/job step: groupings from the dispatch structure, the page
-      following her spec — the controls in the bottom strip's dock.
-  - id: signal-current-work-view
-    title: "Signaling: The current-work view and movement figures"
-    pillar: P5
-    issue: 1081
-    status: done
-    group: page
-    want: >-
-      The current-work view and movement figures: Working now stands first
-      among the panels; the movement figures read five kinds per hour from the
-      journal's events alone.
-  - id: signal-livestream-mode
-    title: "Signaling: Livestream mode"
-    pillar: P5
-    issue: 1082
-    status: done
-    group: page
-    want: >-
-      Livestream mode: direction events are recorded always and displayed only
-      where the viewing's switch was thrown at or before their moment.
-  - id: signal-door-groupings-page
-    title: "Signaling: The door/job groupings on the page: a desk's workers banded by their standing door"
-    pillar: P5
-    issue: 1162
-    status: done
-    group: page
-    want: >-
-      The door/job groupings on the page: a desk's workers banded by their
-      standing door — door first, phase distance within the band.
-  - id: signal-page-tiles
-    title: "Signaling page: remove the stat tiles — they are not in the spec"
-    pillar: P5
-    issue: 1165
-    status: done
-    group: page
-    want: >-
-      The Author's finding, as she corrected it in flight: the tiles are not
-      removed — they live in an expandable subpanel control at the bottom of
-      the screen, collapsed in the page's standing form.
-  - id: signal-page-bottom-panel
-    title: "Signaling page: the bottom panel re-derived — 19 UI items, none where they belong"
-    pillar: P5
-    issue: 1167
-    status: done
-    group: page
-    want: >-
-      The bottom panel re-derived from the spec: the dock carries only what
-      the spec names, in the re-derived order.
-  - id: signal-page-livestream-control
-    title: "Signaling page: the livestream control is public — it is the Author's to set, not every visitor's"
-    pillar: P5
-    issue: 1168
-    status: done
-    group: page
-    want: >-
-      The livestream control is the Author's to set, by her route only; no
-      public control stands on the page.
-  - id: signal-page-stacking
-    title: "Signaling page: worker stacking by count — the Author's rendering"
-    pillar: P5
-    issue: 1177
-    status: done
-    group: page
-    want: >-
-      Worker stacking by count, from the Author's rendering: rows fill
-      top-down, the row width steps with the count, the short last row
-      centered.
-  - id: signal-page-phase
-    title: "Signaling page: every worker reports Gather — the GUIP phase never advances"
-    pillar: P5
-    issue: 1178
-    status: done
-    group: page
-    want: >-
-      The GUIP phase read cured: the phase derives from the worker's own
-      direct record, so a standing worker no longer reads Gather forever.
-  - id: signal-page-labels
-    title: "Signaling page: worker labels carry extra text instead of the bare #NNNN"
-    pillar: P5
-    issue: 1179
-    status: done
-    group: page
-    want: >-
-      Worker labels carry the bare #NNNN or stand empty; the brief label and
-      the job title stand in the flyout, never in the tag's place.
-  - id: signal-page-triggers
-    title: "Signaling page: every signal trigger represented — the page shows the machinery's own pulse"
-    pillar: P5
-    issue: 1173
-    status: done
-    group: page
-    want: >-
-      Every signal trigger represented on the page — the webhooks, the three
-      pollers, the script reader, the staffing runner, the emit route, the
-      safety pass, the supervision acts, and under Postgres each NOTIFY
-      channel and LISTEN subscription — each standing with its last firing,
-      cadence, and state: the page's purpose is diagnostic.
-  - id: signal-guip-phase
-    title: "Signaling: The GUIP-state step: workers signal their phase, per-phase working animations"
-    pillar: P5
-    issue: 1079
-    status: done
-    group: supply
-    want: >-
-      The GUIP-state step: workers signal their phase on their lifecycle
-      emissions; the coarse derivation never names Understand.
-  - id: signal-door-naming
-    title: "Signaling supply: the door naming on worker lifecycle emissions"
-    pillar: P5
-    issue: 1157
-    status: done
-    group: supply
-    want: >-
-      The door naming on worker lifecycle emissions: the script reader
-      derives it from a Door: line in the brief's opening block.
-  - id: signal-postgres-backend
-    title: "Signal journal: Postgres as an optional backend (SQLite stands as the default)"
-    pillar: P5
-    issue: 1091
-    status: done
-    group: journal
-    want: >-
-      Postgres as an optional journal backend: the same append-only contract,
-      dedupe-idempotent, NOTIFY inside the append transaction, subscribe() as
-      the LISTEN path; SQLite stands as the default.
-  - id: signal-backend-switch
-    title: "Deployment: the journal's backend switch — SQLite to Postgres, the evaluator on LISTEN"
-    pillar: P5
-    issue: 1180
-    status: done
-    group: journal
-    want: >-
-      The deployment's backend switch: SQLite to Postgres — history carried
-      over with the chain verified on the far side, every writer repointed,
-      the staffing evaluator waking on LISTEN with its poll stood down.
-  - id: signal-staffing-runner
-    title: "Staffing signal: the deployment wiring — the pools record and a standing runner"
-    pillar: P5
-    issue: 1164
-    status: done
-    group: staffing
-    want: >-
-      The staffing signal's deployment wiring: the pools record and a standing
-      runner — the evaluator fires understaffed from the board's own reads, on
-      its cadence.
-  - id: signal-board-router
-    title: "Signaling: the board-event router — comments and state changes delivered to the seat holding the work"
-    pillar: P5
-    issue: 1172
-    status: done
-    group: router
-    want: >-
-      The board-event router: comments and state changes delivered to the seat
-      holding the work; staged behind the Postgres backend switch.
-  - id: signal-active-label
-    title: Claims don't mark issues as Active on the Issues page
-    pillar: P5
-    issue: 1184
-    status: done
-    group: claims
-    want: >-
-      Claims mark issues Active on the board: the sweep-reconciled active
-      label stands alongside claimed, the pair applied and removed together.
-  - id: signal-reconciler-grouping-flags
-    title: "Board reconciler: flag families standing bare — no milestone, no grouping"
-    pillar: P5
-    issue: 1181
-    status: done
-    group: claims
-    want: >-
-      The board reconciler's grouping flags: a family standing bare — no
-      milestone, no grouping — is flagged like a stale blocked label.
-  - id: signal-flags-as-events
-    title: Triage flags as journal events on all three boards — the signal form
-    pillar: P5
-    issue: 1183
-    ahead: >-
-      Claimed and in flight: the emission build was dispatched 2026-12-18, its
-      claims read live on the board.
-    status: done
-    group: claims
-    want: >-
-      Triage flags as journal events on all three boards: every flag the board
-      reconciler raises is written into the signal journal at the moment it is
-      raised, latched per episode, routed to its owner.
-  - id: signal-pin-literal
-    title: Kill the pin literal — the watch-reconcile install resolves the latest published build at run time and records what it ran
-    pillar: P5
-    issue: 1194
-    status: done
-    group: claims
-    want: >-
-      The pin literal killed: the watch-reconcile install resolves the latest
-      published build at run time, checks it against the cached version,
-      installs only on a mismatch, and records the version it ran.
-  - id: signal-mcp-parity
-    title: MCP parity for the triage and signal operations — every CLI op carries an MCP op, checked in prove
-    pillar: P5
-    issue: 1191
-    status: done
-    group: claims
-    want: >-
-      MCP parity for the triage and signal operations: every CLI op carries an
-      MCP op, checked in prove.
-  - id: signal-queue-class-default
-    title: "Laptop queue: undeclared jobs default onto the GPU lane — the default flips"
-    pillar: P5
-    issue: 1170
-    status: done
-    group: queue
-    want: >-
-      The laptop queue's class default flips: GPU tenancy only from an
-      explicit gpu declaration; a job with no class declared meets a refusal
-      naming the cure.
-  - id: signal-spillover
-    title: "Heavy-queue spillover: CPU suites overflow to the laptop queue under a core budget"
-    pillar: P5
-    issue: 1190
-    status: done
-    group: queue
-    want: >-
-      Heavy-queue spillover: CPU suites overflow to the laptop queue under a
-      core budget that protects the GPU lane's host side first.
-  - id: signal-assignment
-    title: Programmatic assignment for the GameRight pool — shadow first, then live on the evidence
-    pillar: P5
-    issue: 1187
-    status: done
-    group: assignment
-    want: >-
-      Programmatic assignment for the GameRight pool: on a landing, the first
-      open issue in the chain not held by an active worker is handed to a new
-      worker — shadow assignments first, then live on the evidence. The
-      pool's standing order stands as its own board record (also cites
-      #1348), read by the assigner beside the faces' successor declarations.
-  - id: signal-release-035
-    title: "Release 0.3.5: the set-up programme's output, published on a clean confirming sweep"
-    pillar: P5
-    issue: 1139
-    ahead: >-
-      The cut is claimed and in flight: the release seat works the standing
-      procedure — the whole-suite verification, the assembly under the
-      releaser's named version, the publish, and the by-name read-backs.
-    status: done
-    group: release
-    want: >-
-      The 0.3.5 release: an act, not a gate — the deployment package carrying
-      the phase and door fields, the direction events, and the Postgres
-      backend standing available to the deployment; the version named by the
-      releaser.
-  - id: signal-version-naming
-    title: The releaser names the version — fragments feed the changelog only, derivation decides nothing
-    pillar: P5
-    issue: 1192
-    status: done
-    group: release
-    want: >-
-      The releaser names the version: fragments feed the changelog only and
-      derivation decides nothing — the numbering moves like the demo's line,
-      by judgment, the step's size naming what the work was.
-  - id: signal-roadmap-pillar
-    title: "Roadmap: the signaling build has no lines — a pillar and its items"
-    pillar: P5
-    issue: 1182
-    ahead: >-
-      This act: the issue stands claimed, and the pillar and its items are
-      built through the roadmap tooling in the same act.
-    status: done
-    group: roadmap
-    want: >-
-      This item: the signaling family stands in the roadmap as a pillar of its
-      own, so the status flow's roadmap read shows the family's state.
-  - id: correction-map-cluster
-    title: "The map cluster: doors state their jobs; standing jobs in one home"
-    pillar: P6
-    issue: 1201
-    status: done
-    group: roadmap
-    want: >-
-      The carried map lands: every door states its jobs, standing jobs stand
-      as the worker_jobs section, and door.job resolves in the tools.
-  - id: correction-starter
-    title: The starter writes filled routes in the map's form
-    pillar: P6
-    issue: 1232
-    status: done
-    group: roadmap
-    want: >-
-      The skeleton lays down filled routes — every door stating its jobs,
-      frame doors in the stated-empty form — so an adopting tree starts from
-      the map's shape.
-  - id: correction-skills-address
-    title: "Skills carry the address step: each of the 26 names its door.job"
-    pillar: P6
-    issue: 1226
-    status: done
-    group: roadmap
-    want: >-
-      Every skill file names the door.job address its work stands at,
-      resolvable through look, or states its exception with its reason.
-  - id: correction-prove-address
-    title: "Prove: verdicts and selection carry the door.job address"
-    pillar: P6
-    issue: 1227
-    status: done
-    group: ci
-    want: >-
-      Prove's verdicts state the door.job address of the work they judge, and
-      selection takes the address as its selector.
-  - id: correction-changelog-pair
-    title: "The changelog pair: entries toggleable; a held entry reads as held"
-    pillar: P6
-    issue: 1212, 1216
-    status: done
-    group: ci
-    want: >-
-      Changelog entries are a toggleable option in GameRight; with the toggle
-      off an entry-less change passes, and a held entry at a release reads
-      held, not pending.
-  - id: correction-generated-files
-    title: Generated files regenerate at commit time; CI checks, never authors
-    pillar: P6
-    issue: 1213
-    status: done
-    group: ci
-    want: >-
-      Generated files regenerate at commit time through a pre-commit hook and
-      ride the same commit; CI checks the match and never authors — no
-      bot-authored commits.
-  - id: correction-generalize-persona
-    title: Generalize the old setup's named maintenance persona in the living texts
-    pillar: P6
-    issue: 1224
-    status: planned
-    group: roadmap
-    want: >-
-      The living texts carry the maintenance function generalized and
-      consolidated, not the old setup's proper noun.
-  - id: correction-packet-door-axis
-    title: The status packet carries the door axis
-    pillar: P6
-    issue: 1228
-    status: done
-    group: roadmap
-    want: >-
-      The packet's work lines carry their door.job address, so a packet read
-      shows the programme by door as well as by repo.
-  - id: correction-signal-door-supply
-    title: The signal door supply chain states the map's doors in shipped code
-    pillar: P6
-    issue: 1229
-    status: done
-    group: supply
-    want: >-
-      The signal door field resolves from the carried map through the journal
-      to the page's groupings, in shipped code.
-  - id: correction-reconciler-map
-    title: The reconciler's grouping axis re-points at the map and narrows
-    pillar: P6
-    issue: 1230
-    status: done
-    group: roadmap
-    want: >-
-      The reconciler's grouping flags read the map's doors, and its scope
-      narrows to the flags the map cannot settle.
-  - id: correction-benchmark-summaries
-    title: Retire the benchmark summaries' standing form
-    pillar: P6
-    issue: 1231
-    status: done
-    group: ci
-    want: >-
-      The five benchmark summaries' standing form retires: the record the
-      Author ruled poison does not stand in the tree or re-render.
-  - id: correction-map-gap
-    title: "Map gap: the status door carries no jobs for landing-check, orient, or pr-verify"
-    pillar: P6
-    issue: 1266
-    status: done
-    group: roadmap
-    want: >-
-      The map names jobs for the status door's landing-check, orient, and
-      pr-verify work, or states why those stand at the door alone.
-  - id: correction-reader-cure
-    title: The status packet's roadmap reader learns the schema's ahead field
-    pillar: P6
-    issue: 1276
-    status: done
-    group: roadmap
-    want: >-
-      The packet's summary reader accepts the roadmap schema's full field set,
-      fenced by a parity suite, so the packet reads the roadmap live instead
-      of falling back to a carried figure.
-  - id: correction-roadmap-recut
-    title: The roadmap read against the board's live open set, re-cut to the programme
-    pillar: P6
-    issue: 1277
-    status: done
-    group: roadmap
-    want: >-
-      The roadmap stands read against the board's live state and re-cut so its
-      lines are the current programme's true shape.
-  - id: signal-claims-door-question
-    title: "Design question: should the claims grammar's door slot bind to routes.yaml's doors?"
-    pillar: P5
-    issue: 1200
-    status: done
-    group: claims
-    want: >-
-      The claims grammar's address aspect is settled against the carried map:
-      whether its door slot binds to the routes file's doors, decided on the
-      record.
-  - id: signal-router-timers
-    title: The router's timer engine stays unrun
-    pillar: P5
-    issue: 1204
-    status: done
-    group: router
-    want: >-
-      Router.tick is the movement-suite harness. The board router does not
-      call it, and its packets are the actuator path closed under #1248.
-      Closed not planned: a deployment supervisor for that tick has no
-      consumer in the current router. The census row router-timers stays a
-      named row that does not fire.
-  - id: signal-finish-gate
-    title: The finish gate is unenforced in production
-    pillar: P5
-    issue: 1205
-    status: done
-    group: supply
-    want: >-
-      A worker's finish is checked against its proof packet; proof-less
-      closure is detected, not reader-observed after the fact.
-  - id: signal-studio-flag-adapter
-    title: The studio flag adapter was never built
-    pillar: P5
-    issue: 1206
-    status: done
-    group: supply
-    want: >-
-      The journal carries a flag kind, so smoke flags ride the signal system
-      instead of the heartbeat alone.
-  - id: signal-chain-audit-cluster
-    title: "Signal-chain audit: the recorded-but-not-executed cluster"
-    pillar: P5
-    issue: 1208
-    status: done
-    group: core
-    want: >-
-      The audit's recorded-but-not-executed pieces — the question manager, the
-      handover generator, the gates-registry producer, the lost-waits census,
-      and the plan text's stale claim — each built or settled on the record.
-  - id: signal-page-vertical-space
-    title: Utilize the vertical space; the monitor area is one area
-    pillar: P5
-    issue: 1234
-    status: done
-    group: page
-    want: >-
-      The scene uses the frame's vertical space, and what was three monitors
-      opening the same panel stands as one monitor area.
-  - id: signal-page-pan-zoom
-    title: Reposition and zoom the graph area, in the Theoviralogy graph's form
-    pillar: P5
-    issue: 1239
-    status: done
-    group: page
-    want: >-
-      The graph area can be repositioned and zoomed, so the scene's layout can
-      be settled by eye.
-  - id: signal-actuator-testing
-    title: Actively test and ungate the actuators, one by one
-    pillar: P5
-    issue: 1248
-    status: done
-    group: router
-    want: >-
-      Each actuator is actively tested against the scripted movement suite;
-      what passes without issue is ungated in the act, and the remainders
-      route through the board-event router.
-  - id: signal-gpu-staging-remainders
-    title: "GPU staging's remainders: the idle signal names an owner; the ordering clause made reachable"
-    pillar: P5
-    issue: 1251
-    status: done
-    group: supply
-    want: >-
-      The none-staged critical signal names an owner, and the
-      verification-only ordering clause is proved or shown reachable.
-  - id: signal-router-dependents-scope
-    title: Scope the router's prerequisite dependents read
-    pillar: P5
-    issue: 1259
-    status: done
-    group: router
-    want: >-
-      The prerequisite row's dependents read is scoped, so a delivery pass is
-      not held by a whole-board read.
-  - id: signal-state-feed
-    title: Serve the page its standing state, not the whole journal
-    pillar: P5
-    issue: 1260
-    status: done
-    group: page
-    want: >-
-      The host computes the standing state and serves it compactly; the
-      monitors read the last ten minutes until expanded, and the delta gather
-      carries state patches.
-  - id: signal-trigger-routing-stale
-    title: The trigger routing lines state the router as building — it has landed
-    pillar: P5
-    issue: 1269
-    status: done
-    group: page
-    want: >-
-      The census rows for the webhooks and the router state the router as it
-      stands: landed and delivering.
-  - id: signal-routing-on-graph
-    title: Show the triggers' routing on the graph itself
-    pillar: P5
-    issue: 1270
-    status: done
-    group: page
-    want: >-
-      Each trigger point's routing class is visible on the graph at scene
-      scale, and the triggers stand placed where their functions belong.
-  - id: signal-card-label-remainder
-    title: The card shows the label and the line's remainder, not the opening twice
-    pillar: P5
-    issue: 1271
-    status: done
-    group: page
-    want: >-
-      Where the label is the line's own opening, the card shows the label and
-      the remainder, in the flyout and the panel alike.
-  - id: signal-capture-staged-form
-    title: capture-review serves only the legacy feed form — the staged page captures nothing
-    pillar: P5
-    issue: 1278
-    status: done
-    group: page
-    want: >-
-      The standing capture command takes the page's whole review set against
-      the staged feed form it now lives on.
-  - id: signal-worker-identity
-    title: Worker identity is not canonical in the state
-    pillar: P5
-    issue: 1282
-    status: done
-    group: page
-    want: >-
-      The workers list holds each seat once, under its canonical identity;
-      finished seats do not stand in the open set.
-  - id: signal-boot-recovery-hook
-    title: Boot recovery on a hook, not the half-hour cron
-    pillar: P5
-    issue: 1283
-    status: done
-    group: deployment
-    want: >-
-      The six deployment units are restored within minutes of a VM
-      replacement, fired by the event rather than the clock.
-  - id: grok-handover
-    title: "Grok benchmarks: hand the repo over to Grok Build to benchmark"
-    pillar: P4
-    issue: 820
-    status: planned
-    want: >-
-      The handover act: the repo, fully tested and benchmarked on its latest
-      published release, handed to Grok Build — the 0.4.0 line, reserved for
-      this act.
-  - id: benchmark-tuning-loop
-    title: Efficiency benchmark tuning loop, on a valid set-up surface
-    pillar: P4
-    issue: 941
-    status: planned
-    want: >-
-      The tuning loop resumes on the Author's word once the set-up surface is
-      valid and a release publishes: the bars named, the release measured,
-      tuned to the bars.
-  - id: benchmark-procedure-cures
-    title: "Benchmark procedure cures: the coverage audit's findings, cured as procedure"
-    pillar: P4
-    issue: 942
-    status: planned
-    want: >-
-      The benchmark procedure carries the coverage audit's cures, so the loop
-      measures a procedure that is itself sound.
-  - id: benchmark-counter-tool
-    title: A hardware-counter breakdown tool for the efficiency loop
-    pillar: P4
-    issue: 1090
-    status: planned
-    want: >-
-      A top-down per-function breakdown for the efficiency loop, refusing
-      where counters are not exposed.
-  - id: benchmark-external-corpus
-    title: Run an external benchmark corpus through the benchmark machinery
-    pillar: P4
-    issue: 1001
-    status: planned
-    want: >-
-      An external corpus (SkillsBench) runs through the benchmark machinery as
-      a gap candidate behind the tuning loop.
-  - id: reporting-chain-probes
-    title: "Reporting-chain probes: a logical test suite for the status-tool surfaces"
-    pillar: P1
-    issue: 963
-    status: planned
-    want: >-
-      The status-tool surfaces carry a logical probe suite, re-earned where
-      the surfaces change.
-  - id: pr-verify-check-table
-    title: "status pr-verify: print the judged per-check table"
-    pillar: P1
-    issue: 1236
-    status: done
-    want: >-
-      pr-verify prints the per-check table it judged — name, status, and
-      conclusion per run.
-  - id: prove-subset-reader
-    title: prove's subset rules reader takes a list item whole
-    pillar: P1
-    issue: 1254
-    status: done
-    want: >-
-      The subset rules reader reads a list item's marker, not the whole line
-      trailing comment and all, so a confession line can carry the release
-      check's marker.
-  - id: signal-domain-generation
-    title: "The domain generation: the PostgreSQL layer, the cutover, and the page's domain life"
-    pillar: P5
-    issue: 1769, 1818
-    status: done
-    group: domain
-    want: >-
-      The journal generation's replacement, landed whole: the domain layer on
-      PostgreSQL as the flagship store, the cutover that retired the journal
-      as the standing system (GR #1769), and the page repointed from the
-      journal feed to the served standing state (GR #1818). The generation
-      these builds founded is the one the pillar's standing programmes stand
-      on.
-  - id: signal-design-of-record
-    title: "The signal design of record: the domain design and its standing open questions"
-    pillar: P5
-    issue: 1721, 1760
-    status: planned
-    group: domain
-    want: >-
-      The design records stand open by design: #1721 carries the design of
-      record for the new signal system, and #1760 the locked SQL design, whose
-      four questions — raw intake, history retention, logical decoding, and
-      the afterthought backends' inheritance — stand open inside the draft, to
-      be answered as design and never built past. (The afterthought question
-      was answered by the Author's 2026-12-26 archive ruling; the journal
-      retirement line below carries that act.)
-  - id: signal-page-to-spec
-    title: "The signal page, brought to spec: the Author's and Grok Build's programme"
-    pillar: P5
-    issue: 2020
-    status: planned
-    group: page
-    want: >-
-      The blanket programme (GR #2020, with its twenty sub-issues): the live
-      page audited against the Author's design and brought to spec — the scene
-      fold that renders no root workers, the Surface Monitor's unstood runner,
-      the composed members reading empty, the missing doors/jobs axis, the
-      megabyte state, and the journal relic cures — worked by the Author and
-      Grok Build. The trial gate (GR #1390) runs when she says the page is
-      ready.
-  - id: signal-packet-legs
-    title: "The status packet's remaining legs: two-repo counting and the door axis"
-    pillar: P5
-    issue: 1917, 1918
-    status: planned
-    group: supply
-    want: >-
-      The packet's db read cannot yet count two repos — 2,807 corpus rows
-      carry no opened_at (GR #1917) — and its door axis reads null in db mode
-      and states no ground (GR #1918). The last two legs of the
-      finely-tuned-machine course: the system, handed to any agent surface,
-      runs its boards through Issues triage and necessary information triggers
-      alone.
-  - id: signal-journal-retirement
-    title: "The journal generation retired whole: the composition and its remaining stores"
-    pillar: P5
-    issue: 2024, 2037
-    status: planned
-    group: domain
-    want: >-
-      On the Author's 2026-12-26 rulings: the journal composition retired from
-      the publish layer (GR #2024 — GR #1813's two-composition acceptance
-      overruled by the ruling), and every non-PostgreSQL implementation
-      archived out of the live tree with the journal's own Postgres store
-      beside them (GR #2037), leaving the domain layer the one standing
-      implementation of the system's store.
+- id: define-once-registry
+  title: Define-once command registry
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+  want: Every command is defined once in its toolset; core discovers toolsets through
+    the gameright.commands entry point and never imports one.
+- id: contract-kit
+  title: 'Contract kit: RESULT grammar, stdout budgets'
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+- id: generated-surfaces
+  title: Generated CLI, MCP and catalog surfaces
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+  want: The CLI parser, the MCP tool list and the command catalog all generate from
+    the one registry definition, with a staleness check in CI.
+- id: changelog-mechanics
+  title: Changelog mechanics and derived versions
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+- id: doc-toolset
+  title: Doc toolset
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+- id: look-toolset
+  title: Look toolset
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+- id: prove-toolset
+  title: Prove toolset
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+- id: media-toolset
+  title: Media toolset
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+- id: img-toolset
+  title: Img toolset
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+- id: godot-toolsets
+  title: Godot and Godot shot toolsets (optional)
+  pillar: P1
+  manual: landed in the pre-issue-tracking build-out (0.1.0); its state is certified
+    by the shipped packages and the changelog, not by an issue
+  status: done
+- id: code-map-python
+  title: Code-map support for Python codebases
+  pillar: P2
+  issue: 93
+  status: done
+  want: 'doc code-map check''s live-file universe is .gd-only; Python codebases get
+    no UNMAPPED/DUPLICATE verification (issue #93).'
+- id: roadmap-support
+  title: 'Roadmap support: single source of truth, dynamic README progress'
+  pillar: P2
+  issue: 94
+  status: done
+  want: 'This roadmap: design/roadmap.yaml as the one source, gameright doc roadmap
+    to edit and render it (issue #94).'
+- id: second-reference-project
+  title: A second, non-WDB reference project on the generic path
+  pillar: P2
+  issue: 97
+  status: done
+  want: 'The reframe''s named follow-up: portability proven against a project that
+    is not WhatDwellsBelow, not just structural.'
+- id: roadmap-model-v2
+  title: 'Roadmap model v2: pillars, holding pen, subgroups, audited, badge'
+  issue: 118
+  status: done
+  want: 'The roadmap model grows a pillar layer, a holding pen for unassigned work,
+    conditional subgroups, the derived audited state, and a shields badge surface
+    (issue #118).'
+- id: roadmap-issue-labels
+  title: 'Roadmap reports: GitHub issue labels tie issues to milestones'
+  issue: 119
+  status: done
+  want: 'Labels (milestone:<id>) tie GitHub issues to milestones programmatically
+    and roadmap reports reconcile them (issue #119; sequenced after #118).'
+- id: roadmap-model-v3
+  title: 'Roadmap model v3: milestone-mode or pillar-mode, stretch, deadlines and
+    pace'
+  issue: 134
+  status: done
+  want: 'The roadmap is one shape or the other (issue #134): milestone mode works
+    its groups in sequence, pillar mode works across its pillars at once; stretch
+    work counts only once the plan is done; deadlines read a fussy pace estimate.
+    Plus the worker guide, docs/roadmaps.md.'
+- id: roadmap-sync
+  title: 'Roadmap sync: pull tagged GitHub issues into the source'
+  issue: 144
+  status: done
+- id: status-packet
+  title: 'Status packet tool: watched-repo progress packets for report generation'
+  issue: 148
+  status: done
+- id: sample-project
+  title: 'Sample project: a clone-in-two-minutes worked example'
+  pillar: P3
+  issue: 124
+  status: done
+- id: directory-listings
+  title: 'Directory listings: MCP registries, PyPI discovery, relevant awesome-lists'
+  pillar: P3
+  issue: 125
+  status: done
+- id: social-preview
+  title: Repo social preview image
+  pillar: P3
+  issue: 126
+  status: done
+- id: prove-programme
+  title: 'Portable Prove programme: user-configurable cases, routing, shots flows'
+  pillar: P4
+  issue: 545
+  status: done
+  group: prove
+  want: 'Cases are per-tree data (design/prove_cases.yaml) judged by a closed harness
+    vocabulary (exit / result / expect / shot); routing lives on the case; shots flows
+    are a case kind; coverage reads four zeros — no uncovered areas, no unrouted cases,
+    no unproved cases, no unreached shot states without a skip reason. Slices: all
+    six have landed — S1 (declaration + coverage read), S2 (the runner + verdict ledger),
+    S3 (shot cases), S4 derivation, S5 the setup skills and S6 the Full setup benchmark,
+    which ran in full: 18 of 18 runs complete, 99 of 99 custody mutations caught,
+    the four zeros read on every run. S6 is the programme''s proof at the publication
+    bar: a Godot subject and a non-Godot Python control brought to full coverage by
+    an unaided agent, correctness proved both ways with scoring keys in scorer custody,
+    cost recorded with the instrument named, scenario profiles measured as a dimension
+    of the run. One remainder stands outside the programme: the released-version re-run
+    of the S6 matrix, owed to the first release carrying the completed skills coverage
+    series (#583); the handover line waits for it, and its record stands on #545''s
+    face.'
+- id: round3-gdload-token
+  title: 'prove gd-load: the RESULT token names the missing project file (trace X)'
+  pillar: P4
+  issue: 580
+  status: done
+  group: prove
+  want: 'Round-3 trace X: the RESULT token godot=missing names a missing project.godot
+    one step after deps found the Godot binary; the token should name the project
+    file that is actually missing. A string-level correction, pinned by tests both
+    ways.'
+- id: guip-mechanics
+  title: 'GUIP mechanics: steps as data, toggleable, benchmarked before Jan 1'
+  pillar: P4
+  issue: 552
+  status: done
+  group: guip
+  want: 'Each step of the Gather–Understand–Implement–Prove flow is declared in design/flow.yaml,
+    removable and testable in isolation; step language is a bundled skill, and an
+    experiment can select variants without editing the declaration; project steps
+    route in beside the harness''s own. Slices: all six have landed — S1 (declaration
+    + flow check), S2 (the step-language store), S3 the two core Gather arms, S4 the
+    Understand/Implement runners and test rig, S5 the Prove binding and S6 the benchmark
+    matrix, which ran complete: 99 rows validated, every runnable cell at n≥3, zero
+    underscoping drift in 90 runs. S6 is the programme''s proof at the publication
+    bar, landed before Jan 1, 2027: three subjects, per-step toggle arms, the four-scenario
+    Gather settlement (disabled / no packet / session-plan flow / GameRight flow),
+    language-variant deltas, medians at n≥3, rows into state/benchmarks/results/flow.jsonl,
+    underscoping verdicts on every arm and unusable results logged as first-class
+    data. The local-model Gather arm is a stretch goal beyond this programme, not
+    a cell in its matrix.'
+- id: flow-reentry-loop
+  title: 'Flow: the one-corrective-edit / implement re-entry loop'
+  pillar: P4
+  issue: 611
+  status: done
+  group: guip
+  want: 'The GUIP discipline''s bounded loop, named as #552 S5''s remainder and filed
+    by the forgot-to-build audit (2026-12-14): a run whose Implement step fails verification
+    gets one corrective edit and a re-entry into Implement under the same run — the
+    edit and the re-attempt first-class in the run record, the discipline''s counting
+    read from the records, a second failure terminal. S4''s terminal-state rule forbids
+    the naive form; the slice designs the re-entry against it.'
+- id: roadmap-render-stored-state
+  title: 'doc roadmap render: live-derived states written over stored statuses, silently'
+  pillar: P4
+  issue: 613
+  status: done
+  group: doc
+  want: 'The render derives item states live and writes the surfaces from them, but
+    stays silent when a written state disagrees with the source''s stored status —
+    while CI''s check, its derivation pass unable to run there, compares the surfaces
+    against the stored statuses and fails the tree as stale. Filed from PR #612''s
+    two failed runs (2026-12-14): the render names the divergence per item at render
+    time, or offers to bring the stored statuses along under an explicit flag. The
+    defect is the silence, not the choice.'
+- id: agent-routes
+  title: 'Agent routes: Local / Cloud / Web incorporations, generated per agent'
+  pillar: P4
+  issue: 557
+  status: done
+  group: routes
+  want: 'A route is a capability vector — reach, code access, execution, persistence
+    — with Local / Cloud / Web presets and named agent profiles over them; the starter
+    generates the route protocols and the per-agent incorporation files, and the skills
+    store gains the route dimension. Slices: S1 (the route model as data + docs) and
+    S2 (starter generation) have landed; S3 the drift check and S4 the skills dimension
+    remain.'
+- id: guided-scenario-setup
+  title: 'Guided scenario setup: the installation adjusts to the project''s scenario'
+  pillar: P4
+  issue: 556
+  status: done
+  group: routes
+  want: The starter takes the project's usage scenario (a shared multi-agent repo,
+    a solo-operator repo) as a plan input beside the route and agent inputs — scenario
+    selects module and CI defaults, routes select the agent-facing files, neither
+    implies the other — and the lay-down carries what the scenario needs and omits
+    what it does not.
+- id: bundled-skills
+  title: 'Bundled agent skills: the store, the first skill, the acceptance corpus'
+  pillar: P4
+  issue: 543
+  status: done
+  group: skills
+  want: 'Skills ship as package data in gameright-core behind gameright doc skills
+    — strict header, size caps, the list derived at run time — beginning with oversized-files,
+    the demo''s oversized-file doctrine in portable form. Acceptance is measured per
+    skill: a fresh agent given only the skill runs the operation end-to-end, completion
+    / tokens / steps against the no-skill path, every row into the benchmark corpus
+    (state/benchmarks/runner/skillrecord.py). The follow-on coverage series is its
+    own item (skills-coverage-series).'
+- id: skills-coverage-series
+  title: 'Skills coverage series: the candidate operations, each acceptance-measured'
+  pillar: P4
+  issue: 583
+  status: done
+  group: skills
+  want: 'The corpus''s coverage series names fifteen candidate operations; fourteen
+    stand acceptance-measured, and the fifteenth (install-and-adopt) measures when
+    its fixed text passes a clean coherence sweep. In batches under the landed acceptance
+    discipline: the skill authored into the store, a fresh agent running its operation
+    from the skill alone, completion / graded quality / total tokens / steps measured
+    against the no-skill path, rows appended to the corpus with the harness version
+    named. The final four operations measure under the widened schema — n=3 per arm,
+    graded outcomes, per-skill drain stated on the fixed probe set; the eleven measured
+    earlier stand under their n=1 schema, named as such. Quotable only at the benchmark
+    publication bar (released version, medians at n≥3, tokens split input/output,
+    instrument named).'
+- id: pr-verify-mechanization
+  title: 'Mechanize verify-and-merge: the merge verdict as a command'
+  pillar: P4
+  issue: 729
+  status: done
+  group: skills
+  want: 'The shape audit stated verify-and-merge mechanical — one named probe and
+    a verdict derived by fixed rules, carried as agent prose. Mechanize it in the
+    type case''s disposition shape (#717): gameright status pr-verify derives the
+    merge verdict (and, over a merged PR read, the landing verdict) from the connector''s
+    saved canonical reads; the skill stands reduced to the invocation and the judgement
+    residue; the refused-route guard (#672) is amended to judge the new shape, the
+    refusal and its symptom standing on the command''s own surface.'
+- id: docs-relaunch-proof
+  title: 'Benchmark docs: the with-arm install topology, proved by cold walks'
+  pillar: P4
+  issue: 539
+  status: done
+  group: docs
+  want: 'The benchmark and usage docs state the with-arm install topology unambiguously
+    — the install belongs to the run and nothing else, job cells never install, check-env
+    verifies the install before the prompt — and the setup flow carries the proof-skip
+    record, so a returning agent re-runs only the steps whose inputs changed. The
+    fix carried a proof obligation, discharged by fresh-agent cold walks: the fixed
+    docs walked zero-hunt, and the round-3 re-run against published 0.3.2 completed
+    three of three with zero improvised steps.'
+- id: round3-closing-set
+  title: 'Docs: the closing set lives on the route page (traces V + W)'
+  pillar: P4
+  issue: 579
+  status: done
+  group: docs
+  want: 'Round-3 traces V + W: the new-project route is found at once but assembled
+    across four to five pages, the closing checks sitting deep in adopting.md; and
+    adopting.md''s closing table leads with the PASS expectation for the step-2 lookups
+    where a new tree answers INFO. Carry the closing set onto the route page and give
+    the lookups line both expectations in place.'
+- id: roadmap-rework
+  title: 'Roadmap rework: the completion programme tracked on the roadmap'
+  pillar: P4
+  issue: 582
+  status: done
+  group: docs
+  want: 'This rework: the audit of the whole completion programme against this roadmap,
+    every gap closed — the programme''s chains, findings, text fixes and benchmark
+    programmes tracked with their issue citations, so the roadmap the status packet
+    reads from GitHub main is the programme''s true shape.'
+- id: round3-benchmark-text
+  title: 'Benchmark text: check-env''s probe target, the WITHOUT arm''s halves, the
+    pin wording'
+  pillar: P4
+  issue: 581
+  status: done
+  group: benchmarks
+  want: 'Round-3 traces Y + Z: state/benchmarks/README names check-env''s probe target
+    as a tool that does not exist (the gameright_doc root, op changelog) and overstates
+    the WITHOUT arm''s halves; attrs-boot''s subject record calls its 0.3.0 pin the
+    current published line. Text fixes, verified against the runner''s own prints.'
+- id: guip-migration
+  title: GUIP migration and the demo completeness sweep
+  pillar: P4
+  issue: 544
+  status: done
+  group: migration
+  want: The Gather–Understand–Implement–Prove flow migrated from the WhatDwellsBelow-demo
+    harness as docs/job-cycle.md with its index and adoption pointers, verified by
+    a fresh-agent readback (eight of eight rules stated back from the doc alone);
+    the completeness sweep reconciled the preservation enumeration — 21 migrated,
+    4 partial, 0 absent — and filed its six findings as the sweep items below.
+- id: sweep-diff-detectors
+  title: The demo's diff-semantic prove detectors did not migrate
+  pillar: P4
+  issue: 546
+  status: done
+  group: migration
+  want: The demo's diff-semantic prove detectors have no GameRight counterpart; migrate
+    them into the prove family or record the disposition on the issue.
+- id: sweep-refactor-recipe
+  title: The starter's refactor recipe is thinner than the demo's recipe it replaces
+  pillar: P4
+  issue: 548
+  status: done
+  group: migration
+  want: Bring the starter's refactor recipe to parity with the demo's recipe it replaces.
+- id: sweep-warnscan-selection
+  title: warnscan lost its run-selection surface
+  pillar: P4
+  issue: 549
+  status: done
+  group: migration
+  want: warnscan lost its run-selection surface in the migration; restore the selection
+    surface.
+- id: sweep-slice-disposition
+  title: The demo's slice/session machinery has no counterpart and no recorded disposition
+  pillar: P4
+  issue: 550
+  status: done
+  group: migration
+  want: The demo's slice/session machinery (slice.py) has no GameRight counterpart
+    and no recorded disposition; give it one — a counterpart or a recorded decision.
+- id: sweep-bot-status-queue
+  title: bot-status does not surface the tree's open task queue
+  pillar: P4
+  issue: 551
+  status: done
+  group: migration
+  want: bot-status does not surface the tree's open task queue; surface it.
+- id: friction-filecap-result
+  title: 'prove file-cap: the baseline-raise refusal''s remedy reaches the RESULT
+    line'
+  pillar: P4
+  issue: 561
+  status: done
+  group: findings
+  want: 'prove file-cap: the baseline-raise refusal''s remedy never reaches the RESULT
+    line or the CI summary; carry it there.'
+- id: friction-baseline-rewrite
+  title: 'prove baselines: a re-save touches only the entries it changed'
+  pillar: P4
+  issue: 562
+  status: done
+  group: findings
+  want: 'prove baselines: a re-save reformats every entry it did not change (a full
+    indent=2 rewrite); make the writer touch only what changed.'
+- id: friction-roadmap-staleness
+  title: 'doc roadmap check: a stale render names what staled it'
+  pillar: P4
+  issue: 563
+  status: done
+  group: findings
+  want: 'doc roadmap check: a stale render does not say whether your change staled
+    it or the board moved under your branch; name the source of the staleness.'
+- id: friction-changelog-concurrent
+  title: 'changelog: sequential derivation names its blindness to concurrent entries'
+  pillar: P4
+  issue: 564
+  status: done
+  group: findings
+  want: 'changelog: sequential derivation is blind to concurrent in-flight entries
+    and does not name its blindness; name it.'
+- id: friction-changelog-check-perf
+  title: 'changelog check: a scoped form for the base-tree read'
+  pillar: P4
+  issue: 565
+  status: done
+  group: findings
+  want: 'changelog check: the base-tree read is one git show per file — too slow for
+    a pre-PR gate, with no scoped form; give it one.'
+- id: friction-version-lag
+  title: 'Consumer version lag is invisible: name the running version and its distance'
+  pillar: P4
+  issue: 566
+  status: done
+  group: findings
+  want: 'Consumer version lag is invisible: no surface names the running gameright
+    version or its distance from current; name it.'
+- id: look-context-root
+  title: 'look context: a nonexistent --root is disclosed on the run''s face'
+  pillar: P4
+  issue: 554
+  status: done
+  group: findings
+  want: look context with a nonexistent --root discloses the fact only when the target
+    matches nothing; disclose it on the run's face either way.
+- id: shot-protocol-spellings
+  title: 'Shot protocol: consumer-side spellings as a machine-readable artifact'
+  issue: 477
+  status: done
+  want: Generate the consumer-side spellings of the shot protocol as a machine-readable
+    artifact from protocol.py, the single source of truth. Open board work outside
+    the completion programme's named set; held in the pen so the roadmap's coverage
+    of the open board is complete.
+- id: benchmark-host-path
+  title: 'Benchmarks: job prompts pin a host path, so byte-identical runs are host-locked'
+  issue: 486
+  status: done
+  want: 'Job prompts pin a host path, so byte-identical runs are host-locked. The
+    campaign runs were settled by the desk''s comparability call on the benchmark
+    record; the issue stands open as the general protocol question. Held in the pen:
+    open board work outside the completion programme''s named set.'
+- id: prove-published-catalogs
+  title: prove job installs published gameright, so catalogs fails on newer commands
+  issue: 489
+  status: done
+  want: The prove job installs published gameright, so catalogs fails on commands
+    newer than the release. The registry-growth deadlock behind it was fixed for the
+    generated prove job (the ciprove divergence fallback); whether this issue still
+    states live work beyond that fix is the desk's call — it is tracked here meanwhile
+    so the roadmap's coverage of the open board is complete.
+- id: pack-configuration
+  title: 'Pack configuration mechanism: a pack''s configuration modifies a member
+    skill at load'
+  pillar: P4
+  issue: 713
+  status: done
+  group: skills
+  want: 'A pack names its members in the store''s data shape and may carry a per-member
+    configuration — route selection, step disable, step replace — that the load applies:
+    the assembled text differs from the member''s resolved form exactly where the
+    configuration says, the load''s record states pack and version, base version,
+    form and modifications per skill, and an inapplicable modification refuses in
+    plain words with nothing applied. Threshold and parameter binding are refused
+    as forms in v1: a skill declares no named parameters for a configuration to bind.
+    The mechanism is the product surface the skill-packs item''s configuration rows
+    are stated against.'
+- id: skill-packs
+  title: 'Skill packs: skills measured in conjunction, configurations stated'
+  pillar: P4
+  issue: 663
+  status: done
+  group: skills
+  want: 'Skills are tested not only singly but as packs — the landing pack, the prove
+    pack, the full-flow pack — on composite fixtures that decompose into the singles''
+    fixtures, against no-pack and against the sum of the pack''s singles, per dimension,
+    under the coverage series'' widened schema. Seven interaction failure classes
+    are recorded with class whether or not they changed the outcome, plus an eighth,
+    configuration interference. Drain is stated on the fixed probe set per dimension:
+    extra context carried, graded quality delta, bleed incidents by class. Pack rows
+    state their configuration, including every member-skill modification it applies;
+    the configuration rows run against the pack-configuration mechanism. Fixtures
+    build after the singles corpus completes.'
+- id: landing-issue-coverage
+  title: 'Landing path: the build''s issue coverage read on the landing-check verdict'
+  pillar: P4
+  issue: 722
+  status: done
+  want: 'Wire the landing-check''s uncovered-set read into the landing path for new-issue
+    builds: when a build names its issue (--issue), the gate reads the tree''s roadmap
+    and warns — never silently passes — when no item cites the issue, or when the
+    citing item''s stored status is planned over a build that exists. The remedy rides
+    the warning: add the item through the roadmap''s own machinery in the same landing,
+    or record the exemption.'
+- id: install-route-upgrade
+  title: 'Install route: upgrade semantics prescribed, the install read back and judged'
+  pillar: P4
+  issue: 782
+  status: done
+  want: 'The documented install route states an upgrade, not a no-op: every prescribed
+    name install carries pip install --upgrade, and the route''s own machinery reads
+    the install back — gameright setup install-check judges the installed distributions
+    against the expected version and refuses a stale one in plain words naming both
+    versions, so the version lag is caught at install time instead of surfacing as
+    a gate that cannot pass.'
+- id: roadmap-regeneration-at-landing
+  title: 'Roadmap renders stop paying the gate tax: regeneration at landing'
+  pillar: P4
+  issue: 733
+  status: done
+  want: 'Derived content carries no decisions, so it pays no adjudication (the direction
+    on #731): the roadmap check stops failing a change for a rendered surface behind
+    its source — freshness becomes a regeneration note stated on the sitting judge''s
+    own basis (derived live / stored blind), with the #563 causes named — and still
+    fails authored defects, including the surfaces the landing regeneration itself
+    would refuse. Diagnose keeps the stored-vs-derived divergence as its one failure:
+    authored source data no regeneration settles. The auto-render verifies the regeneration
+    idempotent on the landed tree — a second render pass that moves anything fails
+    the run and commits nothing. The DepthDriver symptom carried here (DD #2099) is
+    consumer evidence for the harness fix; its consumer-side clearing is the consumer
+    desk''s landing act.'
+- id: shot-protocol-regeneration-at-landing
+  title: 'Shot protocol artifact stops paying the gate tax: regeneration at landing'
+  pillar: P4
+  issue: 737
+  status: done
+  want: 'Derived content carries no decisions, so it pays no adjudication (the direction
+    on #731): the godot-shot package''s generated shot_protocol.json stops being hand-carried
+    through protocol changes. The protocolgen check fails only authored defects —
+    a file that is not the generator''s JSON, carries no producer stamp, or was hand-edited
+    apart from its stamp — while a genuine emission behind the generator, byte drift
+    under a matching stamp, and a missing file are regeneration notes. The watcher''s
+    reconcile act re-emits the artifact at landing from the merged tree''s own generator
+    (the tree''s source dirs on PYTHONPATH — the installed gameright renders only
+    its own protocol), emitted twice and verified idempotent, then read clean by the
+    tree''s own check; a merge conflict on the artifact is taken by neither side.
+    The DepthDriver symptom that instances this mechanism is consumer evidence for
+    the harness fix; its consumer-side clearing is the consumer desk''s landing act.'
+- id: pr-verify-body-scan
+  title: 'pr-verify body scan: closing phrases in a PR''s own text flagged before
+    merge'
+  pillar: P4
+  issue: 787
+  status: done
+  want: gameright status pr-verify scans the PR read's own text for a closing keyword
+    beside an issue reference — the phrases GitHub's auto-close parser acts on, negated
+    or not — and flags any hit on the verdict as a named section before merge, naming
+    the matched text and the issue it would close; the scan flags and never blocks,
+    and states itself unrun over a read that carries no body.
+- id: roadmap-milestone-field
+  title: 'Roadmap milestones: the native GitHub Milestone field, adopted by tooling'
+  pillar: P4
+  issue: 836
+  status: done
+  want: 'The roadmap''s groups are the units its issues tie to, but the tie lived
+    only inside the source: GitHub''s native Milestone field carried nothing, so no
+    issue could be assigned to, filtered by, or progress-tracked against its group.
+    The adoption is harness tooling in the coupled, consumer-adoptable form: doc roadmap
+    milestones reads a tree''s roadmap of record and creates or renames that repo''s
+    native milestones from it (one per group, titled by the derived form), assigns
+    each open issue to the milestone its roadmap tie names, and the drift read checks
+    the field so it cannot rot silently. GameRight''s board is the first adopter;
+    DepthDriver and WhatDwellsBelow adopt through the same mechanism as their own
+    acts, retiring their milestone label simulation into the native field.'
+- id: signaling-core
+  title: 'The signaling build: the core first, as GameRight''s opening component'
+  pillar: P5
+  issue: 951
+  ahead: 'The family builds under this umbrella: its beats (#952, #953, #962) stand
+    closed and the pillar''s landed work stands across its groups; the umbrella closes
+    when the family completes.'
+  status: done
+  group: core
+  want: 'Workers report movement to an append-only journal; the desks and the Author
+    are signaled by events, not attention — prevention, not patrols. The umbrella
+    for the whole signaling family: the core first, then the page, its supply, and
+    the machinery around them.'
+- id: signaling-test-act
+  title: 'Signaling Beat 2 — the test act: notify-only prototype, the scripted movement
+    suite, and the §13 journal settlement'
+  pillar: P5
+  issue: 952
+  status: done
+  group: core
+  want: 'The test act: a notify-only prototype, the scripted movement suite, and the
+    §13 journal settlement — the design''s first standing proof.'
+- id: signaling-demo-first
+  title: 'The signaling demo: a simple Pages surface rendering the journal''s live
+    movements'
+  pillar: P5
+  issue: 953
+  status: done
+  group: core
+  want: A simple Pages surface rendering the journal's live movements — the signal
+    system's first public face.
+- id: signaling-demo-rework
+  title: 'The signaling demo, reworked: the house at work — desks by colour, workers
+    visualized on their work'
+  pillar: P5
+  issue: 962
+  status: done
+  group: core
+  want: 'The demo reworked: the house at work — desks by colour, workers visualized
+    on their work.'
+- id: signaling-deployment
+  title: 'Signaling: The deployment: endpoint on the gpu-host, Funnel, and the public
+    page'
+  pillar: P5
+  issue: 1064
+  status: done
+  group: deployment
+  want: 'The deployment: the endpoint on the gpu-host, the Funnel, and the public
+    page — the laptop is the data host, serving the journal the page reads.'
+- id: signaling-boot-relaunch
+  title: 'Signaling: The relay stall of 2026-12-17 and the boot-time relaunch'
+  pillar: P5
+  issue: 1070
+  status: done
+  group: deployment
+  want: 'The relay stall of 2026-12-17 and the boot-time relaunch: the VM-side supervisors
+    run as systemd services, restored by the recovery ensure after a VM replacement.'
+- id: signaling-windowless
+  title: 'Signaling: The windowless conversion of the endpoint''s supervision'
+  pillar: P5
+  issue: 1074
+  status: done
+  group: deployment
+  want: The windowless conversion of the endpoint's supervision on the laptop.
+- id: signal-shadow-run
+  title: 'Signaling: the shadow run — the journal''s completeness, measured'
+  pillar: P5
+  issue: 1065
+  status: done
+  group: shadow
+  want: The shadow run stood as the journal's completeness measure (bars of seven
+    days, thirty landings, ten GPU transitions). Removed on the Author's order, 2026-12-18
+    — the system works; the bars retired unmet, and its tracking issue closed as removed.
+    This line stands settled to that truth.
+- id: signal-script-reader
+  title: 'Signaling: The script reader: the file-route worker relay'
+  pillar: P5
+  issue: 1066
+  status: done
+  group: reader
+  want: 'The script reader: the file-route worker relay — session files are the substrate,
+    and a worker''s lifecycle events carry its parent''s refs.'
+- id: signal-work-labels
+  title: 'Signaling: Work labels: the reader''s derivation of a worker''s plain label'
+  pillar: P5
+  issue: 1067
+  status: done
+  group: reader
+  want: 'Work labels: the reader''s derivation of a worker''s plain label from its
+    session record.'
+- id: signal-safety-pass
+  title: 'Signaling: The safety pass: credential-shape screening on relayed summaries'
+  pillar: P5
+  issue: 1068
+  status: done
+  group: reader
+  want: 'The safety pass: credential-shape screening on relayed summaries, so no secret
+    shape rides the journal.'
+- id: signal-supervision
+  title: 'Signaling: Supervision hardening: the warden, pidfile discipline, adoption'
+  pillar: P5
+  issue: 1069
+  status: done
+  group: reader
+  want: 'Supervision hardening: the warden, pidfile discipline, adoption.'
+- id: signal-reader-empty-cycle
+  title: 'Signaling: The reader''s empty-cycle cost'
+  pillar: P5
+  issue: 1076
+  status: done
+  group: reader
+  want: The reader's empty-cycle cost, measured and cured.
+- id: signal-activity-poller
+  title: 'Signaling: The activity poller: the app screen''s text joined to the page''s
+    workers'
+  pillar: P5
+  issue: 1169
+  status: done
+  group: reader
+  want: 'The activity poller: the app screen''s text joined to the page''s workers
+    — the popup supply prefers the authored line, then the screen text inside its
+    freshness window.'
+- id: signal-tree-build
+  title: 'Signaling: The tree build, as landed (PR #1023)'
+  pillar: P5
+  issue: 1071
+  status: done
+  group: page
+  want: 'The tree build, as landed: desks as squares in distinct colours, workers
+    as triangles in shades of their spawner, the living scene fitted whole.'
+- id: signal-viewer-lines
+  title: 'Signaling: Viewer lines and the page face (PRs #1028, #1030, #1032)'
+  pillar: P5
+  issue: 1072
+  status: done
+  group: page
+  want: 'Viewer lines and the page face: every board line fifteen words at most, authored
+    by the worker doing the work, its provenance carried.'
+- id: signal-viewer-count
+  title: 'Signaling: The viewer count monitor (PR #1026)'
+  pillar: P5
+  issue: 1073
+  status: done
+  group: page
+  want: The viewer count monitor, standing with the livestream's viewer lines.
+- id: signal-face-cure
+  title: 'Signaling: The face cure in flight: tree labels, room, fallback, animation,
+    stability'
+  pillar: P5
+  issue: 1077
+  status: done
+  group: page
+  want: 'The face cure in flight: tree labels, room, fallback, animation, stability.'
+- id: signal-plain-words
+  title: 'Signaling: The plain-words cure: the bar, deduplication, and the authored
+    supply'
+  pillar: P5
+  issue: 1078
+  status: done
+  group: page
+  want: 'The plain-words cure: the bar, deduplication, and the authored supply.'
+- id: signal-door-job-step
+  title: 'Signaling: The door/job step: groupings from the dispatch structure, the
+    page following her spec'
+  pillar: P5
+  issue: 1080
+  status: done
+  group: page
+  want: 'The door/job step: groupings from the dispatch structure, the page following
+    her spec — the controls in the bottom strip''s dock.'
+- id: signal-current-work-view
+  title: 'Signaling: The current-work view and movement figures'
+  pillar: P5
+  issue: 1081
+  status: done
+  group: page
+  want: 'The current-work view and movement figures: Working now stands first among
+    the panels; the movement figures read five kinds per hour from the journal''s
+    events alone.'
+- id: signal-livestream-mode
+  title: 'Signaling: Livestream mode'
+  pillar: P5
+  issue: 1082
+  status: done
+  group: page
+  want: 'Livestream mode: direction events are recorded always and displayed only
+    where the viewing''s switch was thrown at or before their moment.'
+- id: signal-door-groupings-page
+  title: 'Signaling: The door/job groupings on the page: a desk''s workers banded
+    by their standing door'
+  pillar: P5
+  issue: 1162
+  status: done
+  group: page
+  want: 'The door/job groupings on the page: a desk''s workers banded by their standing
+    door — door first, phase distance within the band.'
+- id: signal-page-tiles
+  title: 'Signaling page: remove the stat tiles — they are not in the spec'
+  pillar: P5
+  issue: 1165
+  status: done
+  group: page
+  want: 'The Author''s finding, as she corrected it in flight: the tiles are not removed
+    — they live in an expandable subpanel control at the bottom of the screen, collapsed
+    in the page''s standing form.'
+- id: signal-page-bottom-panel
+  title: 'Signaling page: the bottom panel re-derived — 19 UI items, none where they
+    belong'
+  pillar: P5
+  issue: 1167
+  status: done
+  group: page
+  want: 'The bottom panel re-derived from the spec: the dock carries only what the
+    spec names, in the re-derived order.'
+- id: signal-page-livestream-control
+  title: 'Signaling page: the livestream control is public — it is the Author''s to
+    set, not every visitor''s'
+  pillar: P5
+  issue: 1168
+  status: done
+  group: page
+  want: The livestream control is the Author's to set, by her route only; no public
+    control stands on the page.
+- id: signal-page-stacking
+  title: 'Signaling page: worker stacking by count — the Author''s rendering'
+  pillar: P5
+  issue: 1177
+  status: done
+  group: page
+  want: 'Worker stacking by count, from the Author''s rendering: rows fill top-down,
+    the row width steps with the count, the short last row centered.'
+- id: signal-page-phase
+  title: 'Signaling page: every worker reports Gather — the GUIP phase never advances'
+  pillar: P5
+  issue: 1178
+  status: done
+  group: page
+  want: 'The GUIP phase read cured: the phase derives from the worker''s own direct
+    record, so a standing worker no longer reads Gather forever.'
+- id: signal-page-labels
+  title: 'Signaling page: worker labels carry extra text instead of the bare #NNNN'
+  pillar: P5
+  issue: 1179
+  status: done
+  group: page
+  want: 'Worker labels carry the bare #NNNN or stand empty; the brief label and the
+    job title stand in the flyout, never in the tag''s place.'
+- id: signal-page-triggers
+  title: 'Signaling page: every signal trigger represented — the page shows the machinery''s
+    own pulse'
+  pillar: P5
+  issue: 1173
+  status: done
+  group: page
+  want: 'Every signal trigger represented on the page — the webhooks, the three pollers,
+    the script reader, the staffing runner, the emit route, the safety pass, the supervision
+    acts, and under Postgres each NOTIFY channel and LISTEN subscription — each standing
+    with its last firing, cadence, and state: the page''s purpose is diagnostic.'
+- id: signal-guip-phase
+  title: 'Signaling: The GUIP-state step: workers signal their phase, per-phase working
+    animations'
+  pillar: P5
+  issue: 1079
+  status: done
+  group: supply
+  want: 'The GUIP-state step: workers signal their phase on their lifecycle emissions;
+    the coarse derivation never names Understand.'
+- id: signal-door-naming
+  title: 'Signaling supply: the door naming on worker lifecycle emissions'
+  pillar: P5
+  issue: 1157
+  status: done
+  group: supply
+  want: 'The door naming on worker lifecycle emissions: the script reader derives
+    it from a Door: line in the brief''s opening block.'
+- id: signal-postgres-backend
+  title: 'Signal journal: Postgres as an optional backend (SQLite stands as the default)'
+  pillar: P5
+  issue: 1091
+  status: done
+  group: journal
+  want: 'Postgres as an optional journal backend: the same append-only contract, dedupe-idempotent,
+    NOTIFY inside the append transaction, subscribe() as the LISTEN path; SQLite stands
+    as the default.'
+- id: signal-backend-switch
+  title: 'Deployment: the journal''s backend switch — SQLite to Postgres, the evaluator
+    on LISTEN'
+  pillar: P5
+  issue: 1180
+  status: done
+  group: journal
+  want: 'The deployment''s backend switch: SQLite to Postgres — history carried over
+    with the chain verified on the far side, every writer repointed, the staffing
+    evaluator waking on LISTEN with its poll stood down.'
+- id: signal-staffing-runner
+  title: 'Staffing signal: the deployment wiring — the pools record and a standing
+    runner'
+  pillar: P5
+  issue: 1164
+  status: done
+  group: staffing
+  want: 'The staffing signal''s deployment wiring: the pools record and a standing
+    runner — the evaluator fires understaffed from the board''s own reads, on its
+    cadence.'
+- id: signal-board-router
+  title: 'Signaling: the board-event router — comments and state changes delivered
+    to the seat holding the work'
+  pillar: P5
+  issue: 1172
+  status: done
+  group: router
+  want: 'The board-event router: comments and state changes delivered to the seat
+    holding the work; staged behind the Postgres backend switch.'
+- id: signal-active-label
+  title: Claims don't mark issues as Active on the Issues page
+  pillar: P5
+  issue: 1184
+  status: done
+  group: claims
+  want: 'Claims mark issues Active on the board: the sweep-reconciled active label
+    stands alongside claimed, the pair applied and removed together.'
+- id: signal-reconciler-grouping-flags
+  title: 'Board reconciler: flag families standing bare — no milestone, no grouping'
+  pillar: P5
+  issue: 1181
+  status: done
+  group: claims
+  want: 'The board reconciler''s grouping flags: a family standing bare — no milestone,
+    no grouping — is flagged like a stale blocked label.'
+- id: signal-flags-as-events
+  title: Triage flags as journal events on all three boards — the signal form
+  pillar: P5
+  issue: 1183
+  ahead: 'Claimed and in flight: the emission build was dispatched 2026-12-18, its
+    claims read live on the board.'
+  status: done
+  group: claims
+  want: 'Triage flags as journal events on all three boards: every flag the board
+    reconciler raises is written into the signal journal at the moment it is raised,
+    latched per episode, routed to its owner.'
+- id: signal-pin-literal
+  title: Kill the pin literal — the watch-reconcile install resolves the latest published
+    build at run time and records what it ran
+  pillar: P5
+  issue: 1194
+  status: done
+  group: claims
+  want: 'The pin literal killed: the watch-reconcile install resolves the latest published
+    build at run time, checks it against the cached version, installs only on a mismatch,
+    and records the version it ran.'
+- id: signal-mcp-parity
+  title: MCP parity for the triage and signal operations — every CLI op carries an
+    MCP op, checked in prove
+  pillar: P5
+  issue: 1191
+  status: done
+  group: claims
+  want: 'MCP parity for the triage and signal operations: every CLI op carries an
+    MCP op, checked in prove.'
+- id: signal-queue-class-default
+  title: 'Laptop queue: undeclared jobs default onto the GPU lane — the default flips'
+  pillar: P5
+  issue: 1170
+  status: done
+  group: queue
+  want: 'The laptop queue''s class default flips: GPU tenancy only from an explicit
+    gpu declaration; a job with no class declared meets a refusal naming the cure.'
+- id: signal-spillover
+  title: 'Heavy-queue spillover: CPU suites overflow to the laptop queue under a core
+    budget'
+  pillar: P5
+  issue: 1190
+  status: done
+  group: queue
+  want: 'Heavy-queue spillover: CPU suites overflow to the laptop queue under a core
+    budget that protects the GPU lane''s host side first.'
+- id: signal-assignment
+  title: Programmatic assignment for the GameRight pool — shadow first, then live
+    on the evidence
+  pillar: P5
+  issue: 1187
+  status: done
+  group: assignment
+  want: 'Programmatic assignment for the GameRight pool: on a landing, the first open
+    issue in the chain not held by an active worker is handed to a new worker — shadow
+    assignments first, then live on the evidence. The pool''s standing order stands
+    as its own board record (also cites #1348), read by the assigner beside the faces''
+    successor declarations.'
+- id: signal-release-035
+  title: 'Release 0.3.5: the set-up programme''s output, published on a clean confirming
+    sweep'
+  pillar: P5
+  issue: 1139
+  ahead: 'The cut is claimed and in flight: the release seat works the standing procedure
+    — the whole-suite verification, the assembly under the releaser''s named version,
+    the publish, and the by-name read-backs.'
+  status: done
+  group: release
+  want: 'The 0.3.5 release: an act, not a gate — the deployment package carrying the
+    phase and door fields, the direction events, and the Postgres backend standing
+    available to the deployment; the version named by the releaser.'
+- id: signal-version-naming
+  title: The releaser names the version — fragments feed the changelog only, derivation
+    decides nothing
+  pillar: P5
+  issue: 1192
+  status: done
+  group: release
+  want: 'The releaser names the version: fragments feed the changelog only and derivation
+    decides nothing — the numbering moves like the demo''s line, by judgment, the
+    step''s size naming what the work was.'
+- id: signal-roadmap-pillar
+  title: 'Roadmap: the signaling build has no lines — a pillar and its items'
+  pillar: P5
+  issue: 1182
+  ahead: 'This act: the issue stands claimed, and the pillar and its items are built
+    through the roadmap tooling in the same act.'
+  status: done
+  group: roadmap
+  want: 'This item: the signaling family stands in the roadmap as a pillar of its
+    own, so the status flow''s roadmap read shows the family''s state.'
+- id: correction-map-cluster
+  title: 'The map cluster: doors state their jobs; standing jobs in one home'
+  pillar: P6
+  issue: 1201
+  status: done
+  group: roadmap
+  want: 'The carried map lands: every door states its jobs, standing jobs stand as
+    the worker_jobs section, and door.job resolves in the tools.'
+- id: correction-starter
+  title: The starter writes filled routes in the map's form
+  pillar: P6
+  issue: 1232
+  status: done
+  group: roadmap
+  want: The skeleton lays down filled routes — every door stating its jobs, frame
+    doors in the stated-empty form — so an adopting tree starts from the map's shape.
+- id: correction-skills-address
+  title: 'Skills carry the address step: each of the 26 names its door.job'
+  pillar: P6
+  issue: 1226
+  status: done
+  group: roadmap
+  want: Every skill file names the door.job address its work stands at, resolvable
+    through look, or states its exception with its reason.
+- id: correction-prove-address
+  title: 'Prove: verdicts and selection carry the door.job address'
+  pillar: P6
+  issue: 1227
+  status: done
+  group: ci
+  want: Prove's verdicts state the door.job address of the work they judge, and selection
+    takes the address as its selector.
+- id: correction-changelog-pair
+  title: 'The changelog pair: entries toggleable; a held entry reads as held'
+  pillar: P6
+  issue: 1212, 1216
+  status: done
+  group: ci
+  want: Changelog entries are a toggleable option in GameRight; with the toggle off
+    an entry-less change passes, and a held entry at a release reads held, not pending.
+- id: correction-generated-files
+  title: Generated files regenerate at commit time; CI checks, never authors
+  pillar: P6
+  issue: 1213
+  status: done
+  group: ci
+  want: Generated files regenerate at commit time through a pre-commit hook and ride
+    the same commit; CI checks the match and never authors — no bot-authored commits.
+- id: correction-generalize-persona
+  title: Generalize the old setup's named maintenance persona in the living texts
+  pillar: P6
+  issue: 1224
+  status: planned
+  group: roadmap
+  want: The living texts carry the maintenance function generalized and consolidated,
+    not the old setup's proper noun.
+- id: correction-packet-door-axis
+  title: The status packet carries the door axis
+  pillar: P6
+  issue: 1228
+  status: done
+  group: roadmap
+  want: The packet's work lines carry their door.job address, so a packet read shows
+    the programme by door as well as by repo.
+- id: correction-signal-door-supply
+  title: The signal door supply chain states the map's doors in shipped code
+  pillar: P6
+  issue: 1229
+  status: done
+  group: supply
+  want: The signal door field resolves from the carried map through the journal to
+    the page's groupings, in shipped code.
+- id: correction-reconciler-map
+  title: The reconciler's grouping axis re-points at the map and narrows
+  pillar: P6
+  issue: 1230
+  status: done
+  group: roadmap
+  want: The reconciler's grouping flags read the map's doors, and its scope narrows
+    to the flags the map cannot settle.
+- id: correction-benchmark-summaries
+  title: Retire the benchmark summaries' standing form
+  pillar: P6
+  issue: 1231
+  status: done
+  group: ci
+  want: 'The five benchmark summaries'' standing form retires: the record the Author
+    ruled poison does not stand in the tree or re-render.'
+- id: correction-map-gap
+  title: 'Map gap: the status door carries no jobs for landing-check, orient, or pr-verify'
+  pillar: P6
+  issue: 1266
+  status: done
+  group: roadmap
+  want: The map names jobs for the status door's landing-check, orient, and pr-verify
+    work, or states why those stand at the door alone.
+- id: correction-reader-cure
+  title: The status packet's roadmap reader learns the schema's ahead field
+  pillar: P6
+  issue: 1276
+  status: done
+  group: roadmap
+  want: The packet's summary reader accepts the roadmap schema's full field set, fenced
+    by a parity suite, so the packet reads the roadmap live instead of falling back
+    to a carried figure.
+- id: correction-roadmap-recut
+  title: The roadmap read against the board's live open set, re-cut to the programme
+  pillar: P6
+  issue: 1277
+  status: done
+  group: roadmap
+  want: The roadmap stands read against the board's live state and re-cut so its lines
+    are the current programme's true shape.
+- id: signal-claims-door-question
+  title: 'Design question: should the claims grammar''s door slot bind to routes.yaml''s
+    doors?'
+  pillar: P5
+  issue: 1200
+  status: done
+  group: claims
+  want: 'The claims grammar''s address aspect is settled against the carried map:
+    whether its door slot binds to the routes file''s doors, decided on the record.'
+- id: signal-router-timers
+  title: The router's timer engine stays unrun
+  pillar: P5
+  issue: 1204
+  status: done
+  group: router
+  want: 'Router.tick is the movement-suite harness. The board router does not call
+    it, and its packets are the actuator path closed under #1248. Closed not planned:
+    a deployment supervisor for that tick has no consumer in the current router. The
+    census row router-timers stays a named row that does not fire.'
+- id: signal-finish-gate
+  title: The finish gate is unenforced in production
+  pillar: P5
+  issue: 1205
+  status: done
+  group: supply
+  want: A worker's finish is checked against its proof packet; proof-less closure
+    is detected, not reader-observed after the fact.
+- id: signal-studio-flag-adapter
+  title: The studio flag adapter was never built
+  pillar: P5
+  issue: 1206
+  status: done
+  group: supply
+  want: The journal carries a flag kind, so smoke flags ride the signal system instead
+    of the heartbeat alone.
+- id: signal-chain-audit-cluster
+  title: 'Signal-chain audit: the recorded-but-not-executed cluster'
+  pillar: P5
+  issue: 1208
+  status: done
+  group: core
+  want: The audit's recorded-but-not-executed pieces — the question manager, the handover
+    generator, the gates-registry producer, the lost-waits census, and the plan text's
+    stale claim — each built or settled on the record.
+- id: signal-page-vertical-space
+  title: Utilize the vertical space; the monitor area is one area
+  pillar: P5
+  issue: 1234
+  status: done
+  group: page
+  want: The scene uses the frame's vertical space, and what was three monitors opening
+    the same panel stands as one monitor area.
+- id: signal-page-pan-zoom
+  title: Reposition and zoom the graph area, in the Theoviralogy graph's form
+  pillar: P5
+  issue: 1239
+  status: done
+  group: page
+  want: The graph area can be repositioned and zoomed, so the scene's layout can be
+    settled by eye.
+- id: signal-actuator-testing
+  title: Actively test and ungate the actuators, one by one
+  pillar: P5
+  issue: 1248
+  status: done
+  group: router
+  want: Each actuator is actively tested against the scripted movement suite; what
+    passes without issue is ungated in the act, and the remainders route through the
+    board-event router.
+- id: signal-gpu-staging-remainders
+  title: 'GPU staging''s remainders: the idle signal names an owner; the ordering
+    clause made reachable'
+  pillar: P5
+  issue: 1251
+  status: done
+  group: supply
+  want: The none-staged critical signal names an owner, and the verification-only
+    ordering clause is proved or shown reachable.
+- id: signal-router-dependents-scope
+  title: Scope the router's prerequisite dependents read
+  pillar: P5
+  issue: 1259
+  status: done
+  group: router
+  want: The prerequisite row's dependents read is scoped, so a delivery pass is not
+    held by a whole-board read.
+- id: signal-state-feed
+  title: Serve the page its standing state, not the whole journal
+  pillar: P5
+  issue: 1260
+  status: done
+  group: page
+  want: The host computes the standing state and serves it compactly; the monitors
+    read the last ten minutes until expanded, and the delta gather carries state patches.
+- id: signal-trigger-routing-stale
+  title: The trigger routing lines state the router as building — it has landed
+  pillar: P5
+  issue: 1269
+  status: done
+  group: page
+  want: 'The census rows for the webhooks and the router state the router as it stands:
+    landed and delivering.'
+- id: signal-routing-on-graph
+  title: Show the triggers' routing on the graph itself
+  pillar: P5
+  issue: 1270
+  status: done
+  group: page
+  want: Each trigger point's routing class is visible on the graph at scene scale,
+    and the triggers stand placed where their functions belong.
+- id: signal-card-label-remainder
+  title: The card shows the label and the line's remainder, not the opening twice
+  pillar: P5
+  issue: 1271
+  status: done
+  group: page
+  want: Where the label is the line's own opening, the card shows the label and the
+    remainder, in the flyout and the panel alike.
+- id: signal-capture-staged-form
+  title: capture-review serves only the legacy feed form — the staged page captures
+    nothing
+  pillar: P5
+  issue: 1278
+  status: done
+  group: page
+  want: The standing capture command takes the page's whole review set against the
+    staged feed form it now lives on.
+- id: signal-worker-identity
+  title: Worker identity is not canonical in the state
+  pillar: P5
+  issue: 1282
+  status: done
+  group: page
+  want: The workers list holds each seat once, under its canonical identity; finished
+    seats do not stand in the open set.
+- id: signal-boot-recovery-hook
+  title: Boot recovery on a hook, not the half-hour cron
+  pillar: P5
+  issue: 1283
+  status: done
+  group: deployment
+  want: The six deployment units are restored within minutes of a VM replacement,
+    fired by the event rather than the clock.
+- id: grok-handover
+  title: 'Grok benchmarks: hand the repo over to Grok Build to benchmark'
+  pillar: P4
+  issue: 820
+  status: planned
+  want: 'The handover act: the repo, fully tested and benchmarked on its latest published
+    release, handed to Grok Build — the 0.4.0 line, reserved for this act.'
+- id: benchmark-tuning-loop
+  title: Efficiency benchmark tuning loop, on a valid set-up surface
+  pillar: P4
+  issue: 941
+  status: planned
+  want: 'The tuning loop resumes on the Author''s word once the set-up surface is
+    valid and a release publishes: the bars named, the release measured, tuned to
+    the bars.'
+- id: benchmark-procedure-cures
+  title: 'Benchmark procedure cures: the coverage audit''s findings, cured as procedure'
+  pillar: P4
+  issue: 942
+  status: planned
+  want: The benchmark procedure carries the coverage audit's cures, so the loop measures
+    a procedure that is itself sound.
+- id: benchmark-counter-tool
+  title: A hardware-counter breakdown tool for the efficiency loop
+  pillar: P4
+  issue: 1090
+  status: planned
+  want: A top-down per-function breakdown for the efficiency loop, refusing where
+    counters are not exposed.
+- id: benchmark-external-corpus
+  title: Run an external benchmark corpus through the benchmark machinery
+  pillar: P4
+  issue: 1001
+  status: planned
+  want: An external corpus (SkillsBench) runs through the benchmark machinery as a
+    gap candidate behind the tuning loop.
+- id: reporting-chain-probes
+  title: 'Reporting-chain probes: a logical test suite for the status-tool surfaces'
+  pillar: P1
+  issue: 963
+  status: planned
+  want: The status-tool surfaces carry a logical probe suite, re-earned where the
+    surfaces change.
+- id: pr-verify-check-table
+  title: 'status pr-verify: print the judged per-check table'
+  pillar: P1
+  issue: 1236
+  status: done
+  want: pr-verify prints the per-check table it judged — name, status, and conclusion
+    per run.
+- id: prove-subset-reader
+  title: prove's subset rules reader takes a list item whole
+  pillar: P1
+  issue: 1254
+  status: done
+  want: The subset rules reader reads a list item's marker, not the whole line trailing
+    comment and all, so a confession line can carry the release check's marker.
+- id: signal-domain-generation
+  title: 'The domain generation: the PostgreSQL layer, the cutover, and the page''s
+    domain life'
+  pillar: P5
+  issue: 1769, 1818
+  status: done
+  group: domain
+  want: 'The journal generation''s replacement, landed whole: the domain layer on
+    PostgreSQL as the flagship store, the cutover that retired the journal as the
+    standing system (GR #1769), and the page repointed from the journal feed to the
+    served standing state (GR #1818). The generation these builds founded is the one
+    the pillar''s standing programmes stand on.'
+- id: signal-design-of-record
+  title: 'The signal design of record: the domain design and its standing open questions'
+  pillar: P5
+  issue: 1721, 1760
+  status: planned
+  group: domain
+  want: 'The design records stand open by design: #1721 carries the design of record
+    for the new signal system, and #1760 the locked SQL design, whose four questions
+    — raw intake, history retention, logical decoding, and the afterthought backends''
+    inheritance — stand open inside the draft, to be answered as design and never
+    built past. (The afterthought question was answered by the Author''s 2026-12-26
+    archive ruling; the journal retirement line below carries that act.)'
+- id: signal-page-to-spec
+  title: 'The signal page, brought to spec: the Author''s and Grok Build''s programme'
+  pillar: P5
+  issue: 2020
+  status: planned
+  group: page
+  want: 'The blanket programme (GR #2020, with its twenty sub-issues): the live page
+    audited against the Author''s design and brought to spec — the scene fold that
+    renders no root workers, the Surface Monitor''s unstood runner, the composed members
+    reading empty, the missing doors/jobs axis, the megabyte state, and the journal
+    relic cures — worked by the Author and Grok Build. The trial gate (GR #1390) runs
+    when she says the page is ready.'
+- id: signal-packet-legs
+  title: 'The status packet''s remaining legs: two-repo counting and the door axis'
+  pillar: P5
+  issue: 1917, 1918
+  status: planned
+  group: supply
+  want: 'The packet''s db read cannot yet count two repos — 2,807 corpus rows carry
+    no opened_at (GR #1917) — and its door axis reads null in db mode and states no
+    ground (GR #1918). The last two legs of the finely-tuned-machine course: the system,
+    handed to any agent surface, runs its boards through Issues triage and necessary
+    information triggers alone.'
+- id: signal-journal-retirement
+  title: 'The journal generation retired whole: the composition and its remaining
+    stores'
+  pillar: P5
+  issue: 2024, 2037
+  status: planned
+  group: domain
+  want: 'On the Author''s 2026-12-26 rulings: the journal composition retired from
+    the publish layer (GR #2024 — GR #1813''s two-composition acceptance overruled
+    by the ruling), and every non-PostgreSQL implementation archived out of the live
+    tree with the journal''s own Postgres store beside them (GR #2037), leaving the
+    domain layer the one standing implementation of the system''s store.'

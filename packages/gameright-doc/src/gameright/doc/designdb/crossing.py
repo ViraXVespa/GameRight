@@ -138,14 +138,19 @@ def cross_tree(conn, root: Path) -> dict:
                 f"DELETE FROM {schema.SCHEMA}.facts WHERE piece_id = %s",
                 (piece_id,),
             )
-            for key, record, ordinal in triples:
-                cur.execute(
-                    f"""INSERT INTO {schema.SCHEMA}.facts
-                        (piece_id, fact_key, record, ordinal)
-                        VALUES (%s, %s, %s::jsonb, %s)""",
-                    (piece_id, key, _json_text(record), ordinal),
-                )
-                counts["facts"] += 1
+            # One round trip per piece, not per record: the crossing
+            # writes over the chain's direct reach, and a record-at-a-
+            # time write is a thousand small waits on that road.
+            cur.executemany(
+                f"""INSERT INTO {schema.SCHEMA}.facts
+                    (piece_id, fact_key, record, ordinal)
+                    VALUES (%s, %s, %s::json, %s)""",
+                [
+                    (piece_id, key, _json_text(record), ordinal)
+                    for key, record, ordinal in triples
+                ],
+            )
+            counts["facts"] += len(triples)
     return counts
 
 

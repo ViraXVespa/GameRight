@@ -1,5 +1,7 @@
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/job-cycle.md
-read_when: starting, resuming or finishing a piece of work — the Gather–Understand–Implement–Prove flow
+read_when: starting, resuming or finishing a piece of work — the Gather–Understand–Implement–Prove
+  flow
 jobs:
   gather: docs/job-cycle.md
   understand: docs/job-cycle.md

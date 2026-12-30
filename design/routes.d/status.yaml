@@ -1,6 +1,20 @@
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/status.md
 read_when: status packets or watched-repo polling
-systems: [status packet, status report, status claims, status receipts, status pr verify, status landing, status board actors, status gates, status cross-checks, status orient, watch, sweep, bot reports]
+systems:
+- status packet
+- status report
+- status claims
+- status receipts
+- status pr verify
+- status landing
+- status board actors
+- status gates
+- status cross-checks
+- status orient
+- watch
+- sweep
+- bot reports
 jobs:
   packet: docs/status/the-packet-field-by-field.md
   report: docs/status/report.md

@@ -1,48 +1,43 @@
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 limit: 8000
-# Budgets by folder and page kind (issue #1942), first match
-# wins. The folders are named as the layout resolver's
-# canonical names (design, protocol, state, docs). The
-# changelog and generated files, ROADMAP.md among them, are
-# exempt and not swept. A front page is a folder's own
-# README.md; every other page in design/, protocol/ and
-# state/ is a sub-page.
 tiers:
   front:
     limit: 4096
-    when: ["design/README.md", "protocol/README.md", "state/README.md"]
+    when:
+    - design/README.md
+    - protocol/README.md
+    - state/README.md
   index:
     limit: 8000
-    when: ["README.md", "docs/README.md"]
+    when:
+    - README.md
+    - docs/README.md
   page:
     limit: 12000
-    when: ["docs/*.md"]
-  # The code map is read one row at a time through
-  # `gameright doc code-map row`, so its one table of
-  # system rows is not budgeted as a sub-page.
+    when:
+    - docs/*.md
   code-map:
     limit: 32768
-    when: ["design/code-map.md"]
+    when:
+    - design/code-map.md
   subpage:
     limit: 8192
-    when: ["design/*.md", "protocol/*.md", "state/*.md"]
-# Component totals (issue #748), adopted with the file-cap
-# components in design/routes.yaml: the two manuals as one
-# subsystem, the guide corpus as a whole (the growth nobody
-# totals per file), and the front doors together. A
-# component's budget is the total banked for it in
-# design/docs-baseline.json, under the raise discipline.
+    when:
+    - design/*.md
+    - protocol/*.md
+    - state/*.md
 components:
   manuals:
-    when: ["docs/adopting.md", "docs/doc.md"]
+    when:
+    - docs/adopting.md
+    - docs/doc.md
   guides:
-    when: ["docs/*.md"]
+    when:
+    - docs/*.md
   doors:
-    when: ["README.md", "ROADMAP.md", "CONVENTIONS.md", "docs/README.md"]
-# The change judgement stands on for this tree (issue
-# #912): judged against the docs baseline as it stands at
-# origin/main, the working file read only as claims.
+    when:
+    - README.md
+    - ROADMAP.md
+    - CONVENTIONS.md
+    - docs/README.md
 change-base: origin/main
-# No gate key stands here: this tree's size enforcement
-# is per-surface, declared in design/routes.yaml's
-# surface_config, and the prove_rules header's gate
-# note states the composition (issues #1751, #1942).

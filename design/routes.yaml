@@ -1,86 +1,43 @@
-# This tree's layout declarations for the GameRight tools.
-#
-# Completed as this repo's own dogfood configuration (issue
-# #283): the file began with ship + code_roots and now carries
-# the full declaration set the tools read — boot, gates,
-# indexes, the boot budgets and the code-map index — each
-# naming only what stands in this tree as it is. The doors
-# stand as per-door fragments under design/routes.d/ (GR
-# #2474), composed by the loader at read; the marker at the
-# doors' old home below states the form.
-
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 version: 1
-
-# documentation: where this tree keeps its documentation folders.
-# container is the folder holding design, protocol and state; an
-# empty container keeps them at the tree root, which is where this
-# tree has always kept them. New trees laid down by `gameright
-# setup starter` use the default container, documentation/.
 documentation:
-  container: ""
-
-# ship: this repo's Pages site is the generated feature showcase
-# in site/ (tools/showcase.py, issue #145) — static content, not a
-# game build. Declaring it as the pages target's content source
-# (issue #154) is what makes `gameright ship check` prove the site
-# is ready and `gameright ship export` assemble it into the
-# publish folder; without the declaration the folder would just
-# be a folder. Deployment stays the manual Pages workflow
-# (.github/workflows/pages.yml) — ship assembles, it does not
-# publish.
+  container: ''
 ship:
   target: pages
   source: site
-
-# The tree's code lives in packages/ (one folder per distribution,
-# src layout). Declared so every cap consumer — file-cap,
-# script-cap, the code map, bot-status — measures the real
-# universe instead of the demo's default roots (scripts/,
-# tools/data/), which this tree does not carry.
-code_roots: [packages]
-
-# file_components: the component tier for file-cap (issue #748),
-# adopted against the published 0.3.3 build in the release task's
-# completion stream (issue #887). Each package is a subsystem
-# whose growth is judged as a whole: a component carries no limit
-# of its own — its budget is the total banked for it in
-# state/baseline-records/file-cap-baseline/, under the
-# baseline's raise discipline.
+code_roots:
+- packages
 file_components:
   core:
-    paths: [packages/gameright-core/*]
+    paths:
+    - packages/gameright-core/*
   doc:
-    paths: [packages/gameright-doc/*]
+    paths:
+    - packages/gameright-doc/*
   prove:
-    paths: [packages/gameright-prove/*]
+    paths:
+    - packages/gameright-prove/*
   media:
-    paths: [packages/gameright-media/*]
+    paths:
+    - packages/gameright-media/*
   look:
-    paths: [packages/gameright-look/*]
+    paths:
+    - packages/gameright-look/*
   img:
-    paths: [packages/gameright-img/*]
+    paths:
+    - packages/gameright-img/*
   godot:
-    paths: [packages/gameright-godot/*]
+    paths:
+    - packages/gameright-godot/*
   godot-shot:
-    paths: [packages/gameright-godot-shot/*]
+    paths:
+    - packages/gameright-godot-shot/*
   signal:
-    paths: [packages/gameright-signal/*]
-
-# stray_ok: the top-level folders whose .gd files are fixture
-# code, not live scripts in the wrong home (issue #283) — the
-# benchmark subject trees and the sample project. script-cap
-# acquits those files of the stray rule only; its size cap and
-# duplicate-basename rule still judge them.
-stray_ok: [state, examples]
-
-# boot: an agent session on this repo opens at the agents
-# file — AGENTS.md, the chain's first link and its front
-# door. The README is the front door for people; it stands
-# outside the chain, and no boot read loads it. The chain
-# takes the demo's shape: the agents file, one path file
-# per surface, and the requires read with the path. One
-# surface stands in this tree — the default session, whose
-# path file is the working conventions.
+    paths:
+    - packages/gameright-signal/*
+stray_ok:
+- state
+- examples
 boot:
   owner: Vira
   agents: AGENTS.md
@@ -89,21 +46,6 @@ boot:
     local: protocol/surface-local.md
     cloud: protocol/surface-cloud.md
     web: protocol/surface-web.md
-
-# surface_config: per-surface enforcement settings. Size-cap
-# enforcement stands enabled only for the surfaces declared
-# below (today the Cloud shape's standing instances) and is
-# never shown to Local or Chat-only sessions. This
-# declaration governs the size checks' enforcement wherever
-# it stands — the prove ruleset's `gate:` key (design/
-# prove_rules.yaml) is the fallback for a tree that declares
-# no surface_config, and decides nothing where this
-# declaration stands (issues #1942, #1751). A surface named
-# here that is not a boot path is an instance: its entry
-# carries inherits: naming the surface whose configured
-# protocol set it runs (issue #2049 — the derivation and its
-# check live in gameright.core.surfaceconfig, judged by the
-# boot check in gameright prove load-graph).
 surface_config:
   local:
     size_enforcement: false
@@ -117,19 +59,22 @@ surface_config:
   grok-build:
     size_enforcement: true
     inherits: cloud
-
-# requires: what each surface reads alongside its path file.
 requires:
-  default: [protocol/worker.md, protocol/slice-cycle.md]
-  local: [protocol/worker.md, protocol/slice-cycle.md, protocol/handoff.md]
-  cloud: [protocol/worker.md, protocol/slice-cycle.md]
-  web: [protocol/worker.md, protocol/web-phases.md, protocol/slice-cycle.md, design/code-map-rows.md]
-
-
-# indexes: the tree's index surfaces — the docs index that
-# routes the manuals, the code map that routes the code, and
-# the course-correction working list, the plan's operative
-# surface, re-homed here from the review packet.
+  default:
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  local:
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - protocol/handoff.md
+  cloud:
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  web:
+  - protocol/worker.md
+  - protocol/web-phases.md
+  - protocol/slice-cycle.md
+  - design/code-map-rows.md
 indexes:
   topics: design/README.md
   overview: design/overview.md
@@ -199,175 +144,81 @@ indexes:
   setup-starter-and-standup: design/setup-starter-and-standup.md
   setup-scenarios-and-ci: design/setup-scenarios-and-ci.md
   one-breath-loop: design/one-breath-loop.md
-
-# doors: one per manual in docs/ — the manual is the room the
-# README's table opens onto, and the door is how the tools name
-# it. One page in docs/ is not a manual: credits.md, the tree's
-# credits and thanks — a human page, kin to the README — stands
-# outside the doors by the exception this header names.
-#
-# jobs: every door carries its own. A job names a part of the
-# door's system and the doc that carries that part — the door's
-# own manual, or the standing part-manual where the tree keeps
-# that part as its own file. door.job is the address the tools
-# resolve: the packet, the verdict and the batch key on it. A
-# door whose manual is one indivisible body of work states
-# jobs: {} with its reason at its entry, rather than inventing
-# parts. The standing maintenance jobs are no door's: they
-# stand in the worker_jobs section below.
-#
-# systems: a door may declare the code-map systems its doc
-# governs — the row→door join the roadmap's door axis reads
-# (issue #469): a batch on a row ingests its governing door's
-# packet. Every code-map row needs a join decision — a door's
-# systems list, or a deliberate doorless entry in a top-level
-# doorless_systems list (this tree takes one: the root suite,
-# declared below). `gameright doc roadmap check` judges a declared
-# join like the code map itself; an undecided row fails it,
-# and a batch packet on an undecided row refuses outright.
-# A door may instead govern a coupled system's row — one
-# whose code-map row stands in another tree's map by design:
-# a top-level external_systems declaration names the system
-# and the tree whose map carries its row (issue #1376), and
-# the judge honours a join to a system so declared, refusing
-# one not so declared. This tree couples to no system, so it
-# declares none; the form stands here for the trees that do.
-# doors: this tree's doors stand as per-door fragments under
-# design/routes.d/ — one file per door, carrying that door's spec
-# (file / read_when / systems / jobs) — composed by the routes
-# loader at read (GR #2474). A door is born as one new fragment
-# file; no landing edits another door's fragment, and no doors:
-# block stands here. The loader refuses a door declared in both
-# forms, in plain words.
-
-# doorless_systems: the code-map rows no door governs, by
-# deliberate decision (the join's other half, above). One: the
-# root suite (issue #1008) — the tree's own guard layer at
-# tests/: the package guards, the
-# metapackage and benchmark records, the integration tests no
-# package suite holds. It answers to the whole tree, so no
-# single door's manual governs it; declaring it doorless is
-# the decision, recorded here rather than left undecided.
-doorless_systems: [root suite]
-
-# worker_jobs: the standing maintenance jobs — the sweeps that
-# keep this tree's shape honest, run as chartered jobs by a
-# session that did not build what it cuts, and never building.
-# Each names its charter doc; a job's goal and its tools stand
-# stated in the charter. Named by their function, as one
-# standing-jobs class.
+doorless_systems:
+- root suite
 worker_jobs:
   size-sweep: protocol/surface-cloud.md
   extract: protocol/surface-cloud.md
   relocate: protocol/surface-cloud.md
   docs-sweep: protocol/surface-cloud.md
   warnscan: protocol/surface-cloud.md
-
-# gates: the standing charters a session runs under — the
-# maintenance charter, whose job table stands in the
-# worker_jobs section above.
-# recipes: standing refactor and doc-refactor recipes, and
-# the hostify recipe beside them (GR #2080) — the demo's
-# recipe family carried whole.
 recipes:
   refactor: design/refactor.md
   refactor_hostify: design/refactor-hostify.md
   doc_refactor: design/doc-refactor.md
-
-# skills: on-disk repo skills for Local sessions (not the Grok Bot private library).
 skills:
   pc_offload: .grok/skills/pc-offload/SKILL.md
   list_xref: .grok/skills/list-xref/SKILL.md
   show_func: .grok/skills/show-func/SKILL.md
-
-# worktree_roles: the protocol cutting's declared sets
-# (issue #2361, slice 3) — the roles a worktree queue
-# job's phases run under, each mapped to exactly the
-# protocol and skill files its work reads. The queue
-# cuts a taken tree's set to the declared role's list
-# at the take and at every phase boundary, assembled
-# in the tree's protocol-cut dir; the corpus itself
-# stands whole in the tree. Every role carries the
-# standing trunk (protocol/worker.md and
-# protocol/slice-cycle.md — the path every surface's
-# route continues to) plus its own charter files, as
-# the corpus states them: the loop's phases and the
-# build read the GUIP and slice forms; Document's
-# form stands in guip-document.md; the Specimen's in
-# guip-specimen.md; Audit's posture stands in the
-# filing family (its investigation clause) and the
-# signal conventions; the Census's form and the
-# blind run's input-quarantined posture stand in the
-# conventions. A role this section does not declare
-# is a role the queue does not cut for.
 worktree_roles:
   gather:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/slice.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - protocol/guip.md
+  - protocol/slice.md
   uip:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/slice.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - protocol/guip.md
+  - protocol/slice.md
   build:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/slice.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - protocol/guip.md
+  - protocol/slice.md
   document:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/guip-document.md
-    - protocol/slice.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - protocol/guip.md
+  - protocol/guip-document.md
+  - protocol/slice.md
   specimen:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/guip-specimen.md
-    - protocol/slice.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - protocol/guip.md
+  - protocol/guip-specimen.md
+  - protocol/slice.md
   audit:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/filing.md
-    - protocol/filing-fields.md
-    - design/signal-conventions.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - protocol/filing.md
+  - protocol/filing-fields.md
+  - design/signal-conventions.md
   census:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - design/signal-conventions.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - design/signal-conventions.md
   blind:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - design/signal-conventions.md
-
-# worktree_routings: the routing variable's declared
-# groupings (issue #2361, slice 6) — a routing maps
-# to its workers in order, each worker keyed by the
-# role it runs under (a role worktree_roles above
-# declares) and mapped to the steps it carries. The
-# phase-to-worker assignment is a variable, not a
-# fixed shape: the queue's prepper serves whichever
-# routing a job's configuration declares, a phase
-# boundary standing wherever the routing puts a
-# worker's edge, and routings accumulate their
-# measured cost (token cost per completed job) on
-# the record for the comparison read. The first
-# routing below is the design's worked example —
-# Gather separate, UIP combined, Document separate;
-# the second runs the same steps under one worker.
-# A routing this section does not declare is a
-# routing the queue does not serve.
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - design/signal-conventions.md
 worktree_routings:
   gather-uip-document:
-    gather: [gather]
-    uip: [understand, implement, prove]
-    document: [document]
+    gather:
+    - gather
+    uip:
+    - understand
+    - implement
+    - prove
+    document:
+    - document
   whole-course:
-    build: [gather, understand, implement, prove, document]
-
+    build:
+    - gather
+    - understand
+    - implement
+    - prove
+    - document
 gates:
   maintenance:
     file: protocol/surface-cloud.md
@@ -375,71 +226,38 @@ gates:
   pc-offload:
     file: protocol/pc-offload.md
     when: a Local session picks its tool workflow
-
-# No two routed surfaces on this tree must never be read
-# together, and no doc carries a banned fetch phrase: both
-# buckets are declared, deliberately empty.
 conflicts_with: {}
 fetch_ban: {}
-
-# human: root docs for people, not agents — no role routes to
-# them. Every other root .md is routed (AGENTS.md the agents
-# file, CONVENTIONS.md a boot path file) or a render
-# (ROADMAP.md and CHANGELOG.md are generated surfaces). This
-# tree's own declaration of the bucket its starter ships to
-# every consumer tree (GR #2086).
 human:
-  - README.md
-
-# exempt: doc bodies that stand outside routing by design —
-# the generated surfaces, which render at the merge
-# (GR #2027) and are judged by their read-back there, and
-# the changelog's unreleased fragments, which are entries
-# awaiting the merge act's numbering, not docs. The demo's
-# form names this bucket notes_exempt; the starter's shipped
-# form, which this declaration follows, names it exempt.
+- README.md
 exempt:
-  - generated/catalog.md
-  - generated/jobs.md
-  - changelog/unreleased/
-
-# boot_max: the boot chain's whole read set, per path —
-# the agents file, the path file, and the requires read
-# with it. A doc belongs here only if a cold start loads
-# it before any job routing. The manuals are not here:
-# a job routes to its door's manual and reads the section
-# the job names, so no cold start loads a whole manual.
-# A boot doc that routes its reader further than this
-# list fails the routing check, which is the point: the
-# boot cost stays visible and capped. Each set here is the
-# surface's configured protocol set as the derivation
-# computes it from boot.paths and requires (issue #2049);
-# the boot check names any difference in either direction.
+- generated/catalog.md
+- generated/jobs.md
+- changelog/unreleased/
 boot_max:
   default:
-    - AGENTS.md
-    - CONVENTIONS.md
-    - protocol/worker.md
-    - protocol/slice-cycle.md
+  - AGENTS.md
+  - CONVENTIONS.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
   local:
-    - AGENTS.md
-    - protocol/surface-local.md
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/handoff.md
+  - AGENTS.md
+  - protocol/surface-local.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - protocol/handoff.md
   cloud:
-    - AGENTS.md
-    - protocol/surface-cloud.md
-    - protocol/worker.md
-    - protocol/slice-cycle.md
+  - AGENTS.md
+  - protocol/surface-cloud.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
   web:
-    - AGENTS.md
-    - protocol/surface-web.md
-    - protocol/web-phases.md
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - design/code-map-rows.md
-
+  - AGENTS.md
+  - protocol/surface-web.md
+  - protocol/web-phases.md
+  - protocol/worker.md
+  - protocol/slice-cycle.md
+  - design/code-map-rows.md
 boot_budgets:
   files:
     AGENTS.md: 4096
@@ -456,4 +274,9 @@ boot_budgets:
   sets:
     boot-core:
       bytes: 33792
-      files: [AGENTS.md, CONVENTIONS.md, protocol/worker.md, protocol/slice-cycle.md, docs/README.md]
+      files:
+      - AGENTS.md
+      - CONVENTIONS.md
+      - protocol/worker.md
+      - protocol/slice-cycle.md
+      - docs/README.md

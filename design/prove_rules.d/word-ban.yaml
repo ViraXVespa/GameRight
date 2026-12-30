@@ -1,5 +1,3 @@
-# The banned-word census (issue #1900): a banned form
-# standing in hand text is a superseded form standing —
-# the stale class, as diff-stale carries it. The classes
-# and terrains it judges stand in design/word-ban.toml.
-classes: [stale]
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
+classes:
+- stale

@@ -1,6 +1,8 @@
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/flow.md
 read_when: the GUIP flow as data — declaring steps, toggles, owners, and step language
-systems: [flow]
+systems:
+- flow
 jobs:
   declaration: docs/flow/the-declaration.md
   check: docs/flow/the-check.md

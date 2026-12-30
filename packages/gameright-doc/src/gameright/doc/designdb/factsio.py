@@ -10,7 +10,7 @@ here, and both directions travel it.
 
 The render's identity standard is data identity: the rendered file
 parses to the same records as the standing file, compared after the
-JSON normalization the database itself applies (JSONB holds no
+JSON normalization the database itself applies (the json type holds no
 dates or tuples; a value crosses in its JSON form and the comparison
 is made in that form on both sides). A file whose shape this module
 cannot carry — a scalar top level, a TOML shape outside the writer's
@@ -58,13 +58,25 @@ def json_normalize(value):
 
 
 def parse_fact_file(path: str, text: str):
-    """Parse a fact file's text into its data, by its extension."""
-    if path.endswith(".json"):
-        return json.loads(text)
-    if path.endswith(".toml"):
-        return tomllib.loads(text)
-    if path.endswith((".yaml", ".yml")):
-        return yaml.safe_load(text)
+    """Parse a fact file's text into its data, by its extension.
+
+    A file the general reader cannot parse — the standing case is a
+    routes fragment whose unquoted scalars the house's own subset
+    readers accept and a general YAML reader refuses — is refused
+    in plain words here, so the crossing names it as its exception
+    instead of dying on it or force-fitting it."""
+    try:
+        if path.endswith(".json"):
+            return json.loads(text)
+        if path.endswith(".toml"):
+            return tomllib.loads(text)
+        if path.endswith((".yaml", ".yml")):
+            return yaml.safe_load(text)
+    except Exception as exc:
+        raise FactsIoError(
+            f"{path}: the general reader cannot parse it ({exc.__class__.__name__}) "
+            "— its records stand for a reader of its own form."
+        ) from exc
     raise FactsIoError(f"{path}: not a fact file form this module carries.")
 
 

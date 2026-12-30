@@ -1,6 +1,12 @@
+# Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/godot.md
 read_when: the Godot toolset or the godot-qa kit
-systems: [gameright-godot, godot look, godot prove, godot lint, bench]
+systems:
+- gameright-godot
+- godot look
+- godot prove
+- godot lint
+- bench
 jobs:
   look: docs/godot/look-godot.md
   script-cap: docs/godot/script-cap.md
