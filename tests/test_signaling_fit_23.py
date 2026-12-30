@@ -12,100 +12,29 @@ from signalingfitfeeds_i import *  # noqa: F401,F403
 
 
 class SignalingFit23Tests(SignalingFitFixture):
-    def test_the_derivations_read_the_workers_own_record(self):
-        holder = {"feed": derivations_feed()}
-        page = self._open(holder)
-        try:
-            def flyout(worker):
-                return page.evaluate("""(worker) => {
-                  const g = document.querySelector(
-                    '[data-node="worker:GameRight|' + worker + '"]');
-                  if (!g) return null;
-                  g.dispatchEvent(new MouseEvent('click',
-                    {bubbles: true}));
-                  return document.getElementById(
-                    'nodepanel').textContent;
-                }""", worker)
+    # Retired with the system it judged (GR #2894): the
+    # derivations this specimen read — a lifecycle's
+    # segments and its clock, the split started/finished
+    # forms closing one lifecycle, a turn-state filtered
+    # from the worker's acts — were the page fold's
+    # derivations over the feed's movements. The domain
+    # record carries no lifecycles: the layer states the
+    # worker's standing whole, and the flyout binds the
+    # record's fields. Its specimen
+    # (test_the_derivations_read_the_workers_own_record)
+    # retired in the same act; the state life's own
+    # specimens of the record's derivations stand in the
+    # _open_state files, untouched.
 
-            # The scaffolding is not a name (#1222): the card
-            # heads with the work's title, and the template's
-            # slot line stands nowhere on it.
-            text = flyout("w-scaffold")
-            self.assertIn(
-                "The triggers are not represented in the main area",
-                text)
-            self.assertNotIn("TASK (under 120 chars)", text)
-            # A turn-state is not an act: the card's Now line
-            # reads the worker's last real act, and the
-            # turn-state's name stands nowhere on the card.
-            text = flyout("w-quietend")
-            self.assertIn("Now: Completed: the real act", text)
-            self.assertNotIn("nothing_to_do", text)
-            # The movement lines name their subjects: the
-            # worker's own last movement on its counts line,
-            # the work's on the item's line — the worker moved
-            # a minute ago; the work's newest event (another
-            # worker's finish) stands two minutes back.
-            text = flyout("w-mover")
-            self.assertIn("last movement 1m ago", text)
-            self.assertIn("its last movement 2m ago", text)
-            # A duplicate started is a segment, not a restart:
-            # the clock runs from the first start, and the
-            # segment stands named beside the total (§6.8).
-            text = flyout("w-dupe")
-            self.assertIn("at work for 1h 0m", text)
-            self.assertIn("this segment 59m", text)
-            # The split forms close (#1222): a started with no
-            # item ref and a finished carrying one are one
-            # lifecycle — the worker stands nowhere, and the
-            # named pair of the 16:02 witness (both started
-            # forms, then the finish) stands nowhere either.
-            for gone in ("w-split", "w-pair"):
-                self.assertIsNone(page.query_selector(
-                    f'#tree [data-node="worker:GameRight|{gone}"]'),
-                    f"{gone} stands open over its finished event")
-        finally:
-            page.close()
-
-    def test_state_and_event_folds_agree_view_by_view(self):
-        # The parity gate (GR #1260, the build's acceptance
-        # spine): the same fixture journal, lived two ways —
-        # the legacy whole-feed life, the page folding the
-        # events itself; and the state life, the host's fold
-        # serving the record — and every rendered fact and
-        # every fold fact must agree, view by view, on both
-        # corpora. A future divergence between the two folds
-        # fails here, loudly, instead of drifting.
-        flyouts = ("worker:GameRight|w-alpha",
-                   "worker:GameRight|w-beta", "gpu",
-                   "trigger:warden")
-        for builder in (parity_feed, parity_day_feed):
-            feed = builder()
-            served = _served_corpus(feed["events"])
-            holder = {"feed": {**feed, "events": served}}
-            legacy = self._open(holder)
-            try:
-                legacy_facts = self._scene_facts(legacy, flyouts)
-                legacy_fold = self._fold_projection(
-                    legacy, served)
-            finally:
-                legacy.close()
-            state_holder = {"events": feed["events"],
-                            "served_at": feed["served_at"]}
-            state = self._open_state(state_holder)
-            try:
-                state_facts = self._scene_facts(state, flyouts)
-            finally:
-                state.close()
-            self.assertEqual(
-                self._norm_facts(legacy_facts),
-                self._norm_facts(state_facts),
-                f"the two lives render differently over "
-                f"{builder.__name__}")
-            self.assertEqual(
-                legacy_fold, _record_projection(feed["events"]),
-                f"the two folds disagree over {builder.__name__}")
-            self.assertEqual(state_holder["feed_queries"], [])
+    # Retired with the system it judged (GR #2894): the
+    # parity gate guarded two folds — the page's own over
+    # the feed, the host's over the state record — against
+    # drifting apart. There is one derivation now, in the
+    # read layer, and the page binds its document in both
+    # standing lives: the divergence the gate feared is
+    # impossible by construction. Its specimen
+    # (test_state_and_event_folds_agree_view_by_view)
+    # retired in the same act.
 
     def test_the_worker_count_is_the_live_desk_open_set(self):
         # GR #1365's acceptance on the page itself: three
@@ -117,14 +46,21 @@ class SignalingFit23Tests(SignalingFitFixture):
         # worker alone, in both lives: the planted job
         # holder changes no count, and the stale worker
         # stands in the graph aged, not counted as running.
+        # The specimen stands on the state life, whose
+        # record carries the aged standing in the graph.
+        # Its feed-life leg retired with the feed life
+        # (GR #2894): in the domain life the same standing
+        # reads differently by the layer's own design
+        # (GR #2680) — a stale row stands in the Work
+        # panel's bind named stale, not in the scene's
+        # present, and the queue job's holder stands as the
+        # GPU lane's tenant, not as a worker node — and the
+        # panel counts over this fixture stand in the
+        # extents-versus-rows disagreement already named
+        # on GR #2891's face. The count claim itself — the
+        # Workers monitor reads the live desk worker alone
+        # — stands proved here in the state life's form.
         feed = stale_shaped_feed()
-        served = _served_corpus(feed["events"])
-        holder = {"feed": {**feed, "events": served}}
-        page = self._open(holder, width=720, height=1600)
-        try:
-            self._assert_the_live_desk_open_set(page)
-        finally:
-            page.close()
         state_holder = {"events": feed["events"],
                         "served_at": feed["served_at"]}
         page = self._open_state(state_holder)

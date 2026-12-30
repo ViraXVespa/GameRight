@@ -66,80 +66,10 @@ class SignalingFitKitC:
         }""")
         page.wait_for_timeout(500)
 
-    def _open_staged(self, holder):
-        """Open the page against a feed endpoint that serves
-        the sequence contract (#1223): the route answers the
-        staged forms from the holder's events — the newest
-        slice, the backfill stage below a seq, the delta after
-        a cursor — recording every query it is asked, holding
-        a wait answer briefly the way the endpoint's own wait
-        stands, and holding a backfill answer long enough for
-        the first paint to be read before the window stands
-        whole."""
-        import urllib.parse
-        page = self._browser.new_page(
-            viewport={"width": 360, "height": 800},
-            device_scale_factor=2)
-        page.route("**/*", lambda r: r.abort())
-
-        def feed_route(route):
-            url = route.request.url
-            query = (url.split("?", 1)[1] if "?" in url else "")
-            holder.setdefault("queries", []).append(query)
-            q = urllib.parse.parse_qs(query)
-            events = holder["feed"]["events"]
-
-            def serve(picked):
-                body = {
-                    "envelope": "signaling-journal/1",
-                    "served_at": holder["feed"]["served_at"],
-                    "viewers": 1,
-                    "latest": max(
-                        (e["seq"] for e in events), default=0),
-                    "events": picked,
-                }
-                route.fulfill(
-                    status=200, content_type="application/json",
-                    headers=CORS, body=json.dumps(body))
-
-            if "from_seq" in q:
-                if "wait" in q:
-                    time.sleep(0.7)
-                n = int(q["from_seq"][0])
-                if holder.get("hole"):
-                    # The cursor has fallen out of the
-                    # window (GR #1511): the head moved and
-                    # this answer carries nothing the page
-                    # can apply. One hole, then the resync
-                    # reads the slice.
-                    holder["hole"] = False
-                    body = {
-                        "envelope": "signaling-journal/1",
-                        "served_at": holder["feed"]["served_at"],
-                        "viewers": 1,
-                        "latest": n + 40,
-                        "events": [],
-                    }
-                    route.fulfill(
-                        status=200, content_type="application/json",
-                        headers=CORS, body=json.dumps(body))
-                    return
-                serve([e for e in events if e["seq"] > n])
-            elif "before_seq" in q:
-                time.sleep(0.8)
-                n = int(q["before_seq"][0])
-                k = int(q["limit"][0])
-                serve([e for e in events if e["seq"] < n][-k:])
-            elif "limit" in q:
-                serve(events[-int(q["limit"][0]):])
-            else:
-                serve(events)
-
-        page.route("**/feed**", feed_route)
-        page.route("https://api.github.com/**", lambda r: r.fulfill(
-            status=200, content_type="application/json", body="{}"))
-        page.set_content(self._html)
-        return page
+    # The staged endpoint (_open_staged) retired with
+    # the feed life it served (GR #2894): its last
+    # specimens were the staged paint, the delta gather
+    # and the feed hole, retired in the same act.
 
     def _open_state(self, holder):
         """Open the page against an endpoint that serves the

@@ -288,3 +288,51 @@ prepare. When the preparation stands, the
 bindings' level columns re-point at the prepared
 levels in their own courses; the rule does not
 change.
+
+## The page's feed routes (GR #2894)
+
+The page reads the layer through two routes, and
+no third stands. **The standing is the `/state`
+document**: the read layer's prepared document,
+read by its shape — the domain document takes
+the page's domain life whole, the bounded state
+form takes its state life — and refreshed by the
+prepared gather, whose conditional ask carries
+the standing generation so an unmoved answer
+costs no body. **The wake is the `/wake`
+stream**: the serve holds the channel, a notice
+on the layer wakes the serve's refresh, and the
+refresh's landing wakes the page's re-read
+(GR #2687). The 15-second conditional poll
+stands as the wake's named fallback, on the one
+condition that the channel cannot stand or does
+not stand; it is a fallback, never a second
+carriage. The page's liveness derives from these
+reads alone — the newest answer's served moment,
+in the document's own terms — and a page that
+can reach neither route states that on its face,
+at the boot's stated end: nothing on the page is
+current, and no other leg is chased to look
+alive.
+
+**`/feed` stands retired** (GR #1769): the
+journal layer's read, refused by the domain
+serve with the retirement named. No leg of the
+page reads it — the boot carries no fall-through
+to it, and no freshness figure composes over an
+answer it did not give. The capture engine
+(`gameright signal capture-review`) reads the
+page on the same routes: it fetches the `/state`
+document the page reads and fulfils the page's
+state-route asks from that one captured
+document, so a capture set is one moment of the
+standing the page itself lives.
+
+A retirement names its legs in the retiring
+change: where a route this passage names is
+retired or re-pointed, the retiring change
+carries the page's and the capture engine's
+re-pointing in the same act, or names the leg
+it leaves standing and the card that carries
+it. A route no passage names is not the page's
+to read.
