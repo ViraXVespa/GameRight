@@ -72,9 +72,11 @@ class _FileCapRunStage3:
             elif self.whole_tree_save:
                 # The whole-tree form, standing only where
                 # the weekly consolidation act's charter
-                # invokes it — the baselines report's save
-                # route carries this flag (issue #2841); a
-                # save from a change's own tree never does.
+                # invokes it — the baselines report's
+                # whole-population invocation carries this
+                # flag, named by --whole-tree-save (issues
+                # #2841, #2887); a save from a change's own
+                # tree never does.
                 self.refused = _write_cap_baseline(
                     self.root, self.save_baseline, self.over_map, self.dupe_map,
                     allowance=self.allow_raise,

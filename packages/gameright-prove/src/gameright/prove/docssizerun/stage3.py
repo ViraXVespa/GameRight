@@ -62,8 +62,9 @@ class _DocsSizeRunStage3:
                 # The whole-tree form, as in file-cap: it
                 # stands only where the weekly consolidation
                 # act's charter invokes it — the baselines
-                # report's save route carries this flag
-                # (issue #2841).
+                # report's whole-population invocation
+                # carries this flag, named by
+                # --whole-tree-save (issues #2841, #2887).
                 self.refused = _write_size_baseline(
                     self.root, self.save_baseline, self.over_map,
                     allowance=self.allow_raise,
