@@ -1,5 +1,5 @@
 from provekit import *  # noqa: F401,F403
-from provekit import LandingBaselineTestsBase  # noqa: E402,F401
+from provebasekit import LandingBaselineTestsBase  # noqa: E402,F401
 
 class LandingBaselineTests(LandingBaselineTestsBase):
     def test_landing_with_an_unresolvable_ref_refuses_plainly(self):
