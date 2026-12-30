@@ -44,11 +44,13 @@ def _claimed_size_map(
     (_claimed_entry_problems) judges instead: the claim is
     taxed for its own moves, not for the base's declared
     movement after the merge base. chain_records, where
-    they stand, are the tree's chained records alone for
-    this kind (the fold with no claim applied): the scoped
-    rule reads them beside the claim, so a record a banking
-    landing chained after the claim was written does not
-    read as the claim's removal (issue #2840).
+    they stand, are the tree's standing history for this
+    kind — every record that states an entry, its chained
+    records and its standing claims alike, gathered as
+    one raises list per entry: the scoped rule reads them
+    beside the claim, so a record a banking landing wrote
+    after the claim was written does not read as the
+    claim's removal (issue #2840).
 
     rise_covered, when given, is the component tier's
     claims-coverage predicate (issue #2026) —

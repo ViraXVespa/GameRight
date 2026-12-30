@@ -1,7 +1,7 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from .fold import _parse_record_texts, _record_problem, fold_records
+from .fold import _entry_key_of, _parse_record_texts, _record_problem, fold_records
 from .record import _record_files_in, _record_texts_at_ref, is_claim, record_digest
 
 
@@ -89,22 +89,29 @@ def fold_baseline_at_ref(
     return payload, fold_problem
 
 
-def fold_baseline_chain(
+def fold_baseline_history(
     root: Path, rel: str
-) -> tuple[list | None, str]:
-    """(payload, problem) — the fold of the baseline's
-    chained records alone, no claim applied over it: the
-    chain's own statement of each entry, read beside the
-    claimed form fold_baseline states. The claim judgement
-    reads the two together (issue #2840): a record absent
-    from a claim's snapshot but standing in the chain was
-    banked after the claim was written — the base's own
-    movement — not removed by the change; the fold's
-    substitution of the claimed form for the chain's is
-    not a removal. A None payload with an empty problem
-    means no records stand: the baseline stands in its
-    file form, where the file is the chain and this read
-    has nothing to add."""
+) -> tuple[dict | None, str]:
+    """({(kind, name): {"raises": [...]}}, problem) — the
+    raise history standing in the tree for each entry,
+    gathered across every record that states it: the
+    chain's records and the claims alike. The fold states
+    an entry as one form — the chain's head with the
+    greatest claim applied over it — but the entry's
+    history stands across all its records: a banking
+    landing's claims stand on the base unchained until a
+    landing act chains them, and their raises are the
+    base's standing history exactly as the chain's are.
+    The claim judgement reads this beside the folded
+    forms (issue #2840): a record absent from a claim's
+    snapshot but standing anywhere in the tree's records
+    for the entry was banked after the claim was written
+    — the base's own movement — not removed by the
+    change; the fold's substitution of one form for the
+    entry is not a removal. A None map with an empty
+    problem means no records stand: the baseline stands
+    in its file form, where the file is the entry's only
+    statement and this read has nothing to add."""
     files = _record_files_in(root, rel)
     if not files:
         return None, ""
@@ -121,13 +128,22 @@ def fold_baseline_chain(
     if problem:
         return None, problem
     assert records is not None
-    chained = [
-        (filename, record)
-        for filename, record in records
-        if not is_claim(record)
-    ]
-    payload, _heads, problem = fold_records(chained, source=rel)
-    return payload, problem
+    history: dict[tuple[str, str], dict] = {}
+    for filename, record in records:
+        problem = _record_problem(record, f"{rel}: {filename}")
+        if problem:
+            return None, problem
+        entry = record.get("entry")
+        if not isinstance(entry, dict):
+            continue
+        raises = entry.get("raises")
+        if not isinstance(raises, list) or not raises:
+            continue
+        slot = history.setdefault(
+            _entry_key_of(record["key"]), {"raises": []}
+        )
+        slot["raises"].extend(raises)
+    return history, ""
 
 
 def payload_text(payload: list) -> str:

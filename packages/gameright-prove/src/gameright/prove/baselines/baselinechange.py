@@ -5,31 +5,42 @@ from .records import _baseline_records_at_ref
 from .claimedmap import _claimed_size_map, _merge_base_ref
 from .claim import _dupe_claim_problems
 from .componentcovered import _component_rise_covered
-from .baseline import _prior_baseline_entries, _records_from_payload
+from .baseline import _prior_baseline_entries
 
 
-def _chain_baseline_entries(
+def _standing_history(
     root: Path, rel: str
 ) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]] | None:
     """({path: record}, {dupe: record}, {component: record})
-    | None — the tree's chained records alone for the
-    baseline, in _prior_baseline_entries' shapes: the
-    chain's own statement of each entry, with no claim
-    applied over it. The scoped claim judgement reads it
-    beside the claimed form (issue #2840): a banking
-    landing ahead of a change re-chains the baseline
-    under the change's standing claim, and the records it
-    chained stand in the tree beside the claim — a record
-    absent from the claim's snapshot but standing in the
-    chain is the base's own movement, not a removal the
-    change made. None where no records stand (the file
-    form: the claimed form is the chain's only statement)
-    or the chain's fold itself refuses — the refusal is
-    the judgement's own read elsewhere, in its words."""
-    payload, problem = baselinerecords.fold_baseline_chain(root, rel)
-    if problem or payload is None:
+    | None — the raise history standing in the tree for
+    each entry, in _prior_baseline_entries' shapes: every
+    record that states the entry — the chain's records
+    and the standing claims alike — gathered as one
+    {"raises": [...]} record per entry. The scoped claim
+    judgement reads it beside the claimed form (issue
+    #2840): a banking landing ahead of a change stands on
+    the base as claims of its own until a landing act
+    chains them, and a record absent from the change's
+    claim but standing in the bank's is the base's own
+    movement, not a removal the change made. None where
+    no records stand (the file form: the claimed form is
+    the entry's only statement) or the records' own
+    grammar refuses — the refusal is the judgement's own
+    read elsewhere, in its words."""
+    history, problem = baselinerecords.fold_baseline_history(root, rel)
+    if problem or history is None:
         return None
-    return _records_from_payload(payload)
+    sizes: dict[str, dict] = {}
+    dupes: dict[str, dict] = {}
+    components: dict[str, dict] = {}
+    for (kind, name), record in history.items():
+        if kind == "path":
+            sizes[name] = record
+        elif kind == "dupe":
+            dupes[name] = record
+        elif kind == "component":
+            components[name] = record
+    return sizes, dupes, components
 from .baselinecap import _recorded_paths
 from .baselineform import _recorded_size
 
@@ -184,13 +195,13 @@ def change_baseline(
             ],
             "",
         )
-    chain = _chain_baseline_entries(root, rel)
-    chain_sizes = chain[0] if chain is not None else None
-    chain_dupes = chain[1] if chain is not None else None
-    chain_components = chain[2] if chain is not None else None
+    history = _standing_history(root, rel)
+    history_sizes = history[0] if history is not None else None
+    history_dupes = history[1] if history is not None else None
+    history_components = history[2] if history is not None else None
     sizes, problems = _claimed_size_map(
         rel, ref, base_sizes, claim_sizes, anchor_sizes,
-        chain_records=chain_sizes,
+        chain_records=history_sizes,
     )
     if components:
         component_coverage = None
@@ -230,7 +241,7 @@ def change_baseline(
             claim_components,
             anchor_components,
             rise_covered=component_coverage,
-            chain_records=chain_components,
+            chain_records=history_components,
         )
         if component_coverage is not None:
             # The verdict rise itself (issue #2840), under
@@ -280,7 +291,7 @@ def change_baseline(
                 (anchor_dupes or {}).get(name)
                 if anchor_dupes is not None
                 else None,
-                chain_record=(chain_dupes or {}).get(name),
+                chain_record=(history_dupes or {}).get(name),
             )
             if claim_problems:
                 problems += claim_problems

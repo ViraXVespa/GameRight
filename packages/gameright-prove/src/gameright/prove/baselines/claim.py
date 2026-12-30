@@ -34,9 +34,11 @@ def _dupe_claim_problems(
     name, provided it chains continuously to the claim. The
     merge-up's own records stand in the append-only leg
     beside the claim's, as in the size rule (issue #2840):
-    a record standing in the tree's chain for the entry
-    (chain_record) was banked after the claim was written,
-    not removed by the change."""
+    a record standing in the tree's records for the entry
+    (chain_record — the entry's standing history, across
+    its chained records and its standing claims alike)
+    was banked after the claim was written, not removed
+    by the change."""
     problems: list[str] = []
     base_raises = _raises_of(base_record)
     cur_raises = _raises_of(cur_record)

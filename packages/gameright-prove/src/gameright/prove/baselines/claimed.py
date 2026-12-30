@@ -30,13 +30,18 @@ def _claimed_entry_problems(
     leg beside the claim's (issue #2840): where the change
     has merged the ref up, the merge base stands past the
     claim's writing, and a record the base banked between
-    the writing and the merge-up stands in the tree's chain
-    for the entry (chain_record — the fold of the chained
-    records alone) though the claim's snapshot predates it;
-    removed by nobody, it is not the claim's to carry. A
-    record standing in neither the claim nor the chain was
-    removed or restated away by the change, and the refusal
-    stands. The chain leg accepts a chain that starts
+    the writing and the merge-up stands in the tree's
+    records for the entry (chain_record — the entry's
+    standing history, gathered across its chained records
+    and its standing claims alike: a banking landing's
+    claims stand on the base unchained until a landing act
+    chains them, and their raises are standing history
+    exactly as the chain's are) though the claim's snapshot
+    predates it; removed by nobody, it is not the claim's
+    to carry. A record standing in neither the claim nor
+    the entry's standing history was removed or restated
+    away by the change, and the refusal stands. The chain
+    leg accepts a chain that starts
     at any waypoint of the entry's own recorded history — the
     value at the ref, the value at the merge base, or any
     from/to the standing records name — provided the claim's
