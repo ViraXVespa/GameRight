@@ -3,7 +3,10 @@ import base64
 import json
 import re
 import subprocess
-from .corpus import DomainInitError, _NEXT_LINK
+from .corpus import (
+    DomainInitError, PULL_COMMITS_ENDPOINT, SUB_ISSUES_ENDPOINT,
+    _NEXT_LINK,
+)
 
 
 _AFTER_CURSOR = re.compile(r"[?&]after=([^&]+)")
@@ -205,6 +208,43 @@ class GhCorpusFetcher:
                 f"the read of {repo}'s record {number} "
                 "answered in a form the read cannot use")
         return record
+
+    def _fetch_list(self, endpoint: str) -> list[list[dict]] | None:
+        """A paged list read in the corpus walk's own
+        form: the endpoint's pages in order, so the
+        pull records each page as a request issued,
+        as it records every page. A refusal the
+        platform states as a missing record (HTTP
+        404) is the positive absence the read modes
+        state as None; any other refusal raises,
+        named — an unread list is never silently an
+        empty one."""
+        try:
+            return self.fetch_pages(endpoint)
+        except DomainInitError as exc:
+            if "404" in str(exc):
+                return None
+            raise
+
+    def fetch_sub_issues(self, repo: str,
+                         number: int) -> list[list[dict]] | None:
+        """One parent's children through the same
+        standing access as the corpus reads (GR
+        #2870): the sub-issue list endpoint's pages,
+        or None where the platform positively states
+        the parent number carries no record."""
+        return self._fetch_list(
+            SUB_ISSUES_ENDPOINT.format(repo=repo, number=number))
+
+    def fetch_pull_commits(self, repo: str,
+                           number: int) -> list[list[dict]] | None:
+        """One pull request's commits through the same
+        standing access as the corpus reads (GR
+        #2869): the commit list endpoint's pages, or
+        None where the platform positively states the
+        pull request number carries no record."""
+        return self._fetch_list(
+            PULL_COMMITS_ENDPOINT.format(repo=repo, number=number))
 
     def rate_remaining(self) -> int | None:
         result = subprocess.run(
