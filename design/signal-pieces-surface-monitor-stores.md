@@ -117,26 +117,120 @@ Read when: signal — The pieces: the Surface Monitor's store shapes, the Muse d
   stated at any lifetime, all invisible until it
   aged. The death itself is the
   older leg this piece lost and now carries
-  restored: the process read — a process identity
-  recorded at a start, liveness read from the
-  table, an exit where the supervisor reaped it —
-  designed and built in the retired generation
-  (GR #1069's pidfile discipline and warden,
-  GR #1584's NOTIFY-wired departure records for
-  unexpectedly exited workers, GR #1822's launcher
-  writing a wrapped process's exit as
-  died-unexpectedly with its exit state). Its
-  boundary, re-derived against this feed on
-  GR #2182's face: the read stands for the
-  processes the house wraps, whose exits the layer
-  carries today; the current runtime's seats stand
-  in no process table on the Monitor's machine and
-  the runtime writes no per-seat process identity
-  into any store — the observation the leg needs
-  is the runtime's to write, and until it stands,
-  a runtime seat's death is not an observable, and
-  the layer derives the two silence forms above
-  instead of stating one. The
+  restored in its true width: the process read —
+  a process identity recorded at a start, liveness
+  read from the table, an exit where the supervisor
+  reaped it — designed and built in the retired
+  generation (GR #1069's pidfile discipline and
+  warden, GR #1584's NOTIFY-wired departure records
+  for unexpectedly exited workers, GR #1822's
+  launcher writing a wrapped process's exit as
+  died-unexpectedly with its exit state). That
+  wrapped-process leg stands verified and
+  previously built, and no passage states the
+  process form as simply unavailable. Its true
+  narrow boundary, re-derived against this feed
+  on GR #2182's corrected face: the read stands
+  for the processes the house wraps, whose exits
+  the layer carries today; what the observation
+  genuinely lacks is a per-seat process identity
+  for the runtime's own seats — seats run inside
+  the runtime, and only their exec children stand
+  in the process table. That remainder is covered
+  by the legs below, not by writing the process
+  form down whole. Beside it stands the anchor
+  leg (GR #2673): at the moment the derivation
+  creates a worker row, the seat is by
+  construction active, and its newest exec
+  process stands in the table joinable through
+  its proc log's directory — the only join from
+  an exec process to its seat. The row's creator
+  records that newest process instance at
+  creation and refreshes it at each movement
+  read, and the death leg reads the anchor: a
+  seat whose anchor's tree stands empty past its
+  movement bound, with no exit signal, is the
+  died-unexpectedly read in process form, for
+  the exec-bearing population. The honest
+  remainder stands stated: a seat inside a long
+  turn with no exec running has no child
+  standing — that population is the stall leg's,
+  below. The Monitor reads both
+  stores that stand, in two reader legs joined
+  by agent id (GR #2673): the filesystem leg
+  above — movement, the exec logs and output
+  snapshots under each seat's directory, the
+  directory name being the agent id — and a
+  runtime leg, new: the runtime's own agent
+  records, read for lifecycle — existence,
+  status, and the termination moment each record
+  carries at its terminal transition (the
+  population read whole on GR #2673's face:
+  every session the runtime has run carries a
+  terminal status with its moment). A worker
+  row's standing derives from both: movement
+  from the one, ending from the other, and a
+  seat whose runtime row stands terminal with
+  its course unclosed in the layer is closed on
+  that record, with its moment. Where the legs
+  disagree the derivation states the
+  disagreement rather than assuming a standing:
+  a terminal runtime row against a still-moving
+  filesystem leg reads closed on the runtime
+  record — the ending is the lifecycle leg's
+  fact — with any movement after it stated as
+  the anomaly it is; a running runtime row
+  against a filesystem leg past its stale age
+  derives the finish the filesystem form already
+  derives, the species of end unstated, and
+  stands corrected by any later record from
+  either leg. The runtime leg carries one
+  caution, stated and not smoothed: the
+  runtime's record store is its own — its schema
+  is internal, not a published surface, and it
+  can move under a deployment. Its schema check
+  is deployment-triggered: at the boot/update
+  event the house already detects (the
+  boot-recovery acts' event; the runtime's own
+  restart record where no replacement stands),
+  the leg re-verifies the fields it joins on
+  against the new deployment's store before its
+  reads count again, and between checks it reads
+  on the verified schema — no timer, no per-read
+  check, no polling. A schema break reads as a
+  named silence on the leg — the picture states
+  the leg is down — never as a wrong standing
+  inferred from a partial read; the filesystem
+  leg's failure forms stand as the model. The
+  exit signal covers the runtime-seat leg in
+  the layer's own terms (the worker protocol's
+  act, GR #2673): a seat's final act in every
+  course, before its turn closes, is writing its
+  own close — the finished movement through the
+  standing workerclose/emission route, carrying
+  its card and its outcome — and a row with its
+  exit signal standing is already closed by the
+  seat's own act. The reaper's input is the
+  absence: a row whose seat wrote no exit signal
+  and shows no movement past the bound reads as
+  died-unexpectedly (GR #1822's word), and the
+  reaper closes it in that form. The legs'
+  boundaries, re-derived on this ground: the
+  wrapped-process leg prices the processes the
+  house wraps; the anchor leg prices the
+  exec-bearing population; the runtime
+  termination record prices every session the
+  runtime has run; the exit signal prices the
+  runtime-seat leg in the layer's own terms; and
+  worker-silent (GR #2778) stands for the one
+  population none of them sees — the live
+  process with the dead turn inside it: a
+  session whose runtime row still reads running,
+  no anchor emptied, no close written, its last
+  movement past the bound with its course open.
+  Each population is named against its leg; no
+  leg's read is inherited from another's
+  write-down. The
   transcript layout this piece carried before —
   `agent-<agent_id>/sessions/<session_id>.jsonl`, one
   transcript per session — was the previous runtime
