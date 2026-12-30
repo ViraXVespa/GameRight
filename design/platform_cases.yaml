@@ -1,244 +1,128 @@
 # Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 scope:
   linux: the CLI and prove surface, with the moved setup, media, Godot and queue families
-  windows: the CLI and prove surface, with the moved setup, media, Godot and queue
-    families
+  windows: the CLI and prove surface, with the moved setup, media, Godot and queue families
   macos: the CLI and prove surface, with the moved setup, media, Godot and queue families
 cases:
   install-check:
-    covers:
-    - setup
+    covers: [setup]
     why: the installed GameRight reads back whole
     run: '{gameright} setup install-check --root .'
     judge: result
   prove-deps:
-    covers:
-    - deps
+    covers: [deps]
     why: the machine's required external programs stand
     run: '{gameright} prove deps --root .'
     judge: result
   prove-contracts:
-    covers:
-    - static-checks
+    covers: [static-checks]
     why: every registered command resolves and parses
     run: '{gameright} prove contracts'
     judge: result
   starter-on-platform:
-    covers:
-    - setup
+    covers: [setup]
     why: setup starter finishes on this platform
-    tests:
-    - tests/platform_checks.py::Starter
+    tests: ['tests/platform_checks.py::Starter']
   affected-ci-on-platform:
-    covers:
-    - affected-selection
+    covers: [affected-selection]
     why: affected-tests --emit-ci answers in the RESULT grammar for this platform
-    tests:
-    - tests/platform_checks.py::AffectedCi
+    tests: ['tests/platform_checks.py::AffectedCi']
   default-fonts:
-    covers:
-    - media-books
-    - media-clips
+    covers: [media-books, media-clips]
     why: default media fonts resolve on this platform
-    tests:
-    - tests/platform_checks.py::Fonts
+    tests: ['tests/platform_checks.py::Fonts']
   caption:
-    covers:
-    - media-clips
+    covers: [media-clips]
     why: a caption draws with this platform's ffmpeg
-    tests:
-    - tests/platform_checks.py::Caption
-    needs:
-    - ffmpeg
+    tests: ['tests/platform_checks.py::Caption']
+    needs: [ffmpeg]
   frame-extraction:
-    covers:
-    - media-clips
+    covers: [media-clips]
     why: frames extract with this platform's ffmpeg
-    tests:
-    - tests/platform_checks.py::Frames
-    needs:
-    - ffmpeg
+    tests: ['tests/platform_checks.py::Frames']
+    needs: [ffmpeg]
   process-table:
-    covers:
-    - sweep
+    covers: [sweep]
     why: retirement verification reads this platform's process table
-    tests:
-    - tests/platform_checks.py::ProcessTable
+    tests: ['tests/platform_checks.py::ProcessTable']
   heavy-queue-stamp:
-    covers:
-    - root-suite
+    covers: [root-suite]
     why: the heavy-job queue reads a process start stamp on this platform
-    tests:
-    - tests/platform_checks.py::HeavyQueue
+    tests: ['tests/platform_checks.py::HeavyQueue']
   macos-export:
-    covers:
-    - godot-prove
-    - godot-ship
+    covers: [godot-prove, godot-ship]
     why: prove release exports a macOS preset in a format Godot accepts
-    tests:
-    - tests/platform_checks.py::MacExport
+    tests: ['tests/platform_checks.py::MacExport']
   starter:
-    covers:
-    - setup
+    covers: [setup]
     why: the starter lays down a working tree on this platform
-    tests:
-    - packages/gameright-core/tests/test_starter_2.py
-    - packages/gameright-core/tests/test_starter_3.py
-    - packages/gameright-core/tests/test_starter_4.py
-    - packages/gameright-core/tests/test_starter_7.py
-    - packages/gameright-core/tests/test_starter_8.py
+    tests: [packages/gameright-core/tests/test_starter_2.py, packages/gameright-core/tests/test_starter_3.py, packages/gameright-core/tests/test_starter_4.py, packages/gameright-core/tests/test_starter_7.py, packages/gameright-core/tests/test_starter_8.py]
   setup-facts:
-    covers:
-    - setup
+    covers: [setup]
     why: platform, engine, scenario and posture records are written and read
-    tests:
-    - packages/gameright-core/tests/test_platformfact_1.py
-    - packages/gameright-core/tests/test_platformfact_2.py
-    - packages/gameright-core/tests/test_enginefact.py
-    - packages/gameright-core/tests/test_scenarioprofile_1.py
-    - packages/gameright-core/tests/test_scenarioprofile_3.py
-    - packages/gameright-core/tests/test_scenarioprofile_4.py
-    - packages/gameright-core/tests/test_posture_1.py
-    - packages/gameright-core/tests/test_setuproof_1.py
-    - packages/gameright-core/tests/test_setuproof_2.py
+    tests: [packages/gameright-core/tests/test_platformfact_1.py, packages/gameright-core/tests/test_platformfact_2.py, packages/gameright-core/tests/test_enginefact.py, packages/gameright-core/tests/test_scenarioprofile_1.py, packages/gameright-core/tests/test_scenarioprofile_3.py, packages/gameright-core/tests/test_scenarioprofile_4.py, packages/gameright-core/tests/test_posture_1.py, packages/gameright-core/tests/test_setuproof_1.py, packages/gameright-core/tests/test_setuproof_2.py]
   ci-provisioning:
-    covers:
-    - setup
+    covers: [setup]
     why: generated CI provisioning steps run on this platform
-    tests:
-    - packages/gameright-core/tests/test_ciprovision_1.py
-    - packages/gameright-core/tests/test_ciprovision_2.py
-    - packages/gameright-core/tests/test_ciprovision_4.py
+    tests: [packages/gameright-core/tests/test_ciprovision_1.py, packages/gameright-core/tests/test_ciprovision_2.py, packages/gameright-core/tests/test_ciprovision_4.py]
   routes-and-skills:
-    covers:
-    - agent-routes
-    - skills
+    covers: [agent-routes, skills]
     why: route drift and skill placement hold on a laid-down tree
-    tests:
-    - packages/gameright-core/tests/test_routedrift_1.py
-    - packages/gameright-core/tests/test_routedrift_2.py
-    - packages/gameright-core/tests/test_skillplace_1.py
+    tests: [packages/gameright-core/tests/test_routedrift_1.py, packages/gameright-core/tests/test_routedrift_2.py, packages/gameright-core/tests/test_skillplace_1.py]
   generation:
-    covers:
-    - generation
+    covers: [generation]
     why: generated surfaces and the commit-time hook render on this platform
-    tests:
-    - packages/gameright-core/tests/test_commitrender_1.py
-    - packages/gameright-core/tests/test_commitrender_2.py
-    - packages/gameright-core/tests/test_commitrender_3.py
-    - packages/gameright-core/tests/test_generateall_1.py
-    - packages/gameright-core/tests/test_generateall_2.py
+    tests: [packages/gameright-core/tests/test_commitrender_1.py, packages/gameright-core/tests/test_commitrender_2.py, packages/gameright-core/tests/test_commitrender_3.py, packages/gameright-core/tests/test_generateall_1.py, packages/gameright-core/tests/test_generateall_2.py]
   watch-acts:
-    covers:
-    - watch
+    covers: [watch]
     why: the watcher's acts run on this platform
-    tests:
-    - packages/gameright-core/tests/test_watchact_codemap.py
-    - packages/gameright-core/tests/test_watchact_defaults.py
-    - packages/gameright-core/tests/test_watchact_flags.py
-    - packages/gameright-core/tests/test_watchact_ledger.py
-    - packages/gameright-core/tests/test_watchact_ledgeract.py
-    - packages/gameright-core/tests/test_watchact_rows.py
-    - packages/gameright-core/tests/test_watchact_shot.py
-    - packages/gameright-core/tests/test_watchact_waiting.py
-    - packages/gameright-core/tests/test_watchact_workflows.py
+    tests: [packages/gameright-core/tests/test_watchact_codemap.py, packages/gameright-core/tests/test_watchact_defaults.py, packages/gameright-core/tests/test_watchact_flags.py, packages/gameright-core/tests/test_watchact_ledger.py, packages/gameright-core/tests/test_watchact_ledgeract.py, packages/gameright-core/tests/test_watchact_rows.py, packages/gameright-core/tests/test_watchact_shot.py, packages/gameright-core/tests/test_watchact_waiting.py, packages/gameright-core/tests/test_watchact_workflows.py]
   retirement:
-    covers:
-    - sweep
+    covers: [sweep]
     why: retirement verification and its act judge worktrees
-    tests:
-    - packages/gameright-core/tests/test_sweepretire_2.py
-    - packages/gameright-core/tests/test_sweepretireact.py
+    tests: [packages/gameright-core/tests/test_sweepretire_2.py, packages/gameright-core/tests/test_sweepretireact.py]
   media-clips:
-    covers:
-    - media-clips
+    covers: [media-clips]
     why: clip edits and composed edits render with this platform's ffmpeg
-    needs:
-    - ffmpeg
-    tests:
-    - packages/gameright-media/tests/test_media_compose.py
-    - packages/gameright-media/tests/test_media_compose_pure.py
-    - packages/gameright-media/tests/test_media_compose_sidecar.py
-    - packages/gameright-media/tests/test_media_compose_spec_refusals.py
-    - packages/gameright-media/tests/test_media_promo.py
-    - packages/gameright-media/tests/test_media_movies.py
+    needs: [ffmpeg]
+    tests: [packages/gameright-media/tests/test_media_compose.py, packages/gameright-media/tests/test_media_compose_pure.py, packages/gameright-media/tests/test_media_compose_sidecar.py, packages/gameright-media/tests/test_media_compose_spec_refusals.py, packages/gameright-media/tests/test_media_promo.py, packages/gameright-media/tests/test_media_movies.py]
   media-frames:
-    covers:
-    - media-clips
-    - media-review
+    covers: [media-clips, media-review]
     why: frame extraction and freeze scans read clips with this platform's ffmpeg
-    needs:
-    - ffmpeg
-    tests:
-    - packages/gameright-media/tests/test_media_seqframes.py
+    needs: [ffmpeg]
+    tests: [packages/gameright-media/tests/test_media_seqframes.py]
   media-books:
-    covers:
-    - media-books
-    - media-animatic
+    covers: [media-books, media-animatic]
     why: panel books and animatics render with this platform's fonts
-    needs:
-    - ffmpeg
-    tests:
-    - packages/gameright-media/tests/test_panelbook.py
-    - packages/gameright-media/tests/test_book.py
-    - packages/gameright-media/tests/test_animatic.py
+    needs: [ffmpeg]
+    tests: [packages/gameright-media/tests/test_panelbook.py, packages/gameright-media/tests/test_book.py, packages/gameright-media/tests/test_animatic.py]
   media-audio:
-    covers:
-    - media-audio
+    covers: [media-audio]
     why: audio checks and sound effects run on this platform
-    needs:
-    - ffmpeg
-    tests:
-    - packages/gameright-media/tests/test_media_sfx_refusals.py
-    - packages/gameright-media/tests/test_media_sfx_synth.py
+    needs: [ffmpeg]
+    tests: [packages/gameright-media/tests/test_media_sfx_refusals.py, packages/gameright-media/tests/test_media_sfx_synth.py]
   godot-gates:
-    covers:
-    - godot-prove
-    - godot-lint
-    - gameright-godot
+    covers: [godot-prove, godot-lint, gameright-godot]
     why: the Godot gates and hygiene tools run on this platform
-    needs:
-    - godot
-    tests:
-    - packages/gameright-godot/tests/test_unused.py
-    - packages/gameright-godot/tests/test_lint_blanks.py
-    - packages/gameright-godot/tests/test_extract_gates.py
+    needs: [godot]
+    tests: [packages/gameright-godot/tests/test_unused.py, packages/gameright-godot/tests/test_lint_blanks.py, packages/gameright-godot/tests/test_extract_gates.py]
   godot-release:
-    covers:
-    - godot-prove
+    covers: [godot-prove]
     why: prove release exports and runs a preset with this platform's process form
-    tests:
-    - packages/gameright-godot/tests/test_release.py
+    tests: [packages/gameright-godot/tests/test_release.py]
   judge-drive-path:
-    covers:
-    - judge
+    covers: [judge]
     why: a Windows drive file URL resolves to that drive's path
-    tests:
-    - tests/platform_checks.py::JudgeDrive
+    tests: ['tests/platform_checks.py::JudgeDrive']
   godot-ship:
-    covers:
-    - godot-ship
+    covers: [godot-ship]
     why: ship checks and exports run on this platform
-    tests:
-    - packages/gameright-godot/tests/test_ship_content.py
-    - packages/gameright-godot/tests/test_ship_export.py
-    - packages/gameright-godot/tests/test_ship_itch.py
-    - packages/gameright-godot/tests/test_ship_mips.py
-    - packages/gameright-godot/tests/test_ship_notes.py
-    - packages/gameright-godot/tests/test_ship_postexport.py
-    - packages/gameright-godot/tests/test_ship_engine.py
+    tests: [packages/gameright-godot/tests/test_ship_content.py, packages/gameright-godot/tests/test_ship_export.py, packages/gameright-godot/tests/test_ship_itch.py, packages/gameright-godot/tests/test_ship_mips.py, packages/gameright-godot/tests/test_ship_notes.py, packages/gameright-godot/tests/test_ship_postexport.py, packages/gameright-godot/tests/test_ship_engine.py]
   heavy-queue:
-    covers:
-    - root-suite
+    covers: [root-suite]
     why: the heavy-job queue admits, runs and reaps jobs on this platform
-    tests:
-    - tests/test_heavy_queue_needs.py
-    - tests/test_heavy_queue_orphans.py
-    - tests/test_heavy_queue_serial.py
+    tests: [tests/test_heavy_queue_needs.py, tests/test_heavy_queue_orphans.py, tests/test_heavy_queue_serial.py]
   encoding:
-    covers:
-    - domain-layer
+    covers: [domain-layer]
     why: 'UTF-8 pages are read intact under a non-UTF-8 host code page (GR #1805)'
-    tests:
-    - packages/gameright-signal/tests/test_domaininit_2.py
-    - packages/gameright-signal/tests/test_domaininit_3.py
+    tests: [packages/gameright-signal/tests/test_domaininit_2.py, packages/gameright-signal/tests/test_domaininit_3.py]

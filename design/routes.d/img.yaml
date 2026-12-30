@@ -1,8 +1,7 @@
 # Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/img.md
 read_when: the image commands or the imglib library
-systems:
-- gameright-img
+systems: [gameright-img]
 jobs:
   key: docs/img.md
   remap: docs/img.md

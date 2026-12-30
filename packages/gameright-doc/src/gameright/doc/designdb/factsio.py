@@ -136,10 +136,35 @@ def dump_fact_file(path: str, data, *, notice: bool = True) -> str:
         return head + _dump_toml(data)
     if path.endswith((".yaml", ".yml")):
         head = f"# {GENERATED_NOTICE}\n" if notice else ""
-        return head + yaml.safe_dump(
-            data, sort_keys=False, default_flow_style=False, allow_unicode=True
+        return head + yaml.dump(
+            data,
+            Dumper=_RenderDumper,
+            sort_keys=False,
+            default_flow_style=False,
+            allow_unicode=True,
+            # The corpus's own readers are line readers (the house's
+            # subset grammars): a folded scalar is a second entry
+            # line to them. The render never folds.
+            width=1_000_000,
         )
     raise FactsIoError(f"{path}: not a fact file form this module carries.")
+
+
+class _RenderDumper(yaml.SafeDumper):
+    """The render's YAML form, matched to the corpus's standing
+    shape: a list of scalars stands in flow form (``[a, b]``), as
+    the hand-written files carry it and their readers expect;
+    anything deeper stands in block form."""
+
+
+def _render_sequence(dumper, data):
+    flow = all(not isinstance(v, (dict, list)) for v in data)
+    return dumper.represent_sequence(
+        "tag:yaml.org,2002:seq", data, flow_style=flow
+    )
+
+
+_RenderDumper.add_representer(list, _render_sequence)
 
 
 def _toml_scalar(value) -> str:

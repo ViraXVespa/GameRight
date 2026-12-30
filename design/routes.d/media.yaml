@@ -1,13 +1,7 @@
 # Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/media.md
 read_when: clip edits or placeholder sound effects
-systems:
-- gameright-media
-- media clips
-- media audio
-- media books
-- media animatic
-- media review
+systems: [gameright-media, media clips, media audio, media books, media animatic, media review]
 jobs:
   clips: docs/media/clip-ops.md
   audio: docs/media/frames-and-audiocheck.md

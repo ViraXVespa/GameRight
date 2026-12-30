@@ -1,56 +1,15 @@
 # Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 version: 1
-test_roots:
-- tests
-- packages/gameright-core/tests
-- packages/gameright-doc/tests
-- packages/gameright-godot/tests
-- packages/gameright-godot-shot/tests
-- packages/gameright-img/tests
-- packages/gameright-look/tests
-- packages/gameright-media/tests
-- packages/gameright-prove/tests
-- packages/gameright-signal/tests
-full_triggers:
-- pyproject.toml
-- setup.cfg
-- design/affected.yaml
-- design/routes.yaml
-always_suites:
-- tests
-no_tests:
-- docs/
-- '*.md'
-- changelog/
-- .gitignore
-- .gitattributes
-- LICENSE
-- generated/
-- roadmap-badge.json
-- state/baseline-records/
-- state/benchmarks/results/
-- design/*-baseline.json
-- site/
-- state/benchmarks/
-- examples/
-- .apt-cache/
+test_roots: [tests, packages/gameright-core/tests, packages/gameright-doc/tests, packages/gameright-godot/tests, packages/gameright-godot-shot/tests, packages/gameright-img/tests, packages/gameright-look/tests, packages/gameright-media/tests, packages/gameright-prove/tests, packages/gameright-signal/tests]
+full_triggers: [pyproject.toml, setup.cfg, design/affected.yaml, design/routes.yaml]
+always_suites: [tests]
+no_tests: [docs/, '*.md', changelog/, .gitignore, .gitattributes, LICENSE, generated/, roadmap-badge.json, state/baseline-records/, state/benchmarks/results/, design/*-baseline.json, site/, state/benchmarks/, examples/, .apt-cache/]
 paths:
-  design/*.json:
-  - prove
-  design/*.yaml:
-  - prove
-  design/*.toml:
-  - prove
-  tools/:
-  - core
-  .github/workflows/:
-  - prove
-  packages/*/src/gameright/*/definitions/*.py:
-  - core
-  - prove
-  packages/*/src/gameright/*/definitions*.py:
-  - core
-  - prove
-  packages/*/src/gameright/*/commands/*.py:
-  - core
-  - prove
+  design/*.json: [prove]
+  design/*.yaml: [prove]
+  design/*.toml: [prove]
+  tools/: [core]
+  .github/workflows/: [prove]
+  packages/*/src/gameright/*/definitions/*.py: [core, prove]
+  packages/*/src/gameright/*/definitions*.py: [core, prove]
+  packages/*/src/gameright/*/commands/*.py: [core, prove]

@@ -5,39 +5,27 @@ documentation:
 ship:
   target: pages
   source: site
-code_roots:
-- packages
+code_roots: [packages]
 file_components:
   core:
-    paths:
-    - packages/gameright-core/*
+    paths: [packages/gameright-core/*]
   doc:
-    paths:
-    - packages/gameright-doc/*
+    paths: [packages/gameright-doc/*]
   prove:
-    paths:
-    - packages/gameright-prove/*
+    paths: [packages/gameright-prove/*]
   media:
-    paths:
-    - packages/gameright-media/*
+    paths: [packages/gameright-media/*]
   look:
-    paths:
-    - packages/gameright-look/*
+    paths: [packages/gameright-look/*]
   img:
-    paths:
-    - packages/gameright-img/*
+    paths: [packages/gameright-img/*]
   godot:
-    paths:
-    - packages/gameright-godot/*
+    paths: [packages/gameright-godot/*]
   godot-shot:
-    paths:
-    - packages/gameright-godot-shot/*
+    paths: [packages/gameright-godot-shot/*]
   signal:
-    paths:
-    - packages/gameright-signal/*
-stray_ok:
-- state
-- examples
+    paths: [packages/gameright-signal/*]
+stray_ok: [state, examples]
 boot:
   owner: Vira
   agents: AGENTS.md
@@ -60,21 +48,10 @@ surface_config:
     size_enforcement: true
     inherits: cloud
 requires:
-  default:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  local:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - protocol/handoff.md
-  cloud:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  web:
-  - protocol/worker.md
-  - protocol/web-phases.md
-  - protocol/slice-cycle.md
-  - design/code-map-rows.md
+  default: [protocol/worker.md, protocol/slice-cycle.md]
+  local: [protocol/worker.md, protocol/slice-cycle.md, protocol/handoff.md]
+  cloud: [protocol/worker.md, protocol/slice-cycle.md]
+  web: [protocol/worker.md, protocol/web-phases.md, protocol/slice-cycle.md, design/code-map-rows.md]
 indexes:
   topics: design/README.md
   overview: design/overview.md
@@ -144,8 +121,7 @@ indexes:
   setup-starter-and-standup: design/setup-starter-and-standup.md
   setup-scenarios-and-ci: design/setup-scenarios-and-ci.md
   one-breath-loop: design/one-breath-loop.md
-doorless_systems:
-- root suite
+doorless_systems: [root suite]
 worker_jobs:
   size-sweep: protocol/surface-cloud.md
   extract: protocol/surface-cloud.md
@@ -161,64 +137,21 @@ skills:
   list_xref: .grok/skills/list-xref/SKILL.md
   show_func: .grok/skills/show-func/SKILL.md
 worktree_roles:
-  gather:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - protocol/guip.md
-  - protocol/slice.md
-  uip:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - protocol/guip.md
-  - protocol/slice.md
-  build:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - protocol/guip.md
-  - protocol/slice.md
-  document:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - protocol/guip.md
-  - protocol/guip-document.md
-  - protocol/slice.md
-  specimen:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - protocol/guip.md
-  - protocol/guip-specimen.md
-  - protocol/slice.md
-  audit:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - protocol/filing.md
-  - protocol/filing-fields.md
-  - design/signal-conventions.md
-  census:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - design/signal-conventions.md
-  blind:
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - design/signal-conventions.md
+  gather: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/slice.md]
+  uip: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/slice.md]
+  build: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/slice.md]
+  document: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/guip-document.md, protocol/slice.md]
+  specimen: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/guip-specimen.md, protocol/slice.md]
+  audit: [protocol/worker.md, protocol/slice-cycle.md, protocol/filing.md, protocol/filing-fields.md, design/signal-conventions.md]
+  census: [protocol/worker.md, protocol/slice-cycle.md, design/signal-conventions.md]
+  blind: [protocol/worker.md, protocol/slice-cycle.md, design/signal-conventions.md]
 worktree_routings:
   gather-uip-document:
-    gather:
-    - gather
-    uip:
-    - understand
-    - implement
-    - prove
-    document:
-    - document
+    gather: [gather]
+    uip: [understand, implement, prove]
+    document: [document]
   whole-course:
-    build:
-    - gather
-    - understand
-    - implement
-    - prove
-    - document
+    build: [gather, understand, implement, prove, document]
 gates:
   maintenance:
     file: protocol/surface-cloud.md
@@ -228,36 +161,13 @@ gates:
     when: a Local session picks its tool workflow
 conflicts_with: {}
 fetch_ban: {}
-human:
-- README.md
-exempt:
-- generated/catalog.md
-- generated/jobs.md
-- changelog/unreleased/
+human: [README.md]
+exempt: [generated/catalog.md, generated/jobs.md, changelog/unreleased/]
 boot_max:
-  default:
-  - AGENTS.md
-  - CONVENTIONS.md
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  local:
-  - AGENTS.md
-  - protocol/surface-local.md
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - protocol/handoff.md
-  cloud:
-  - AGENTS.md
-  - protocol/surface-cloud.md
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  web:
-  - AGENTS.md
-  - protocol/surface-web.md
-  - protocol/web-phases.md
-  - protocol/worker.md
-  - protocol/slice-cycle.md
-  - design/code-map-rows.md
+  default: [AGENTS.md, CONVENTIONS.md, protocol/worker.md, protocol/slice-cycle.md]
+  local: [AGENTS.md, protocol/surface-local.md, protocol/worker.md, protocol/slice-cycle.md, protocol/handoff.md]
+  cloud: [AGENTS.md, protocol/surface-cloud.md, protocol/worker.md, protocol/slice-cycle.md]
+  web: [AGENTS.md, protocol/surface-web.md, protocol/web-phases.md, protocol/worker.md, protocol/slice-cycle.md, design/code-map-rows.md]
 boot_budgets:
   files:
     AGENTS.md: 4096
@@ -274,9 +184,4 @@ boot_budgets:
   sets:
     boot-core:
       bytes: 33792
-      files:
-      - AGENTS.md
-      - CONVENTIONS.md
-      - protocol/worker.md
-      - protocol/slice-cycle.md
-      - docs/README.md
+      files: [AGENTS.md, CONVENTIONS.md, protocol/worker.md, protocol/slice-cycle.md, docs/README.md]

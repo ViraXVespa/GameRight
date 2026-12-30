@@ -3,41 +3,24 @@ limit: 8000
 tiers:
   front:
     limit: 4096
-    when:
-    - design/README.md
-    - protocol/README.md
-    - state/README.md
+    when: [design/README.md, protocol/README.md, state/README.md]
   index:
     limit: 8000
-    when:
-    - README.md
-    - docs/README.md
+    when: [README.md, docs/README.md]
   page:
     limit: 12000
-    when:
-    - docs/*.md
+    when: [docs/*.md]
   code-map:
     limit: 32768
-    when:
-    - design/code-map.md
+    when: [design/code-map.md]
   subpage:
     limit: 8192
-    when:
-    - design/*.md
-    - protocol/*.md
-    - state/*.md
+    when: [design/*.md, protocol/*.md, state/*.md]
 components:
   manuals:
-    when:
-    - docs/adopting.md
-    - docs/doc.md
+    when: [docs/adopting.md, docs/doc.md]
   guides:
-    when:
-    - docs/*.md
+    when: [docs/*.md]
   doors:
-    when:
-    - README.md
-    - ROADMAP.md
-    - CONVENTIONS.md
-    - docs/README.md
+    when: [README.md, ROADMAP.md, CONVENTIONS.md, docs/README.md]
 change-base: origin/main

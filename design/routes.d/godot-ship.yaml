@@ -1,8 +1,7 @@
 # Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: docs/godot-ship.md
 read_when: the ship group, web export, or post-export stamping
-systems:
-- godot ship
+systems: [godot ship]
 jobs:
   targets: docs/godot-ship/targets.md
   export: docs/godot-ship/ship-group.md
