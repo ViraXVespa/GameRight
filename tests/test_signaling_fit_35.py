@@ -142,6 +142,12 @@ class SignalingFit35Tests(SignalingFitFixture):
             self.assertNotIn("worker:w7", facts["nodes"])
             self.assertNotIn("worker:w8", facts["nodes"])
             self.assertNotIn("desk:gr-live-root", facts["nodes"])
-            self.assertEqual(len(facts["nodes"]), 9)
+            # The root-standing seat stands in the band
+            # (GR #2767): its head is a drawn node of its
+            # own, where the standing form hung the seat
+            # on the root itself — nine standing nodes
+            # read ten with the band's head counted.
+            self.assertIn("band", facts["nodes"])
+            self.assertEqual(len(facts["nodes"]), 10)
         finally:
             page.close()
