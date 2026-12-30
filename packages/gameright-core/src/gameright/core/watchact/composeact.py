@@ -31,6 +31,7 @@ from .compose import (
 )
 from .composeperform import (
     default_board,
+    default_disarm,
     default_record,
     ground_facts,
     perform_composition,
@@ -40,7 +41,8 @@ from .landingboard import default_face
 
 def run_compose(state, entry, *, checkout,
                 board=default_board, face=None,
-                record=None, ground=None, perform=None):
+                record=None, ground=None, perform=None,
+                disarm=None):
     """Run the composition act for one PR. Returns
     (events, outcome): the outcome names ``acted``
     and the reason; the events carry the one
@@ -54,6 +56,8 @@ def run_compose(state, entry, *, checkout,
         ground = ground_facts
     if perform is None:
         perform = perform_composition
+    if disarm is None:
+        disarm = default_disarm
     repo, pr = entry["repo"], int(entry["pr"])
     try:
         facts = board(repo, pr)
@@ -108,6 +112,16 @@ def run_compose(state, entry, *, checkout,
         return [], {**outcome, "acted": False,
                     "reason": "push-refused",
                     "error": result.get("error", "")}
+    # The refusal holds the landing (GR #2884): the
+    # disarm is taken before the statement composes,
+    # so the statement states the hold as it stands —
+    # a disarm that refuses leaves the refusal
+    # advisory against the platform's hand, named in
+    # its own text, never dressed as a gate.
+    disarmed, disarm_detail = disarm(repo, pr)
+    result = {**result, "disarmed": disarmed}
+    if not disarmed:
+        result["disarm_error"] = disarm_detail
     posted = bool(record(repo, pr, refusal(facts, result)))
     events.append({
         "transition": "standing-composition-refused",
@@ -119,6 +133,7 @@ def run_compose(state, entry, *, checkout,
     return events, {**outcome, "acted": False,
                     "reason": result.get("reason", ""),
                     "ground": result.get("ground", ""),
+                    "disarmed": disarmed,
                     "recorded": posted}
 
 
@@ -211,6 +226,7 @@ def compose_command(ctx) -> tuple[str, dict]:
             f"{outcome.get('ground', '')} The refusal stands "
             "on the PR's face.")
         fields["ground"] = outcome.get("ground", "")
+        fields["disarmed"] = bool(outcome.get("disarmed"))
         return "PASS", fields
     ctx.out.line(
         f"{head} — stood down ({reason}); no hand was needed "

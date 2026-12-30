@@ -11,8 +11,12 @@ where a plain `import coupling` would find this entry instead of
 the package. The entry re-exports the package's names so such a
 reader sees the same module surface as before the split.
 
-GameRight and DepthDriver carry this entry and the pieces
-identically (GR #2022).
+This entry and the pieces have their one home in this
+repo's tree (the re-homing settled 2026-12-30 under the
+Author's decision A, DD #3183): a coupled repo carries no
+copy of the tool — its hooks and setup invoke this entry
+from the nested GameRight residence. The byte-for-byte
+carriage both repos stood under since GR #2022 is retired.
 """
 # The flags this entry still accepts, now declared in its pieces
 # (named here so the entry keeps naming its own command line):

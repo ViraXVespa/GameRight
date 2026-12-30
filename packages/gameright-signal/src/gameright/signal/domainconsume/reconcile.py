@@ -16,7 +16,7 @@ from __future__ import annotations
   worker. A wake on the
   domain channel runs one pass over the four classes'
   standing state; each correction is a state write in
-  the pass's own transaction, its notice fired inside
+  its leg's own transaction, its notice fired inside
   it (the internal writer's form — the pass is one of
   the design's contained internal writers), and the
   pass's result names every correction with its
@@ -51,7 +51,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     The pass's set is closed — four cross-row standings
     the schema's constraints cannot state. Each stands
     as a query over the domain tables and a correction
-    in the pass's own transaction, its domain notice
+    in its leg's own transaction, its domain notice
     fired inside the transaction, delivered at commit:
     the pass is an internal writer in the design's
     contained sense, and its corrections announce
@@ -63,7 +63,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     from its observed end: a worker the surface member
     reads finished while its row stands open is closed
     by the pass itself — standing, Job, and claims in
-    the pass's transaction, the end's species as the
+    the leg's transaction, the end's species as the
     correction's ground — so no desk hand and no seat
     act stands in the finish path. And the pass fires
     the standing conditions the read layer derives
@@ -98,8 +98,9 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
         """One correction, recorded as it is made: the
         pass's result names it, and the standing record
         (``reconciler_corrections``) carries it — written
-        here, inside the pass's own transaction, so a
-        correction that stands unrecorded cannot happen
+        here, inside the correction's leg transaction,
+        so a correction that stands unrecorded cannot
+        happen
         (GR #1822's noticing: the corrections persist as
         standing state beside the conditions they
         answer)."""
@@ -170,15 +171,22 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
 
 
     def _act(self, notices, dead):
+        # The grain is the leg (GR #2867): each leg
+        # runs in its own transaction, in the pass's
+        # standing order — a leg's corrections and
+        # their notices stand or fall together exactly
+        # as they did inside the pass's span, and a
+        # cycle resting between legs holds no lock at
+        # all. The pass-long form held every leg's
+        # reads and writes in one transaction for the
+        # pass's whole span, against the adoption's
+        # bound.
         result = ReconcileResult(dead_letters=list(dead))
-
-        def cycle():
-            self._close_unclosed_ends(result)
-            self._stale_claims(result)
-            self._orphaned_jobs(result)
-            self._stranded_worktrees(result)
-            self._stranded_resources(result)
-            self._fire_conditions(result)
-            return result
-
-        return self._transact(cycle)
+        for leg in (self._close_unclosed_ends,
+                    self._stale_claims,
+                    self._orphaned_jobs,
+                    self._stranded_worktrees,
+                    self._stranded_resources,
+                    self._fire_conditions):
+            self._transact(lambda leg=leg: leg(result))
+        return result

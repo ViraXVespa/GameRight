@@ -140,6 +140,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `signal-surface-auth.md` | current plan | signal — how a surface declares its identity and how the domain serve verifies it |
 | `signal-surface-instances.md` | current plan | signal — surface identity's grain: the surface-types |
 | `signal-surface-registration.md` | current plan | signal — surface registration, per-surface display configurations, triage assignment, the Orchestrator-to-Surface rename |
+| `signal-touchers-census.md` | current plan | signal — The touchers census: every toucher of the db and the signaling system, its design standing, and the three verdicts (the Author's census, 2026-12-30) |
 | `signal-triggers.md` | current plan | signal — Triggers |
 | `signal-verification-state.md` | current plan | signal — The verification state (GR #1579) |
 | `signal-wake-surface.md` | current plan | signal — The wake surface (GR #1855) |

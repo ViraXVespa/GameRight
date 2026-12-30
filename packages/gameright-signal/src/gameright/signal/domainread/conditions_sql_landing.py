@@ -187,6 +187,103 @@ WHERE m.settled AND m.failing_names IS NOT NULL
       < clock_timestamp() - interval '1 hour'"""
 
 
+#: The composition conjunction (GR #2884): an
+#: open, non-draft pull request in the composition
+#: act's served scope (DepthDriver — the scope the
+#: CompositionConsumer gates on, named here as the
+#: consumer names it) standing with no arming
+#: standing in the layer, its standing head's
+#: judged set settled with a failing conclusion —
+#: the shape PR #3163 stood in while its desk
+#: priced the consumer's silence as a skipped fold.
+#: The composition that would judge this head runs
+#: only on an armed pull request (DD #3095: the
+#: arming is the act's trigger), so the conjunction
+#: names the owed act in its own text — the arming
+#: — and the negative fact beside it: no fold was
+#: skipped, and no composition has run on this
+#: head. The branch judges the head's facts as
+#: pr-red-standing judges them (the verdict's own
+#: form, the transitional facts carried), scoped
+#: to the served repo and the unarmed standing;
+#: pr-unarmed pictures the opening's half of the
+#: same standing (an unarmed opening, any repo,
+#: regardless of its head), and this branch
+#: pictures the composition's half — the two
+#: compose, neither restates the other. The bound
+#: is the standing hour past the red's completion,
+#: the family's bound: inside it the arming is a
+#: seat's ordinary act in flight; past it, the
+#: conjunction stands unnamed by any machinery
+#: unless it names itself here. A head whose red
+#: has not settled does not picture — the branch
+#: reads the conjunction in settled facts, and an
+#: unsettled head's standing is the verdict's wait,
+#: not this exception. `since` is the red's
+#: completion — the moment the conjunction stood
+#: whole.
+_UNARMED_COMPOSITION_OWED_BRANCH = """SELECT 'pr-unarmed-composition-owed', 'pull_requests',
+       m.pr_id,
+       m.owner || '/' || m.name || '#' || m.number::text,
+       'the pull request stands open in the '
+       || 'composition act''s served scope with no '
+       || 'auto-merge armed, and its head stands '
+       || 'settled red — ' || m.failing_names
+       || ' failing, the red complete at '
+       || m.red_completed::text
+       || ' — past the standing hour: the '
+       || 'composition that would judge this head '
+       || 'runs only on an armed pull request, so '
+       || 'no composition has run on this head and '
+       || 'no fold was skipped; the owed act is '
+       || 'the arming, and it names itself '
+       || '(GR #2884)',
+       m.red_completed
+FROM (
+    SELECT p.id AS pr_id, p.number,
+           r.owner AS owner, r.name AS name,
+           bool_and(e.value ->> 'state' = 'completed')
+               AS settled,
+           string_agg(DISTINCT n.key, ', ' ORDER BY n.key)
+               FILTER (
+               WHERE e.value ->> 'state' = 'completed'
+                 AND COALESCE(e.value ->> 'conclusion',
+                              '')
+                     NOT IN ('success', 'skipped',
+                             'neutral')
+           ) AS failing_names,
+           max(NULLIF(e.value ->> 'updated_at', '')
+               ::timestamptz) FILTER (
+               WHERE e.value ->> 'state' = 'completed'
+                 AND COALESCE(e.value ->> 'conclusion',
+                              '')
+                     NOT IN ('success', 'skipped',
+                             'neutral')
+           ) AS red_completed
+    FROM pull_requests p
+    JOIN repositories r ON r.id = p.repository_id
+    CROSS JOIN LATERAL jsonb_each(p.checks) AS n
+    CROSS JOIN LATERAL jsonb_each(
+        CASE WHEN jsonb_typeof(n.value) = 'object'
+                  AND n.value ? 'state'
+             THEN jsonb_build_object('', n.value)
+             ELSE n.value END) AS e
+    WHERE p.state = 'open' AND p.head IS NOT NULL
+      AND p.head <> ''
+      AND r.owner = 'ViraXVespa'
+      AND r.name = 'DepthDriver'
+      AND p.draft IS NOT TRUE
+      AND p.armed IS NOT TRUE
+      AND COALESCE(e.value ->> 'head_sha', '')
+          IN ('', p.head)
+    GROUP BY p.id, p.number, r.owner, r.name
+) m
+WHERE m.settled AND m.failing_names IS NOT NULL
+  AND m.red_completed IS NOT NULL
+  AND m.red_completed
+      < clock_timestamp() - interval '1 hour'"""
+
+
 #: This module's declarations (GR #2356): each
 #: branch's kind and posture, stated once here;
 #: the composition discovers them, and the
@@ -195,4 +292,6 @@ WHERE m.settled AND m.failing_names IS NOT NULL
 BRANCHES = (
     Branch("pr-green-unlanded", _GREEN_UNLANDED_BRANCH, FIRED),
     Branch("pr-red-standing", _RED_STANDING_BRANCH, FIRED),
+    Branch("pr-unarmed-composition-owed",
+           _UNARMED_COMPOSITION_OWED_BRANCH, FIRED),
 )

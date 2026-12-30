@@ -42,17 +42,46 @@ the next cycle the ground's movement wakes retries
 it, and the act's face dedupe keeps the record
 clean meanwhile.
 
-The form's limit stands stated, as the act's design
-states it: the crank record is this process's
-memory, and a ground the act answered by standing
-down (unarmed, at its crank) leaves no face record
-— a PR armed after its ground was cranked unarmed
-is re-judged on the next movement of its head, its
-tip, or its checks, not on the arming alone. The
-domain layer carries no auto-merge column, so no
-row read can carry the arming; the board stays loud
-meanwhile, the uncomposed armed head reading red in
-the landing contexts naming the composition owed.
+The arming stands in the layer (GR #2884): the
+pull request rows carry the armed standing the
+write leg folds from every record that speaks it
+(GR #2534), and this consumer reads it as a cheap
+gate beside the served scope — a row standing
+non-draft with no arming standing is not cranked
+and no checkout is prepared for it, so the act's
+unarmed stand-down is answered from the row, not
+discovered per crank at the checkout's cost. The
+gate's currency is the layer's: an arming no
+record has spoken yet reads as no arming standing,
+and the arming's own landing is a row movement —
+the movement wakes this consumer and the ground
+re-judges, so the arming alone now re-fires the
+judgement the crank record's limit once priced
+away. Where the layer states the arming and the
+board has since dropped it, the crank runs and the
+act's live board read stands the act down — the
+act remains the final judge, the row the cheap
+gate. An unarmed row whose head stands settled
+red is the conjunction GR #2884 names: the
+consumer states it once per ground in its cycle
+record, in terms naming the owed act (the arming),
+and the layer pictures the same conjunction as
+the pr-unarmed-composition-owed condition — no
+desk prices the consumer's silence as a skipped
+fold again. A checkout the consumer cannot
+prepare refuses in the open: the refusal is
+stated on the pull request's face once per
+ground, in this consumer's own name, so a refusal
+repeating on the same ground stands where the
+pull request's desk reads instead of repeating
+in this process's log. And the cycle reaps: a
+merged or closed pull request's compose checkout
+is removed in the cycle its landing's own row
+movement wakes, so no successor on the same
+branch waits on a predecessor's scratch. The
+crank record remains this process's memory; the
+durable records are the statements and the layer,
+as the act's design states them.
 
 Placement is the deployment's: this consumer runs
 as a runner beside the standing signal units,
@@ -101,7 +130,8 @@ class CompositionConsumer(WakeReread):
     def __init__(self, listener_db, db, *, checkout_root,
                  gameright="gameright", state=None, sink=None,
                  prepare=None, execute=None, tip=None,
-                 verdict=None):
+                 verdict=None, face_read=None, face_post=None,
+                 reap=None):
         super().__init__(listener_db, db)
         self.checkout_root = Path(checkout_root)
         self.gameright = gameright
@@ -114,12 +144,23 @@ class CompositionConsumer(WakeReread):
             from ..domainread import pr_verdict
             verdict = pr_verdict
         self._verdict_fn = verdict
+        self._face_read_fn = face_read
+        self._face_post_fn = face_post
+        self._reap_fn = reap
         self._cranked: dict[int, str] = {}
+        # The grounds this process has already
+        # stated — the conjunction's, keyed as the
+        # crank record is, and the preparation
+        # refusals', whose durable dedupe is the
+        # face statement itself (GR #2884).
+        self._stated: dict[int, str] = {}
+        self._prep_stated: dict[int, str] = {}
 
     def _act(self, notices, dead):
         result = ComposeResult(dead_letters=list(dead))
         rows = self._rows(
-            "SELECT p.id, r.owner, r.name, p.number, p.head"
+            "SELECT p.id, r.owner, r.name, p.number, p.head,"
+            " p.draft, p.armed"
             " FROM pull_requests p"
             " JOIN repositories r ON r.id = p.repository_id"
             " WHERE p.state = 'open' ORDER BY p.id")
@@ -134,6 +175,7 @@ class CompositionConsumer(WakeReread):
         self.db.commit()
         for row, subject, fingerprint in judged:
             self._crank(result, row, subject, fingerprint)
+        self._reap(result)
         return result
 
     def _judge(self, result, row, judged, tips):
@@ -156,6 +198,44 @@ class CompositionConsumer(WakeReread):
              "tip": tips[repo],
              "checks": verdict.get("checks") or []},
             sort_keys=True, default=str)
+        if row["draft"]:
+            # The draft gate, on the act's own leg
+            # order: a draft's arming is no standing,
+            # and the act would stand it down unread.
+            # A draft readied is a row movement, and
+            # the movement re-judges.
+            result.gated += 1
+            return
+        if row["armed"] is not True:
+            # The arming gate (GR #2884): no arming
+            # stands in the layer for this row, so
+            # the act's trigger does not stand — no
+            # checkout is prepared and no crank runs.
+            # The standing is counted, and where the
+            # head stands settled red it is stated
+            # once per ground as the conjunction
+            # whose owed act is the arming; the skip
+            # is never marked, so an arming landing
+            # in the layer re-judges on its own
+            # movement.
+            if verdict.get("state") == "red":
+                if self._stated.get(int(row["id"])) \
+                        == fingerprint:
+                    result.deduped += 1
+                else:
+                    self._stated[int(row["id"])] = fingerprint
+                    result.stated.append((
+                        subject,
+                        "stands unarmed with its head "
+                        "settled red — the composition "
+                        "runs only on an armed pull "
+                        "request, so no composition has "
+                        "run on this head and no fold "
+                        "was skipped; the owed act is "
+                        "the arming"))
+            else:
+                result.unarmed += 1
+            return
         if self._cranked.get(int(row["id"])) == fingerprint:
             result.deduped += 1
             return
@@ -178,9 +258,9 @@ class CompositionConsumer(WakeReread):
         try:
             checkout = self._prepare(repo, number)
         except Exception as exc:
-            result.refused.append(
-                (subject,
-                 f"the checkout could not be prepared: {exc}"))
+            self._state_prep_refusal(
+                result, row, subject, fingerprint,
+                f"the checkout could not be prepared: {exc}")
             return
         answered, outcome = self._execute(repo, number, checkout)
         if not answered:
@@ -188,6 +268,173 @@ class CompositionConsumer(WakeReread):
             return
         self._cranked[int(row["id"])] = fingerprint
         result.cranked.append((subject, outcome))
+
+    # -- the preparation refusal's face statement --
+
+    def _state_prep_refusal(self, result, row, subject,
+                            fingerprint, reason):
+        """A checkout-preparation refusal, stated on
+        the pull request's face once per ground (GR
+        #2884): the ground is the row's head and the
+        tip it stood against, the marker is read
+        before any post (the act's already-stated
+        discipline, in the crank's hand), and a
+        ground already stated — on the face, or in
+        this process's record of what it stated —
+        counts as stated in the cycle record, never
+        as a fresh refusal repeating in the log. The
+        ground stays unmarked in the crank record:
+        the next movement retries the preparation,
+        and a new ground states anew. A face the
+        consumer cannot read or write leaves the
+        refusal in the cycle record's refused form,
+        unstated — the failure stands in the open,
+        in the refusal's own entry."""
+        ground = json.loads(fingerprint)
+        head = str(ground.get("head") or "")
+        tip = str(ground.get("tip") or "")
+        marker = (f"Composition consumer (GR #2884) — "
+                  f"head {head} at tip {tip}")
+        key = int(row["id"])
+        if self._prep_stated.get(key) == marker:
+            result.deduped += 1
+            return
+        repo = f"{row['owner']}/{row['name']}"
+        number = int(row["number"])
+        try:
+            bodies = self._face_read(repo, number)
+        except Exception:
+            bodies = None
+        if bodies is not None and any(
+                marker in body for body in bodies):
+            self._prep_stated[key] = marker
+            result.deduped += 1
+            return
+        text = "\n".join([
+            f"**{marker}: the checkout could not be "
+            "prepared.**",
+            "",
+            f"- the ground: {reason}",
+            "",
+            "The composition consumer prepares a "
+            "checkout of this branch per standing "
+            "ground; the preparation refused, so no "
+            "composition was judged on this ground. "
+            "The preparation is retried on the "
+            "ground's next movement, and this "
+            "statement stands once per ground — a "
+            "refusal repeating on the same ground "
+            "does not repeat here (GR #2884).",
+        ])
+        try:
+            posted = bool(self._face_post(repo, number, text))
+        except Exception:
+            posted = False
+        if not posted:
+            result.refused.append((subject, reason))
+            return
+        self._prep_stated[key] = marker
+        result.stated.append((
+            subject,
+            f"the checkout-preparation refusal stated "
+            f"on the pull request's face: {reason}"))
+
+    def _face_read(self, repo, number):
+        if self._face_read_fn is not None:
+            return self._face_read_fn(repo, number)
+        code, out = _run(
+            ["gh", "api",
+             f"repos/{repo}/issues/{number}/comments"
+             "?per_page=100"])
+        if code:
+            raise RuntimeError(f"gh api answered: {out}")
+        return [str(comment.get("body") or "")
+                for comment in json.loads(out)]
+
+    def _face_post(self, repo, number, text):
+        if self._face_post_fn is not None:
+            return self._face_post_fn(repo, number, text)
+        code, out = _run(
+            ["gh", "api", "-X", "POST",
+             f"repos/{repo}/issues/{number}/comments",
+             "-f", f"body={text}"])
+        if code:
+            raise RuntimeError(f"gh api answered: {out}")
+        return bool(json.loads(out).get("id"))
+
+    # -- the reap (the landing's own course) --
+
+    def _reap(self, result):
+        """The cycle's closing act (GR #2884): the
+        compose checkout of every served-repo pull
+        request whose layer state no longer stands
+        open is reaped, so a merged pull request's
+        scratch never holds its branch against a
+        successor. The states are read from the
+        layer in this act (the judging transaction
+        stands closed; the reap's read is its own),
+        and a checkout whose number the layer holds
+        no row for is left standing — no record, no
+        act. A reap that refuses names itself in
+        the cycle record and leaves the checkout
+        standing for the next cycle."""
+        slug = SERVED_REPO.replace("/", "-")
+        if not self.checkout_root.exists():
+            return
+        works = sorted(
+            path for path in self.checkout_root.iterdir()
+            if path.is_dir()
+            and path.name.startswith(f"{slug}-pr-"))
+        if not works:
+            return
+        owner, name = SERVED_REPO.split("/", 1)
+        states = {
+            int(number): str(state)
+            for number, state in self.db.execute(
+                "SELECT p.number, p.state FROM pull_requests p"
+                " JOIN repositories r"
+                " ON r.id = p.repository_id"
+                " WHERE r.owner = %s AND r.name = %s",
+                (owner, name)).fetchall()}
+        self.db.commit()
+        for work in works:
+            try:
+                number = int(work.name.rsplit("-pr-", 1)[1])
+            except (IndexError, ValueError):
+                continue
+            state = states.get(number)
+            if state is None or state == "open":
+                continue
+            subject = f"{SERVED_REPO}#{number}"
+            try:
+                self._reap_one(work)
+            except Exception as exc:
+                result.refused.append((
+                    subject,
+                    f"the merged pull request's checkout "
+                    f"could not be reaped: {exc}"))
+                continue
+            result.reaped.append((
+                subject,
+                f"the {state} pull request's compose "
+                f"checkout reaped"))
+
+    def _reap_one(self, work):
+        if self._reap_fn is not None:
+            return self._reap_fn(work)
+        slug = SERVED_REPO.replace("/", "-")
+        clone = self.checkout_root / slug
+        if (clone / ".git").exists():
+            code, out = _run(
+                ["git", "worktree", "remove", "--force",
+                 str(work)], cwd=clone)
+            if code and work.exists():
+                raise RuntimeError(
+                    f"git worktree answered: {out}")
+            _run(["git", "worktree", "prune"], cwd=clone)
+        elif work.exists():
+            import shutil
+            shutil.rmtree(work)
 
     # -- the checkout (the CourseConsumer's form) --
 

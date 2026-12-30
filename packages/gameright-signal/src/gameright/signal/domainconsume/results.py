@@ -167,14 +167,27 @@ class ComposeResult:
     the cranks the act could not answer (subject and
     reason — unmarked, retried on the next movement),
     the standing open rows the cheap gate turned away
-    (a repo outside the act's served scope), the
-    grounds deduped against this consumer's standing
-    crank record, and the wake's dead letters."""
+    (a repo outside the act's served scope, a draft),
+    the grounds deduped against this consumer's
+    standing crank record, the unarmed standings the
+    arming gate turned away (GR #2884: counted where
+    the head stands otherwise, and stated once per
+    ground — subject and the statement — where the
+    head stands settled red, the conjunction whose
+    owed act is the arming), the preparation refusals
+    stated on their pull requests' faces once per
+    ground (in ``stated``, beside the conjunction's
+    statements), the compose checkouts reaped for
+    pull requests no longer standing open, and the
+    wake's dead letters."""
 
     cranked: list = field(default_factory=list)
     refused: list = field(default_factory=list)
     gated: int = 0
     deduped: int = 0
+    stated: list = field(default_factory=list)
+    unarmed: int = 0
+    reaped: list = field(default_factory=list)
     dead_letters: list = field(default_factory=list)
 
 

@@ -195,9 +195,15 @@ desk stays its type's binding — the relation stands
 beside the row's desk, not in its place. The relation is
 configuration: it stands across revocation, and routes
 nothing while its subject stands unenrolled. A surface
-with no relation row reads exactly as every standing
-surface reads today; the scoping below is the
-relation's, and no one else's.
+with no relation row stands standalone, and standalone
+carries no communication (the settlement below): the
+scoping below is the relation's, and outside a relation
+no traffic passes at all. (This passage's earlier form —
+a surface with no relation row reading exactly as every
+standing surface reads today, the build adding no gate
+to their routes — was GR #2795's build assumption
+carried as design prose; the Author's settlement of
+2026-12-30 corrects it, and it does not stand.)
 
 **What the modes mean for communication** (the Author's
 declaration, 2026-12-29):
@@ -248,6 +254,29 @@ existence alone:
   standing, not a lesser one: the chain's surfaces meet
   through pairings, or they do not meet.
 
+**The standalone settlement** (the Author, 2026-12-30,
+settling GR #2847 in her words):
+
+> "So, in desk or co-orchestrator mode, you should be
+> able to communicate as sepecified. Outside of that,
+> no communication happens. That includes sending
+> messages. A sent message to an unpaired surface
+> should return an error to the sender and nothing
+> should be written." ("sepecified" as transmitted —
+> read specified.)
+
+In the settlement's terms: communication stands inside
+a desk or co-orchestrator pairing, as specified above;
+outside a pairing, no communication happens, sending
+included — a send to an unpaired surface returns an
+error to the sender, and nothing is written: no
+delivery row stands. No house exception stands in her
+words: the clause binds the house's own surfaces as it
+binds any surface. The build that carries it (the
+pairing population standing as data first, then the
+write's gate, then the specimen) stands filed beside
+GR #2847 under GR #2709.
+
 The work surface below states the boundary every mode
 shares at its outer edge — no paired surface reaches
 another desk's traffic; the topology above governs
@@ -256,11 +285,39 @@ what passes inside the pairing.
 **The work surface** the relation opens is bounded in
 the machinery, not in prose:
 
-- **Deliveries**: the helper reads its own key's rows
-  and its effective desk's pending set — the two reads
-  the standing form carries, and no third; a read naming
-  any other desk is refused. Its acknowledgements mark
-  only rows inside that reach.
+- **Deliveries**: the write's address resolution
+  reads the mode (GR #2845, GR #2846). A delivery
+  addressed to a pseudo-desk instance stands at its
+  primary's contact, in the primary's form —
+  re-addressed to the primary's key where the primary
+  stands as a key, the addressed instance carried in
+  the refs under the derived `addressed_to` key;
+  resolved to the primary's desk where the primary
+  names a desk. A delivery carrying an ask addressed
+  to a co-orchestrator subject takes the same
+  resolution — work goes through the orchestrator;
+  a delivery carrying no ask is communication and
+  stands as addressed. A pseudo-desk instance's own
+  sends leave from the primary where the primary
+  stands as a key; where the primary names a desk,
+  the sender stands as the instance's own key, its
+  traffic landing on and answered through the
+  desk's contact by the same resolution. On the
+  read side, a pseudo-desk surface reads through
+  its primary — its effective desk's pending set
+  alone, its acknowledgements scoped to that desk;
+  a co-orchestrator reads as one surface with its
+  primary — its own key's rows, its effective
+  desk's set, and the primary's own key's rows
+  across the pairing, its acknowledgements marking
+  its own key's rows and its desk's — save the
+  routed kind: a row carrying an ask addressed to
+  either side of the pair is the primary's to take
+  up, and the subject's acknowledgement marks none
+  of it, on whichever side the row stands; and a
+  primary reading its own key's set reads its
+  co-orchestrator subjects' keyed rows in the same
+  answer. A read naming any other desk is refused.
 - **Claims**: its claims read carries the claims
   standing on the repository the layer carries under
   its effective desk's own name — desks being named by

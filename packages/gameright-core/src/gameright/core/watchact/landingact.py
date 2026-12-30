@@ -23,6 +23,7 @@ from .landing import (
     STATEMENT_HEAD,
     assignment_refusal,
     assignment_statement,
+    composition_refusal_head,
     judge_landing,
     refusal,
     statement,
@@ -73,15 +74,25 @@ def run_land(state, entry, *, board=default_board,
         return [], {"acted": False, "reason": "board-unreadable",
                     "error": str(exc)}
     sha = str(facts.get("head_sha") or "")
+    try:
+        bodies = face(repo, pr)
+    except Exception:
+        bodies = []
+    # The face's standing cure (GR #2884): a
+    # composition refusal naming the standing head
+    # is a cure standing the judgment reads, folded
+    # into the facts before it judges — the same
+    # face read the act's own dedupe takes below.
+    facts = {**facts,
+             "composition_refused":
+                 composition_refusal_head(bodies) == sha
+                 and bool(sha)}
     outcome = judge_landing(facts)
     outcome["head_sha"] = sha
     if outcome["reason"] == "not-open":
         return [], outcome
     marker = f"{STATEMENT_HEAD} — head {sha}"
-    try:
-        stated = any(marker in body for body in face(repo, pr))
-    except Exception:
-        stated = False
+    stated = any(marker in body for body in bodies)
     if stated:
         return [], {**outcome, "acted": False,
                     "reason": "already-stated"}
@@ -119,6 +130,7 @@ def run_land(state, entry, *, board=default_board,
             "assignment": {
                 "form": assignment["form"],
                 "assigned": assignment.get("assigned") or [],
+                "ground": assignment.get("ground") or "",
             },
             "mark_card": outcome["mark_card"],
             "destination": entry.get("destination"),

@@ -213,6 +213,86 @@ class LandingConditionsPostgresTests(unittest.TestCase):
         })
         self.assertEqual(self._pictured("pr-red-standing"), [])
 
+    # -- pr-unarmed-composition-owed (GR #2884) --
+
+    def test_the_conjunction_pictures_and_fires_once(self):
+        # The PR #3163 shape: an open, non-draft
+        # DepthDriver pull request with no arming
+        # standing, its head settled red past the
+        # standing hour — the branch pictures it,
+        # its ground names the owed act, and the
+        # reconciler's pass fires the wake once.
+        pr = self._pr(repo_id=self.dd_repo_id, armed=False,
+                      checks={"tests": self._fact(
+                          conclusion="failure")})
+        rows = self._pictured("pr-unarmed-composition-owed")
+        self.assertEqual([row[0] for row in rows], [pr])
+        self.assertIn("the owed act is the arming",
+                      rows[0][2])
+        self.assertIn("no fold was skipped", rows[0][2])
+        self._pass()
+        self.assertEqual(
+            len(self._wakes("pr-unarmed-composition-owed")),
+            1)
+        self._pass()
+        self.assertEqual(
+            len(self._wakes("pr-unarmed-composition-owed")),
+            1)
+
+    def test_an_unstated_arming_reads_as_no_arming(self):
+        # armed NULL — no record has spoken the
+        # arming: the layer's reading is no arming
+        # standing, and the conjunction pictures.
+        pr = self._pr(repo_id=self.dd_repo_id, armed=None,
+                      checks={"tests": self._fact(
+                          conclusion="failure")})
+        rows = self._pictured("pr-unarmed-composition-owed")
+        self.assertEqual([row[0] for row in rows], [pr])
+
+    def test_an_armed_red_does_not_picture_the_conjunction(self):
+        self._pr(repo_id=self.dd_repo_id, armed=True,
+                 checks={"tests": self._fact(
+                     conclusion="failure")})
+        self.assertEqual(
+            self._pictured("pr-unarmed-composition-owed"), [])
+
+    def test_another_repo_does_not_picture_the_conjunction(self):
+        # The served scope is the composition act's
+        # own: a GameRight pull request standing in
+        # the same facts is pr-red-standing's and
+        # pr-unarmed's picture, not this branch's.
+        self._pr(armed=False,
+                 checks={"tests": self._fact(
+                     conclusion="failure")})
+        self.assertEqual(
+            self._pictured("pr-unarmed-composition-owed"), [])
+
+    def test_a_draft_does_not_picture_the_conjunction(self):
+        self._pr(repo_id=self.dd_repo_id, armed=False,
+                 draft=True,
+                 checks={"tests": self._fact(
+                     conclusion="failure")})
+        self.assertEqual(
+            self._pictured("pr-unarmed-composition-owed"), [])
+
+    def test_a_young_red_does_not_picture_the_conjunction(self):
+        self._pr(repo_id=self.dd_repo_id, armed=False,
+                 checks={"tests": self._fact(
+                     conclusion="failure",
+                     updated_ago="30 minutes")})
+        self.assertEqual(
+            self._pictured("pr-unarmed-composition-owed"), [])
+
+    def test_an_unsettled_red_does_not_picture_the_conjunction(self):
+        self._pr(repo_id=self.dd_repo_id, armed=False,
+                 checks={
+                     "tests": self._fact(conclusion="failure"),
+                     "prove": self._fact(
+                         state="in_progress", conclusion=None),
+                 })
+        self.assertEqual(
+            self._pictured("pr-unarmed-composition-owed"), [])
+
     # -- the cured record's shape (GR #2593) --
 
     def _cured_fact(self, *, suite, run_id, **kw):

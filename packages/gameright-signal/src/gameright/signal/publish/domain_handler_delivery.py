@@ -66,6 +66,35 @@ class DomainHandlerDelivery:
                 self._send(400, {"error": f"the persona {persona!r} does not stand hosted by the presenting surface {agent!r}: a delivery's persona sender is a persona row whose host is the surface the presentation verified, and this name stands in no such relation — the write refuses whole and no row stands"})
                 return
             sender = persona
+        if persona is None:
+            # A pseudo-desk instance's traffic
+            # leaves from its primary (GR #2845):
+            # the instance addresses nothing
+            # directly, and a delivery it sends
+            # stands as the primary's where the
+            # primary stands as a surfaces key —
+            # the sender resolution the write then
+            # proves as it proves any sender.
+            # Where the primary names a desk there
+            # is no primary surface to leave from,
+            # and the sender stands as the
+            # instance's own key; its traffic
+            # still lands on, and is answered
+            # through, the desk's contact, by the
+            # write's address resolution. A persona
+            # sender stands as the persona form
+            # stands, above.
+            surfaces = self.__class__._serve.surfaces
+            relation = surfaces.relation(agent)
+            if relation is not None and relation.get(
+                    "mode") == "pseudo-desk":
+                primary = relation.get("primary") or ""
+                try:
+                    named = surfaces.rows.get(primary)
+                except Exception:
+                    named = None
+                if named is not None:
+                    sender = primary
         refs = data.get("refs") or {}
         if not isinstance(refs, dict):
             self._send(400, {"error": "the body's refs must be a JSON object"})

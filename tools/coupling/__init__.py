@@ -4,8 +4,12 @@
 The house pattern (protocol/coupling.md): two repos that consume
 each other stop trading installed copies and couple as live trees.
 This repo's `coupling.toml` declares its partners; this tool is the
-pattern's one moving part, carried identically by every coupled
-repo (stdlib only, no dependencies of its own):
+pattern's one moving part, homed in this repo's tree alone
+(stdlib only, no dependencies of its own): a coupled repo
+carries no copy of it — its hooks and setup invoke the tool
+from the nested GameRight residence (the re-homing settled
+2026-12-30 under the Author's decision A, DD #3183; the
+byte-for-byte carriage of GR #2022 is retired):
 
   setup    the one-time per-clone act: point git at the committed
            hooks, record where each partner checkout lives on this
