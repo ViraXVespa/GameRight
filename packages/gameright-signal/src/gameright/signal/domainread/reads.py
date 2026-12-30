@@ -46,27 +46,61 @@ def read_state(db) -> dict:
     }
 
 
-def read_public_state(db) -> dict | None:
-    """The composed public document, as the refresh
-    stored it (GR #2420, slice 3): the public read's
-    one row — the document whole (its envelope, its
-    projected state, its presentation carrying the
-    generation it was composed from), or None while
-    no composition stands. The serve's public leg
-    answers from this row and sends; the per-request
-    composition it replaces — the fetch and parse of
-    the stored full document, the marks walk, the
-    per-row projection — stands priced on GR #2420's
-    stage 1 and paid now at refresh, once per
-    generation."""
-    rows = _dict_rows(
-        db,
-        """
-        SELECT document FROM presentation_public_state
-        WHERE panel = 'state'
-        """,
-    )
-    return rows[0]["document"] if rows else None
+#: The page's bindings (GR #2776): the answer's
+#: member, the view it binds, and the order the
+#: member reads in. The views stand in the read
+#: layer (``panel_views_page``); each carries its
+#: picture's columns and its bound in its own
+#: definition, and this read places their rows
+#: under the answer untouched — no field is picked
+#: and no row is filtered here. The triggers bind
+#: their prepared panel directly: the standing
+#: view's shape is already the picture's.
+_PAGE_BINDINGS: tuple[tuple[str, str, str], ...] = (
+    ("workers", "standing_scene_workers", "id"),
+    ("issues", "standing_board_issues", "id"),
+    ("pull_requests", "standing_board_pull_requests",
+     "repo_owner, repo_name, number"),
+    ("flag_stops", "standing_open_flag_stops", "id"),
+    ("triggers", "presentation_triggers", "id"),
+    ("queue", "standing_queue_lanes", "id"),
+    ("work_records", "standing_work_window",
+     "finished_at DESC"),
+    ("conditions", "standing_conditions_window",
+     "condition, since DESC, row_id DESC"),
+    ("condition_kinds", "standing_condition_kinds",
+     "condition"),
+    ("corrections", "standing_corrections_window",
+     "corrected_at DESC"),
+    ("correction_kinds", "standing_correction_kinds",
+     "kind"),
+    ("figures", "presentation_figures", "flag"),
+)
+
+
+def read_page_state(db) -> dict:
+    """The page's state, read from the bindings
+    (GR #2776): each member the rows of the view
+    the page's picture binds, in the view's own
+    shape, read at the read's moment over the
+    prepared panels the views stand on — the
+    models for the page's View Models are the db
+    itself, and no composed document re-models
+    them on the way. The standing extent the Work
+    panel states rides as the extent view's own
+    row. The presentation carries the standing
+    generation, the answer's version, as the
+    public answer has always carried it."""
+    state = {}
+    for member, view, order in _PAGE_BINDINGS:
+        state[member] = _dict_rows(
+            db, f"SELECT * FROM {view} ORDER BY {order}")
+    extent = _dict_rows(db, "SELECT * FROM standing_worker_extent")
+    state["extents"] = extent[0] if extent else {"workers": 0}
+    return {
+        "state": state,
+        "presentation": {"generation": read_generation(db)},
+    }
 
 
 def read_generation(db) -> int | None:

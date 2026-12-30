@@ -5,7 +5,7 @@ import time
 import urllib.parse
 import urllib.request
 from .. import privacy, statevocabulary
-from .page_shape import project_series, withhold_marked_titles
+from .page_shape import withhold_marked_titles
 from .receipts import PAGE_ORIGIN
 
 
@@ -124,11 +124,12 @@ class DomainHandlerReads:
             # panels whole (GR #1732). The sample lands in
             # the samples table either way; marked repos'
             # titles are withheld on both legs — at the
-            # serve on the credentialed leg, at refresh
-            # in the public composition (GR #2420,
-            # slice 3: the public leg answers from the
-            # maintained projection the refresh stores,
-            # one row read and a send). Both reads carry
+            # serve on the credentialed leg, at the read
+            # on the public leg, under the layer's own
+            # marks record (GR #2580; GR #2776: the public
+            # leg reads the views the page binds and takes
+            # the marks pass at the read — no composed
+            # document stands on its path). Both reads carry
             # the generation as their validator and answer
             # it conditionally (GR #2420, slice 1), and
             # travel compressed when the reader offers
@@ -149,8 +150,8 @@ class DomainHandlerReads:
             # design/signal-livestream-mode.md). Any
             # other value, and no value, leaves the mode
             # off. The public leg takes no part in this:
-            # its document is the stored projection,
-            # whose member list is closed, so a public
+            # its answer is the bindings' rows, whose
+            # member list the views close, so a public
             # read naming the parameter behaves exactly
             # as one that does not — no switch stands on
             # the public read in any form.
@@ -196,52 +197,75 @@ class DomainHandlerReads:
             # either read — a reader presenting the
             # credential the write routes check takes
             # the prepared document whole; a reader
-            # without one takes the public document.
+            # without one takes the page's bindings.
             if self._agent() is None:
-                # The public leg (GR #2420, slice 3):
-                # the refresh maintains the public
-                # projection as a stored document, so
-                # this read is one row and a send — the
-                # composed document is not fetched, the
-                # marks are not walked, no row is
-                # projected here. The per-request
+                # The public leg (GR #2776): the page's
+                # state read from the read layer's
+                # bindings — each member the rows of
+                # the view its picture binds, in the
+                # view's own shape, read at this read's
+                # moment over the prepared panels. No
+                # composed document stands on the path:
+                # the maintained projection the refresh
+                # stored (GR #2420, slice 3) stands
+                # retired whole. The marks pass stands
+                # here, at the read, under the layer's
+                # own record (GR #2580): where no record
+                # stands the read refuses by name rather
+                # than answer uncensored — the retired
+                # composer's refusal at the seam,
+                # carried to the read. The per-request
                 # members join at the send, as they
-                # always stood outside the composition:
+                # always stood outside any composition:
                 # the served moment, the viewers, the
                 # sibling series read (GR #1818 — beside
-                # the document, never inside it). The
-                # sample lands from the public document:
-                # its workers panel carries the figures'
+                # the state, never inside it). The
+                # sample lands from the answer: its
+                # workers member carries the figures'
                 # fields, so the sample states the same
-                # standing set the full document's does.
+                # standing set the prepared state's does.
                 try:
-                    public = (
+                    page = (
                         self.__class__._serve.domain
-                        .read_public_state())
+                        .read_page_state())
+                    standing = (
+                        self.__class__._serve.domain
+                        .layer_marks())
                 except Exception as exc:
                     self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
                     return
-                if public is None:
+                if page["presentation"].get("generation") is None:
                     self._send(503, {
                         "error": "the prepared state does not stand yet"
                                  " — no composition has landed on this layer",
                     }, cors_origin=PAGE_ORIGIN)
                     return
+                if standing is None:
+                    self._send(503, {
+                        "error": "the layer's marks record does not stand"
+                                 " — the public read waits on the"
+                                 " derivation that writes it (GR #2580)",
+                    }, cors_origin=PAGE_ORIGIN)
+                    return
+                marks, _marks_read_at = standing
+                withhold_marked_titles(page["state"], marks)
                 etag = _state_etag(
-                    public["presentation"].get("generation"))
+                    page["presentation"].get("generation"))
                 answer = {
-                    **public,
+                    "envelope": statevocabulary.STATE_ENVELOPE,
+                    "state": page["state"],
+                    "presentation": page["presentation"],
                     "served_at": served_at,
                     "viewers": watching,
                     "view_scope": (
                         list(self.__class__._serve.view_scope)
                         if self.__class__._serve.view_scope else None),
-                    "series": project_series(
+                    "series": (
                         self.__class__._serve.domain.read_series(
                             served_at)),
                 }
                 self.__class__._serve.domain.note_sample(
-                    served_at, watching, public)
+                    served_at, watching, answer)
                 self._send(200, answer, cors_origin=PAGE_ORIGIN,
                            headers={"ETag": etag} if etag else None)
                 return

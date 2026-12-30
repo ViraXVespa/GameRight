@@ -111,7 +111,6 @@ def _layer_census_stands(db) -> bool:
     expected["standing_state"] = "v"
     expected.update({name: "m" for name, _, _ in PANELS})
     expected["presentation_refreshes"] = "r"
-    expected["presentation_public_state"] = "r"
     expected["presentation_privacy_marks"] = "r"
     expected["read_layer_standings"] = "r"
     found = dict(db.execute(
@@ -536,34 +535,6 @@ def refresh_presentation(db, keys=()) -> dict:
         "form": row[3],
         "deferred": deferred,
     }
-
-
-def store_public_state(db, generation: int, document: dict) -> None:
-    """Stand a composed public document in its table
-    (GR #2420, slice 3): the maintained projection's
-    write — one row, replaced whole at each
-    composition, keyed as the composed state's row is
-    keyed and carrying the generation the document was
-    composed from, so the serve's public read takes
-    the document and its version in one row read. The
-    composition itself is the caller's (the serve's
-    composer holds the projection and the marks; this
-    layer holds the store). The write stands in the
-    caller's transaction form — the refresher's
-    connection is autocommit, so the composition is
-    its own act."""
-    from psycopg.types.json import Jsonb
-
-    db.execute(
-        "INSERT INTO presentation_public_state"
-        " (panel, generation, document, composed_at)"
-        " VALUES ('state', %s, %s, clock_timestamp())"
-        " ON CONFLICT (panel) DO UPDATE SET"
-        " generation = EXCLUDED.generation,"
-        " document = EXCLUDED.document,"
-        " composed_at = EXCLUDED.composed_at",
-        (generation, Jsonb(document)),
-    )
 
 
 class PresentationRefresher:
