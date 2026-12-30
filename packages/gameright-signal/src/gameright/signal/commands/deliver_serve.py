@@ -4,7 +4,8 @@ from .common import _emit
 
 
 def deliver_via_serve(ctx, kind, summary, refs, *,
-                       sender_config, ask, addressee, reply_to):
+                       sender_config, ask, addressee, reply_to,
+                       persona=None):
     """The signed serve route (GR #2759), taken when
     no DSN stands and a serve URL is named — by
     --serve-url, or by the surface configuration
@@ -53,6 +54,15 @@ def deliver_via_serve(ctx, kind, summary, refs, *,
         body["to"] = addressee
     if reply_to is not None:
         body["reply_to"] = reply_to
+    if persona:
+        # The persona sender (GR #2759, defect 2):
+        # the name travels in the body as a term for
+        # the serve to verify against its registry's
+        # host relation — the serve believes its own
+        # record, not the name — and the row's sender
+        # stands as the persona only where that
+        # relation holds for the presenting surface.
+        body["persona"] = persona
     try:
         row = post_delivery(base, signed, body)
     except RuntimeError as exc:

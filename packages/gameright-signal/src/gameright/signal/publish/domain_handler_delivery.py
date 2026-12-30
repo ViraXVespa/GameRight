@@ -16,7 +16,10 @@ class DomainHandlerDelivery:
         # route. The sender is the verified
         # presentation's surface key, taken from the
         # presentation itself; a sender named in the
-        # body names nothing. The row stands through
+        # body names nothing — the one body term that
+        # moves the sender is the persona form below,
+        # and it moves it only through the registry's
+        # verified host relation. The row stands through
         # the same write the direct form uses, its
         # derivation unchanged.
         agent = self._agent()
@@ -35,6 +38,34 @@ class DomainHandlerDelivery:
         if not summary:
             self._send(400, {"error": "the body must name the delivery's summary"})
             return
+        # The persona sender (GR #2759, defect 2): a
+        # presentation verified as a host surface may
+        # name a persona that surface hosts as the
+        # delivery's sender. The name is verified
+        # against the registry's own record — the
+        # named row must stand in the persona shape
+        # with its host standing as the presenting
+        # surface's key — never taken as the body's
+        # say-so: a name that fails that relation
+        # refuses here, in plain words, and no row
+        # stands. No persona named, the sender stands
+        # as the presentation's own key, as it has.
+        sender = agent
+        persona = data.get("persona")
+        if persona is not None:
+            if not isinstance(persona, str) or not persona.strip():
+                self._send(400, {"error": "the body's persona must name a persona key the presenting surface hosts"})
+                return
+            persona = persona.strip()
+            try:
+                named = self.__class__._serve.surfaces.rows.get(persona)
+            except Exception:
+                named = None
+            if (named is None or named.get("shape") != "persona"
+                    or named.get("host") != agent):
+                self._send(400, {"error": f"the persona {persona!r} does not stand hosted by the presenting surface {agent!r}: a delivery's persona sender is a persona row whose host is the surface the presentation verified, and this name stands in no such relation — the write refuses whole and no row stands"})
+                return
+            sender = persona
         refs = data.get("refs") or {}
         if not isinstance(refs, dict):
             self._send(400, {"error": "the body's refs must be a JSON object"})
@@ -49,7 +80,7 @@ class DomainHandlerDelivery:
             row = self.__class__._serve.domain.write_delivery(
                 str(data.get("kind") or "desk.notice"),
                 summary, refs,
-                sender=agent,
+                sender=sender,
                 ask=str(data.get("ask") or ""),
                 addressee=str(data.get("to") or ""),
                 reply_to=reply_to)

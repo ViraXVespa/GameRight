@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: added
+
+The signed delivery write gains the persona sender (issue #2759, defect 2). A presentation verified as a host surface may name a persona that surface hosts — `POST /deliveries` with a `persona` term, or `gameright signal deliver --persona <key>` on the serve route — and the delivery's row stands with that persona as its sender, in the host's place. The serve believes its own record, never the name: the named row must stand in the registry in the persona shape with its host standing as the presenting surface's key, and a name that fails that relation — no such row, not a persona, or a persona another surface hosts — refuses in plain words and stands no row. No persona named, the sender stands as the verified presentation's own key, as it has since the route landed. The direct form takes no persona and refuses one named: the persona sender stands where a presentation is verified, on the serve's face. The same landing cures the route's PostgreSQL specimen, whose enrolment had not taken the instance grain's recorded-login form (issue #2766) and so refused its own presented credential on a fresh layer.

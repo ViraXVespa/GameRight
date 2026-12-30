@@ -119,10 +119,25 @@ class TestDomainServeDeliveryWrite(unittest.TestCase):
         serve._connect = lambda: db
         return db, serve
 
+    def _personas(self, surfaces):
+        # The registry's persona rows, in the
+        # instance grain: graphpaw hosted by
+        # grok-bot, toolio hosted by muse — the
+        # host relation the persona sender reads.
+        surfaces.rows.configure(
+            "graphpaw", "persona", "WhatDwellsBelow",
+            "github-device", host="grok-bot")
+        surfaces.rows.configure(
+            "toolio", "persona", "Grok Bot",
+            "github-device", host="muse")
+        surfaces.rows.enroll_personas("grok-bot")
+        surfaces.rows.enroll_personas("muse")
+
     def test_the_signed_delivery_write(self):
         db, domain = self._make_server()
         with TemporaryDirectory() as tmp:
             surfaces, signed = registry(tmp, "muse", "grok-bot")
+            self._personas(surfaces)
             port = _free_port()
             handler = make_domain_handler(domain, surfaces, "whsec")
             httpd = ThreadingHTTPServer(("127.0.0.1", port), handler)
@@ -185,6 +200,17 @@ class TestDomainServeDeliveryWrite(unittest.TestCase):
                 self.assertEqual(answer["desk"], "GameRight")
                 self.assertEqual(answer["sender"], "grok-bot")
 
+                # The persona sender (GR #2759, defect
+                # 2): the presentation verified as the
+                # host names a persona it hosts, and the
+                # row's sender stands as the persona.
+                status, spoken = bot.call("POST", "/deliveries", {
+                    "summary": "GraphPaw speaks in its own name",
+                    "to": "muse", "persona": "graphpaw"})
+                self.assertEqual(status, 201, spoken)
+                self.assertEqual(spoken["sender"], "graphpaw")
+                self.assertEqual(spoken["addressee"], "muse")
+
                 # The refusals answer 400 and stand no row.
                 before = len(db.deliveries)
                 for body in (
@@ -197,6 +223,16 @@ class TestDomainServeDeliveryWrite(unittest.TestCase):
                         {"summary": "bad reply id",
                          "reply_to": "4674"},
                         {"to": "graphpaw"},
+                        # A persona the presenter does not
+                        # host, a surface named as a
+                        # persona, and a name with no row:
+                        # the relation fails, in its forms.
+                        {"summary": "another surface's persona",
+                         "to": "muse", "persona": "toolio"},
+                        {"summary": "a surface, not a persona",
+                         "to": "muse", "persona": "muse"},
+                        {"summary": "no such persona",
+                         "to": "muse", "persona": "ghost"},
                 ):
                     status, refusal = bot.call(
                         "POST", "/deliveries", body)

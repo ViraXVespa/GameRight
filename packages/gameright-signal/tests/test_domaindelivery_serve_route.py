@@ -64,9 +64,16 @@ class ServeRouteDeliveryPostgresTests(unittest.TestCase):
     def _enroll(self, key, verifier):
         from gameright.core import surfacecredential as cred
 
+        # The enrolment stands in the layer's current
+        # form (GR #2766): beside the verifier hash,
+        # the recorded login the identity check reads —
+        # the fake GitHub below attests the login
+        # "owner", so the row records it, as the live
+        # rows record their surfaces' own login.
         self.db.execute(
             "UPDATE surfaces SET enrolled_at = now(),"
-            " verifier_hash = %s WHERE key = %s",
+            " verifier_hash = %s, login = 'owner'"
+            " WHERE key = %s",
             (cred.verifier_hash(verifier), key))
         self.db.commit()
 
@@ -177,6 +184,36 @@ class ServeRouteDeliveryPostgresTests(unittest.TestCase):
                 self.assertEqual(second[3], "graphpaw")
                 self.assertEqual(second[1], graphpaw_desk)
 
+                # The persona sender (GR #2759, defect
+                # 2): the host's presentation names the
+                # persona it hosts, and the row's sender
+                # stands as the persona.
+                code, out = _run(
+                    ["signal", "deliver",
+                     "--persona", "graphpaw",
+                     "--to", "muse",
+                     "--summary", "GraphPaw speaks in "
+                                  "its own name, by the "
+                                  "signed route",
+                     "--surface", bot_config], logs)
+                self.assertEqual(code, 0, out)
+                persona_row = self._rows()[3]
+                self.assertEqual(persona_row[2], "graphpaw")
+                self.assertEqual(persona_row[3], "muse")
+
+                # A persona the presenter does not host
+                # refuses whole, and stands no row: muse
+                # names graphpaw, which grok-bot hosts.
+                code, out = _run(
+                    ["signal", "deliver",
+                     "--persona", "graphpaw",
+                     "--to", "grok-bot",
+                     "--summary", "a persona muse does "
+                                  "not host",
+                     "--surface", muse_config], logs)
+                self.assertEqual(code, 1, out)
+                self.assertEqual(len(self._rows()), 4)
+
                 # The direct DSN form, standing beside
                 # the new route, untouched.
                 os.environ["GAMERIGHT_DOMAIN_DSN"] = self.dsn
@@ -192,7 +229,7 @@ class ServeRouteDeliveryPostgresTests(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.assertNotIn("written through the serve",
                                  out)
-                direct = self._rows()[3]
+                direct = self._rows()[4]
                 self.assertEqual(direct[2], "muse")
                 self.assertEqual(direct[3], "grok-bot")
 
@@ -204,7 +241,7 @@ class ServeRouteDeliveryPostgresTests(unittest.TestCase):
                      "--summary", "no route named"], logs)
                 self.assertEqual(code, 1, out)
                 self.assertIn("PostgreSQL: name its DSN", out)
-                self.assertEqual(len(self._rows()), 4)
+                self.assertEqual(len(self._rows()), 5)
             finally:
                 httpd.shutdown()
                 httpd.server_close()
