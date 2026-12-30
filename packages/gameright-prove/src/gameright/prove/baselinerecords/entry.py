@@ -89,6 +89,47 @@ def fold_baseline_at_ref(
     return payload, fold_problem
 
 
+def fold_baseline_chain(
+    root: Path, rel: str
+) -> tuple[list | None, str]:
+    """(payload, problem) — the fold of the baseline's
+    chained records alone, no claim applied over it: the
+    chain's own statement of each entry, read beside the
+    claimed form fold_baseline states. The claim judgement
+    reads the two together (issue #2840): a record absent
+    from a claim's snapshot but standing in the chain was
+    banked after the claim was written — the base's own
+    movement — not removed by the change; the fold's
+    substitution of the claimed form for the chain's is
+    not a removal. A None payload with an empty problem
+    means no records stand: the baseline stands in its
+    file form, where the file is the chain and this read
+    has nothing to add."""
+    files = _record_files_in(root, rel)
+    if not files:
+        return None, ""
+    texts: list[tuple[str, str]] = []
+    for path in files:
+        try:
+            texts.append((path.name, path.read_text(encoding="utf-8-sig")))
+        except OSError as exc:
+            return None, (
+                f"{rel}: the record {path.name} could not be "
+                f"read: {exc}"
+            )
+    records, problem = _parse_record_texts(texts, source=rel)
+    if problem:
+        return None, problem
+    assert records is not None
+    chained = [
+        (filename, record)
+        for filename, record in records
+        if not is_claim(record)
+    ]
+    payload, _heads, problem = fold_records(chained, source=rel)
+    return payload, problem
+
+
 def payload_text(payload: list) -> str:
     """The canonical text of a folded baseline: the whole
     payload rendered expanded, the writers' historical
