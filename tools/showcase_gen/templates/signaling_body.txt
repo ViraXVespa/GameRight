@@ -216,15 +216,13 @@ const STATE_WORDS = {
 const OWNER = "ViraXVespa";
 // The board's data path is the live record (the Author's
 // correction, 2026-12-17): this page fetches the serving
-// endpoint at view time — never an export. The endpoint URL is
-// the §13 settlement's to name (the read contract stands on
-// #952's face); these constants are the lines that change when
-// the settlement lands. The feed route is the feed form's
-// endpoint, read only by that form's lives; the state route
-// (STATE_URL, at the data path below) is the domain life's.
-// Empty means not named yet, and the page renders that state
-// honestly rather than falling back to a lagging feed.
-const JOURNAL_URL = "https://vincentv-laptop.tail34b98c.ts.net/feed";
+// endpoint at view time — never an export. Its routes are
+// the state route (STATE_URL, at the data path below) for
+// the standing and the wake route derived from it for the
+// wake (GR #2894): the page reads no other leg. The
+// journal's feed route stands retired (GR #1769) — the
+// domain serve refuses it with the retirement named —
+// and no life of this page is lived against it.
 const STALE_MS = 60 * 1000;
 // The one quiet age (GR #1365's stale worker, GR #1470's
 // inactive board and quiet trigger): two hours, stated once.
@@ -665,555 +663,6 @@ let ciCache = new Map();
 let treeBoxW = 0;
 let treeBoxH = 0;
 let slotMemory = new Map();
-
-function fold(events) {
-  const items = new Map();
-  const desks = new Map();
-  const workers = new Map();
-  const gpuJobs = new Map();
-  const gpuAlias = new Map();
-  let gpuIdle = null;
-  // The desks stand seeded from the declared population
-  // (GR #1436): every desk of the house stands in the fold
-  // from its construction, working or not. Another name
-  // keys a desk tentatively as its workers fold, and the
-  // finish below governs it: it stands only on a desk
-  // worker's standing (GR #1323's automatic presence).
-  for (const name of HOUSE_DESKS) {
-    desks.set(name, { name, style: deskStyle(name), workers: [],
-      last: null });
-  }
-  function deskOf(name) {
-    if (!desks.has(name)) {
-      desks.set(name, { name, style: deskStyle(name), workers: [],
-        last: null });
-    }
-    return desks.get(name);
-  }
-  function workerOf(deskName, workerName) {
-    const key = deskName + "|" + workerName;
-    if (!workers.has(key)) {
-      const w = { key, desk: deskName, name: workerName, items: [],
-        direct: [], last: null, shade: 0, lifecycles: new Map(),
-        open: false, jobHolder: false, stale: false,
-        staleSince: null, openItem: null, statedPhase: "",
-        statedDoor: "", readonly: false,
-        flagLoose: null, flagStop: null };
-      workers.set(key, w);
-      deskOf(deskName).workers.push(w);
-    }
-    return workers.get(key);
-  }
-  for (const e of events) {
-    // The GPU channel's own movement (#951): the queue poller
-    // carries tenant starts and finishes, the feeder's staged
-    // entries, and the lane's idle reads. The fold keeps the
-    // channel's current state — tenant, staged, rest — beside
-    // the desks' fold, in the same current-state terms.
-    const rawType = String(e.type || "").replace(/_/g, ".");
-    if (rawType.indexOf("gpu.") === 0) {
-      const gr = e.refs || {};
-      if (normType(e.type) === "tenant idle") gpuIdle = e;
-      if (gr.job_id) {
-        // One feeder entry is one work across the queue's
-        // surfaces (#1179): the feeder's own movement keys
-        // the entry by its entry id, and the queue poller's
-        // catch-up keys the same work by the running job's
-        // own id — keyed by job_id alone, the work stood
-        // twice (a tenant and its own staged twin). The
-        // entry id is the work's key wherever a movement
-        // carries it; an alias learned late moves a job
-        // first keyed by its job id onto its entry.
-        let jkey = gr.feeder_entry || gpuAlias.get(gr.job_id) ||
-          gr.job_id;
-        if (gr.feeder_entry) {
-          gpuAlias.set(gr.job_id, gr.feeder_entry);
-          if (gr.job_id !== jkey && gpuJobs.has(gr.job_id)) {
-            const first = gpuJobs.get(gr.job_id);
-            gpuJobs.delete(gr.job_id);
-            if (!gpuJobs.has(jkey)) {
-              gpuJobs.set(jkey, first);
-            } else {
-              // The entry's job already stands (the feeder's
-              // own movement arrived first): the dropped
-              // key's state folds into it, field by field,
-              // so nothing the earlier key learned is lost.
-              const keep = gpuJobs.get(jkey);
-              for (const k of ["queuedAt", "startedAt",
-                               "endedAt"]) {
-                if (keep[k] === null) keep[k] = first[k];
-              }
-              if (first.status === "ended" ||
-                  (first.status === "running" &&
-                   keep.status === "queued")) {
-                keep.status = first.status;
-              }
-            }
-          }
-        }
-        if (!gpuJobs.has(jkey)) {
-          gpuJobs.set(jkey, { id: jkey,
-            title: gr.job_title || gr.job_id, cls: gr.job_class || "",
-            issue: gr.issue || "", status: "queued",
-            queuedAt: null, startedAt: null, endedAt: null,
-            stagedNext: null, feederEntry: gr.feeder_entry || null });
-        }
-        const j = gpuJobs.get(jkey);
-        const gn = normType(e.type);
-        if (gr.job_title) j.title = gr.job_title;
-        if (gr.job_class) j.cls = gr.job_class;
-        if (gr.issue) j.issue = gr.issue;
-        if (gr.feeder_entry) j.feederEntry = gr.feeder_entry;
-        if (gr.staged_next) j.stagedNext = gr.staged_next;
-        if (gn === "job queued" && j.status === "queued") {
-          if (!j.queuedAt) j.queuedAt = tsMs(e.occurred_at);
-          // A queued read whose own surface already stands
-          // done is a completed job first seen whole (the
-          // poller's catch-up form), not work staged behind
-          // the tenant — it must not stand in the feeder.
-          if (gr.queue_surface === "done") j.status = "finished";
-        } else if (gn === "job started") {
-          j.status = "running"; j.startedAt = tsMs(e.occurred_at);
-        } else if (gn === "job finished" || gn === "job failed") {
-          j.status = gn === "job finished" ? "finished" : "failed";
-          j.endedAt = tsMs(e.occurred_at);
-        }
-      }
-    }
-    // A direction event (#1082) is the principal's word,
-    // not movement of any item: it folds into no item's
-    // state, no desk, and no worker. The moves carry it
-    // under livestream mode, read from the events
-    // themselves; the fold skips it whole.
-    if (normType(e.type) === "principal directed") continue;
-    // A facepalm event (#1377) is the principal's act in
-    // the direction's sense: it folds into no item's state, no
-    // desk, and no worker. Past events of the kind stay
-    // in the record (#1566 left the kind there). The page
-    // carries the marker only as livestream rendering of
-    // the event itself (#1488), never as a trigger. This
-    // skip is the record's reading rule, not a standing
-    // part of the chain.
-    if (normType(e.type) === "principal facepalm") continue;
-    const ref = itemRef(e);
-    const desk = deskFor(e, ref);
-    let item = null;
-    if (ref) {
-      if (!items.has(ref.key)) {
-        items.set(ref.key, { key: ref.key, repo: ref.repo,
-          number: ref.number, kind: ref.kind, url: ref.url || "",
-          title: ref.title || "", latest: null, workLatest: null,
-          prState: "",
-          desk: null, worker: null, events: [],
-          line: "", lineSource: "" });
-      }
-      item = items.get(ref.key);
-      item.events.push(e);
-      item.latest = e;
-      if (ref.kind === "pr") {
-        const pn = normType(e.type);
-        if (pn === "pr opened" || pn === "pr updated") {
-          item.prState = "in review";
-        } else if (pn === "pr merged") item.prState = "merged";
-        else if (pn === "pr closed") item.prState = "closed";
-      }
-      // The item's viewer line (#951): the newest movement that
-      // carries one states it, with that movement's
-      // provenance — an authored line from the worker's own
-      // emission, or the derivation's extraction. Events arrive
-      // in the order they happened, so a later lined movement
-      // replaces an earlier one; a movement with no line
-      // displaces nothing.
-      if (e.line) {
-        item.line = e.line;
-        item.lineSource = e.line_source || "";
-      }
-      if (!COMMENTS.has(normType(e.type))) item.workLatest = e;
-      if (!item.title) item.title = itemTitle(e);
-      if (ref.repo && !item.repo) item.repo = ref.repo;
-      if (ref.url && !item.url) item.url = ref.url;
-      if (normType(e.type) === "claim released") {
-        item.worker = null;
-      } else if (e.worker) {
-        item.worker = e.worker;
-      }
-      // A held item's desk follows its holder: an event that
-      // carries a worker names the desk with it, and
-      // workerless movement (a comment on the issue) names
-      // only an item nobody holds — it does not re-home the
-      // worker standing on it.
-      if (desk && (e.worker || !item.worker)) item.desk = desk;
-    }
-    if (desk) {
-      const d = deskOf(desk);
-      if (!d.last || e.occurred_at > d.last) d.last = e.occurred_at;
-    }
-    if (e.worker && desk) {
-      const w = workerOf(desk, e.worker);
-      w.direct.push(e);
-      if (!w.last || e.occurred_at > w.last) w.last = e.occurred_at;
-      const n = normType(e.type);
-      if (n === "worker flag stopped" || n === "worker flag cleared") {
-        // The flag stop (GR #1693, the host fold's own): a
-        // stop lands on the lifecycle it interrupted — the
-        // one its item keys, with the matching's own
-        // adoption of a standing ref-less lifecycle, or the
-        // standing lifecycle with the latest movement. A
-        // stop whose seat carries no standing lifecycle
-        // stands loose on the worker — the start never
-        // landed, which is the silence this state exists to
-        // name. A clearance closes the worker's stop whole.
-        let lk = ref ? ref.key : "";
-        if (lk && w.lifecycles.has("")) {
-          const looseLc = w.lifecycles.get("");
-          if (looseLc.last === "worker started" &&
-              !w.lifecycles.has(lk)) {
-            w.lifecycles.set(lk, looseLc);
-            w.lifecycles.delete("");
-          }
-        }
-        if (n === "worker flag cleared") {
-          for (const lc of w.lifecycles.values()) delete lc.flag;
-          w.flagLoose = null;
-        } else {
-          const refs = e.refs || {};
-          const flag = { species: String(refs.species || ""),
-            act: String(refs.act_blocked || ""),
-            tree: String(refs.tree || ""),
-            at: e.occurred_at };
-          let target = lk ? w.lifecycles.get(lk) : null;
-          if (!target || target.last !== "worker started") {
-            target = null;
-            let targetAt = -1;
-            for (const lc of w.lifecycles.values()) {
-              if (lc.last === "worker started" && lc.at >= targetAt) {
-                target = lc; targetAt = lc.at;
-              }
-            }
-          }
-          if (target) target.flag = flag;
-          else w.flagLoose = flag;
-        }
-      }
-      if (n === "worker started" || n === "worker finished") {
-        // A lifecycle movement ends a loose stop (GR
-        // #1693): a start is the resumption it proves, a
-        // finish the end it closes — and the rebuild below
-        // carries no flag forward, so a stop carried on the
-        // lifecycle itself ends the same way.
-        w.flagLoose = null;
-        // The lifecycle matching (#1222): the record carries
-        // two forms of a worker's start and finish — the
-        // reader-observed form and the desk-emitted form —
-        // and they do not always carry the same item ref: a
-        // started with no ref keyed its lifecycle under ""
-        // while its finished, carrying the ref, keyed under
-        // the item, and the two never met, so the worker
-        // stood open forever. The matching is therefore the
-        // worker's, in time order: an event carrying an item
-        // adopts a standing ref-less lifecycle (its start
-        // carries over); a finished carrying no item closes
-        // the worker's standing lifecycle; a finished whose
-        // item stands closed while a ref-less lifecycle
-        // stands open closes that one.
-        let lk = ref ? ref.key : "";
-        const at = tsMs(e.occurred_at);
-        if (lk && w.lifecycles.has("")) {
-          const loose = w.lifecycles.get("");
-          if (loose.last === "worker started" &&
-              !w.lifecycles.has(lk)) {
-            w.lifecycles.set(lk, loose);
-            w.lifecycles.delete("");
-          } else if (loose.last === "worker started" &&
-              n === "worker finished" &&
-              w.lifecycles.get(lk).last !== "worker started") {
-            // The named item's lifecycle already closed; the
-            // standing ref-less one is the finish's subject.
-            lk = "";
-          }
-        }
-        if (!lk && n === "worker finished") {
-          let standingKey = null, standingAt = -1;
-          for (const [k, lc] of w.lifecycles) {
-            if (lc.last === "worker started" && lc.at >= standingAt) {
-              standingKey = k; standingAt = lc.at;
-            }
-          }
-          if (standingKey !== null) lk = standingKey;
-        }
-        const prev = w.lifecycles.get(lk);
-        if (!prev || at >= prev.at) {
-          // A lifecycle movement may state the worker's GUIP
-          // phase (#1079): the newest statement on the
-          // lifecycle stands; a movement that states none
-          // displaces nothing — silence is not a phase.
-          // A movement may likewise state the worker's door
-          // (#1157): the dispatch batch its desk dispatched
-          // it in, under the same rule — the newest statement
-          // on the lifecycle stands, and silence is not a
-          // door. The envelope refuses a name outside the
-          // door grammar at every entry, so the fold carries
-          // what stands, as it does the phase.
-          // The lifecycle's start is its EARLIEST standing
-          // started (#1222): the two forms of one start land
-          // minutes apart, and a later duplicate is a segment
-          // marker, not a restart — the at-work clock runs
-          // from the first start, and the segment's own start
-          // stands beside it for the card to name (§6.8's
-          // continuation form). A started after a finish is
-          // a new lifecycle: its start is its own.
-          let startedAt = prev ? prev.startedAt : null;
-          let segmentAt = prev ? (prev.segmentAt || null) : null;
-          if (n === "worker started") {
-            if (!prev || prev.last === "worker finished") {
-              startedAt = at; segmentAt = at;
-            } else {
-              startedAt = (startedAt !== null && startedAt < at)
-                ? startedAt : at;
-              segmentAt = at;
-            }
-          }
-          // The lifecycle likewise carries the worker's
-          // read-only standing (GR #1455, the marking GR
-          // #1453 put on the started event's refs): a
-          // started that states it sets it; a duplicate
-          // started on the same lifecycle stating nothing
-          // keeps the standing already carried; a fresh
-          // lifecycle states its own, and its silence is a
-          // write worker.
-          w.lifecycles.set(lk, { last: n, at,
-            startedAt, segmentAt,
-            closedBy: n === "worker finished" ? e : null,
-            phase: PHASES.indexOf(e.phase) >= 0 ? e.phase
-              : (prev ? prev.phase : ""),
-            door: e.door ? String(e.door)
-              : (prev ? prev.door : ""),
-            readonly: n === "worker started"
-              ? ((e.refs && e.refs.readonly)
-                ? true
-                : (prev && prev.last === "worker started"
-                  ? !!prev.readonly : false))
-              : (prev ? !!prev.readonly : false) });
-          // The mis-keyed finish (GR #1697): a finish whose
-          // item names no standing lifecycle of its worker —
-          // its start stands under another item (the canary
-          // diag-page-1040: started on GameRight#1656, the
-          // finish emitted against GameRight#1690 and flagged
-          // worker.orphan_finish, form mis-keyed, in the
-          // act). The standing projection closes the worker
-          // whole on any finish — its rows key by desk and
-          // name, never by item — so the fold closes the
-          // same way: the finish closes every other standing
-          // lifecycle of its worker that its movement
-          // precedes, job lifecycles apart (a job's finish
-          // closes its job alone), and each lifecycle it
-          // closes names this finish as its closing
-          // movement, so the item it opened can state it.
-          if (n === "worker finished" &&
-              lk.indexOf("job:") !== 0) {
-            for (const [k, lc] of w.lifecycles) {
-              if (k === lk || k.indexOf("job:") === 0) continue;
-              if (lc.last === "worker started" && lc.at <= at) {
-                w.lifecycles.set(k, { ...lc,
-                  last: "worker finished", at,
-                  closedBy: e });
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-  for (const item of items.values()) {
-    if (item.worker && item.desk) {
-      const w = workerOf(item.desk, item.worker);
-      // An item its worker's start left standing (GR
-      // #1697): the item's latest work movement is a start
-      // whose lifecycle the worker's finish has since
-      // closed — under whatever item the finish named.
-      // The item states the finish, not the start: the
-      // work is done, and the board's word for the item is
-      // the finish's (the canary's item, GameRight#1656,
-      // read "working" hours after its worker finished on
-      // exactly this gap).
-      if (item.workLatest &&
-          normType(item.workLatest.type) === "worker started" &&
-          item.workLatest.worker === item.worker) {
-        const lc = w.lifecycles.get(item.key);
-        if (lc && lc.last === "worker finished" && lc.closedBy) {
-          item.workLatest = lc.closedBy;
-        }
-      }
-      w.items.push(item);
-      if (!w.last || item.latest.occurred_at > w.last) {
-        w.last = item.latest.occurred_at;
-      }
-    }
-  }
-  // The open set (#951, as corrected): a worker is on the page
-  // only while its work is in hand — a desk-emitted started
-  // lifecycle its finished has not matched (same worker, same
-  // item), or a queue job still open. A finished worker is not
-  // counted, listed, or drawn: it dissolved into the work it
-  // did, which the items carry.
-  // The standing is kept in two kinds (GR #1365, the host
-  // fold's own split): a desk worker's — a lifecycle the
-  // desk's own movement opened — and a job holder's, whose
-  // standing comes only from queue jobs (the queue's job
-  // events carry the job's submitter as their worker:
-  // machinery identities, not desk seats). The monitors'
-  // worker count is the desk workers alone.
-  for (const w of workers.values()) {
-    let openItem = null, openAt = -1, phaseAt = -1, doorAt = -1,
-      roAt = -1;
-    let deskOpen = false, jobOpen = false;
-    w.flagStop = null;
-    for (const [lk, lc] of w.lifecycles) {
-      if (lc.last !== "worker started") continue;
-      w.open = true;
-      const held = items.get(lk) || null;
-      if (!lk || !held || held.kind !== "job") deskOpen = true;
-      else jobOpen = true;
-      // The worker's stated phase (#1079): the newest phase
-      // statement standing on an open lifecycle. A phase on a
-      // closed lifecycle is history, not a standing signal.
-      if (lc.phase && lc.at >= phaseAt) {
-        phaseAt = lc.at;
-        w.statedPhase = lc.phase;
-      }
-      // The worker's standing door (#1162), in the phase's
-      // own form: the newest door statement standing on an
-      // open lifecycle. A door on a closed lifecycle is
-      // history, and a worker standing in more than one
-      // batch at once stands under the batch its newest
-      // open lifecycle names — the newest-statement rule
-      // the phase read uses (design/signal.md).
-      if (lc.door && lc.at >= doorAt) {
-        doorAt = lc.at;
-        w.statedDoor = lc.door;
-      }
-      // The worker's read-only standing (GR #1455), in
-      // the phase's own form: the newest open lifecycle's
-      // standing stands.
-      if (lc.at >= roAt) {
-        roAt = lc.at;
-        w.readonly = !!lc.readonly;
-      }
-      // The flag stop (GR #1693), in the phase's own form:
-      // the newest stop standing on an open lifecycle is
-      // the worker's standing stop. A stop on a closed
-      // lifecycle is history, as a phase there is.
-      if (lc.flag && (!w.flagStop ||
-          tsMs(lc.flag.at) >= tsMs(w.flagStop.at))) {
-        w.flagStop = lc.flag;
-      }
-      const it = items.get(lk) || null;
-      if (it && tsMs(it.latest.occurred_at) >= openAt) {
-        openAt = tsMs(it.latest.occurred_at); openItem = it;
-      } else if (!openItem) {
-        openItem = it;
-      }
-    }
-    for (const item of w.items) {
-      if (item.kind === "job" &&
-          typeClass(item.latest.type) !== "terminal") {
-        w.open = true;
-        jobOpen = true;
-        if (tsMs(item.latest.occurred_at) >= openAt) {
-          openAt = tsMs(item.latest.occurred_at); openItem = item;
-        }
-      }
-    }
-    // The loose stop (GR #1693): a stop whose seat's start
-    // never landed stands on the worker itself, open or
-    // not — not working, not vanished.
-    if (!w.flagStop) w.flagStop = w.flagLoose;
-    w.openItem = openItem;
-    w.jobHolder = w.open && jobOpen && !deskOpen;
-  }
-  // The stale aging (GR #1365, the host fold's own): an open
-  // desk worker whose last movement stands more than the
-  // stale age (7200 seconds — the one named value in every
-  // form) behind the folded set's head moment no longer
-  // counts as running; it stands aged in the graph, dimmed
-  // and dashed, and the monitors' count passes it by. A
-  // movement landing on it un-ages it in the next fold.
-  let headMs = 0;
-  for (const e of events) {
-    const at = tsMs(e.occurred_at);
-    if (at > headMs) headMs = at;
-  }
-  for (const w of workers.values()) {
-    // A stopped worker never ages stale (GR #1693): its
-    // silence is the named state on its record, not an
-    // absence — the stop explains it.
-    if (w.open && !w.jobHolder && !w.flagStop && w.last &&
-        headMs - tsMs(w.last) > QUIET_MS) {
-      w.stale = true;
-      w.staleSince = w.last;
-    }
-  }
-  // The population's complement (GR #1436): a name
-  // outside the declared population stands as a desk
-  // only on a desk worker's standing — a worker carrying
-  // a lifecycle (GR #1323's automatic presence). A name
-  // carried by no worker, or only by job holders —
-  // machinery, whose standing is the chain's, and
-  // specimens — keys no desk: it leaves the desk set
-  // here, before the shades are dealt.
-  for (const name of [...desks.keys()]) {
-    if (HOUSE_DESKS.includes(name)) continue;
-    const d = desks.get(name);
-    if (!d.workers.some(w => w.lifecycles.size)) {
-      desks.delete(name);
-    }
-  }
-  for (const d of desks.values()) {
-    d.workers.forEach((w, i) => { w.shade = SHADE_STEPS[i % SHADE_STEPS.length]; });
-    for (const w of d.workers) {
-      if (w.last && (!d.last || w.last > d.last)) d.last = w.last;
-    }
-  }
-  // The channel's standing read (#951): the tenant is the job
-  // whose start no finish has matched; behind it stand the
-  // feeder's staged jobs — queued and not yet started, plus
-  // the tenant's own staged-next where the record names one
-  // and it resolves to a job the record carries. A tenant is
-  // productive only when its own record declares the class —
-  // anything else on the channel is background, and never
-  // reads as the channel productively used. No tenant and
-  // staged work standing is the held state — the record
-  // cannot say whether the feeder holds it on a live wait
-  // (a rest) or it waits unfed (the defect the standing GPU
-  // rule names), and the graph does not choose; no tenant
-  // and nothing staged is a rest.
-  let gpuTenant = null;
-  for (const j of gpuJobs.values()) {
-    if (j.status === "running" &&
-        (!gpuTenant || (j.startedAt || 0) > (gpuTenant.startedAt || 0))) {
-      gpuTenant = j;
-    }
-  }
-  const gpuStaged = [];
-  for (const j of gpuJobs.values()) {
-    if (j.status === "queued") gpuStaged.push(j);
-  }
-  if (gpuTenant && gpuTenant.stagedNext) {
-    for (const j of gpuJobs.values()) {
-      if ((j.id === gpuTenant.stagedNext ||
-           j.feederEntry === gpuTenant.stagedNext) &&
-          j.status !== "running" && !gpuStaged.includes(j)) {
-        gpuStaged.push(j);
-      }
-    }
-  }
-  gpuStaged.sort((a, b) => (a.queuedAt || 0) - (b.queuedAt || 0));
-  const gpu = { jobs: gpuJobs, tenant: gpuTenant, staged: gpuStaged,
-    idle: gpuIdle,
-    rest: !gpuTenant && gpuStaged.length === 0,
-    held: !gpuTenant && gpuStaged.length > 0 };
-  return { items, desks, workers, gpu };
-}
 
 // A GPU job's class in plain words (#951): productive only on
 // its record's own declaration; everything else the channel
@@ -1805,8 +1254,7 @@ function deskItemsOf(items) {
 // (#1260): the host's computed points — the default series
 // standing in the state record, or the long series while
 // the expanded chart stands and the fetched expansion
-// matches the cursor. Null in the legacy life, where the
-// page folds its own.
+// matches the cursor. Null until a state answer stands.
 function currentSeries(feed) {
   if (!feed || !feed.state) return null;
   if (panelKey === "agents" && panelStage === 2 &&
@@ -1827,23 +1275,19 @@ function seriesCountsAt(series, t) {
   }
   return { desks, workers };
 }
-// The counts as they stood at a moment: the record's
-// events up to that moment, folded by the page's own fold.
+// The counts as they stood at a moment: the served
+// series' counts at that moment — the host's prefix
+// folds, sampled (seriesCountsAt).
 function countsAt(events, t) {
   const served = currentSeries(lastFeed);
   if (served) return seriesCountsAt(served, t);
-  const prefix = [];
-  for (const e of events) {
-    if (tsMs(e.occurred_at) <= t) prefix.push(e);
-  }
-  const f = fold(prefix);
-  const di = deskItemsOf(f.items);
-  let desks = 0, workers = 0;
-  for (const d of f.desks.values()) {
-    if (deskStands(d, di.get(d.name))) desks += 1;
-    for (const w of d.workers) if (w.open) workers += 1;
-  }
-  return { desks, workers };
+  // No served series stands — no state answer has been
+  // applied yet, so no counts stand to state at any
+  // moment. The page's own fold of an events record
+  // stood here as the retired lives' path (GR #2894);
+  // the counts are the served series' or they are not
+  // stated.
+  return { desks: 0, workers: 0 };
 }
 // The Users count as this viewing observed it at a moment:
 // the last sample at or before it, else the first sample —
@@ -2682,34 +2126,6 @@ let currentTriggerRows = null;
 function triggerRows() {
   return currentTriggerRows || TRIGGERS;
 }
-function triggerEvidence(events) {
-  const webhooks = new Map();
-  let reported = null;
-  for (const e of events) {
-    // A repo's latest-delivery evidence counts only events a
-    // delivery derived (GR #1514): the intake's own receipts
-    // carry the webhook ingress too, and a quiet receipt read
-    // as a delivery makes a no-movement delivery stand as a
-    // movement — the host's fold reads it the same way, so
-    // the two lives cannot disagree.
-    if (e.ingress === "github-webhook" &&
-        normType(e.type) !== "trigger fired") {
-      const short = shortRepo(e.repo || "");
-      const ms = tsMs(e.occurred_at);
-      if (ms && (!webhooks.has(short) ||
-          ms >= tsMs(webhooks.get(short)))) {
-        webhooks.set(short, e.occurred_at);
-      }
-    }
-    if (e.provenance === "reported") {
-      const ms = tsMs(e.occurred_at);
-      if (ms && (reported === null || ms >= tsMs(reported))) {
-        reported = e.occurred_at;
-      }
-    }
-  }
-  return { fired: foldFired(events), webhooks, reported };
-}
 function stateEvidence(trig) {
   const webhooks = new Map();
   const src = (trig && trig.webhooks) || {};
@@ -2727,36 +2143,6 @@ function stateEvidence(trig) {
 // — so the record point's state is one fold's output
 // under either life, never two derivations.
 let currentRecord = null;
-function recordFromFeed(events, recordTotal) {
-  if (!events.length) {
-    return { total: recordTotal || 0, window: 0, lastHour: 0,
-      latest: null, kinds: [] };
-  }
-  let head = events[0];
-  for (const e of events) {
-    if (tsMs(e.occurred_at) >= tsMs(head.occurred_at)) {
-      head = e;
-    }
-  }
-  const headMs = tsMs(head.occurred_at);
-  const kinds = new Map();
-  let lastHour = 0;
-  for (const e of events) {
-    const t = normType(e.type);
-    kinds.set(t, (kinds.get(t) || 0) + 1);
-    if (tsMs(e.occurred_at) >= headMs - 3600000) lastHour += 1;
-  }
-  const top = [...kinds.entries()]
-    .sort((a, b) => (b[1] - a[1]) ||
-      (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
-    .slice(0, 6)
-    .map(([type, count]) => ({ type, count }));
-  return { total: typeof recordTotal === "number"
-      ? recordTotal : events.length,
-    window: events.length, lastHour,
-    latest: { type: normType(head.type), at: head.occurred_at },
-    kinds: top };
-}
 function recordFromState(j, windowEvents) {
   if (!j) {
     // A record that predates the leg: the window's count
@@ -2886,24 +2272,11 @@ function triggerSection(row, ev, now) {
 }
 // The feed's firing events, folded once for every surface
 // that reads them: the panel's view and the graph's points.
-function foldFired(events) {
-  const fired = [];
-  for (const e of events) {
-    if (normType(e.type) === "trigger fired" &&
-        e.refs && e.refs.trigger) {
-      fired.push({ key: e.refs.trigger, repo: e.repo || "",
-        at: e.occurred_at,
-        outcome: e.refs.outcome || "delivered",
-        detail: e.refs.detail || "" });
-    }
-  }
-  return fired;
-}
 function renderTriggers(feed) {
   const slot = document.getElementById("triggerslot");
   const events = (feed && feed.events) || [];
   const now = tsMs(feed && feed.served_at) || Date.now();
-  const ev = currentEvidence || triggerEvidence(events);
+  const ev = currentEvidence || stateEvidence(null);
   const wrap = el("div", "triggerswrap");
   wrap.appendChild(el("div", "trigtitle", "Triggers"));
   const grid = el("div", "triggers");
@@ -3095,7 +2468,7 @@ function censusPoints(match, ev, now) {
 // keys (TRIG_DESK_KEYS). A desk no repo names — a desk
 // of the house's own, like Marketing — homes none.
 function deskTriggerPoints(deskName, events, now) {
-  const ev = currentEvidence || triggerEvidence(events || []);
+  const ev = currentEvidence || stateEvidence(null);
   let repo = null;
   for (const r of Object.keys(REPO_DESKS)) {
     if (REPO_DESKS[r] === deskName) repo = r;
@@ -3111,7 +2484,7 @@ function deskTriggerPoints(deskName, events, now) {
 // the dealing takes each chain as one block among the
 // desks. Returns the chains' head points.
 function triggerChains(events, now) {
-  const ev = currentEvidence || triggerEvidence(events || []);
+  const ev = currentEvidence || stateEvidence(null);
   const byKey = new Map();
   for (const row of triggerRows()) {
     if (!byKey.has(row.key)) byKey.set(row.key, []);
@@ -3133,11 +2506,9 @@ function triggerChains(events, now) {
 // The record's point (GR #1515): the chain's sink drawn
 // as a point of the chain — the destination the census's
 // "record only" routes name, standing in the scene at
-// last. Its face is its intake, folded from the feed
-// (recordFromFeed) or read from the state record
-// (recordFromState) — one fold's output under either life,
-// carried on the point as the trigger points carry
-// their rows.
+// last. Its face is its intake, read from the state
+// record (recordFromState) — the host's fold, carried
+// on the point as the trigger points carry their rows.
 const RECORD_STYLE = { h: 40, s: 25, l: 58 };
 function recordPoint() {
   return { id: "record", kind: "record", label: "Record",
@@ -3148,12 +2519,12 @@ function recordPoint() {
 }
 // The points that stand off the root alone (TRIG_ROOT_KEYS).
 function rootTriggerPoints(events, now) {
-  const ev = currentEvidence || triggerEvidence(events || []);
+  const ev = currentEvidence || stateEvidence(null);
   return censusPoints(row => TRIG_ROOT_KEYS.includes(row.key),
     ev, now);
 }
 function laneTriggerPoints(events, now) {
-  const ev = currentEvidence || triggerEvidence(events || []);
+  const ev = currentEvidence || stateEvidence(null);
   const out = [];
   for (const row of triggerRows()) {
     if (!LANE_TRIGGER_KEYS.includes(row.key)) continue;
@@ -3175,7 +2546,7 @@ function laneTriggerPoints(events, now) {
 // own fold (standingFiring, through triggerPoint), so a
 // point and its panel card state the same standing.
 function standingTriggerPoints(events, now) {
-  const ev = currentEvidence || triggerEvidence(events || []);
+  const ev = currentEvidence || stateEvidence(null);
   let head = null, tail = null;
   for (const row of triggerRows()) {
     const n = triggerPoint(row, ev, now);
@@ -3585,27 +2956,16 @@ function paintLiveness(feed, now) {
     setStatusDot("live");
     return;
   }
-  const events = feed.events || [];
-  const hasRecord = feed.state
-    ? (feed.state.windowEvents || 0) > 0
-    : events.length > 0;
+  const hasRecord = (feed.state.windowEvents || 0) > 0;
   if (!hasRecord) {
     noteFace("The record is empty — no movements recorded yet.");
     stale.hidden = true;
     setStatusDot("");
     return;
   }
-  // The legacy life consumes the feed it was handed.
-  // The state life keeps the marks the answers set, so
-  // a specimen can move the mark and render again.
-  if (!feed.state) {
-    let mark = 0;
-    for (const e of events) {
-      if (typeof e.seq === "number" && e.seq > mark) mark = e.seq;
-    }
-    journalMark = mark;
-    consumedSeq = mark;
-  }
+  // The state life keeps the marks the answers set
+  // (noteRecord), so a specimen can move the mark and
+  // render again.
   if (reconnecting) {
     showReconnecting();
     return;
@@ -3638,7 +2998,7 @@ function render(feed) {
   const now = Date.now();
   renderNow = now;
   const events = (feed.events || []).slice();
-  const folded = feed.state ? stateToFold(feed.state) : fold(events);
+  const folded = stateToFold(feed.state);
   // The view scope honored (GR #1323, by GR #1344): a
   // desk the scope does not name does not stand in this
   // drawing — not in the scene, not in the counts below,
@@ -3658,14 +3018,11 @@ function render(feed) {
   }
   const { items, desks } = folded;
   lastItems = items;
-  currentEvidence = feed.state
-    ? stateEvidence(feed.state.triggers)
-    : triggerEvidence(events);
-  currentTriggerRows = (feed.state && feed.state.triggers &&
+  currentEvidence = stateEvidence(feed.state.triggers);
+  currentTriggerRows = (feed.state.triggers &&
     feed.state.triggers.rows) || null;
-  currentRecord = feed.state
-    ? recordFromState(feed.state.journal, feed.state.windowEvents)
-    : recordFromFeed(events, feed.recordTotal);
+  currentRecord = recordFromState(feed.state.journal,
+    feed.state.windowEvents);
   paintLiveness(feed, now);
   // Desk-level in-hand work: items a desk owns that no worker
   // holds — a PR in review on the desk's repo, an issue its
@@ -7830,41 +7187,31 @@ function stateToFold(record) {
   return { items, desks, workers, gpu };
 }
 
-// The page's data path (#1223, the Author's mechanism
-// direction of 2026-12-18 12:40 CST): staged gathers and
-// delta gathers, never a whole-window fetch after the first
-// staged load. The record's sequence is the cursor: the
-// endpoint serves each event's seq and the head seq as
-// `latest`. The first load takes the newest slice and
-// paints from it; backfill stages walk the window behind
-// the paint until it stands whole; from then on a
-// long-polled delta gather — the endpoint's wait form,
-// woken by the record's own appends — applies only the
-// events since the cursor to the standing scene. An
-// endpoint that does not yet serve the sequence (the
-// standing deployment, until it upgrades onto this build)
-// is read by its shape and the page lives the old
-// whole-feed life against it, whole: the published page
-// stays correct on either contract.
-//
-// The state life (GR #1260) stands ahead of that path: the
-// first load asks the endpoint for its state form, and an
-// endpoint that serves it is lived against the record —
-// the first answer is the standing state whole, no backfill
-// stands behind the paint, and staying current costs
-// patches (the changed records, the removals, the fresh
-// aggregates) plus the transient movements, on the same
-// long-poll wake. An endpoint that does not serve the state
-// form — the standing deployment, until it upgrades onto a
-// release carrying this build — is read by its shape, and
-// the page lives the staged/delta life below against it,
-// whole: the legacy whole-feed life remains as the read of
-// a deployment that does not yet serve the state form, in
-// Batch A's stated fallback form.
-const FIRST_SLICE = 1500;
-const BACKFILL_STAGE = 4000;
+// The page's data path: the state route alone, in its
+// two lives. The domain life (GR #1818, at its section
+// below) stands first: the boot asks the state route
+// for the domain document, and an answer in its shape
+// is lived whole against the read layer's prepared
+// document. The state life (GR #1260) stands behind
+// it: the first load asks the endpoint for its state
+// form, and an endpoint that serves it is lived
+// against the record — the first answer is the
+// standing state whole, no backfill stands behind the
+// paint, and staying current costs patches (the
+// changed records, the removals, the fresh aggregates)
+// plus the transient movements, on the same long-poll
+// wake. An endpoint that serves neither form is read
+// by its shape, and the boot ends at its stated end
+// (GR #2015): the face states that nothing on the page
+// is current. The journal feed's lives — the staged
+// slice, the backfill walk, the delta gather, the
+// whole-feed fold — stood here as the read of a
+// deployment serving the feed form; that form is
+// retired (GR #1769) and the lives stand retired with
+// it (GR #2894): no fall-through chases a route the
+// serve refuses.
 const DELTA_WAIT = 20;
-let feedMode = "start";       // start | domain-try | domain | statefall | state-try | state | staged | delta | legacy | down
+let feedMode = "start";       // start | domain-try | domain | statefall | state-try | state | down
 // The boot's own accounting (GR #2015): a pass is one
 // run of the boot's tries, counted where a failed pass
 // hands the boot back to its start; a failure is
@@ -7879,13 +7226,8 @@ function bootEngaged() {
   bootPasses = 0;
   bootFailure = null;
 }
-let feedEvents = [];
-let feedEventIds = new Set();
-let feedCursor = 0;           // the highest seq applied
-let feedEarliest = 0;         // the lowest seq held
 let feedServedAt = null;
 let feedViewers = null;
-let deltaLoopId = 0;
 // The state life's standing state: the record as applied,
 // the record sequence it stands at, the long series the
 // expansion fetched (keyed by the cursor it was read at),
@@ -8240,10 +7582,9 @@ function applyStateAnswer(data) {
 // named. The boot reads the first answer by its shape, as
 // every life on this page is read: an answer in the domain
 // document's shape (preparedShapeOk — the panels' own gate)
-// takes this life; any other answer falls to the state and
-// feed lives below, which stand as the read of a deployment
-// that still serves the feed form. Against the domain
-// serve only this life can engage.
+// takes this life; any other answer falls to the state
+// life below, and from there to the boot's stated end.
+// Against the domain serve only this life can engage.
 //
 // The document replaces the record whole at each applied
 // answer (the GR #1732 principle): the page accumulates
@@ -8830,74 +8171,13 @@ function gatherStateNow() {
     })
     .catch(() => startStateLoop());
 }
-function feedShapeOk(data) {
-  return !!(data && Array.isArray(data.events) && data.served_at);
-}
-function seqServed(data) {
-  return typeof data.latest === "number" &&
-    data.events.every(e => typeof e.seq === "number");
-}
-function sortEvents(events) {
-  events.sort((a, b) =>
-    (tsMs(a.occurred_at) - tsMs(b.occurred_at)) ||
-    ((a.seq || 0) - (b.seq || 0)));
-  return events;
-}
-function mergeEvents(incoming) {
-  let added = 0;
-  for (const e of incoming) {
-    if (e.event_id) {
-      if (feedEventIds.has(e.event_id)) continue;
-      feedEventIds.add(e.event_id);
-    }
-    feedEvents.push(e);
-    added += 1;
-    if (typeof e.seq === "number") {
-      if (e.seq > feedCursor) feedCursor = e.seq;
-      if (!feedEarliest || e.seq < feedEarliest) {
-        feedEarliest = e.seq;
-      }
-    }
-  }
-  if (added) sortEvents(feedEvents);
-  return added;
-}
-function accumulatedFeed() {
-  return { envelope: "signaling-journal/1",
-    served_at: feedServedAt, viewers: feedViewers,
-    events: feedEvents };
-}
-function noteServed(data) {
-  feedServedAt = data.served_at;
-  if (typeof data.viewers === "number") feedViewers = data.viewers;
-}
-function fetchFeed(query) {
-  return fetch(JOURNAL_URL + (query || ""), { cache: "no-store" })
-    .then(resp => { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
-    .then(data => {
-      if (!feedShapeOk(data)) {
-        throw new Error("the record's answer is not in the feed shape the contract states");
-      }
-      return data;
-    });
-}
-function feedDown() {
-  document.getElementById("feedline").textContent =
-    "The live record could not be read — nothing on this page is current.";
-  const stale = document.getElementById("stale");
-  stale.hidden = false;
-  stale.textContent = "Record unreadable. Treat every line below as unverified.";
-  setStatusDot("down");
-}
 function bootDown() {
   // The boot's stated end (GR #2015): the passes are
   // spent, and the face says what is actually wrong, in
   // the domain answer's own terms — the serve could not
   // be reached, or its answer is not the domain document
   // this page reads. A retired layer is never named for
-  // the domain answer's failure; the feed's name in
-  // feedDown stands only where a feed life itself
-  // failed.
+  // the domain answer's failure.
   document.getElementById("feedline").textContent =
     bootFailure === "shape"
       ? "The serve answered in a shape this page does not read — nothing here is current."
@@ -8907,73 +8187,6 @@ function bootDown() {
   stale.textContent =
     "Not connected. Treat every line below as unverified.";
   setStatusDot("down");
-}
-let backfillRunning = false;
-async function backfill() {
-  if (backfillRunning) return;
-  backfillRunning = true;
-  // The window stands behind the first paint in stages:
-  // each stage takes the slice below the earliest seq held,
-  // and the walk ends when a stage comes back short or its
-  // oldest event reaches the window's start.
-  while (feedMode === "staged" && feedEarliest > 1) {
-    let data;
-    try {
-      data = await fetchFeed("?before_seq=" + feedEarliest +
-        "&limit=" + BACKFILL_STAGE);
-    } catch (err) {
-      backfillRunning = false;
-      return;  // the heartbeat retries the walk while it stands staged
-    }
-    noteServed(data);
-    const held = feedEvents.length;
-    mergeEvents(data.events);
-    clearReconnecting();
-    render(accumulatedFeed());
-    if (data.events.length < BACKFILL_STAGE ||
-        feedEvents.length === held) {
-      break;
-    }
-    const oldest = feedEvents[0];
-    if (oldest && feedServedAt &&
-        tsMs(oldest.occurred_at) <=
-          tsMs(feedServedAt) - 24 * 60 * 60 * 1000) {
-      break;
-    }
-  }
-  backfillRunning = false;
-  if (feedMode === "staged") {
-    feedMode = "delta";
-    startDeltaLoop();
-  }
-}
-// A delta that does not cover the cursor (GR #1511): the
-// head moved and the events do not start at the next seq,
-// or the answer is empty past the cursor. That body is
-// not applied and the cursor is not advanced. The page
-// takes a fresh first slice instead of skipping the hole.
-function feedHasHole(data, cursor) {
-  if (!data || typeof data.latest !== "number") return false;
-  if (data.latest <= cursor) return false;
-  const ev = data.events || [];
-  if (!ev.length) return true;
-  let oldest = Infinity;
-  for (const e of ev) {
-    if (typeof e.seq === "number" && e.seq < oldest) oldest = e.seq;
-  }
-  return oldest > cursor + 1;
-}
-function resyncFeed() {
-  deltaLoopId++;
-  showReconnecting();
-  reconnectFlight = true;
-  feedMode = "start";
-  feedEvents = [];
-  feedEventIds = new Set();
-  feedCursor = 0;
-  feedEarliest = 0;
-  stateLife = false;
-  load();
 }
 function beginReconnect() {
   if (reconnectFlight) return;
@@ -8989,11 +8202,6 @@ function beginReconnect() {
     reloadState();
     return;
   }
-  if (feedMode === "delta" || feedMode === "staged" ||
-      feedMode === "legacy") {
-    resyncFeed();
-    return;
-  }
   if (feedMode === "state-try") feedMode = "start";
   if (feedMode === "down") {
     // A deliberate reconnect after the boot's stated end
@@ -9005,79 +8213,39 @@ function beginReconnect() {
   reconnectFlight = true;
   load();
 }
-function applyDelta(data) {
-  if (feedHasHole(data, feedCursor)) {
-    resyncFeed();
-    return false;
-  }
-  noteServed(data);
-  const drew = mergeEvents(data.events);
-  if (typeof data.latest === "number") {
-    feedCursor = Math.max(feedCursor, data.latest);
-  }
-  if (drew || reconnecting) {
-    clearReconnecting();
-    render(accumulatedFeed());
-  }
-  return true;
-}
-function startDeltaLoop() {
-  const id = ++deltaLoopId;
-  (async () => {
-    while (id === deltaLoopId && feedMode === "delta" &&
-           !document.hidden) {
-      try {
-        const data = await fetchFeed("?from_seq=" + feedCursor +
-          "&wait=" + DELTA_WAIT);
-        if (id !== deltaLoopId || feedMode !== "delta") return;
-        if (!applyDelta(data)) return;
-      } catch (err) {
-        if (id !== deltaLoopId) return;
-        await new Promise(r => setTimeout(r, 5000));
-      }
-    }
-  })();
-}
-function gatherDeltaNow() {
-  if (feedMode !== "delta") return;
-  fetchFeed("?from_seq=" + feedCursor)
-    .then(data => {
-      if (feedMode !== "delta") return;
-      if (!applyDelta(data)) return;
-      startDeltaLoop();
-    })
-    .catch(() => startDeltaLoop());
-}
-function load() {
-  if (!JOURNAL_URL) {
-    // The endpoint is not named yet: the page says so,
-    // plainly, and renders the empty house — it does not fall
-    // back to an export to look alive.
-    render({ envelope: "signaling-journal/1", served_at: null, events: [] });
-    document.getElementById("feedline").textContent =
-      "The live record endpoint is not named yet — the §13 " +
-      "settlement names it, and this page lights up when it stands.";
-    const stale = document.getElementById("stale");
-    stale.hidden = false;
-    stale.textContent = "Not connected to the live record yet. " +
-      "Nothing on this page is current.";
-    setStatusDot("down");
+function bootPassEnd() {
+  // A boot pass has failed whole (GR #2015): the pass
+  // counts against the boot's stated limit, and while
+  // passes remain the face says the page is reconnecting
+  // — a verdict is stated only at the limit's end, by
+  // bootDown, in the failing answer's own terms (the
+  // kind the tries recorded in bootFailure). No other
+  // leg is chased: the boot's lives are the state
+  // route's two, and a serve they cannot read is the
+  // boot's end, not a fall-through to a retired route.
+  bootPasses += 1;
+  if (bootPasses >= BOOT_PASS_LIMIT) {
+    feedMode = "down";
+    bootDown();
     return;
   }
+  feedMode = "start";
+  reconnectFlight = false;
+  showReconnecting();
+}
+function load() {
   if (feedMode === "domain") return;
   if (feedMode === "domain-try") return;
   if (feedMode === "start") {
     // The first load asks the state route for the domain
     // document first (GR #1818): the deployment the page
     // stands against serves the read layer's prepared
-    // document there and refuses the feed, so the domain
-    // life is tried before any feed form. The answer is
-    // read by its shape, as every life on this page is read:
-    // the domain document's shape takes the domain life
-    // whole; any other answer — or no answer — falls to the
-    // state form's try below, and from there to the feed
-    // lives, which stand as the read of a deployment that
-    // still serves the feed form.
+    // document there, so the domain life is tried first.
+    // The answer is read by its shape, as every life on
+    // this page is read: the domain document's shape takes
+    // the domain life whole; any other answer — or no
+    // answer — falls to the state form's try below, and
+    // from there to the boot's stated end.
     feedMode = "domain-try";
     fetchState("")
       .then(data => {
@@ -9120,25 +8288,6 @@ function load() {
     return;
   }
   if (feedMode === "state") { gatherStateNow(); return; }
-  if (feedMode === "delta") { gatherDeltaNow(); return; }
-  if (feedMode === "staged") return;
-  if (feedMode === "legacy") {
-    fetchFeed("")
-      .then(data => {
-        noteServed(data);
-        clearReconnecting();
-        render(data);
-      })
-      .catch(() => {
-        if (reconnecting || reconnectFlight) {
-          reconnectFlight = false;
-          showReconnecting();
-          return;
-        }
-        feedDown();
-      });
-    return;
-  }
   if (feedMode === "state-try") return;
   // The first load asks for the state form first (#1260),
   // in its bounded initial shape (#1354): the endpoint's
@@ -9154,8 +8303,9 @@ function load() {
   // mark), and the page lives against it as it did. An
   // endpoint that does not serve the state form at all (its
   // answer is not in the state shape, or the route does not
-  // stand) is read by its shape, and the page falls to the
-  // staged life below, whole.
+  // stand) is read by its shape, and the boot pass has
+  // failed whole: bootPassEnd counts it against the stated
+  // limit, and at the limit bootDown states the end.
   // The state form's try is entered from the boot's
   // statefall pass alone (GR #2015): the domain try's
   // failure falls here once, and no other pass reaches
@@ -9182,55 +8332,7 @@ function load() {
         .catch(() => {})
         .then(() => startStateLoop());
     })
-    .catch(() => { loadStaged(); });
-}
-function loadStaged() {
-  if (feedMode === "domain" || feedMode === "domain-try") return;
-  // The staged life's first load: the newest slice, painted
-  // as it lands, the window backfilled behind the paint.
-  feedMode = "staged";
-  fetchFeed("?limit=" + FIRST_SLICE)
-    .then(data => {
-      noteServed(data);
-      bootEngaged();
-      if (!seqServed(data)) {
-        // The endpoint does not serve the sequence yet: the
-        // answer is the whole window in the old contract
-        // (the old route ignores the query), and the page
-        // lives the whole-feed life against it.
-        feedMode = "legacy";
-        clearReconnecting();
-        render(data);
-        return;
-      }
-      feedEvents = [];
-      feedEventIds = new Set();
-      feedCursor = 0;
-      feedEarliest = 0;
-      mergeEvents(data.events);
-      feedCursor = Math.max(feedCursor, data.latest);
-      clearReconnecting();
-      render(accumulatedFeed());
-      backfill();
-    })
-    .catch(() => {
-      // A boot pass has failed whole (GR #2015): the
-      // pass counts against the boot's stated limit, and
-      // while passes remain the face says the page is
-      // reconnecting — a verdict is stated only at the
-      // limit's end, by bootDown, in the failing answer's
-      // own terms. The feed's name is not spent here:
-      // no feed life stood to fail.
-      bootPasses += 1;
-      if (bootPasses >= BOOT_PASS_LIMIT) {
-        feedMode = "down";
-        bootDown();
-        return;
-      }
-      feedMode = "start";
-      reconnectFlight = false;
-      showReconnecting();
-    });
+    .catch(() => { bootPassEnd(); });
 }
 // ------------------------------------------------------------------
 // The prepared life (GR #1732): the Work panel and the
@@ -10011,17 +9113,15 @@ function standWake() {
   wakeChannel.onerror = () => { startWakeFallback(); };
 }
 standWake();
-// The heartbeat (§6.9): in the legacy life it is the poll
-// itself, as it was; in the staged life it retries a
-// backfill the network interrupted and keeps the timers
+// The heartbeat (§6.9): in the boot's start it runs the
+// boot again; in a standing life it keeps the timers
 // honest in quiet periods by re-rendering what stands —
-// it never fetches the window. In the domain life it
+// it never fetches the record. In the domain life it
 // paints the face alone, never the scene (GR #1818 QA).
-// A tab's return gathers the
-// delta (load's delta path), not the world.
+// A tab's return re-establishes the standing life's own
+// gather, not the world.
 setInterval(() => {
-  if (feedMode === "legacy" || feedMode === "start") load();
-  else if (feedMode === "staged") backfill();
+  if (feedMode === "start") load();
   else if (feedMode === "domain") {
     // The domain life's heartbeat paints the face alone
     // (GR #1818 QA): the scene is the record's picture
@@ -10041,24 +9141,13 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;
   // A background tab's return (GR #1511) re-establishes
-  // the pull on its own. A hung first ask or a hung
-  // backfill resumes. A cursor the window can no longer
-  // answer resyncs from a first slice. Until that answer
-  // is applied the face says reconnecting.
+  // the pull on its own. A hung first ask resumes. Until
+  // that answer is applied the face says reconnecting.
   showReconnecting();
   reconnectFlight = false;
   if (feedMode === "state") {
     stateLoopId++;
     gatherStateNow();
-    return;
-  }
-  if (feedMode === "delta") {
-    deltaLoopId++;
-    gatherDeltaNow();
-    return;
-  }
-  if (feedMode === "staged") {
-    backfill();
     return;
   }
   if (feedMode === "state-try") feedMode = "start";

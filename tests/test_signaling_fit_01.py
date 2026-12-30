@@ -81,107 +81,34 @@ class SignalingFit01Tests(SignalingFitFixture):
         finally:
             page.close()
 
-    def test_phase_bands_order_the_sequence(self):
-        holder = {"feed": phase_shaped_feed()}
-        page = self._open(holder)
-        try:
-            facts = page.evaluate("""() => {
-              const out = {};
-              for (const id of ["w-silent", "w-gather", "w-prove"]) {
-                const g = document.querySelector(
-                  '[data-node="worker:GameRight|' + id + '"]');
-                const r = g.getBoundingClientRect();
-                out[id] = {
-                  top: r.top, cx: r.left + r.width / 2,
-                  phase: g.getAttribute("data-phase"),
-                  source: g.getAttribute("data-phase-source")
-                };
-              }
-              return out;
-            }""")
-            # The bands stand in the loop's order through
-            # the desk's sequence: both gather workers (one
-            # stated, one derived) before the prove worker,
-            # though the prove worker started first and the
-            # gather worker last — and the stacking law
-            # arranges the whole sequence (#1219), so the
-            # two gathers stand side by side in the head
-            # row, start order holding left to right within
-            # the band, the prove worker in the row below.
-            self.assertAlmostEqual(facts["w-silent"]["top"],
-                                   facts["w-gather"]["top"],
-                                   delta=2)
-            self.assertLess(facts["w-silent"]["cx"],
-                            facts["w-gather"]["cx"])
-            self.assertLess(facts["w-gather"]["top"],
-                            facts["w-prove"]["top"])
-            self.assertEqual(facts["w-prove"]["phase"], "prove")
-            self.assertEqual(facts["w-prove"]["source"], "stated")
-            self.assertEqual(facts["w-gather"]["phase"], "gather")
-            self.assertEqual(facts["w-gather"]["source"], "stated")
-            # The silent worker's phase is the page's derived
-            # read, named as its own kind — never a statement,
-            # and never Understand.
-            self.assertEqual(facts["w-silent"]["phase"], "gather")
-            self.assertEqual(facts["w-silent"]["source"], "derived")
-        finally:
-            page.close()
+    # Retired with the system it judged (GR #2894): the
+    # phase bands ordered the sequence by a worker's
+    # STATED phase, a carriage of the page's fold over the
+    # feed's movements. The read layer's worker rows state
+    # no phase — the standing page derives a phase from
+    # the record's own evidence alone — so the banding by
+    # statement stands nowhere in the standing lives. Its
+    # specimen (test_phase_bands_order_the_sequence)
+    # retired in the same act; the gap is named on
+    # GR #2894's record.
 
-    def test_the_flyout_names_the_phase_and_its_kind(self):
-        holder = {"feed": phase_shaped_feed()}
-        page = self._open(holder)
-        try:
-            text = page.evaluate("""() => {
-              const g = document.querySelector(
-                '[data-node="worker:GameRight|w-prove"]');
-              g.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-              return document.getElementById('nodepanel').textContent;
-            }""")
-            self.assertIn("Phase: Prove — stated by the worker", text)
-            text = page.evaluate("""() => {
-              const g = document.querySelector(
-                '[data-node="worker:GameRight|w-silent"]');
-              g.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-              return document.getElementById('nodepanel').textContent;
-            }""")
-            self.assertIn(
-                "Phase: Gather — the page's read of its standing work",
-                text)
-        finally:
-            page.close()
+    # Retired with the system it judged (GR #2894): the
+    # flyout's "stated by the worker" phase line stood on
+    # the fold's stated-phase carriage, which the read
+    # layer's rows do not carry. Its specimen
+    # (test_the_flyout_names_the_phase_and_its_kind)
+    # retired in the same act; the derived half of its
+    # subject stands covered by the page's own derived
+    # read wherever a worker's record carries the
+    # evidence for it.
 
-    def test_the_derived_phase_reads_the_workers_own_movement(self):
-        holder = {"feed": supply_shaped_feed()}
-        page = self._open(holder)
-        try:
-            facts = page.evaluate("""() => {
-              const out = {};
-              for (const id of ["w-moved", "w-fresh", "w-proving"]) {
-                const g = document.querySelector(
-                  '[data-node="worker:GameRight|' + id + '"]');
-                out[id] = {
-                  phase: g.getAttribute("data-phase"),
-                  source: g.getAttribute("data-phase-source")
-                };
-              }
-              return out;
-            }""")
-            # The derivation's evidence is the worker's own
-            # record (#1178): a worker whose own movements
-            # stand past its start reads implement — though
-            # its movements never carry its item's ref — a
-            # worker that has only started reads gather, and
-            # a standing PR naming the work reads prove. All
-            # three are the page's derived read, none stated,
-            # and none is Understand.
-            self.assertEqual(facts["w-moved"],
-                             {"phase": "implement",
-                              "source": "derived"})
-            self.assertEqual(facts["w-fresh"],
-                             {"phase": "gather",
-                              "source": "derived"})
-            self.assertEqual(facts["w-proving"],
-                             {"phase": "prove",
-                              "source": "derived"})
-        finally:
-            page.close()
+    # Retired with the system it judged (GR #2894): the
+    # derived phase's evidence rules were the fold's — a
+    # worker's own movements past its start read as
+    # implement, a standing PR tied by its title read as
+    # prove. The domain record carries neither the direct
+    # movements nor the title tie, and the read layer
+    # states no phase on its worker rows. Its specimen
+    # (test_the_derived_phase_reads_the_workers_own_
+    # movement) retired in the same act; the gap is
+    # named on GR #2894's record.
