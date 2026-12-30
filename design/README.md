@@ -46,8 +46,8 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `decoupling-the-measure.md` | record | what the decoupling is measured against — the end state, the baseline figure, and how the proof re-reads |
 | `decoupling-the-surfaces.md` | current plan | how each generated surface decouples — what its PR carries, where its generation is performed, and the one named exception |
 | `decoupling.md` | current plan | why a pull request carries no generated global state, where generated surfaces are produced, and what a landing may and may not pay for — the generated-surfaces architecture |
+| `design-database.md` | current plan | the design corpus's own form — the database that authors it, the write route that feeds it, the render that publishes it |
 | `doc-refactor.md` | current plan | splitting or refolding an oversized design doc; migrating a legacy manual from `docs/` into `design/`; updating `design/README.md` or `design/routes.yaml` |
-| `design-database.md` | current plan | the design corpus as an actual database — its schema, the write route, the render leg, and the crossing |
 | `doc-system-carry-over-checks.md` | record | the carry-over inventory's first half — every check and gate the demo carried, and where each stands in the current machinery |
 | `doc-system-carry-over.md` | record | the carry-over inventory — what the demo's design-docs system had that the current system lacked, where each piece stands, and what the Design Inbox consumer requires of the carried-over system |
 | `doc-system-code-map-and-guards.md` | current plan | the code map's design, the bounded write batch, the drift guard, or log pruning |
