@@ -28,10 +28,11 @@ from .worker_close import WorkerCloseWrites
 from .resources import ResourceWrites
 from .worktrees import WorktreeWrites
 from .worktree_phases import WorktreePhaseWrites
+from .triggers import TriggerWrites
 from .wake_discharge import WakeDischargeWrites
 
 
-class DomainWriter(GitHubIssuesWrites, GitHubPullWrites, WakeWrites, WorkerWrites, WorkerCloseWrites, ResourceWrites, WorktreeWrites, WorktreePhaseWrites, WakeDischargeWrites):
+class DomainWriter(GitHubIssuesWrites, GitHubPullWrites, WakeWrites, WorkerWrites, WorkerCloseWrites, ResourceWrites, WorktreeWrites, WorktreePhaseWrites, WakeDischargeWrites, TriggerWrites):
     """The write side over one Postgres connection. One
     act at a time per writer: each public method is one
     signal's transaction — its writes, its notices fired
