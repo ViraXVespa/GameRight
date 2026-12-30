@@ -14,7 +14,12 @@ None where the run carries none — its key in the
 record is then the empty string), and ``run_id``.
 Derived entries (the staleness cure's re-reads,
 GR #2446) carry ``derived`` with their ground
-beside the same fields.
+beside the same fields. A settled failing fact may
+also carry ``reason`` — the fail reason the serve's
+cure derived from the run's own annotations and
+landed on the standing fact (GR #2864): the one
+member the webhook carriage never lands, stated by
+the run itself, read by the verdict composition.
 
 The shape this replaces keyed the record by name
 alone, one fact per name: a newer run of the same
