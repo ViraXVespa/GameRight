@@ -242,12 +242,13 @@ class DomainInitPostgres_part7:
         unbounded form: the era's backlog outran the
         runner's bound and nothing landed at all. The
         leg therefore attempts a bounded slice per
-        run, oldest first, and states the deferred by
-        number: with the bound patched to one and two
-        eligible landings standing, the oldest links,
-        the younger stands deferred — not in the
-        remainder, which is for landings the leg
-        attempted and could not link."""
+        run, newest first — a landing's link is
+        written when it lands — and states the
+        deferred by number: with the bound patched to
+        one and two eligible landings standing, the
+        newest links, the older stands deferred — not
+        in the remainder, which is for landings the
+        leg attempted and could not link."""
         import importlib
         from unittest import mock
 
@@ -279,13 +280,15 @@ class DomainInitPostgres_part7:
         land = manifest["landings"]
         self.assertEqual(land["eligible_total"], 2)
         self.assertEqual(land["eligible"], 1)
-        self.assertEqual(land["linked"], {"1910": 3})
-        self.assertEqual(land["deferred"], [1912])
+        self.assertEqual(land["linked"], {"1912": 1})
+        self.assertEqual(land["deferred"], [1910])
         self.assertEqual(land["remaining_entryless"], [])
         self.assertTrue(land["reconciled"])
-        self.assertEqual(self._entries_for(1912), [])
+        self.assertEqual(
+            self._entries_for(1912), [(1902, "batchmergesha1912")])
+        self.assertEqual(self._entries_for(1910), [])
         self.assertNotIn(
-            (f"repos/{REPO}/pulls/1912/commits?per_page=100", 1),
+            (f"repos/{REPO}/pulls/1910/commits?per_page=100", 1),
             fetcher.requests)
 
     def test_an_unnamed_landing_is_stated_not_lost(self):
