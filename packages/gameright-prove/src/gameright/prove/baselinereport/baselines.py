@@ -32,6 +32,7 @@ def baselines_report(
     render: bool = False,
     detail: bool = False,
     only: str | None = None,
+    whole_tree_save: bool = False,
 ) -> Found:
     """The re-save operation over a tree's standing baselines:
     classify every one, and under --save bank what is bankable,
@@ -42,7 +43,18 @@ def baselines_report(
     — current, bankable and raise alike, and one whose
     working copy the merge left unreadable, whose claims the
     derivation reads out of git — and only an unjudged
-    baseline (the check examined nothing) is not derived."""
+    baseline (the check examined nothing) is not derived.
+
+    The save's form is named, never inferred (issue #2887):
+    the plain save is the scoped form — each member's save
+    judges against the claims standing in the change and
+    writes only that change's records — and the whole-tree
+    form, the population written in one pass, stands only
+    where whole_tree_save names it: the weekly consolidation
+    act's chartered invocation, through the command's
+    --whole-tree-save flag. The act's form stands in the
+    report's own fields and lines, so the two forms read
+    differently at the invocation."""
     if not root.is_dir():
         return _missing_root(root, "baselines to judge")
     if assemble_ledger is not None or ledger_base is not None:
@@ -72,6 +84,28 @@ def baselines_report(
         )
     lines: list[str] = []
     fields: dict = {"baselines": len(standing)}
+    if save and landing_with is None:
+        # The save's form, named in the act's own output
+        # (issue #2887): a reader of the report — the seat
+        # that invoked it, the weekly act's record — reads
+        # which form wrote, not only what it wrote. The
+        # landing derivation names itself by its own field
+        # and stands outside this pair.
+        fields["save_form"] = "whole-tree" if whole_tree_save else "scoped"
+        lines.append(
+            "save form: whole-tree — the whole-population "
+            "form, every standing baseline's moves written "
+            "in one pass; this form stands only in the "
+            "weekly consolidation act's course, invoked by "
+            "name (--whole-tree-save)."
+            if whole_tree_save
+            else "save form: scoped — each save judges "
+            "against the claims standing in this change and "
+            "writes only this change's records; the "
+            "whole-population form stands only under "
+            "--whole-tree-save, the weekly consolidation "
+            "act's invocation."
+        )
     if landing_with is not None:
         fields["landing_with"] = landing_with
     if only is not None:
@@ -161,7 +195,8 @@ def baselines_report(
             else None
         )
         result = _judge_mod.save(
-            check, root, pair, landing_with=landing_with
+            check, root, pair, landing_with=landing_with,
+            whole_tree_save=whole_tree_save,
         )
         if result.status != "PASS":
             refusal = result.fields.get("error")

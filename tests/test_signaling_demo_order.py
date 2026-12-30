@@ -10,7 +10,7 @@ class SignalingDemoOrderTests(SignalingPageFixture):
         # stands in its flyout, down the pop-up supply's
         # own order (the authored line first, never the
         # bare reference), its provenance carried in the
-        # feed. Her witness finding (#951, 2026-12-17) was
+        # record's rows. Her witness finding (#951, 2026-12-17) was
         # against the section; the section is gone, and the
         # machinery that filtered for it goes with it.
         page = self._page()
@@ -22,7 +22,8 @@ class SignalingDemoOrderTests(SignalingPageFixture):
         self.assertIn("function showTravelers", page)
         self.assertIn("function popupTextFor", page)
         self.assertIn('let text = e.line || "";', page)
-        self.assertIn("e.line_source", page)
+        self.assertIn('line: r.line || "", lineSource: r.lineSource || ""',
+                      page)
 
     def test_the_legend_stands_behind_its_toggle(self):
         # GR #1342 (stage 1 of #1336), the Author's words on

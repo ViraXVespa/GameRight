@@ -97,44 +97,16 @@ class SignalingFit05Tests(SignalingFitFixture):
             finally:
                 page.close()
 
-    def test_the_stacking_composes_with_the_bands(self):
-        # The composition stands (#1177 with #1079/#1162),
-        # as cured (#1219): the phase bands decide the
-        # sequence's order — gather before prove, however
-        # late each started — and the law arranges the
-        # WHOLE sequence in its place, never each band in
-        # its own: the two gathers (the stated one and the
-        # silent one, derived gather) as the head row's
-        # pair, symmetric about the desk's axis, the prove
-        # worker alone in the row below, on the axis.
-        holder = {"feed": phase_shaped_feed()}
-        page = self._open(holder)
-        try:
-            self._stand_full_set(page)
-            facts = page.evaluate("""() => {
-              const nodes = [...nodeById.values()];
-              const desk = nodes.find(
-                n => n.id === 'desk:GameRight');
-              const at = id => nodes.find(
-                n => n.kind === 'worker' && n.id.endsWith(id));
-              const pick = id => { const n = at(id);
-                return { x: n.x, y: n.y }; };
-              return { axis: desk.x, silent: pick('w-silent'),
-                gather: pick('w-gather'), prove: pick('w-prove') };
-            }""")
-            self.assertLess(facts["silent"]["y"], facts["prove"]["y"])
-            self.assertLess(facts["gather"]["y"], facts["prove"]["y"])
-            self.assertAlmostEqual(facts["silent"]["y"],
-                                   facts["gather"]["y"], delta=1.5)
-            self.assertLess(facts["silent"]["x"], facts["axis"])
-            self.assertGreater(facts["gather"]["x"], facts["axis"])
-            self.assertAlmostEqual(
-                (facts["silent"]["x"] + facts["gather"]["x"]) / 2,
-                facts["axis"], delta=1.5)
-            self.assertAlmostEqual(facts["prove"]["x"],
-                                   facts["axis"], delta=1.5)
-        finally:
-            page.close()
+    # Retired with the system it judged (GR #2894): the
+    # stacking composed with the PHASE bands — gather
+    # before prove however late each started — a banding
+    # by the fold's stated and derived phases. The read
+    # layer's worker rows state no phase, so no phase
+    # banding stands in the standing lives to compose
+    # with. Its specimen
+    # (test_the_stacking_composes_with_the_bands) retired
+    # in the same act; the gap is named on GR #2894's
+    # record.
 
     def test_desks_stand_grouped_and_offset_not_in_a_line(self):
         # Her direction (GR #1350, 2026-12-19): "Your
