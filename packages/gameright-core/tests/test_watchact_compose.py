@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from gameright.core import watchverdict
 from gameright.core.watchact import compose, composeact, composeperform
@@ -492,6 +493,52 @@ class FoldTests(ActFixture):
         self.assertIn("the act refuses", self.records[0])
         self.assertNotIn("work's own files",
                          outcome["ground"])
+
+
+class DefaultBoardTipTests(unittest.TestCase):
+    """GR #2782's specimen: the PR object's base sha
+    lags the base branch's live ref — the judgment's
+    tip is the live ref's, never the PR object's."""
+
+    def _gh(self, pr_base_sha, branch_sha):
+        def fake(path, **kwargs):
+            if "/pulls/" in path:
+                return {
+                    "state": "open", "draft": False,
+                    "auto_merge": {"enabled_by": {}},
+                    "head": {"ref": "feature", "sha": "c" * 40},
+                    "base": {"ref": "main", "sha": pr_base_sha},
+                }
+            if "/branches/" in path:
+                return {"commit": {"sha": branch_sha}}
+            raise AssertionError(f"unexpected read: {path}")
+        return fake
+
+    def test_the_tip_is_the_live_ref_not_the_pr_object_base(self):
+        stale, live = "a" * 40, "b" * 40
+        with mock.patch.object(
+                composeperform, "_gh_json",
+                self._gh(stale, live)):
+            board = composeperform.default_board(REPO, PR)
+        self.assertEqual(board["tip_sha"], live)
+        self.assertEqual(board["base_ref"], "main")
+        self.assertEqual(board["head_sha"], "c" * 40)
+        self.assertTrue(board["armed"])
+
+    def test_a_failed_live_ref_read_fails_the_board_read(self):
+        def fake(path, **kwargs):
+            if "/pulls/" in path:
+                return {
+                    "state": "open", "draft": False,
+                    "auto_merge": None,
+                    "head": {"ref": "feature", "sha": "c" * 40},
+                    "base": {"ref": "main", "sha": "a" * 40},
+                }
+            raise RuntimeError("gh api refused")
+        with mock.patch.object(
+                composeperform, "_gh_json", fake):
+            with self.assertRaises(RuntimeError):
+                composeperform.default_board(REPO, PR)
 
 
 if __name__ == "__main__":
