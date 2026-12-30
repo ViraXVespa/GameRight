@@ -224,7 +224,19 @@ def _exercise_set(root, cset, attribution, by_key, wheels, tmp, run):
     return lines, failures
 
 
-def exercise_conditional_deps(root: Path, runner=None) -> Found:
+def exercise_conditional_deps(root: Path, runner=None, only=None) -> Found:
+    """Exercise the declared sets, or the named subset.
+
+    ``only`` names sets by their own names
+    (``gameright-signal[postgres]`` form) — the CI tests
+    job's form under issue #2844, where the run's
+    provisioning derivation names the change's set alone.
+    Unnamed, every declared set is exercised, as the
+    command has always run. A name no declaration carries
+    fails in plain words: a scoped exercise over a set
+    that does not stand is a derivation error, not an
+    empty pass.
+    """
     run = runner or _subprocess_runner
     dists = read_distributions(root)
     if not dists:
@@ -239,6 +251,25 @@ def exercise_conditional_deps(root: Path, runner=None) -> Found:
     attribution = Attribution(root, dists)
     by_key = {dist.key: dist for dist in dists}
     sets = declared_sets(dists)
+    declared_count = len(sets)
+    if only is not None:
+        wanted = set(only)
+        unknown = sorted(wanted - {cset.name for cset in sets})
+        if unknown:
+            return Found(
+                lines=[
+                    "conditional-deps --exercise: the run named "
+                    "set(s) no distribution declares — "
+                    + ", ".join(unknown)
+                    + " — so no set was exercised. The declared "
+                    "sets stand: "
+                    + (", ".join(cset.name for cset in sets) or "none")
+                    + "."
+                ],
+                status="FAIL",
+                fields={"error": "unknown-sets"},
+            )
+        sets = [cset for cset in sets if cset.name in wanted]
     lines: list[str] = []
     failures: list[str] = []
     with tempfile.TemporaryDirectory(prefix="conddeps-") as tmp:
@@ -299,9 +330,17 @@ def exercise_conditional_deps(root: Path, runner=None) -> Found:
         lines.insert(0, "conditional-deps exercise: sets failed:")
         lines += [f"  FAILED: {name}" for name in failures]
         return Found(lines=lines, status="FAIL", fields={"sets": len(sets), "failed": len(failures)})
-    lines.insert(
-        0,
-        f"conditional-deps exercise: all {len(sets)} declared set(s) "
-        "installed, loaded and exercised:",
-    )
+    if only is not None:
+        lines.insert(
+            0,
+            f"conditional-deps exercise: the {len(sets)} set(s) this "
+            f"run names, of {declared_count} declared, installed, "
+            "loaded and exercised:",
+        )
+    else:
+        lines.insert(
+            0,
+            f"conditional-deps exercise: all {len(sets)} declared set(s) "
+            "installed, loaded and exercised:",
+        )
     return Found(lines=lines, status="PASS", fields={"sets": len(sets), "failed": 0})

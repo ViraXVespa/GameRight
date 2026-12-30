@@ -1752,61 +1752,6 @@ jobs:
                   " the selection runs exactly as before.",
               )
           PYEOF
-      # Godot is a declared dep too (deps): fetch the pinned
-      # release from the Godot project's official GitHub releases,
-      # verify the archive against the release's own SHA512 checksums
-      # before unpacking it, and install the binary at the pinned
-      # layout the tools discover (~/.local/share/godot/), with
-      # GODOT_BIN naming it explicitly for the steps that follow.
-      # The archive itself is cached, keyed by the pinned version
-      # (issue #332) — a version bump is a new key and misses
-      # outright. The checksums file is NOT cached: it is fetched
-      # fresh on every run and the archive, cached or not, is
-      # verified against it, so a restored archive is never
-      # trusted unverified.
-      - name: Restore the Godot archive cache
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/godot-cache
-          key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
-      - name: Install Godot (deps)
-        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true'
-        run: |
-          set -euo pipefail
-          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
-          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          install_dir="$HOME/.local/share/godot"
-          cache_dir="$RUNNER_TEMP/godot-cache"
-          mkdir -p "$install_dir" "$RUNNER_TEMP/godot" "$cache_dir"
-          cd "$RUNNER_TEMP/godot"
-          if [ ! -f "$cache_dir/$archive" ]; then
-            curl -fsSL -o "$cache_dir/$archive" "$base/$archive"
-          fi
-          cp "$cache_dir/$archive" "$archive"
-          curl -fsSLO "$base/SHA512-SUMS.txt"
-          grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
-          unzip -q "$archive"
-          install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
-          echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
-          "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
-          # The export templates are a separate download from the
-          # editor, the same release as the binary (the ship
-          # engine's own words): fetch, verify and cache the
-          # release's templates archive beside the binary's, and
-          # install it into the templates dir the editor reads
-          # for this version, so an export stands on the board.
-          templates_archive="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
-          if [ ! -f "$cache_dir/$templates_archive" ]; then
-            curl -fsSL -o "$cache_dir/$templates_archive" "$base/$templates_archive"
-          fi
-          cp "$cache_dir/$templates_archive" "$templates_archive"
-          grep "  $templates_archive\$" SHA512-SUMS.txt | sha512sum -c -
-          templates_dir="$install_dir/export_templates/${GODOT_VERSION}.stable"
-          mkdir -p "$templates_dir" "$RUNNER_TEMP/godot-templates"
-          unzip -q -o "$templates_archive" -d "$RUNNER_TEMP/godot-templates"
-          cp -a "$RUNNER_TEMP/godot-templates/templates/." "$templates_dir/"
-          test -f "$templates_dir/version.txt"
       # On a pull request the suites below are the affected
       # selection, not the aggregation (issue #1399): the base
       # ref is fetched in the checks workflow's standing
@@ -1916,37 +1861,48 @@ jobs:
       # inputs. Its verdict can change only when its inputs
       # change — the declarations (any pyproject.toml,
       # any deps manifest file), the conddeps machinery
-      # itself, or a suite
-      # gated on a set — and on a pull request the
-      # derivation above has already priced exactly that: a
-      # change to a gated component reaches its gated suite
-      # through the import graph, and the derivation's
-      # fallbacks (an unjudgeable change, a workflow file)
-      # select the whole corpus, which opens the gate by
-      # construction. This step reads the change set and the
-      # selection and names the ground; on any read it cannot
-      # make it opens the gate — a judge that cannot read
-      # stands down in favour of the run. On a push or a
-      # dispatch no selection exists, this step does not
-      # run, and the exercise runs as it always has (its
-      # gate below reads an affirmative stand-down only).
-      # Issue #2211: the apt chain below is gated on the
-      # same ground. Nothing in the tree install, the fetch
-      # or the derivation consumes what apt installs, so the
-      # chain stands below this step and opens only when a
-      # consumer stands in the run: the exercise (its gated
-      # suites shell out to the same programs) or a selected
-      # suite whose toolset's own deps manifest declares a
-      # program the apt recipes provide — the consumption
-      # record the deps system's call-site guard keeps
-      # honest. On a selection naming no such suite the
-      # chain stands down whole (the lists fetch with it:
-      # freshness is judged only when there is an install
-      # to judge), and the deps proof below stands down on
-      # the same output — its verdict on the apt-provided
-      # programs stands earned on this derivation, the
-      # exercise's own form.
-      - name: Name the gates' ground (the exercise and the apt chain)
+      # itself, or a suite gated on a set — and on a pull
+      # request the derivation above has already priced
+      # exactly that: a change to a gated component reaches
+      # its gated suite through the import graph, and the
+      # derivation's fallbacks (an unjudgeable change, a
+      # workflow file) select the whole corpus, which opens
+      # the gate by construction. This step reads the change
+      # set and the selection and names the ground; on any
+      # read it cannot make it opens the gate — a judge that
+      # cannot read stands down in favour of the run. On a
+      # push or a dispatch no selection exists, this step
+      # does not run, and the exercise runs as it always has
+      # (its gate below reads an affirmative stand-down
+      # only). Issue #2211: the apt chain below is gated on
+      # the same ground — it opens only when a consumer
+      # stands in the run, and the deps proof below stands
+      # down on the same output, its verdict on the
+      # apt-provided programs standing earned on the
+      # derivation.
+      # Issue #2844: the gate's read is the provisioning
+      # derivation whole (gameright.core.ciprovision's
+      # change-scoped read): one read of the change set and
+      # the selection derives the run's provisioning set —
+      # the exercise's sets (the change's set alone, not
+      # every declared set), the apt chain's consumers (the
+      # exercised sets' gated suites joined with the
+      # selection's own consumers, replacing the blanket
+      # exercise-opens-apt implication with the finer read
+      # of the same derivation), Godot (provisioned only
+      # when a selected suite stands under a toolset
+      # declaring the program required; the Godot steps
+      # below read this step's godot output), and the deps
+      # proof's stood-down programs (a program the
+      # derivation stood down reads as stood down in the
+      # proof, never as missing — the #2211 form, kept for
+      # Godot). The bias is the standing one: on any read
+      # it cannot make, the derivation returns the full
+      # form and every gate opens. On a push or a dispatch
+      # this step does not run, and every gated step reads
+      # an affirmative stand-down only, so the full form
+      # stands as it always has.
+      - name: Name the gates' ground (the provisioning derivation)
         id: condgate
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && github.event_name == 'pull_request'
         env:
@@ -1958,19 +1914,21 @@ jobs:
           from pathlib import Path
 
 
-          def emit(exercise, reason, apt, apt_reason):
-              print(reason)
-              print(apt_reason)
+          def emit(prov):
+              for line in prov.lines:
+                  print(line)
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-                  fh.write("exercise=" + ("true" if exercise else "false") + "\n")
-                  fh.write("reason=" + reason + "\n")
-                  fh.write("apt=" + ("true" if apt else "false") + "\n")
-                  fh.write("apt_reason=" + apt_reason + "\n")
+                  fh.write("exercise=" + ("false" if prov.exercise_sets == () else "true") + "\n")
+                  fh.write("exercise_sets=" + ("" if prov.exercise_sets is None else ",".join(prov.exercise_sets)) + "\n")
+                  fh.write("apt=" + ("true" if prov.apt else "false") + "\n")
+                  fh.write("godot=" + ("true" if prov.godot else "false") + "\n")
+                  fh.write("stood_down=" + ",".join(prov.stood_down) + "\n")
               target = os.environ.get("GITHUB_STEP_SUMMARY")
               if target:
                   with open(target, "a", encoding="utf-8") as fh:
-                      fh.write("## Conditional-deps exercise gate (issue #2206)\n\n" + reason + "\n")
-                      fh.write("## Apt chain gate (issue #2211)\n\n" + apt_reason + "\n")
+                      fh.write("## Provisioning derivation (issue #2844)\n\n")
+                      for line in prov.lines:
+                          fh.write(line + "\n\n")
 
 
           try:
@@ -1983,109 +1941,91 @@ jobs:
                   ["git", "diff", "--name-only", mb + "...HEAD"],
                   capture_output=True, text=True, check=True,
               ).stdout.splitlines()
-              declarations = [
-                  name for name in changed
-                  if (
-                      name.endswith(".toml")
-                      and Path(name).parent.name == "deps"
-                  )
-                  or name.endswith("pyproject.toml")
-                  or name.startswith(
-                      "packages/gameright-prove/src/gameright/prove/conddeps/"
-                  )
-              ]
-              if declarations:
-                  emit(
-                      True,
-                      "The conditional-deps exercise runs: the change set names its declaration surface — " + ", ".join(sorted(declarations)) + ".",
-                      True,
-                      "The apt chain runs: the exercise runs, and its gated suites shell out to the programs the chain installs.",
-                  )
-              else:
-                  from gameright.core.ciprovision.read import (
-                      APT_RECIPES,
-                      tree_manifest_sources,
-                  )
-                  from gameright.core.deps import CARRIED_OWNER, read_manifest_set
-                  from gameright.prove.affectedrun import (
-                      _suite_of,
-                      all_test_files,
-                      load_declaration,
-                  )
-                  from gameright.prove.conddeps.declarations import Attribution, read_distributions
-                  from gameright.prove.conddeps.scan import declared_sets, gated_suites
-
-                  root = Path(".")
-                  decl, problem = load_declaration(root)
-                  if problem:
-                      raise RuntimeError(problem)
-                  selection = set(
-                      Path(os.environ["RUNNER_TEMP"], "selected-suites.txt")
-                      .read_text(encoding="utf-8").split()
-                  )
-                  dists = read_distributions(root)
-                  attribution = Attribution(root, dists)
-                  gated = set()
-                  for cset in declared_sets(dists):
-                      for suite in gated_suites(root, cset, attribution):
-                          gated.add(_suite_of(decl, os.path.relpath(suite, root)))
-                  opened = sorted(gated & selection)
-                  # The apt chain's consumers, derived from
-                  # the tree's own deps manifests: a toolset
-                  # whose manifest declares a program the apt
-                  # recipes provide owns the suites under its
-                  # test tree (the carried manifest owns the
-                  # root tests and the core package's).
-                  apt_suites = set()
-                  for owner, mpaths in tree_manifest_sources(root):
-                      manifest = read_manifest_set(owner, mpaths)
-                      if not any(
-                          d.kind == "program" and d.name in APT_RECIPES
-                          for d in manifest
-                      ):
-                          continue
-                      prefixes = (
-                          ("tests/", "packages/gameright-core/")
-                          if owner == CARRIED_OWNER
-                          else (f"packages/{owner}/",)
-                      )
-                      for t in all_test_files(root, decl):
-                          if str(t).startswith(prefixes):
-                              apt_suites.add(_suite_of(decl, str(t)))
-                  apt_opened = sorted(apt_suites & selection)
-                  if opened:
-                      exercise_reason = "The conditional-deps exercise runs: the selection names suites gated on a declared set — " + ", ".join(opened) + "."
-                  else:
-                      exercise_reason = "The conditional-deps exercise stands down: the change set names no declaration surface (no pyproject.toml, no deps declaration, not the conddeps machinery) and the selection names no suite gated on a declared set, so its verdict on the declared sets stands earned on identical inputs."
-                  if opened:
-                      emit(
-                          True,
-                          exercise_reason,
-                          True,
-                          "The apt chain runs: the exercise runs, and its gated suites shell out to the programs the chain installs.",
-                      )
-                  elif apt_opened:
-                      emit(
-                          False,
-                          exercise_reason,
-                          True,
-                          "The apt chain runs: the selection names suites that consume an apt-provided program — " + ", ".join(apt_opened) + ".",
-                      )
-                  else:
-                      emit(
-                          False,
-                          exercise_reason,
-                          False,
-                          "The apt chain stands down: the selection names no suite that consumes an apt-provided program (the tree's deps manifests name these suites as the consumers: " + (", ".join(sorted(apt_suites)) or "none") + ") and the exercise stands down, so no suite in this run shells out to what the chain installs; the deps proof's verdict on those programs stands earned on this derivation.",
-                      )
-          except Exception as exc:
-              emit(
-                  True,
-                  f"The conditional-deps exercise runs: its gate could not read the change set ({exc}), and a judge that cannot read stands down in favour of the run.",
-                  True,
-                  f"The apt chain runs: its gate could not read the selection ({exc}), and a judge that cannot read stands down in favour of the run.",
+              selection = set(
+                  Path(os.environ["RUNNER_TEMP"], "selected-suites.txt")
+                  .read_text(encoding="utf-8").split()
               )
+              from gameright.core.ciprovision.change import (
+                  read_change_provisioning,
+              )
+
+              emit(read_change_provisioning(Path("."), changed, selection))
+          except Exception as exc:
+              from gameright.core.ciprovision.change import (
+                  full_provisioning,
+              )
+
+              emit(full_provisioning(f"the gate step itself could not read ({exc})"))
           PYEOF
+      # Godot is a declared dep too (deps): fetch the pinned
+      # release from the Godot project's official GitHub releases,
+      # verify the archive against the release's own SHA512 checksums
+      # before unpacking it, and install the binary at the pinned
+      # layout the tools discover (~/.local/share/godot/), with
+      # GODOT_BIN naming it explicitly for the steps that follow.
+      # The archive itself is cached, keyed by the pinned version
+      # (issue #332) — a version bump is a new key and misses
+      # outright. The checksums file is NOT cached: it is fetched
+      # fresh on every run and the archive, cached or not, is
+      # verified against it, so a restored archive is never
+      # trusted unverified.
+      # Issue #2844: the two steps stand here, below the
+      # provisioning derivation, not above the fetch —
+      # nothing between their first standing place and
+      # this one consumes GODOT_BIN (the fetch, the
+      # derivation and the stage installs shell out to
+      # git, Python and pip alone) — and their gate reads
+      # the derivation's godot output beside the standing
+      # verdicts': the fetch provisions only when a
+      # selected suite stands under a toolset declaring
+      # the godot program required. On a push or a
+      # dispatch the derivation does not run, the output
+      # stands empty, and the gate reads an affirmative
+      # stand-down only, so the fetch provisions exactly
+      # as it always has.
+      - name: Restore the Godot archive cache
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.godot != 'false'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-cache
+          key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}
+      - name: Install Godot (deps)
+        if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.godot != 'false'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          archive="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          install_dir="$HOME/.local/share/godot"
+          cache_dir="$RUNNER_TEMP/godot-cache"
+          mkdir -p "$install_dir" "$RUNNER_TEMP/godot" "$cache_dir"
+          cd "$RUNNER_TEMP/godot"
+          if [ ! -f "$cache_dir/$archive" ]; then
+            curl -fsSL -o "$cache_dir/$archive" "$base/$archive"
+          fi
+          cp "$cache_dir/$archive" "$archive"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          grep "  $archive\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$archive"
+          install -m 0755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$install_dir/"
+          echo "GODOT_BIN=$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+          "$install_dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
+          # The export templates are a separate download from the
+          # editor, the same release as the binary (the ship
+          # engine's own words): fetch, verify and cache the
+          # release's templates archive beside the binary's, and
+          # install it into the templates dir the editor reads
+          # for this version, so an export stands on the board.
+          templates_archive="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          if [ ! -f "$cache_dir/$templates_archive" ]; then
+            curl -fsSL -o "$cache_dir/$templates_archive" "$base/$templates_archive"
+          fi
+          cp "$cache_dir/$templates_archive" "$templates_archive"
+          grep "  $templates_archive\$" SHA512-SUMS.txt | sha512sum -c -
+          templates_dir="$install_dir/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$templates_dir" "$RUNNER_TEMP/godot-templates"
+          unzip -q -o "$templates_archive" -d "$RUNNER_TEMP/godot-templates"
+          cp -a "$RUNNER_TEMP/godot-templates/templates/." "$templates_dir/"
+          test -f "$templates_dir/version.txt"
       # External deps are a repo requirement (deps), not optional
       # extras: install them before running the suite, so dep-backed
       # tests (media clip's ffmpeg/ffprobe work, the prove gates'
@@ -2139,10 +2079,17 @@ jobs:
       # for deps no running suite consumes. Every other
       # declared dep stands proved by its own step (the
       # interpreter runs the job, git runs the fetches,
-      # the Godot install runs the binary).
+      # the Godot install runs the binary). Issue #2844:
+      # the proof takes the derivation's stood-down set
+      # with it — a program the derivation stood down
+      # (Godot, when no selected suite consumes it) reads
+      # as stood down on the derivation in the proof,
+      # never as missing, so a run opening this chain
+      # without a Godot consumer does not fail on the
+      # dep no running suite consumes.
       - name: Prove the declared deps are present
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.apt != 'false'
-        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps
+        run: PYTHONPATH=src:packages/gameright-core/src python3 -m gameright prove deps --stood-down "${{ steps.condgate.outputs.stood_down }}"
       # Issue #2121: the declared conditional dependency sets
       # are exercised, not only judged — each set the packages'
       # extras declare is installed in an isolated venv from
@@ -2157,10 +2104,16 @@ jobs:
       # the input gate above: on a pull request whose change
       # set and selection name none of the exercise's inputs,
       # the gate step stands it down and its verdict stands
-      # earned on identical inputs.
+      # earned on identical inputs. Issue #2844: the step
+      # carries the derivation's set names with it — the
+      # exercise covers the change's set alone, not every
+      # declared set; the names stand empty on a push or a
+      # dispatch (no derivation runs), and the command
+      # exercises every declared set on an empty naming,
+      # exactly as it always has.
       - name: Exercise the declared conditional deps
         if: needs.changes.outputs.tests == 'true' && needs.full-loop.outputs.run_full != 'false' && steps.standing.outputs.standing != 'true' && steps.standingfull.outputs.standing != 'true' && steps.standingmerge.outputs.standing != 'true' && steps.condgate.outputs.exercise != 'false'
-        run: python3 -m gameright prove conditional-deps --root . --exercise
+        run: python3 -m gameright prove conditional-deps --root . --exercise --sets "${{ steps.condgate.outputs.exercise_sets }}"
       # Issue #2414 (GR #2207's census, stage 6): the
       # shard-weights re-earn at the board point. The tables
       # are derived data whose inputs are post-merge board

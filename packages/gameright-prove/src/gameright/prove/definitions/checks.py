@@ -46,6 +46,10 @@ def register_checks(registry: Registry) -> None:
                     kind="flag",
                     help="Exercise the declared sets instead of judging them: build an isolated venv per set from this checkout, install the set's declared deps, import its deps and components, and run the suites gated on it.",
                 ),
+                Arg(
+                    "sets",
+                    help="Exercise only the named sets (comma-separated, in the sets' own names — gameright-signal[postgres] form): the CI tests job's scoped form (issue #2844), where the run's provisioning derivation names the change's set alone. Unnamed or empty, every declared set is exercised; a name no distribution declares fails in plain words.",
+                ),
             ),
             access=lambda a: flag(a, "exercise"),
             posture=read_form(
