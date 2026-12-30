@@ -17,6 +17,9 @@ from .domain_handler_reads import DomainHandlerReads
 
 class DomainHandlerWrites:
     def do_POST(self) -> None:  # noqa: N802 - the server's own naming
+        if self.path == "/deliveries":
+            self._post_delivery_write()
+            return
         if self.path == "/deliveries/ack":
             # The acknowledgement on the domain
             # deliveries table (GR #1769): the wake's

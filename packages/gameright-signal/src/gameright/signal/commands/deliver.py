@@ -1,7 +1,7 @@
 from __future__ import annotations
 from gameright.core.found import Found
 from .common import _emit
-from .relay import _relay_connect
+from .relay import _relay_connect, _relay_dsn
 
 
 def deliver_cmd(ctx) -> tuple[str, dict]:
@@ -51,7 +51,20 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
     write whole, in plain words. The
     DSN comes from --dsn, from a deployment that
     declares the domain layer, or from the DSN
-    environment variable; it is never printed."""
+    environment variable; it is never printed.
+    The route the write takes (GR #2759): a DSN
+    standing takes the direct form above, untouched.
+    With no DSN standing, a serve URL named — by
+    --serve-url, or by the surface configuration
+    --surface names (its serve_url) — takes the
+    signed route instead: the write travels as a
+    signed POST to the serve's /deliveries, the body
+    carrying no sender, and the serve takes the
+    sender from the verified presentation. With
+    neither standing, the write answers with the
+    standing DSN refusal. An ambient configuration
+    the caller did not name routes nothing: the
+    write's route is the caller's declared form."""
     addressee = str(getattr(ctx.args, "to", "") or "").strip()
     reply_text = str(
         getattr(ctx.args, "reply_to", "") or "").strip()
@@ -124,6 +137,15 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
                 status="FAIL", fields={"ok": False}))
     else:
         refs = {}
+    if not _relay_dsn(ctx):
+        from .deliver_serve import deliver_via_serve
+
+        served = deliver_via_serve(
+            ctx, kind, summary, refs, sender_config=named,
+            ask=ask, addressee=addressee or None,
+            reply_to=reply_to)
+        if served is not None:
+            return served
     db, refusal = _relay_connect(ctx)
     if refusal is not None:
         return _emit(ctx, refusal)
@@ -175,3 +197,4 @@ def deliver_cmd(ctx) -> tuple[str, dict]:
             status="FAIL", fields={"ok": False}))
     finally:
         db.close()
+
