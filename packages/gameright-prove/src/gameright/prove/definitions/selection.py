@@ -17,11 +17,12 @@ def register_selection(registry: Registry) -> None:
         Command(
             name="word-ban",
             group="prove",
-            help="Census a tree's hand text against the banned word classes it declares (issue #1900): the classes stand in design/word-ban.toml — a name plus needles, each a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. An occurrence in judged text fails; ground a class reports (a standing card's terrain) is censused and printed without failing; the config's excluded terrains (banked records, shipped history, benchmark records, generated surfaces) are never read. A hit names its class and file only, never the string. A tree declaring no classes stands INFO, never a vacuous pass. Reads only.",
+            help="Census a tree's hand text against the banned word classes it declares (issue #1900): the classes stand in design/word-ban.toml — a name plus needles, each a literal or a list of fragments joined at load, so a public tree carries a class without the literal standing in it. An occurrence in judged text fails; ground a class reports (a standing card's terrain) is censused and printed without failing; the config's excluded terrains (banked records, shipped history, benchmark records, generated surfaces) are never read. A hit names its class and file only, never the string. A tree declaring no classes stands INFO, never a vacuous pass. The default serve is the verdict form (issue #2725): a pass serves the verdict and its counts, a failure serves its hit lines whole, and the whole census stands behind --all. Reads only.",
             handler="gameright.prove.prove:word_ban_cmd",
             args=(
                 prove_root,
                 Arg("config", help="Banned-class config (default: design/word-ban.toml when it stands; a named config that cannot be read judges nothing)."),
+                Arg("all", kind="flag", help="Serve the whole census body — every hit line, judged and reported — instead of the default verdict form: the verdict and its counts, with the reported ground's lines behind this flag (issue #2725)."),
             ),
             access="read",
         )
