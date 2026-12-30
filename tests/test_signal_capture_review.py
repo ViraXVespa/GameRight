@@ -40,7 +40,7 @@ def _fake_shoot(rows_spec):
             rows.append({"view": view, "file": dest.name,
                          "bytes": dest.stat().st_size,
                          "note": ""})
-        return {"rows": rows, "feed_served_at": 1797500000}
+        return {"rows": rows, "served_at": 1797500000}
     return shoot
 
 
@@ -73,7 +73,7 @@ class CaptureReviewSet(unittest.TestCase):
             self.assertEqual(manifest["head_source"], "caller")
             self.assertEqual(manifest["target"]["device_px"],
                              [720, 1600])
-            self.assertEqual(manifest["feed_served_at"],
+            self.assertEqual(manifest["served_at"],
                              1797500000)
             self.assertEqual(
                 [c["view"] for c in manifest["captures"]],

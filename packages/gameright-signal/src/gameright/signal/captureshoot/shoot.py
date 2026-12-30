@@ -5,7 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from gameright.signal import capturefetch
 import json
-from .feed import INSTALL, ShootError, _JOURNAL, answer_captured_feed
+from .feed import INSTALL, ShootError, _STATE, answer_captured_state
 
 
 def shoot(url: str, serve_root: Path | None, staging: Path,
@@ -13,10 +13,10 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
           settle_ms: int) -> dict:
     """Drive the page through its named views, capturing
     each into ``staging``. Returns {"rows": the capture
-    rows in the set's order, "feed_served_at": the
-    feed's served-at stamp}. Raises ShootError, naming
-    the state the page stood in, when a view cannot be
-    taken."""
+    rows in the set's order, "served_at": the captured
+    state document's served-at stamp}. Raises
+    ShootError, naming the state the page stood in,
+    when a view cannot be taken."""
     from playwright.sync_api import sync_playwright
 
     server = None
@@ -40,17 +40,17 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                 f"the page at {url} could not be fetched "
                 f"({exc.__class__.__name__}: {exc})."
             ) from exc
-        match = _JOURNAL.search(html)
-        journal_url = match.group(1).decode() if match else ""
-        feed, served_at = b"", None
-        if journal_url:
+        match = _STATE.search(html)
+        state_url = match.group(1).decode() if match else ""
+        document, served_at = b"", None
+        if state_url:
             try:
-                feed = capturefetch.fetch(journal_url)
-                served_at = json.loads(feed).get("served_at")
+                document = capturefetch.fetch(state_url)
+                served_at = json.loads(document).get("served_at")
             except Exception as exc:
                 raise ShootError(
-                    "the page's feed at "
-                    f"{journal_url} could not be fetched "
+                    "the page's state document at "
+                    f"{state_url} could not be fetched "
                     f"({exc.__class__.__name__}: {exc})."
                 ) from exc
         rows: list[dict] = []
@@ -82,8 +82,8 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
 
                 def route(route):
                     req = route.request
-                    body = answer_captured_feed(
-                        feed, req.url, journal_url)
+                    body = answer_captured_state(
+                        document, req.url, state_url)
                     if body is not None:
                         route.fulfill(
                             status=200, body=body,
@@ -194,4 +194,4 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
         if server is not None:
             server.shutdown()
             server.server_close()
-    return {"rows": rows, "feed_served_at": served_at}
+    return {"rows": rows, "served_at": served_at}

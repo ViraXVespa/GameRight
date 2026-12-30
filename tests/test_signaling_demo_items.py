@@ -40,12 +40,17 @@ class SignalingDemoItemsTests(SignalingPageFixture):
         # Her direction (#1079, 2026-12-17): "we should have
         # them signal their GUIP state and we can give them
         # different working animations." The page states
-        # the four steps in the loop's own order, the fold
-        # carries a stated phase from the lifecycle movements
-        # that carry one (a movement stating none displaces
+        # the four steps in the loop's own order, a stated
+        # phase stands from the lifecycle movements that
+        # carry one (a movement stating none displaces
         # nothing), and a standing worker's phase reads as
         # one of two kinds — stated or derived — named apart
-        # wherever the read stands.
+        # wherever the read stands. The stated phase stood
+        # in the page's fold while the page read events; in
+        # the standing form (GR #2894) the layer's record
+        # carries it on the worker row, judged against the
+        # four steps there, and the page reads the row's
+        # statement as served.
         page = self._page()
         self.assertIn(
             'const PHASES = ["gather", "understand", "implement", "prove"]',
@@ -53,8 +58,10 @@ class SignalingDemoItemsTests(SignalingPageFixture):
         self.assertIn("function workerPhase(w, items)", page)
         self.assertIn('source: "stated"', page)
         self.assertIn('source: "derived"', page)
-        self.assertIn("w.statedPhase = lc.phase", page)
-        self.assertIn("PHASES.indexOf(e.phase) >= 0 ? e.phase", page)
+        self.assertIn('statedPhase: r.statedPhase || ""', page)
+        self.assertIn(
+            'if (w.statedPhase) return { phase: w.statedPhase, source: "stated" };',
+            page)
         self.assertIn('"Phase: " + PHASE_WORDS[ph.phase]', page)
         self.assertIn('" — stated by the worker"', page)
         self.assertIn('" — the page\'s read of its standing work"', page)
@@ -99,16 +106,20 @@ class SignalingDemoItemsTests(SignalingPageFixture):
     def test_the_door_groupings_stand_on_the_page(self):
         # The grouping build (#1162), the step #1080's
         # landing record named once the supply stood
-        # (#1157): a worker's standing door folds from the
-        # lifecycle movements that carry one, in the phase
-        # field's own form — the newest statement on an open
-        # lifecycle stands, a movement stating none displaces
+        # (#1157): a worker's standing door is the newest
+        # statement on its open lifecycle, in the phase
+        # field's own form — a statement of none displaces
         # nothing — and there is no derived door: the read
         # returns the dispatcher's statement or nothing.
+        # The statement stood in the page's fold while the
+        # page read events; in the standing form (GR #2894)
+        # the layer's record carries it on the worker row,
+        # and both of the page's record builders read it
+        # from the row as served.
         page = self._page()
         self.assertIn("function workerDoor(w)", page)
-        self.assertIn("w.statedDoor = lc.door", page)
-        self.assertIn("e.door ? String(e.door)", page)
+        self.assertIn('statedDoor: r.statedDoor || ""', page)
+        self.assertIn('statedDoor: w.door || ""', page)
         self.assertIn("return w.open ? (w.statedDoor || \"\") : \"\"",
                       page)
         self.assertIn('setAttribute("data-door", n.door)', page)
