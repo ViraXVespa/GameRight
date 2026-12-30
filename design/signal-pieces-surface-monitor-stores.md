@@ -369,8 +369,17 @@ over the record; these are the family's members.
   derived as the greatest of the moments the record
   carries for it — its own row's birth, its Jobs'
   starts and finishes, its claims, its flag stops,
-  and its pull requests' updates — the derivation
-  the standing workers and the reaper read from.
+  its pull requests' updates, and the session
+  record's acts: the newest `surface_observations`
+  moment under the worker's name, the acts the
+  Monitor derives from the worker's own session
+  record in its own course (GR #2857) — so a seat
+  inside a build span reads its last movement at
+  its session's latest act, not at its last
+  emission-shaped act, and the emission record
+  stands for claims and finishes alone — the
+  derivation the standing workers and the reaper
+  read from.
 - **issue_claim** — the claim standing computed at
   read: an issue's holder, from the issue row's own
   claim fields, never a second store; the board

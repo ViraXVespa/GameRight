@@ -66,6 +66,82 @@ _TABLES_PART_3 = (
         "twin": False,
     },
     {
+        # The serve's access record (GR #2760): one
+        # row per verified act on the routes the layer
+        # recorded nowhere — a publication, a
+        # deliveries read, a claims read, a signed
+        # state read — naming the route in its closed
+        # vocabulary, the presenting surface's
+        # verified key, and the moment, with the
+        # publication's event type carried as the
+        # row's detail. The record is the publisher
+        # stamp's home: a publication's acts land on
+        # rows other writers rewrite across their
+        # lives, so the stamp stands on the
+        # publication's own record, in the form
+        # surface_observations stands for movements.
+        # The serve writes it best-effort at the
+        # act's own point — the record is a log,
+        # never a gate on the act it records.
+        # Written once, never rewritten; no twin —
+        # the rows are a traffic record, not a
+        # standing state, and their retention stands
+        # under GR #1760's open history question, as
+        # host_samples' does.
+        "name": "serve_access",
+        "columns": (
+            ("id", _IDENTITY),
+            ("at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+            ("surface", "TEXT NOT NULL"),
+            ("route", "TEXT NOT NULL"),
+            ("detail", "TEXT NOT NULL DEFAULT ''"),
+        ),
+        "constraints": (
+            "CHECK (route IN ('publish', 'deliveries-read',"
+            " 'claims-read', 'state-read'))",
+        ),
+        "twin": False,
+    },
+    {
+        # The enrolment's derived record (GR #2851):
+        # one row per enrolment moment of a surface —
+        # enrolled, renewed, expired, revoked — each
+        # derived from a primary record and stating
+        # the moment that record carries, never the
+        # derivation's own clock: the registry leg is
+        # stamped by the registry's own acts in their
+        # transaction (source 'registry'), and the
+        # store leg derives from the surface store's
+        # standings on its own host — its credential
+        # record's write moment and standing expiry,
+        # read for those standings alone, never a
+        # token value (source 'surface-store'). The
+        # source key dedupes a derivation re-run, as
+        # surface_observations' key dedupes the
+        # Monitor's. Written once, never rewritten;
+        # no twin — the rows are a record, not a
+        # standing state. A moment no primary record
+        # carries stands nowhere here either: the
+        # record states only what its sources state
+        # (the pre-record silence stands filed as
+        # GR #2853).
+        "name": "surface_enrolments",
+        "columns": (
+            ("id", _IDENTITY),
+            ("surface", "TEXT NOT NULL"),
+            ("standing", "TEXT NOT NULL"),
+            ("at", "TIMESTAMPTZ NOT NULL"),
+            ("source", "TEXT NOT NULL"),
+            ("source_key", "TEXT NOT NULL UNIQUE"),
+        ),
+        "constraints": (
+            "CHECK (standing IN ('enrolled', 'renewed',"
+            " 'expired', 'revoked'))",
+            "CHECK (source IN ('registry', 'surface-store'))",
+        ),
+        "twin": False,
+    },
+    {
         # The livestream condensation's output in its
         # own table, read by the page in place of the
         # source rows (GR #1730's direction). The figures

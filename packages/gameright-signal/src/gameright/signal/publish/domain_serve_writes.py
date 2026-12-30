@@ -57,6 +57,22 @@ class DomainServeWrites:
         with self._write_lock:
             return self._writer.trigger_firing(name, "refused", detail)
 
+    def note_access(self, surface: str, route: str,
+                    detail: str = "") -> None:
+        """One verified serve act's row in the access
+        record (GR #2760): the route, the surface the
+        serve verified at the act's gate, and — for a
+        publication — the event type it carried.
+        Best-effort at the act point, in the receipts
+        rule's form: the record is a log, never a gate —
+        the act it records stands whether or not its
+        row lands."""
+        try:
+            with self._write_lock:
+                self._writer.serve_access(surface, route, detail)
+        except Exception:
+            pass
+
     def route_event(self, event: dict) -> tuple[list[str], list[str]]:
         """One surface publication, routed to its domain
         writer. Returns ``(writes, unmapped)`` — the writes

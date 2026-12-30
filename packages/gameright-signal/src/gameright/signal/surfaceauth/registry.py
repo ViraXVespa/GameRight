@@ -232,12 +232,20 @@ class SurfaceRows:
         ground. A persona row already stamped is left as
         it stands."""
         return self._run(
-            "UPDATE surfaces AS persona SET enrolled_at = now()"
+            "WITH stamped AS ("
+            " UPDATE surfaces AS persona SET enrolled_at = now()"
             " WHERE persona.host = %s AND persona.shape = 'persona'"
             " AND persona.enrolled_at IS NULL"
             " AND EXISTS (SELECT 1 FROM surfaces AS host_row"
             " WHERE host_row.key = %s"
-            " AND host_row.enrolled_at IS NOT NULL)",
+            " AND host_row.enrolled_at IS NOT NULL)"
+            " RETURNING persona.key, persona.enrolled_at)"
+            " INSERT INTO surface_enrolments"
+            " (surface, standing, at, source, source_key)"
+            " SELECT key, 'enrolled', enrolled_at, 'registry',"
+            " 'registry:' || key || ':enrolled:' ||"
+            " enrolled_at::text FROM stamped"
+            " ON CONFLICT (source_key) DO NOTHING",
             (host, host), fetch=False) > 0
 
     def confirm(self, key: str) -> bool:
@@ -254,9 +262,22 @@ class SurfaceRows:
         """Store a credential row's hash at its first verified
         presentation (GR #2406): the store lands only while the
         row stands unenrolled, so a race's loser stores nothing
-        and reads the winner's hash back to be checked against."""
-        return self._run("UPDATE surfaces SET verifier_hash = %s, enrolled_at = now()"
-                         " WHERE key = %s AND enrolled_at IS NULL",
+        and reads the winner's hash back to be checked against.
+        The enrolment's derived row lands in the same
+        statement (GR #2851): the act that stamps the row
+        stamps the record, at the stamp's own moment."""
+        return self._run("WITH stamped AS ("
+                         " UPDATE surfaces SET verifier_hash = %s,"
+                         " enrolled_at = now()"
+                         " WHERE key = %s AND enrolled_at IS NULL"
+                         " RETURNING key, enrolled_at)"
+                         " INSERT INTO surface_enrolments"
+                         " (surface, standing, at, source, source_key)"
+                         " SELECT key, 'enrolled', enrolled_at,"
+                         " 'registry', 'registry:' || key ||"
+                         " ':enrolled:' || enrolled_at::text"
+                         " FROM stamped"
+                         " ON CONFLICT (source_key) DO NOTHING",
                          (verifier_hash, key), fetch=False) > 0
 
     def enroll_first_claims(self, key: str, *, subject: str, audience: str, repos) -> bool:
@@ -264,10 +285,24 @@ class SurfaceRows:
         presentation (GR #2406): the store lands only while
         the row stands unenrolled, so a race's loser stores
         nothing and its token is checked against the
-        winner's recorded claims."""
-        return self._run("UPDATE surfaces SET subject = %s, audience = %s, repos = %s,"
-                         " enrolled_at = now() WHERE key = %s AND enrolled_at IS NULL",
-                         (subject, audience, list(repos), key), fetch=False) > 0
+        winner's recorded claims. The enrolment's derived
+        row lands in the same statement (GR #2851), as
+        enroll_first's does."""
+        return self._run("WITH stamped AS ("
+                         " UPDATE surfaces SET subject = %s,"
+                         " audience = %s, repos = %s,"
+                         " enrolled_at = now()"
+                         " WHERE key = %s AND enrolled_at IS NULL"
+                         " RETURNING key, enrolled_at)"
+                         " INSERT INTO surface_enrolments"
+                         " (surface, standing, at, source, source_key)"
+                         " SELECT key, 'enrolled', enrolled_at,"
+                         " 'registry', 'registry:' || key ||"
+                         " ':enrolled:' || enrolled_at::text"
+                         " FROM stamped"
+                         " ON CONFLICT (source_key) DO NOTHING",
+                         (subject, audience, list(repos), key),
+                         fetch=False) > 0
 
     def revoke(self, key: str) -> bool:
         # The revocation stamp (GR #2795) lands with
@@ -278,18 +313,41 @@ class SurfaceRows:
         # next presentation — told apart from a row
         # that merely never enrolled, whose first
         # verified presentation still enrols it.
-        gone = self._run("UPDATE surfaces SET verifier_hash = NULL, subject = NULL, audience = NULL,"
-                         " repos = '{}', enrolled_at = NULL, confirmed_at = NULL,"
-                         " revoked_at = now()"
-                         " WHERE key = %s AND enrolled_at IS NOT NULL",
+        # The revocation's derived row lands in the
+        # same statement (GR #2851), at the stamp's
+        # own moment, as the enrolment's does.
+        gone = self._run("WITH stamped AS ("
+                         " UPDATE surfaces SET verifier_hash = NULL,"
+                         " subject = NULL, audience = NULL,"
+                         " repos = '{}', enrolled_at = NULL,"
+                         " confirmed_at = NULL, revoked_at = now()"
+                         " WHERE key = %s AND enrolled_at IS NOT NULL"
+                         " RETURNING key, revoked_at)"
+                         " INSERT INTO surface_enrolments"
+                         " (surface, standing, at, source, source_key)"
+                         " SELECT key, 'revoked', revoked_at,"
+                         " 'registry', 'registry:' || key ||"
+                         " ':revoked:' || revoked_at::text"
+                         " FROM stamped"
+                         " ON CONFLICT (source_key) DO NOTHING",
                          (key,), fetch=False) > 0
         # A host's personas unenrol with it (GR #2271,
         # slice 2): their enrollment stood on the host's
         # presentation, and no presentation stands behind
         # them once the host's binding is cleared. The
-        # persona rows themselves stand, declared.
-        self._run("UPDATE surfaces SET enrolled_at = NULL, confirmed_at = NULL"
-                  " WHERE host = %s AND enrolled_at IS NOT NULL",
+        # persona rows themselves stand, declared. Their
+        # derived rows land with the clearing (GR #2851).
+        self._run("WITH cleared AS ("
+                  " UPDATE surfaces SET enrolled_at = NULL,"
+                  " confirmed_at = NULL"
+                  " WHERE host = %s AND enrolled_at IS NOT NULL"
+                  " RETURNING key)"
+                  " INSERT INTO surface_enrolments"
+                  " (surface, standing, at, source, source_key)"
+                  " SELECT key, 'revoked', now(), 'registry',"
+                  " 'registry:' || key || ':revoked:' ||"
+                  " now()::text FROM cleared"
+                  " ON CONFLICT (source_key) DO NOTHING",
                   (key,), fetch=False)
         return gone
 

@@ -64,19 +64,87 @@ One row per (surface, instance, route), carrying:
   a surface's delivery writes, the reply leg among
   them.
 - **publish, deliveries read, claims read, the
-  signed /state read** — unrecorded. A publication
-  lands as the records it writes (worker rows,
-  trigger rows, resource entries) and none carries
-  its publisher; a serve read leaves no row at all,
-  and the layer keeps no serve access log. The view
-  states each of these routes as a row with
-  `recorded = false`, and the command prints it as
-  unrecorded — never as a zero, which would claim a
-  silence the layer cannot prove. The set's cure (a
-  serve-side access record; a publisher stamp on
-  the published acts' writers) stands filed as
-  GR #2760; this read carries the unrecorded
-  statement as its form until that card lands.
+  signed /state read** — `serve_access` (GR #2760):
+  the serve's own access record, one row per
+  verified act naming the route, the presenting
+  surface's verified key and the moment, written by
+  the serve at the act's own point, best-effort in
+  the receipts rule's form — the record is a log,
+  never a gate on the act it records. The publish
+  row is the publisher stamp's home: it carries the
+  verified ingress as its surface and the event type
+  as its detail. The stamp stands there rather than
+  as a column on the rows a publication writes,
+  because those rows stand rewritten by many writers
+  across their lives and a column would name at most
+  their last writer as a false whole. A signed
+  /state read records on both its answer forms (the
+  standing document and the not-modified answer);
+  the public leg — no credential presented — records
+  nothing, and an unverified presentation records
+  nothing: the record names verified acts. These
+  four routes stood `recorded = false` in this
+  read's first form (GR #2753) — the layer recorded
+  the acts a publication writes but not their
+  publisher, and kept no record of a serve read at
+  all; the view stated the fact as a row, never as
+  a zero. GR #2760's landing retires that statement.
+  The counts stand from the record's adoption
+  forward: no backfill stands, because a backfill
+  would fabricate a record the layer never kept.
+  The record is a traffic log, not a standing state:
+  its rows are written once and never rewritten, and
+  their retention stands under GR #1760's open
+  history question, as the host-samples series'
+  does — the record grows at its traffic's own
+  order (the layer's reads in this act priced it
+  bounded above by roughly 8,000 rows a day at
+  standing rates).
+
+## The enrolment standing (GR #2851)
+
+Each surface's block carries its enrolment standing
+beside the footprint: the derived standing, the
+moment its primary record carries, and the source
+it derived from — from `surface_enrolments`, the
+append-only record the enrolment derivation keeps
+(`domainenrolment`, in the Surface Monitor's
+derivation form), read through
+`standing_surface_enrolments`, the record's
+current-standing view.
+
+The derivation's legs match the places the
+enrolment's moments stand as primary records. The
+registry leg is stamped by the registry's own acts
+— a first verified presentation's enrolment, a
+claims enrolment, a persona's enrolment at its
+host's presentation, a revocation — in the act's
+own statement, at the stamp's own moment; a
+baseline pass carries the standing rows' moments
+into the record for the surfaces enrolled before
+the stamps landed. The store leg derives from a
+surface store's standings on the host where the
+store stands — the credential record's write moment
+(the last issuance) and the standing token's expiry,
+read for those standings alone, never a token
+value: a write moment not yet derived lands as
+renewed at the write moment, and a standing expiry
+the derivation's moment has passed lands as expired
+at the expiry. Its standing caller is the
+deployment's Monitor cycle, on each host where a
+store stands.
+
+A cloud surface's store leg stands unobserved in
+this read — its tokens are minted per request and
+no store stands on any host the derivation reads —
+stated as a named silence, never a zero and never a
+guess. And a moment no primary record carries
+derives nothing: the enrolment moments of
+2026-12-28/29 that stood in no record (the store
+overwritten, the layer's row unmoved) stand as the
+record's stated boundary, filed as GR #2853 — from
+this record's landing forward, no enrolment moment
+of a surface the legs reach stands unrecorded.
 
 ## The instance grain
 

@@ -54,11 +54,37 @@ def _aggregate(rows: list[dict]) -> list[dict]:
     return [by_route[name] for name in ROUTES if name in by_route]
 
 
+def _enrolment_line(meta: dict, enrolment) -> str:
+    """A surface's enrolment standing, as the
+    derivation states it (GR #2851): the standing,
+    the moment its primary record carries, and the
+    source it derived from. A cloud surface's store
+    leg stands unobserved — its tokens are minted
+    per request and no store stands on a host the
+    derivation reads — stated in GR #2753's form: a
+    named silence, never a zero and never a guess."""
+    if enrolment is not None:
+        line = (f"  enrolment: {enrolment['standing']}, "
+                f"at {_stamp(enrolment['at'])} "
+                f"({enrolment['source']})")
+        if meta["shape"] == "cloud" and enrolment["source"] != "surface-store":
+            line += ("; the store leg stands unobserved"
+                     " — no store stands on a host the"
+                     " derivation reads")
+        return line
+    if meta["shape"] == "cloud":
+        return ("  enrolment: unobserved — no store "
+                "stands on a host the derivation reads, "
+                "and no derived row stands")
+    return "  enrolment: no derived row stands"
+
+
 def _surface_block(meta: dict, rows: list[dict], now,
-                   instances: bool) -> list[str]:
+                   instances: bool, enrolment=None) -> list[str]:
     lines = [
         f"{meta['key']} — {meta['desk']}, {meta['shape']}, "
         f"enrolled {_stamp(meta['enrolled_at'])}",
+        _enrolment_line(meta, enrolment),
     ]
     if not instances:
         lines.extend(
@@ -107,11 +133,19 @@ def activity_cmd(ctx) -> tuple[str, dict]:
     with none named, one summary line per surface;
     --all carries every surface's route block, and
     --instances the per-instance rows in place of
-    the surface aggregate. Four routes stand
-    unrecorded in the layer — publish, deliveries
-    read, claims read, the signed /state read: the
-    read states each as unrecorded, never as a zero
-    (the set's cure stands filed as issue #2760).
+    the surface aggregate. Every route stands
+    recorded: publish, deliveries read, claims read
+    and the signed /state read read from the serve's
+    access record (issue #2760; they stood
+    unrecorded until it landed, stated as unrecorded
+    and never as a zero — the form the read keeps
+    for any route the view ever marks unrecorded).
+    Each surface's block carries its enrolment
+    standing beside the footprint (issue #2851):
+    the derived standing, its moment and its source,
+    from the enrolment record the derivation keeps —
+    a cloud surface's store leg stated unobserved,
+    in the same named-silence form.
     The DSN comes from --dsn, from a deployment that
     declares the domain layer, or from the DSN
     environment variable; it is never printed."""
@@ -124,6 +158,7 @@ def activity_cmd(ctx) -> tuple[str, dict]:
     try:
         activity = domainactivity.read_activity(db)
         now = activity["now"]
+        enrolments = activity.get("enrolments", {})
         metas = {s["key"]: s for s in activity["surfaces"]}
         by_surface: dict[str, list[dict]] = {}
         for row in activity["rows"]:
@@ -143,13 +178,17 @@ def activity_cmd(ctx) -> tuple[str, dict]:
                 host = metas[meta["host"]]
                 rows = [r for r in by_surface.get(host["key"], [])
                         if r["instance"] == named]
-                lines = _surface_block(host, rows, now, True)
+                lines = _surface_block(
+                    host, rows, now, True,
+                    enrolments.get(named)
+                    or enrolments.get(host["key"]))
                 return _emit(ctx, Found(
                     lines=lines, status="PASS",
                     fields={"ok": True, "surface": host["key"],
                             "instance": named}))
             lines = _surface_block(
-                meta, by_surface.get(named, []), now, instances)
+                meta, by_surface.get(named, []), now, instances,
+                enrolments.get(named))
             return _emit(ctx, Found(
                 lines=lines, status="PASS",
                 fields={"ok": True, "surface": named}))
@@ -160,7 +199,8 @@ def activity_cmd(ctx) -> tuple[str, dict]:
             for meta in standing:
                 lines.extend(_surface_block(
                     meta, by_surface.get(meta["key"], []),
-                    now, instances))
+                    now, instances,
+                    enrolments.get(meta["key"])))
             return _emit(ctx, Found(
                 lines=lines or ["no surface stands in the layer"],
                 status="PASS",

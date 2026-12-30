@@ -38,14 +38,23 @@ from __future__ import annotations
 #:   key — a surface's delivery writes, the reply
 #:   leg among them.
 #: - publish, deliveries-read, claims-read and
-#:   state-read stand with ``recorded = false``:
-#:   the layer records the acts a publication
-#:   writes but not their publisher, and it keeps
-#:   no record of a serve read at all. The view
-#:   states the fact as a row, never as a zero —
-#:   a zero would claim a silence the layer cannot
-#:   prove. The set's cure stands filed as its own
-#:   card (GR #2760).
+#:   state-read: ``serve_access`` (GR #2760) — the
+#:   serve's own access record, one row per
+#:   verified act naming the route, the presenting
+#:   surface's verified key and the moment, the
+#:   publication's event type carried as the row's
+#:   detail: the publisher stamp stands on the
+#:   publication's own record there. These routes
+#:   stood ``recorded = false`` until that record
+#:   landed — the layer recorded the acts a
+#:   publication writes but not their publisher,
+#:   and kept no record of a serve read at all;
+#:   the view stated the fact as a row, never as a
+#:   zero, and the cure was GR #2760's card. The
+#:   counts stand from the record's adoption
+#:   forward: no backfill stands, because a
+#:   backfill would fabricate a record the layer
+#:   never kept.
 #:
 #: The instance grain: an act attributed to a
 #: persona stands under its host surface with the
@@ -73,12 +82,12 @@ routes AS (
     SELECT route, recorded
     FROM (VALUES
         ('observations', TRUE),
-        ('publish', FALSE),
-        ('deliveries-read', FALSE),
+        ('publish', TRUE),
+        ('deliveries-read', TRUE),
         ('deliveries-ack', TRUE),
         ('deliveries-written', TRUE),
-        ('claims-read', FALSE),
-        ('state-read', FALSE)
+        ('claims-read', TRUE),
+        ('state-read', TRUE)
     ) AS r(route, recorded)
 ),
 obs AS (
@@ -137,6 +146,14 @@ written AS (
     WHERE d.sender IN (SELECT key FROM surfaces)
     GROUP BY COALESCE(p.host, d.sender), d.sender
 ),
+access AS (
+    SELECT surface, surface AS instance, route,
+           count(*) AS acts,
+           max(at) AS last_act,
+           0::bigint AS pending
+    FROM serve_access
+    GROUP BY surface, route
+),
 acts AS (
     SELECT surface, instance, 'observations' AS route,
            acts, last_act, pending FROM obs
@@ -146,6 +163,9 @@ acts AS (
     UNION ALL
     SELECT surface, instance, 'deliveries-written' AS route,
            acts, last_act, pending FROM written
+    UNION ALL
+    SELECT surface, instance, route,
+           acts, last_act, pending FROM access
 )
 SELECT i.surface, i.instance, r.route, r.recorded,
        COALESCE(a.acts, 0) AS acts, a.last_act,
@@ -155,5 +175,21 @@ CROSS JOIN routes r
 LEFT JOIN acts a
   ON a.surface = i.surface AND a.instance = i.instance
  AND a.route = r.route""",
+    ),
+    (
+        # The enrolment standing (GR #2851): per
+        # surface, the latest derived row in
+        # surface_enrolments — its standing, the
+        # moment the primary record carries, and the
+        # source it derived from. The record itself
+        # is the derivation's home; this view is only
+        # its current-standing read, as the activity
+        # view is the footprint's.
+        "standing_surface_enrolments",
+        """CREATE OR REPLACE VIEW standing_surface_enrolments AS
+SELECT DISTINCT ON (surface)
+       surface, standing, at, source
+FROM surface_enrolments
+ORDER BY surface, at DESC, id DESC""",
     ),
 )

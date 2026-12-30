@@ -22,9 +22,11 @@ def _row(route, *, recorded=True, acts=0, last=None, pending=0,
 class ActivityLineShapeTests(unittest.TestCase):
     """The command's line shaping, no server (GR
     #2753): the silence span's units, the unrecorded
-    route stated as itself and never as a zero, the
-    aggregate over instance rows, and the summary
-    line's figures."""
+    route stated as itself and never as a zero (the
+    form stands for any route the view ever marks
+    unrecorded — none stands so since GR #2760
+    recorded the serve's routes), the aggregate over
+    instance rows, and the summary line's figures."""
 
     def test_span_units(self):
         self.assertEqual(
@@ -79,15 +81,15 @@ class ActivityLineShapeTests(unittest.TestCase):
         rows = [
             _row("observations", acts=533,
                  last=NOW - timedelta(minutes=25)),
-            _row("publish", recorded=False),
-            _row("deliveries-read", recorded=False),
+            _row("publish"),
+            _row("deliveries-read"),
             _row("deliveries-ack", acts=19,
                  last=NOW - timedelta(hours=5)),
             _row("deliveries-written", acts=0),
-            _row("claims-read", recorded=False),
-            _row("state-read", recorded=False),
+            _row("claims-read"),
+            _row("state-read"),
         ]
         line = _summary_line(meta, rows, NOW)
-        self.assertIn("552 acts over 3 recorded routes", line)
-        self.assertIn("4 routes unrecorded", line)
+        self.assertIn("552 acts over 7 recorded routes", line)
+        self.assertIn("0 routes unrecorded", line)
         self.assertIn("(observations)", line)
