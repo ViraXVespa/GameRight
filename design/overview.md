@@ -15,7 +15,7 @@ GameRight is a portable, token-efficient agent coding harness for game developme
 
 ## Package architecture
 
-GameRight ships as nine federated Python distributions under `packages/` (plus the root metapackage `gameright`). `gameright-core` never imports any toolset; each installed toolset registers its commands through the `gameright.commands` entry-point group.
+GameRight ships as nine federated Python distributions under `packages/` (plus the root metapackage `gameright`). `gameright-core` never requires any toolset; each installed toolset registers its commands through the `gameright.commands` entry-point group.
 
 | Package | Responsibility |
 |---|---|
