@@ -66,6 +66,7 @@ agent(s) to begin!</p>
 <div class="panelscroll">
 <div class="strip" id="figstrip" role="group"
   aria-label="Movement figures" hidden></div>
+<div id="surfaceslot" hidden></div>
 </div>
 </div>
 <div class="panelpage" id="panel-work" hidden>
@@ -2831,7 +2832,85 @@ function renderMonitors(events, feed, now, counts, folded) {
   figstrip.replaceChildren(...figures.map(f =>
     widget(f.label, f.value, f.hue)));
   renderTriggers(feed);
+  renderSurfaces(now);
   applyPanelState();
+}
+
+// The surfaces' standings (GR #2891): the Agents panel
+// draws the enrolments and the surface activity the
+// served document carries — per surface its enrolment
+// standing and moment, per instance its routes with
+// their act counts and last acts, the routes standing
+// without acts named together as such. The section
+// reads the two members as they stand; it derives
+// nothing of its own. No prepared record — the fold
+// lives carry neither member — and the section stands
+// empty.
+function renderSurfaces(now) {
+  const slot = document.getElementById("surfaceslot");
+  const s = preparedRecord ? preparedRecord.state : null;
+  const enrolments = (s && s.enrolments) || [];
+  const activity = (s && s.surface_activity) || [];
+  if (!enrolments.length && !activity.length) {
+    slot.replaceChildren();
+    slot.hidden = true;
+    return;
+  }
+  const enrolled = new Map(
+    enrolments.map(r => [r.surface, r]));
+  const names = enrolments.map(r => r.surface);
+  for (const r of activity) {
+    if (!enrolled.has(r.surface) &&
+        !names.includes(r.surface)) {
+      names.push(r.surface);
+    }
+  }
+  const blocks = [el("div", "surfhead", "Surfaces")];
+  for (const name of names) {
+    const block = el("div", "surfblock");
+    const head = el("div", "surfname", name);
+    const enr = enrolled.get(name);
+    head.appendChild(el("span", "surfenrol", enr
+      ? enr.standing + " · " + ago(enr.at, now)
+      : "not enrolled"));
+    block.appendChild(head);
+    const rows = activity.filter(r => r.surface === name);
+    const instances = [];
+    for (const r of rows) {
+      if (!instances.includes(r.instance)) {
+        instances.push(r.instance);
+      }
+    }
+    for (const inst of instances) {
+      if (instances.length > 1) {
+        block.appendChild(el("div", "surfinst", inst));
+      }
+      const quiet = [];
+      for (const r of rows) {
+        if (r.instance !== inst) continue;
+        if (r.acts > 0) {
+          let text = r.route + " · " + r.acts +
+            (r.acts === 1 ? " act" : " acts");
+          if (r.last_act) {
+            text += " · last " + ago(r.last_act, now);
+          }
+          if (r.pending > 0) {
+            text += " · " + r.pending + " pending";
+          }
+          block.appendChild(el("div", "surfroute", text));
+        } else {
+          quiet.push(r.route);
+        }
+      }
+      if (quiet.length) {
+        block.appendChild(el("div", "surfquiet",
+          "no acts recorded: " + quiet.join(", ")));
+      }
+    }
+    blocks.push(block);
+  }
+  slot.replaceChildren(...blocks);
+  slot.hidden = false;
 }
 
 // The work-in-hand tiles (the Author's witness finding,
@@ -8491,21 +8570,16 @@ function gatherPrepared() {
 function preparedCounts() {
   if (!preparedRecord) return null;
   const s = preparedRecord.state;
-  // The workers figure is the open set (GR #2680): a
-  // standing row that is placed, not stale, and under
-  // no open flag stop — the same set the adapter's
-  // counts state, so the bar's Work figure is one
-  // figure in both of its binds. The standing form
-  // counted every standing-open row, residue included.
-  const openStops = preparedOpenStops();
-  let workers = 0;
-  for (const w of s.workers) {
-    if (w.standing !== "open") continue;
-    if (w.id == null || !w.desk_name) continue;
-    if (w.stale === true) continue;
-    if (openStops.has(w.id)) continue;
-    workers += 1;
-  }
+  // The figures are the document's own rows, counted
+  // as they stand (GR #2891): the workers member's
+  // rows and the issues member's open rows. A
+  // page-side recount under narrower terms (placed,
+  // not stale, no open flag stop — GR #2680's form)
+  // stated a smaller figure than the rows the same
+  // document carries, so the bar and the panel
+  // disagreed with the document on the page's face;
+  // the page's counts are the rows, in both binds.
+  const workers = (s.workers || []).length;
   let open = 0;
   for (const i of s.issues) if (i.state === "open") open += 1;
   return { workers, open };

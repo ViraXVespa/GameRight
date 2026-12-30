@@ -47,17 +47,20 @@ WHERE w.standing = 'open'
     ),
     (
         # The standing extent the Work panel states:
-        # the layer's standing-open count over the
-        # current set's panel, as one row — the rows
-        # that stand stale or unplaceable do not
-        # travel the page's route, so the extent the
-        # panel states is the db's count, not a
-        # reader's arithmetic over a subset.
+        # the count of the scene's set above, as one
+        # row. The panel's figure and the document's
+        # worker rows are one population counted
+        # once, here — an extent counted over the
+        # wider panel instead (every standing-open
+        # row, stale and unplaceable included)
+        # states a population the page never
+        # carries, and the two disagree on the
+        # page's face (GR #2891: 48 stated against
+        # 24 rows in one document).
         "standing_worker_extent",
         """CREATE OR REPLACE VIEW standing_worker_extent AS
 SELECT count(*)::integer AS workers
-FROM presentation_workers
-WHERE standing = 'open'""",
+FROM standing_scene_workers""",
     ),
     (
         # The Board's open tab: open rows (the

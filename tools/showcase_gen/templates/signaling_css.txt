@@ -388,6 +388,28 @@ body {
 #monitorpanel[hidden] { display: none; }
 .panelpage[hidden] { display: none; }
 .monitorsrow { display: flex; gap: 6px; }
+/* The surfaces' standings in the Agents panel
+   (GR #2891): one block per surface — its name and
+   enrolment standing on one line, its instances'
+   routes under it, the quiet routes named together. */
+#surfaceslot { margin-top: 8px; }
+#surfaceslot[hidden] { display: none; }
+.surfhead { font-size: 11px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 4px; }
+.surfblock { padding: 4px 0 6px; }
+.surfblock + .surfblock { border-top: 1px solid var(--line); }
+.surfname { font-size: 13px; font-weight: 600;
+  display: flex; justify-content: space-between;
+  align-items: baseline; gap: 8px; }
+.surfenrol { font-size: 11px; font-weight: 400;
+  color: var(--muted); white-space: nowrap; }
+.surfinst { font-size: 12px; font-weight: 600;
+  color: var(--muted); margin-top: 3px; }
+.surfroute { font-size: 12px; color: var(--muted);
+  padding-left: 10px; }
+.surfquiet { font-size: 12px; color: var(--muted);
+  padding-left: 10px; opacity: .7; }
 /* The Board panel's monitors carry the views' whole
    names — Open issues, Recently closed — which a
    four-across row at phone width truncates to nothing:

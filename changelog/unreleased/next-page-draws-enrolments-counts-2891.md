@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: fixed
+
+The signaling page draws what the served document carries (issue #2891). The Agents panel gains a Surfaces section drawn from the document's enrolments and surface-activity members as they stand: per surface its enrolment standing and moment, per instance its routes with their act counts and last acts, and the routes standing without acts named together as such — both members stood whole in the document and the page drew neither. The standing worker extent now counts the scene's set — the rows the document's workers member carries — where it counted every standing-open presentation row, stale and unplaceable included, so the Work panel stated 48 workers over a document carrying 24 rows; the figure and the rows are one population counted once, in the layer. The bar's Work figure likewise reads the served workers member's rows in the prepared life, where a page-side recount under narrower terms stated a smaller figure than the rows beside it. The open-issues figure reads the document's open rows and agrees with them in the same act.
