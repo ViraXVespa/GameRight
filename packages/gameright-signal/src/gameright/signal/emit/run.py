@@ -169,6 +169,8 @@ def run_emit(args) -> Found:
         door=door,
         parent=str(getattr(args, "parent", "") or ""),
         readonly=bool(getattr(args, "readonly", False)) if kind == "started" else False,
+        agent_id=str(getattr(args, "agent_id", "") or "") if kind == "started" else "",
+        private=bool(getattr(args, "private", False)) if kind == "started" else False,
     )
     record = {"act": kind, "worker": worker.record_dict(),
               "proof_ref": str(getattr(args, "proof", "") or "") if kind == "finished" else ""}

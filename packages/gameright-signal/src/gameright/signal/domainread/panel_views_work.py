@@ -133,6 +133,22 @@ LEFT JOIN repositories r ON r.id = a.repository_id""",
         # stands. This is the member the page's dynamic
         # components read: a seat's status as an
         # observation, not a stamp.
+        #
+        # The private sphere's exclusion stands in this
+        # view's own form (GR #2793): a worker whose
+        # name carries a private mark at or before its
+        # earliest observation stands nowhere here — the
+        # serve's derivation honoring the mark itself,
+        # beside the landing points' checks, so a
+        # post-mark standing never surfaces in this
+        # member (nor in the current set's observed
+        # branch, which reads this view's prepared
+        # panel) even against a landing that missed its
+        # check. The scoping is the mark's
+        # never-retroactive rule in the view's own
+        # terms: a worker whose earliest observation
+        # predates its mark is pre-mark history, and
+        # stands exactly as it stands.
         "standing_surface_observations",
         """CREATE OR REPLACE VIEW standing_surface_observations AS
 SELECT w.worker AS worker,
@@ -149,7 +165,8 @@ SELECT w.worker AS worker,
        started.desk AS desk,
        started.issue_ref AS issue_ref
 FROM (
-    SELECT worker, MAX(occurred_at) AS last_movement_at
+    SELECT worker, MAX(occurred_at) AS last_movement_at,
+           MIN(occurred_at) AS first_movement_at
     FROM surface_observations
     GROUP BY worker
 ) w
@@ -175,7 +192,11 @@ LEFT JOIN LATERAL (
     WHERE worker = w.worker AND kind = 'started'
     ORDER BY occurred_at DESC, id DESC
     LIMIT 1
-) started ON true""",
+) started ON true
+WHERE NOT EXISTS (
+    SELECT 1 FROM private_marks pm
+    WHERE pm.name = w.worker
+      AND pm.marked_at <= w.first_movement_at)""",
     ),
     (
         # The current set (GR #1843), joined to the
