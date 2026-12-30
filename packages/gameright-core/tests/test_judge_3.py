@@ -123,6 +123,167 @@ class JudgeCurrencyTests(unittest.TestCase):
         self.assertIsNone(tree_head)
 
 
+class JudgeForeignCurrencyTests(unittest.TestCase):
+    """judge_currency over a tree in another repo (issue
+    #2876): the tree's history cannot weigh the judge, so
+    the currency is weighed on the judge's own line — the
+    source head against its own repo's standing head, read
+    from the source checkout's remote-tracking refs."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def _judge(self, source):
+        return judge.Judge(
+            dist="gameright-fake",
+            version="1.2.3",
+            via="installed",
+            where=source / "module.py",
+            source=source,
+        )
+
+    def _clone(self, origin, name):
+        import subprocess
+
+        target = self.root / name
+        subprocess.run(
+            ["git", "clone", "-q", str(origin), str(target)],
+            check=True,
+        )
+        _git(target, "config", "user.email",
+             "judge-tests@example.invalid")
+        _git(target, "config", "user.name", "Judge Tests")
+        return target
+
+    def _foreign_tree(self):
+        tree = self.root / "foreign"
+        _repo(tree, ["foreign-one"])
+        return tree
+
+    def test_foreign_current_at_the_standing_head(self):
+        origin = self.root / "origin"
+        _first, second = _repo(origin, ["one", "two"])
+        source = self._clone(origin, "source")
+        tree = self._foreign_tree()
+        currency, source_head, tree_head = judge.judge_currency(
+            self._judge(source), tree
+        )
+        self.assertEqual(currency, "foreign-current")
+        self.assertEqual(source_head, second)
+        self.assertEqual(
+            tree_head, _git(tree, "rev-parse", "HEAD"))
+        self.assertEqual(
+            judge.source_standing_head(self._judge(source)),
+            second,
+        )
+
+    def test_foreign_current_ahead_of_the_standing_head(self):
+        origin = self.root / "origin"
+        _repo(origin, ["one"])
+        source = self._clone(origin, "source")
+        _git(source, "commit", "-q", "--allow-empty", "-m", "local")
+        tree = self._foreign_tree()
+        currency, source_head, _ = judge.judge_currency(
+            self._judge(source), tree
+        )
+        self.assertEqual(currency, "foreign-current")
+        self.assertEqual(
+            source_head, _git(source, "rev-parse", "HEAD"))
+
+    def test_foreign_stale_behind_the_standing_head(self):
+        origin = self.root / "origin"
+        first, second = _repo(origin, ["one", "two"])
+        source = self._clone(origin, "source")
+        _git(source, "reset", "-q", "--hard", first)
+        tree = self._foreign_tree()
+        currency, source_head, _ = judge.judge_currency(
+            self._judge(source), tree
+        )
+        self.assertEqual(currency, "foreign-stale")
+        self.assertEqual(source_head, first)
+        self.assertEqual(
+            judge.source_standing_head(self._judge(source)),
+            second,
+        )
+
+    def test_foreign_without_a_standing_head_is_unknown(self):
+        # The source stands on no remote line at all: the
+        # foreign weighing has nothing to weigh against,
+        # and the provenance stands unestablished.
+        source = self.root / "source"
+        _repo(source, ["source-one"])
+        tree = self._foreign_tree()
+        currency, source_head, _ = judge.judge_currency(
+            self._judge(source), tree
+        )
+        self.assertEqual(currency, "unknown")
+        self.assertIsNotNone(source_head)
+        self.assertIsNone(
+            judge.source_standing_head(self._judge(source)))
+
+    def test_own_line_diverged_is_unknown(self):
+        import subprocess
+
+        seed = self.root / "seed"
+        (base,) = _repo(seed, ["one"])
+        origin = self.root / "origin"
+        subprocess.run(
+            ["git", "clone", "-q", "--bare", str(seed),
+             str(origin)],
+            check=True,
+        )
+        source = self._clone(origin, "source")
+        _git(source, "commit", "-q", "--allow-empty", "-m", "ours")
+        other = self._clone(origin, "other")
+        _git(other, "commit", "-q", "--allow-empty", "-m", "theirs")
+        branch = _git(other, "rev-parse", "--abbrev-ref", "HEAD")
+        subprocess.run(
+            ["git", "-C", str(other), "push", "-q", "origin",
+             f"HEAD:{branch}"],
+            check=True,
+        )
+        _git(source, "fetch", "-q", "origin")
+        self.assertNotEqual(
+            judge.source_standing_head(self._judge(source)),
+            base,
+        )
+        tree = self._foreign_tree()
+        currency, _, _ = judge.judge_currency(
+            self._judge(source), tree
+        )
+        self.assertEqual(currency, "unknown")
+
+    def test_diverged_lines_of_one_repo_stay_unknown(self):
+        # The source head stands as a commit in the tree's
+        # own repository (two unrelated lines of one repo):
+        # not a foreign judgment at all — the standing
+        # unknown, never the foreign form.
+        origin = self.root / "origin"
+        (first,) = _repo(origin, ["one"])
+        home_branch = _git(
+            origin, "rev-parse", "--abbrev-ref", "HEAD")
+        _git(origin, "checkout", "-q", "--orphan", "other-line")
+        _git(origin, "commit", "-q", "--allow-empty",
+             "-m", "other-one")
+        other_head = _git(origin, "rev-parse", "HEAD")
+        _git(origin, "checkout", "-q", home_branch)
+        tree = self._clone(origin, "tree")
+        source = self._clone(origin, "source")
+        _git(source, "checkout", "-q", "other-line")
+        self.assertEqual(
+            _git(source, "rev-parse", "HEAD"), other_head)
+        self.assertEqual(
+            _git(tree, "rev-parse", "HEAD"), first)
+        currency, source_head, tree_head = judge.judge_currency(
+            self._judge(source), tree
+        )
+        self.assertEqual(currency, "unknown")
+        self.assertEqual(source_head, other_head)
+        self.assertEqual(tree_head, first)
+
+
 class RealInstallTests(unittest.TestCase):
     """The CI-shaped run: this suite executes inside an install of
     the tree's packages, so the real metadata names gameright-core

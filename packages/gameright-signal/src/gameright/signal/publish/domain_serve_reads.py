@@ -126,7 +126,92 @@ class DomainServeReads:
         finally:
             db.close()
         answer = self._cure_stale_verdict(owner, name, number, answer)
-        return self._cure_lagging_verdict(owner, name, number, answer)
+        answer = self._cure_lagging_verdict(owner, name, number, answer)
+        return self._cure_unstated_reasons(owner, name, number, answer)
+
+    def _cure_unstated_reasons(self, owner: str, name: str,
+                               number: int, answer: dict) -> dict:
+        """The fail reason's cure (GR #2864), standing
+        in the layer at the serve beside the staleness
+        and lag cures: where the composed verdict stands
+        red and a failing run's fact states no reason —
+        the webhook carriage lands a run's name, state,
+        and conclusion, never the words its job stated
+        on it — the layer reads that run's annotations
+        live once, through the standing live source,
+        derives the reason from them by the core
+        derivation the file form judges with (one
+        derivation, both forms agree by construction),
+        and lands it on the run's standing fact as a
+        derived entry, then composes the verdict again
+        from the cured record. The cure fires once per
+        failing run: the landed reason stands on the
+        fact, so the next reader composes from the
+        record as it stands. A failed live read, a run
+        naming no id, a run whose annotations state no
+        failure, and a landing that finds the reason
+        already stated each leave the composed verdict
+        untouched — the cure degrades to the record's
+        own word, never to a fabricated one. The seat's
+        route does not change: serve first, as before."""
+        from gameright.core.statusprverify.reasons import (
+            _reason_from_run,
+        )
+        from gameright.core.watchverdict import GREEN_CONCLUSIONS
+        from ..github_live import GhCliSource
+
+        if answer.get("state") != "red":
+            return answer
+        failing = set(answer.get("failing") or [])
+        targets = [
+            run for run in answer.get("checks") or []
+            if run.get("name") in failing
+            and run.get("state") == "completed"
+            and run.get("conclusion") not in GREEN_CONCLUSIONS
+            and run.get("run_id") is not None
+            and not str(run.get("reason") or "").strip()
+        ]
+        if not targets:
+            return answer
+        repo = f"{owner}/{name}"
+        source = GhCliSource()
+        landed_names: list[str] = []
+        for run in targets:
+            annotations = source.annotations_for(
+                repo, run["run_id"])
+            if annotations is None:
+                continue
+            reason = _reason_from_run(
+                {"annotations": annotations})
+            if not reason:
+                continue
+            with self._write_lock:
+                landed = self._writer.land_derived_check_reason(
+                    repo, number, run["name"], run.get("suite"),
+                    reason)
+            if landed:
+                landed_names.append(run["name"])
+        if not landed_names:
+            return answer
+        from .. import domainread
+
+        db = self._connect()
+        try:
+            cured = domainread.pr_verdict(db, owner, name, number)
+        finally:
+            db.close()
+        cured = self._cure_stale_verdict(owner, name, number, cured)
+        cured["lines"] = [
+            *cured["lines"],
+            "PR verify: "
+            f"{', '.join(landed_names)} stood red in the "
+            "record with no reason stated — the layer "
+            "read the run's annotations live once and "
+            "landed the reason its job stated on it as "
+            "a derived entry (GR #2864); this verdict "
+            "composes from the cured record.",
+        ]
+        return cured
 
     def _cure_lagging_verdict(self, owner: str, name: str,
                               number: int, answer: dict) -> dict:

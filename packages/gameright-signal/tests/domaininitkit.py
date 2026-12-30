@@ -134,6 +134,40 @@ class FixtureFetcher:
                 return copy.deepcopy(item)
         return None
 
+    def fetch_sub_issues(self, repo, number):
+        """The board's children for one parent (GR
+        #2870): the corpus's ``relations`` mapping
+        states them by parent number, answered as one
+        page of the children's own records; a parent
+        the corpus carries no record for is the
+        platform's positive absence."""
+        endpoint = f"repos/{repo}/issues/{number}/sub_issues?per_page=100"
+        self.requests.append((endpoint, 1))
+        by_number = {int(item["number"]): item
+                     for item in self.corpus["issues"]}
+        if int(number) not in by_number:
+            return None
+        children = (self.corpus.get("relations") or {}).get(
+            int(number), [])
+        return [[copy.deepcopy(by_number[child])
+                 for child in children if child in by_number]]
+
+    def fetch_pull_commits(self, repo, number):
+        """One pull request's commits (GR #2869): the
+        corpus's ``pull_commits`` mapping states them
+        by pull request number, answered as one page;
+        a number the corpus carries no record for is
+        the platform's positive absence."""
+        endpoint = f"repos/{repo}/pulls/{number}/commits?per_page=100"
+        self.requests.append((endpoint, 1))
+        numbers = {int(item["number"])
+                   for item in self.corpus["issues"]}
+        if int(number) not in numbers:
+            return None
+        commits = (self.corpus.get("pull_commits") or {}).get(
+            int(number), [])
+        return [copy.deepcopy(commits)]
+
     def rate_remaining(self):
         return next(self._rates)
 
@@ -202,6 +236,35 @@ class GapFetcher:
             if int(item["number"]) == int(number):
                 return copy.deepcopy(item)
         return None
+
+    def fetch_sub_issues(self, repo, number):
+        """The board's children for one parent (GR
+        #2870), in the fixture fetcher's form: the
+        corpus's ``relations`` mapping, one page."""
+        endpoint = f"repos/{repo}/issues/{number}/sub_issues?per_page=100"
+        self.requests.append((endpoint, 1))
+        by_number = {int(item["number"]): item
+                     for item in self.corpus["issues"]}
+        if int(number) not in by_number:
+            return None
+        children = (self.corpus.get("relations") or {}).get(
+            int(number), [])
+        return [[copy.deepcopy(by_number[child])
+                 for child in children if child in by_number]]
+
+    def fetch_pull_commits(self, repo, number):
+        """One pull request's commits (GR #2869), in
+        the fixture fetcher's form: the corpus's
+        ``pull_commits`` mapping, one page."""
+        endpoint = f"repos/{repo}/pulls/{number}/commits?per_page=100"
+        self.requests.append((endpoint, 1))
+        numbers = {int(item["number"])
+                   for item in self.corpus["issues"]}
+        if int(number) not in numbers:
+            return None
+        commits = (self.corpus.get("pull_commits") or {}).get(
+            int(number), [])
+        return [copy.deepcopy(commits)]
 
     def rate_remaining(self):
         return next(self._rates)

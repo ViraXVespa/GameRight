@@ -164,3 +164,66 @@ class DomainReadPostgres_part11:
             self.db, "ViraXVespa", "GameRight", 1771)
         self.assertEqual(verdict["state"], "unsettled")
         self.assertEqual(verdict["pending"], ["tests"])
+
+    def test_a_derived_reason_lands_on_the_standing_fact(self):
+        # GR #2864: the serve's cure lands the reason a
+        # failing run stated in its own annotations on
+        # the run's standing fact — the same fact, every
+        # standing field preserved, with the reason and
+        # its derived ground beside them — and the
+        # verdict then composes the reason from the
+        # record. A fact already carrying a reason, and
+        # a name the record does not hold, each land
+        # nothing: the reason is stated once, from its
+        # own run.
+        self.db.execute(
+            "UPDATE pull_requests SET checks = checks ||"
+            " '{\"Classify the change set\": {\"state\": \"completed\","
+            " \"conclusion\": \"failure\","
+            " \"updated_at\": \"2026-12-22T10:05:00Z\","
+            " \"head_sha\": \"abc123\", \"run_id\": 777}}'::jsonb"
+            " WHERE id = %s",
+            (self.pr,),
+        )
+        self.db.commit()
+        writer = domainwrite.DomainWriter(self.db)
+        reason = ("Check the code map — UNMAPPED"
+                  " packages/gameright-signal/src/gameright/signal/specimen.py")
+        landed = writer.land_derived_check_reason(
+            "ViraXVespa/GameRight", 1771,
+            "Classify the change set", None, reason)
+        self.assertEqual(landed, ["pull_request.checks.derived"])
+        fact = self.db.execute(
+            "SELECT checks -> 'Classify the change set'"
+            " FROM pull_requests WHERE id = %s",
+            (self.pr,)).fetchone()[0][""]
+        self.assertEqual(fact["reason"], reason)
+        self.assertEqual(fact["derived"], "fail-reason re-read")
+        self.assertEqual(fact["state"], "completed")
+        self.assertEqual(fact["conclusion"], "failure")
+        self.assertEqual(fact["run_id"], 777)
+        self.assertEqual(fact["head_sha"], "abc123")
+        verdict = domainread.pr_verdict(
+            self.db, "ViraXVespa", "GameRight", 1771)
+        self.assertEqual(verdict["state"], "red")
+        self.assertEqual(
+            verdict["reasons"],
+            [{"name": "Classify the change set",
+              "conclusion": "failure", "reason": reason}])
+        # The cure fires once: the fact now states its
+        # reason, so a second landing lands nothing and
+        # the stated reason stands unmoved.
+        landed = writer.land_derived_check_reason(
+            "ViraXVespa/GameRight", 1771,
+            "Classify the change set", None, "another reason")
+        self.assertEqual(landed, [])
+        fact = self.db.execute(
+            "SELECT checks -> 'Classify the change set'"
+            " FROM pull_requests WHERE id = %s",
+            (self.pr,)).fetchone()[0][""]
+        self.assertEqual(fact["reason"], reason)
+        # A name the record does not hold lands nothing.
+        landed = writer.land_derived_check_reason(
+            "ViraXVespa/GameRight", 1771,
+            "No such run", None, reason)
+        self.assertEqual(landed, [])

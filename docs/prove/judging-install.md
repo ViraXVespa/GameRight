@@ -37,11 +37,28 @@ behind the tree's head on the tree's own line), or `unknown`
 (either head unreadable, or the two on lines neither contains —
 provenance the read cannot establish is named, never silently
 weighed as current) — with `judge_source_head` and `tree_head`
-carried where the heads can be read. A stale read's member
-verdicts stand exactly as measured, and the line after them
-names the finding the instrument's, not the tree's: a consumer
-weighing the read — the size-sweep trigger is the standing one —
-treats a stale verdict as an instrument finding and never fires
-a baseline defect on a stale judge's word. The cure for a stale
-judge is the refresh: reinstall the judge from its source
-checkout at that checkout's current head.
+carried where the heads can be read. Where the tree stands in
+another repo than the judge's source — the composition's
+chaining step judging a DepthDriver tree with the deployment's
+GameRight install is the standing case — the tree's history
+cannot weigh the judge at all, and the currency is weighed on
+the judge's own line instead (issue #2876): `foreign-current`
+(the source head stands at its own repo's standing head, or
+ahead of it) or `foreign-stale` (behind it), the standing head
+read from the source checkout's remote-tracking refs — the
+upstream of the branch the checkout stands on, else its
+`origin/HEAD` — and carried as `judge_standing_head`. The read
+reaches no network: the standing head stands at the checkout's
+last fetch, which for a deployment checkout is its updater's
+cycle and for any checkout is its own refresh act's standing.
+A foreign weighing whose standing head cannot be read, or whose
+checkout has diverged from its own line, stands `unknown` as
+before. A stale read's member verdicts stand exactly as
+measured, and the line after them names the finding the
+instrument's, not the tree's: a consumer weighing the read —
+the size-sweep trigger is the standing one — treats a stale
+verdict as an instrument finding and never fires a baseline
+defect on a stale judge's word. A foreign-stale read's line
+names the same finding in the foreign form's own words. The
+cure for a stale judge is the refresh: reinstall the judge from
+its source checkout at that checkout's current head.

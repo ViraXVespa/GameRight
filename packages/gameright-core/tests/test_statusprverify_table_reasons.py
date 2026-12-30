@@ -51,6 +51,44 @@ class JudgedTableReasonTests:
         )
         self.assertNotIn("a notice", "\n".join(lines))
 
+    def test_titled_annotations_carry_the_reason_over_the_platforms_own(self):
+        # GR #2864: a board payload mixes the platform's
+        # own annotations with the job's — a deprecation
+        # warning and the bare exit-code failure, both
+        # untitled, standing beside the words a housed
+        # check stated under its own title. The reason
+        # composes from the titled annotations alone:
+        # the check's failure in its own words, not the
+        # platform's account of the job around it.
+        _status, _fields, lines = printed(
+            checks=checks(run(
+                "Classify the change set", conclusion="failure",
+                annotations=[
+                    {"annotation_level": "warning",
+                     "path": ".github", "start_line": 4,
+                     "message": "Node.js 20 is deprecated."},
+                    {"annotation_level": "failure",
+                     "path": ".github", "start_line": 24,
+                     "message": "Process completed with exit code 1."},
+                    {"annotation_level": "failure",
+                     "title": "Check the code map",
+                     "path": "src/specimen.py",
+                     "message": "UNMAPPED src/specimen.py"},
+                    {"annotation_level": "failure",
+                     "title": "Check the code map",
+                     "path": "src/specimen.py",
+                     "message": "RESULT FAIL unmapped=1"},
+                ],
+            )),
+            pr=pr(),
+        )
+        reason = next(line for line in lines if "fail reason:" in line)
+        self.assertIn("Check the code map", reason)
+        self.assertIn("UNMAPPED src/specimen.py", reason)
+        self.assertIn("RESULT FAIL unmapped=1", reason)
+        self.assertNotIn("Node.js 20 is deprecated", reason)
+        self.assertNotIn("Process completed with exit code 1", reason)
+
     def test_a_log_tail_is_the_reason_when_nothing_else_is_stated(self):
         body = "HEADER_NOT_TAIL\n" + "\n".join(
             f"line {i}" for i in range(30)

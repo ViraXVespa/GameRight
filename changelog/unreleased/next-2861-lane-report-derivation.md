@@ -1,0 +1,5 @@
+bump: minor
+ship: yes
+kind: added
+
+The lane progress report stands as a derivation of the layer (issue #2861): a standing view, `standing_lane_cards`, states one parent card's emergency lane from the layer's records alone — the parent's children carrying the emergency mark (priority:critical), each with its standing, its standing worker's last movement from the session-record derivation, and its carrying pull request where a verification entry links one — and `gameright signal lane` renders the report from that view mechanically, each carrying PR's check standing composed by the layer's own verdict composition, in seconds, with no agent composing it. A standing the layer cannot state stands as its named absence on the card's own line: no worker on its record, no carrying PR linked in the layer. Two silences the design read found stand filed as the Monitor coverage defects they are: the layer's dropped sub-issue parentage (issue #2870) and the batch landing's missing card-to-PR link (issue #2869).
