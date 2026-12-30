@@ -161,5 +161,56 @@ class ArgparseHelpEscapingTests(unittest.TestCase):
         self.assertNotIn("25%%", joined)
 
 
+class WatchLandCheckoutRootSpellingTests(unittest.TestCase):
+    """The landing crank's checkout-root flag answers to the one
+    hyphenated spelling (issue #2815).
+
+    The LandingConsumer cranks the act with ``--checkout-root``
+    and the act's own help prose carries that spelling, but the
+    registration stood as ``checkout_root``, so argparse built
+    ``--checkout_root`` and every wired crank refused at the
+    parser (DD #3131's deployment course). The registration now
+    carries the hyphenated name; the parser's dest derives to
+    ``checkout_root``, the attribute the handler reads. One
+    spelling stands: the underscore form is retired, not kept
+    beside it.
+    """
+
+    @requires_full_surface
+    def test_help_carries_the_hyphenated_spelling_only(self):
+        parser = cli.build_parser(load_registry())
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            with self.assertRaises(SystemExit) as caught:
+                parser.parse_args(["watch", "land", "--help"])
+        self.assertEqual(caught.exception.code, 0)
+        rendered = stream.getvalue()
+        self.assertIn("--checkout-root", rendered)
+        self.assertNotIn("--checkout_root", rendered)
+
+    @requires_full_surface
+    def test_the_consumers_exact_invocation_parses(self):
+        # The argv the LandingConsumer builds (domainconsume's
+        # landing leg): gameright watch land --repo R --pr N
+        # --state S --sink K --checkout-root ROOT.
+        parser = cli.build_parser(load_registry())
+        args = parser.parse_args(
+            ["watch", "land",
+             "--repo", "ViraXVespa/GameRight", "--pr", "2815",
+             "--state", "/state/watch.json", "--sink", "/state/sink.jsonl",
+             "--checkout-root", "/roots"])
+        self.assertEqual(args.checkout_root, "/roots")
+
+    @requires_full_surface
+    def test_the_underscore_spelling_refuses(self):
+        parser = cli.build_parser(load_registry())
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                parser.parse_args(
+                    ["watch", "land",
+                     "--repo", "ViraXVespa/GameRight", "--pr", "2815",
+                     "--checkout_root", "/roots"])
+
+
 if __name__ == "__main__":
     unittest.main()
