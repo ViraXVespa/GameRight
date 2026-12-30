@@ -120,5 +120,47 @@ class PostMergeLegTests(unittest.TestCase):
                       result.assignment_refused[0][1])
 
 
+class MachineryIdentityWiringTests(unittest.TestCase):
+    """GR #2815, leg 2: the consumer carries the
+    deployment's App configuration into the
+    assignment performance — the credential standing
+    in the performance's own form where the
+    deployment names it, and no credential at all
+    where it does not."""
+
+    def _capture(self, consumer):
+        from gameright.core.watchact import landingassign
+        captured = {}
+        standing = landingassign.default_assign
+
+        def fake(repo, base_ref, tip, **kw):
+            captured.update(kw)
+            return {"form": "none", "assigned": [], "ground": ""}
+
+        landingassign.default_assign = fake
+        try:
+            consumer._assign(REPO, "main", "tip-1")
+        finally:
+            landingassign.default_assign = standing
+        return captured
+
+    def test_the_app_configuration_reaches_the_performance(self):
+        consumer = _consumer(checkout_root="/roots")
+        consumer._app_key = "/deployment/gameright-signal-app.pem"
+        consumer._app_id = "123456"
+        captured = self._capture(consumer)
+        credential = captured["credential"]
+        self.assertEqual(str(credential.key_path),
+                         "/deployment/gameright-signal-app.pem")
+        self.assertEqual(credential.app_id, "123456")
+
+    def test_no_configuration_passes_no_credential(self):
+        consumer = _consumer(checkout_root="/roots")
+        consumer._app_key = None
+        consumer._app_id = None
+        captured = self._capture(consumer)
+        self.assertIsNone(captured["credential"])
+
+
 if __name__ == "__main__":
     unittest.main()

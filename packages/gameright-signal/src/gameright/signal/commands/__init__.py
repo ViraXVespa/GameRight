@@ -19,6 +19,7 @@ from .deliver import deliver_cmd  # noqa: F401
 from .receive import receive_cmd  # noqa: F401
 from .deskqueue import desk_queue_cmd  # noqa: F401
 from .chain import chain_cmd  # noqa: F401
+from .activity import activity_cmd  # noqa: F401
 from .verify import verify_cmd  # noqa: F401
 from .populate import populate_cmd  # noqa: F401
 from .publish import (

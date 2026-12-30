@@ -133,6 +133,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `signal-resource-monitor.md` | current plan | signal — The Resource Monitor: one resource queue system (GR #1726) |
 | `signal-setup-shipped-surface.md` | current plan | signal — Setup is a shipped surface |
 | `signal-shadow-discipline.md` | current plan | signal — The shadow discipline and the assignment record (GR #1187) |
+| `signal-surface-activity.md` | current plan | signal — The surface-activity read (GR #2753) |
 | `signal-surface-adapter-shapes-and-configurations.md` | current plan | signal — the Surface Adapter: surface shapes, orchestration as a mode, the support configuration, and Author-primary |
 | `signal-surface-adapter.md` | current plan | signal — The Surface Adapter (GR #1723) |
 | `signal-surface-auth.md` | current plan | signal — how a surface declares its identity and how the domain serve verifies it |
