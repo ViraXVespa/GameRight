@@ -1,0 +1,31 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "design/signal-surface-adapter-shapes-and-configurations.md"
+  },
+  "entry": {
+    "path": "design/signal-surface-adapter-shapes-and-configurations.md",
+    "bytes": 9270,
+    "raises": [
+      {
+        "from": null,
+        "to": 8822,
+        "reason": "GR-2271",
+        "issue": "#2271"
+      },
+      {
+        "from": 8822,
+        "to": 8923,
+        "reason": "GR #2271 slice 3: the reply's landed form in the adapter and shapes pieces",
+        "issue": "#2271"
+      },
+      {
+        "from": 8923,
+        "to": 9270,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the three discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

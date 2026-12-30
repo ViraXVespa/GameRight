@@ -1,0 +1,31 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/upsert.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/upsert.py",
+    "bytes": 13053,
+    "raises": [
+      {
+        "from": null,
+        "to": 11641,
+        "reason": "file-cap",
+        "issue": "#2534"
+      },
+      {
+        "from": 11641,
+        "to": 12975,
+        "reason": "GR #2583: the fold refusal, the pr-undated condition, and its noticing doc",
+        "issue": "#2583"
+      },
+      {
+        "from": 12975,
+        "to": 13053,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

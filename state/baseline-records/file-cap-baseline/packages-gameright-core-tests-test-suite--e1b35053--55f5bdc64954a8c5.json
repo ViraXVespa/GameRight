@@ -1,0 +1,37 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/tests/test_suiteshard.py"
+  },
+  "entry": {
+    "path": "packages/gameright-core/tests/test_suiteshard.py",
+    "bytes": 32579,
+    "raises": [
+      {
+        "from": null,
+        "to": 12351,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 12351,
+        "to": 17095,
+        "reason": "Bank file-cap growth standing on origin/main plus the Grok Bot driver files (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 17095,
+        "to": 24111,
+        "reason": "GR #2520: the shard-membership pricing build grows suiteshardemit.py (new entry), suiteshard.py and test_suiteshard.py by its own change",
+        "issue": "#2520"
+      },
+      {
+        "from": 24111,
+        "to": 32579,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

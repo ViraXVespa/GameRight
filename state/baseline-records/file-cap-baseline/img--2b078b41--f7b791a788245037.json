@@ -1,0 +1,11 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "component": "img"
+  },
+  "entry": {
+    "component": "img",
+    "bytes": 178880
+  }
+}

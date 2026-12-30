@@ -1,0 +1,19 @@
+{
+  "baseline": "design/docs-baseline.json",
+  "kind": "bank",
+  "key": {
+    "path": "design/prove-baselines-and-sizes.md"
+  },
+  "entry": {
+    "path": "design/prove-baselines-and-sizes.md",
+    "bytes": 12369,
+    "raises": [
+      {
+        "from": null,
+        "to": 12369,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the three discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

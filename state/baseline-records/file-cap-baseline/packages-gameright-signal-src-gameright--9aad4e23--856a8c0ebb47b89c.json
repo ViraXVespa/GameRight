@@ -1,0 +1,49 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/github_pulls.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/src/gameright/signal/domainwrite/github_pulls.py",
+    "bytes": 20186,
+    "raises": [
+      {
+        "from": null,
+        "to": 11799,
+        "reason": "Re-save against current main: growth of the landings since the baselines last stood current, each entry attributed to its landing on the record of this act (GR #2090); no unattributed growth stands.",
+        "issue": "#2090"
+      },
+      {
+        "from": 11799,
+        "to": 11866,
+        "reason": "Bank file-cap growth standing on origin/main plus the Grok Bot driver files (GR #2250)",
+        "issue": "#2250"
+      },
+      {
+        "from": 11866,
+        "to": 13395,
+        "reason": "Banked in the change that meets it (the Bot landing batch, GR #2271), per design/prove-baselines-and-sizes.md: the file-cap growth of the landings since the last bank - GR #2361 slices 1-2 (domainpool, worktreepool ops, migrations), GR #1579 slices (movement and the verification build-out), GR #2203 (ciprove), GR #2420 and the signal build-out's suite growth between - standing unbanked on main and charged to the first enforcing-surface change that met it.",
+        "issue": "#2271"
+      },
+      {
+        "from": 13395,
+        "to": 16244,
+        "reason": "GR #2446: the staleness cure's derived-checks landing grows domainwrite/github_pulls.py, and the signal component with it",
+        "issue": "#2446"
+      },
+      {
+        "from": 16244,
+        "to": 18811,
+        "reason": "GR #2535 legs A and C: the verdict lag cure at the serve and the landing conditions \u2014 the change's own growth, in the files the change itself grew",
+        "issue": "#2535"
+      },
+      {
+        "from": 18811,
+        "to": 20186,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}
