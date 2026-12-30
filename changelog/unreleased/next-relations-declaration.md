@@ -1,0 +1,5 @@
+bump: patch
+ship: no
+kind: changed
+
+The surface-relations design gains the modes' communication topology (issue #2795, landed through the declaration lane of issue #2749). The Author's declaration of 2026-12-29 stands at the head of the relations passage in `design/signal-surface-instances.md`, and the piece now states as law what each mode does to the traffic between paired surfaces: in co-orchestrator mode the surfaces basically merge into one coordinated surface — desks communicate directly, work for one side goes through its orchestrator with direct desk-to-desk work standing when needed, and the pair reads as one surface; in pseudo-desk mode the surface's only contact point is the surface root, the primary itself; in standalone, no direct messages between surfaces unless a pairing stands in one of the two modes. The conformance read of the landed routing against the declaration stands on issue #2795's record, its nonconformities filed as issues #2845, #2846 and #2847; no machinery changes in this landing.
