@@ -6,6 +6,41 @@ from .claimedmap import _claimed_size_map, _merge_base_ref
 from .claim import _dupe_claim_problems
 from .componentcovered import _component_rise_covered
 from .baseline import _prior_baseline_entries
+
+
+def _standing_history(
+    root: Path, rel: str
+) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict]] | None:
+    """({path: record}, {dupe: record}, {component: record})
+    | None — the raise history standing in the tree for
+    each entry, in _prior_baseline_entries' shapes: every
+    record that states the entry — the chain's records
+    and the standing claims alike — gathered as one
+    {"raises": [...]} record per entry. The scoped claim
+    judgement reads it beside the claimed form (issue
+    #2840): a banking landing ahead of a change stands on
+    the base as claims of its own until a landing act
+    chains them, and a record absent from the change's
+    claim but standing in the bank's is the base's own
+    movement, not a removal the change made. None where
+    no records stand (the file form: the claimed form is
+    the entry's only statement) or the records' own
+    grammar refuses — the refusal is the judgement's own
+    read elsewhere, in its words."""
+    history, problem = baselinerecords.fold_baseline_history(root, rel)
+    if problem or history is None:
+        return None
+    sizes: dict[str, dict] = {}
+    dupes: dict[str, dict] = {}
+    components: dict[str, dict] = {}
+    for (kind, name), record in history.items():
+        if kind == "path":
+            sizes[name] = record
+        elif kind == "dupe":
+            dupes[name] = record
+        elif kind == "component":
+            components[name] = record
+    return sizes, dupes, components
 from .baselinecap import _recorded_paths
 from .baselineform import _recorded_size
 
@@ -61,7 +96,22 @@ def change_baseline(
     derivation's rule (_component_rise_covered, #1286).
     Unmeasured or memberless, no claim is excused:
     coverage is a claim the judgement states only on
-    evidence, as in the derivation."""
+    evidence, as in the derivation.
+
+    The same evidence judges the verdict's own rise
+    (issue #2840): a component claim states an absolute
+    total written against the chain as it stood at its
+    writing, and a banking landing ahead of the change
+    re-chains the baseline under it, so the merged tree's
+    measured total composes the bank's growth with the
+    change's. Where the standing claims' records cover
+    the rise from the component's judged total to its
+    measured total, the component stands at the measured
+    total in the judged map — the claim read against the
+    chain as it will stand at the change's landing, whose
+    derivation judges the same composition by the same
+    rule. A rise any part uncovered charges as it does
+    today."""
     base, problem = _baseline_records_at_ref(root, rel, ref, dupes=dupes)
     if problem:
         return "", None, None, None, [], problem
@@ -145,8 +195,13 @@ def change_baseline(
             ],
             "",
         )
+    history = _standing_history(root, rel)
+    history_sizes = history[0] if history is not None else None
+    history_dupes = history[1] if history is not None else None
+    history_components = history[2] if history is not None else None
     sizes, problems = _claimed_size_map(
-        rel, ref, base_sizes, claim_sizes, anchor_sizes
+        rel, ref, base_sizes, claim_sizes, anchor_sizes,
+        chain_records=history_sizes,
     )
     if components:
         component_coverage = None
@@ -186,7 +241,28 @@ def change_baseline(
             claim_components,
             anchor_components,
             rise_covered=component_coverage,
+            chain_records=history_components,
         )
+        if component_coverage is not None:
+            # The verdict rise itself (issue #2840), under
+            # the coverage rule above: the rise from each
+            # component's judged total to its measured
+            # total, covered by the standing claims'
+            # records, stands at the measured total.
+            for name in sorted(component_map):
+                members = component_members.get(name)
+                if not members:
+                    continue
+                total = sum(measured.get(path, 0) for path in members)
+                if total > component_map[name] and _component_rise_covered(
+                    coverage_claims,
+                    name,
+                    component_map[name],
+                    total,
+                    measured,
+                    members,
+                ):
+                    component_map[name] = total
         problems += component_problems
     else:
         # The caller judges no component tier (script-cap):
@@ -215,9 +291,19 @@ def change_baseline(
                 (anchor_dupes or {}).get(name)
                 if anchor_dupes is not None
                 else None,
+                chain_record=(history_dupes or {}).get(name),
             )
             if claim_problems:
                 problems += claim_problems
+            elif anchor_dupes is not None:
+                # The composed standing form (issue #2840):
+                # the base's own banked paths stand recorded
+                # beside the claim's — the merged tree
+                # carries both movements, and the change is
+                # taxed for its own paths alone.
+                dupe_map[name] = sorted(
+                    set(cur_paths) | set(base_paths or [])
+                )
             else:
                 dupe_map[name] = cur_paths
     return "anchored", sizes, dupe_map, component_map, problems, ""

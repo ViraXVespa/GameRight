@@ -15,6 +15,8 @@ def _dupe_claim_problems(
     base_record: dict,
     cur_record: dict,
     anchor_record: dict | None = None,
+    *,
+    chain_record: dict | None = None,
 ) -> list[str]:
     """The base check's verdict on one dupe entry's claim (see
     _entry_base_problems, whose rules these are, for paths):
@@ -29,7 +31,14 @@ def _dupe_claim_problems(
     applies in path form: the append-only leg judges the claim
     against the merge base's records, and the chain may start
     at any waypoint path-set the entry's standing records
-    name, provided it chains continuously to the claim."""
+    name, provided it chains continuously to the claim. The
+    merge-up's own records stand in the append-only leg
+    beside the claim's, as in the size rule (issue #2840):
+    a record standing in the tree's records for the entry
+    (chain_record — the entry's standing history, across
+    its chained records and its standing claims alike)
+    was banked after the claim was written, not removed
+    by the change."""
     problems: list[str] = []
     base_raises = _raises_of(base_record)
     cur_raises = _raises_of(cur_record)
@@ -42,7 +51,10 @@ def _dupe_claim_problems(
     base_count = Counter(_canon(r) for r in base_raises)
     cur_count = Counter(_canon(r) for r in cur_raises)
     removed_count = (
-        Counter(_canon(r) for r in anchor_raises)
+        (
+            Counter(_canon(r) for r in anchor_raises)
+            - Counter(_canon(r) for r in _raises_of(chain_record or {}))
+        )
         if scoped
         else base_count
     )

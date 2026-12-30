@@ -16,6 +16,7 @@ def _claimed_entry_problems(
     anchor_record: dict,
     *,
     rise_covered: bool = False,
+    chain_record: dict | None = None,
 ) -> list[str]:
     """The change judgement's scoped verdict on one size
     entry's claim (issue #1243): _entry_base_problems' rules
@@ -25,7 +26,22 @@ def _claimed_entry_problems(
     record the base gained after the merge base is the
     landing's, not the claim's, while a record that stood at
     the merge base and is missing from the claim remains the
-    pardon problem. The chain leg accepts a chain that starts
+    pardon problem. The merge-up's own records stand in that
+    leg beside the claim's (issue #2840): where the change
+    has merged the ref up, the merge base stands past the
+    claim's writing, and a record the base banked between
+    the writing and the merge-up stands in the tree's
+    records for the entry (chain_record — the entry's
+    standing history, gathered across its chained records
+    and its standing claims alike: a banking landing's
+    claims stand on the base unchained until a landing act
+    chains them, and their raises are standing history
+    exactly as the chain's are) though the claim's snapshot
+    predates it; removed by nobody, it is not the claim's
+    to carry. A record standing in neither the claim nor
+    the entry's standing history was removed or restated
+    away by the change, and the refusal stands. The chain
+    leg accepts a chain that starts
     at any waypoint of the entry's own recorded history — the
     value at the ref, the value at the merge base, or any
     from/to the standing records name — provided the claim's
@@ -50,7 +66,10 @@ def _claimed_entry_problems(
             by_canon.setdefault(_canon(record), record)
     anchor_count = Counter(_canon(r) for r in anchor_raises)
     cur_count = Counter(_canon(r) for r in cur_raises)
-    for canon in (anchor_count - cur_count).elements():
+    chain_count = Counter(
+        _canon(r) for r in _raises_of(chain_record or {})
+    )
+    for canon in (anchor_count - cur_count - chain_count).elements():
         record = by_canon.get(canon) or {}
         problems.append(
             f"{rel}: the raise record ({path} "
