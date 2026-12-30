@@ -2,6 +2,9 @@
 in with its credential method, and generate its verifier."""
 from __future__ import annotations
 
+import json
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from gameright.core import surfacecredential as cred
@@ -9,6 +12,49 @@ from gameright.core import surfacecredential as cred
 from ..domainschema.tables_surfaces import SURFACE_ROWS
 from . import oidc
 from .registry import APP_NAME, SECRET_FILENAME
+
+
+def declare_at_serve(path: Path, config: dict, *, type_name: str,
+                     mode: str, primary: str, display_name: str = "",
+                     opener=None) -> dict:
+    """Present this surface's self-declaration to the
+    serve (GR #2795): the declaration act a helper
+    instance makes on its own person's word, over the
+    signed route the standing reads travel. The body
+    names the type it stands as, the mode it works in,
+    and the primary it works for; the presentation in
+    the headers is the sign-in this setup just made —
+    the declaration is made under it, and the serve
+    enrols the instance over the row the declaration
+    writes, in the same act. A refusal comes back in
+    the serve's own plain words and is carried to the
+    surface unchanged: nothing stands declared where
+    the serve refused."""
+    token = cred.credential(path, config, opener=opener)
+    verifier = (cred.verifier(path)
+                if config["credential"] == "github-device" else "")
+    signed = cred.headers(config, token, verifier)
+    body = json.dumps({
+        "type": type_name, "mode": mode, "primary": primary,
+        "display_name": display_name,
+    }).encode("utf-8")
+    request = urllib.request.Request(
+        config["serve_url"].rstrip("/") + "/surfaces/declare",
+        data=body, method="POST",
+        headers={**signed, "Content-Type": "application/json"})
+    open_url = opener or urllib.request.urlopen
+    try:
+        with open_url(request) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        try:
+            words = json.loads(
+                exc.read().decode("utf-8")).get("error", "")
+        except (ValueError, UnicodeDecodeError):
+            words = ""
+        raise RuntimeError(
+            words or f"the serve refused the declaration ({exc.code})"
+        ) from exc
 
 
 def known_surfaces() -> list[str]:
