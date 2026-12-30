@@ -1,4 +1,4 @@
-"""The signaling demo suite (its notes stand in tests/signalingdemonotes_a.py and tests/signalingdemonotes_b.py)."""
+"""The signaling demo suite: the owner's door."""
 from __future__ import annotations
 
 from signalingdemokit import SignalingPageFixture
