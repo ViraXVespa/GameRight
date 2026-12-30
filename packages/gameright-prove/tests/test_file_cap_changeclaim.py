@@ -18,7 +18,12 @@ class FileCapChangeBaseTests(FileCapChangeBaseTestsBase):
         found = file_cap(self.root, change_base="HEAD")
         self.assertEqual(found.status, "PASS", found.lines)
         sized(self.root, "src/big.py", 180)
+        # Issue #2841: growth beyond the introduced record is
+        # measurement in the change form, as against any
+        # anchor; the bare form keeps the chain's verdict.
         found = file_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        found = file_cap(self.root)
         self.assertEqual(found.status, "FAIL", found.lines)
 
     def test_change_base_refusals(self):
@@ -39,7 +44,7 @@ class FileCapChangeBaseTests(FileCapChangeBaseTestsBase):
             found.fields.get("error"), "change-baseline-unreadable"
         )
 
-    def test_dupe_growth_needs_its_own_claim(self):
+    def test_dupe_growth_without_a_claim_is_measurement(self):
         write(
             self.root,
             "design/routes.yaml",
@@ -57,8 +62,18 @@ class FileCapChangeBaseTests(FileCapChangeBaseTestsBase):
         )
         self._commit_all("a recorded dupe")
         sized(self.root, "src/other/dup.py", 50)
+        # Issue #2841: the dupe's growth without a claim is
+        # measurement in the change form — its DUPE-GREW line
+        # stands, the head stands green; a claim covering it
+        # stands as it always has (below).
         found = file_cap(self.root, change_base="HEAD")
-        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertTrue(
+            any(
+                line.startswith("DUPE-GREW") for line in found.lines
+            ),
+            found.lines,
+        )
         self._write_baseline(
             [
                 {
@@ -89,9 +104,12 @@ class FileCapChangeBaseTests(FileCapChangeBaseTestsBase):
     def test_umbrella_passes_the_change_base_through(self):
         self._base_with_debt()
         sized(self.root, "src/big.py", 180)
+        # Issue #2841: the growth the umbrella's change form
+        # judges is measurement — the check reads PASS through
+        # the umbrella as it does standalone.
         found = prove_diff(self.root, timeout=60, change_base="HEAD")
         self.assertTrue(
-            any("check file-cap: FAIL" in line for line in found.lines),
+            any("check file-cap: PASS" in line for line in found.lines),
             found.lines,
         )
         sized(self.root, "src/big.py", 50)

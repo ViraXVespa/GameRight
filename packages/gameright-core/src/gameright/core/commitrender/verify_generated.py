@@ -71,7 +71,15 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     words — except the baselines derivation under a
     stood-down gate (issue #1943), whose render form
     reports the growth as a measurement and stands the
-    surface as committed. The roadmap's render takes the live board, an
+    surface as committed, and except the same derivation
+    in this read's scoped (change) form (issue #2841):
+    a refusal on the raise alone — every refused member's
+    named species the raise, no member defect, unjudged
+    or unverified — is adjudicated as measurement, the
+    growth reported in the read's lines and the surface
+    standing as committed, because banking is the weekly
+    consolidation act's and a change read is not a
+    landing. The roadmap's render takes the live board, an
     input outside the tree: standing behind the board
     this read rendered against is a regeneration note,
     never a failure — ``doc roadmap check``'s standing

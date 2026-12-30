@@ -80,7 +80,8 @@ def script_cap_fn():
 
 
 def docs_judge(
-    root: Path, *, save: bool = False, allowance=None, landing_with=None
+    root: Path, *, save: bool = False, allowance=None, landing_with=None,
+    whole_tree_save: bool = False,
 ) -> Found:
     """docs-size the way its own command runs it, judging or
     saving under the tree's declared tiers."""
@@ -118,6 +119,7 @@ def docs_judge(
             save_baseline=DOCS_BASELINE,
             allow_raise=allowance,
             landing_with=landing_with,
+            whole_tree_save=whole_tree_save,
         )
     return docs_size(
         root,
@@ -152,23 +154,33 @@ def save(check: str, root: Path, allowance, landing_with=None) -> Found:
     --save-baseline path — the only write route there is.
     With landing_with naming a merge's incoming ref the save
     is the check's landing derivation (issue #735): the same
-    route, its derivation form."""
+    route, its derivation form. Without one, this route is
+    the baselines report's own save — the weekly
+    consolidation act's chartered invocation — and carries
+    the whole-tree form (issue #2841): a save from a
+    change's own tree, through the check's standalone
+    command, scopes to the claims standing in that change
+    and never reaches this flag."""
+    whole_tree = landing_with is None
     if check == "file-cap":
         return file_cap(
             root,
             save_baseline=FILE_CAP_BASELINE,
             allow_raise=allowance,
             landing_with=landing_with,
+            whole_tree_save=whole_tree,
         )
     if check == "docs-size":
         return docs_judge(
-            root, save=True, allowance=allowance, landing_with=landing_with
+            root, save=True, allowance=allowance, landing_with=landing_with,
+            whole_tree_save=whole_tree,
         )
     return script_cap_fn()(
         root,
         save_baseline=SCRIPT_CAP_BASELINE,
         allow_raise=allowance,
         landing_with=landing_with,
+        whole_tree_save=whole_tree,
     )
 
 

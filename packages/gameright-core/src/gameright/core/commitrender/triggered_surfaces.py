@@ -37,6 +37,51 @@ def _triggered_surfaces(
     return triggered
 
 
+def _baselines_measured(output: str) -> list[str] | None:
+    """The baselines render's growth, read as measurement —
+    or None when the render's failure is not the raise alone.
+
+    The render's RESULT line carries the report's fields
+    (the contract's served form, issue #2841): the
+    adjudication stands when at least one member stands
+    refused, every refused member's named refusal species
+    is the raise alone (``baseline-raise-refused``), and no
+    member stands defect, unjudged or unverified. The lines
+    returned are the render's own record of the growth, its
+    population rows held back — the issue #1943 filter — as
+    the read's measurement record."""
+    fields: dict[str, str] = {}
+    for line in output.splitlines():
+        if line.startswith("RESULT "):
+            for token in line.split()[2:]:
+                name, sep, value = token.partition("=")
+                if sep:
+                    fields[name] = value
+    if not fields:
+        return None
+    if fields.get("defect") != "0" or fields.get("unjudged") != "0":
+        return None
+    if any(value == "unverified" for value in fields.values()):
+        return None
+    refusals = {
+        name[: -len("_refusal")]: value
+        for name, value in fields.items()
+        if name.endswith("_refusal")
+    }
+    if not refusals:
+        return None
+    if any(value != "baseline-raise-refused" for value in refusals.values()):
+        return None
+    if any(fields.get(member) != "refused" for member in refusals):
+        return None
+    return [
+        line
+        for line in output.splitlines()
+        if line.strip()
+        and not line.startswith(("RESULT ", "OVER\t", "BAND\t", "DUPE\t"))
+    ]
+
+
 def _verify_declared(top, declared, board_snapshot, board_dir, report, stale, changed):
     try:
         for key, surface in declared.items():
@@ -81,6 +126,33 @@ def _verify_declared(top, declared, board_snapshot, board_dir, report, stale, ch
                 tail = [
                     line for line in failed_output.splitlines() if line.strip()
                 ]
+                if key == "baselines" and changed is not None:
+                    # The change read's adjudication (issue
+                    # #2841, GR #2675's design): a baselines
+                    # render that refuses on the raise alone
+                    # has done the save act's designed job in
+                    # the wrong room — banking is the weekly
+                    # consolidation act's, and a change read is
+                    # not a landing. The growth stands in the
+                    # read as measurement and the surface as
+                    # committed; a refusal on any other species
+                    # fails the read below, in its own words.
+                    measured = _baselines_measured(failed_output)
+                    if measured is not None:
+                        report.append(
+                            "measured: the baselines surface — "
+                            "its derivation refused the growth "
+                            "below as a raise without its pair. "
+                            "On a change read the growth is "
+                            "measurement for the weekly "
+                            "consolidation act, which writes "
+                            "the claims; the surface stands as "
+                            "committed, and nothing was written "
+                            "to the judged tree. The render's "
+                            "record of the growth:"
+                        )
+                        report += [f"  {line}" for line in measured]
+                        continue
                 if key == "roadmap":
                     report.append(
                         "unverified: the roadmap render did not "

@@ -164,6 +164,17 @@ def baselines_report(
             check, root, pair, landing_with=landing_with
         )
         if result.status != "PASS":
+            refusal = result.fields.get("error")
+            if refusal:
+                # The refusal's species, named in the fields
+                # (issue #2841): a reading consumer — the
+                # generated-surfaces verify read in its
+                # change form — adjudicates the baselines
+                # surface on it, telling the raise alone from
+                # a defect. The save act's own verdict stands
+                # exactly as it stood; only the record gains
+                # the name.
+                fields[f"{key}_refusal"] = refusal
             if (
                 render
                 and check in gate_offs

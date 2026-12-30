@@ -216,3 +216,34 @@ class RenderFormTests(LandingModeTestsBase):
               "reason": "the gale growth earned its size",
               "issue": "#663"}],
         )
+
+class RenderRefusalSpeciesTests(LandingModeTestsBase):
+    """Issue #2841: a render-form refusal names its species
+    in the report's fields — the save's own error name — so
+    the generated-surfaces verify read can adjudicate the
+    raise alone as measurement in its change form. The
+    refusal itself stands whole: the report still fails,
+    and nothing is written."""
+
+    def test_a_raise_refusal_names_its_species_in_the_fields(self):
+        sized(self.root, "src/big.py", 150)
+        saved = file_cap(self.root, save_baseline=CAP)
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self._commit_all("base: big.py banked at 150")
+        self._git("checkout", "-b", "branch-c")
+        sized(self.root, "src/big.py", 260)
+        self._commit_all("branch C: big.py grows, unbanked")
+        self._git("checkout", "main")
+        self._git(
+            "merge", "--no-commit", "--no-ff", "branch-c", check=False
+        )
+        refused = baselines_report(
+            self.root, save=True, landing_with="MERGE_HEAD", render=True
+        )
+        self.assertEqual(refused.status, "FAIL", refused.lines)
+        self.assertEqual(refused.fields["file_cap"], "refused")
+        self.assertEqual(
+            refused.fields.get("file_cap_refusal"),
+            "baseline-raise-refused",
+        )
+        self.assertEqual(self._records(CAP)["src/big.py"]["bytes"], 150)

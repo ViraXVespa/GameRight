@@ -45,7 +45,9 @@ def change_baseline(
     with no baseline judges today). problems are the claim
     problems (an upward claim its records do not cover; a
     baseline deleted under a standing base) — the judgement
-    fails on them beside its own new and grown debt. problem
+    fails on them alone: in the change form the movement is
+    measurement, never the head's failure (issue #2841).
+    problem
     is the hard failure: the ref cannot be read, or the
     baseline standing at it cannot be parsed — the caller
     refuses the run on it, in its words.
