@@ -241,6 +241,8 @@ const DESK_TABLE = [
   [/orchestrator|main/i, "Orchestrator", 45, 72, 46, "circle"],
   [/depthdriver|\bhq\b/i, "DepthDriver", 18, 82, 46, "square"],
   [/gameright/i, "GameRight", 152, 52, 40, "square"],
+  [/whatdwellsbelow-demo|wdb-demo/i, "WhatDwellsBelow-demo",
+    272, 45, 62, "square"],
   [/whatdwellsbelow|wdb/i, "WhatDwellsBelow", 252, 45, 62, "square"],
   [/market/i, "Marketing", 332, 52, 52, "square"],
   [/critic/i, "The Critic", 210, 62, 48, "square"],
@@ -3921,7 +3923,7 @@ function deskHasWork(d, ownItems) {
 function nodeQuiet(n) {
   if (!n) return false;
   if (n.forceQuiet) return true;
-  if (n.kind === "desk") {
+  if (n.kind === "desk" || n.kind === "band") {
     if (deskHasWork(n.desk, n.deskItems)) return false;
     const last = n.desk && n.desk.last;
     if (!last) return true;
@@ -4193,8 +4195,35 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     }
     root.openItems = rootItems.filter(itemOpen);
     if (mainDesk) {
-      for (const n of (standingNodes.get(mainDesk) || [])) {
-        if (!convened.has(n.id)) root.children.push(n);
+      const bandNodes = (standingNodes.get(mainDesk) || [])
+        .filter(n => !convened.has(n.id));
+      if (mainDesk.band && bandNodes.length) {
+        // The root's band as a drawn place (GR #2767):
+        // where the record marks the main desk as its
+        // band — the domain life's desk-less rows, keyed
+        // under the Orchestrator's name by the adapter —
+        // the band stands as a place of its own in the
+        // dealing: a head in the house-place form,
+        // labelled with its place phrase, its workers
+        // stacked beneath it as a desk's stand beneath
+        // their desk, their links running to the head.
+        // The unmarked main desk — the journal lives'
+        // own desk — keeps the standing form below: its
+        // workers at the root itself. The head carries
+        // no face lines and no desk items: the root's
+        // face keeps the main desk's unheld work (§6.3)
+        // in every life, and the band's face is its
+        // members, a tap away in its flyout. The head
+        // stands when a member stands; an empty band
+        // stands nowhere.
+        const bn = { id: "band", kind: "band",
+          label: "At the root", desk: mainDesk,
+          deskItems: [], openItems: [],
+          children: bandNodes };
+        byId.set(bn.id, bn);
+        root.children.push(bn);
+      } else {
+        for (const n of bandNodes) root.children.push(n);
       }
     }
   }
@@ -5019,7 +5048,8 @@ function layoutTree(root) {
 function chainDrop(p, c) {
   let drop;
   if (p.kind === "root") drop = ROOT_DROP;
-  else if (p.kind === "desk" || p.kind === "formation") {
+  else if (p.kind === "desk" || p.kind === "formation" ||
+      p.kind === "band") {
     drop = DESK_DROP;
   }
   // The lane's head drops to its first point by the
@@ -5069,7 +5099,7 @@ function doorLabelHalf(n) {
 }
 function leftExt(n) {
   if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     return deskHalf(n);
   }
   // A trigger point's label, measured on the rendered
@@ -5092,7 +5122,8 @@ function leftExt(n) {
   return 21;
 }
 function rightExt(n) {
-  if (n.kind === "desk" || n.kind === "formation") {
+  if (n.kind === "desk" || n.kind === "formation" ||
+      n.kind === "band") {
     return deskHalf(n);
   }
   if (n.kind === "root") {
@@ -5125,7 +5156,7 @@ function deskHalf(n) {
 }
 function bottomExt(n) {
   if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     // The lane's head (GR #1344) carries no face lines:
     // its extent is the bare head's — square and name.
     const open = n.kind === "formation"
@@ -5173,13 +5204,14 @@ function bottomExt(n) {
 // is stated in detailFor's order, never a node's place:
 // degradation draws less, it never re-lays out.
 const FIT_AREA_MIN = 240, FIT_FLOOR = 0.3;
-// The vertical fill's cap (#1234): the layout's drops
-// stretch by at most this much to take the area's
-// height. Past it the composition's own measures — drops
-// sized for the labels standing in them — would sprawl
-// past recognition; the cap is the fill's stated limit,
-// and a tree that reaches it has still grown threefold
-// into the room it was given.
+// The vertical fill's cap (#1234): the blocks' spread
+// grows by at most this much to take the area's
+// height. Past it the dealing's own measures — the
+// rows and their gaps, sized for the places standing
+// in them — would sprawl past recognition; the cap
+// is the fill's stated limit, and a tree that reaches
+// it has still grown threefold into the room it was
+// given.
 const FILL_CAP = 3;
 let treeFit = { s: 1, tx: 0, ty: 0 };
 let fitDetail = { deskItems: true, gpuSecondLine: true, tagChars: 22,
@@ -5201,18 +5233,36 @@ function computeFit(w, h, aw, ah) {
 // tree whenever the width bound the scale). The scene's
 // layout is derived against the whole of its area: when
 // the fit's scale — the width's ratio, where it binds —
-// leaves the area's height standing unused, the layout's
-// drops stretch by the one factor that takes the height
-// whole, capped at FILL_CAP. The stretch is a function
-// of the laid-out tree and the area alone: a node's
-// column, its band, and its order never change — only
-// the air between the rows breathes — so position
+// leaves the area's height standing unused, the height
+// is taken by the tree's shape, capped at FILL_CAP
+// (GR #2767, restating the fill's first form, which
+// stretched the layout's drops: a parent's pitch to
+// its child is the composition's own measure — a desk
+// and its workers, a head and its band — and the
+// stretched drop dealt children far from their parents
+// over a wide shallow tree and left the field's
+// middle empty). What grows by the fill factor is
+// each block's distance from the top: the blocks the
+// dealing stands — a desk's place, the band, a
+// convening, the lane, a chain, each a block of the
+// root's children, a run of worker children (the
+// journal lives' root band, the main desk's workers
+// standing at the root) one block together, as the
+// chain the layout feeds them in is one path — keep
+// their insides whole, every drop inside a block
+// standing as the layout dealt it, and the places
+// spread over the area's height between them. The
+// spread is a function of the laid-out tree and the
+// area alone: a node's column, its band, its place
+// inside its block, and its order never change — only
+// the air between the places breathes — so position
 // stability stands as it stood under the fit, and the
-// shapes at the places are the layout's own, undistorted
-// (the stretch moves places; it never scales a drawing).
-// A tree already taller than its area keeps its layout
-// whole: the fit's scale and the reader's navigation
-// (#1239) are its room.
+// shapes at the places are the layout's own,
+// undistorted (the spread moves places; it never
+// scales a drawing, and it never pulls a child from
+// its parent). A tree already taller than its area
+// keeps its layout whole: the fit's scale and the
+// reader's navigation (#1239) are its room.
 function fillVertical(root, laid, area) {
   if (!laid.width || !laid.height || !area.w || !area.h) {
     return laid.height;
@@ -5225,14 +5275,41 @@ function fillVertical(root, laid, area) {
   const fill = Math.min(FILL_CAP,
     (area.h / s0) / laid.height);
   if (fill <= 1) return laid.height;
-  let bottom = 0;
-  (function stretch(n) {
-    n.y = TOP_PAD + (n.y - TOP_PAD) * fill;
-    if (!n.placeholder) {
-      bottom = Math.max(bottom, n.y + bottomExt(n));
+  // The blocks, in the data tree's own terms: each of
+  // the root's children heads a block, and a run of
+  // worker children is one block together (above).
+  const blocks = [];
+  let run = null;
+  for (const c of root.children) {
+    if (c.kind === "worker") {
+      if (!run) { run = []; blocks.push(run); }
+      run.push(c);
+    } else {
+      run = null;
+      blocks.push([c]);
     }
-    for (const c of n.children) stretch(c);
-  })(root);
+  }
+  let bottom = root.y + bottomExt(root);
+  for (const block of blocks) {
+    let top = Infinity;
+    for (const head of block) {
+      (function scan(n) {
+        if (!n.placeholder && n.y < top) top = n.y;
+        for (const c of n.children) scan(c);
+      })(head);
+    }
+    if (!isFinite(top)) continue;
+    const shift = (top - TOP_PAD) * (fill - 1);
+    for (const head of block) {
+      (function move(n) {
+        n.y += shift;
+        if (!n.placeholder) {
+          bottom = Math.max(bottom, n.y + bottomExt(n));
+        }
+        for (const c of n.children) move(c);
+      })(head);
+    }
+  }
   return bottom + 8;
 }
 // What thins as the view's scale shrinks, in order (the
@@ -5518,6 +5595,17 @@ function nodeGroup(n) {
     shape = svgEl("rect", { "class": "shape",
       x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
       fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
+  } else if (n.kind === "band") {
+    // The root band's head (GR #2767): the house-place
+    // form, as a convening stands — a desk-sized square
+    // in the Orchestrator's treatment, dark and
+    // light-edged, no desk's colour in it: the place is
+    // the root's own, and its members keep the root's
+    // gold beneath it, which is how the band reads as
+    // standing at the root and not as a seventh desk.
+    shape = svgEl("rect", { "class": "shape",
+      x: n.x - 14, y: n.y - 14, width: 28, height: 28, rx: 4,
+      fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
   } else if (n.kind === "gpu") {
     // The lane's head takes the place-head form (GR
     // #1344): a square in its own colour, desk-sized —
@@ -5765,7 +5853,7 @@ function nodeGroup(n) {
       g.appendChild(rt);
     }
   } else if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu") {
     // A desk's name stands centred under its square — the
     // columns form gives a desk one slot of width, and a
     // side label would run into the next column. A
@@ -5773,7 +5861,10 @@ function nodeGroup(n) {
     // stands in the same place (GR #1350). The lane's
     // head stands in the same form (GR #1344): its name
     // centred beneath its square, and no face lines — the
-    // lane's work stands as its points, below.
+    // lane's work stands as its points, below. The band's
+    // head stands in the same form (GR #2767): its place
+    // phrase centred beneath its square, and no face
+    // lines — the band's face is its members, below it.
     const t = svgEl("text", { "class": "tlabel deskname",
       x: n.x, y: n.y + 30 });
     t.textContent = n.label;
@@ -6682,6 +6773,8 @@ function showPanel(n, now) {
     ? workerPanelBody(n, now)
     : n.kind === "formation"
       ? formationPanelBody(n, now)
+      : n.kind === "band"
+        ? bandPanelBody(n, now)
       : n.kind.indexOf("gpu") === 0
         ? gpuPanelBody(n, now)
         : n.kind.indexOf("trigger") === 0
@@ -6906,6 +6999,55 @@ function formationPanelBody(n, now) {
     list.appendChild(li);
   }
   box.appendChild(list);
+  return box;
+}
+// The root band's flyout (GR #2767): what the place
+// is, stated in plain words, and its members standing
+// in it with their own faces — the same facts the
+// graph draws, one tap away as every node's detail
+// stands. The band is not a desk: no desk's work
+// accounting stands on its face, only the standing
+// of the workers the record gives no desk.
+function bandPanelBody(n, now) {
+  const box = el("div");
+  box.appendChild(el("p", "counts",
+    "A place at the root — workers standing whose " +
+    "rows name no desk. The record gives them no desk " +
+    "to hang on, so they stand here, at the " +
+    "Orchestrator's place, in their own names."));
+  const d = n.desk;
+  const os = deskOpenState(d || { workers: [] }, []);
+  const openWorkers = d ? d.workers.filter(w => w.open) : [];
+  box.appendChild(el("p", "counts",
+    openWorkers.length +
+    (openWorkers.length === 1 ? " worker" : " workers") +
+    " standing at the root" +
+    (os.mv ? " · " + os.mv + " moving" : "") +
+    (os.wt ? " · " + os.wt + " waiting" : "") +
+    (os.bk ? " · " + os.bk + " blocked" : "") +
+    (d && d.last ? " · last movement " + ago(d.last, now) : "")));
+  const list = el("ul");
+  for (const w of openWorkers) {
+    const li = el("li");
+    const face = workerFace(w);
+    li.appendChild(document.createTextNode(face.name + " — "));
+    if (face.item) {
+      li.appendChild(itemLine(face.item));
+    } else if (face.activity) {
+      li.appendChild(document.createTextNode(face.activity));
+    } else {
+      li.appendChild(document.createTextNode("nothing in hand"));
+    }
+    const past = linePastLabel(face.name, face.line);
+    if (past) li.appendChild(el("span", "vline", past));
+    list.appendChild(li);
+  }
+  if (list.children.length) {
+    box.appendChild(list);
+  } else {
+    box.appendChild(el("p", "counts",
+      "Nothing standing here right now."));
+  }
   return box;
 }
 function workerPanelBody(n, now) {
@@ -7578,7 +7720,7 @@ function stateToFold(record) {
   for (const name of Object.keys(record.desks || {})) {
     const r = record.desks[name];
     const d = { name: r.name, style: r.style, workers: [],
-      last: r.last };
+      last: r.last, band: !!r.band };
     d.workers = (r.workers || []).map(k => workers.get(k))
       .filter(Boolean);
     desks.set(name, d);
@@ -8256,6 +8398,18 @@ function domainToRecord(state, data) {
       continue;
     }
     deskOf(it.desk);
+  }
+  // The band's mark (GR #2767): the desk the adapter
+  // keys desk-less rows under is the root's band, not
+  // a desk — the tree builder stands it as a drawn
+  // place of its own, a head the band's workers hang
+  // on, where the unmarked form dissolves it into the
+  // root. The mark stands only where the layer
+  // carries the kind field: without the declared set
+  // there is no band distinction to state, and a desk
+  // the record names stands as it names it.
+  if (kindFieldCarried && desks["Orchestrator"]) {
+    desks["Orchestrator"].band = true;
   }
   // The shades, dealt as the fold deals them (the
   // feed fold's closing act, per desk in the
