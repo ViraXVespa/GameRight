@@ -325,17 +325,24 @@ def read_divergent_relations(db, repo: str,
 
 
 #: The landing leg's per-run bound (GR #2869): the
-#: landings one catch-up attempts, oldest first. The
+#: landings one catch-up attempts, newest first. The
 #: leg's first live cycle measured the era's backlog
 #: at 216 entry-less landings — two platform reads
 #: each — and the runner's 480-second bound killed
 #: the cycle before anything landed: a leg that
 #: cannot finish inside the cadence's budget lands
 #: nothing at all. The bound is that budget made
-#: explicit in the leg's own form: each run drains
-#: the oldest slice, the reconciliation states the
-#: deferred by number, and successive cycles clear
-#: the backlog while the steady-state inflow — a few
+#: explicit in the leg's own form. The slice's order
+#: is the leg's purpose stated as an order: a
+#: landing's link is written when it lands, so the
+#: newest landings are attempted first — the first
+#: bounded cycle priced the oldest-first form, whose
+#: slice stood 37-for-40 unnamed (the era's early
+#: population names no card in any read form, and
+#: staying entry-less it would have held the slice's
+#: front forever, the batch landings behind it never
+#: reached). The deferred stand by number in every
+#: reconciliation; the steady-state inflow — a few
 #: merges an interval — stands far under the bound.
 LANDINGS_PER_RUN = 40
 
@@ -357,13 +364,14 @@ def read_entryless_landings(db, repo: str, *,
     has not opened and the leg asks nothing. Read off
     the tables, as every leg's eligibility is.
 
-    The run's slice is the oldest ``limit`` of the
+    The run's slice is the newest ``limit`` of the
     set, in merge order (``LANDINGS_PER_RUN`` where
     no limit is named): the era's whole backlog is
     stated in ``eligible_total``, and the numbers
     beyond the slice are the leg's deferred — the
-    reconciliation names them, and the next cycles'
-    slices reach them in the same order."""
+    reconciliation names them by number, every run,
+    so a deferred landing's standing is never a
+    silent one."""
     if limit is None:
         limit = LANDINGS_PER_RUN
     owner, _, name = repo.partition("/")
@@ -385,7 +393,7 @@ def read_entryless_landings(db, repo: str, *,
         " AND p.merged_at >= %s"
         " AND NOT EXISTS (SELECT 1 FROM issue_verifications v"
         " WHERE v.pull_request_id = p.id)"
-        " ORDER BY p.merged_at, p.number",
+        " ORDER BY p.merged_at DESC, p.number DESC",
         (repo_id, era[0])).fetchall()
     numbers = [int(row[0]) for row in rows]
     return {"era_open": True,
