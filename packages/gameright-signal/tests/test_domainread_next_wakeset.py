@@ -33,11 +33,11 @@ class DomainReadPostgres_part20:
         return row[0]
 
     def test_the_wake_set_read_answers_one_desks_open_rows(self):
-        # The kind-only routes state the consumers
-        # these specimens read against: an outside
-        # opening routes to the Author's surface (the
-        # repositories' owner), a retired class to
-        # `record` (wake_route_kinds, GR #2468).
+        # The routing's kind-only branches state the
+        # consumers these specimens read against: an
+        # outside opening routes to the Author's
+        # surface (the repositories' owner), a
+        # retired class to `record` (GR #2468).
         owner = self._owner()
         first = self._wake(
             "outside-pr", "a PR opened from outside", 9201)
