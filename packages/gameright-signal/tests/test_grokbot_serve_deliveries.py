@@ -39,6 +39,13 @@ _SURFACES = {
 }
 
 
+# subject key -> (mode, primary_name): the
+# relation read the write's address resolution
+# carries (GR #2845, GR #2846) — no surface in
+# this specimen stands in a relation.
+_RELATIONS: dict = {}
+
+
 class _WriteDB:
     """The write's own SQL, in memory: the surfaces
     resolutions, the insert, and the read-back — plus
@@ -59,6 +66,10 @@ class _WriteDB:
             return _Cursor(rows=[(found[1],)] if found else [])
         if s.startswith("SELECT desk, enrolled_at FROM surfaces"):
             found = _SURFACES.get(params[0])
+            return _Cursor(rows=[found] if found else [])
+        if s.startswith("SELECT mode, primary_name"
+                        " FROM surface_relations"):
+            found = _RELATIONS.get(params[0])
             return _Cursor(rows=[found] if found else [])
         if s.startswith("SELECT desk FROM surfaces"):
             found = _SURFACES.get(params[0])
