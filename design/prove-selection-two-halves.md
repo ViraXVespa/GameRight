@@ -24,5 +24,5 @@ The board's verdict is read through the watcher — `gameright status pr-verify`
 The halves divide the work; they do not repeat it.
 
 - **One verdict per head.** A head's proof, once standing, is read — not re-performed — by whichever half comes second. A local prove reads the head's standing board verdict where one stands and performs only what the verdict does not cover; a board dispatch against a sha whose verdict already stands settled stands down the same way.
-- **Where no verdict stands,** the local half performs its cheap gates and the selection's suites, and no more; the board performs the selection on the PR and the corpus on the branch.
+- **Where the work calls for a local verdict,** the local half performs its cheap gates and the selection's suites, and no more; the board performs the selection on the PR and the corpus on the branch. The call is the work's, never a verdict's absence: a run's need derives from the change touching what the run judges, not from a hole in what has judged it so far.
 - **One selection serves both paths,** class for class, so coverage cannot drift between the halves — neither can test what the other already covered, nor what neither should test at all.
