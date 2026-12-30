@@ -12,7 +12,7 @@ server does is in [core.md](core.md).
 
 ## Start here
 
-- [signal-grok-cli-setup.md](signal-grok-cli-setup.md), [signal-grok-self-setup.md](signal-grok-self-setup.md), [signal-grok-build-setup.md](signal-grok-build-setup.md) — Signal setup guides.
+- [signal-grok-cli-setup.md](signal-grok-cli-setup.md), [signal-grok-self-setup.md](signal-grok-self-setup.md) — Signal setup guides.
 
 - [what-is-gameright.md](what-is-gameright.md) — what
   GameRight is, and why it exists: the concept in one page.
@@ -117,10 +117,7 @@ Generic tooling (any project):
   the four placements (this PC or a remote server, your
   host or someone else's).
 - [signal-grok-build-setup.md](../docs/signal-grok-build-setup.md) —
-  Grok Build's own walk: the same outside-ingress
-  system in the cloud-oidc form — an instance's key,
-  a token the platform mints and nothing stored, the
-  publish form, the cheap reads, and the quiet terms.
+  Grok Build's cloud-oidc walk.
 - [slice.md](../protocol/slice.md) — the worker protocol in
   `gameright-core`: a slice's session-plan card seeded from
   the carried map, its tool-maintained context index, and
