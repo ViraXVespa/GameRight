@@ -60,7 +60,10 @@ is refused in plain words naming both roots; two records
 rooted in the same tree (an editable install's dist-info
 beside its own tree's egg-info, the coupled venvs' standing
 form) are one package in two metadata forms, stated, not
-failed. The load's own verdict is stated with its command
+failed; and a record rooted at a built wheel file is an
+artifact standing in the environment (the suite's own
+wheelhouse, met by the board's test construction), stated,
+not refused — no seat stands in a wheel. The load's own verdict is stated with its command
 count; a load that raises the duplicate fails the leg in
 the raise's own words, and a load that cannot be exercised
 whole for another reason (a provider's third-party
@@ -249,7 +252,7 @@ def _record_root(dist) -> Path:
         parsed = urlparse(url)
         if parsed.scheme == "file":
             return Path(unquote(parsed.path))
-    place = Path(dist.locate_file(""))
+    place = Path(str(dist.locate_file("")))
     metadata_dir = getattr(dist, "_path", None)
     if metadata_dir is not None and str(metadata_dir).endswith(
         ".egg-info"
@@ -301,13 +304,23 @@ def judge_registry(
     the fixtures plant both."""
     lines: list[str] = []
     doubled: list[str] = []
+    artifacts = 0
     for dist in suite_dists():
         roots = census.get(dist, [])
-        if len(roots) > 1:
+        trees = [r for r in roots if r.suffix not in (".whl", ".egg")]
+        wheels = [r for r in roots if r.suffix in (".whl", ".egg")]
+        artifacts += len(wheels)
+        for wheel in wheels:
+            lines.append(
+                f"{dist}: an artifact record stands at "
+                f"{wheel} — a built wheel, not a standing "
+                "copy; stated, not refused."
+            )
+        if len(trees) > 1:
             doubled.append(dist)
             lines.append(
-                f"{dist}: standing in {len(roots)} trees — "
-                + "; ".join(str(root) for root in roots)
+                f"{dist}: standing in {len(trees)} trees — "
+                + "; ".join(str(root) for root in trees)
                 + ". A handed invocation in this environment "
                 "meets the distribution twice, and the "
                 "registry's load refuses the duplicate — the "
@@ -316,10 +329,10 @@ def judge_registry(
                 "standing shape); the path set carries one "
                 "copy, or the install does not stand."
             )
-        elif roots:
+        elif trees:
             lines.append(f"{dist}: standing in one place.")
     count, error = load
-    fields: dict = {"doubled": len(doubled)}
+    fields: dict = {"doubled": len(doubled), "artifacts": artifacts}
     if error is not None and "duplicate command definition" in error:
         lines.append(
             "The registry load refuses this environment: "

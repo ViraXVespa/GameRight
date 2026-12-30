@@ -84,7 +84,9 @@ dying as a duplicate command definition at a handed
 invocation's last act. Two records rooted in the same
 tree (an editable install's dist-info beside its own
 tree's egg-info) are one package in two metadata forms
-and are stated, not refused.
+and are stated, not refused; a record rooted at a built
+wheel file is an artifact standing in the environment,
+stated likewise.
 
 ## Pick and choose
 

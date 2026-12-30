@@ -169,6 +169,22 @@ class RegistryLegTests(unittest.TestCase):
         self.assertEqual(found.fields["doubled"], 1)
         self.assertEqual(found.fields["load"], "doubled")
 
+    def test_a_wheel_record_is_an_artifact_stated_not_refused(self):
+        census = {
+            "gameright-core": [
+                Path("/tree/packages/gameright-core"),
+                Path("/wheelhouse/gameright_core-0.3.9-"
+                     "py3-none-any.whl"),
+            ]
+        }
+        found = setupinstall.judge_registry(census, (269, None))
+        self.assertEqual(found.status, "PASS")
+        text = "\n".join(found.lines)
+        self.assertIn("an artifact record stands at", text)
+        self.assertIn("standing in one place.", text)
+        self.assertEqual(found.fields["doubled"], 0)
+        self.assertEqual(found.fields["artifacts"], 1)
+
     def test_one_root_reads_as_one_place(self):
         census = {"gameright-prove": [Path("/tree/packages/gameright-prove")]}
         found = setupinstall.judge_registry(census, (269, None))
