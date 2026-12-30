@@ -5711,6 +5711,17 @@
       "author": "Vira (the Author)",
       "supersedes_id": null,
       "created_at": "2026-12-30T17:10:44.113800-05:00"
+    },
+    {
+      "id": 75,
+      "piece": "design/signal-pieces-surface-monitor.md",
+      "kind": "declaration",
+      "body": "Widen the sphere — anonymize a marked course's take in the queue's rows. (the Author, 2026-12-30 16:15 CST, verbatim.) The private sphere (GR #2793) covers the dispatch tree's take: a marked course's take in the worktree queue's rows is anonymized — the take stands in the queue's machinery carrying no name that identifies the marked course — while an unmarked course's take stands normally. The layer's internal record is unchanged: the sphere governs what the chain shows, not the layer's own bookkeeping. The build stands filed as GR #2942; acceptance in the exercise's own form (a marked course beside an unmarked control, the queue's rows read back).",
+      "standing": "standing",
+      "source": "the Author's ruling on GR #2793's open scope question, 2026-12-30 (the build is GR #2942)",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T17:25:00.039503-05:00"
     }
   ]
 }
