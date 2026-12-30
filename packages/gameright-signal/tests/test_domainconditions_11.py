@@ -66,7 +66,8 @@ class CompositionTests(unittest.TestCase):
              "trigger-never-succeeded",
              "claim-check-red", "pr-unarmed",
              "pr-green-unlanded", "pr-red-standing",
-             "consumer-down", "pr-undated"})
+             "consumer-down", "pr-undated",
+             "worker-desk-unresolved"})
 
     def test_the_firing_set_composes_from_the_declarations(self):
         fired = {"heavy-job-overrun", "census-disagreement",
