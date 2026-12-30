@@ -21,11 +21,17 @@ class DomainRefillPostgres_part6:
 
     # -- the observed landing, in the Monitor's form --
 
-    def _observed(self, agent, kind, at):
+    def _observed(self, agent, kind, at, desk="GameRight"):
         """One derivation movement landed through the
         domain sink, in the agentfeed derivation's own
         event shape: the worker keyed by its agent id,
-        the movement's source key the derivation's."""
+        the movement's source key the derivation's.
+        The desk the movement states is the derivation's
+        desk for the worker — its dispatching desk,
+        GameRight in these worlds; a worker whose
+        lineage names no declared root states its own
+        name (the presence key), and the rowless
+        specimens land in that form."""
         stamp = f"{at:.3f}"
         if kind == "finished":
             event = make_event(
@@ -37,7 +43,7 @@ class DomainRefillPostgres_part6:
                     "finished_at": at,
                     "ground": "death detection, the design's "
                               "terms: no sign of life"},
-                ingress="agentfeed", sub_contact="GameRight",
+                ingress="agentfeed", sub_contact=desk,
                 worker=agent,
                 refs={"issue_ref": "", "proof_ref": "",
                       "parent": ""},
@@ -52,7 +58,7 @@ class DomainRefillPostgres_part6:
                     "worker": agent, "state": "running",
                     "started_at": at,
                     "ground": "its first recorded act in the feed"},
-                ingress="agentfeed", sub_contact="GameRight",
+                ingress="agentfeed", sub_contact=desk,
                 worker=agent,
                 refs={"issue_ref": "", "parent": ""},
                 summary=f"Worker {agent} started (derived: "

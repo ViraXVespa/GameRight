@@ -47,7 +47,13 @@ class DomainRefillPostgres_part7:
         self._observed(agent, "started", 6000.0)
         # A rowless worker's finish fires the sweep's
         # cycle; the returned seat stands outside it.
-        self._observed("agent-2180-rowless", "finished", 5500.0)
+        # The rowless worker's movement states no desk
+        # over it — its own name, the presence-key form
+        # (GR #2825): the sink parents nothing for it
+        # and the derivation assigns it no desk, so its
+        # finish draws the relation refusal, not a seat.
+        self._observed("agent-2180-rowless", "finished", 5500.0,
+                       desk="agent-2180-rowless")
         result = self._wake_all(consumer)
         self.assertEqual(result.refilled, [])
         self.assertEqual(result.unfilled, [])
@@ -69,7 +75,8 @@ class DomainRefillPostgres_part7:
         self._seat("gr-waiting")
         self._grouping(2192, [2193])
         self._tree("wt-1")
-        self._observed("agent-2180-rowless", "finished", 5500.0)
+        self._observed("agent-2180-rowless", "finished", 5500.0,
+                       desk="agent-2180-rowless")
         second = self._wake_all(consumer)
         self.assertGreaterEqual(second.deduped, 1)
         self.assertEqual(second.refilled, [])
