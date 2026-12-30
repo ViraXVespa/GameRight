@@ -7,7 +7,8 @@ The unit specimens: the mark rides the dispatch's
 started record — the shipped wrapper's nested form and
 the flat form alike carry the private standing and the
 agent id into the started event's refs, and the emit
-wrapper writes them onto the record it appends.
+wrapper publishes them onto the event it lands through
+the serve route (GR #2820's carriage).
 
 The Postgres specimens (the domain tests' standing
 form — the class stands only where
@@ -131,17 +132,20 @@ class EmissionFormTests(unittest.TestCase):
         self.assertNotIn("private", event.refs)
         self.assertNotIn("agent_id", event.refs)
 
-    def test_the_emit_wrapper_writes_the_mark_on_the_record(self):
+    def test_the_emit_wrapper_publishes_the_mark_on_the_event(self):
         import argparse
-        import json
+
+        from emitcommandkit import stand_carriage
 
         # A worker name carrying no course form (GR
         # #2790's derivation derives none from it): the
-        # specimen proves the record's carriage of the
+        # specimen proves the event's carriage of the
         # mark, not the dispatch's tree take, which is
         # the dispatch machinery's own act.
-        with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / "emissions.jsonl"
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                stand_carriage(tmp) as captured:
             args = argparse.Namespace(
                 kind="started", worker="gr-marked-specimen",
                 issue="GameRight#2793", desk=DESK,
@@ -151,14 +155,16 @@ class EmissionFormTests(unittest.TestCase):
                 private=True, proof="", species="",
                 act_blocked="", tree="", clearance="",
                 owner_word="", started_at=T0, finished_at=0.0,
-                file=str(target), deployment=None, course="",
-                root="")
+                file="", deployment=None, course="",
+                root="", serve_url="", surface="")
             found = run_emit(args)
             self.assertEqual(found.status, "PASS")
-            record = json.loads(target.read_text().strip())
-            self.assertIs(record["worker"]["private"], True)
+            self.assertEqual(len(captured), 1)
+            event = captured[0]
+            self.assertEqual(event["type"], "worker.started")
+            self.assertIs(event["refs"].get("private"), True)
             self.assertEqual(
-                record["worker"]["agent_id"], MARKED_AGENT)
+                event["refs"].get("agent_id"), MARKED_AGENT)
 
 
 def _started(name, at, **refs):

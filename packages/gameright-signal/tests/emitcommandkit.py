@@ -120,6 +120,28 @@ def specimen_surface(root: Path, serve_url: str) -> None:
         "verifier": "specimen-verifier"}), encoding="utf-8")
 
 
+import contextlib
+
+
+@contextlib.contextmanager
+def stand_carriage(tmp_root):
+    """The carriage standing for one act, outside a
+    TestCase: yields the specimen serve's captured list."""
+    serve = SpecimenServe()
+    xdg = Path(tmp_root) / "xdg"
+    specimen_surface(xdg, serve.url)
+    saved = os.environ.get("XDG_CONFIG_HOME")
+    os.environ["XDG_CONFIG_HOME"] = str(xdg)
+    try:
+        yield serve.captured
+    finally:
+        if saved is None:
+            os.environ.pop("XDG_CONFIG_HOME", None)
+        else:
+            os.environ["XDG_CONFIG_HOME"] = saved
+        serve.stop()
+
+
 class CarriageFixture:
     """The emit specimen's standing ground (GR #2820): a
     specimen serve standing on a real port and a specimen
