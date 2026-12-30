@@ -102,6 +102,8 @@ agent(s) to begin!</p>
 </div></div>
 <label class="setrow"><span class="setlabel">Animations</span>
 <input type="checkbox" id="animswitch" role="switch"></label>
+<label class="setrow"><span class="setlabel">Inactive desks</span>
+<input type="checkbox" id="inactiveswitch" role="switch"></label>
 <div class="setact">
 <button type="button" id="resetview" class="navreset">Reset view</button>
 </div>
@@ -563,6 +565,11 @@ let viewScope = null;
 // at both ends, nothing travelling) is unchanged.
 let animOn = false;
 let flowOn = true;
+// The inactive desks' reveal (the Author's word,
+// 2026-12-29): off by default — the scene draws the
+// active desks — and the settings switch stands it
+// on to reveal the whole set.
+let showInactiveDesks = false;
 // The monitor panel's state (§6.2): the stage (0 shut,
 // 1 open, 2 the selected monitor expanded to fill the
 // panel), the area the resting
@@ -3913,6 +3920,21 @@ function deskHasWork(d, ownItems) {
   return (d.workers || []).some(w => w.open) ||
     (ownItems || []).some(itemOpen);
 }
+// A desk's activity, the read the default picture
+// draws by (the Author's word, 2026-12-29: inactive
+// desks are not visible by default): a desk is active
+// with work in hand, or with movement inside the quiet
+// age — the same read the quiet form (nodeQuiet, GR
+// #1470) dims by, consumed here for standing. GR #2808
+// prices the activity read from the layer's record;
+// the scene consumes this fold-side form of it, and
+// the seam stands on GR #2767's record.
+function deskActive(d, ownItems) {
+  if (deskHasWork(d, ownItems)) return true;
+  const last = d && d.last;
+  if (!last) return false;
+  return renderNow - tsMs(last) <= QUIET_MS;
+}
 // Inactive boards and quiet triggers (GR #1470) take the
 // stale worker's form (GR #1365): dimmed, dashed, still
 // present. A desk with work in hand never dims (#1436).
@@ -4141,6 +4163,17 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       // stands in the form as the rule's own read, so
       // the drawing and the counts state one rule.
       if (!deskStands(d, ownItems) && !vw.length) continue;
+      if (!showInactiveDesks && !deskActive(d, ownItems)) {
+        // The default picture draws the active desks
+        // (the Author's word, 2026-12-29): a desk
+        // with no standing activity stands down out
+        // of the scene — hidden, not finished; the
+        // settings switch (Inactive desks) reveals
+        // the whole set, in the quiet form where it
+        // stands, and the bar's figures and the
+        // panels read the record whole either way.
+        continue;
+      }
       // The desk tier (GR #1818, the truth pass,
       // retiring GR #1464's boards layer): a desk node
       // stands at the workers' depth as the tree's
@@ -7525,18 +7558,25 @@ function depthStopFor(depth, layers) {
 // from the last feed and the dealing re-forms around
 // what remains; the header's counts are untouched (a
 // hidden class is hidden, not finished). The desk tier
-// carries no switch (GR #1818, the truth pass): the
-// boards switch that governed the desk nodes' standing
-// stands retired with the layer it governed.
+// carries no layer switch (GR #1818, the truth pass):
+// the boards switch that governed the desk nodes'
+// standing stands retired with the layer it governed.
+// The tier's default standing set is activity-bound
+// instead (the Author's word, 2026-12-29, GR #2767):
+// the default picture draws the active desks, and the
+// settings surface's Inactive desks switch — a view
+// choice in the §6.5 form, not a layer switch —
+// reveals the whole set.
 
 // The settings surface (§6.5's form rule, #1207, as
 // corrected by the witness findings, #1219): settings
 // live in a settings surface, opened by the gear button
 // standing in the bar's one row beside the monitor
 // widget — the button names its act by its icon — and
-// the surface carries the animations switch and the
-// depth control, each setting's state showing in its
-// own form. No control on the page carries a
+// the surface carries the animations switch, the
+// inactive desks switch and the depth control, each
+// setting's state showing in its own form. No
+// control on the page carries a
 // state-sentence: a button names its act, and state
 // shows in the control's form (the depth control's
 // standing stop, the switch's throw, the monitor widget
@@ -7596,14 +7636,30 @@ animSwitch.addEventListener("change", () => {
   document.body.classList.toggle("noflow", !flowOn);
   storePageSettings();
 });
+// The inactive desks' switch: the reveal for the
+// desks the default picture stands down (the
+// Author's word, 2026-12-29). Its act re-renders
+// from the last feed with the whole set standing —
+// a revealed inactive desk draws in the quiet form
+// (nodeQuiet) until its own movement wakes it.
+const inactiveSwitch = document.getElementById("inactiveswitch");
+inactiveSwitch.checked = showInactiveDesks;
+inactiveSwitch.addEventListener("change", () => {
+  showInactiveDesks = inactiveSwitch.checked;
+  storePageSettings();
+  if (lastFeed) render(lastFeed);
+});
 // The settings that keep the Author's choice (GR #1495).
 // The census is the keys the surface stores: the
-// animations switch, and the depth slider's composed
-// depth and four layer values — the layer switches
-// stand retired into the slider's stops and the stored
-// shape is unchanged. (A stored setting carrying the
-// retired boards key is read past: nothing applies it,
-// and the next store writes the surface as it stands.)
+// animations switch, the inactive desks' switch (the
+// Author's word, 2026-12-29 — the reveal for the
+// default picture's stood-down desks), and the depth
+// slider's composed depth and four layer values — the
+// layer switches stand retired into the slider's stops
+// and the stored shape is unchanged. (A stored setting
+// carrying the retired boards key is read past: nothing
+// applies it, and the next store writes the surface as
+// it stands.)
 // Reset view is an act, not a choice. The
 // first view, with nothing stored, leaves the shipped
 // defaults standing and writes nothing. Livestream mode
@@ -7613,6 +7669,7 @@ function storePageSettings() {
   try {
     localStorage.setItem(PAGE_SETTINGS_KEY, JSON.stringify({
       anim: animSwitch.checked,
+      inactive: showInactiveDesks,
       depth: depthLevel,
       triggers: !!layerOn.triggers,
       lanes: !!layerOn.lanes,
@@ -7635,6 +7692,10 @@ function applyPageSettings() {
     flowOn = data.anim;
     document.body.classList.toggle("noanim", !animOn);
     document.body.classList.toggle("noflow", !flowOn);
+  }
+  if (typeof data.inactive === "boolean") {
+    showInactiveDesks = data.inactive;
+    inactiveSwitch.checked = data.inactive;
   }
   // The depth and the layer keys read together: the
   // stored composition stands at its stop (depthStopFor)
