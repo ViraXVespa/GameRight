@@ -140,16 +140,25 @@ class _DocsSizeRunStage4:
             self.judged_fields["change_base"] = self.change_base
             if self.change_claim_problems:
                 self.judged_fields["change_claim_problems"] = len(self.change_claim_problems)
-        # In the change form stale is reported, never taxed (issue
-        # #873): the shrink banks at landing, so only the change's
-        # own debt — new, grown, and claims its records do not
-        # cover — fails the run.
-        self.failed = bool(
-            self.new or self.grown or self.c_new or self.c_grown
-            or self.base_problems or self.change_claim_problems
-        )
-        if self.change_base is None:
-            self.failed = self.failed or bool(self.stale or self.c_stale)
+        # In the change form the movement is measurement, never
+        # the head's failure (issue #2841, GR #2675's design):
+        # new, grown and stale alike stand in the lines above
+        # as the weekly consolidation act's working list, and
+        # claims are that act's to write, not a change's. The
+        # one failure the form carries is the claims' form —
+        # the problems in the records the change itself
+        # carries. The chain's verdict stands in the bare
+        # form, a landing-act signal on main. (Stale was
+        # already untaxed here, issue #873; the cure carries
+        # the same standing to the whole movement.)
+        if self.change_base is not None:
+            self.failed = bool(self.change_claim_problems)
+        else:
+            self.failed = bool(
+                self.new or self.grown or self.c_new or self.c_grown
+                or self.stale or self.c_stale
+                or self.base_problems or self.change_claim_problems
+            )
         self.result = Found(
             lines=self.lines,
             status="FAIL" if self.failed else "PASS",

@@ -7,8 +7,10 @@ class FileCapChangeBaseTestsBase(unittest.TestCase):
     base's baselines — with the working baseline file read
     only as claims: an upward claim applies where its raise
     records chain from the base value to the claimed value.
-    New and grown debt against that anchor fails; stale is
-    reported and never taxed, because it banks at landing."""
+    The movement against that anchor — new, grown and
+    stale alike — is measurement, never the head's failure
+    (issue #2841); the run fails only on the claims' form,
+    the problems in the records the change itself carries."""
     BASELINE = "design/file-cap-baseline.json"
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

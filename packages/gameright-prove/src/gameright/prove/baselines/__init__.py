@@ -95,7 +95,7 @@ from .cap import (
     _write_cap_baseline_at_landing,  # noqa: F401
 )
 from .component import RAISES_KEY  # noqa: F401
-from .landing import landing_claims  # noqa: F401
+from .landing import change_claims, landing_claims  # noqa: F401
 from .landingcarry import (
     _claims_from_payload,  # noqa: F401
     _landing_idempotence_defect,  # noqa: F401

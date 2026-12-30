@@ -110,6 +110,7 @@ class _DocsSizeRun(_DocsSizeRunStage1, _DocsSizeRunStage2, _DocsSizeRunStage3, _
         baseline_base: str | None = None,
         landing_with: str | None = None,
         change_base: str | None = None,
+        whole_tree_save: bool = False,
     ):
         self.root = root
         self.limit = limit
@@ -122,6 +123,7 @@ class _DocsSizeRun(_DocsSizeRunStage1, _DocsSizeRunStage2, _DocsSizeRunStage3, _
         self.baseline_base = baseline_base
         self.landing_with = landing_with
         self.change_base = change_base
+        self.whole_tree_save = whole_tree_save
         self.result = None
 
 

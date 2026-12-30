@@ -151,11 +151,16 @@ class _FileCapRun(_FileCapRunStage1, _FileCapRunStage2, _FileCapRunStage3, _File
     the base's baselines — with the working file read only
     as claims (an upward claim applies where its raise
     records chain from the base value to the claimed value).
-    New and grown debt against that anchor fails, as the
-    change's own; stale is reported and never taxed, because
-    it banks at landing, where the baseline is re-derived
-    from the landed tree. The change form joins no save, no
-    --baseline-base, no disabled baseline and no slice."""
+    The movement against that anchor — new, grown and
+    stale alike — is measurement, never the head's failure
+    (issue #2841, GR #2675's design): the movement lines are
+    the weekly consolidation act's working list, claims are
+    that act's to write, and the chain's verdict is a
+    landing-act signal on main. The one failure the form
+    carries is the claims' form — the problems in the
+    records the change itself carries. The change form
+    joins no save, no --baseline-base, no disabled baseline
+    and no slice."""
     def __init__(self, 
         root: Path,
         *,
@@ -167,6 +172,7 @@ class _FileCapRun(_FileCapRunStage1, _FileCapRunStage2, _FileCapRunStage3, _File
         baseline_base: str | None = None,
         landing_with: str | None = None,
         change_base: str | None = None,
+        whole_tree_save: bool = False,
     ):
         self.root = root
         self.type_name = type_name
@@ -177,6 +183,7 @@ class _FileCapRun(_FileCapRunStage1, _FileCapRunStage2, _FileCapRunStage3, _File
         self.baseline_base = baseline_base
         self.landing_with = landing_with
         self.change_base = change_base
+        self.whole_tree_save = whole_tree_save
         self.result = None
 
 

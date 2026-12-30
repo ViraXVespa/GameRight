@@ -89,6 +89,138 @@ def landing_claims(
     return claims, ""
 
 
+def change_claims(
+    root: Path, rel: str, ref: str | None
+) -> tuple[
+    list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]] | None,
+    str,
+]:
+    """(claims, problem) for a save run from a change's own
+    tree (issue #2841): the claims standing in that change —
+    the union a scoped save judges against. The versions
+    are the landing reader's triple against the change's
+    base ref — the merge base, HEAD, and the ref as it now
+    stands, the side whose current records cover growth
+    the base banked after this change forked — with the
+    working copy's records folded into HEAD's side (the
+    change's own standing claims, folded where decision
+    records stand; the working copy is the same side's
+    later statement). Where no base ref is named, the
+    union is the change's own versions alone, HEAD's side
+    standing as both base and incoming. (None, "")
+    when no version carries any record — the save is an
+    introduction, judged by the plain writer as
+    introductions have always been judged; likewise when
+    no git stands over the tree at all, where no change
+    stands to be read. A problem means the claims cannot
+    be read and the save must refuse rather than fall back
+    to the whole-tree form: git unrunnable, or a version
+    unresolvable in a tree where a baseline stands to be
+    judged.
+
+    The whole-tree save — every grown entry in the tree
+    minted under the running change's pair — stands only
+    where the weekly consolidation act's charter invokes
+    it (the baselines report's save, in that act's course);
+    a save from a change's tree is not that invocation,
+    and this reader is what stands in its place."""
+    from .baseline import _prior_baseline_entries
+
+    def merge_side(head_version, working):
+        """The change's own side of the union: HEAD's records
+        with the working copy's records folded in, entry by
+        entry — the working copy is the same side's later
+        statement, so its record wins where it records at
+        least as much, and HEAD's stands where the working
+        copy recorded less. The union keeps the landing
+        reader's three-version shape: base, this side, the
+        base ref."""
+        merged = []
+        for kind_idx in range(3):
+            out = dict(head_version[kind_idx])
+            for name, record in working[kind_idx].items():
+                current = out.get(name)
+                if current is None:
+                    out[name] = record
+                    continue
+
+                def weight(rec: dict) -> int:
+                    if kind_idx == 1:
+                        paths = rec.get("paths")
+                        return len(paths) if isinstance(paths, list) else -1
+                    size = _recorded_size(rec)
+                    return size if size is not None else -1
+
+                if weight(record) >= weight(current):
+                    out[name] = record
+            merged.append(out)
+        return tuple(merged)
+
+    def refuse(why: str) -> tuple[None, str]:
+        return None, (
+            f"{rel}: the scoped save could not read the "
+            f"claims standing in this change — {why}. The "
+            "whole-tree save stands only in the weekly "
+            "consolidation act's course; nothing was "
+            "written."
+        )
+
+    working = _prior_baseline_entries(root, rel)
+    code, _ = _git_lines(root, ["rev-parse", "--git-dir"])
+    if code != 0 and code != -1:
+        # No git stands over this tree at all: no change
+        # stands in it and no other course's claims stand
+        # to be read — the plain writer judges the save,
+        # as it judges an introduction.
+        return None, ""
+    if code == -1:
+        if any(working):
+            return refuse(
+                "git itself could not be run on this machine, "
+                "so the change's committed claims cannot be read"
+            )
+        return None, ""
+    if ref is not None:
+        claims3, problem = landing_claims(root, rel, ref)
+        if problem:
+            code_h, _ = _git_lines(
+                root, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]
+            )
+            committed = (
+                _baseline_records_at(root, "HEAD", rel)
+                if code_h == 0
+                else ({}, {}, {})
+            )
+            if any(working) or any(committed):
+                return refuse(
+                    f"the change's versions against {ref!r} "
+                    "did not resolve"
+                )
+            return None, ""
+        claims = [
+            claims3[0],
+            merge_side(claims3[1], working),
+            claims3[2],
+        ]
+        if not any(any(version) for version in claims):
+            return None, ""
+        return claims, ""
+    code, _ = _git_lines(
+        root, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]
+    )
+    if code != 0:
+        if any(working):
+            return refuse(
+                "HEAD does not resolve to a commit, so the "
+                "change's committed claims cannot be read"
+            )
+        return None, ""
+    committed = _baseline_records_at(root, "HEAD", rel)
+    if not any(working) and not any(committed):
+        return None, ""
+    return [committed, merge_side(committed, working), committed], ""
+
+
 def _landing_size_moves(
     claims: list[tuple[dict[str, dict], dict[str, dict], dict[str, dict]]],
     over: dict[str, int],

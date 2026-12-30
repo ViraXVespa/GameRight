@@ -45,10 +45,13 @@ from .baselines import (
     _dupe_split,
     _load_cap_baseline,
     _raise_refusal_remedy,
+    _landing_cap_payload,
+    _store_baseline,
     _write_cap_baseline,
     _write_cap_baseline_at_landing,
     baseline_base_problems,
     change_baseline,
+    change_claims,
     landing_claims,
 )
 
@@ -101,6 +104,7 @@ def file_cap(
     baseline_base: str | None = None,
     landing_with: str | None = None,
     change_base: str | None = None,
+    whole_tree_save: bool = False,
 ) -> Found:
     """Size cap and duplicate basenames, per configured file type.
 
@@ -207,16 +211,35 @@ def file_cap(
     conflict to resolve by hand. Growth beyond every claim
     is refused under the same never-up discipline.
 
+    Without `landing_with`, a save from a change's own tree
+    is scoped (issue #2841): it judges against the union of
+    the claims standing in that change — the baseline's
+    versions at the merge base with the tree's declared
+    change-base, at HEAD with the working copy folded in,
+    and at that ref as it now stands — and mints only what
+    the union does not cover, written as the change's own
+    claims. The whole-tree save, which mints a record for
+    every grown entry in the tree under the running pair,
+    stands only on the baselines report's save route (the
+    weekly consolidation act's chartered invocation); where
+    no claim stands anywhere the save is an introduction
+    and the plain writer judges it.
+
     With `change_base` naming a git ref, the judgement is a
     change judgement instead (issue #873): the change is
     judged against the baseline as it stands at that ref —
     the base's baselines — with the working file read only
     as claims (an upward claim applies where its raise
     records chain from the base value to the claimed value).
-    New and grown debt against that anchor fails, as the
-    change's own; stale is reported and never taxed, because
-    it banks at landing, where the baseline is re-derived
-    from the landed tree. The change form joins no save, no
-    --baseline-base, no disabled baseline and no slice."""
+    The movement against that anchor — new, grown and
+    stale alike — is measurement, never the head's failure
+    (issue #2841, GR #2675's design): the movement lines are
+    the weekly consolidation act's working list, claims are
+    that act's to write, and the chain's verdict is a
+    landing-act signal on main. The one failure the form
+    carries is the claims' form — the problems in the
+    records the change itself carries. The change form
+    joins no save, no --baseline-base, no disabled baseline
+    and no slice."""
     from .filecaprun import _FileCapRun
-    return _FileCapRun(root, type_name=type_name, limit=limit, baseline=baseline, save_baseline=save_baseline, allow_raise=allow_raise, baseline_base=baseline_base, landing_with=landing_with, change_base=change_base).execute()
+    return _FileCapRun(root, type_name=type_name, limit=limit, baseline=baseline, save_baseline=save_baseline, allow_raise=allow_raise, baseline_base=baseline_base, landing_with=landing_with, change_base=change_base, whole_tree_save=whole_tree_save).execute()

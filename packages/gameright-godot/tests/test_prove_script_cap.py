@@ -15,6 +15,52 @@ from provekit import write
 from provekit import ScriptCapCase  # noqa: E402
 
 
+class ScriptCapChangeBaseTests(ScriptCapCase):
+    """Issue #2841: the script-cap change form. The movement —
+    new, grown and stale alike — is measurement, the weekly
+    consolidation act's working list; the claims' form is
+    the one failure the form carries beside strays, which
+    are placement errors and fail in every form."""
+    def _git(self, *argv: str) -> None:
+        import subprocess
+        subprocess.run(
+            ["git", "-C", str(self.root), *argv],
+            check=True, capture_output=True, text=True,
+        )
+    def _commit_all(self, message: str) -> None:
+        self._git("add", "-A")
+        self._git("commit", "-qm", message)
+    def _base_with_debt(self) -> None:
+        self._git("init", "-q")
+        self._git("config", "user.email", "test@example.com")
+        self._git("config", "user.name", "Test")
+        write(self.root, "scripts/big.gd", "#" * 12_000)
+        write(self.root, "scripts/old.gd", "#" * 12_000)
+        found = script_cap(
+            self.root, save_baseline="design/script-cap-baseline.json"
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self._commit_all("standing scripts, baselined")
+    def test_movement_is_measurement_in_the_change_form(self):
+        self._base_with_debt()
+        write(self.root, "scripts/big.gd", "#" * 13_000)
+        write(self.root, "scripts/old.gd", "#" * 10_500)
+        write(self.root, "scripts/new.gd", "#" * 11_000)
+        found = script_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields.get("unbaselined"), 2)
+        self.assertEqual(found.fields.get("stale"), 1)
+        # The same tree in the bare form: the chain's verdict
+        # stands as it stands today.
+        found = script_cap(self.root)
+        self.assertEqual(found.status, "FAIL", found.lines)
+    def test_a_stray_still_fails_in_the_change_form(self):
+        self._base_with_debt()
+        write(self.root, "scenes/door.gd", "extends Node\n")
+        found = script_cap(self.root, change_base="HEAD")
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertEqual(found.fields.get("stray"), 1)
+
 class ScriptCapTests(ScriptCapCase):
     def test_clean_tree_passes(self):
         write(self.root, "scripts/a.gd", "extends Node\n")
