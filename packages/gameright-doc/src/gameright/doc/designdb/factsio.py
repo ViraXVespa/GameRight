@@ -104,6 +104,22 @@ def join_records(triples: list[tuple[str, object, int]]):
     return {key: record for key, record, _ in ordered}
 
 
+def liftable_head(path: str, text: str) -> str:
+    """The comment head that is the file's own prose: its leading
+    comment with the render's generated notice removed. A rendered
+    file's head is the notice alone — the render's mark, not the
+    piece's prose — and it never lifts and never titles: the
+    crossing over a rendered tree (the standing form after the
+    render lands) reads the piece's own head or nothing."""
+    head = leading_comment(path, text)
+    lines = head.splitlines()
+    if lines and lines[0].strip() == GENERATED_NOTICE:
+        lines = lines[1:]
+        while lines and not lines[0].strip():
+            lines = lines[1:]
+    return "\n".join(lines).strip()
+
+
 def leading_comment(path: str, text: str) -> str:
     """The comment head of a YAML or TOML file: the run of comment
     and blank lines before its first data line, as one body of text

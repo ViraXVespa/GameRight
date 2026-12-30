@@ -12,10 +12,13 @@ excluded by name: a snapshot does not census itself.
 A fact piece's records cross whole: the file's comment head — its
 prose about its own records — is lifted into a statement row on the
 piece (kind ``note``, the crossing named as its source, inserted
-once), and its records become fact rows. Re-crossing is idempotent:
-piece rows update in place, a fact piece's fact rows are replaced
-whole from the file as it stands, and the comment-head statement is
-not duplicated.
+once), and its records become fact rows. Re-crossing is idempotent,
+over a rendered tree as over the hand-written one: piece rows update
+in place, a fact piece's fact rows are replaced whole from the file
+as it stands, the comment-head statement is not duplicated, and the
+render's own generated notice — a rendered file's only head — is
+never lifted and never titles the piece (its standing title, read
+from the hand-written file at the first crossing, is kept).
 
 A prose piece crosses as its census row in this course; its
 statements cross as each piece is settled (the build's own pieces
@@ -57,7 +60,7 @@ def piece_title(path: str, text: str) -> str:
         for line in text.splitlines():
             if line.startswith("# "):
                 return line[2:].strip()
-    comment = factsio.leading_comment(path, text)
+    comment = factsio.liftable_head(path, text)
     if comment:
         return comment.splitlines()[0].strip()
     return Path(path).stem
@@ -91,6 +94,18 @@ def cross_tree(conn, root: Path) -> dict:
                 continue
             text = (root / rel).read_text(encoding="utf-8")
             title = piece_title(rel, text)
+            if stratum == "fact" and not factsio.liftable_head(rel, text):
+                # A rendered fact file carries no head of its own;
+                # its piece keeps the title the first crossing read
+                # from the hand-written file, never the stem and
+                # never the render's notice.
+                cur.execute(
+                    f"SELECT title FROM {schema.SCHEMA}.pieces WHERE path = %s",
+                    (rel,),
+                )
+                standing = cur.fetchone()
+                if standing is not None:
+                    title = standing[0]
             cur.execute(
                 f"""INSERT INTO {schema.SCHEMA}.pieces (path, title, stratum)
                     VALUES (%s, %s, %s)
@@ -105,7 +120,7 @@ def cross_tree(conn, root: Path) -> dict:
             if stratum != "fact":
                 continue
             counts["fact_pieces"] += 1
-            comment = factsio.leading_comment(rel, text)
+            comment = factsio.liftable_head(rel, text)
             if comment:
                 cur.execute(
                     f"""SELECT 1 FROM {schema.SCHEMA}.statements
