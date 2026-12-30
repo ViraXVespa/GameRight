@@ -1,0 +1,25 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "raise",
+  "key": {
+    "path": "packages/gameright-core/src/gameright/core/suiteshardemit.py"
+  },
+  "entry": {
+    "path": "packages/gameright-core/src/gameright/core/suiteshardemit.py",
+    "bytes": 22646,
+    "raises": [
+      {
+        "from": null,
+        "to": 14758,
+        "reason": "GR #2520: the shard-membership pricing build grows suiteshardemit.py (new entry), suiteshard.py and test_suiteshard.py by its own change",
+        "issue": "#2520"
+      },
+      {
+        "from": 14758,
+        "to": 22646,
+        "reason": "The weekly consolidation act's banking pass, called for the purpose: the standing growth since the last bank, with the discharge/standing conflicts settled by hand on the evidence of each file's own record (GR #2809)",
+        "issue": "#2809"
+      }
+    ]
+  }
+}

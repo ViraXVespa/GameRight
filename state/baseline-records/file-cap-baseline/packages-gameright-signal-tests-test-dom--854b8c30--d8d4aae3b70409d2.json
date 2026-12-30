@@ -1,0 +1,19 @@
+{
+  "baseline": "design/file-cap-baseline.json",
+  "kind": "shrink",
+  "key": {
+    "path": "packages/gameright-signal/tests/test_domaindelivery_next_address.py"
+  },
+  "entry": {
+    "path": "packages/gameright-signal/tests/test_domaindelivery_next_address.py",
+    "bytes": 15701,
+    "raises": [
+      {
+        "from": null,
+        "to": 16896,
+        "reason": "GR-2271",
+        "issue": "#2271"
+      }
+    ]
+  }
+}
