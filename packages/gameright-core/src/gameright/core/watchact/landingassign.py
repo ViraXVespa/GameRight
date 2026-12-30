@@ -39,6 +39,18 @@ not be prepared, the invocation refused, the push
 refused). A refusal is never a silent swallow: the
 caller states it where its course states its
 outcomes.
+
+The push's identity is the machinery's (GR #2815,
+leg 2): where the deployment configures the
+credential (``watchact.appcredential`` — the
+gameright-signal App's installation token), the
+performance's remote acts run under it and its
+commits stand under the App's bot name; where the
+deployment has not configured it, the performance
+stands as it stood. A configured identity that
+does not stand refuses the push by name — the
+performance never borrows the host's credential
+for an act the configuration names as the App's.
 """
 import subprocess
 from pathlib import Path
@@ -74,19 +86,37 @@ def _ground(out: str) -> str:
 
 
 def prepare_merged_checkout(root, repo: str, base_ref: str,
-                            tree_sha: str, *, run=None) -> Path:
+                            tree_sha: str, *, run=None,
+                            credential=None) -> Path:
     """Stand a clean worktree of ``repo``'s merged
     tree at ``tree_sha`` under ``root``: the standing
     clone fetched fresh, the worktree re-stood at the
     named tree. Raises with the ground on any step
-    the ground refuses."""
+    the ground refuses.
+
+    Where ``credential`` stands — the machinery
+    identity, configured by the deployment — the
+    clone and the fetches run under it and the
+    clone's commit author is the App's bot identity,
+    so the act's one performance carries one identity
+    whole. Where it is configured but its key does
+    not stand, the preparation proceeds in the
+    standing form and only the push refuses, by name
+    (``default_assign``): a read is not the act the
+    ruling scopes."""
     run = run or _run
     root = Path(root)
     slug = repo.replace("/", "-")
     clone = root / slug
+    as_app = credential is not None and credential.standing()
+    git_args = credential.git_args() if as_app else []
+
+    def remote(argv, **kw):
+        return run(["git", *git_args, *argv[1:]], **kw)
+
     if not (clone / ".git").exists():
         root.mkdir(parents=True, exist_ok=True)
-        code, out = run(
+        code, out = remote(
             ["git", "clone", f"https://github.com/{repo}.git",
              str(clone)], timeout=1200)
         if code:
@@ -95,8 +125,18 @@ def prepare_merged_checkout(root, repo: str, base_ref: str,
              "Marty (Muse for Vira)"], cwd=clone)
         run(["git", "config", "user.email",
              "muse@viraxvespa.local"], cwd=clone)
-    code, out = run(["git", "fetch", "origin", base_ref],
-                    cwd=clone, timeout=1200)
+    if as_app:
+        # The clone may predate the identity (the
+        # standing clones stood under a person's
+        # name): the author is re-stood on the App's
+        # bot identity in every act the identity
+        # stands in, so no assignment commit wears
+        # the old name from a standing config.
+        name, email = credential.bot_identity()
+        run(["git", "config", "user.name", name], cwd=clone)
+        run(["git", "config", "user.email", email], cwd=clone)
+    code, out = remote(["git", "fetch", "origin", base_ref],
+                       cwd=clone, timeout=1200)
     if code:
         raise RuntimeError(f"git fetch answered: {_tail(out)}")
     code, _ = run(["git", "rev-parse", "--verify", tree_sha],
@@ -105,8 +145,8 @@ def prepare_merged_checkout(root, repo: str, base_ref: str,
         # The named tree stands outside the base
         # ref's fetched history (a merge the ref has
         # not recorded): fetch the object itself.
-        code, out = run(["git", "fetch", "origin", tree_sha],
-                        cwd=clone, timeout=1200)
+        code, out = remote(["git", "fetch", "origin", tree_sha],
+                           cwd=clone, timeout=1200)
         if code:
             raise RuntimeError(
                 f"git fetch answered: {_tail(out)}")
@@ -155,7 +195,7 @@ def run_merge_act(checkout, *, gameright: str = "gameright",
 
 def default_assign(repo: str, base_ref: str, tree_sha: str,
                    *, checkout_root, gameright: str = "gameright",
-                   run=None) -> dict:
+                   run=None, credential=None) -> dict:
     """Assign the merged tree's standing versionless
     entries, whole: prepare the checkout at
     ``tree_sha``, run the merge act in it, and — where
@@ -166,11 +206,20 @@ def default_assign(repo: str, base_ref: str, tree_sha: str,
     commit's sha. A push the moved base refuses is a
     refusal with the assignments named: the entries
     stand versionless on the moved tree, and the
-    post-merge leg owns them from there."""
+    post-merge leg owns them from there.
+
+    Where the deployment has configured the machinery
+    identity (``credential``), the push is the App's
+    act or no one's: a configured identity whose key
+    does not stand refuses the push in the
+    credential's own words, with the assignments
+    named — the leg never pushes as the Author in a
+    configured identity's place."""
     run = run or _run
     try:
         checkout = prepare_merged_checkout(
-            checkout_root, repo, base_ref, tree_sha, run=run)
+            checkout_root, repo, base_ref, tree_sha, run=run,
+            credential=credential)
     except Exception as exc:
         return {"form": "refused", "assigned": [],
                 "ground": "the merged checkout could not be "
@@ -178,8 +227,17 @@ def default_assign(repo: str, base_ref: str, tree_sha: str,
     outcome = run_merge_act(checkout, gameright=gameright, run=run)
     if outcome["form"] != "assigned":
         return outcome
+    if credential is not None and not credential.standing():
+        return {"form": "refused",
+                "assigned": outcome["assigned"],
+                "ground": credential.refusal_ground()
+                + " — the entries stand versionless on "
+                  "the moved tree, the post-merge leg's "
+                  "work"}
+    git_args = (credential.git_args()
+                if credential is not None else [])
     code, out = run(
-        ["git", "push",
+        ["git", *git_args, "push",
          f"--force-with-lease=refs/heads/{base_ref}:{tree_sha}",
          "origin", f"HEAD:refs/heads/{base_ref}"],
         cwd=checkout, timeout=900)
