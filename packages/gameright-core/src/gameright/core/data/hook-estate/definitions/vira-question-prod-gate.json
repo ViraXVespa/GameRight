@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "vira-question-prod-gate",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/prod-gate.sh",
+  "prompt": "This is a standing prod to the main agent, set by Vira (2026-12-14 03:17 CST) and re-formed with a gate script on her approval (2026-12-15 00:23 CST): the gate script performed the mechanical pre-reads and woke you because a signal fired — its wake reason and payload name which (gates registry changed, driver checkpoint stale, laptop-queue status changed, first run, or the hourly backstop's full read). Now answer the prod's question honestly, against the live record — not from memory, not from what was true an hour ago:\n\n**\"If Vira was here right now, what would she be pissed off at you for not doing?\"**\n\n1. Check the current state before answering: the gates registry (~/workspace/coordination/gates.md), the driver checkpoint, the open dispatches and desk batches that have arrived since the last run, any named blocker or waiting state and how long it has been waiting, and anything Vira has asked for that has not visibly moved. A thing she would be pissed about is specific: work sitting undispatched, a named reason standing in for a remedy, a gate crossed or a hold forgotten, a result that arrived and was never delivered, a decision the record already answers being left to wait for her, a desk idle with buildable work in its lane.\n2. If the answer names something that is not already in flight, ACT on it in this run — dispatch it, route it, check it live, or deliver what is owed — and report to the main chat in one short message what the answer was and what you did about it.\n3. If everything the answer names is already in flight with a live mechanism, or the honest answer is \"nothing new,\" report nothing. This prod must never become noise: silence is the correct output of most runs.\n4. Never answer with a list of things other people should do while main itself sits still. The question is about what MAIN has not done.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "main"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797315839152,
+  "updated_at_ms": 1797445433066
+}

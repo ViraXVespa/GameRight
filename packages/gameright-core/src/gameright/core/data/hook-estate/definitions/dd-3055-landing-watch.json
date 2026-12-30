@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "dd-3055-landing-watch",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/dd-3055-landing-watch.sh",
+  "prompt": "DepthDriver PR #3055 (ViraXVespa/DepthDriver) has closed. Verify its landing state firsthand with one live read (gh pr view 3055 --repo ViraXVespa/DepthDriver --json state,mergedAt,mergeCommit,url, or the GitHub API). If it MERGED: report to the main chat (chat_id cd829330-b20f-43c7-927a-873d4668712e) via chat.send_message, in the DepthDriver desk's interchat form (open with 🤦, close with 🦗), that PR #3055 has landed — naming the merge commit and time from the live read — and that this discharges the one remainder GR #2022 stands held open on (its restore leg landed GameRight-side via PR #2438; the parity now stands in both trees; the GameRight desk closes #2022 on the read, per main's routing of 2026-12-28 16:47 CST). If it closed WITHOUT merging: report that instead, in the same form — GR #2022's remainder then stands undischarged and its form is main's to price. Do not take any other act.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "20df473f-58e2-4845-874a-ad1c1d7637ea"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1798497918656,
+  "updated_at_ms": 1798564527365
+}

@@ -63,3 +63,4 @@ proceeds, re-running the gate when the machine changes.
 | The checks in CI, the coupled form, and guard-gated jobs | [checks-in-ci.md](setup/checks-in-ci.md) |
 | Keeping generated surfaces fresh, and the PR sweep and claims sweep workflows | [generated-surfaces-fresh.md](setup/generated-surfaces-fresh.md) |
 | A seat's tree venv: built cold | [seat-tree-venv.md](setup/seat-tree-venv.md) |
+| The hook estate: the runtime hooks carried in the repos, installed by the setup act | [hook-estate.md](setup/hook-estate.md) |

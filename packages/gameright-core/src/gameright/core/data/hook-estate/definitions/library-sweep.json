@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "library-sweep",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/library-sweep.sh",
+  "prompt": "A library cleanup sweep just ran under the library-sweep hook, and its residue is non-empty (or the sweep failed). The wake payload names the run's residue JSON file and a count summary, or the failure's exit code and output tail. Your act, exactly: read the residue files from this run (the residue JSON named in the payload, and its .md sibling beside it in ~/workspace/audits/value-audit-2026-12-09/cutter/sweeps/), then send the residue to the MAIN chat (chat_id cd829330-b20f-43c7-927a-873d4668712e) via chat.send_message: entries trashed (count + trash_ids), entries held and why, any counter divergence, and the stale-document items with their contradicting live reads. On a sweep failure, report the failure and its evidence in that same message instead. Do not re-run the sweep script, do not hand-act its residue, and do not edit the script or the sweep's files. A defect in the script is reported in the same message to main, not worked around. Scope: this report only.",
+  "poll_interval_secs": 14400,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "d292744a-bedc-47cf-ac09-4c872526602c"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797727878969,
+  "updated_at_ms": 1797728112028
+}

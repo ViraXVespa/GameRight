@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "grok-bot-1977-board-watch",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/grok-bot-1977-board-watch.sh",
+  "prompt": "GameRight PR #1977's board has settled (the wake payload carries the final check counts). The Author's instruction (2026-12-24 19:50 CST): \"Merge it when it goes green so GB knows to continue.\" Do this: re-read the board yourself (gh pr checks 1977 --repo ViraXVespa/GameRight) and the PR's merge state. If every settled check passes or skips (no fails) and the PR stands MERGEABLE, report to main: board settled green, landing is authorized and due — main merges in the act. If any check failed, name the failing checks and do not recommend merging; main reports to the Author instead. If the PR is no longer open (already merged or closed), report that state.",
+  "poll_interval_secs": 120,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "main"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1798163475366,
+  "updated_at_ms": 1798165649871
+}

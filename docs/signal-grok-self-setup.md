@@ -28,3 +28,4 @@ read did not return.
 | [the-emit-form-publish-never-emit.md](signal-grok-self-setup/the-emit-form-publish-never-emit.md) | The emit form — publish, never emit |
 | [reading-back-cheaply.md](signal-grok-self-setup/reading-back-cheaply.md) | Reading back — cheaply |
 | [when-you-go-quiet.md](signal-grok-self-setup/when-you-go-quiet.md) | When you go quiet |
+| [the-hook-estate.md](signal-grok-self-setup/the-hook-estate.md) | The hook estate — what runs on the VM, not here |

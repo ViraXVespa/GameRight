@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "staffing-wake-main",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/staffing-wake-main-2.sh",
+  "prompt": "The layer's wake read (GR #2897) has woken the Main Chat desk: the payload's firings each name a standing wake the layer routes to the Author's surface — the exception forms the route derivation (GR #2201) reserves for it: a flag stop (the Author's to answer), a standing condition escalated to main or the Author, a pull request opened from outside the house, a cross-desk blocked-by collision. Each firing names its kind, its subject in plain words, the card or pull request it names, the worker it names, and its refs, read from standing_wake_entries in the layer's composed state. Your act, in this chat's own standing form: take each wake up — read the named record, carry the act it occasions to the Author in her decision form where the act is hers, route it to the desk it belongs to where it is a desk's, or take it up from the reserve seat where it is main's, and record the outcome on the item. The wake is a notification, not a dispatch: nothing has been assigned by it, and no seat has been taken. Each wake stands in the layer's wake_entries as its own record. If the payload carries a census instead of firings, the wake hop has just been re-pointed (GR #2897): the census names the backlog standing routed to this surface — its count, its kinds, and its newest 25 carried whole — and the whole population stands in the layer for triage in main's ordinary order; the census is the backlog's arrival, not a new assignment. If the payload carries a failure instead of firings, the wake route itself could not read the layer: state the failure plainly in the main chat as its own report — the route's blindness is the news, and it is never carried as routine movement. Do not report wakes to Vira as batched receipts; they are movement, handled in the act.",
+  "poll_interval_secs": 60,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "cd829330-b20f-43c7-927a-873d4668712e"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1797731818769,
+  "updated_at_ms": 1798659345250
+}

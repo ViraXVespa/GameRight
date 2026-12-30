@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "grok-bot-pr-watch",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/grok-bot-pr-watch.sh",
+  "prompt": "A Grok Bot propose-form PR event has occurred on the GameRight repo (the wake payload names it: a new PR sighted, draft or ready, or a known PR flipping from draft to ready). This is GR #1942's restoration series; the Author invoked Grok Bot at 2026-12-24 19:09 CST and charged main: land its PRs as they come in, and digest its work as it comes in so main knows what's changed. Do this: read the PR with gh pr view (its body and progress checklist, its branch, what stage of GR #1942's brief it belongs to — stage 1 census/re-derivation, stage 2 slice protocols, the documentation stage, or the final size-splits stage); digest the change itself from the diff (gh pr diff --name-only plus the diff's substance per area — what was added, removed, moved, or re-derived, in plain terms, including any behaviour change, since behaviour changes are in the brief's scope). If the PR is still a draft, report the digest and its checklist state only — Grok Bot is still working; main does not land drafts. If the PR stands ready (not draft), also read its board state (gh pr checks; name any red or pending check) and its merge state, and report those — main lands it on settle. Do not merge anything yourself.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "main"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1798161009273,
+  "updated_at_ms": 1798162335796
+}

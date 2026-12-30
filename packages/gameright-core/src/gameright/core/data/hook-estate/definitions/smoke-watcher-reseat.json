@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "smoke-watcher-reseat",
+  "enabled": true,
+  "script_path": "~/hooks/scripts/smoke-watcher-reseat.sh",
+  "prompt": "The watcher re-seat watch fired (DD #2399): a missed re-seat stands — the smoke watcher's announced checkout drifted from origin/main on judge-relevant ground and the substrate cadence's re-seat did not cure it, or the cadence itself stands dead; the wake payload carries the evidence whole (both heads and the PRs between them, or the cadence's own named verdict). You are the DepthDriver desk executing the prod DD #2399 charges: (1) read the payload against the standing record — the substrate state file and the cadence's log on the gpu-host (protocol/smoke-watcher.md is the cadence's charter; DD #2022's re-seat mechanism is landed and is not yours to rebuild); (2) diagnose why the re-seat did not happen — a dirty checkout the cadence named, a dead cadence, a debounce that never cleared — and cure what is desk-side in the act (a named dirty tree is reported, not cleaned blind: name what stands in it); (3) record the firing, the diagnosis and the outcome on DD #2399, and report to the main chat (cd829330-b20f-43c7-927a-873d4668712e) via chat.send_message in the desk's standing form (opens 🤦, closes 🦗, condensed). Heads differing alone is the design's standing state and never fires this watch; a firing means the comparison stood uncured across the hold — treat it as real until the host's record says otherwise.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 300,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "20df473f-58e2-4845-874a-ad1c1d7637ea"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1798288183429,
+  "updated_at_ms": 1798288234949
+}

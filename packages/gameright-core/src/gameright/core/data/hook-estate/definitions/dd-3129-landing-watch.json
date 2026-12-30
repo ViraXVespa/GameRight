@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "dd-3129-landing-watch",
+  "enabled": false,
+  "script_path": "~/hooks/scripts/dd-3129-landing-watch.sh",
+  "prompt": "DD #3129's PR has reached a terminal state (the wake payload carries its state and merge facts). Act as the DepthDriver desk's watch return: (1) Read PR #3129's face whole (its comments and final head) and establish how its landing went after the 0.4.9 assignment: did it land on the 0.4.9 head, or did a further collision occur (another main movement forcing another renumber past 0.4.9, another merge-main cycle, another full CI re-run paid to the race)? (2) If a further collision occurred, post it on DD #3131's face as the card's next specimen, priced in the card's form (what moved, what number was taken, what cycle was re-paid). (3) Report the landing whole to the DepthDriver desk chat (this chat): the PR's end state, its merge sha/time if merged, the number its entry landed under, and whether DD #3131 gained a specimen. Claims only from live reads, carrying their times.",
+  "poll_interval_secs": 300,
+  "script_timeout_secs": 600,
+  "delivery": {
+    "surface": "side_chat",
+    "to": "20df473f-58e2-4845-874a-ad1c1d7637ea"
+  },
+  "presentation_locale": "en-US",
+  "created_at_ms": 1798573588532,
+  "updated_at_ms": 1798574209949
+}

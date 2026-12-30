@@ -5297,7 +5297,9 @@
         "state/benchmarks/*",
         "state/facepalm-evidence/*",
         "generated/*",
-        "_logs/*"
+        "_logs/*",
+        "packages/gameright-core/src/gameright/core/data/hook-estate/archive/*",
+        "packages/gameright-core/src/gameright/core/data/hook-estate/scripts/heartbeat-checks.sh"
       ],
       "ordinal": 0
     },

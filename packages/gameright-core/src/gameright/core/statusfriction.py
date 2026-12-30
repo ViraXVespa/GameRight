@@ -42,8 +42,12 @@ the same entry twice:
   was lost stands fired-but-unconsumed and is
   not re-fired: the cadence backstop is its
   guarantee, which is what the backstop is
-  for. The hook script ships in the tree at
-  ``tools/friction-append-hook.sh``; it is a
+  for. The hook script is carried in the hook
+  estate (GR #2903) —
+  gameright-core's
+  ``data/hook-estate/scripts/gameright-friction-append.sh``,
+  installed into ``~/hooks/`` by
+  ``gameright setup hook-estate``; it is a
   thin shell over this command, so the
   decision it makes is the decision tested
   here.
