@@ -11,6 +11,8 @@ The static gates — file-cap, changelog, guards, floor — run in the seat's ow
 
 Where the work calls for a local verdict on tests, the local path runs the selection's suites — under the same selection as the board's ([prove-selection-by-reach.md](prove-selection-by-reach.md)), at the same per-class budgets ([prove-selection-budgets.md](prove-selection-budgets.md)). A local full-corpus prove is a deliberate act — a release-form or named full run — never the default path's habit.
 
+The Postgres families' local runs stand on the same ground (their mechanism's record is the one-DSN form, GR #2632): a Postgres suite runs locally when, and only when, the change touches what it judges and the board's form cannot judge it, with the change named as the reason. Their skip discipline names why a family did not run; it never supplies the reason one runs — a coverage gap anywhere creates no need anywhere.
+
 ## The heavy half — the board
 
 The prove suites, the test shards, and re-earns that need a run execute in CI; opening the PR starts that half. The board is the compute offload for the seat's small machine: the heavy half is not pulled back onto the local CPU, and a red board is cured inside the PR that opened it.
