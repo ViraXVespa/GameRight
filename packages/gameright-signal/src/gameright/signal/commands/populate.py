@@ -131,9 +131,19 @@ def populate_cmd(ctx) -> tuple[str, dict]:
         # deployment's whole, not the run's: every repo
         # the deployment declares, or the repos this run
         # named where no deployment stands.
+        #
+        # The desk declaration (GR #2808): where the
+        # deployment declares its desks directly (the
+        # desks are the Author's side chats), the leg
+        # carries the declaration instead — the stated
+        # set stands whole and an unstated standing desk
+        # retires in the act — whatever repositories this
+        # run names; the repository-derived form stands
+        # as the bootstrap where no declaration stands.
         from ..domainassign.record import AssignmentRecordError
         from ..domaininit import (
-            carry_assignment_record, render_assignment_manifest,
+            carry_assignment_record, carry_desk_declaration,
+            render_assignment_manifest,
         )
         record_repos = [str(r) for r in config.get("repos", [])] or repos
         caps = {
@@ -141,8 +151,12 @@ def populate_cmd(ctx) -> tuple[str, dict]:
             for k, v in dict(config.get("assignment_caps", {})).items()
         }
         try:
-            record_manifest = carry_assignment_record(
-                db, record_repos, caps)
+            if config.get("desks") is not None:
+                record_manifest = carry_desk_declaration(
+                    db, config["desks"])
+            else:
+                record_manifest = carry_assignment_record(
+                    db, record_repos, caps)
         except AssignmentRecordError as refusal:
             return _emit(ctx, Found(
                 lines=[*lines, str(refusal)], status="FAIL",

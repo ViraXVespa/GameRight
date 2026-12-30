@@ -10,6 +10,7 @@ from ..domainwrite import (
 )
 from .assignments import (
     carry_assignment_record,  # noqa: F401
+    carry_desk_declaration,  # noqa: F401
     render_assignment_manifest,  # noqa: F401
 )
 from .corpus import (
