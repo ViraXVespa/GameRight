@@ -43,19 +43,13 @@ href="https://github.com/login/device">github.com/login/device</a>:</p>
 <div id="ownerin" hidden>
 <p class="ownerwho">Signed in as <span class="ownername"
 id="ownername"></span></p>
-<label class="ownerline" for="notetext">A design note for the
-house. A repo: or card: line in the note homes it; without
-one it lands in GameRight&rsquo;s design inbox.</label>
-<textarea id="notetext"
-  placeholder="the note, its marks in its lines"></textarea>
+<p class="ownerline">The note box stands in the Work panel,
+in the bottom dock — the controls the session unlocks
+stand there, not behind this card.</p>
 <div class="ownerrow">
-<button type="button" id="notedrop" class="owneract">Drop the
-note</button>
 <button type="button" id="ownerlogout" class="owneract
 quiet">Sign out</button>
 </div>
-<p class="ownerline" id="noteline"></p>
-<ul id="noteslist"></ul>
 </div>
 </div>
 <main class="sig-main depth-3" id="main">
@@ -76,6 +70,28 @@ agent(s) to begin!</p>
 </div>
 <div class="panelpage" id="panel-work" hidden>
 <div class="panelscroll">
+<div id="ownerpanel">
+<div class="tileshead">The owner&rsquo;s notes</div>
+<div id="ownerpanelout">
+<p class="ownerline">Sign in at the door, top right, and
+the note box stands here — this panel is where the
+controls live.</p>
+</div>
+<div id="ownerpanelin" hidden>
+<label class="ownerline" for="notetext">A design note for
+the house. A repo: or card: line in the note homes it;
+without one it lands in GameRight&rsquo;s design
+inbox.</label>
+<textarea id="notetext"
+  placeholder="the note, its marks in its lines"></textarea>
+<div class="ownerrow">
+<button type="button" id="notedrop" class="owneract">Drop
+the note</button>
+</div>
+<p class="ownerline" id="noteline"></p>
+<ul id="noteslist"></ul>
+</div>
+</div>
 <div id="tilesslot"></div>
 </div>
 </div>
@@ -7904,12 +7920,23 @@ const WAKE_URL = STATE_URL.replace(/\/state$/, "/wake");
 // cookie; the door's reads and writes carry it by
 // credential, the serve's answers admit this page's
 // origin, and her token never reaches the page.
+// The door carries the gate alone (GR #2817): the
+// session's standing and its sign-in and sign-out
+// acts stand in the pill's card, the sign-out
+// standing alone there; the controls the session
+// unlocks — the note box, its drop act, and her
+// notes read back — stand in the Work panel, in
+// the bottom dock, where she looks for them. The
+// panel section shows its signed-out line until a
+// session stands, and the controls behind it.
 const AUTH_URL = STATE_URL.replace(/\/state$/, "/auth");
 const INTAKE_URL = STATE_URL.replace(/\/state$/, "/intake/notes");
 const ownerBtn = document.getElementById("ownerbtn");
 const ownerPop = document.getElementById("ownerpop");
 const ownerOut = document.getElementById("ownerout");
 const ownerIn = document.getElementById("ownerin");
+const ownerPanelOut = document.getElementById("ownerpanelout");
+const ownerPanelIn = document.getElementById("ownerpanelin");
 const ownerLine = document.getElementById("ownerline");
 const noteLine = document.getElementById("noteline");
 let ownerName = null;
@@ -7931,6 +7958,8 @@ function ownerShow(session) {
   ownerBtn.textContent = ownerName || "Sign in";
   ownerOut.hidden = !!ownerName;
   ownerIn.hidden = !ownerName;
+  ownerPanelOut.hidden = !!ownerName;
+  ownerPanelIn.hidden = !ownerName;
   if (ownerName) {
     document.getElementById("ownername").textContent = ownerName;
     ownerReadNotes();
@@ -8055,7 +8084,10 @@ document.getElementById("ownerdevice").addEventListener("click", () => {
 // row, its home derived at the write from the note's
 // own marks; the return read shows her notes with
 // their homes and standings — standing, or homed,
-// with the landing's address where one stands.
+// with the landing's address where one stands. The
+// box, the drop act, and the read-back stand in the
+// Work panel (GR #2817); the handlers below reach
+// them by id, wherever in the page they stand.
 function ownerReadNotes() {
   if (!ownerName) return;
   ownerAsk(INTAKE_URL).then(answer => {
@@ -9415,8 +9447,14 @@ function flowDetailText(f) {
 // row itself names — each with the item its row states
 // and the issue it holds where a claim stands, and a
 // flag stop standing against it named where one stands.
-// A finished worker stands nowhere: the panel binds the
-// standing set only, as every surface of this chain does.
+// The panel's areas stand separate in the page's tense
+// order (GR #2817, the Author's amendment): In progress
+// holds the standing set, and Completed below it holds
+// the finished work as the record's lines — a finished
+// worker stands nowhere as a worker, in the scene or in
+// the standing set, as every surface of this chain
+// holds; its finished work stands in Completed, as a
+// line of the record, not as a worker.
 function renderWorkPrepared(now) {
   const slot = document.getElementById("tilesslot");
   const s = preparedRecord.state;
@@ -9478,7 +9516,7 @@ function renderWorkPrepared(now) {
   if (stops.size) {
     metric(stops.size, stops.size === 1 ? "flag stop open" : "flag stops open");
   }
-  const children = [el("div", "tileshead", "The work in hand"), metrics];
+  const children = [el("div", "tileshead", "In progress"), metrics];
   if (!standing) {
     children.push(el("div", "tilesempty", "No work in hand."));
   }
@@ -9519,6 +9557,66 @@ function renderWorkPrepared(now) {
       list.appendChild(li);
     }
     children.push(list);
+  }
+  // Completed (GR #2817, the Author's amendment): the
+  // finished work in its own area, separate from the
+  // standing work above — the served state's
+  // work_records member, the read layer's standing
+  // window over the finished rows (GR #2776's binding:
+  // the newest hundred, the bound the view's own
+  // definition carries — a standing window, never the
+  // history). Each line carries the worker, its item,
+  // its desk, and its finished moment, in the panel's
+  // row grammar. The Board panel's completed tab reads
+  // the same member in the board's form, on its own
+  // surface; the areas here are the panel's glance at
+  // the same record. A state without the member states
+  // the case in plain words, as the sections below do.
+  children.push(el("div", "tileshead", "Completed"));
+  if (Array.isArray(s.work_records)) {
+    if (!s.work_records.length) {
+      children.push(el("div", "tilesempty",
+        "No work stands completed in the window " +
+        "the record carries."));
+    } else {
+      const list = el("ul", "pwork");
+      for (const r of s.work_records) {
+        const li = el("li", null);
+        li.appendChild(el("span", "pwname",
+          r.worker_name || ""));
+        const itemText = (r.repo_name || "") +
+          (r.number != null ? "#" + r.number : "") +
+          (r.title ? " — " + r.title : "");
+        if (itemText) {
+          li.appendChild(document.createTextNode(" · "));
+          li.appendChild(el("span", "pwitem", itemText));
+        }
+        if (r.desk) {
+          li.appendChild(document.createTextNode(" · "));
+          li.appendChild(el("span", "pwitem", r.desk));
+        }
+        if (r.finished_at) {
+          li.appendChild(document.createTextNode(" · "));
+          li.appendChild(el("span", "pwitem",
+            "finished " + ago(r.finished_at, now)));
+        }
+        if (r.outcome) {
+          li.appendChild(document.createTextNode(" · "));
+          li.appendChild(el("span", "pwitem", r.outcome));
+        }
+        list.appendChild(li);
+      }
+      children.push(list);
+      if (s.work_records.length >= 100) {
+        children.push(el("div", "tilesempty",
+          "The window names the newest hundred; " +
+          "the full set stands behind the signed read."));
+      }
+    }
+  } else {
+    children.push(el("div", "tilesempty",
+      "The read layer does not carry the completed " +
+      "work yet."));
   }
   // The noticing (GR #1822): the reconciler's conditions
   // as standing state, in the same grammar as the work

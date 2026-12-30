@@ -102,15 +102,22 @@ cannot write an issue.
   records the landing's address back on the row.
 - The return read (`GET /intake/notes`, under the
   session) shows her notes with their homes and
-  homing standings. Its page form is the page
-  course's.
+  homing standings. Its page form stands in the
+  page's bottom panel (GR #2817): the note box, its
+  marks, the drop act, and the return read stand in
+  the Work panel, at its head — the controls the
+  session unlocks stand in the panel, not behind
+  the door's card; the door keeps the session's
+  standing and its sign-in and sign-out acts, the
+  sign-out standing alone in the card.
 
 No agent pass stands anywhere in the path: the
 derivation is the whole processing, so a note's
 processing cost is its write's own record —
 machinery only. The ruling leg's answer route takes
 this same gate when its request form is built; its
-presentation, like the note leg's return surface,
-stands in the page course's reimagining, not here.
+presentation stands in the same panel, beside the
+notes, when that form is built — no part of it
+stands before then.
 
 Refs: GR #2322, GR #2406, GR #2020.

@@ -131,6 +131,34 @@ class SignalingDemoTriggersTests(SignalingPageFixture):
         self.assertIn("gatherPrepared();", page)
         self.assertIn("setInterval(gatherPrepared, 15000);", page)
 
+    def test_the_work_panel_stands_in_two_areas(self):
+        # GR #2817, the Author's amendment: the Work
+        # panel's prepared render carries two areas,
+        # kept separate — In progress, the standing
+        # workers with the claims standing; Completed,
+        # the finished work bound from the same
+        # work_records member the Board's tab reads,
+        # in the panel's row grammar, its absence and
+        # its empty window stated in plain words. The
+        # areas stand in the page's tense order, the
+        # present before what has landed, and the
+        # noticing and the flow keep their places
+        # below them.
+        page = self._page()
+        work = page.split("function renderWorkPrepared(now)", 1)[1]
+        work = work.split("\n}\n", 1)[0]
+        self.assertIn('"In progress"', work)
+        self.assertIn('"Completed"', work)
+        self.assertLess(work.index('"In progress"'),
+                        work.index('"Completed"'))
+        self.assertLess(work.index('"Completed"'),
+                        work.index('"The noticing"'))
+        self.assertIn("s.work_records", work)
+        self.assertIn("r.worker_name", work)
+        self.assertIn("r.finished_at", work)
+        self.assertIn("The read layer does not carry "
+                      "the completed", work)
+
     def test_the_prepared_members_stand_in_the_read_layer(self):
         # The contract the prepared life binds, read off
         # the layer itself: every member the page's
