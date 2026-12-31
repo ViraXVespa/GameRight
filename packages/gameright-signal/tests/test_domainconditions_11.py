@@ -37,9 +37,23 @@ class CompositionTests(unittest.TestCase):
             sorted(map(id, conditions_sql.CONDITION_BRANCHES)))
 
     def test_the_view_carries_every_declared_arm_whole(self):
+        # The head carries the composition's hoisted
+        # shared derivations (GR #3004): the three
+        # standing views the branches read between
+        # them, stood as materialized passes under
+        # their own names — the arms below bind the
+        # passes, and the arms stand whole after it.
         prefix = ("CREATE OR REPLACE VIEW standing_conditions "
                   "(condition, \"table\", row_id, key, ground,"
-                  " since) AS\n")
+                  " since) AS\n"
+                  "WITH standing_worker_movements AS "
+                  "MATERIALIZED (SELECT * FROM "
+                  "standing_worker_movements),\n"
+                  "standing_current_workers AS MATERIALIZED "
+                  "(SELECT * FROM standing_current_workers),\n"
+                  "standing_surface_observations AS "
+                  "MATERIALIZED (SELECT * FROM "
+                  "standing_surface_observations)\n")
         view = conditions_sql._CONDITIONS_VIEW
         self.assertTrue(view.startswith(prefix))
         view_arms = view[len(prefix):].split("\nUNION ALL\n")
