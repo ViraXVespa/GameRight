@@ -33,6 +33,7 @@ def populate_cmd(ctx) -> tuple[str, dict]:
         DomainInitError, GhCorpusFetcher, initialize,
         names_domain_database, render_manifest,
     )
+    from ..ghaccess import GitHubAccessRefused
     from ..setup import DSN_ENV, mask_dsn
 
     deployment = getattr(ctx.args, "deployment", None)
@@ -98,7 +99,12 @@ def populate_cmd(ctx) -> tuple[str, dict]:
                 manifest = initialize(
                     db, repo, GhCorpusFetcher(), config=adapter_config,
                     catch_up=catch_up, full=full)
-            except DomainInitError as refusal:
+            except (DomainInitError,
+                    GitHubAccessRefused) as refusal:
+                # A refusal on the access itself arrives in
+                # the boundary's own named form (GR #2989):
+                # the same FAIL presentation, the state
+                # named in plain words.
                 return _emit(ctx, Found(
                     lines=[str(refusal)], status="FAIL",
                     fields={"ok": False, "repo": repo}))

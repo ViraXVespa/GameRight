@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 import subprocess
 
+from ..ghaccess import run_gh
 from .github import _gh_json
 
 class GhBoardActs:
@@ -92,18 +93,25 @@ class GhBoardActs:
         that read's own form for a parentless issue. Any
         other failure raises; the reconciler's reader turns
         it into an unread reading for that one issue."""
-        proc = subprocess.run(
-            ["gh", "api", f"repos/{repo}/issues/{number}/parent"],
-            capture_output=True, text=True,
-        )
-        if proc.returncode != 0:
-            if "404" in proc.stderr or "No parent issue found" in proc.stderr:
+        try:
+            stdout = run_gh(
+                ["gh", "api", f"repos/{repo}/issues/{number}/parent"])
+        except subprocess.CalledProcessError as exc:
+            stderr = exc.stderr or ""
+            if "404" in stderr or "No parent issue found" in stderr:
                 return ()
             raise RuntimeError(
-                f"the parent read for {repo}#{number} failed: {proc.stderr.strip()}")
-        row = json.loads(proc.stdout)
+                f"the parent read for {repo}#{number} failed: "
+                f"{stderr.strip()}") from exc
+        row = json.loads(stdout)
         return (int(row["number"]),)
 
+    # The two writes below stand as board acts, named
+    # (rebuild Step 6c, GR #2989): ghaccess's record
+    # scopes the access component to the deployment's
+    # read access, and a component's scope widens by a
+    # design act or not at all — if a future design act
+    # widens it to writes, these close through it then.
     def remove_label(self, repo: str, number: int, label: str) -> None:
         subprocess.run(
             ["gh", "api", "-X", "DELETE", f"repos/{repo}/issues/{number}/labels/{label}"],
