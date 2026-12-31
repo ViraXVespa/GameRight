@@ -84,50 +84,43 @@ LEFT JOIN workers w ON w.id = q.worker_id
 LEFT JOIN issues i ON i.id = q.issue_id""",
     ),
     (
-        # The private sphere widened to the queue's
-        # rows (GR #2942, the Author's ruling 2026-12-30,
-        # design statement 75): a marked course's take
-        # stands in the queue's machinery — the tree is
-        # held, the course runs — and this standing read
-        # presents it anonymized: where a private mark
-        # stands under the row's worker name (the row's
-        # own key to the marks table; a queue row carries
-        # no agent id), the presented name is the constant
-        # 'private-take' (rows stand distinguished by the
-        # presented id, this panel's key) and the path is
-        # withheld — any true path can carry the course
-        # name in its segments, and the machinery reads
-        # the true path from the base table, which stands
-        # unchanged: the sphere governs what the chain
-        # shows, not the layer's own bookkeeping. The
-        # scoping is the name match alone, with its
-        # ground: the take and the mark are one dispatch
-        # act — the row is born in the act that states
-        # the mark, under the marked name itself — so no
-        # pre-mark take stands under a course's own
-        # worker name for the never-retroactive rule to
-        # protect, and a row anonymizes in every state
-        # it carries the worker (taken, spent), for as
-        # long as the mark stands. A prepped row carries
-        # no worker and never anonymizes; an unmarked
-        # row presents exactly as it stands.
+        # The private sphere at the queue's rows, in
+        # the exclusion form (rebuild Step 6b,
+        # GR #2987, retiring GR #2942's interim
+        # anonymization on the SQL Design desk's
+        # verdict): a marked course's take stands in
+        # the queue's machinery — the tree is held,
+        # the course runs, the base row standing as
+        # the machinery's own bookkeeping — and this
+        # standing read excludes it whole: no row
+        # stands for a take whose worker a mark names,
+        # in any state it carries the worker (taken,
+        # spent), for as long as the mark stands. The
+        # scoping is the mark's moment against the
+        # row's own evidence, as the other composed
+        # standings carry it: a mark standing at or
+        # before the row's take governs it; a mark
+        # landing after the take does not reach back
+        # over it — the mark is never retroactive. A
+        # prepped row carries no worker and is never
+        # excluded; an unmarked row presents exactly
+        # as it stands. The row's key to the marks
+        # table is its worker name; a queue row
+        # carries no agent id, and a mark under an
+        # agent id alone touches no queue row.
         "standing_worktree_entries",
         """CREATE OR REPLACE VIEW standing_worktree_entries AS
-SELECT q.id,
-       CASE WHEN EXISTS (
-           SELECT 1 FROM private_marks pm
-           WHERE pm.name = q.worker)
-           THEN 'private-take' ELSE q.name END AS name,
-       CASE WHEN EXISTS (
-           SELECT 1 FROM private_marks pm
-           WHERE pm.name = q.worker)
-           THEN NULL ELSE q.path END AS path,
+SELECT q.id, q.name, q.path,
        q.repository_id,
        r.owner AS repo_owner, r.name AS repo_name,
        q.preparation, q.state, q.job_id,
        q.prepped_at, q.taken_at
 FROM worktree_queue q
-JOIN repositories r ON r.id = q.repository_id""",
+JOIN repositories r ON r.id = q.repository_id
+WHERE NOT EXISTS (
+    SELECT 1 FROM private_marks pm
+    WHERE pm.name = q.worker
+      AND pm.marked_at <= q.taken_at)""",
     ),
     (
         "standing_figures",
