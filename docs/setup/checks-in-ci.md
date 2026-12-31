@@ -68,27 +68,25 @@ A tree coupled to the harness — its `coupling.toml` names a
 gameright partner it *consumes* (a partner entry carrying
 `packages`) — generates the coupling's CI form. Every job
 checks the partner out at its declared branch under
-`.coupling/<dir>` and consumes its toolsets by path from
-that checkout by running the tree's own coupling tool
-(`tools/coupling.py path --partner-path … --partner …`
-— the partner named, so the pass binds its path to that
-partner alone) and putting the printed path set on the
-job's PYTHONPATH: CI judges with the
-partner's live main, the same tree a coupled workstation
-judges with, and no job installs a published copy — or
-any copy: consumption is the path form, and no install
-stands between the tree and the checks (GR #2924). What
-the path set carries is derived from the partner tree's own
-declaration — its root project's pins read through the
-pyprojects that carry them — so a distribution joining
-the partner enters every coupled consumption with no
-consuming tree's list changing by hand (issue #1004); the
-declaration's `packages` remains the tree's statement of
-what it consumes, the list the surface wiring reads. Setup-python caches pip keyed on
-the coupling tool, and the version report names the
-partner tree itself — the version its own declaration
-carries, read from the checkout, beside the checkout's
-HEAD. The
+`.coupling/<dir>` and installs its toolsets from that
+checkout into the job's environment — the home form's
+scratch-copy install applied to the partner (GR #2962) —
+so CI judges with the partner's live main as an installed
+build, the checks' verdicts keep their
+installed-distribution provenance, and no job installs a
+published copy. The install is the job's own environment
+act: consumption by path remains the workstation's form
+(GR #2924), and what the partner tree carries is derived
+from its own declarations — its packages and its root
+project's pins read through the pyprojects that carry
+them — so a distribution joining the partner enters every
+coupled consumption with no consuming tree's list changing
+by hand (issue #1004); the declaration's `packages`
+remains the tree's statement of what it consumes, the
+list the surface wiring reads. Setup-python caches pip
+keyed on the coupling tool, and the version report names
+the installed build — the partner's core dist's version,
+read from the install — beside the checkout's HEAD. The
 diff-driven jobs (changelog, prove) take the coupled shape:
 the full checkout, the base ref read from the pull request
 directly, pull requests only, and no second-judge fallback

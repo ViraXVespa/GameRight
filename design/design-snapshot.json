@@ -5766,6 +5766,17 @@
       "author": "GameRight desk",
       "supersedes_id": null,
       "created_at": "2026-12-30T19:41:12.900365-05:00"
+    },
+    {
+      "id": 80,
+      "piece": "design/coupling.md",
+      "kind": "settlement",
+      "body": "The coupled CI form runs its judging legs on an install of the coupled checkout — the Author's ruling on GR #2962, in her words: \"(a) Install the coupled checkout into each coupled job's environment.\" Each coupled job installs the coupled checkout into its own environment (the HomeForm's scratch-copy install applied to the partner) ahead of its judging invocations, and verdicts keep their installed-distribution provenance whole. The judging-installs gate and its doctrine stand untouched. The path form remains the workstation's consumption (statement 71) and retires from the CI render: a path step standing beside the install would shadow it, and a verdict could mint from the uninstalled tree. The desk's recommendation of a coupled-form subject in the gate stands on GR #2962's record as a recommendation; the ruling is the install.",
+      "standing": "standing",
+      "source": "The Author's ruling on GR #2962 (main chat, 2026-12-30 18:59 CST), recorded on the card at comment 8239984683",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T20:06:14.932667-05:00"
     }
   ]
 }

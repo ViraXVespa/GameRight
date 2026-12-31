@@ -15,12 +15,17 @@ Two declarations, both the tree's own:
   tree *consumes* — a partner entry carrying ``packages`` —
   whose name or URL names gameright makes the tree a coupled
   consumer of the harness. The generated jobs then check the
-  partner out beside the tree and consume its toolsets by
-  path from that checkout through the tree's own
-  coupling tool (``tools/coupling.py``, which the pattern
-  has every coupled tree carry), so CI judges with the
-  partner's live main — the same tree a coupled workstation
-  judges with — and no job keeps a published-copy route.
+  partner out beside the tree and install its toolsets from
+  that checkout into the job's own environment (GR #2962 —
+  the judging legs run on the install, so their verdicts
+  keep installed-distribution provenance; consumption by
+  path remains the workstation's form, GR #2924), so CI
+  judges with the partner's live main — the same tree a
+  coupled workstation judges with — and no job keeps a
+  published-copy route. The tree's own coupling tool
+  (``tools/coupling.py``, which the pattern has every
+  coupled tree carry) is the coupling's carrier in the
+  tree, the standing file the detection reads for it.
   The entry's ``packages`` name the toolsets the tree
   consumes, and generation stands each job surface on
   that list (issue #826): a surface whose check a toolset

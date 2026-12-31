@@ -9,6 +9,7 @@ from gameright.core.cisetup import (
     discover_default_branch,
     job_surfaces,
     regenerate_workflows,
+    render_sweep_workflow,
     render_workflow,
     renderable_surfaces,
 )
@@ -184,6 +185,116 @@ class Render_part2:
         linux = render_workflow(["prove"], "9.9.9")
         self.assertIn('"$venv/bin/python"', linux)
         self.assertNotIn('"$venv/Scripts/', linux)
+
+    def test_coupled_jobs_install_the_coupled_checkout(self):
+        # GR #2962 (the Author's ruling on DD #3183's named
+        # question, form (a)): a coupled job installs the
+        # coupled checkout into its environment — the home
+        # form's scratch-copy install, applied to the partner
+        # checkout — ahead of its judging invocations, so the
+        # bare gameright program the jobs invoke stands on
+        # PATH as an installed distribution and the prove
+        # legs mint their verdicts from it. No path step
+        # stands beside the install: the path set's only
+        # consumers in a job were those invocations, and a
+        # PYTHONPATH write would shadow the installed build.
+        text = render_workflow(
+            ["changelog", "prove"], "9.9.9", COUPLED_FORM
+        )
+        self.assertIn("Install gameright (coupled checkout)", text)
+        self.assertIn(
+            'src="$RUNNER_TEMP/gameright-coupled-checkout"', text
+        )
+        self.assertIn(
+            'cp -r .coupling/GameRight/packages "$src/"', text
+        )
+        self.assertIn(
+            "cp .coupling/GameRight/pyproject.toml "
+            ".coupling/GameRight/README.md "
+            '.coupling/GameRight/LICENSE "$src/"',
+            text,
+        )
+        self.assertIn(
+            '( cd "$src" && python3 -m pip install '
+            './packages/gameright-*/ . )',
+            text,
+        )
+        self.assertNotIn("Couple gameright by path", text)
+        self.assertNotIn("PYTHONPATH", text)
+        # The install stands ahead of the judging invocation:
+        # in the prove job, the install step precedes the
+        # prove step that mints the verdict.
+        prove = text.split("  prove:\n", 1)[1]
+        self.assertLess(
+            prove.index("Install gameright (coupled checkout)"),
+            prove.index("gameright prove prove"),
+        )
+        # The WDB specimen (PR #471, charged into this course
+        # at 8241078836): the check invocations answer too,
+        # not only the judging legs. In a clean environment
+        # the path form left every bare gameright invocation
+        # at "command not found"; taken as a whole, each
+        # rendered job that invokes the bare program carries
+        # the install ahead of its first invocation, so the
+        # entry point stands on PATH when the check runs.
+        changelog = text.split("  changelog:\n", 1)[1].split(
+            "\n  prove:\n", 1
+        )[0]
+        self.assertLess(
+            changelog.index(
+                "Install gameright (coupled checkout)"
+            ),
+            changelog.index("gameright doc changelog check"),
+        )
+        # Per-job sections, split on the two-space job keys:
+        # a job whose steps invoke the bare program (a run
+        # line opening with it) carries the install ahead of
+        # the first such line.
+        chunks = text.split("\njobs:\n", 1)[1]
+        for chunk in chunks.split("\n  "):
+            invoked = [
+                chunk.find(marker)
+                for marker in (
+                    "\n          gameright ",
+                    "\n            gameright ",
+                )
+                if chunk.find(marker) != -1
+            ]
+            if not invoked:
+                continue
+            self.assertIn(
+                "Install gameright (coupled checkout)", chunk
+            )
+            self.assertLess(
+                chunk.index(
+                    "Install gameright (coupled checkout)"
+                ),
+                min(invoked),
+            )
+        # The version report names the installed build beside
+        # the checkout's head: the version read from the
+        # install (the partner's core dist, pip show), the
+        # head from the checkout's git — the pre-#2924
+        # coupled report's shape, on the installed build.
+        self.assertIn(
+            "python3 -m pip show gameright-core", text
+        )
+        self.assertIn(
+            "git -C .coupling/GameRight rev-parse HEAD", text
+        )
+        self.assertIn(
+            "Report the installed gameright version", text
+        )
+        self.assertNotIn(
+            "Report the coupled gameright version", text
+        )
+        # The sweep workflows open through the same prefix:
+        # a coupled sweep job carries the install, not the
+        # retired path step.
+        sweep = render_sweep_workflow("9.9.9", COUPLED_FORM)
+        self.assertIn("Install gameright (coupled checkout)", sweep)
+        self.assertNotIn("Couple gameright by path", sweep)
+        self.assertNotIn("PYTHONPATH", sweep)
 
     def test_job_commands_are_the_real_cli_invocations(self):
         text = render_workflow(ALL_SURFACES, "9.9.9")
