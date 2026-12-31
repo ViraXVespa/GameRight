@@ -36,11 +36,16 @@ Design desk's verdict:
   new stands reads **judged**: the recorded state is the
   act's own judgement, standing.
 
-This module is the derivation in prove code over the rows'
-records — the parity oracle for the view the verdict rules,
-and the read the act's judgement composes from. The fold it
-reads over is basedb's own (the views', through load_records'
-landed set); nothing here re-derives the fold.
+The derivation stands as a view in basedb's schema module
+(standings, beside fold_heads and fold_entries), on the SQL
+Design desk's verdict on GR #2968 — the weekly act reads the
+one derivation the database states. This module is the
+derivation in prove code over the rows' records: the parity
+oracle the view is judged against, byte-for-byte over the
+whole population, in the specimens — a test's proper office,
+not a second production read. The fold it reads over is
+basedb's own (the views', through load_records' landed set);
+nothing here re-derives the fold.
 """
 
 from __future__ import annotations

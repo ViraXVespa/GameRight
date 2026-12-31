@@ -28,12 +28,15 @@ def _office_standings(root: Path, check: str, rel: str):
     stands in no schema, the database cannot be reached (the
     read falls back to its standing form, basedb's rule), or
     no rows stand while record files do (a pre-crossing tree,
-    whose files are the record). The lines name the carried
-    raises standing for the weekly consolidation act's
-    judgement — the act's intake, stated as records, never as
-    a verdict: a read does not fail on a carry, and no field
-    here judges one."""
-    from ..basedb import standings as _standings
+    whose files are the record). The standings are the
+    database's own derivation — the schema's standings view,
+    over the landed population, as the fold views carry the
+    landed fold: a branch's unlanded claims are not the
+    office's standings. The lines name the carried raises
+    standing for the weekly consolidation act's judgement —
+    the act's intake, stated as records, never as a verdict:
+    a read does not fail on a carry, and no field here judges
+    one."""
     from ..basedb import store as _store
 
     repo = _store.crossed_repo(root)
@@ -43,24 +46,45 @@ def _office_standings(root: Path, check: str, rel: str):
     if conn is None:
         return [], {}
     try:
+        schema = _store._schema.SCHEMAS[repo]
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT 1 FROM information_schema.schemata "
                 "WHERE schema_name = %s",
-                (_store._schema.SCHEMAS[repo],),
+                (schema,),
             )
             if cur.fetchone() is None:
                 # The server stands but this repo's schema was
                 # never stood on it: the tree is pre-crossing
                 # there, and its files are the record.
                 return [], {}
-        context = _store.tree_context(root)
-        contexts = ("landed",) + (
-            (context,) if context and context != "landed" else ()
-        )
-        rows = _standings.standings_for_baseline(
-            conn, repo, rel, contexts
-        )
+            cur.execute(
+                "SELECT 1 FROM information_schema.views "
+                "WHERE table_schema = %s AND table_name = 'standings'",
+                (schema,),
+            )
+            if cur.fetchone() is None:
+                # The schema stands but the office's view does
+                # not: the server's schema predates the office's
+                # landing, and the tree's files are the read
+                # until the schema apply carries the view.
+                return [], {}
+            cur.execute(
+                f"SELECT key_kind, key_name, carried_to, "
+                f"carried_issue FROM {schema}.standings "
+                "WHERE baseline = %s",
+                (rel,),
+            )
+            rows = [
+                {
+                    "key_kind": key_kind,
+                    "key_name": key_name,
+                    "carried_to": carried_to,
+                    "carried_issue": carried_issue,
+                }
+                for key_kind, key_name, carried_to, carried_issue
+                in cur.fetchall()
+            ]
     finally:
         conn.close()
     if not rows and baselinerecords.records_stand(root, rel):

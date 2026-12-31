@@ -7,7 +7,10 @@ from the derived row.
 The pure specimens run anywhere; the rows specimens run
 against a scratch PostgreSQL the caller names through
 GAMERIGHT_TEST_POSTGRES_DSN (the one DSN form, GR #2632),
-in test_basedb's form.
+in test_basedb's form. The view specimens judge the
+schema's standings view against this derivation — the
+parity oracle's office, on the SQL Design desk's verdict
+on GR #2968: the act reads the view; the oracle proves it.
 """
 
 from __future__ import annotations
@@ -275,6 +278,162 @@ class StandingsRowsTests(unittest.TestCase):
         by_name = {row["key_name"]: row for row in from_rows}
         self.assertEqual(by_name["a.py"]["carried_to"], 150)
         self.assertIsNone(by_name["b.py"]["carried_to"])
+
+
+@unittest.skipUnless(DSN and HAVE_DRIVER, "no scratch PostgreSQL named")
+class StandingsViewTests(unittest.TestCase):
+    """The standings view states the same rows as the
+    derivation in prove code, over the same records — the
+    oracle judging the view, shape by shape, including the
+    resolve record's multi-parent walk and the fork the
+    fold refuses."""
+
+    def setUp(self) -> None:
+        from gameright.prove.basedb import schema as basedb_schema
+
+        self.conn = psycopg.connect(DSN, autocommit=True)
+        self.schema = basedb_schema.SCHEMAS["gameright"]
+        self.conn.execute(f"DROP SCHEMA IF EXISTS {self.schema} CASCADE")
+        basedb_schema.apply(self.conn, "gameright")
+
+    def tearDown(self) -> None:
+        self.conn.execute(f"DROP SCHEMA IF EXISTS {self.schema} CASCADE")
+        self.conn.close()
+
+    def _view_rows(self, rel: str) -> list[dict]:
+        rows = self.conn.execute(
+            f"""SELECT baseline, key_kind, key_name, standing_figure,
+                       claimed_figure, carried_to, carried_issue, judged
+                FROM {self.schema}.standings WHERE baseline = %s""",
+            (rel,),
+        ).fetchall()
+        return [
+            {
+                "baseline": baseline,
+                "key_kind": key_kind,
+                "key_name": key_name,
+                "standing_figure": standing,
+                "claimed_figure": claimed,
+                "carried_to": carried_to,
+                "carried_issue": carried_issue,
+                "judged": judged,
+            }
+            for baseline, key_kind, key_name, standing, claimed, carried_to, carried_issue, judged in rows
+        ]
+
+    def _assert_view_states_the_oracle(self, rel: str, records) -> None:
+        from gameright.prove.basedb import store as basedb_store
+
+        for record in records:
+            basedb_store.insert_record(
+                self.conn, "gameright", rel, record, "landed"
+            )
+        self.conn.commit()
+        oracle = derive(_named(records), rel)
+        view = self._view_rows(rel)
+        by_key = lambda row: (row["key_kind"], row["key_name"])
+        self.assertEqual(sorted(oracle, key=by_key), sorted(view, key=by_key))
+
+    def test_the_view_states_the_oracle(self) -> None:
+        def rec(kind, path, bytes_, raises=(), after=None, rel="view-bank"):
+            record = {
+                "baseline": rel,
+                "kind": kind,
+                "key": {"path": path},
+                "entry": {
+                    "path": path,
+                    "bytes": bytes_,
+                    "raises": list(raises),
+                },
+            }
+            if after is not None:
+                record["after"] = after
+            return record
+
+        bank = rec("bank", "a.py", 100, after=[])
+        self._assert_view_states_the_oracle("view-bank", [bank])
+
+        bank = rec("bank", "a.py", 100, after=[], rel="view-carry")
+        carry = rec(
+            "raise", "a.py", 150,
+            raises=[_raise(100, 150, CHAINING, "#123")],
+            after=[record_digest(bank)], rel="view-carry",
+        )
+        self._assert_view_states_the_oracle("view-carry", [bank, carry])
+
+        history = [
+            _raise(100, 150, CHAINING, "#123"),
+            _raise(150, 150, "the weekly act banks the carried growth", "#2809"),
+        ]
+        bank = rec("bank", "a.py", 100, after=[], rel="view-judged")
+        carry = rec(
+            "raise", "a.py", 150, raises=history[:1],
+            after=[record_digest(bank)], rel="view-judged",
+        )
+        judged = rec(
+            "bank", "a.py", 150, raises=history,
+            after=[record_digest(carry)], rel="view-judged",
+        )
+        self._assert_view_states_the_oracle(
+            "view-judged", [bank, carry, judged]
+        )
+
+        bank = rec("bank", "a.py", 100, after=[], rel="view-claim")
+        claim = rec(
+            "raise", "a.py", 150,
+            raises=[_raise(100, 150, CHAINING, "#123")], rel="view-claim",
+        )
+        self._assert_view_states_the_oracle("view-claim", [bank, claim])
+
+        bank = rec("bank", "a.py", 100, after=[], rel="view-discharge")
+        carry = rec(
+            "raise", "a.py", 150,
+            raises=[_raise(100, 150, CHAINING, "#123")],
+            after=[record_digest(bank)], rel="view-discharge",
+        )
+        discharge = {
+            "baseline": "view-discharge",
+            "kind": "remove",
+            "key": {"path": "a.py"},
+            "entry": None,
+        }
+        self._assert_view_states_the_oracle(
+            "view-discharge", [bank, carry, discharge]
+        )
+
+        bank = rec("bank", "a.py", 100, after=[], rel="view-resolve")
+        side_a = rec(
+            "raise", "a.py", 150,
+            raises=[_raise(100, 150, CHAINING, "#123")],
+            after=[record_digest(bank)], rel="view-resolve",
+        )
+        side_b = rec(
+            "raise", "a.py", 130,
+            raises=[_raise(100, 130, "growth banked by hand", "#9")],
+            after=[record_digest(bank)], rel="view-resolve",
+        )
+        resolve = rec(
+            "resolve", "a.py", 150,
+            raises=[_raise(100, 150, CHAINING, "#123")],
+            after=sorted([record_digest(side_a), record_digest(side_b)]),
+            rel="view-resolve",
+        )
+        self._assert_view_states_the_oracle(
+            "view-resolve", [bank, side_a, side_b, resolve]
+        )
+
+        bank = rec("bank", "a.py", 100, after=[], rel="view-fork")
+        head_a = rec(
+            "raise", "a.py", 150,
+            after=[record_digest(bank)], rel="view-fork",
+        )
+        head_b = rec(
+            "raise", "a.py", 160,
+            after=[record_digest(bank)], rel="view-fork",
+        )
+        self._assert_view_states_the_oracle(
+            "view-fork", [bank, head_a, head_b]
+        )
 
 
 @unittest.skipUnless(DSN and HAVE_DRIVER, "no scratch PostgreSQL named")
