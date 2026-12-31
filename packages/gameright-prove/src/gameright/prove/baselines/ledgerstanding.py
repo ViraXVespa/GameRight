@@ -143,6 +143,18 @@ def _standing_ledger_state(
     target = root / GROWTH_LEDGER
     if not target.is_file():
         return maps, records_by_rel, None, problem
+    from ..basedb import store as _store
+
+    repo = _store.crossed_repo(root)
+    if repo is not None:
+        conn = _store.connect()
+        if conn is not None:
+            try:
+                entries = _store.growth_entries(conn, repo)
+            finally:
+                conn.close()
+            if entries:
+                return maps, records_by_rel, entries, problem
     try:
         text = target.read_text(encoding="utf-8-sig")
     except OSError as exc:
@@ -218,7 +230,34 @@ def _append_ledger_records(root: Path, appended: list[dict]) -> None:
     era that wrote it, and a re-serialisation of the
     whole file is exactly the incident the ledger's
     keepers recorded. An empty ledger (a bare list) is
-    written whole, in the same shape."""
+    written whole, in the same shape.
+
+    Where the tree's repo stands crossed, the rows are
+    the ledger: the append writes rows and the file is
+    re-rendered from them whole (the render's byte form
+    is the ledger's canonical form, proved byte-equal at
+    the crossing) — the textual-preservation rule governs
+    the file form's era, whose serialisations the rows'
+    entry column carries as written."""
+    from ..basedb import store as _store
+
+    conn, repo, _context, problem = _store.write_session(root, GROWTH_LEDGER)
+    if problem:
+        raise ValueError(problem)
+    if conn is not None:
+        try:
+            _store.append_growth(conn, repo, appended)
+            conn.commit()
+            entries = _store.growth_entries(conn, repo)
+        finally:
+            conn.close()
+        from ..basedb import fold as _fold
+
+        target = root / GROWTH_LEDGER
+        target.write_text(
+            _fold.growth_text(entries), encoding="utf-8", newline="\n"
+        )
+        return
     target = root / GROWTH_LEDGER
     text = target.read_text(encoding="utf-8-sig")
     rendered = []
