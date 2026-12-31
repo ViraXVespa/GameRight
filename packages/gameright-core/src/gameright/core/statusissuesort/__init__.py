@@ -111,9 +111,12 @@ DepthDriver's own desk, not a harness default), and
 the sorter suggests for it). A malformed file is a
 plain-words refusal — the actors judge nothing
 under settings they cannot read. The commands read
-and act through the GitHub API with the run's token
-(``GITHUB_TOKEN``, else ``GH_TOKEN``); the repo is
-``--repo`` or ``GITHUB_REPOSITORY``.
+and act through the sort client (``SortClient``),
+composed over the ledger home (``found.GhLedger``,
+issue #2994) — the one place that takes the run's
+token from the environment (``GITHUB_TOKEN``, else
+``GH_TOKEN``); the repo is ``--repo`` or
+``GITHUB_REPOSITORY``.
 
 MCP classification (see ``gameright.core.mcp.ACCESS``):
 ``status issue-sort``, ``status issue-event`` and
@@ -141,7 +144,7 @@ from .config import (
     parse_config,  # noqa: F401
     read_marker,  # noqa: F401
 )
-from .gh import Gh  # noqa: F401
+from .client import SortClient  # noqa: F401
 from .route import (
     IssueRoute,  # noqa: F401
     route_comment,  # noqa: F401

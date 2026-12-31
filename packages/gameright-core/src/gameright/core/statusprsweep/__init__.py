@@ -88,10 +88,12 @@ the standing failures on its face for a cure worker.
 
 The sweep runs on a schedule and on manual dispatch —
 triggers no commit message can suppress — and reads
-the open pull requests through the GitHub API with
-the run's token (``GITHUB_TOKEN``, else ``GH_TOKEN``);
-the repo is ``--repo`` or ``GITHUB_REPOSITORY``. It
-never checks out or runs code from a pull request.
+the open pull requests through the ledger home
+(``found.GhLedger``, issue #2994), the one place that
+takes the run's token from the environment
+(``GITHUB_TOKEN``, else ``GH_TOKEN``) and reads and
+acts through the GitHub API. It never checks out or
+runs code from a pull request.
 Its settings stand in the tree it runs in:
 ``.github/pr-sweep.yml`` under ``--root`` (default:
 the working directory's tree), a flat ``key: value``
@@ -123,5 +125,4 @@ from .config import (
     parse_time,  # noqa: F401
     read_marker,  # noqa: F401
 )
-from .gh import Gh  # noqa: F401
 from .sweep import PrSweep  # noqa: F401

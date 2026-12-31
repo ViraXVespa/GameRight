@@ -26,7 +26,7 @@ class FakeGh:
         self.prs = prs
         self.commits = commits or {}
         self.runs = runs or {}
-        self.comments = comments or {}
+        self.comments_by_number = comments or {}
         self.posted: list[tuple[int, str]] = []
         self.added: list[tuple[int, str]] = []
         self.removed: list[tuple[int, str]] = []
@@ -34,8 +34,8 @@ class FakeGh:
     def open_prs(self):
         return self.prs
 
-    def pr_comments(self, n):
-        return self.comments.get(n, [])
+    def comments(self, n):
+        return self.comments_by_number.get(n, [])
 
     def comment(self, n, body):
         self.posted.append((n, body))

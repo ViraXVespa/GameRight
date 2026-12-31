@@ -4,10 +4,10 @@ import os
 from pathlib import Path
 from .. import statusactive, statusclaimboard, statusclaimdomain
 from .. import statusclaims, statuspacket
-from ..found import github_stand_down, read_only_stand_down
+from ..found import GhLedgerError, github_stand_down, read_only_stand_down
+from .client import ClaimsClient
 from .config import CONFIG_REL, load_config
 from .sweep import ClaimsSweep
-from .gh import Gh
 
 
 def _event_dry_run() -> bool:
@@ -65,8 +65,9 @@ def _prepare(ctx, what: str, disables: str, acting: bool = True):
             "or run where GITHUB_REPOSITORY names it. Nothing was swept."
         )
         return (("FAIL", {"state": "refused", "error": "no-repo"}), None, None, None, None, None)
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
-    if not token:
+    try:
+        gh = ClaimsClient(repo)
+    except GhLedgerError:
         ctx.out.line(
             "Claims sweep refused: no GitHub token stands in the environment "
             "(GITHUB_TOKEN, else GH_TOKEN) — the sweep reads and acts "
@@ -113,7 +114,6 @@ def _prepare(ctx, what: str, disables: str, acting: bool = True):
                 "sweep reconciles against, so nothing was swept."
             )
             return (("FAIL", {"state": "refused", "error": "no-claims-leg"}), None, None, None, None, None)
-    gh = Gh(repo, token, os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     return (None, cfg, repo, gh, form, domain_read)
 
 

@@ -43,6 +43,10 @@ from .gh import (
     _gh_json,  # noqa: F401
     _gh_on_path,  # noqa: F401
 )
+from .ghledger import (
+    GhLedger,  # noqa: F401
+    GhLedgerError,  # noqa: F401
+)
 from .git import (
     _git,  # noqa: F401
     _ignored_paths,  # noqa: F401

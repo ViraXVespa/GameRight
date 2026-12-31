@@ -104,10 +104,12 @@ sweep judges nothing under settings it cannot read.
 A repo whose claims mode is ``off`` (#680) is named
 off and nothing is swept there: the mode governs the
 house's tooling, and the sweep is tooling. The
-commands read and act through the GitHub API with
-the run's token (``GITHUB_TOKEN``, else
-``GH_TOKEN``); the repo is ``--repo`` or
-``GITHUB_REPOSITORY``.
+commands read and act through the claims client
+(``ClaimsClient``), composed over the ledger home
+(``found.GhLedger``, issue #2994) — the one place
+that takes the run's token from the environment
+(``GITHUB_TOKEN``, else ``GH_TOKEN``); the repo is
+``--repo`` or ``GITHUB_REPOSITORY``.
 
 **The assignment form (issue #1460).** On a board
 whose declared claims form is ``assignment``, the
@@ -145,5 +147,5 @@ from .config import (
     marker,  # noqa: F401
     parse_config,  # noqa: F401
 )
-from .gh import Gh  # noqa: F401
+from .client import ClaimsClient  # noqa: F401
 from .sweep import ClaimsSweep  # noqa: F401
