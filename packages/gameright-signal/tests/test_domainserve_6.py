@@ -87,7 +87,7 @@ class PushTriggerPostgresTests(unittest.TestCase):
             commits=[{"added": [], "modified": ["design/roadmap.yaml",
                                                  "src/x.py"],
                       "removed": []}]), self.config)
-        self.assertEqual(writes, ["document.upsert"])
+        self.assertEqual(writes, ["document.upsert", "trigger.stamped"])
         rows = self._documents()
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][0], "design/roadmap.yaml")
@@ -108,6 +108,29 @@ class PushTriggerPostgresTests(unittest.TestCase):
         self.assertEqual(self._documents(), [])
         self.assertEqual(self.domain.document_fetcher.reads, [])
 
+    def test_a_landed_delivery_stamps_the_webhook_row(self):
+        """GR #3008: the serve stamps the webhook producer's
+        census row at the landing — last_success_at stands,
+        and no receipt is written for the success (the
+        receipts rule: the stamp is standing, not a record).
+        A delivery that lands nothing stamps nothing."""
+        self.domain.document_fetcher = _FakeDocumentFetcher({
+            "design/roadmap.yaml": {"body": "milestones: [one]\n",
+                                    "sha": "newsha"}})
+        self.domain.write_webhook("push", _push_payload(
+            commits=[{"added": [], "modified": ["design/roadmap.yaml"],
+                      "removed": []}]), self.config)
+        row = self.db.execute(
+            "SELECT last_success_at FROM triggers"
+            " WHERE name = 'webhook'").fetchone()
+        self.assertIsNotNone(row)
+        self.assertIsNotNone(row[0])
+        fires = self.db.execute(
+            "SELECT count(*) FROM trigger_fires f"
+            " JOIN triggers t ON t.id = f.trigger_id"
+            " WHERE t.name = 'webhook'").fetchone()
+        self.assertEqual(fires[0], 0)
+
     def test_a_removed_document_leaves_the_table(self):
         self.domain.document_fetcher = _FakeDocumentFetcher({
             "design/routes.yaml": {"body": "doors: {}\n", "sha": "r1"}})
@@ -116,7 +139,7 @@ class PushTriggerPostgresTests(unittest.TestCase):
         self.assertEqual(len(self._documents()), 1)
         writes = self.domain.write_webhook("push", _push_payload(
             commits=[{"removed": ["design/routes.yaml"]}]), self.config)
-        self.assertEqual(writes, ["document.removed"])
+        self.assertEqual(writes, ["document.removed", "trigger.stamped"])
         self.assertEqual(self._documents(), [])
 
     def test_an_unreadable_document_refuses_the_write_whole(self):

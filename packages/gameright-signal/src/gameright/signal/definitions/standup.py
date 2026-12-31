@@ -86,20 +86,6 @@ def _register_0(registry: Registry) -> None:
     ),
     ))
     registry.register(_cmd(
-        "stamp-cycle",
-        "The deployment cycle's completion stamp (issue #2255): the cycle's own write of its standing record — the moment it completed, its result word, the head it carried — read back as the act's evidence. The deployment update fires this step at every cycle's completion, current and failed alike, beside its status write, so the layer carries the cycle's last completion as a row the read layer's conditions hold against the cycle's bound (900 seconds, derived in the conditions' own record from the two-minute cadence and the longest healthy run): a cycle that stops completing derives its condition from the row's aging while it is happening, not at the next human read of its log — the unwatched-cycle species GR #2210 priced. Run by hand it is the rehearsal form. The DSN is never printed.",
-        "stamp_cycle_cmd",
-        args=(
-            Arg("result", required=True, help="The cycle's own result word (current, updated, failed) — the stamp refuses without it."),
-            Arg("head", help="The head the cycle carried (its checkout's commit, where the cycle reached one)."),
-            Arg("dsn", help="The Postgres DSN of the domain layer's database; may instead come from the GAMERIGHT_DOMAIN_DSN environment variable. Never printed."),
-            Arg("deployment", help="Deployment directory: where it declares the domain layer, its declared database is the domain layer's home."),
-        ), access="write", posture=stand_down(
-        "The signal cycle-stamp surface",
-        "its deployment_cycle_standings write",
-    ),
-    ))
-    registry.register(_cmd(
         "blocked",
         "The waiting desk's record (issue #2316): a desk that is blocked on a card records the wait — the blocked card, the blocker, and the desk — and the blocker's close, or the block's clearing, writes a delivery to that desk so its egress inboxes the resume. A close with no recorded desk writes no delivery. The cards must already stand in the domain layer; a card that does not is refused and nothing is written. The DSN is never printed.",
         "blocked_cmd",
