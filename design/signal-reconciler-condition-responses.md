@@ -20,9 +20,8 @@ consumer-down, heavy-job-overrun, open-course-silence,
 deployment-cycle-stale, deployment-cycle-failing,
 delivery-unactuated, seat-held, pr-green-unlanded,
 pr-red-standing, pr-unarmed-composition-owed, claim-check-red,
-pr-unarmed, pr-undated, stale-course, census-disagreement,
-quiet-seat-residue, trigger-never-succeeded,
-closed-without-verification.
+pr-unarmed, pr-undated, stale-course, quiet-seat-residue,
+trigger-never-succeeded, closed-without-verification.
 
 **Corrected by the pass**, no wake — the machinery is the
 response: stale-claim, orphaned-job, stranded-worktree,

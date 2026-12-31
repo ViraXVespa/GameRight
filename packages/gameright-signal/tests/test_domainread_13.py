@@ -5,136 +5,85 @@ from gameright.signal import domainread  # noqa: E402
 
 
 class DomainReadRefreshShapeTests(unittest.TestCase):
-    """The refresh's shape, no server (GR #2551): the
-    composition stands on the prepared panels, and
-    the acts stand it after them."""
+    """The read layer's shape since Step 6e
+    (GR #2993): no composition and no prepared
+    panels stand — every derivation is a view read
+    at the asking, and the acts stand the views in
+    their dependency tiers."""
 
-    def test_the_composition_reads_the_panels(self):
-        view = domainread.STANDING_STATE_VIEW
-        for panel in (
-            "presentation_workers", "presentation_issues",
-            "presentation_conditions", "presentation_corrections",
-            "presentation_wake_entries",
-            "presentation_surface_observations",
-        ):
-            self.assertIn(f"FROM {panel} v", view)
-        for source in (
-            "standing_current_workers", "standing_issues",
-            "standing_conditions", "standing_corrections",
-            "standing_wake_entries",
-            "standing_surface_observations",
-        ):
-            self.assertNotIn(f"FROM {source} v", view)
-
-    def test_the_acts_stand_the_panels_before_the_composition(self):
-        flat = list(domainread.READ_STATEMENTS)
-        composition = flat.index(domainread.STANDING_STATE_VIEW)
-        for name, _, _ in domainread.PANELS:
-            build = next(
-                statement for statement in flat
-                if statement.startswith(
-                    f"CREATE MATERIALIZED VIEW IF NOT EXISTS {name} ")
-            )
-            if name == "presentation_state":
-                self.assertGreater(flat.index(build), composition)
-            else:
-                self.assertLess(flat.index(build), composition)
-
-    def test_the_restate_drops_carry_the_cascade(self):
+    def test_no_composition_and_no_panels_stand(self):
         flat = "\n".join(domainread.READ_STATEMENTS)
-        for name in (
-            "presentation_workers", "presentation_issues",
-            "presentation_wake_entries", "presentation_state",
-        ):
-            self.assertIn(
-                f"DROP MATERIALIZED VIEW IF EXISTS {name} CASCADE",
-                flat)
+        self.assertNotIn("MATERIALIZED VIEW", flat)
+        self.assertNotIn("standing_state", flat)
+        self.assertNotIn("presentation_refreshes", flat)
+        self.assertFalse(hasattr(domainread, "STANDING_STATE_VIEW"))
+        self.assertFalse(hasattr(domainread, "read_state"))
+        self.assertFalse(hasattr(domainread, "refresh_presentation"))
+        names = [name for name, _, _ in domainread.PANELS]
+        self.assertNotIn("presentation_state", names)
 
-    def test_the_current_set_stands_on_the_prepared_observations_panel(self):
-        # GR #2551, the workers leg: the current set
-        # joins the prepared observations panel, never
-        # the observations view — the Monitor's
-        # derivation stands paid once, in its own
-        # panel, and the workers panel reads the
-        # prepared rows, as the composition reads the
-        # panels.
+    def test_the_current_set_stands_on_the_observations_view(self):
+        # The workers leg, in Step 6e's form: the
+        # current set joins the observations view
+        # itself — the derivation the view carries is
+        # the one derivation, read at the asking, and
+        # no prepared panel stands between them. The
+        # doors axis stands on the current set in its
+        # turn.
         flat = list(domainread.READ_STATEMENTS)
         view = next(
             statement for statement in flat
             if statement.startswith(
                 "CREATE OR REPLACE VIEW standing_current_workers"))
-        self.assertIn("presentation_surface_observations", view)
-        self.assertNotIn(
-            "standing_surface_observations",
-            view.replace(
-                "presentation_surface_observations", ""))
+        self.assertIn("standing_surface_observations", view)
+        self.assertNotIn("presentation_", view)
         doors = next(
             statement for statement in flat
             if statement.startswith(
                 "CREATE OR REPLACE VIEW standing_doors"))
-        # GR #2617: the doors axis stands on the
-        # prepared workers panel in its turn — the
-        # current set's derivation stands paid
-        # once, in the workers panel, and the axis
-        # reads the prepared rows.
-        self.assertIn("FROM presentation_workers", doors)
-        self.assertNotIn("standing_current_workers", doors)
+        self.assertIn("standing_current_workers", doors)
+        self.assertNotIn("presentation_", doors)
 
-    def test_the_observations_panel_stands_before_its_consumers(self):
+    def test_the_observations_view_stands_before_its_consumers(self):
         # The acts' order and the panels' order both
-        # carry the dependency (GR #2551, the workers
-        # leg): the observations panel's build stands
-        # before the current set's view — a view that
-        # reads a panel stands after it — and before
-        # the workers panel's build; the panels
-        # refresh in the same order, the composed
-        # state last.
+        # carry the dependency: the observations view
+        # stands before the current set's view — a
+        # view that reads another stands after it —
+        # and the panels' register keeps the same
+        # order for the reads that resolve by it.
         flat = list(domainread.READ_STATEMENTS)
-        panel_build = next(
+        observations = next(
             statement for statement in flat
             if statement.startswith(
-                "CREATE MATERIALIZED VIEW IF NOT EXISTS"
-                " presentation_surface_observations "))
+                "CREATE OR REPLACE VIEW"
+                " standing_surface_observations"))
         view = next(
             statement for statement in flat
             if statement.startswith(
                 "CREATE OR REPLACE VIEW standing_current_workers"))
-        workers_build = next(
-            statement for statement in flat
-            if statement.startswith(
-                "CREATE MATERIALIZED VIEW IF NOT EXISTS"
-                " presentation_workers "))
         self.assertLess(
-            flat.index(panel_build), flat.index(view))
-        self.assertLess(
-            flat.index(view), flat.index(workers_build))
+            flat.index(observations), flat.index(view))
         names = [name for name, _, _ in domainread.PANELS]
         self.assertLess(
             names.index("presentation_surface_observations"),
             names.index("presentation_workers"))
-        self.assertLess(
-            names.index("presentation_workers"),
-            names.index("presentation_state"))
 
 
 class DomainReadPostgres_part14:
-    def test_a_scoped_refresh_moves_only_the_panels_its_keys_reach(self):
-        # GR #2551: the refresh scopes to its keys, and
-        # the composed document stands on the prepared
-        # panels — a corrections write moves the
-        # corrections panel and the document's
-        # corrections member, and nothing else; an
-        # issues write the cycle does not name stands
-        # in neither the issues panel nor the document
-        # until a cycle names its table.
-        refresher = self._refresher()
+    def test_a_write_stands_in_every_read_at_the_asking(self):
+        # GR #2551's scoped refresh, retired whole by
+        # Step 6e (GR #2993): no cycle scopes to its
+        # keys because no cycle stands — a corrections
+        # write and an issues write both stand in
+        # their reads at the asking, the panel's and
+        # the page's alike, with no act named between
+        # the writes and the reads.
         db = self.db
-        domainread.refresh_presentation(refresher.db)
         db.execute(
             "INSERT INTO reconciler_corrections"
             " (kind, table_name, row_id, ground, corrected_at)"
             " VALUES ('scoped-refresh', 'issues', 7,"
-            " 'the scoped cycle carries it', now())"
+            " 'the live read carries it', now())"
         )
         other = db.execute(
             "INSERT INTO issues (repository_id, number, title)"
@@ -143,84 +92,66 @@ class DomainReadPostgres_part14:
         ).fetchone()[0]
         db.commit()
 
-        record = domainread.refresh_presentation(
-            refresher.db, ["reconciler_corrections"])
-        self.assertEqual(record["keys"], ["reconciler_corrections"])
-        self.assertEqual(record["deferred"], [])
         corrections = domainread.read_panel(db, "corrections")
         self.assertIn(
             "scoped-refresh", {c["kind"] for c in corrections})
-        drawn = domainread.read_state(db)
+        drawn = domainread.read_page_state(db)
         self.assertIn(
             "scoped-refresh",
             {c["kind"] for c in drawn["state"]["corrections"]})
-        self.assertNotIn(
-            other,
-            {i["id"] for i in domainread.read_panel(db, "issues")})
-        self.assertNotIn(
-            other, {i["id"] for i in drawn["state"]["issues"]})
-
-        domainread.refresh_presentation(refresher.db, ["issues"])
         self.assertIn(
             other,
             {i["id"] for i in domainread.read_panel(db, "issues")})
-        drawn = domainread.read_state(db)
         self.assertIn(
             other, {i["id"] for i in drawn["state"]["issues"]})
 
-    def test_an_unnamed_key_recomposes_whole(self):
-        # A key naming no notified table — the marks a
-        # stand lays down, 'restand' among them —
-        # recomposes the whole set: the fail-closed
-        # form, an unread key never guessed at.
-        refresher = self._refresher()
+    def test_a_write_needs_no_key_to_stand_in_the_read(self):
+        # The unnamed key's retirement form: the
+        # fail-closed recompose it once drove stands
+        # nowhere — a write is read because the read
+        # is live, never because a key named its
+        # table or a cycle carried it.
         db = self.db
-        domainread.refresh_presentation(refresher.db)
         other = db.execute(
             "INSERT INTO issues (repository_id, number, title)"
             " VALUES (%s, 2552, 'The marked write') RETURNING id",
             (self.repo,),
         ).fetchone()[0]
         db.commit()
-        domainread.refresh_presentation(refresher.db, ["restand"])
         self.assertIn(
             other,
             {i["id"] for i in domainread.read_panel(db, "issues")})
 
-    def test_a_key_no_panel_reaches_stands_as_its_record_alone(self):
-        # pushes stands in the notification set and no
-        # panel's stored query reaches it: a cycle it
-        # drives records itself and moves nothing —
-        # the prepared state cannot have moved through
-        # a table no panel reads.
-        refresher = self._refresher()
+    def test_no_refresh_record_stands_between_a_write_and_its_read(self):
+        # The unreached key's retirement form: pushes
+        # once recorded a cycle that moved nothing;
+        # since Step 6e no refresh record stands at
+        # all — the table itself is retired — and a
+        # write the old cycle could not have reached
+        # stands in its read at the asking regardless.
         db = self.db
-        domainread.refresh_presentation(refresher.db)
+        row = db.execute(
+            "SELECT to_regclass('presentation_refreshes')"
+        ).fetchone()
+        self.assertIsNone(row[0])
         other = db.execute(
             "INSERT INTO issues (repository_id, number, title)"
             " VALUES (%s, 2553, 'The unreached write') RETURNING id",
             (self.repo,),
         ).fetchone()[0]
         db.commit()
-        record = domainread.refresh_presentation(
-            refresher.db, ["pushes"])
-        self.assertEqual(record["keys"], ["pushes"])
-        self.assertEqual(record["deferred"], [])
-        self.assertNotIn(
+        self.assertIn(
             other,
             {i["id"] for i in domainread.read_panel(db, "issues")})
 
-    def test_the_workers_panel_pictures_the_prepared_observations(self):
-        # GR #2551, the workers leg: the workers panel
-        # stands on the prepared observations panel —
-        # an observation written to the base table
-        # stands outside the workers panel's picture
-        # until the observations panel refreshes, and
-        # a cycle naming the observations table
-        # refreshes that panel first, so the workers
-        # panel in the same cycle pictures the new
-        # generation whole.
-        refresher = self._refresher()
+    def test_the_workers_panel_reads_the_observations_live(self):
+        # GR #2551, the workers leg, in Step 6e's
+        # form: the workers panel reads the
+        # observations view live — an observation
+        # written to the base table stands in the
+        # panel's picture at the asking, and the next
+        # observation turns the picture with no cycle
+        # named between them.
         db = self.db
         seat = "gr-1767-read-seat"
         self._observe(seat, "started", 30, desk="GameRight",
@@ -229,7 +160,6 @@ class DomainReadPostgres_part14:
         self._observe(seat, "screen", 5,
                       summary="the first act")
         db.commit()
-        domainread.refresh_presentation(refresher.db)
 
         def pictured_act():
             panel = domainread.read_panel(db, "workers")
@@ -240,15 +170,4 @@ class DomainReadPostgres_part14:
         self._observe(seat, "screen", 1,
                       summary="the second act")
         db.commit()
-        # A cycle the observations table does not
-        # drive: the workers panel refreshes and
-        # keeps the prepared generation's picture.
-        domainread.refresh_presentation(
-            refresher.db, ["workers"])
-        self.assertEqual(pictured_act(), "the first act")
-        # The observations cycle: its panel stands
-        # first in the cycle, and the workers panel
-        # pictures the new act in the same cycle.
-        domainread.refresh_presentation(
-            refresher.db, ["surface_observations"])
         self.assertEqual(pictured_act(), "the second act")

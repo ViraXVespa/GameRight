@@ -49,13 +49,16 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(sorted(view_arms), sorted(declared_arms))
 
     def test_the_standing_kind_set(self):
+        # census-disagreement stands nowhere in the
+        # set: the condition retired with its subject,
+        # the refresh census, at Step 6e (GR #2993).
         self.assertEqual(
             {branch.kind
              for branch in conditions_sql.CONDITION_BRANCHES},
             {"stale-claim", "orphaned-job", "stranded-worktree",
              "stranded-resource", "died-unexpectedly",
              "order-nonconformance", "heavy-job-overrun",
-             "census-disagreement", "quiet-seat-residue",
+             "quiet-seat-residue",
              "unclosed-end", "wake-undisposed", "stale-course",
              "schema-unadopted", "open-course-silence",
              "stranded-take", "systemic-red", "seat-held",
@@ -71,7 +74,10 @@ class CompositionTests(unittest.TestCase):
              "worker-desk-unresolved"})
 
     def test_the_firing_set_composes_from_the_declarations(self):
-        fired = {"heavy-job-overrun", "census-disagreement",
+        # census-disagreement fired from the refresh
+        # census; the census retired at Step 6e
+        # (GR #2993) and the kind retired with it.
+        fired = {"heavy-job-overrun",
                  "quiet-seat-residue", "stale-course",
                  "open-course-silence", "systemic-red", "seat-held",
                  "deployment-cycle-stale",

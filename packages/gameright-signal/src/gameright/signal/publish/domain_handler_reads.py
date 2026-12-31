@@ -12,15 +12,17 @@ from .receipts import PAGE_ORIGIN
 def _state_etag(generation) -> str | None:
     """The state read's validator (GR #2420, slice 1):
     the standing generation in the weak form — the tag
-    is the layer's own stored version token, never a
-    content hash, and weak because the same generation
-    travels in more than one encoding (slice 2)."""
-    if type(generation) is int:
+    is the layer's own version token, never a content
+    hash, and weak because the same generation travels
+    in more than one encoding (slice 2). Since Step 6e
+    the token is the layer's latest movement moment,
+    carried as its ISO text."""
+    if generation is not None:
         return f'W/"{generation}"'
     return None
 
 
-def _validator_matches(header: str, generation: int) -> bool:
+def _validator_matches(header: str, generation) -> bool:
     """Weak comparison (RFC 9110 §8.8.3.2): the opaque
     tags compared, the weakness prefix ignored, so the
     strong and weak spellings of the held generation
@@ -245,8 +247,8 @@ class DomainHandlerReads:
                     return
                 if generation is None:
                     self._send(503, {
-                        "error": "the prepared state does not stand yet"
-                                 " — no composition has landed on this layer",
+                        "error": "the layer carries no movement yet"
+                                 " — nothing stands to read on this layer",
                     }, cors_origin=PAGE_ORIGIN)
                     return
                 if _validator_matches(validator, generation):
@@ -258,10 +260,11 @@ class DomainHandlerReads:
                     return
             # The reader's form decides the leg: the
             # credential check stands here, ahead of
-            # either read — a reader presenting the
-            # credential the write routes check takes
-            # the prepared document whole; a reader
-            # without one takes the page's bindings.
+            # either read — since Step 6e both legs
+            # take the one bindings answer (GR #2993);
+            # the leg decides the marks pass and the
+            # members that join at the send, never the
+            # state's shape.
             if presented is None:
                 # The public leg (GR #2776): the page's
                 # state read from the read layer's
@@ -300,8 +303,8 @@ class DomainHandlerReads:
                     return
                 if page["presentation"].get("generation") is None:
                     self._send(503, {
-                        "error": "the prepared state does not stand yet"
-                                 " — no composition has landed on this layer",
+                        "error": "the layer carries no movement yet"
+                                 " — nothing stands to read on this layer",
                     }, cors_origin=PAGE_ORIGIN)
                     return
                 if standing is None:
@@ -334,17 +337,28 @@ class DomainHandlerReads:
                            headers={"ETag": etag} if etag else None)
                 return
             # Not-ready is declared by name (GR #2142):
-            # a standing composition is served whole,
-            # across restarts — it stands in the layer.
+            # the layer's movement is the readiness —
+            # a layer that has never moved has nothing
+            # standing to read. The credentialed leg
+            # takes the same bindings answer as the
+            # public leg (Step 6e, GR #2993: one /state
+            # answer — the credential changes what a
+            # reader's standing admits, never the
+            # answer's shape); its marks pass is this
+            # serve's own, as it has always stood for
+            # this leg, and the livestream member below
+            # joins as it always has.
             try:
-                document = self.__class__._serve.domain.read_state()
+                document = (
+                    self.__class__._serve.domain
+                    .read_page_state())
             except Exception as exc:
                 self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
                 return
             if document["presentation"].get("generation") is None:
                 self._send(503, {
-                    "error": "the prepared state does not stand yet"
-                             " — no composition has landed on this layer",
+                    "error": "the layer carries no movement yet"
+                             " — nothing stands to read on this layer",
                 }, cors_origin=PAGE_ORIGIN)
                 return
             etag = _state_etag(document["presentation"].get("generation"))

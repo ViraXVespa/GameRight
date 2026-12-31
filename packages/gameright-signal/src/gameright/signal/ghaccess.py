@@ -24,13 +24,26 @@ The component's record:
   package derives its access here, through the one runner
   (:func:`run_gh`): the adapter's poll source
   (``github_live.GhCliSource``), the reconciler/census live
-  source (``sources_live.GhGitHubSource``), the merge
-  trigger's live PR resolution (``mergeregen.read_pr_fact``),
-  and the privacy derivation (``privacy.derive_marks``). The
-  deployment's own acts ride the same access: initial setup
-  and catch-up after shutdowns (the near-zero standard's two
-  named exceptions, GR #1565), and the hooks' direct-through-
-  host form when a server host is configured.
+  source (``sources_live.GhGitHubSource``, with
+  ``dependents`` and the board hand's parent read riding
+  it), the corpus/catch-up fetcher
+  (``domaininit.GhCorpusFetcher``), and the privacy
+  derivation (``privacy.derive_marks``). The closure stands
+  by the census of rebuild Step 6c (GR #2989): two readers
+  stand as named exceptions on their own grounds — the
+  verification assignment's read, which its record names
+  as the desks' own ``gh`` because the act it verifies is
+  a desk's filing, and the attestation leg
+  (``surfaceauth``), which presents a candidate token and
+  so cannot ride the house credential this component
+  holds. The board hand's two writes stand named as board
+  acts: this component's scope is the deployment's read
+  access, and a component's scope widens by a design act
+  or not at all. The deployment's own acts ride the same
+  access: initial setup and catch-up after shutdowns (the
+  near-zero standard's two named exceptions, GR #1565),
+  and the hooks' direct-through-host form when a server
+  host is configured.
 - **Lifecycle.** Provisioning, rotation, and revocation are
   the owner's stated acts on the host — never a line inside
   another component's setup. Each is verified the same way:
@@ -133,9 +146,20 @@ def _classify_failure(*outputs: str) -> str | None:
 
 def _subprocess_call(argv: list[str]) -> tuple[int, str, str] | None:
     """One real call: (returncode, stdout, stderr), or None
-    when the binary does not stand on the host at all."""
+    when the binary does not stand on the host at all. The
+    decoding is UTF-8, named at the boundary, never the
+    host's: a text-mode read left unnamed decodes by the
+    host's default code page, and on the Windows deployment
+    host that page is cp1252, which cannot decode bytes the
+    corpus's UTF-8 carries — the wall GR #1769's gate run
+    met from the laptop (GR #1805). The pin stood at the
+    corpus fetcher's own calls before the closure
+    (GR #2989); it stands here, once, for every reader
+    behind the boundary."""
     try:
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        proc = subprocess.run(
+            argv, capture_output=True, text=True,
+            encoding="utf-8")
     except FileNotFoundError:
         return None
     return proc.returncode, proc.stdout, proc.stderr

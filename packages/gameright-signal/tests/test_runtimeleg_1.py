@@ -34,7 +34,10 @@ from gameright.signal.agentfeed import (  # noqa: E402
     AgentFeedMonitor, AgentFeedReader,
 )
 from gameright.signal.runtimeleg import (  # noqa: E402
-    DictRuntimeSource, RuntimeLeg,
+    DbRuntimeSource, DictRuntimeSource, RuntimeLeg,
+)
+from domainscratchkit import (  # noqa: E402
+    create_scratch, drop_scratch, scratch_dsn,
 )
 
 AGENT = "aaaaaaaa-1111-2222-3333-444444444444"
@@ -286,6 +289,75 @@ class RuntimeLegDerivationTests(unittest.TestCase):
         # again on the next whole-root cycle.
         mon.poll(T0 + 30)
         self.assertEqual(len(sink.handed), 1)
+
+
+@unittest.skipUnless(
+    os.environ.get("GAMERIGHT_TEST_POSTGRES_DSN"),
+    "no scratch Postgres named")
+class DbRuntimeSourceTests(unittest.TestCase):
+    """The database source (Step 6e, GR #2993): the
+    export's records land in deployment.runtime_records
+    whole on each read, and the read answers from the
+    table — the file the runtime writes stands as
+    ingress alone, never as the record."""
+
+    def setUp(self):
+        self.base = os.environ["GAMERIGHT_TEST_POSTGRES_DSN"]
+        self.name = "runtimeleg_scratch"
+        create_scratch(self.base, self.name)
+        self.dsn = scratch_dsn(self.base, self.name)
+        import psycopg
+
+        self._psycopg = psycopg
+        db = psycopg.connect(self.dsn)
+        try:
+            db.execute("CREATE SCHEMA deployment")
+            db.execute(
+                "CREATE TABLE deployment.runtime_records ("
+                " position INTEGER PRIMARY KEY,"
+                " agent_id TEXT, status TEXT,"
+                " record JSON NOT NULL)")
+            db.commit()
+        finally:
+            db.close()
+
+    def tearDown(self):
+        drop_scratch(self.base, self.name)
+
+    def _source(self, export):
+        return DbRuntimeSource(
+            lambda: self._psycopg.connect(self.dsn),
+            export)
+
+    def test_records_land_in_the_table_and_read_from_it(self):
+        export = DictRuntimeSource([_record(), _record(
+            status="running", agent="bbbbbbbb-1111-2222-3333-444444444444")])
+        source = self._source(export)
+        records = source.read_records()
+        self.assertEqual(
+            [r["agent_id"] for r in records],
+            [AGENT, "bbbbbbbb-1111-2222-3333-444444444444"])
+        db = self._psycopg.connect(self.dsn)
+        try:
+            rows = db.execute(
+                "SELECT position, agent_id, status FROM"
+                " deployment.runtime_records ORDER BY position"
+            ).fetchall()
+        finally:
+            db.close()
+        self.assertEqual(
+            rows, [(0, AGENT, "completed"),
+                   (1, "bbbbbbbb-1111-2222-3333-444444444444",
+                    "running")])
+
+    def test_a_moved_export_replaces_the_population_whole(self):
+        export = DictRuntimeSource([_record()])
+        source = self._source(export)
+        source.read_records()
+        export.set_records([_record(status="shutdown")])
+        records = source.read_records()
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["status"], "shutdown")
 
 
 if __name__ == "__main__":

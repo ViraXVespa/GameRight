@@ -153,10 +153,12 @@ the note</button>
 // (plan §5) over the §3.6 envelope: the record folds per item,
 // per worker, per desk, and the page renders the fold — never the
 // stream. Two panels stand outside the fold since GR #1732:
-// the Work panel and the Board bind the read layer's prepared
-// presentation state when the serve answers it (the prepared
-// life, below) — no fold of this page's stands between that
-// record and those panels. Type strings arrive in either spelling the house uses
+// the Work panel and the Board bind the read layer's bindings
+// document — the /state answer's state member, each member
+// the rows of the view its picture binds, read at the asking
+// (Step 6e, GR #2993) — when the serve answers it (the
+// prepared life, below) — no fold of this page's stands
+// between that record and those panels. Type strings arrive in either spelling the house uses
 // (claim_taken / claim.taken); they are matched normalized.
 // A desk's in-hand state folds from all three movement kinds
 // (#951): the worker lifecycles a desk emits, the queue jobs it
@@ -1256,6 +1258,12 @@ function deskItemsOf(items) {
 // standing in the state record, or the long series while
 // the expanded chart stands and the fetched expansion
 // matches the cursor. Null until a state answer stands.
+// In the domain life the record read here is the adapter's
+// (domainToRecord): the answer carries the series beside
+// the document, never inside it, and the adapter folds
+// that member into the record the monitors read — the
+// same top-level ground in both the composed document's
+// day and the bindings answer's (Step 6e, GR #2993).
 function currentSeries(feed) {
   if (!feed || !feed.state) return null;
   if (panelKey === "agents" && panelStage === 2 &&
@@ -1492,7 +1500,11 @@ function workerGroups(folded) {
 // staffing record's own form. Where the record carries
 // no section the account stands absent: the monitor
 // shows what the record states and invents nothing (the
-// section's supply leg stands filed as GR #1550).
+// section's supply leg stands filed as GR #1550). The
+// bindings document carries no staffing member (Step 6e,
+// GR #2993), so on the domain life the account stands
+// absent by that form — the function reads the member
+// only where a life's record carries it.
 function seatAccount(feed) {
   const st = feed && feed.state && feed.state.staffing;
   if (!st || !Array.isArray(st.pools) || !st.pools.length) {
@@ -3016,8 +3028,8 @@ function paintLiveness(feed, now) {
     // The domain life (GR #1818): no feed stands behind
     // this viewing, so the feed's marks cannot speak for
     // it — liveness is the document's own freshness: the
-    // newest answer's served moment, kept by the prepared
-    // poll whether the answer moved the generation or not.
+    // newest answer's served moment, kept by the gather
+    // whether the answer moved the generation or not.
     // A serving older than the stale bar reads as the
     // reconnect it is; the poll's next answer clears it.
     if (reconnecting) {
@@ -7319,9 +7331,13 @@ let feedViewers = null;
 const STATE_URL = "https://vincentv-laptop.tail34b98c.ts.net/state";
 // The wake route (GR #2687): the serve's push channel for
 // this page, on the state route's own origin — the serve
-// holds the channel, a notice on the layer wakes the
-// serve's refresh, and the refresh's landing wakes this
-// page's re-read. It is derived from the state route's
+// holds the channel: a notice on the layer wakes the
+// serve, which publishes the standing generation — the
+// layer's latest movement moment — on the channel, and
+// the publication wakes this page's re-read. No refresh
+// stands behind the channel since Step 6e (GR #2993):
+// the serve composes nothing, and the re-read binds the
+// live answer. It is derived from the state route's
 // constant for the same reason the state route stands on
 // its own: the wake reaches the deployment that serves
 // the document, never a derivation from another life's
@@ -7575,10 +7591,11 @@ document.getElementById("ownerlogout").addEventListener("click", () => {
 ownerReadSession();
 let stateLife = false;
 // The domain life's standing state (GR #1818): whether this
-// viewing lives it, the presentation generation the page
-// stands at, and the newest domain answer's served moment
-// (the liveness read's freshness, kept by every answer the
-// prepared poll takes, applied or not).
+// viewing lives it, the generation the page stands at —
+// the layer's latest movement moment, in its ISO text
+// (Step 6e, GR #2993) — and the newest domain answer's
+// served moment (the liveness read's freshness, kept by
+// every answer the gather takes, applied or not).
 let domainLife = false;
 let domainCursor = null;
 let domainServedAt = null;
@@ -7649,30 +7666,38 @@ function applyStateAnswer(data) {
 }
 // ------------------------------------------------------------------
 // The domain life (GR #1818): the page lived whole against
-// the read layer's prepared presentation state — the domain
-// document the redesign's serve answers at the state route
-// (GR #1767's composition, GR #1769's cutover, GR #1813's
-// separated serve). The Work panel and the Board have bound
-// that document since GR #1732; this life extends the same
-// binding to the whole page: the scene, the monitors, and
-// the triggers draw from the document's rows, and no part
-// of the page fetches or derives from the feed,
-// which the domain deployment refuses with the retirement
-// named. The boot reads the first answer by its shape, as
-// every life on this page is read: an answer in the domain
-// document's shape (preparedShapeOk — the panels' own gate)
-// takes this life; any other answer falls to the state
-// life below, and from there to the boot's stated end.
-// Against the domain serve only this life can engage.
+// the read layer's document — the domain document the
+// serve answers at the state route. Since Step 6e
+// (GR #2993) that document is the one bindings answer:
+// each member under `state` the rows of the view its
+// picture binds, read at the asking, and the generation
+// the layer's latest movement moment in its ISO text
+// (the composed document it replaced — GR #1767's
+// composition, stood up at GR #1769's cutover on
+// GR #1813's separated serve — stands retired, named
+// at the prepared life's header below). The Work panel
+// and the Board have bound that document since GR #1732;
+// this life extends the same binding to the whole page:
+// the scene, the monitors, and the triggers draw from
+// the document's rows, and no part of the page fetches
+// or derives from the feed, which the domain deployment
+// refuses with the retirement named. The boot reads the
+// first answer by its shape, as every life on this page
+// is read: an answer in the domain document's shape
+// (preparedShapeOk — the panels' own gate) takes this
+// life; any other answer falls to the state life below,
+// and from there to the boot's stated end. Against the
+// domain serve only this life can engage.
 //
 // The document replaces the record whole at each applied
 // answer (the GR #1732 principle): the page accumulates
 // nothing, keeps no cursor, and asks for no patch — the
-// prepared poll (gatherPrepared, the panels' own poll)
-// carries the answers, and an answer whose generation has
-// not moved is not re-applied. What the document does not
-// carry stands absent, never reconstructed: no event
-// history (the flyouts show the standing facts alone).
+// gather (gatherPrepared, the panels' own poll) carries
+// the answers, and an answer whose generation — the
+// movement moment — has not moved is not re-applied.
+// What the document does not carry stands absent, never
+// reconstructed: no event history (the flyouts show the
+// standing facts alone).
 // The window series stands in the answer's own member,
 // read from the layer's samples table (GR #1818, the
 // truth pass). A worker's aged standing is consumed from
@@ -8415,34 +8440,50 @@ function load() {
 }
 // ------------------------------------------------------------------
 // The prepared life (GR #1732): the Work panel and the
-// Board read the read layer's prepared presentation state.
+// Board read the read layer's document as the serve
+// answers it. The life keeps its standing name in the
+// page's own identifiers (the prepared record, the
+// prepared gather, the panels' binds); what it binds
+// changed at Step 6e (GR #2993), and the change is
+// stated here once, at the life's head.
 //
-// The settled design's read form (GR #1760, built by
-// GR #1767): a surface draws from a prepared presentation
-// state held ready and refreshed when the model changes —
-// a draw is a bind, never a computation. The serve's
-// state answer at the redesign's cutover is the read
-// layer's own composition (domainread.read_state's
-// document: the composed panels under `state`, the
-// refresh's record under `presentation`), and the two
-// panels this build composes — the Work panel and the
+// The settled design's read form was a prepared
+// presentation state held ready and refreshed when the
+// model changed (GR #1760, built by GR #1767): the
+// serve's state answer was the read layer's own
+// composition (domainread.read_state's document: the
+// composed panels under `state`, the refresh's record
+// under `presentation`), and a draw was a bind of that
+// standing composition, never a computation. Step 6e
+// retired the composition whole — no read_state, no
+// standing_state, no refresh cycle stands behind the
+// answer now. The serve's one /state answer, for the
+// public reader and the credentialed alike, is the
+// bindings document: under `state`, each member the
+// rows of the view its picture binds, read at the
+// asking; under `presentation`, the generation alone —
+// no longer the refresh's counter but the layer's
+// latest movement moment, carried as its ISO text, the
+// answer's version in exactly that sense. A layer
+// carrying no movement answers no document at all: the
+// serve refuses the read with its named 503, and the
+// page's gather simply finds nothing to bind. The two
+// panels this build binds — the Work panel and the
 // Board, on the Author's GR #1733 answer — bind that
 // document's rows as they stand. No fold of this page's
-// stands between the prepared record and these panels:
-// no lifecycle is re-derived, no subject rebuilt — the
+// stands between the record and these panels: no
+// lifecycle is re-derived, no subject rebuilt — the
 // rows are read, grouped for display where the panel's
-// form groups them, and rendered. Each prepared answer
-// replaces the document whole; the page accumulates
-// nothing, so the panels can never read a reconstruction
-// the record does not hold (the GR #1478 species, closed
-// by construction here).
+// form groups them, and rendered. Each answer replaces
+// the document whole; the page accumulates nothing, so
+// the panels can never read a reconstruction the record
+// does not hold (the GR #1478 species, closed by
+// construction here).
 //
 // The answer is read by its shape, as every life on this
-// page is: an answer that is not the prepared document —
-// the standing deployment's record, until the cutover
-// (GR #1769) stands the new layer up — leaves the panels
-// on the lives they already live, and the prepared gather
-// simply finds nothing to bind yet. The gather is the
+// page is: an answer that is not the bindings document
+// leaves the panels on the lives they already live, and
+// the gather simply finds nothing to bind yet. The gather is the
 // panels' own — and, since GR #1818, the domain life's
 // carriage besides: where the page lives that life, this
 // same gather's answers drive the whole page, in the
@@ -8452,22 +8493,33 @@ function load() {
 let preparedRecord = null;
 let preparedGeneration = null;
 function preparedShapeOk(data) {
+  // The bindings document's shape (Step 6e, GR #2993):
+  // the state members stand as row lists, and the
+  // presentation's generation is the layer's latest
+  // movement moment in its ISO text — a string, never
+  // the retired refresh counter's number. An answer
+  // from a layer carrying no movement never reaches
+  // this gate (the serve refuses it with its 503), so
+  // a generation standing here is a moment standing.
   return !!(data && data.state &&
     Array.isArray(data.state.workers) &&
     Array.isArray(data.state.issues) &&
     data.presentation &&
-    typeof data.presentation.generation === "number");
+    typeof data.presentation.generation === "string");
 }
 function fetchPrepared() {
-  // The prepared gather's fetch, in its conditional form
+  // The gather's fetch, in its conditional form
   // (GR #2420, slice 1): the page holds the standing
-  // generation in preparedGeneration and sends it as
-  // the request's validator — while that generation
-  // stands, the serve answers 304 with no body, so the
-  // comparison the page made after the whole download
-  // happens before it. A 304 resolves null.
+  // generation — the layer's latest movement moment,
+  // in its ISO text (Step 6e, GR #2993) — in
+  // preparedGeneration and sends it as the request's
+  // validator, in the weak form the serve itself
+  // states — while that generation stands, the serve
+  // answers 304 with no body, so the comparison the
+  // page made after the whole download happens before
+  // it. A 304 resolves null.
   const headers = {};
-  if (typeof preparedGeneration === "number") {
+  if (typeof preparedGeneration === "string") {
     headers["If-None-Match"] = 'W/"' + preparedGeneration + '"';
   }
   return fetch(STATE_URL, { cache: "no-store", headers })
@@ -8562,7 +8614,7 @@ function gatherPrepared() {
     .catch(() => {});
 }
 // The panels' headline figures in the prepared life: the
-// prepared state's own extents — the standing workers and
+// document's own extents — the standing workers and
 // the open issues standing in the document the page
 // holds whole. Null while no prepared answer stands, so
 // the bar's widgets keep the figures of the life the
@@ -8617,7 +8669,7 @@ function flowDetailText(f) {
 }
 // The Work panel in the prepared life (the Author's
 // GR #1733 answer: work in hand and related metrics go in
-// the Work panel): the metrics are the prepared state's
+// the Work panel): the metrics are the document's
 // own extents, stated in plain words; the work in hand is
 // the standing workers under their desks — the desk each
 // row itself names — each with the item its row states
@@ -9141,9 +9193,10 @@ load();
 // has. What wakes every gather after the first is the
 // wake (GR #2687): the serve holds this page's push
 // channel (WAKE_URL), a notice on the layer wakes the
-// serve's refresh, and the refresh's landing wakes the
-// re-read here — the consumption design's form, in which
-// there is no interval to poll on. The poll stands as
+// serve, which publishes the standing generation on the
+// channel, and the publication wakes the re-read here —
+// the consumption design's form, in which there is no
+// interval to poll on. The poll stands as
 // the named fallback, on the one condition that the push
 // channel cannot stand or does not stand: where the
 // client carries no EventSource, or the channel stands

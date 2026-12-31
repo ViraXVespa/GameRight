@@ -153,10 +153,14 @@ class DomainWakePostgres_part2:
             row["disposition_reason"],
             "the card stands in Grouping A's own slice")
 
-    def test_the_panel_and_the_document_carry_the_rows(self):
-        refresh_db = self._connect()
-        refresher = domainread.PresentationRefresher(refresh_db)
-        refresher.listen()
+    def test_the_panel_carries_the_rows_at_the_asking(self):
+        # Step 6e (GR #2993): the panel IS its
+        # standing view (standing_wake_entries), read
+        # live at the asking — no refresher stands
+        # between the write and the read, and the
+        # composed document the second leg read is
+        # retired; the panel is the wake set's
+        # standing read.
         self.writer.github_webhook(
             "issues", _payload(
                 "opened", issue=_issue(labels=("priority:high",))))
@@ -164,15 +168,10 @@ class DomainWakePostgres_part2:
             "SELECT id FROM wake_entries").fetchone()[0]
         domainwake.dispose_wake(
             self.db, wake_id, "no-act", reason="a specimen")
-        refresher.poll(timeout=2.0)
-        self.assertIsNotNone(refresher.refresh_pending())
         panel = domainread.read_panel(self.db, "wake_entries")
         self.assertEqual(len(panel), 1)
         self.assertEqual(panel[0]["kind"], "blocker-card")
         self.assertEqual(panel[0]["issue_ref"], f"{REPO}#1855")
         self.assertEqual(panel[0]["disposition"], "no-act")
         self.assertFalse(panel[0]["open"])
-        state = domainread.read_state(self.db)
-        member = state["state"]["wake_entries"]
-        self.assertEqual(len(member), 1)
-        self.assertEqual(member[0]["id"], wake_id)
+        self.assertEqual(panel[0]["id"], wake_id)

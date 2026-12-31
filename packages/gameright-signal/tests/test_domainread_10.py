@@ -46,39 +46,38 @@ class DomainReadPostgres_part9:
         again = domainread.apply_read_layer(self.db)
         self.assertTrue(again["standing"])
 
-    def test_a_panel_lost_under_an_agreeing_record(self):
-        # The deferred refresh's ground (GR #1891): a
-        # panel that does not stand at a cycle's moment
-        # defers, and the re-application is what
-        # recomposes it. A panel dropped while the
-        # layer's record stands in agreement meets the
+    def test_a_view_lost_under_an_agreeing_record(self):
+        # A view the reads stand on, dropped while the
+        # layer's record stands in agreement, meets the
         # diff on the census's word, not the fast path,
-        # and stands again.
-        # The cascade stands in the drop (GR #2551):
-        # the composition stands on the panels, so the
-        # lost panel takes the composition and its
-        # panel with it, and the diff recomposes all
-        # three.
+        # and stands again — the re-application's
+        # terrain since the refresh retired (Step 6e;
+        # the deferred cycle it once grounded, GR
+        # #1891, stands nowhere).
+        # The cascade stands in the drop: the scene,
+        # the extent, the doors axis and the
+        # conditions stand on the current set, so the
+        # lost view takes its dependents with it, and
+        # the diff re-stands them all.
         self.db.execute(
-            "DROP MATERIALIZED VIEW presentation_workers CASCADE")
+            "DROP VIEW standing_current_workers CASCADE")
         self.db.commit()
         report = domainread.apply_read_layer(self.db)
         self.assertFalse(report["standing"])
         self.assertIsNotNone(self.db.execute(
-            "SELECT to_regclass('presentation_workers')"
+            "SELECT to_regclass('standing_current_workers')"
         ).fetchone()[0])
-        self.db.execute("SELECT count(*) FROM presentation_workers")
+        self.db.execute("SELECT count(*) FROM standing_current_workers")
         again = domainread.apply_read_layer(self.db)
         self.assertTrue(again["standing"])
 
     def test_a_struck_view_is_the_act_replaced(self):
         # A view struck with everything the cascade
-        # takes with it — its prepared panel, the
-        # composed state view and its panel (the shape
-        # a reshaping build's landing presents): the
-        # diff finds each absent, replaces and rebuilds
-        # exactly those, and the layer reads whole
-        # again.
+        # takes with it — its window over it among
+        # them (the shape a reshaping build's landing
+        # presents): the diff finds each absent,
+        # replaces and rebuilds exactly those, and the
+        # layer reads whole again.
         self.db.execute(
             "DROP VIEW standing_corrections CASCADE")
         self.db.execute(
@@ -92,8 +91,8 @@ class DomainReadPostgres_part9:
             "SELECT to_regclass('standing_corrections')"
         ).fetchone()[0])
         self.assertIsNotNone(self.db.execute(
-            "SELECT to_regclass('presentation_corrections')"
+            "SELECT to_regclass('standing_corrections_window')"
         ).fetchone()[0])
         self.db.execute("SELECT count(*) FROM standing_corrections")
         self.db.execute(
-            "SELECT count(*) FROM presentation_corrections")
+            "SELECT count(*) FROM standing_corrections_window")

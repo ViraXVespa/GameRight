@@ -55,6 +55,13 @@ _CONNECTION_BOUNDS = {
     "consumer-refill": 2,
     "consumer-revival": 2,
     "consumer-ownernotes": 2,
+    # The condition route (GR #2927): a WakeReread
+    # consumer in the same form — its listener and
+    # its acting connection. Its landing named the
+    # consumer without entering it here; the census
+    # specimen named the gap (found in Step 6e's
+    # course, GR #2993, and cured in the same act).
+    "consumer-conditionroute": 2,
     # The composition consumer (GR #2535): a
     # WakeReread consumer in the same form — its
     # listener and its acting connection. It stood
@@ -283,8 +290,8 @@ WHERE m.waiting > 0
                   WHERE a.datname = current_database()
                     AND a.application_name
                         = 'consumer-compose')
-  AND EXISTS (SELECT 1 FROM presentation_refreshes pr
-              WHERE pr.refreshed_at
+  AND EXISTS (SELECT 1 FROM samples s
+              WHERE s.at
                     > clock_timestamp()
                       - interval '300 seconds')"""
 

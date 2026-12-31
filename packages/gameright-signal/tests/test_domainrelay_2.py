@@ -105,15 +105,20 @@ class DomainRelayPostgresTests(unittest.TestCase, DomainRelayPostgres_part2, Dom
             (worker_id,),
         ).fetchone()[0]
 
-    def _prepared(self):
+    def _standing(self):
         # The relay acts write the entry and the
-        # worker's flag together; the refresh names
-        # both tables, the keys the channel itself
-        # would carry for the act (GR #2551: the
-        # refresh scopes to its keys).
-        domainread.refresh_presentation(
-            self.refresh_db, ["relay_entries", "workers"])
-        return domainread.read_state(self.refresh_db)["state"]
+        # worker's flag together; both stand in the
+        # layer's views at the asking since Step 6e
+        # (GR #2993) — the panels are their standing
+        # views read live, so no refresh act stands
+        # between the write and the read, and no
+        # composed document carries them.
+        return {
+            "workers": domainread.read_panel(
+                self.refresh_db, "workers"),
+            "relay_entries": domainread.read_panel(
+                self.refresh_db, "relay_entries"),
+        }
 
     def _waiter(self, entry_id, asker=SEAT, timeout=30.0):
         """A waiter on its own two connections, as the
@@ -141,13 +146,13 @@ class DomainRelayPostgresTests(unittest.TestCase, DomainRelayPostgres_part2, Dom
 
     # -- the ask parks -------------------------------------
 
-    def test_ask_parks_and_stands_in_the_prepared_document(self):
+    def test_ask_parks_and_stands_in_the_standing_views(self):
         entry = self.writer.ask(SEAT, DESK, "the door names no job I hold")
         self.assertTrue(entry.open)
         self.assertEqual(entry.from_worker_name, SEAT)
         self.assertEqual(entry.target_worker_name, DESK)
         self.assertEqual(self._flag(self.seat), entry.id)
-        state = self._prepared()
+        state = self._standing()
         worker = next(w for w in state["workers"] if w["name"] == SEAT)
         self.assertTrue(worker["direction_requested"])
         self.assertEqual(worker["direction_relay_id"], entry.id)
@@ -195,7 +200,7 @@ class DomainRelayPostgresTests(unittest.TestCase, DomainRelayPostgres_part2, Dom
         self.assertEqual(woken.answer, "the prepped one under your name")
         self.assertEqual(woken.answered_by_name, DESK)
         self.assertIsNone(self._flag(self.seat))
-        state = self._prepared()
+        state = self._standing()
         worker = next(w for w in state["workers"] if w["name"] == SEAT)
         self.assertFalse(worker["direction_requested"])
 

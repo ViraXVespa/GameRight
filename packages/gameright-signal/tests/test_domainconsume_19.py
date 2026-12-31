@@ -143,7 +143,6 @@ class ConditionRouteGrainPostgresTests(unittest.TestCase):
 
     def _prepare(self):
         self.db.commit()
-        domainread.refresh_presentation(self.db)
         self.db.commit()
 
     def _delivery_count(self):

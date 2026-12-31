@@ -15,8 +15,6 @@ from gameright.signal.domainconn import (  # noqa: E402
     connection_name, name_connection)
 from gameright.signal.domainread.conditions_sql_connections import (  # noqa: E402
     _CONNECTION_BOUNDS)
-from gameright.signal.domainread.refresh import (  # noqa: E402
-    PresentationRefresher)
 from gameright.signal.publish.domain_serve import DomainServe  # noqa: E402
 from gameright.signal.worktreepool import (  # noqa: E402
     PoolConfig, RepoPool)
@@ -220,14 +218,32 @@ class ConnectionNamingPostgresTests(unittest.TestCase):
         read = serve._connect()
         self._conns.append(read)
         self.assertEqual(self._server_name(read), "serve-read")
-        # The refresher's ear is the unbounded caller
-        # (GR #1642): a bounded read connection
-        # carries its bound statement in an open
-        # transaction, and the refresher's autocommit
-        # stand refuses it — the specimen takes the
-        # ear in its production form.
-        ear = serve._connect(bound=False)
-        self._conns.append(ear)
-        self.assertEqual(self._server_name(ear), "serve-read")
-        PresentationRefresher(ear)
-        self.assertEqual(self._server_name(ear), "serve-refresh")
+        # The wake listener's ear is the unbounded
+        # caller (GR #1642): it stands outside the
+        # read bound, and it renames its stand to
+        # serve-refresh at its birth, as the retired
+        # refresher's ear did — the specimen takes
+        # the ear in its production form, through the
+        # serve's own listener thread (Step 6e,
+        # GR #2993).
+        import threading
+
+        stop = threading.Event()
+        serve.start_wake_listener(stop)
+        try:
+            named = None
+            for _ in range(50):
+                row = self.observer.execute(
+                    "SELECT application_name FROM"
+                    " pg_stat_activity WHERE datname ="
+                    " current_database() AND"
+                    " application_name = 'serve-refresh'"
+                ).fetchone()
+                if row:
+                    named = row[0]
+                    break
+                time.sleep(0.1)
+            self.assertEqual(named, "serve-refresh")
+        finally:
+            stop.set()
+            serve._refresher_thread.join(timeout=10)

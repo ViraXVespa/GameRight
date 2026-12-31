@@ -24,8 +24,6 @@ class DomainReadPostgres_part12:
         # the binding's columns named, no panel field
         # the picture does not read, and the standing
         # generation beside them.
-        domainread.refresh_presentation(self.db)
-        self.db.commit()
         page = domainread.read_page_state(self.db)
         state = page["state"]
         self.assertEqual(set(state), {
@@ -35,7 +33,7 @@ class DomainReadPostgres_part12:
             "figures", "extents", "flow",
             "enrolments", "surface_activity",
         })
-        self.assertIsInstance(page["presentation"]["generation"], int)
+        self.assertIsInstance(page["presentation"]["generation"], str)
         self.assertEqual(
             {w["name"] for w in state["workers"]},
             {"GameRight", "gr-1767-read-seat"})
@@ -89,8 +87,6 @@ class DomainReadPostgres_part12:
             " SELECT %s, 100000 + n, 'a closed row', 'closed'"
             " FROM generate_series(1, 3000) AS n",
             (self.repo,))
-        self.db.commit()
-        domainread.refresh_presentation(self.db)
         self.db.commit()
         page = domainread.read_page_state(self.db)
         self.assertEqual(len(page["state"]["work_records"]), 100)

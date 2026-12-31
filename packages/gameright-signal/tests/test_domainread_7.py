@@ -4,8 +4,7 @@ from gameright.signal import domainread, domainschema, domainwrite  # noqa: E402
 
 
 class DomainReadPostgres_part6:
-    def test_a_finished_job_stands_in_the_prepared_panel(self):
-        refresher = self._refresher()
+    def test_a_finished_job_stands_in_the_panel_at_the_asking(self):
         writer = domainwrite.DomainWriter(self.db)
         started = self._worker_event(
             "worker.started", 1797926400.0, worker="gr-1786-seat",
@@ -34,26 +33,27 @@ class DomainReadPostgres_part6:
             view,
             [("gr-1786-seat", 1767, "finished", "PR #1780"),
              ("gr-1767-read-seat", 1771, "finished", "PR #1770")])
-        # A draw before the refresh binds the prepared
-        # state as it stood: no work records yet.
-        drawn = domainread.read_state(self.db)
-        self.assertEqual(drawn["state"]["work_records"], [])
-        self.assertEqual(domainread.read_panel(self.db, "work_records"), [])
-        # The writes' notifications drive the refresh, and
-        # the refresh's record names the table among them.
-        record = self._await_refresh(refresher)
-        self.assertIn("work_records", record["keys"])
-        records = domainread.read_state(self.db)["state"]["work_records"]
+        # No refresh stands between the writes and
+        # the reads (Step 6e): the panel and the
+        # page's window member carry the closed Job
+        # at the asking, in the view's own order.
+        panel = domainread.read_panel(self.db, "work_records")
         self.assertEqual(
-            [(r["worker_name"], r["number"], r["proof"]) for r in records],
+            [(r["worker_name"], r["number"], r["proof"]) for r in panel],
             [("gr-1786-seat", 1767, "PR #1780"),
              ("gr-1767-read-seat", 1771, "PR #1770")])
+        self.assertEqual(panel[0]["repo_owner"], "ViraXVespa")
+        self.assertEqual(panel[0]["title"], "The read layer")
+        self.assertEqual(panel[0]["outcome"], "finished")
+        records = domainread.read_page_state(
+            self.db)["state"]["work_records"]
+        self.assertEqual(
+            [(r["worker_name"], r["number"]) for r in records],
+            [("gr-1786-seat", 1767),
+             ("gr-1767-read-seat", 1771)])
         self.assertEqual(records[0]["repo_owner"], "ViraXVespa")
         self.assertEqual(records[0]["title"], "The read layer")
         self.assertEqual(records[0]["outcome"], "finished")
-        panel = domainread.read_panel(self.db, "work_records")
-        self.assertEqual(
-            [r["proof"] for r in panel], ["PR #1780", "PR #1770"])
 
     def test_the_census_is_a_query(self):
         census = domainread.read_census(self.db)

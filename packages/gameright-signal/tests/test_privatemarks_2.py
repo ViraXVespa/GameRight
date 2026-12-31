@@ -1,34 +1,39 @@
-"""The private sphere widened to the worktree queue's
-rows (GR #2942, the Author's ruling 2026-12-30, design
-statement 75): a marked course's take stands in the
-queue's machinery — the tree held, the course running
-— and the standing read of the queue's rows presents
-it anonymized, while the layer's internal record (the
-base table) stands unchanged.
+"""The private sphere at the worktree queue's rows, in
+the exclusion form (rebuild Step 6b, GR #2987,
+retiring GR #2942's interim anonymization): a marked
+course's take stands in the queue's machinery — the
+tree held, the course running, the base row standing
+as the machinery's own bookkeeping — and the standing
+read of the queue's rows excludes it whole, while an
+unmarked control beside it presents exactly as it
+stands.
 
 The Postgres specimens (the domain tests' standing
 form — the class stands only where
 ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable
 server the run may create a scratch database on):
 
-- a marked course's bound take presents in
-  ``standing_worktree_entries`` under the constant
-  name 'private-take' with its path withheld, its
-  state and stamps standing; the base row carries
-  the true name, path, and worker untouched.
+- a marked course's bound take stands nowhere in
+  ``standing_worktree_entries`` — no row at all —
+  while the base row carries the true name, path,
+  and worker untouched.
 - the unmarked control's take beside it presents
   exactly as it stands, in the view and the base
   table alike.
 - a prepped row (no worker bound) presents as it
-  stands — the anonymization keys on the row's
-  worker, and an unbound row has none.
-- the marked take anonymized still after it leaves
-  'taken' for 'spent' — the mark stands, so the
-  presented form stands.
-- a mark standing under an agent id alone does not
-  anonymize a queue row: no queue row carries an
-  agent id, and the row's key to the marks table is
-  its worker name.
+  stands — the exclusion keys on the row's worker,
+  and an unbound row has none.
+- the marked take stands excluded still after it
+  leaves 'taken' for 'spent' — the mark stands, so
+  the exclusion stands.
+- a take bound before its mark stands as it stands:
+  the mark is never retroactive, and its moment
+  scopes the exclusion as the other composed
+  standings carry it.
+- a mark standing under an agent id alone excludes
+  no queue row: no queue row carries an agent id,
+  and the row's key to the marks table is its
+  worker name.
 """
 
 from __future__ import annotations
@@ -44,13 +49,13 @@ from gameright.signal import domainread, domainschema  # noqa: E402
 from gameright.signal.domainwrite import DomainWriter  # noqa: E402
 
 T0 = 1_700_000_000.0
-MARKED = "gr-2942-marked"
-CONTROL = "gr-2942-control"
+MARKED = "gr-2987-marked"
+CONTROL = "gr-2987-control"
 MARKED_AGENT = "dddddddd-1111-2222-3333-444444444444"
 DESK = "GameRight"
 REPO = "ViraXVespa/GameRight"
-MARKED_COURSE = "2942-marked-course"
-CONTROL_COURSE = "2942-control-course"
+MARKED_COURSE = "2987-marked-course"
+CONTROL_COURSE = "2987-control-course"
 MARKED_PATH = f"/specimen/{MARKED_COURSE}"
 CONTROL_PATH = f"/specimen/{CONTROL_COURSE}"
 
@@ -66,8 +71,8 @@ def _started(name, at, **refs):
 
 
 class SphereQueuePostgresTests(unittest.TestCase):
-    """The widened sphere at the queue's rows, over a
-    real Postgres server, in the domain tests' standing
+    """The sphere at the queue's rows, over a real
+    Postgres server, in the domain tests' standing
     form."""
 
     @classmethod
@@ -135,7 +140,7 @@ class SphereQueuePostgresTests(unittest.TestCase):
 
     def _mark(self, name=MARKED, agent=MARKED_AGENT, at=T0):
         writes = self.writer.worker_event(_started(
-            name, at, issue_ref="GameRight#2942",
+            name, at, issue_ref="GameRight#2987",
             private=True, agent_id=agent))
         self.db.commit()
         return writes
@@ -175,17 +180,14 @@ class SphereQueuePostgresTests(unittest.TestCase):
 
     # -- the specimens -----------------------------------
 
-    def test_a_marked_take_presents_anonymized(self):
+    def test_a_marked_take_stands_nowhere_in_the_read(self):
         self._mark()
         writes = self._take(
             "/specimen/slot-9/tree", MARKED_COURSE,
             MARKED_PATH, MARKED)
         self.assertEqual(writes, ["worktree.bound"])
-        name, path, state = self._presented(MARKED_PATH)
-        self.assertEqual(name, "private-take")
-        self.assertIsNone(path)
-        self.assertEqual(state, "taken")
-        # The layer's internal record stands unchanged.
+        self.assertIsNone(self._presented(MARKED_PATH))
+        # The machinery's own bookkeeping stands unchanged.
         self.assertEqual(
             self._base(MARKED_PATH),
             (MARKED_COURSE, MARKED_PATH, MARKED, "taken"))
@@ -216,7 +218,7 @@ class SphereQueuePostgresTests(unittest.TestCase):
         self.assertEqual(
             row, ("slot-9", "/specimen/slot-9/tree", "prepped"))
 
-    def test_a_spent_marked_take_presents_anonymized_still(self):
+    def test_a_spent_marked_take_stands_excluded_still(self):
         self._mark()
         self._take("/specimen/slot-9/tree", MARKED_COURSE,
                    MARKED_PATH, MARKED)
@@ -224,14 +226,20 @@ class SphereQueuePostgresTests(unittest.TestCase):
             "action": "released", "path": MARKED_PATH,
             "at": T0 + 60})
         self.db.commit()
-        name, path, state = self._presented(MARKED_PATH)
-        self.assertEqual(
-            (name, path, state), ("private-take", None, "spent"))
+        self.assertIsNone(self._presented(MARKED_PATH))
         self.assertEqual(
             self._base(MARKED_PATH),
             (MARKED_COURSE, MARKED_PATH, MARKED, "spent"))
 
-    def test_a_mark_under_an_agent_id_alone_anonymizes_nothing(self):
+    def test_a_take_bound_before_its_mark_stands(self):
+        self._take("/specimen/slot-9/tree", MARKED_COURSE,
+                   MARKED_PATH, MARKED, at=T0)
+        self._mark(at=T0 + 3600)
+        self.assertEqual(
+            self._presented(MARKED_PATH),
+            (MARKED_COURSE, MARKED_PATH, "taken"))
+
+    def test_a_mark_under_an_agent_id_alone_excludes_nothing(self):
         # The mark stands under the agent id only (the
         # form a directly recorded mark takes); the
         # queue row's key is its worker name, which no

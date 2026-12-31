@@ -139,7 +139,6 @@ class ConditionRouteConsumerPostgresTests(unittest.TestCase):
 
     def _cycle(self):
         self.db.commit()
-        domainread.refresh_presentation(self.db)
         return self.consumer._act([], [])
 
     def _deliveries(self):

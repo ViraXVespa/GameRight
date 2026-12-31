@@ -7,11 +7,10 @@ from gameright.signal import domainread, domainschema, domainwrite  # noqa: E402
 class DomainReadShapeTests(unittest.TestCase):
     """The statement inventory, no server: the layer
     this build stands is the design's settled form —
-    views and materialized views over the domain
-    tables, and nothing that reads a journal or a
-    projection."""
+    views over the domain tables, and nothing that
+    reads a journal or a projection."""
 
-    def test_panels_are_the_composed_set(self):
+    def test_panels_are_the_standing_set(self):
         self.assertEqual(
             set(domainread.PANEL_NAMES),
             {
@@ -19,7 +18,7 @@ class DomainReadShapeTests(unittest.TestCase):
                 "pull_requests",
                 "triggers", "flag_stops", "work_records",
                 "resource_entries", "worktree_entries", "figures",
-                "relations", "state", "conditions", "corrections",
+                "relations", "conditions", "corrections",
                 "relay_entries", "wake_entries", "surface_observations",
                 "worker_movements",
             },

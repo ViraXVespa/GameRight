@@ -117,24 +117,23 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
 
     # -- GR #1946: the census against the database ----
 
-    def test_census_disagreement_fires_once_per_instance(self):
-        self.db.execute(
-            "UPDATE presentation_refreshes"
-            " SET refreshed_at = clock_timestamp()"
-            " - interval '1 hour'")
-        self.db.commit()
+    def test_census_disagreement_stands_retired(self):
+        # GR #1946's condition fired on the prepared
+        # panels' census standing against the database.
+        # Step 6e (GR #2993) retired the composition
+        # whole: the panels are views read live at the
+        # asking, no census stands to disagree, and
+        # the condition retired with its subject. The
+        # retirement stands proved in GR #1948's form:
+        # the view carries no arm for the kind, and a
+        # pass fires nothing for it.
+        viewdef = self.db.execute(
+            "SELECT pg_get_viewdef('standing_conditions')"
+        ).fetchone()[0]
+        self.assertNotIn("census-disagreement", viewdef)
         result = self._pass()
-        self.assertIn("presentation", result.fired)
-        self.assertIn("presentation-workers", result.fired)
-        again = self._pass()
-        self.assertNotIn("presentation", again.fired)
-        self.assertNotIn("presentation-workers", again.fired)
-        self.db.execute(
-            "INSERT INTO presentation_refreshes (keys, form)"
-            " VALUES (%s, 'specimen')", (["catch-up"],))
-        self.db.commit()
-        settled = self._pass()
-        self.assertNotIn("presentation", settled.fired)
+        self.assertNotIn("presentation", result.fired)
+        self.assertNotIn("presentation-workers", result.fired)
 
     # -- GR #1947: the quiet seat's residue -----------
 
@@ -148,10 +147,10 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
         )
         self.db.commit()
         # GR #2617: the quiet ground stands on the
-        # prepared workers panel — the refresh stands
-        # the generation the pass pictures, as the
-        # serve's cycle stands it before the pass.
-        domainread.refresh_presentation(self.db)
+        # The pass pictures the standings as they
+        # stand at the asking — the workers are a view
+        # read live since Step 6e (GR #2993), where the
+        # prepared panel's refresh stood before it.
         result = self._pass()
         self.assertEqual(result.fired, ["gr-seat-quiet"])
         again = self._pass()

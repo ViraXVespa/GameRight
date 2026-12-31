@@ -3,7 +3,7 @@ import re
 import uuid
 from ..domainschema import contention
 from .notify import CHANNEL, NOTIFIED_TABLES
-from .panels import PANELS, READ_ACTS, READ_STATEMENTS, _PANEL_VIEWS
+from .panels import READ_ACTS, READ_STATEMENTS, _PANEL_VIEWS
 
 
 #: The read layer's own standing record (GR #2210),
@@ -101,19 +101,18 @@ def _regclass_stands(db, name: str) -> bool:
 def _layer_census_stands(db) -> bool:
     """The read layer's object census, the agreement's
     second leg (GR #2210, in the schema record's
-    form): every view the layer stands, the composed
-    state view, every prepared panel, and the
-    refresh's record table, each of its stated kind.
-    The record alone is not the ground — a panel lost
-    under an agreeing record (the gap GR #1891's
-    deferred refresh waits on a re-application to
-    recompose) must meet the diff, not the fast path.
+    form): every view the layer stands and the marks
+    derivation's table, each of its stated kind. (The
+    composed state view, the prepared panels and the
+    refresh's record table stood in this census until
+    Step 6e (GR #2993) retired them; the panels are
+    their views now, counted among the views.)
+    The record alone is not the ground — a view lost
+    under an agreeing record must meet the diff, not
+    the fast path.
     A catalog read, in its own transaction: it takes
     no lock on any relation the layer reads."""
     expected = {name: "v" for name, _ in _PANEL_VIEWS}
-    expected["standing_state"] = "v"
-    expected.update({name: "m" for name, _, _ in PANELS})
-    expected["presentation_refreshes"] = "r"
     expected["presentation_privacy_marks"] = "r"
     expected["read_layer_standings"] = "r"
     found = dict(db.execute(
@@ -235,14 +234,12 @@ def apply_read_layer(db) -> dict:
     replaced, a view whose column set renames against
     the standing one is dropped and recreated in its
     act rather than refused (GR #2258), a notify
-    trigger that stands is not re-stated, a prepared
-    panel whose source view this apply did not
-    replace is not rebuilt — so
+    trigger that stands is not re-stated — so
     the exclusive locks an adoption takes are the
     changed objects' own, one act at a time, never
     the whole layer's at once (the form GR #2210
-    cured: every view replaced and every panel
-    rebuilt on every adoption, each replacement
+    cured: every view replaced on every adoption,
+    each replacement
     waiting behind whatever open transaction read
     the layer, until the deployment's bound killed
     the attempt). Where a wait still expires — a
@@ -252,9 +249,9 @@ def apply_read_layer(db) -> dict:
     failure raised names the holder in plain words
     (GR #2867). The statements stay idempotent
     re-statements, so a re-run completes the layer;
-    the refresh record and the layer's standing
-    record stand only with the completed standing,
-    as they did. Returns the apply's own account:
+    the layer's standing record stands only with
+    the completed standing, as it did. Returns the
+    apply's own account:
     whether the record already stood (``standing``),
     and how many statements ran and how many the
     diff skipped. The connection is the caller's;
@@ -299,7 +296,7 @@ def apply_read_layer(db) -> dict:
                 ):
                     skipped += len(act)
                     continue
-                now_act = f"standing the prepared panel {name}"
+                now_act = f"standing the panel {name}"
                 now_relation = name
                 for statement in act:
                     db.execute(statement)
@@ -327,11 +324,9 @@ def apply_read_layer(db) -> dict:
                         # refuses — the view is dropped
                         # and recreated in this act
                         # instead. The cascade takes the
-                        # view's dependents with it (its
-                        # prepared panel, the composed
-                        # state view and its panel); each
+                        # view's dependents with it; each
                         # stands later in the acts' order
-                        # than the views it prepares, and
+                        # than the views it reads, and
                         # the diff rebuilds each it finds
                         # absent or replaced, so the layer
                         # reads whole again at the apply's
@@ -383,11 +378,6 @@ def apply_read_layer(db) -> dict:
         now_act = "writing the read layer's standing record"
         now_relation = "read_layer_standings"
         db.execute(
-            "INSERT INTO presentation_refreshes (keys, form)"
-            " VALUES (%s, 'build')",
-            (["apply"],),
-        )
-        db.execute(
             _READ_LAYER_STANDING_WRITE,
             (read_layer_fingerprint(), len(READ_STATEMENTS)),
         )
@@ -416,237 +406,3 @@ def apply_read_layer(db) -> dict:
             # only where the connection itself is gone;
             # the session that carries it is over either
             # way
-
-
-#: The panels' dependency closure, read from the
-#: database's own dependency graph (GR #2551): for
-#: each prepared panel, the base tables its stored
-#: query reaches, through every view between — the
-#: walk the refresh scopes itself by. The graph is
-#: the layer's own record of what each panel reads;
-#: no hand-kept table list stands beside it to drift
-#: as the views evolve (the form GR #2486 cured to).
-_PANEL_CLOSURE = """
-WITH RECURSIVE walk(panel, rel) AS (
-    SELECT c.relname, c.oid
-    FROM pg_class c
-    WHERE c.relname = ANY(%s) AND c.relkind = 'm'
-    UNION
-    SELECT w.panel, d.refobjid
-    FROM pg_depend d
-    JOIN pg_rewrite r
-      ON d.classid = 'pg_rewrite'::regclass
-     AND d.objid = r.oid
-    JOIN walk w ON r.ev_class = w.rel
-    WHERE d.refobjid <> w.rel
-)
-SELECT w.panel, c.relname
-FROM walk w
-JOIN pg_class c ON c.oid = w.rel AND c.relkind = 'r'
-"""
-
-
-def _refresh_scope(db, keys: list) -> list:
-    """The panels this cycle's keys reach, in the
-    panels' standing order (GR #2551): a panel stands
-    in the scope when a table its stored query reaches
-    — read from the database's own dependency graph,
-    above — is among the keys, and the composed state
-    stands in it when any panel does, its composition
-    reading the panels themselves. A panel that does
-    not stand at the refresh's moment stands in every
-    scope — the graph cannot speak for it, and the
-    refresh's attempt is what draws the database's
-    deferral (GR #1891). The whole set
-    stands in the scope, exactly as the refresh ran
-    before the scoping, when no keys are named, when
-    a key names no notified table (the marks a stand
-    lays down, or a name this layer does not know —
-    the fail-closed form: an unread key recomposes
-    whole rather than guess), or when the graph
-    itself cannot be read. A key naming a notified
-    table no panel reaches scopes to nothing: the
-    prepared state cannot have moved through it, and
-    the cycle stands as its record alone."""
-    whole = [name for name, _, _ in PANELS]
-    if not keys or any(key not in NOTIFIED_TABLES for key in keys):
-        return whole
-    try:
-        rows = db.execute(_PANEL_CLOSURE, (whole,)).fetchall()
-    except Exception:
-        try:
-            db.rollback()
-        except Exception:
-            pass  # a lost connection has nothing to roll
-            # back; the whole set is the scope either way
-        return whole
-    keyset = set(keys)
-    covered = {panel for panel, _ in rows}
-    reached = {panel for panel, table in rows if table in keyset}
-    # A panel the graph does not cover does not stand
-    # at this moment — the re-application's gap a
-    # cycle in flight meets (GR #1891): its inputs
-    # cannot be read from a graph it is absent from,
-    # so it stands in every scope, the refresh
-    # attempts it, and the database's deferral keeps
-    # the cycle's keys standing for the retry.
-    reached |= {name for name in whole if name not in covered}
-    if not reached:
-        return []
-    reached.add("presentation_state")
-    return [name for name in whole if name in reached]
-
-
-def refresh_presentation(db, keys=()) -> dict:
-    """Refresh the prepared state, and record the
-    refresh: the panels the cycle's keys reach (see
-    :func:`_refresh_scope`), each recomputed by the
-    database from its own definition — concurrently, so
-    a draw never waits on the refresh — the panels
-    first and the composed state last, then the
-    refresh's record standing in
-    ``presentation_refreshes`` with the keys that drove
-    it. Returns the record as it stands, with the
-    panels this cycle deferred named in its
-    ``deferred`` — empty when the refresh completed
-    whole.
-
-    The connection must stand in autocommit: a
-    concurrent refresh runs outside any transaction,
-    as the mechanism requires. A view whose concurrent
-    refresh the database refuses (its unique index
-    disturbed) falls back to the plain form, and the
-    record names the fallback — the prepared state
-    still stands current, and the record says how it
-    got there. A view that does not stand at this
-    moment (undefined-table: the read layer's own
-    re-application drops and recreates the panels it
-    reshapes, and a cycle in flight across the drop
-    meets the gap) defers instead of failing the
-    cycle: the remaining panels refresh, the record's
-    form names the deferral, and the caller's pending
-    keys stand for the retry that recomposes the
-    panel when it stands again (GR #1891 — the frozen
-    census stood on a cycle this class ended)."""
-    keys = sorted({str(key) for key in keys})
-    form = "concurrent"
-    deferred: list[str] = []
-    scope = _refresh_scope(db, keys)
-    for name, _, _ in PANELS:
-        if name not in scope:
-            continue
-        try:
-            db.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {name}")
-        except Exception as exc:
-            state = getattr(exc, "sqlstate", None)
-            if state == "42P01":
-                deferred.append(name)
-                continue
-            if state != "55000":
-                raise
-            form = "plain"
-            try:
-                db.execute(f"REFRESH MATERIALIZED VIEW {name}")
-            except Exception as exc2:
-                if getattr(exc2, "sqlstate", None) != "42P01":
-                    raise
-                deferred.append(name)
-    if deferred:
-        form = "deferred"
-    row = db.execute(
-        "INSERT INTO presentation_refreshes (keys, form)"
-        " VALUES (%s, %s)"
-        " RETURNING generation, refreshed_at, keys, form",
-        (keys, form),
-    ).fetchone()
-    return {
-        "generation": row[0],
-        "refreshed_at": row[1],
-        "keys": list(row[2]),
-        "form": row[3],
-        "deferred": deferred,
-    }
-
-
-class PresentationRefresher:
-    """The refresh's standing form in the serve's
-    neighbourhood: a listener on the notification
-    channel, waking on the writes' notices and
-    refreshing the prepared state they name.
-
-    The refresher owns its connection and stands it in
-    autocommit — listening and concurrent refresh both
-    live outside transactions. Notices accumulate as
-    keys between cycles: a burst of writes under one
-    wake is one refresh, its record naming every table
-    the burst touched. The cycle is the caller's to
-    drive (the serve's loop, a test, a command): poll
-    for notices, then refresh what stands pending.
-
-    The pending keys stand until a refresh completes
-    whole (GR #1891): a cycle the database defers —
-    a panel not standing at that moment — leaves its
-    keys standing for the next cycle's retry, and a
-    cycle that fails outright leaves them standing
-    too, its error the caller's to survive. Nothing a
-    failed or deferred cycle carried is cleared."""
-
-    def __init__(self, db):
-        db.autocommit = True
-        self.db = db
-        self._pending: set[str] = set()
-        # The refresher's standing connection carries
-        # its own name (GR #1692, domainconn's form):
-        # it reaches the serve's loop as a read
-        # connection, and the refresher's stand is
-        # what renames it — its bound is its own,
-        # not the reads'.
-        from ..domainconn import name_connection
-
-        name_connection(db, "serve-refresh")
-
-    def listen(self) -> None:
-        """Stand the listener on the channel."""
-        self.db.execute(f"LISTEN {CHANNEL}")
-
-    def mark(self, *keys: str) -> None:
-        """Stand keys pending without a notice: a
-        (re)stand of the ear (the serve's loop, on its
-        first stand and every recovery) marks its
-        stand, so the state recomposes whole — notices
-        fired while no ear stood are lost by the
-        channel's nature, and the stand's refresh is
-        what closes that window. The refresh's record
-        carries the mark among its keys, naming why it
-        ran."""
-        self._pending.update(str(key) for key in keys)
-
-    def poll(self, timeout: float = 0.0) -> list[str]:
-        """Collect the notices standing on the channel,
-        waiting up to ``timeout`` seconds for the first:
-        their keys join the pending set, and the keys
-        this call gathered stand returned."""
-        gathered = []
-        for notice in self.db.notifies(timeout=timeout):
-            gathered.append(notice.payload)
-            self._pending.add(notice.payload)
-        return gathered
-
-    @property
-    def pending(self) -> list[str]:
-        """The keys standing unrefreshed."""
-        return sorted(self._pending)
-
-    def refresh_pending(self) -> dict | None:
-        """Refresh the prepared state for the keys
-        standing pending, if any stand: the refresh's
-        record, or None when no notice has landed since
-        the last refresh. The keys clear only when the
-        refresh completes whole — a deferred cycle
-        keeps them standing for the retry."""
-        if not self._pending:
-            return None
-        record = refresh_presentation(self.db, self._pending)
-        if not record["deferred"]:
-            self._pending.clear()
-        return record

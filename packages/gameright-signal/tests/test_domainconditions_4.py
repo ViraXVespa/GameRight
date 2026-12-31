@@ -134,10 +134,10 @@ class OpenCourseSilencePostgresTests(unittest.TestCase):
 
     def _pictured(self, name):
         # GR #2617: the course's legs stand on the
-        # prepared workers panel — the refresh
-        # stands the generation the view pictures,
-        # as the serve's cycle stands it.
-        domainread.refresh_presentation(self.db)
+        # The view pictures the standings as they
+        # stand at the asking — read live since
+        # Step 6e (GR #2993), where the prepared
+        # panel's refresh stood before it.
         return self.db.execute(
             "SELECT ground FROM standing_conditions"
             " WHERE condition = 'open-course-silence'"

@@ -3,6 +3,7 @@ import base64
 import json
 import re
 import subprocess
+from ..ghaccess import run_gh
 from .corpus import (
     DomainInitError, PULL_COMMITS_ENDPOINT, PULL_ENDPOINT,
     SUB_ISSUES_ENDPOINT, _NEXT_LINK,
@@ -85,18 +86,21 @@ class GhCorpusFetcher:
     endpoint and the page; the pull does not work
     around a refusal.
 
-    The read's decoding is the corpus's own — UTF-8,
-    named at the call, never the host's: a text-mode
-    read left unnamed decodes by the host's default
-    code page, and on the Windows deployment host that
-    page is cp1252, which cannot decode bytes the
-    corpus's UTF-8 carries (0x90 and its kin stand
-    undefined in it) — the read dies mid-page there,
-    which is the wall GR #1769's gate run met from the
-    laptop (GR #1805). The pin follows the repo's
-    standing form for host-independent text: the
-    encoding stated explicitly at the read, as the
-    core's file reads state theirs."""
+    Every read rides the one access boundary
+    (ghaccess.run_gh, rebuild Step 6c, GR #2989), whose
+    runner carries the decoding form the corpus reads
+    pinned at their calls before the closure: UTF-8,
+    named, never the host's — a text-mode read left
+    unnamed decodes by the host's default code page,
+    and on the Windows deployment host that page is
+    cp1252, which cannot decode bytes the corpus's
+    UTF-8 carries (0x90 and its kin stand undefined in
+    it) — the read dies mid-page there, which is the
+    wall GR #1769's gate run met from the laptop
+    (GR #1805). A failure on the access itself raises
+    the boundary's named refusal; any other refusal
+    raises DomainInitError in each read's own words,
+    as it did before the closure."""
 
     def fetch_pages(self, endpoint: str) -> list[list[dict]]:
         pages: list[list[dict]] = []
@@ -104,16 +108,14 @@ class GhCorpusFetcher:
         seen = {url}
         number = 1
         while True:
-            result = subprocess.run(
-                ["gh", "api", "--include", url],
-                capture_output=True, text=True,
-                encoding="utf-8")
-            if result.returncode != 0:
+            try:
+                stdout = run_gh(["gh", "api", "--include", url])
+            except subprocess.CalledProcessError as exc:
                 raise DomainInitError(
                     f"the pull's read of {endpoint} page {number} "
                     f"was refused or failed: "
-                    f"{result.stderr.strip()[:300]}")
-            headers, body = _split_response(result.stdout)
+                    f"{(exc.stderr or '').strip()[:300]}") from exc
+            headers, body = _split_response(stdout)
             try:
                 page = json.loads(body)
             except ValueError:
@@ -152,19 +154,18 @@ class GhCorpusFetcher:
         writer — the delivery is the trigger, this is
         its read, and no cadence calls it."""
         endpoint = f"repos/{repo}/contents/{path}"
-        result = subprocess.run(
-            ["gh", "api", endpoint],
-            capture_output=True, text=True,
-            encoding="utf-8")
-        if result.returncode != 0:
-            if "404" in result.stderr:
+        try:
+            stdout = run_gh(["gh", "api", endpoint])
+        except subprocess.CalledProcessError as exc:
+            stderr = exc.stderr or ""
+            if "404" in stderr:
                 return None
             raise DomainInitError(
                 f"the read of {repo}'s document {path} was "
                 f"refused or failed: "
-                f"{result.stderr.strip()[:300]}")
+                f"{stderr.strip()[:300]}") from exc
         try:
-            blob = json.loads(result.stdout)
+            blob = json.loads(stdout)
             body = base64.b64decode(
                 str(blob["content"])).decode("utf-8-sig")
         except (ValueError, KeyError, TypeError) as exc:
@@ -186,19 +187,18 @@ class GhCorpusFetcher:
         unread record is never silently an absent
         one."""
         endpoint = f"repos/{repo}/issues/{number}"
-        result = subprocess.run(
-            ["gh", "api", endpoint],
-            capture_output=True, text=True,
-            encoding="utf-8")
-        if result.returncode != 0:
-            if "404" in result.stderr:
+        try:
+            stdout = run_gh(["gh", "api", endpoint])
+        except subprocess.CalledProcessError as exc:
+            stderr = exc.stderr or ""
+            if "404" in stderr:
                 return None
             raise DomainInitError(
                 f"the read of {repo}'s record {number} was "
                 f"refused or failed: "
-                f"{result.stderr.strip()[:300]}")
+                f"{stderr.strip()[:300]}") from exc
         try:
-            record = json.loads(result.stdout)
+            record = json.loads(stdout)
         except ValueError:
             raise DomainInitError(
                 f"the read of {repo}'s record {number} "
@@ -219,19 +219,18 @@ class GhCorpusFetcher:
         refusal or failure raises, named — an unread
         record is never silently an absent one."""
         endpoint = PULL_ENDPOINT.format(repo=repo, number=number)
-        result = subprocess.run(
-            ["gh", "api", endpoint],
-            capture_output=True, text=True,
-            encoding="utf-8")
-        if result.returncode != 0:
-            if "404" in result.stderr:
+        try:
+            stdout = run_gh(["gh", "api", endpoint])
+        except subprocess.CalledProcessError as exc:
+            stderr = exc.stderr or ""
+            if "404" in stderr:
                 return None
             raise DomainInitError(
                 f"the read of {repo}'s pull request {number} was "
                 f"refused or failed: "
-                f"{result.stderr.strip()[:300]}")
+                f"{stderr.strip()[:300]}") from exc
         try:
-            record = json.loads(result.stdout)
+            record = json.loads(stdout)
         except ValueError:
             raise DomainInitError(
                 f"the read of {repo}'s pull request {number} "
@@ -280,14 +279,13 @@ class GhCorpusFetcher:
             PULL_COMMITS_ENDPOINT.format(repo=repo, number=number))
 
     def rate_remaining(self) -> int | None:
-        result = subprocess.run(
-            ["gh", "api", "rate_limit", "--jq",
-             ".resources.core.remaining"],
-            capture_output=True, text=True,
-            encoding="utf-8")
-        if result.returncode != 0:
+        try:
+            stdout = run_gh(
+                ["gh", "api", "rate_limit", "--jq",
+                 ".resources.core.remaining"])
+        except subprocess.CalledProcessError:
             return None
         try:
-            return int(result.stdout.strip())
+            return int(stdout.strip())
         except ValueError:
             return None

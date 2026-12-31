@@ -279,13 +279,15 @@ build trees standing in the checkout):
 | commands | 20 | the handed CLI surface (§6) |
 | definitions | 10 | the command registry's signal definitions |
 | emit, flagemit, finish, staffingwake, landingwake, ciwake, successorwake | 8 | write — emission forms (emit publishes via the serve's /events since GR #2820) |
-| census.py, page.py, statusread.py, deliveryread.py, deliveries.py | 5 | read — the layer's own census/read helpers and the serve root page |
+| census.py, page.py, deliveryread.py, deliveries.py | 4 | read — the layer's own census/read helpers and the serve root page (a fifth module stood in this row at the census date — the packet's dedicated status read route; it retired whole in rebuild Step 6d, GR #2992, and the packet's db read composes in domainread now) |
 | domainshadow, journal, musedriver, signals-era modules | ~10 | **the retired generations standing in the tree** — domainshadow (the shadow run's form), journal (the retired journal's pair), musedriver (named on GR #2699's record as standing whole) — **S¬D as live code; they stand as records the murder course left named** |
 | remaining support families (envelope, conventions, sources*, typedstore, workerset, setup, roadmapcheck, landingcheck/record/read/close, doorresolve, dependents, direction, lines, questions, sustained, heavy_adapter, gpustanding, ingressmodes, agentfeed, adapters, convert, domainconn, domainlaunch, domainorder, domainruntime, domaindispatch) | ~90 | support — connection (domainconn), dispatch, launch, and adapter forms the families above run on |
 
-Other packages: **gameright-core** — `statuspacket/dbrecords.py` +
-`citations.py` read the layer directly (psycopg, GAMERIGHT_DOMAIN_DSN) for the
-status packet (§6, main). **gameright-doc** — the design-db route family
+Other packages: **gameright-core** — `statuspacket/dbrecords.py` reads the
+layer for the status packet (§6, main): at the census date through a
+dedicated status-read route of its own (psycopg, GAMERIGHT_DOMAIN_DSN);
+since rebuild Step 6d (GR #2992) through domainread's composed
+read_repo_status, the DSN standing as configuration at the packet's face. **gameright-doc** — the design-db route family
 (design-note/cross/render/fact) connects to the same server's design schema.
 
 Standing: the families **D+S** in the main; the retired-generation modules

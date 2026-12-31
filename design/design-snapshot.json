@@ -4028,7 +4028,9 @@
         "design docs",
         "write batch",
         "guards",
-        "design database"
+        "design database",
+        "gates registry",
+        "deployment state"
       ],
       "ordinal": 2
     },
@@ -5964,6 +5966,39 @@
       "author": "main (the rebuild's execution)",
       "supersedes_id": null,
       "created_at": "2026-12-31T03:19:50.004289-05:00"
+    },
+    {
+      "id": 98,
+      "piece": "design/routes.d/doc.yaml",
+      "kind": "note",
+      "body": "GR #2978 (rebuild Step 4): the doc door's systems gain the gates registry — the approval gates registry's tables and routes are the doc door's, as siblings of the design database's.",
+      "standing": "standing",
+      "source": "GameRight#2978",
+      "author": "main (rebuild Step 4)",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T05:34:49.785911-05:00"
+    },
+    {
+      "id": 99,
+      "piece": "design/prove-baselines-and-sizes.md",
+      "kind": "declaration",
+      "body": "The standings derivation (GR #2968): the weekly consolidation act reads each entry standing (within claim, carried, judged, over) from the baselines database rows — a raise under a landing act carry reason stands carried until a later record states a figure at or beyond it under any other reason, which reads judged; the derivation terms stand in the piece passage \"The standings derivation\".",
+      "standing": "standing",
+      "source": "GameRight#2968",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T05:42:45.858640-05:00"
+    },
+    {
+      "id": 100,
+      "piece": "design/routes.d/doc.yaml",
+      "kind": "settlement",
+      "body": "Step 5's routes join: the doc door's systems gain the deployment state — the deployment schema's crossing and verification routes stand as siblings of the design database's and the gates registry's in the doc group.",
+      "standing": "standing",
+      "source": "GameRight#2983",
+      "author": "main (rebuild Step 5)",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T06:21:52.355687-05:00"
     }
   ]
 }

@@ -45,7 +45,7 @@ _STALE_CLAIM_BRANCH = """SELECT 'stale-claim' AS condition, 'issues' AS "table",
 FROM issues i
 JOIN workers h ON h.id = i.claimed_by
 JOIN repositories r ON r.id = i.repository_id
-JOIN presentation_worker_movements mv ON mv.worker_id = h.id
+JOIN standing_worker_movements mv ON mv.worker_id = h.id
 WHERE i.claimed_by IS NOT NULL
   AND (h.standing IN ('finished', 'died') OR mv.stale)"""
 
@@ -65,7 +65,7 @@ _ORPHANED_JOB_BRANCH = """SELECT 'orphaned-job', 'work_records', j.id, w.name,
        j.started_at
 FROM work_records j
 JOIN workers w ON w.id = j.worker_id
-JOIN presentation_worker_movements mv ON mv.worker_id = w.id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
 WHERE j.finished_at IS NULL
   AND (w.standing IN ('finished', 'died') OR mv.stale)"""
 
@@ -91,7 +91,7 @@ _STRANDED_WORKTREE_BRANCH = """SELECT 'stranded-worktree', 'worktree_queue', q.i
 FROM worktree_queue q
 JOIN work_records j ON j.id = q.job_id
 JOIN workers w ON w.id = j.worker_id
-JOIN presentation_worker_movements mv ON mv.worker_id = w.id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
 WHERE q.state = 'taken'
   AND (j.finished_at IS NOT NULL
        OR w.standing IN ('finished', 'died') OR mv.stale)"""
@@ -114,7 +114,7 @@ _STRANDED_RESOURCE_BRANCH = """SELECT 'stranded-resource', 'resource_queue', q.i
        q.started_at
 FROM resource_queue q
 JOIN workers w ON w.id = q.worker_id
-JOIN presentation_worker_movements mv ON mv.worker_id = w.id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
 WHERE q.state = 'started'
   AND (w.standing IN ('finished', 'died') OR mv.stale)"""
 
@@ -132,7 +132,7 @@ SELECT 'died-unexpectedly', 'workers', w.id, w.name,
        'form: noticed by reading, as the card''s split states',
        mv.last_movement
 FROM workers w
-JOIN presentation_worker_movements mv ON mv.worker_id = w.id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
 WHERE w.standing = 'open' AND mv.stale"""
 
 

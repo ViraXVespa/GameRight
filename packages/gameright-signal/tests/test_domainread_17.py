@@ -6,41 +6,43 @@ from gameright.signal.domainread import conditions_sql  # noqa: E402
 
 
 class DomainReadConditionsPreparedShapeTests(unittest.TestCase):
-    """The conditions panel's prepared reads, no
-    server (GR #2617): the movements and workers
-    arms stand on the prepared panels, and the
-    acts and the panels' order carry the tiers."""
+    """The conditions' reads, no server (GR #2617's
+    arms, in Step 6e's form): the movements and
+    workers arms stand on the standing views — the
+    prepared panels they read retired whole
+    (GR #2993) — and the acts and the panels' order
+    carry the tiers."""
 
-    def test_the_movements_arms_read_the_prepared_movements_panel(self):
+    def test_the_movements_arms_read_the_movements_view(self):
         by_kind = {b.kind: b.sql for b in conditions_sql.CONDITION_BRANCHES}
         for kind in (
             "stale-claim", "orphaned-job", "stranded-worktree",
             "stranded-resource", "died-unexpectedly",
         ):
             self.assertIn(
-                "presentation_worker_movements mv", by_kind[kind])
+                "standing_worker_movements mv", by_kind[kind])
             self.assertNotIn(
-                "standing_worker_movements", by_kind[kind])
+                "presentation_worker_movements", by_kind[kind])
         whole = "\n".join(
             b.sql for b in conditions_sql.CONDITION_BRANCHES)
-        self.assertNotIn("standing_worker_movements", whole)
+        self.assertNotIn("presentation_", whole)
 
-    def test_the_workers_arms_read_the_prepared_workers_panel(self):
+    def test_the_workers_arms_read_the_current_set(self):
         by_kind = {b.kind: b.sql for b in conditions_sql.CONDITION_BRANCHES}
         self.assertIn(
-            "presentation_worker_movements mv",
+            "standing_worker_movements mv",
             by_kind["quiet-seat-residue"])
         self.assertIn(
-            "presentation_workers sw", by_kind["quiet-seat-residue"])
+            "standing_current_workers sw", by_kind["quiet-seat-residue"])
         self.assertEqual(
             by_kind["open-course-silence"].count(
-                "presentation_workers sw"),
+                "standing_current_workers sw"),
             2)
         whole = "\n".join(
             b.sql for b in conditions_sql.CONDITION_BRANCHES)
-        self.assertNotIn("standing_workers sw", whole)
+        self.assertNotIn("presentation_", whole)
 
-    def test_the_panels_stand_in_the_refresh_order(self):
+    def test_the_panels_stand_in_the_standing_order(self):
         names = [name for name, _, _ in domainread.PANELS]
         self.assertLess(
             names.index("presentation_worker_movements"),
@@ -55,13 +57,6 @@ class DomainReadConditionsPreparedShapeTests(unittest.TestCase):
     def test_the_acts_stand_the_tiers_in_order(self):
         flat = list(domainread.READ_STATEMENTS)
 
-        def build(name):
-            return next(
-                statement for statement in flat
-                if statement.startswith(
-                    "CREATE MATERIALIZED VIEW IF NOT EXISTS "
-                    f"{name} "))
-
         def view(name):
             return next(
                 statement for statement in flat
@@ -69,37 +64,27 @@ class DomainReadConditionsPreparedShapeTests(unittest.TestCase):
                     f"CREATE OR REPLACE VIEW {name}"))
 
         # The conditions view stands on the movements
-        # and workers panels: its act stands after
-        # their builds, and its panel's build behind
-        # it. The doors axis in the same tier.
+        # and current-set views: its act stands after
+        # theirs. The doors axis in the same tier.
         self.assertLess(
-            flat.index(build("presentation_worker_movements")),
+            flat.index(view("standing_worker_movements")),
             flat.index(view("standing_conditions")))
         self.assertLess(
-            flat.index(build("presentation_workers")),
+            flat.index(view("standing_current_workers")),
             flat.index(view("standing_conditions")))
         self.assertLess(
-            flat.index(view("standing_conditions")),
-            flat.index(build("presentation_conditions")))
-        self.assertLess(
-            flat.index(build("presentation_workers")),
+            flat.index(view("standing_current_workers")),
             flat.index(view("standing_doors")))
-        self.assertLess(
-            flat.index(view("standing_doors")),
-            flat.index(build("presentation_doors")))
 
 
 class DomainReadPostgres_part17:
-    def test_the_conditions_panel_pictures_the_prepared_movements(self):
-        # GR #2617: the conditions panel stands on
-        # the prepared movements panel — a movement
-        # written to the base tables stands outside
-        # the panel's picture until the movements
-        # panel refreshes, and a cycle naming the
-        # movement's table refreshes that panel
-        # before the conditions panel, so the
-        # picture turns in the same cycle.
-        refresher = self._refresher()
+    def test_the_conditions_panel_reads_the_movements_live(self):
+        # GR #2617's arms in Step 6e's form: the
+        # conditions panel reads the movements view
+        # live — a movement written to the base
+        # tables stands in the panel's picture at
+        # the asking, and the picture turns with the
+        # movement itself, no cycle between them.
         db = self.db
         seat = db.execute(
             "INSERT INTO workers (name, kind, parent_id,"
@@ -118,7 +103,6 @@ class DomainReadPostgres_part17:
             (self.repo, seat),
         ).fetchone()[0]
         db.commit()
-        domainread.refresh_presentation(refresher.db)
 
         def pictured():
             panel = domainread.read_panel(db, "conditions")
@@ -141,17 +125,13 @@ class DomainReadPostgres_part17:
             (seat, claimed),
         )
         db.commit()
-        # A cycle the movement's table does not
-        # drive: the conditions panel refreshes and
-        # keeps the prepared generation's picture.
-        domainread.refresh_presentation(
-            refresher.db, ["wake_entries"])
-        self.assertIn(
-            "ViraXVespa/GameRight#2617", pictured())
-        # The movement's own cycle: the movements
-        # panel stands before the conditions panel
-        # in it, and the picture turns.
-        domainread.refresh_presentation(
-            refresher.db, ["work_records"])
+        # The retired form's intermediate step stood
+        # here: a cycle the movement's table did not
+        # drive, refreshing the conditions panel
+        # while the picture kept the prepared
+        # generation. No cycle stands since Step 6e
+        # — the step is retired with its subject —
+        # and the read at the asking already turns
+        # with the movement.
         self.assertNotIn(
             "ViraXVespa/GameRight#2617", pictured())

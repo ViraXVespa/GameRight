@@ -2,6 +2,7 @@ from __future__ import annotations
 from domainreadkit import *  # noqa: F401,F403
 from unittest import mock  # noqa: E402
 from gameright.signal import domainread  # noqa: E402
+from gameright.signal.domainread import reads as read_reads  # noqa: E402
 from gameright.signal.domainread import refresh as read_refresh  # noqa: E402
 
 
@@ -11,13 +12,12 @@ def _renamed_corrections_build():
     a renamed column — standing_corrections'
     corrected_at standing as corrected_moment, the
     GR #2240 specimen's shape (GR #2239's stale to
-    alive on the workers views) carried on a view
-    whose prepared panel is no restated panel, so
-    the rebuild rides the diff's own word. The
-    rename is carried through its one consumer in
-    the same build, as a landing carries it: the
-    composed state's ordering over the corrections
-    names the renamed column."""
+    alive on the workers views). The rename is
+    carried through both of its consumers in the
+    same build, as a landing carries it: the
+    corrections window's statement, which selects
+    and orders by the column, and the page
+    binding's order over that window."""
     acts = []
     for act in read_refresh.READ_ACTS:
         acts.append(tuple(
@@ -27,12 +27,17 @@ def _renamed_corrections_build():
             )
             if statement.startswith(
                 "CREATE OR REPLACE VIEW standing_corrections")
+            and not statement.startswith(
+                "CREATE OR REPLACE VIEW standing_corrections_window")
             else statement.replace(
-                "ORDER BY v.corrected_at DESC, v.id DESC",
-                "ORDER BY v.corrected_moment DESC, v.id DESC",
+                "ground, corrected_at",
+                "ground, corrected_moment",
+            ).replace(
+                "ORDER BY corrected_at DESC",
+                "ORDER BY corrected_moment DESC",
             )
             if statement.startswith(
-                "CREATE OR REPLACE VIEW standing_state")
+                "CREATE OR REPLACE VIEW standing_corrections_window")
             else statement
             for statement in act
         ))
@@ -44,7 +49,12 @@ def _renamed_corrections_build():
     ]
     assert len(changed) == 2
     assert all("corrected_moment" in new for new in changed)
-    return acts, statements
+    bindings = tuple(
+        (member, view, "corrected_moment DESC")
+        if member == "corrections" else (member, view, order)
+        for member, view, order in read_reads._PAGE_BINDINGS
+    )
+    return acts, statements, bindings
 
 
 class DomainReadPostgres_part10:
@@ -63,11 +73,13 @@ class DomainReadPostgres_part10:
         # the specimen applies the renamed build
         # through the apply itself and reads the
         # layer back whole.
-        acts, statements = _renamed_corrections_build()
+        acts, statements, bindings = _renamed_corrections_build()
         with mock.patch.object(
             read_refresh, "READ_ACTS", acts
         ), mock.patch.object(
             read_refresh, "READ_STATEMENTS", statements
+        ), mock.patch.object(
+            read_reads, "_PAGE_BINDINGS", bindings
         ):
             report = domainread.apply_read_layer(self.db)
             self.assertFalse(report["standing"])
@@ -86,18 +98,17 @@ class DomainReadPostgres_part10:
                  "corrected_moment"],
             )
             # The view reads under its renamed column,
-            # its prepared panel stands rebuilt over
-            # it carrying the same name, and the
-            # composed state view — the cascade's other
-            # dependent — stands again over both.
+            # its window stands rebuilt over it
+            # carrying the same name, and the page
+            # read — the binding's consumer — answers
+            # over both.
             self.db.execute(
                 "SELECT corrected_moment FROM standing_corrections")
             self.db.execute(
                 "SELECT corrected_moment"
-                " FROM presentation_corrections")
-            self.db.execute("SELECT state FROM standing_state")
-            self.db.execute(
-                "SELECT state FROM presentation_state")
+                " FROM standing_corrections_window")
+            page = domainread.read_page_state(self.db)
+            self.assertEqual(page["state"]["corrections"], [])
             # The renamed build's own record stands:
             # its re-apply reads the agreement and
             # stands down.

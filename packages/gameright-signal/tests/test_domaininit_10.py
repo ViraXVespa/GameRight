@@ -13,24 +13,39 @@ class FullRepullLockForm_part2:
         from gameright.signal import domainread
 
         self._stand_quiet()
-        builds_before = self.db.execute(
-            "SELECT count(*) FROM presentation_refreshes"
-            " WHERE form = 'build'").fetchone()[0]
+        # The specimen's ground: one standing view's
+        # definition moved by hand, and the standing
+        # record made stale, so the application travels
+        # its diff at all — with the record naming this
+        # build's fingerprint and the census standing,
+        # the applier stands down at once, having taken
+        # no lock. (Until Step 6e (GR #2993) the specimen
+        # stood against the composed state's last panel
+        # and the refresh record's build count; both
+        # retired with the composition, and the lock form
+        # they priced — no lock held across statements —
+        # stands proved here against a binding view.)
+        self.db.execute(
+            "CREATE OR REPLACE VIEW standing_conditions_window AS"
+            " SELECT *, NULL::text AS specimen_extra"
+            " FROM standing_conditions")
+        self.db.execute(
+            "UPDATE read_layer_standings"
+            " SET statements_hash = 'specimen-stale' WHERE id = 1")
         self.db.commit()
-        # The standing reader in its live form: the
-        # serve poll's own read of the composed state,
-        # its transaction held open across the
-        # application — the share the desk's specimens
-        # name. The read's locks stand on the prepared
-        # state alone (a materialized view's read does
-        # not expand to its sources), and the only act
-        # that asks against them is the last panel's
-        # re-statement, so the application travels its
-        # whole list before it waits — the moment the
-        # one-transaction form stood holding every
-        # lock it had taken.
+        # The standing reader in its live form: a read of
+        # the moved view, its transaction held open
+        # across the application — the share the desk's
+        # specimens name. The application's re-statement
+        # of that view asks exclusive against the held
+        # share, and waits; every act before it has
+        # already committed, so at the wait the
+        # application holds nothing — the moment the
+        # one-transaction form stood holding every lock
+        # it had taken.
         blocker = psycopg.connect(self.dsn)
-        domainread.read_state(blocker)
+        blocker.execute(
+            "SELECT * FROM standing_conditions_window LIMIT 0")
         apply_db = psycopg.connect(self.dsn)
         apply_pid = apply_db.execute(
             "SELECT pg_backend_pid()").fetchone()[0]
@@ -46,10 +61,6 @@ class FullRepullLockForm_part2:
         thread = threading.Thread(target=apply, daemon=True)
         try:
             thread.start()
-            # The application reaches the last panel's
-            # re-statement and waits on the held read:
-            # an ungranted exclusive request standing
-            # against presentation_state.
             deadline = time.monotonic() + 30
             waiting = 0
             while time.monotonic() < deadline:
@@ -57,7 +68,8 @@ class FullRepullLockForm_part2:
                     "SELECT count(*) FROM pg_locks"
                     " WHERE pid = %s AND NOT granted"
                     " AND mode = 'AccessExclusiveLock'"
-                    " AND relation = 'presentation_state'::regclass::oid",
+                    " AND relation ="
+                    " 'standing_conditions_window'::regclass::oid",
                     (apply_pid,)).fetchone()[0]
                 self.db.commit()
                 if waiting:
@@ -69,9 +81,7 @@ class FullRepullLockForm_part2:
                 "the specimen did not stand")
             # While it waits, it holds nothing: no granted
             # exclusive relation lock stands against its
-            # backend. The one-transaction form held
-            # every table and view it had already touched
-            # at this moment — the crossing's other half.
+            # backend.
             held = self.db.execute(
                 "SELECT count(*) FROM pg_locks"
                 " WHERE pid = %s AND granted"
@@ -80,27 +90,19 @@ class FullRepullLockForm_part2:
                 (apply_pid,)).fetchone()[0]
             self.db.commit()
             self.assertEqual(held, 0)
-            # And the refresh completes across the wait
-            # for the panel the crossing names: the
-            # workers panel, whose source view the
-            # application replaced first — the
-            # one-transaction form still held that view
-            # exclusive at this moment, and the refresh
-            # of its panel waited on the hold. The
-            # statement is the refresh act's own for one
-            # panel; the whole act queues at the held
-            # panel itself by the lock queue's fairness,
-            # in either form — ordering, not deadlock —
-            # and stands proved whole below, after the
-            # wait clears.
-            refresh_db = psycopg.connect(self.dsn, autocommit=True)
+            # And a fresh read completes across the wait:
+            # the workers view the application re-stated
+            # before the moved one stands readable while
+            # its successor waits — the one-transaction
+            # form still held it exclusive at this moment.
+            fresh = psycopg.connect(self.dsn)
             try:
-                refresh_db.execute("SET lock_timeout = '20s'")
-                refresh_db.execute(
-                    "REFRESH MATERIALIZED VIEW CONCURRENTLY "
-                    "presentation_workers")
+                fresh.execute(
+                    "SELECT count(*) FROM standing_current_workers"
+                ).fetchone()
+                fresh.rollback()
             finally:
-                refresh_db.close()
+                fresh.close()
         finally:
             blocker.rollback()
             blocker.close()
@@ -108,19 +110,18 @@ class FullRepullLockForm_part2:
         self.assertFalse(thread.is_alive())
         self.assertEqual(errors, [])
         apply_db.close()
-        # The whole refresh act, after the wait clears:
-        # it completes, and its record stands.
-        refresh_db = psycopg.connect(self.dsn, autocommit=True)
-        try:
-            record = domainread.refresh_presentation(
-                refresh_db, ["issues"])
-        finally:
-            refresh_db.close()
-        self.assertIn(record["form"], ("concurrent", "plain"))
-        builds_after = self.db.execute(
-            "SELECT count(*) FROM presentation_refreshes"
-            " WHERE form = 'build'").fetchone()[0]
-        self.assertEqual(builds_after, builds_before + 1)
+        # The application, after the wait clears: it
+        # completes, the moved view stands in the layer's
+        # own form again (the specimen's extra column
+        # gone), and the page read answers over it.
+        columns = self.db.execute(
+            "SELECT column_name FROM information_schema.columns"
+            " WHERE table_name = 'standing_conditions_window'"
+        ).fetchall()
+        self.db.commit()
+        self.assertNotIn(("specimen_extra",), columns)
+        state = domainread.read_page_state(self.db)
+        self.assertIn("conditions", state["state"])
 
 
 if __name__ == "__main__":
