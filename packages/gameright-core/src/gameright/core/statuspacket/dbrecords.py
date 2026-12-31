@@ -128,7 +128,8 @@ def _load_db_records(watch: Watch, repo: str) -> dict:
     except ImportError:
         raise DbReadError(
             f"db read for {repo}: psycopg is not installed "
-            "— the domain read stands on PostgreSQL"
+            "— the postgres extra is the cure "
+            "(gameright-core[postgres])"
         ) from None
     try:
         db = psycopg.connect(dsn)
