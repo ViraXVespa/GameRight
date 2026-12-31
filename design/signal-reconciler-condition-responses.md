@@ -17,7 +17,6 @@ per kind, as it stands.
 **Fired by the pass**, a standing-condition wake once per
 instance: systemic-red, consumer-connection-bound,
 consumer-down, heavy-job-overrun, open-course-silence,
-deployment-cycle-stale, deployment-cycle-failing,
 delivery-unactuated, seat-held, pr-green-unlanded,
 pr-red-standing, pr-unarmed-composition-owed, claim-check-red,
 pr-unarmed, pr-undated, stale-course, quiet-seat-residue,
@@ -195,10 +194,10 @@ schema-unadopted — the desk by reading (GR #2048:
 the schema's standing record carrying a fingerprint
 the deployed code does not carry, a schema
 amendment landed but unadopted; its cure is the
-adoption act itself — the deployment update's
-schema step, which applies the landed schema and
-the read layer in the course's order and writes
-the record the branch reads). The pictured set
+adoption act itself — the schema step, which
+applies the landed schema and the read layer in
+the course's order and writes the record the
+branch reads). The pictured set
 stands wider than the firing set by that deliberate
 split, now stated per kind here and where the
 conditions are derived: a pictured row's kind
