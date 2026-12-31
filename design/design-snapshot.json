@@ -5942,6 +5942,28 @@
       "author": "Vira (the Author)",
       "supersedes_id": null,
       "created_at": "2026-12-31T02:21:42.148529-05:00"
+    },
+    {
+      "id": 96,
+      "piece": "design/affected.yaml",
+      "kind": "note",
+      "body": "Acceptance leg of the Step 2 crossing (GR #2972): the fact route states this record in its standing form through the sections form — an establishing statement and an appended section, the current set derived. The value is unchanged; the route is the proof.",
+      "standing": "standing",
+      "source": "GameRight#2972",
+      "author": "main (the rebuild's execution)",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T03:19:41.172725-05:00"
+    },
+    {
+      "id": 97,
+      "piece": "design/design-database.md",
+      "kind": "note",
+      "body": "Step 2 of the ground-up rebuild landed (GR #2972, PR #2973): the design schema stands in its target form. The stopgap facts table is decomposed into sections — 172 standing facts became 172 sections, append-only, the current set a derivation — and dropped in the same act; the render from the new schema is byte-identical to the render from the old across all 44 fact files and the snapshot. The design-fact route writes its establishing statement and its section in one act; a statement's standing reads completed by its supersedes chain. Pieces and statements stood as they were, per the SQL Design desk's ruling on the draft.",
+      "standing": "standing",
+      "source": "GameRight#2972",
+      "author": "main (the rebuild's execution)",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T03:19:50.004289-05:00"
     }
   ]
 }
