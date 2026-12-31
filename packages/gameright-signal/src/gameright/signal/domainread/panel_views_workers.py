@@ -267,6 +267,21 @@ JOIN workers w ON w.id = m.worker_id""",
         # keyings stood no index could serve, and
         # the planner answered it with a nested loop
         # over the whole pair space.
+        # The derivation-once form (GR #3004): every
+        # per-root probe the resolution and the quiet
+        # ground carried — the four desk fallbacks and
+        # the quiet's queue and request probes — stands
+        # as a candidate set computed once per query
+        # (a DISTINCT ON pass per source, in each
+        # probe's own standing order) and joined to
+        # the root or the worker; the probe form
+        # re-ran each probe for every candidate row
+        # of every view stacked on this one, and the
+        # stacking priced the composed page read out
+        # of the read standard (statement 72). The
+        # restated form is proved byte-equal against
+        # the probe form's output over the live
+        # population before it replaces it.
         "standing_workers",
         """CREATE OR REPLACE VIEW standing_workers AS
 WITH RECURSIVE chain AS (
@@ -289,60 +304,89 @@ desks AS MATERIALIZED (
        OR EXISTS (SELECT 1 FROM workers c
                   WHERE c.parent_id = d.id)
 ),
+root_rows AS (
+    SELECT DISTINCT r.root_id, rd.name AS root_name
+    FROM roots r
+    JOIN workers rd ON rd.id = r.root_id
+),
+job_desk AS (
+    SELECT DISTINCT ON (j.worker_id) j.worker_id AS root_id,
+           d.id AS desk_id
+    FROM work_records j
+    JOIN desks d
+      ON d.name = CASE j.desk
+          WHEN 'DepthDriver HQ' THEN 'DepthDriver'
+          WHEN 'WDB hub' THEN 'WhatDwellsBelow'
+          WHEN 'WhatDwellsBelow hub'
+              THEN 'WhatDwellsBelow'
+          WHEN 'Orchestrator' THEN 'Main Chat'
+          ELSE j.desk END
+    ORDER BY j.worker_id, j.started_at DESC, j.id DESC
+),
+obs_desk AS (
+    SELECT DISTINCT ON (o.worker) o.worker AS root_name,
+           d.id AS desk_id
+    FROM surface_observations o
+    JOIN desks d
+      ON d.name = CASE o.desk
+          WHEN 'DepthDriver HQ' THEN 'DepthDriver'
+          WHEN 'WDB hub' THEN 'WhatDwellsBelow'
+          WHEN 'WhatDwellsBelow hub'
+              THEN 'WhatDwellsBelow'
+          WHEN 'Orchestrator' THEN 'Main Chat'
+          ELSE o.desk END
+    WHERE o.desk <> ''
+    ORDER BY o.worker, o.occurred_at DESC, o.id DESC
+),
+repo_first_assign AS (
+    SELECT DISTINCT ON (a.repository_id) a.repository_id,
+           a.id AS assign_id, a.root_worker_id
+    FROM assignments a
+    ORDER BY a.repository_id, a.id
+),
+assign_desk AS (
+    SELECT DISTINCT ON (rr.root_id) rr.root_id,
+           rfa.root_worker_id AS desk_id
+    FROM root_rows rr
+    JOIN repositories repo
+      ON repo.name = CASE
+          WHEN rr.root_name ~ '^dd-[0-9]+(-|$)'
+              THEN 'DepthDriver'
+          WHEN rr.root_name ~ '^gr-[0-9]+(-|$)'
+              THEN 'GameRight'
+          WHEN rr.root_name ~ '^wdb-[0-9]+(-|$)'
+              THEN 'WhatDwellsBelow'
+          END
+    JOIN issues i ON i.repository_id = repo.id
+      AND i.number = (regexp_match(
+          rr.root_name,
+          '^(?:dd|gr|wdb)-([0-9]+)(?:-|$)'))[1]::int
+    JOIN repo_first_assign rfa
+      ON rfa.repository_id = repo.id
+    ORDER BY rr.root_id, rfa.assign_id
+),
+prefix_desk AS (
+    SELECT DISTINCT ON (rr.root_id) rr.root_id,
+           d.id AS desk_id
+    FROM root_rows rr
+    JOIN desks d ON rr.root_name LIKE d.name || ' %'
+    ORDER BY rr.root_id, length(d.name) DESC
+),
 resolved AS (
     SELECT r.worker_id,
            COALESCE(
-               CASE WHEN EXISTS (
-                        SELECT 1 FROM desks dk
-                        WHERE dk.id = rd.id)
-                    THEN rd.id END,
-               (SELECT d.id FROM work_records j
-                JOIN desks d
-                 ON d.name = CASE j.desk
-                     WHEN 'DepthDriver HQ' THEN 'DepthDriver'
-                     WHEN 'WDB hub' THEN 'WhatDwellsBelow'
-                     WHEN 'WhatDwellsBelow hub'
-                         THEN 'WhatDwellsBelow'
-                     WHEN 'Orchestrator' THEN 'Main Chat'
-                     ELSE j.desk END
-                WHERE j.worker_id = r.root_id
-                ORDER BY j.started_at DESC, j.id DESC
-                LIMIT 1),
-               (SELECT d.id FROM surface_observations o
-                JOIN desks d
-                 ON d.name = CASE o.desk
-                     WHEN 'DepthDriver HQ' THEN 'DepthDriver'
-                     WHEN 'WDB hub' THEN 'WhatDwellsBelow'
-                     WHEN 'WhatDwellsBelow hub'
-                         THEN 'WhatDwellsBelow'
-                     WHEN 'Orchestrator' THEN 'Main Chat'
-                     ELSE o.desk END
-                WHERE o.worker = rd.name AND o.desk <> ''
-                ORDER BY o.occurred_at DESC, o.id DESC
-                LIMIT 1),
-               (SELECT a.root_worker_id FROM issues i
-                JOIN repositories repo
-                  ON repo.id = i.repository_id
-                JOIN assignments a
-                  ON a.repository_id = i.repository_id
-                WHERE repo.name = CASE
-                      WHEN rd.name ~ '^dd-[0-9]+(-|$)'
-                          THEN 'DepthDriver'
-                      WHEN rd.name ~ '^gr-[0-9]+(-|$)'
-                          THEN 'GameRight'
-                      WHEN rd.name ~ '^wdb-[0-9]+(-|$)'
-                          THEN 'WhatDwellsBelow'
-                      END
-                  AND i.number = (regexp_match(
-                      rd.name,
-                      '^(?:dd|gr|wdb)-([0-9]+)(?:-|$)'))[1]::int
-                ORDER BY a.id LIMIT 1),
-               (SELECT d.id FROM desks d
-                WHERE rd.name LIKE d.name || ' %'
-                ORDER BY length(d.name) DESC LIMIT 1)
+               CASE WHEN dk.id IS NOT NULL
+                    THEN r.root_id END,
+               jd.desk_id, od.desk_id,
+               ad.desk_id, pd.desk_id
            ) AS desk_id
     FROM roots r
-    JOIN workers rd ON rd.id = r.root_id
+    JOIN root_rows rr ON rr.root_id = r.root_id
+    LEFT JOIN desks dk ON dk.id = r.root_id
+    LEFT JOIN job_desk jd ON jd.root_id = r.root_id
+    LEFT JOIN obs_desk od ON od.root_name = rr.root_name
+    LEFT JOIN assign_desk ad ON ad.root_id = r.root_id
+    LEFT JOIN prefix_desk pd ON pd.root_id = r.root_id
 ),
 worker_prs AS (
     SELECT h.worker_id, p.id AS pr_id, p.repository_id,
@@ -369,6 +413,44 @@ worker_prs AS (
           AND j.pull_request_id IS NOT NULL
     ) h
     JOIN pull_requests p ON p.id = h.pr_id AND p.state = 'open'
+),
+rq AS (
+    SELECT DISTINCT ON (q.worker_id) q.worker_id,
+           q.queue || ' queue'
+           || COALESCE(', ' || NULLIF(q.kind, ''), '')
+           || ', ' || q.state AS obj
+    FROM resource_queue q
+    WHERE q.worker_id IS NOT NULL
+      AND q.state IN ('queued', 'started')
+    ORDER BY q.worker_id, q.queued_at DESC
+),
+wp_open AS (
+    SELECT DISTINCT ON (wp.worker_id) wp.worker_id,
+           r2.owner || '/' || r2.name || '#' || wp.number
+               AS obj
+    FROM worker_prs wp
+    JOIN repositories r2 ON r2.id = wp.repository_id
+    WHERE NOT wp.settled
+    ORDER BY wp.worker_id, wp.updated_at DESC NULLS LAST
+),
+wp_done AS (
+    SELECT DISTINCT ON (wp.worker_id) wp.worker_id,
+           r2.owner || '/' || r2.name || '#' || wp.number
+               AS obj
+    FROM worker_prs wp
+    JOIN repositories r2 ON r2.id = wp.repository_id
+    WHERE wp.settled
+    ORDER BY wp.worker_id, wp.updated_at DESC NULLS LAST
+),
+open_job AS (
+    SELECT DISTINCT ON (j.worker_id) j.worker_id,
+           r2.owner || '/' || r2.name || '#' || i.number
+               AS obj
+    FROM work_records j
+    JOIN issues i ON i.id = j.issue_id
+    JOIN repositories r2 ON r2.id = i.repository_id
+    WHERE j.finished_at IS NULL
+    ORDER BY j.worker_id, j.started_at DESC
 )
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level,
@@ -383,67 +465,29 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        CASE
            WHEN w.standing <> 'open' THEN NULL
            WHEN w.direction_relay_id IS NOT NULL THEN 'direction'
-           WHEN EXISTS (
-               SELECT 1 FROM resource_queue q
-               WHERE q.worker_id = w.id
-                 AND q.state IN ('queued', 'started'))
-               THEN 'host-queue'
-           WHEN EXISTS (
-               SELECT 1 FROM worker_prs wp
-               WHERE wp.worker_id = w.id AND NOT wp.settled)
-               THEN 'ci'
-           WHEN EXISTS (
-               SELECT 1 FROM worker_prs wp
-               WHERE wp.worker_id = w.id AND wp.settled)
-               THEN 'merge'
+           WHEN rq.worker_id IS NOT NULL THEN 'host-queue'
+           WHEN wp_open.worker_id IS NOT NULL THEN 'ci'
+           WHEN wp_done.worker_id IS NOT NULL THEN 'merge'
            ELSE 'local-course'
        END AS quiet_kind,
        CASE
            WHEN w.standing <> 'open' THEN NULL
            WHEN w.direction_relay_id IS NOT NULL
                THEN 'relay entry ' || w.direction_relay_id
-           WHEN EXISTS (
-               SELECT 1 FROM resource_queue q
-               WHERE q.worker_id = w.id
-                 AND q.state IN ('queued', 'started'))
-               THEN (
-                   SELECT q.queue || ' queue'
-                          || COALESCE(', ' || NULLIF(q.kind, ''), '')
-                          || ', ' || q.state
-                   FROM resource_queue q
-                   WHERE q.worker_id = w.id
-                     AND q.state IN ('queued', 'started')
-                   ORDER BY q.queued_at DESC LIMIT 1)
-           WHEN EXISTS (
-               SELECT 1 FROM worker_prs wp
-               WHERE wp.worker_id = w.id AND NOT wp.settled)
-               THEN (
-                   SELECT r2.owner || '/' || r2.name || '#' || wp.number
-                   FROM worker_prs wp
-                   JOIN repositories r2 ON r2.id = wp.repository_id
-                   WHERE wp.worker_id = w.id AND NOT wp.settled
-                   ORDER BY wp.updated_at DESC NULLS LAST LIMIT 1)
-           WHEN EXISTS (
-               SELECT 1 FROM worker_prs wp
-               WHERE wp.worker_id = w.id AND wp.settled)
-               THEN (
-                   SELECT r2.owner || '/' || r2.name || '#' || wp.number
-                   FROM worker_prs wp
-                   JOIN repositories r2 ON r2.id = wp.repository_id
-                   WHERE wp.worker_id = w.id AND wp.settled
-                   ORDER BY wp.updated_at DESC NULLS LAST LIMIT 1)
-           ELSE COALESCE(NULLIF(w.current_item, ''), (
-               SELECT r2.owner || '/' || r2.name || '#' || i.number
-               FROM work_records j
-               JOIN issues i ON i.id = j.issue_id
-               JOIN repositories r2 ON r2.id = i.repository_id
-               WHERE j.worker_id = w.id AND j.finished_at IS NULL
-               ORDER BY j.started_at DESC LIMIT 1), '')
+           WHEN rq.worker_id IS NOT NULL THEN rq.obj
+           WHEN wp_open.worker_id IS NOT NULL THEN wp_open.obj
+           WHEN wp_done.worker_id IS NOT NULL THEN wp_done.obj
+           ELSE COALESCE(NULLIF(w.current_item, ''),
+                         open_job.obj, '')
        END AS quiet_object,
        w.door
 FROM workers w
 JOIN resolved r ON r.worker_id = w.id
 LEFT JOIN workers d ON d.id = r.desk_id
-JOIN standing_worker_movements mv ON mv.worker_id = w.id""",
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
+LEFT JOIN rq ON rq.worker_id = w.id
+LEFT JOIN wp_open ON wp_open.worker_id = w.id
+LEFT JOIN wp_done ON wp_done.worker_id = w.id
+LEFT JOIN open_job ON open_job.worker_id = w.id""",
     ),
 )
