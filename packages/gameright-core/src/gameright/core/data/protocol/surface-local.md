@@ -14,6 +14,10 @@ Work in the {{owner}}-opened worktree, never on `main`, and never force-push. Pl
 
 A runner or job on {{owner}}'s machine executes in her session, at her privilege. **No admin-context act on her machine without her knowing first.** Routine work that needs admin at all is a configuration defect: name it as one, never take it as a route (her caution, 2026-12-27).
 
+## Directing a marked course (privacy mode)
+
+A desk on this surface may direct a course to run private: name the mark in the brief, and the seat's started emission carries `--private` (started only). The mark is the desk's statement, never inferred from the work's content. From the moment it stands, nothing under the course's names — the worker name, the agent id — lands in the layer: no worker row, no movement, no count; the read layer's standings exclude them, and the queue's rows present the take as `private-take` with its path withheld, the take standing and the course running. The layer's internal record keeps the true names — the queue's base rows stand whole and the machinery reads them; the mark's own row carries only name, moment and desk. The mark is never retroactive: evidence standing before it is pre-mark history it does not reach. There is no unmark: a dispatch that should not have been private is a new dispatch, not a retraction, and a marked name keeps its first mark.
+
 ## Start or resume
 
 1. If the first message says a gather already refined the packet, do not run `gameright slice start`. First turn: read the named task file whole (when named) and run `gameright slice expand --all` (do not page it or file-read `session-context.md`).
