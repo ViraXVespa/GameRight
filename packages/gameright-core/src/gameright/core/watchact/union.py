@@ -1,4 +1,5 @@
 from __future__ import annotations
+import difflib
 import json
 from collections import Counter
 
@@ -128,6 +129,152 @@ def _union_rows_text(base: str | None, ours: str, theirs: str) -> str | None:
             merged.append(line)
             seen.add(line)
     return "\n".join(merged) + "\n"
+
+
+def _append_insertions(base_line: str, side_line: str) -> dict | None:
+    """One side's insertions into a line, by base
+    position — sound only when the side is the base
+    line with text inserted and nothing else: every
+    base character standing, in order, none deleted
+    or replaced. None when the side rewrote the line:
+    its text is then authored content in dispute, not
+    an append."""
+    matcher = difflib.SequenceMatcher(
+        a=base_line, b=side_line, autojunk=False)
+    found: dict[int, str] = {}
+    for tag, i1, _i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag != "insert":
+            return None
+        found[i1] = found.get(i1, "") + side_line[j1:j2]
+    return found
+
+
+def _union_appended_line(base_line: str, ours_line: str,
+                         theirs_line: str) -> str | None:
+    """The fold of one line both sides appended to
+    (GR #2966): the base line with both sides'
+    insertions composed — ours' first at a position
+    both sides took, an insertion both sides made
+    standing once. None when either side is not the
+    base line plus insertions (see
+    :func:`_append_insertions`)."""
+    ours_ins = _append_insertions(base_line, ours_line)
+    theirs_ins = _append_insertions(base_line, theirs_line)
+    if ours_ins is None or theirs_ins is None:
+        return None
+    out: list[str] = []
+    for pos in range(len(base_line) + 1):
+        ours_text = ours_ins.get(pos)
+        theirs_text = theirs_ins.get(pos)
+        if ours_text:
+            out.append(ours_text)
+        if theirs_text and theirs_text != ours_text:
+            out.append(theirs_text)
+        if pos < len(base_line):
+            out.append(base_line[pos])
+    return "".join(out)
+
+
+def _line_hunks(base_lines: list[str],
+                side_lines: list[str]) -> list[tuple[int, int, list[str]]]:
+    """One side's edits over the base's lines, as
+    (base start, base end, the side's lines) hunks —
+    an insertion stands as a hunk of zero base width
+    at its position."""
+    matcher = difflib.SequenceMatcher(
+        a=base_lines, b=side_lines, autojunk=False)
+    return [
+        (i1, i2, side_lines[j1:j2])
+        for tag, i1, i2, j1, j2 in matcher.get_opcodes()
+        if tag != "equal"
+    ]
+
+
+def _hunks_overlap(a: tuple[int, int, list[str]],
+                   b: tuple[int, int, list[str]]) -> bool:
+    """Whether two hunks over the base's lines cannot
+    simply both apply: their base ranges cross, or an
+    insertion falls strictly inside the other's
+    range, or both insert at the one position. An
+    insertion at a range's edge composes with it —
+    the inserted lines stand outside the range's own
+    lines, before its first or after its last."""
+    a_start, a_end, _ = a
+    b_start, b_end, _ = b
+    if a_start == a_end and b_start == b_end:
+        return a_start == b_start
+    if a_start == a_end:
+        return b_start < a_start < b_end
+    if b_start == b_end:
+        return a_start < b_start < a_end
+    return a_start < b_end and b_start < a_end
+
+
+def _union_append_text(base: str, ours: str,
+                       theirs: str) -> str | None:
+    """The append union of two conflicting versions
+    of a text both sides grew from one base (GR
+    #2966 — the code map's rows, where two landings
+    append to the one row): each side's edits over
+    the base's lines compose where they do not cross;
+    a line both sides changed must stand on each side
+    as the base line with insertions only, and folds
+    by :func:`_union_appended_line`; a line both
+    sides appended whole stands once. None when the
+    sides dispute a line — one rewrote or removed
+    what the other touched, or their edits cross in a
+    shape no append reading settles: the text is then
+    authored content in dispute, and the merge judges
+    it a content conflict."""
+    base_lines = base.splitlines()
+    plan = list(_line_hunks(base_lines, ours.splitlines()))
+    for hunk in _line_hunks(base_lines, theirs.splitlines()):
+        crossed = [standing for standing in plan
+                   if _hunks_overlap(standing, hunk)]
+        if not crossed:
+            plan.append(hunk)
+            continue
+        if len(crossed) > 1:
+            return None
+        standing = crossed[0]
+        if standing[:2] != hunk[:2]:
+            return None
+        start, end, lines = standing
+        if lines == hunk[2]:
+            continue
+        if start == end:
+            # Two insertions at the one position: ours'
+            # lines stand, theirs' lines they do not
+            # already carry follow them.
+            extra = [line for line in hunk[2]
+                     if line not in lines]
+            plan[plan.index(standing)] = (
+                start, end, lines + extra)
+            continue
+        if end - start == 1 and len(lines) == 1 \
+                and len(hunk[2]) == 1:
+            folded = _union_appended_line(
+                base_lines[start], lines[0], hunk[2][0])
+            if folded is None:
+                return None
+            plan[plan.index(standing)] = (
+                start, end, [folded])
+            continue
+        return None
+    plan.sort(key=lambda hunk: (hunk[0], hunk[1]))
+    merged: list[str] = []
+    pos = 0
+    for start, end, lines in plan:
+        merged.extend(base_lines[pos:start])
+        merged.extend(lines)
+        pos = end
+    merged.extend(base_lines[pos:])
+    text = "\n".join(merged)
+    if ours.endswith("\n"):
+        text += "\n"
+    return text
 
 
 def _ledger_canon(record: dict) -> str:

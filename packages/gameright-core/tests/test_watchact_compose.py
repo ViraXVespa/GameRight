@@ -228,6 +228,17 @@ class ActFixture(unittest.TestCase):
         _git(self.work, "push", "origin", "feature")
         return _git(self.work, "rev-parse", "HEAD")
 
+    def _stand_rows_base(self, text):
+        """The code map's rows base stands on main
+        and on the branch (merged in clean), so the
+        two sides' later appends diverge from it."""
+        self._main_commit(
+            "design/code-map-rows.md", text,
+            "the rows' base")
+        _git(self.work, "fetch", "origin")
+        _git(self.work, "merge", "--no-edit", "origin/main")
+        _git(self.work, "push", "origin", "feature")
+
     def _stand_baseline_base(self, entries):
         """The baseline's base version stands on
         main and on the branch (merged in clean), so
@@ -419,6 +430,194 @@ class ActTests(ActFixture):
             seen["carry_pair"],
             (composeperform.CHAINING_CARRY_REASON,
              f"#{PR}"))
+
+
+class MergeReplayTests(ActFixture):
+    """GR #2966's first leg: work standing over a
+    composition that carries a merge commit — the
+    branch's hand merging the tip in, the cure the
+    act's own refusals prescribe — re-stands whole,
+    the hand's resolution carried through the
+    composition's own merge."""
+
+    def _hand_merge_up(self, resolved_rel, resolved_text):
+        """Merge the tip in over the standing
+        composition, resolving the conflict the
+        merge raises in the hand's own words, and
+        push — PR #3219's 2310cf851's form."""
+        _git(self.work, "fetch", "origin")
+        proc = subprocess.run(
+            ["git", "-C", str(self.work), "merge",
+             "--no-edit", "origin/main"],
+            capture_output=True, text=True)
+        self.assertNotEqual(proc.returncode, 0)
+        _write(self.work, resolved_rel, resolved_text)
+        _git(self.work, "add", "-A")
+        _git(self.work, "commit", "--no-edit")
+        _git(self.work, "push", "origin", "feature")
+        return _git(self.work, "rev-parse", "HEAD")
+
+    def test_a_hand_merge_up_over_a_composition_is_restood(self):
+        self.act()
+        _git(self.work, "pull", "origin", "feature")
+        # The branch's own work over the composition,
+        # on the line main is about to move.
+        _write(self.work, "src.txt", "the branch's words\n")
+        _git(self.work, "add", "-A")
+        _git(self.work, "commit", "-m", "the branch's words")
+        _git(self.work, "push", "origin", "feature")
+        # Main moves the same line; the hand merges
+        # the tip in and resolves it.
+        self._main_commit(
+            "src.txt", "main's words\n", "the landing's words")
+        merged_up = self._hand_merge_up(
+            "src.txt", "the hand's resolution\n")
+        # The tip moves again beneath the merged-up
+        # head; the act composes the whole sequence.
+        self.tip = self._move_main("the third landing")
+        events, outcome = self.act()
+        self.assertTrue(outcome["acted"])
+        self.assertNotEqual(
+            self._remote_head("feature"), merged_up)
+        resolved = _git(
+            self.work, "show", "origin/feature:src.txt")
+        self.assertEqual(resolved, "the hand's resolution")
+        tree = _git(self.work, "ls-tree", "--name-only",
+                    "origin/feature")
+        self.assertIn("derived.txt", tree)
+        body = _git(self.work, "show", "-s",
+                    "--format=%B", "origin/feature")
+        self.assertIn(f"Composed-Against: {self.tip}", body)
+
+    def test_a_merge_up_that_brought_nothing_replays(self):
+        self.act()
+        _git(self.work, "pull", "origin", "feature")
+        # The branch writes what main is about to
+        # land, byte for byte: the hand's merge-up
+        # then brings nothing its first parent
+        # lacked, and its replay must still stand.
+        _write(self.work, "shared.txt", "the same words\n")
+        _git(self.work, "add", "-A")
+        _git(self.work, "commit", "-m", "the anticipation")
+        _git(self.work, "push", "origin", "feature")
+        self._main_commit(
+            "shared.txt", "the same words\n",
+            "the landing's same words")
+        _git(self.work, "fetch", "origin")
+        _git(self.work, "merge", "--no-edit", "origin/main")
+        _git(self.work, "push", "origin", "feature")
+        self.tip = self._move_main("the third landing")
+        events, outcome = self.act()
+        self.assertTrue(outcome["acted"])
+        standing = _git(
+            self.work, "show", "origin/feature:shared.txt")
+        self.assertEqual(standing, "the same words")
+
+
+_ROWS_BASE = (
+    "# Code map — the authored rows\n"
+    "\n"
+    "| System | Row |\n"
+    "|---|---|\n"
+    "| Style | `style/__init__.py` + `compose.py`"
+    " — prompt composition for one run |\n"
+    "| Core | `core/__init__.py` — the core |\n"
+)
+
+_ROWS_BRANCH = (
+    "# Code map — the authored rows\n"
+    "\n"
+    "| System | Row |\n"
+    "|---|---|\n"
+    "| Style | `style/__init__.py` + `compose.py`,"
+    " `effects.py` — prompt composition for one run,"
+    " and the effects rendering hand |\n"
+    "| Core | `core/__init__.py` — the core |\n"
+)
+
+_ROWS_MAIN = (
+    "# Code map — the authored rows\n"
+    "\n"
+    "| System | Row |\n"
+    "|---|---|\n"
+    "| Style | `style/__init__.py` + `compose.py`,"
+    " `panels.py` — prompt composition for one run,"
+    " and the storyboard panels |\n"
+    "| Core | `core/__init__.py` — the core |\n"
+)
+
+
+class CodeMapFoldTests(ActFixture):
+    """GR #2966's second leg: the merge step's fold
+    takes the code map's surfaces — two landings
+    appending to the one row compose; a dispute over
+    the row's standing text refuses as content."""
+
+    def test_two_landings_appending_to_one_row_compose(self):
+        self._stand_rows_base(_ROWS_BASE)
+        self._branch_commit(
+            "design/code-map-rows.md", _ROWS_BRANCH,
+            "the branch's append")
+        self._main_commit(
+            "design/code-map-rows.md", _ROWS_MAIN,
+            "the landing's append")
+        events, outcome = self.act()
+        self.assertTrue(outcome["acted"])
+        folded = _git(
+            self.work, "show",
+            "origin/feature:design/code-map-rows.md")
+        style = [line for line in folded.splitlines()
+                 if line.startswith("| Style")][0]
+        # Both sides' appends stand, the branch's
+        # first, the base text intact between them.
+        self.assertIn("`effects.py`", style)
+        self.assertIn("`panels.py`", style)
+        self.assertLess(style.index("`effects.py`"),
+                        style.index("`panels.py`"))
+        self.assertIn("prompt composition for one run",
+                      style)
+        self.assertIn("the effects rendering hand", style)
+        self.assertIn("the storyboard panels", style)
+        self.assertIn(
+            "| Core | `core/__init__.py` — the core |",
+            folded)
+
+    def test_a_same_row_rewrite_refuses(self):
+        self._stand_rows_base(_ROWS_BASE)
+        self._branch_commit(
+            "design/code-map-rows.md",
+            _ROWS_BASE.replace(
+                "prompt composition for one run",
+                "prompt authoring, rewritten whole"),
+            "the branch's rewrite")
+        head = self._remote_head("feature")
+        self._main_commit(
+            "design/code-map-rows.md", _ROWS_MAIN,
+            "the landing's append")
+        events, outcome = self.act()
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "merge-conflict")
+        self.assertIn("append fold cannot take",
+                      outcome["ground"])
+        self.assertEqual(self._remote_head("feature"), head)
+
+    def test_a_row_deleted_against_an_append_refuses(self):
+        self._stand_rows_base(_ROWS_BASE)
+        self._branch_commit(
+            "design/code-map-rows.md",
+            _ROWS_BASE.replace(
+                "| Style | `style/__init__.py` +"
+                " `compose.py` — prompt composition"
+                " for one run |\n", ""),
+            "the branch's removal")
+        head = self._remote_head("feature")
+        self._main_commit(
+            "design/code-map-rows.md", _ROWS_MAIN,
+            "the landing's append")
+        events, outcome = self.act()
+        self.assertFalse(outcome["acted"])
+        self.assertEqual(outcome["reason"], "merge-conflict")
+        self.assertEqual(self._remote_head("feature"), head)
 
 
 class ChainingArgvTests(unittest.TestCase):

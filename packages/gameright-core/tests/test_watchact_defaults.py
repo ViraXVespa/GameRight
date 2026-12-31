@@ -151,3 +151,69 @@ class BaselineUnionTests(unittest.TestCase):
     def test_a_non_baseline_shape_is_refused(self):
         self.assertIsNone(watchact._union_baseline('{"x": 1}', "[]"))
         self.assertIsNone(watchact._union_baseline("not json", "[]"))
+
+
+class AppendUnionTests(unittest.TestCase):
+    """GR #2966: the append union of two versions
+    grown from one base — insertions compose, a
+    rewrite or a removal in dispute refuses."""
+
+    BASE = "| Style | `a.py` — prompt composition |\n"
+
+    def test_appends_at_different_positions_compose(self):
+        ours = "| Style | `a.py`, `b.py` — prompt composition |\n"
+        theirs = "| Style | `a.py` — prompt composition, and the panels |\n"
+        merged = watchact._union_append_text(self.BASE, ours, theirs)
+        self.assertEqual(
+            merged,
+            "| Style | `a.py`, `b.py` — prompt composition,"
+            " and the panels |\n")
+
+    def test_appends_at_the_one_position_compose_ours_first(self):
+        ours = "| Style | `a.py`, `b.py` — prompt composition |\n"
+        theirs = "| Style | `a.py`, `c.py` — prompt composition |\n"
+        merged = watchact._union_append_text(self.BASE, ours, theirs)
+        self.assertEqual(
+            merged,
+            "| Style | `a.py`, `b.py`, `c.py`"
+            " — prompt composition |\n")
+
+    def test_the_same_append_stands_once(self):
+        grown = "| Style | `a.py`, `b.py` — prompt composition |\n"
+        self.assertEqual(
+            watchact._union_append_text(self.BASE, grown, grown),
+            grown)
+
+    def test_a_row_one_side_appended_whole_stands(self):
+        ours = self.BASE + "| Core | `core.py` — the core |\n"
+        merged = watchact._union_append_text(
+            self.BASE, ours, self.BASE)
+        self.assertEqual(merged, ours)
+
+    def test_a_row_both_sides_appended_stands_once(self):
+        grown = self.BASE + "| Core | `core.py` — the core |\n"
+        self.assertEqual(
+            watchact._union_append_text(self.BASE, grown, grown),
+            grown)
+
+    def test_a_rewrite_on_either_side_is_refused(self):
+        rewritten = "| Style | `a.py` — prompt authoring |\n"
+        appended = "| Style | `a.py`, `b.py` — prompt composition |\n"
+        self.assertIsNone(watchact._union_append_text(
+            self.BASE, rewritten, appended))
+        self.assertIsNone(watchact._union_append_text(
+            self.BASE, appended, rewritten))
+
+    def test_a_removal_against_an_append_is_refused(self):
+        appended = "| Style | `a.py`, `b.py` — prompt composition |\n"
+        self.assertIsNone(watchact._union_append_text(
+            self.BASE, "", appended))
+
+    def test_one_side_unchanged_takes_the_other(self):
+        grown = "| Style | `a.py`, `b.py` — prompt composition |\n"
+        self.assertEqual(
+            watchact._union_append_text(self.BASE, grown, self.BASE),
+            grown)
+        self.assertEqual(
+            watchact._union_append_text(self.BASE, self.BASE, grown),
+            grown)
