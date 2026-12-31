@@ -7,8 +7,9 @@ as its generated render, and design-note dispatch as a reflex.
   the act it arises, landing as a statement row with its home
   derived in the act (``store.dispatch_note``).
 - ``design-fact`` is the fact stratum's edit route: one fact record
-  stated or restated whole on its piece, the render leg following
-  in the same act (``store.state_fact``).
+  stated or restated whole on its piece, as a section under an
+  establishing statement, the render leg following in the same act
+  (``store.state_section``).
 - ``design-cross`` is the crossing: a tree's standing corpus gains
   its rows — every piece censused, the fact stratum's records
   crossed whole (``crossing.cross_tree``).
@@ -92,12 +93,18 @@ def design_fact(ctx) -> tuple[str, dict]:
     try:
         with conn.transaction():
             schema.apply(conn)
-            stated = store.state_fact(
+            stated = store.state_section(
                 conn,
                 piece_path=ctx.args.piece,
                 fact_key=ctx.args.key,
                 record=record,
                 ordinal=getattr(ctx.args, "ordinal", None),
+                statement_kind=getattr(ctx.args, "statement_kind", None)
+                or "note",
+                statement_body=getattr(ctx.args, "statement_body", None)
+                or "",
+                source=getattr(ctx.args, "source", None) or "",
+                author=getattr(ctx.args, "author", None) or "",
             )
             written = render.render_tree(conn, root)
     except store.DesignDbError as exc:
@@ -108,12 +115,14 @@ def design_fact(ctx) -> tuple[str, dict]:
     if stated["supersedes"] is None:
         ctx.out.line(
             f"Stated fact {stated['key']!r} on {stated['piece']} "
-            f"(fact {stated['id']})."
+            f"(section {stated['id']}, under statement "
+            f"{stated['statement']})."
         )
     else:
         ctx.out.line(
             f"Restated fact {stated['key']!r} on {stated['piece']} "
-            f"(fact {stated['id']}), superseding the record that "
+            f"(section {stated['id']}, under statement "
+            f"{stated['statement']}), superseding the record that "
             "stood there."
         )
     ctx.out.line(
@@ -121,7 +130,8 @@ def design_fact(ctx) -> tuple[str, dict]:
         f"({written['snapshot']}) from the design database."
     )
     return "PASS", {
-        "fact": stated["id"],
+        "section": stated["id"],
+        "statement": stated["statement"],
         "piece": stated["piece"],
         "key": stated["key"],
         "superseded": stated["supersedes"] is not None,
@@ -148,7 +158,7 @@ def design_cross(ctx) -> tuple[str, dict]:
         conn.close()
     ctx.out.line(
         f"Crossed {counts['pieces']} pieces "
-        f"({counts['fact_pieces']} fact pieces, {counts['facts']} fact rows, "
+        f"({counts['fact_pieces']} fact pieces, {counts['facts']} section rows, "
         f"{counts['statements']} comment-head statements)."
     )
     for rel in counts["unclassified"]:

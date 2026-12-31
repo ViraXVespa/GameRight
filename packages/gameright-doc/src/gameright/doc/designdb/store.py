@@ -11,13 +11,15 @@ piece that does not stand is refused in plain words — standing a
 piece up is the census's or the scaffold's act, never a silent
 insert on the note's way through.
 
-The fact route (``state_fact``) is the same form one stratum down:
-one fact record stated or restated whole on its piece, its record
-judged against the fact stratum's standing form and the piece's own
-file's carriage before anything is written, a restatement naming
-the record it supersedes — the row is the record's standing form,
-and the supersession is the route's act to name, as a note's
-dispatch names the statement it writes.
+The fact route (``state_section``) is the same form one stratum
+down: one fact record stated or restated whole on its piece, as a
+section under an establishing statement the route writes in the
+same transaction — the missing leg the redesign named (design
+§12.6), since landed. The record is judged against the fact
+stratum's standing form and the piece's own file's carriage before
+anything is written; a restatement appends a newer section row
+(sections are append-only; the current set is a derivation), and
+the return names the record it supersedes.
 
 Reach: the shared PostgreSQL server answers directly over the
 tailnet (the corrected ground on GR #2750's face), so a desk or a
@@ -33,7 +35,7 @@ import json
 import os
 import re
 
-from . import factsio, schema
+from . import factsio, schema, sections
 
 
 class DesignDbError(Exception):
@@ -129,16 +131,21 @@ def dispatch_note(
 _LIST_KEY = re.compile(r"^\[\d+\]$")
 
 
-def state_fact(
+def state_section(
     conn,
     *,
     piece_path: str,
     fact_key: str,
     record,
     ordinal: int | None = None,
+    statement_kind: str = "note",
+    statement_body: str = "",
+    source: str = "",
+    author: str = "",
 ) -> dict:
     """State one fact record whole on its piece, or restate the
-    record standing at its key (GR #2852).
+    record standing at its key — as a section under an establishing
+    statement (GR #2972; design §12.6).
 
     The piece must stand and be a fact piece; the key must be a
     mapping key, or the key of a list-grained record already
@@ -149,19 +156,20 @@ def state_fact(
     a record the file cannot carry is refused in the writer's words
     and nothing is written.
 
-    A restatement names the record it supersedes in the return: the
-    standing record the route replaced, read before the write. The
-    row itself is updated in place — the row is the record's
-    standing form, its key and (unless the caller names one) its
-    ordinal kept, its ``updated_at`` carrying the act's moment; the
-    chain of what a record superseded reads in the route's returns
-    and the render's history, as the snapshot's stable order makes
-    its diffs read as the rows' changes and nothing else.
+    The write is two rows in the caller's transaction: the
+    establishing statement (its kind and body the caller's, or a
+    mechanical body naming the act where the caller names none)
+    and the section itself, appended — never an in-place edit, so
+    the record's history stands in its rows and the current set is
+    the derivation's to read. A restatement names the record it
+    supersedes in the return: the standing record the new section
+    succeeds, read before the write.
 
-    Returns the stated row's identity and the superseded record:
-    ``{"id", "piece", "key", "record", "supersedes"}``, where
-    ``supersedes`` is the prior record at the key, or None where
-    the route stated a new one. Runs in the caller's transaction.
+    Returns the stated section's identity and the superseded
+    record: ``{"id", "statement", "piece", "key", "record",
+    "supersedes"}``, where ``supersedes`` is the prior record at
+    the key, or None where the route stated a new one. Runs in the
+    caller's transaction.
     """
     if not fact_key or not fact_key.strip():
         raise DesignDbError("The fact's key is empty. Nothing was written.")
@@ -194,16 +202,12 @@ def state_fact(
                 "no fact records — its statements travel the "
                 "design-note route. Nothing was written."
             )
-        cur.execute(
-            f"""SELECT id, fact_key, record::text, ordinal
-                FROM {schema.SCHEMA}.facts
-                WHERE piece_id = %s ORDER BY ordinal""",
-            (piece_id,),
-        )
-        standing = [
-            (r[0], r[1], json.loads(r[2]), r[3]) for r in cur.fetchall()
-        ]
-    mine = next((s for s in standing if s[1] == fact_key), None)
+    standing = [
+        (key, rec, ordi)
+        for pid, key, rec, ordi in sections.current_triples(conn)
+        if pid == piece_id
+    ]
+    mine = next((s for s in standing if s[0] == fact_key), None)
     if mine is None and _LIST_KEY.match(fact_key):
         raise DesignDbError(
             f"{fact_key!r} is a list-grained key and no record stands "
@@ -212,21 +216,23 @@ def state_fact(
             "Restate a standing list record by its key, or cross the "
             "piece. Nothing was written."
         )
-    triples = [(key, rec, ordi) for _, key, rec, ordi in standing]
+    triples = list(standing)
     if mine is None:
         new_ordinal = (
             ordinal
             if ordinal is not None
-            else (max((ordi for _, _, _, ordi in standing), default=-1) + 1)
+            else (max((ordi for _, _, ordi in standing), default=-1) + 1)
         )
         triples.append((fact_key, record, new_ordinal))
+        supersedes = None
     else:
-        new_ordinal = ordinal if ordinal is not None else mine[3]
+        new_ordinal = ordinal if ordinal is not None else mine[2]
         triples = [
             (key, record if key == fact_key else rec,
              new_ordinal if key == fact_key else ordi)
             for key, rec, ordi in triples
         ]
+        supersedes = mine[1]
     try:
         factsio.dump_fact_file(piece_path, factsio.join_records(triples))
     except factsio.FactsIoError as exc:
@@ -234,28 +240,31 @@ def state_fact(
             f"The piece's file form cannot carry this record: {exc} "
             "Nothing was written."
         ) from exc
-    record_text = json.dumps(record, ensure_ascii=False)
+    body = statement_body or (
+        f"Stated fact {fact_key!r} on {piece_path} through the "
+        "design-fact route."
+    )
+    statement_id = dispatch_note(
+        conn,
+        piece_path=piece_path,
+        kind=statement_kind,
+        body=body,
+        source=source,
+        author=author,
+    )
+    body_text, document_text = sections.value_to_row(record)
     with conn.cursor() as cur:
-        if mine is None:
-            cur.execute(
-                f"""INSERT INTO {schema.SCHEMA}.facts
-                    (piece_id, fact_key, record, ordinal)
-                    VALUES (%s, %s, %s::json, %s) RETURNING id""",
-                (piece_id, fact_key, record_text, new_ordinal),
-            )
-            fact_id = cur.fetchone()[0]
-            supersedes = None
-        else:
-            cur.execute(
-                f"""UPDATE {schema.SCHEMA}.facts
-                    SET record = %s::json, ordinal = %s, updated_at = now()
-                    WHERE id = %s""",
-                (record_text, new_ordinal, mine[0]),
-            )
-            fact_id = mine[0]
-            supersedes = mine[2]
+        cur.execute(
+            f"""INSERT INTO {schema.SCHEMA}.sections
+                (piece_id, slug, ordinal, body, document, statement_id)
+                VALUES (%s, %s, %s, %s, %s::json, %s) RETURNING id""",
+            (piece_id, fact_key, new_ordinal, body_text, document_text,
+             statement_id),
+        )
+        section_id = cur.fetchone()[0]
     return {
-        "id": fact_id,
+        "id": section_id,
+        "statement": statement_id,
         "piece": piece_path,
         "key": fact_key,
         "record": record,
@@ -281,27 +290,20 @@ def read_snapshot(conn) -> dict:
             }
             for r in cur.fetchall()
         ]
-        # The record is read as its text (::text): the driver parses
-        # a json value where it can, and a string-valued record then
-        # comes back indistinguishable from unparsed text — the text
-        # form is one form for every record, parsed here once.
+    # The facts are the current sections, projected back to the
+    # fact shape the snapshot and the render carry — the schema's
+    # form changed at the crossing (GR #2972); the render's did not.
+    facts = [
+        {"piece_id": pid, "key": key, "record": rec, "ordinal": ordi}
+        for pid, key, rec, ordi in sections.current_triples(conn)
+    ]
+    with conn.cursor() as cur:
         cur.execute(
-            f"""SELECT f.piece_id, f.fact_key, f.record::text, f.ordinal
-                FROM {schema.SCHEMA}.facts f ORDER BY f.piece_id, f.ordinal"""
-        )
-        facts = [
-            {
-                "piece_id": r[0],
-                "key": r[1],
-                "record": json.loads(r[2]),
-                "ordinal": r[3],
-            }
-            for r in cur.fetchall()
-        ]
-        cur.execute(
-            f"""SELECT s.id, s.piece_id, s.kind, s.body, s.standing,
+            f"""SELECT s.id, s.piece_id, s.kind, s.body, d.standing,
                        s.source, s.author, s.supersedes_id, s.created_at
-                FROM {schema.SCHEMA}.statements s ORDER BY s.id"""
+                FROM {schema.SCHEMA}.statements s
+                JOIN {schema.SCHEMA}.statement_standings d ON d.id = s.id
+                ORDER BY s.id"""
         )
         statements = [
             {

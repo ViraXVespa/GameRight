@@ -46,18 +46,22 @@ def register_designdb(registry: Registry) -> None:
         Command(
             name="design-fact",
             group="doc",
-            help="State or restate one fact record in the design database, in the siblings' form: one fact row whole, written through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server). The piece must stand and be a fact piece; the record is judged against the fact stratum's standing form and the piece's file's carriage before anything is written; a restatement names the record it supersedes. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
+            help="State or restate one fact record in the design database, in the siblings' form: one section row whole under an establishing statement the route writes in the same act, through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server). The piece must stand and be a fact piece; the record is judged against the fact stratum's standing form and the piece's file's carriage before anything is written; a restatement appends a newer section and names the record it supersedes. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
             handler="gameright.doc.designdb:design_fact",
             args=(
                 Arg("piece", help="The fact piece the record stands on: its repo path (e.g. design/routes.d/doc.yaml)."),
                 Arg("key", help="The record's key on its piece: a mapping key, or the [i] key of a list-grained record already standing."),
                 Arg("record", help="The record as JSON text, whole."),
                 Arg("ordinal", type="int", help="The record's ordinal on its piece (default: a restated record keeps its standing ordinal; a new record appends after the piece's last)."),
+                Arg("statement_kind", choices=STATEMENT_KINDS, help="The establishing statement's kind (default: note)."),
+                Arg("statement_body", help="The establishing statement's text (default: a mechanical line naming the act)."),
+                Arg("source", help="The record the statement came from (e.g. GameRight#2972)."),
+                Arg("author", help="The surface stating the fact (e.g. the GameRight desk)."),
                 root_arg,
             ),
             access="write",
             posture=stand_down(
-                "The design-fact statement", "its fact-row writes and the render that follows"
+                "The design-fact statement", "its section and statement writes and the render that follows"
             ),
         )
     )
@@ -66,7 +70,7 @@ def register_designdb(registry: Registry) -> None:
         Command(
             name="design-cross",
             group="doc",
-            help="The crossing: stand a tree's design/ corpus up in the design database — every piece a row by the census's stratum rule, the fact pieces' records crossed whole as fact rows, their comment heads lifted to statement rows.",
+            help="The crossing: stand a tree's design/ corpus up in the design database — every piece a row by the census's stratum rule, the fact pieces' records crossed whole as section rows, their comment heads lifted to statement rows.",
             handler="gameright.doc.designdb:design_cross",
             args=(root_arg,),
             access="write",
