@@ -138,7 +138,7 @@ class PrSweep(PrSweepLegs):
             stamps.append(parse_time(commit["date"]))
         age = self.now - max(stamps)
         zero_past_grace = checks == "empty" and not pr["draft"] and age >= self.grace
-        comments = self.gh.pr_comments(pr["number"])
+        comments = self.gh.comments(pr["number"])
 
         # Head movement is the head commit's own date: a push that moves
         # the branch replaces the head, while comments, labels and polls

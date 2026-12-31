@@ -10,6 +10,7 @@ from gameright.core import definitions, mcp, statusactive, statusclaims
 from gameright.core import statusclaimssweep as sweep_mod
 from gameright.core.cli import Context
 from gameright.core.contract import Reporter
+from gameright.core.found import GhLedger
 from gameright.core.registry import Registry
 
 
@@ -105,7 +106,8 @@ class RegistrationTests(unittest.TestCase):
 
 class ClientShapeTests(unittest.TestCase):
     def test_reads_normalize_to_the_ledgers_shapes(self):
-        gh = sweep_mod.Gh("owner/repo", "token")
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "token"}):
+            client = sweep_mod.ClaimsClient("owner/repo")
         payload = [{
             "number": 7, "state": "open",
             "labels": [{"name": "claimed"}],
@@ -116,9 +118,9 @@ class ClientShapeTests(unittest.TestCase):
             "created_at": "2026-12-16T10:00:00Z",
         }]
         with mock.patch.object(
-            sweep_mod.Gh, "_pages", side_effect=[payload, comments]
+            GhLedger, "_pages", side_effect=[payload, comments]
         ):
-            records = gh.open_issues()
+            records = client.open_issues()
         self.assertEqual(records[0]["labels"], ["claimed"])
         self.assertEqual(
             records[0]["comments"][0]["createdAt"], "2026-12-16T10:00:00Z"

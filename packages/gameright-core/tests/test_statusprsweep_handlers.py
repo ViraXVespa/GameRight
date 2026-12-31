@@ -9,12 +9,14 @@ from unittest import mock
 from gameright.core import definitions, statusprsweep
 from gameright.core.cli import Context
 from gameright.core.contract import Reporter
+from gameright.core.found import GhLedger
 from gameright.core.registry import Registry
 
 
 class RealClientTests(unittest.TestCase):
     def test_the_check_runs_read_gathers_every_run_unfiltered(self):
-        gh = statusprsweep.Gh("owner/repo", "token")
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "token"}):
+            gh = GhLedger("owner/repo")
         seen = []
 
         def fake_req(method, path, body=None, params=None):

@@ -2,9 +2,8 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from ..found import github_stand_down, read_only_stand_down
+from ..found import GhLedger, GhLedgerError, github_stand_down, read_only_stand_down
 from .config import CONFIG_REL, load_config
-from .gh import Gh
 from .sweep import PrSweep
 
 
@@ -60,15 +59,15 @@ def pr_sweep(ctx) -> tuple[str, dict]:
             "or run where GITHUB_REPOSITORY names it. Nothing was swept."
         )
         return "FAIL", {"state": "refused", "error": "no-repo"}
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
-    if not token:
+    try:
+        gh = GhLedger(repo)
+    except GhLedgerError:
         ctx.out.line(
             "PR sweep refused: no GitHub token stands in the environment "
             "(GITHUB_TOKEN, else GH_TOKEN) — the sweep reads and acts "
             "through the GitHub API. Nothing was swept."
         )
         return "FAIL", {"state": "refused", "error": "no-token"}
-    gh = Gh(repo, token, os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     try:
         results = PrSweep(gh, cfg).sweep(dry_run=dry_run)
     except RuntimeError as exc:

@@ -2,11 +2,64 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from ..found import GhLedgerError, github_stand_down, read_only_stand_down
+from .client import SortClient
 from .route import IssueRoute
 from .sorter import IssueSort
-from .config import STATES
+from .config import CONFIG_REL, STATES, load_config
 from .tables import Tables, load_tables
-from .gh import _prepare
+
+
+def _prepare(ctx, what: str, disables: str, acting: bool = True):
+    """The handlers' shared ground: (refusal, cfg,
+    repo, gh) — exactly one of the pair stands.
+    Every refusal is plain words before any act:
+    unreadable settings, no repo, no token. The tree's
+    posture gates first (issue #944): under a non-GitHub
+    source-control posture the surface stands down by
+    name, and under the read-only posture an acting run
+    stands down by name — the read (dry-run) form still
+    prepares."""
+    root_raw = str(getattr(ctx.args, "root", "") or "")
+    root = Path(root_raw).expanduser() if root_raw else Path.cwd()
+    for gate in (
+        github_stand_down(root, what, disables),
+        read_only_stand_down(root, what, "its acts on the board")
+        if acting else None,
+    ):
+        if gate is not None:
+            for line in gate.lines:
+                ctx.out.line(line)
+            state = (
+                "refused" if gate.fields.get("posture_problem")
+                else "stood-down"
+            )
+            return (
+                (gate.status, {"state": state, **gate.fields}),
+                None, None, None,
+            )
+    try:
+        cfg = load_config(root)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        ctx.out.line(f"Issue sort refused: the settings at {root / CONFIG_REL} cannot be read ({exc}). Nothing was sorted.")
+        return (("FAIL", {"state": "refused", "error": "bad-config"}), None, None, None)
+    repo = str(getattr(ctx.args, "repo", "") or "").strip() or os.environ.get("GITHUB_REPOSITORY", "")
+    if not repo or "/" not in repo:
+        ctx.out.line(
+            "Issue sort refused: no repo is named — pass --repo OWNER/REPO "
+            "or run where GITHUB_REPOSITORY names it. Nothing was sorted."
+        )
+        return (("FAIL", {"state": "refused", "error": "no-repo"}), None, None, None)
+    try:
+        gh = SortClient(repo)
+    except GhLedgerError:
+        ctx.out.line(
+            "Issue sort refused: no GitHub token stands in the environment "
+            "(GITHUB_TOKEN, else GH_TOKEN) — the actors read and act "
+            "through the GitHub API. Nothing was sorted."
+        )
+        return (("FAIL", {"state": "refused", "error": "no-token"}), None, None, None)
+    return (None, cfg, repo, gh)
 
 
 def _event_dry_run() -> bool:
