@@ -160,6 +160,47 @@ class DiffDriftTests(DiffRepoTests):
             found.lines,
         )
 
+    def test_mass_deletion_named_nowhere_passes(self):
+        for i in range(300):
+            write(
+                self.root,
+                f"state/records/population-{i:04d}-record.json",
+                "{}\n",
+            )
+        write(self.root, "guide.md", "# Guide\n")
+        self.commit()
+        for path in (self.root / "state" / "records").glob("*.json"):
+            path.unlink()
+        found = diff_drift(self.root)
+        self.assertEqual(found.status, "PASS", found.lines)
+
+    def test_mass_deletion_with_one_surviving_naming_fails(self):
+        for i in range(300):
+            write(
+                self.root,
+                f"state/records/population-{i:04d}-record.json",
+                "{}\n",
+            )
+        write(
+            self.root,
+            "guide.md",
+            "One record stands apart: "
+            "state/records/population-0142-record.json\n",
+        )
+        self.commit()
+        for path in (self.root / "state" / "records").glob("*.json"):
+            path.unlink()
+        found = diff_drift(self.root)
+        self.assertEqual(found.status, "FAIL")
+        self.assertTrue(
+            any(
+                line.startswith("DRIFT")
+                and "population-0142-record.json" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
     def test_relative_link_to_the_moved_file_is_not_drift(self):
         write(self.root, "samples/guide_page.md", "# Guide\n")
         write(self.root, "state/README.md", "# State\n")
