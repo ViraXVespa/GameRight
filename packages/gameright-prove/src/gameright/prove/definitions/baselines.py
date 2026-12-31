@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gameright.core.registry import Arg, Command, Registry, flag, read_form
+from gameright.core.registry import Arg, Command, Registry, flag, read_form, stand_down
 
 from gameright.core.definitions import register_about
 
@@ -34,6 +34,38 @@ def register_baselines(registry: Registry) -> None:
             ),
             access=lambda a: flag(a, "save"),
             posture=read_form((("save", False),), "the baselines read, unsaved", specimens=({"save": True}, {})),
+        )
+    )
+    registry.register(
+        Command(
+            name="baselines-cross",
+            group="prove",
+            help="Cross a tree's standing baseline populations into the baselines database (issue #2976): every record file a typed row in the tree's repo schema (baselines_gameright / baselines_depthdriver on the house's shared PostgreSQL, through GAMERIGHT_BASELINES_DSN or the domain DSN), every after-digest a link row, DepthDriver's growth ledger its typed rows. The crossing reads through the file form's own grammar and proves the loaded digest set against the files before it returns. The repo is read from the tree's git origin remote; --repo names it outright.",
+            handler="gameright.prove.basedb.cmd:baselines_cross_cmd",
+            access="write",
+            args=(
+                prove_root,
+                Arg("repo", help="The repo schema to cross into (gameright / depthdriver; default: read from the tree's git origin remote)."),
+            ),
+            posture=stand_down(
+                "The baselines-cross statement", "its record and growth writes to the baselines database"
+            ),
+        )
+    )
+    registry.register(
+        Command(
+            name="baselines-render",
+            group="prove",
+            help="Render a tree's fold files from the baselines database (issue #2976): each baseline's fold at its standing path, written from the fold views in the writers' byte form, and the growth ledger where the schema carries growth rows. The fold files are renders — the database is the record, the tree carries the carriage the judges read. A fold problem (a fork, a cycle, a stray chain, a claim conflict) refuses the render in the fold's own words and nothing is written.",
+            handler="gameright.prove.basedb.cmd:baselines_render_cmd",
+            access="write",
+            args=(
+                prove_root,
+                Arg("repo", help="The repo schema to render from (gameright / depthdriver; default: read from the tree's git origin remote)."),
+            ),
+            posture=stand_down(
+                "The baselines-render statement", "its fold-file writes into the tree"
+            ),
         )
     )
 

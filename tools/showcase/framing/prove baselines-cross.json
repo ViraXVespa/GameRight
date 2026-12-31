@@ -1,0 +1,5 @@
+{
+  "produces": "A tree's standing baseline populations standing in the baselines database: every record file a typed row in the tree's repo schema (baselines_gameright / baselines_depthdriver) on the house's shared PostgreSQL, every after-digest a link row, DepthDriver's growth ledger and layer relations their own typed rows \u2014 crossed through the file form's own grammar, with the loaded digest set proved against the files before the crossing is called done.",
+  "package": "gameright-prove",
+  "docs": "docs/prove.md"
+}

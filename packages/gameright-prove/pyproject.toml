@@ -23,6 +23,9 @@ classifiers = [
 
 dependencies = ["gameright-core"]
 
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+
 # The federated registry: gameright-core discovers this entry point
 # (group "gameright.commands") and calls register(registry) to add the
 # prove group's generic commands — the same mechanism a third-party
