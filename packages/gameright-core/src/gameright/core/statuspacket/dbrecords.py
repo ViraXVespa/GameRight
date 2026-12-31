@@ -107,18 +107,42 @@ def _load_db_records(watch: Watch, repo: str) -> dict:
             "or GAMERIGHT_SIGNAL_DEPLOYMENT)"
         )
     try:
-        from gameright.signal.statusread import (
-            StatusReadError, read_repo,
+        from gameright.signal.domainread.reads import (
+            RepoStatusReadError, read_repo_status,
         )
     except ImportError:
         raise DbReadError(
             f"db read for {repo}: the domain read layer is not "
             "installed"
         ) from None
+    # The read composes in the layer's read layer, on a
+    # connection this route holds (rebuild Step 6d,
+    # GR #2992): the dedicated statusread route — its own
+    # connection, its own SELECTs and shaping over the
+    # same views — retired whole, and the packet reads
+    # through the standing route every other consumer
+    # reads. The DSN resolved above is configuration,
+    # not a route; it is never printed.
     try:
-        loaded = read_repo(dsn, repo)
-    except StatusReadError as exc:
+        import psycopg
+    except ImportError:
+        raise DbReadError(
+            f"db read for {repo}: psycopg is not installed "
+            "— the domain read stands on PostgreSQL"
+        ) from None
+    try:
+        db = psycopg.connect(dsn)
+    except Exception:
+        raise DbReadError(
+            f"db read for {repo}: the PostgreSQL domain "
+            "database did not open"
+        ) from None
+    try:
+        loaded = read_repo_status(db, repo)
+    except RepoStatusReadError as exc:
         raise DbReadError(str(exc)) from None
+    finally:
+        db.close()
     return loaded
 
 

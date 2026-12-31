@@ -253,6 +253,125 @@ def read_panel(db, panel: str) -> list[dict]:
     return _dict_rows(db, f"SELECT * FROM {matview} ORDER BY {order}")
 
 
+def _status_iso(value) -> str | None:
+    from datetime import datetime, timezone
+
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.astimezone(timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ")
+    text = str(value).strip()
+    return text or None
+
+
+def _status_row(record: dict, keys: tuple[str, ...]) -> dict:
+    out = {}
+    for key in keys:
+        value = record.get(key)
+        if key in {"opened_at", "closed_at", "merged_at",
+                   "read_at"}:
+            out[key] = _status_iso(value)
+        elif key == "files":
+            out[key] = [str(item) for item in (value or [])]
+        elif key == "number":
+            out[key] = int(value)
+        else:
+            out[key] = "" if value is None else value
+    return out
+
+
+class RepoStatusReadError(Exception):
+    """The prepared views did not answer. The message is
+    safe to print: it does not carry a connection string."""
+
+
+def read_repo_status(db, repo: str) -> dict:
+    """One repo's status records from the prepared views
+    (rebuild Step 6d, GR #2992): the read the status
+    packet's db mode consumes, composed here in the read
+    layer where every other consumer's reads compose —
+    it stood as its own route in a dedicated module
+    (statusread, retired whole by this act) with its own
+    connection and its own shaping over the same views.
+
+    ``repo`` is ``owner/name``; ``db`` is the caller's
+    held connection, as every read in this module takes.
+    The result carries ``database`` (PostgreSQL's
+    ``current_database()``) and ``read_at`` (the database
+    clock), plus ``issues``, ``prs``, and ``documents``
+    in the packet's standing shape. A view that does not
+    answer raises :class:`RepoStatusReadError` with a
+    fixed sentence: the database's own error text is not
+    repeated, because a connection failure can carry the
+    string that opened it."""
+    owner, _, name = str(repo).partition("/")
+    if not owner or not name or "/" in name:
+        raise RepoStatusReadError(
+            f"db read for {repo}: a repository is owner/name")
+    try:
+        info_rows = _dict_rows(
+            db,
+            "SELECT current_database() AS database, "
+            "clock_timestamp() AS read_at")
+        issues = _dict_rows(
+            db,
+            "SELECT number, title, state, opened_at, "
+            "closed_at, body FROM standing_status_issues "
+            "WHERE repo_owner = %s AND repo_name = %s "
+            "ORDER BY number",
+            (owner, name))
+        prs = _dict_rows(
+            db,
+            "SELECT number, title, state, opened_at, "
+            "merged_at, files FROM "
+            "standing_status_pull_requests "
+            "WHERE repo_owner = %s AND repo_name = %s "
+            "ORDER BY number",
+            (owner, name))
+        documents = _dict_rows(
+            db,
+            "SELECT path, body, sha, read_at "
+            "FROM standing_status_documents "
+            "WHERE repo_owner = %s AND repo_name = %s "
+            "ORDER BY path",
+            (owner, name))
+    except RepoStatusReadError:
+        raise
+    except Exception:
+        raise RepoStatusReadError(
+            f"db read for {repo}: the prepared views "
+            "standing_status_issues, "
+            "standing_status_pull_requests, and "
+            "standing_status_documents did not answer"
+        ) from None
+    if not info_rows:
+        raise RepoStatusReadError(
+            f"db read for {repo}: the domain database did "
+            "not name itself")
+    info = info_rows[0]
+    return {
+        "database": str(info.get("database") or ""),
+        "read_at": _status_iso(info.get("read_at")) or "",
+        "issues": [
+            _status_row(row, (
+                "number", "title", "state", "opened_at",
+                "closed_at", "body"))
+            for row in issues
+        ],
+        "prs": [
+            _status_row(row, (
+                "number", "title", "state", "opened_at",
+                "merged_at", "files"))
+            for row in prs
+        ],
+        "documents": [
+            _status_row(row, ("path", "body", "sha", "read_at"))
+            for row in documents
+        ],
+    }
+
+
 def read_census(db) -> dict:
     """The census as a query: counts over the domain
     tables, composed in one SELECT of indexed
