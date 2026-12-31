@@ -129,6 +129,35 @@ class BaseDbFoldTests(unittest.TestCase):
         _payload, _heads, problem = basedb_fold.fold_payload(self.conn, REPO, REL)
         self.assertIn("cannot both stand", problem)
 
+    def test_layer_relations_render_byte_exact(self) -> None:
+        entries = [
+            {"from": "depthdriver.a", "to": "depthdriver.data",
+             "class": "machinery->store"},
+            {"from": "depthdriver.b", "to": "depthdriver.core",
+             "class": "consumer->store", "note": "a noted exception"},
+        ]
+        (self.root / "design" / "layer-baseline.json").write_text(
+            json.dumps({"entries": entries}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        dd_schema = basedb_schema.SCHEMAS["depthdriver"]
+        self.conn.execute(f"DROP SCHEMA IF EXISTS {dd_schema} CASCADE")
+        try:
+            with self.conn.transaction():
+                basedb_schema.apply(self.conn, "depthdriver")
+                result = basedb_load.cross_layer(
+                    self.conn, "depthdriver", self.root
+                )
+            self.assertEqual(result, {"layer": 2})
+            rendered = basedb_fold.layer_payload(self.conn, "depthdriver")
+            self.assertEqual(rendered, entries)
+            self.assertEqual(
+                basedb_fold.layer_text(rendered),
+                json.dumps({"entries": entries}, indent=2) + "\n",
+            )
+        finally:
+            self.conn.execute(f"DROP SCHEMA IF EXISTS {dd_schema} CASCADE")
+
     def test_growth_renders_the_ledgers_byte_form(self) -> None:
         folder = self.root / "design" / "baseline-growth.d"
         folder.mkdir(parents=True)

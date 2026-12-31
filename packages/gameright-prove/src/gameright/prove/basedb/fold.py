@@ -97,6 +97,31 @@ def fold_text(payload: list) -> str:
     return json.dumps(payload, indent=2) + "\n"
 
 
+def layer_payload(conn, repo: str) -> list:
+    """The layer baseline's entries from their table, in the
+    file's standing order (from, to), each entry in the file's
+    key order."""
+    schema = _schema.SCHEMAS[repo]
+    with conn.cursor() as cur:
+        cur.execute(
+            f"SELECT from_module, to_module, relation_class, note "
+            f"FROM {schema}.layer_relations ORDER BY from_module, to_module"
+        )
+        entries = []
+        for from_module, to_module, relation_class, note in cur.fetchall():
+            entry = {"from": from_module, "to": to_module, "class": relation_class}
+            if note is not None:
+                entry["note"] = note
+            entries.append(entry)
+        return entries
+
+
+def layer_text(entries: list) -> str:
+    """The layer baseline's byte form: the entries object in
+    the writers' dumps form."""
+    return json.dumps({"entries": entries}, indent=2) + "\n"
+
+
 def growth_payload(conn, repo: str) -> list:
     """The growth ledger's fold from its table, in standing
     order, each entry in its own key order (two writer

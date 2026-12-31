@@ -98,6 +98,13 @@ def render_tree(conn, repo: str, root: Path) -> dict:
             (root / _load.GROWTH_FOLD, _fold.growth_text(growth))
         )
         rendered[_load.GROWTH_FOLD] = len(growth)
+    if repo == "depthdriver":
+        layer = _fold.layer_payload(conn, repo)
+        if layer:
+            pending.append(
+                (root / _load.LAYER_BASELINE, _fold.layer_text(layer))
+            )
+            rendered[_load.LAYER_BASELINE] = len(layer)
     for path, text in pending:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")

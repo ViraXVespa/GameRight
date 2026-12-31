@@ -15,6 +15,12 @@ Tables:
 - record_links — the after-chain as rows: (digest, position,
   after_digest). A claim has no links; chain_claims writes the
   chained record (a new digest) in the landed context.
+- layer_relations (DepthDriver's schema only) — the layer
+  baseline's own model, on the Author's ruling (GR #2976): its
+  (from, to) pairs are a fourth key shape the records grammar
+  does not carry, so the relations stand as their own typed
+  table rather than a forced fit; the baseline's file stands
+  in the tree as the table's render.
 - growth_records — DepthDriver's growth ledger typed: the .d
   files' flat records as columns, their fold the rows in
   (source_file, position) order. The entry's own JSON stands
@@ -206,6 +212,19 @@ ORDER BY source_file, position;
 """
 
 
+_REPO_TABLES = {
+    "depthdriver": """
+CREATE TABLE IF NOT EXISTS {s}.layer_relations (
+    from_module TEXT NOT NULL,
+    to_module TEXT NOT NULL,
+    relation_class TEXT NOT NULL,
+    note TEXT,
+    PRIMARY KEY (from_module, to_module)
+);
+""",
+}
+
+
 def apply(conn, repo: str) -> str:
     """Stand the repo's baselines schema up, idempotently.
     Returns the schema name."""
@@ -216,4 +235,7 @@ def apply(conn, repo: str) -> str:
         cur.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
         cur.execute(_TABLES.format(s=schema, kinds=kinds, key_kinds=key_kinds))
         cur.execute(_VIEWS.format(s=schema))
+        extra = _REPO_TABLES.get(repo)
+        if extra:
+            cur.execute(extra.format(s=schema))
     return schema

@@ -155,6 +155,34 @@ def cross_growth(conn, repo: str, root: Path) -> dict:
     return {"growth": len(rows)}
 
 
+LAYER_BASELINE = "design/layer-baseline.json"
+
+
+def cross_layer(conn, repo: str, root: Path) -> dict:
+    """Load the layer baseline's relations into their typed
+    table (DepthDriver's population, on the Author's ruling);
+    an absent file loads zero."""
+    if repo != "depthdriver":
+        return {"layer": 0}
+    schema = _schema.SCHEMAS[repo]
+    path = root / LAYER_BASELINE
+    rows: list[tuple] = []
+    if path.is_file():
+        entries = json.loads(path.read_text(encoding="utf-8-sig"))["entries"]
+        rows = [
+            (e["from"], e["to"], e["class"], e.get("note")) for e in entries
+        ]
+    with conn.cursor() as cur:
+        cur.execute(f"DELETE FROM {schema}.layer_relations")
+        cur.executemany(
+            f"""INSERT INTO {schema}.layer_relations
+                (from_module, to_module, relation_class, note)
+                VALUES (%s, %s, %s, %s)""",
+            rows,
+        )
+    return {"layer": len(rows)}
+
+
 def cross_tree(conn, repo: str, root: Path) -> dict:
     """Cross a tree's whole standing population: the schema
     applied, every baseline's records, the growth ledger."""
@@ -163,4 +191,5 @@ def cross_tree(conn, repo: str, root: Path) -> dict:
     for rel in BASELINES[repo]:
         result["baselines"].append(cross_records(conn, repo, root, rel))
     result.update(cross_growth(conn, repo, root))
+    result.update(cross_layer(conn, repo, root))
     return result
