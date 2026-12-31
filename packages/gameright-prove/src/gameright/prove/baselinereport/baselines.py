@@ -21,6 +21,90 @@ from .ledger import (
 )
 
 
+def _office_standings(root: Path, check: str, rel: str):
+    """(lines, fields) — the judging office's standings for
+    one member (GR #2968), or ([], {}) where the tree's
+    records do not stand in the baselines database: the repo
+    stands in no schema, the database cannot be reached (the
+    read falls back to its standing form, basedb's rule), or
+    no rows stand while record files do (a pre-crossing tree,
+    whose files are the record). The standings are the
+    database's own derivation — the schema's standings view,
+    over the landed population, as the fold views carry the
+    landed fold: a branch's unlanded claims are not the
+    office's standings. The lines name the carried raises
+    standing for the weekly consolidation act's judgement —
+    the act's intake, stated as records, never as a verdict:
+    a read does not fail on a carry, and no field here judges
+    one."""
+    from ..basedb import store as _store
+
+    repo = _store.crossed_repo(root)
+    if repo is None:
+        return [], {}
+    conn = _store.connect()
+    if conn is None:
+        return [], {}
+    try:
+        schema = _store._schema.SCHEMAS[repo]
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM information_schema.schemata "
+                "WHERE schema_name = %s",
+                (schema,),
+            )
+            if cur.fetchone() is None:
+                # The server stands but this repo's schema was
+                # never stood on it: the tree is pre-crossing
+                # there, and its files are the record.
+                return [], {}
+            cur.execute(
+                "SELECT 1 FROM information_schema.views "
+                "WHERE table_schema = %s AND table_name = 'standings'",
+                (schema,),
+            )
+            if cur.fetchone() is None:
+                # The schema stands but the office's view does
+                # not: the server's schema predates the office's
+                # landing, and the tree's files are the read
+                # until the schema apply carries the view.
+                return [], {}
+            cur.execute(
+                f"SELECT key_kind, key_name, carried_to, "
+                f"carried_issue FROM {schema}.standings "
+                "WHERE baseline = %s",
+                (rel,),
+            )
+            rows = [
+                {
+                    "key_kind": key_kind,
+                    "key_name": key_name,
+                    "carried_to": carried_to,
+                    "carried_issue": carried_issue,
+                }
+                for key_kind, key_name, carried_to, carried_issue
+                in cur.fetchall()
+            ]
+    finally:
+        conn.close()
+    if not rows and baselinerecords.records_stand(root, rel):
+        return [], {}
+    carried = [row for row in rows if row["carried_to"] is not None]
+    if not carried:
+        return [], {}
+    lines = [
+        f"{check}: {len(carried)} carried raise(s) stand for "
+        "the weekly consolidation act to judge: "
+        + "; ".join(
+            f"{row['key_name']} carried to {row['carried_to']} "
+            f"by {row['carried_issue']}"
+            for row in carried
+        )
+    ]
+    fields = {f"{check.replace('-', '_')}_carried": len(carried)}
+    return lines, fields
+
+
 def baselines_report(
     root: Path,
     *,
@@ -168,6 +252,9 @@ def baselines_report(
                     "at the landing, in landing order; a "
                     "landed tree does not stand so."
                 )
+            office_lines, office_fields = _office_standings(root, check, rel)
+            lines += office_lines
+            fields.update(office_fields)
             if verdict in ("bankable", "raise") and check in gate_offs:
                 gate_off_members.append(check)
                 lines.append(
