@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: added
+
+The privacy-mode procedure stands in the protocols (GR #2958, on the Author's question 2026-12-30). The private sphere's design and mechanism stood in the design record and the code (GR #2793; the queue's rows since GR #2942), but no protocol carried the procedure for running a course marked. The shared worker protocol's brief section now states it: the dispatch states the mark (the started emission's `--private`, the dispatching desk's statement, never inferred from content); from the moment the mark stands, nothing under the marked names lands in the layer and the queue's rows present the take as `private-take` with its path withheld, while the layer's internal record keeps the true names and the machinery reads them; the mark is never retroactive and there is no unmark — a dispatch that should not have been private is a new dispatch. The Local surface piece carries the same passage in the directing desk's voice. Documentation only: no machinery changes.
