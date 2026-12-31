@@ -59,6 +59,29 @@ class DefaultRederiveTests(unittest.TestCase):
         for command in self.commands:
             self.assertNotIn("--landing-with", command)
 
+    def test_the_saves_carry_the_raise_pair_under_a_carry_pair(self):
+        # GR #2967: the reconcile act's re-derivation carries
+        # the act's raise pair (GR #2932's form), so
+        # beyond-claim growth is recorded as raises under it
+        # instead of refusing the landing.
+        def fake_run(command, **kwargs):
+            self.commands.append(list(command))
+            return SimpleNamespace(returncode=0, stdout="RESULT PASS\n", stderr="")
+
+        with mock.patch.object(watchact.subprocess, "run", fake_run):
+            derived, skipped, refusal = watchact.default_rederive(
+                self.tmp, "origin/main",
+                (watchact.REDERIVE_CARRY_REASON, "#3219"),
+            )
+        self.assertIsNone(refusal)
+        self.assertEqual(len(self.commands), 2)
+        for command in self.commands:
+            allow = command.index("--allow-raise")
+            self.assertEqual(
+                command[allow + 1], watchact.REDERIVE_CARRY_REASON)
+            issue = command.index("--raise-issue")
+            self.assertEqual(command[issue + 1], "#3219")
+
     def test_a_refusing_save_comes_back_as_the_refusal(self):
         # The refusal carries the save's reason, not its
         # verdict line (issue #1874): the RESULT line is

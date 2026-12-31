@@ -17,7 +17,17 @@ from .paths import BASELINE_CHECKS, CI_WORKFLOW_RELS, CODE_MAP_REL, CODE_MAP_ROW
 from .plan import _refusal_tail
 
 
-def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[str], list[str], str | None]:
+REDERIVE_CARRY_REASON = (
+    "carried at landing to the weekly consolidation "
+    "act: growth beyond the landing's recorded "
+    "claims, recorded by the reconcile act — the "
+    "weekly act judges the growth"
+)
+
+
+def default_rederive(checkout, landing_with: str | None = None,
+                     carry_pair: tuple[str, str] | None = None
+                     ) -> tuple[list[str], list[str], str | None]:
     """#661's seam, re-pointed at the landed landing
     derivation: run each baseline's owning check's own
     save over the merged tree, with ``--landing-with``
@@ -26,11 +36,19 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
     judged against the union of the two landings'
     recorded claims — a sibling landing that moved the
     same baseline is an ordinary event, not a refusal.
-    Returns (re-derived, skipped, refusal): a save
-    that refuses — a recomputation beyond every
-    recorded claim — comes back as the refusal text,
-    and the act flags it rather than pushing past it.
-    Without an incoming ref the saves run plain, the
+    Under ``carry_pair`` (GR #2967, the composition's
+    landed form in GR #2932 carried to this path) the
+    saves also carry the act's raise pair — the standing
+    reason naming the carry to the weekly consolidation
+    act, the issue the landing PR itself — so growth
+    beyond the recorded claims is written at its
+    measured size with the raise recorded on its entry,
+    never a refusal. Returns (re-derived, skipped,
+    refusal): a save that still refuses — a
+    recomputation beyond measured growth, the
+    derivation's own defect — comes back as the refusal
+    text, and the act flags it rather than pushing past
+    it. Without an incoming ref the saves run plain, the
     shape the seam carried before the derivation
     landed."""
     root = Path(checkout).expanduser()
@@ -65,6 +83,10 @@ def default_rederive(checkout, landing_with: str | None = None) -> tuple[list[st
         command = [*program, "prove", check, "--save-baseline", rel]
         if landing_with:
             command += ["--landing-with", landing_with]
+        if carry_pair is not None:
+            reason, issue = carry_pair
+            command += ["--allow-raise", reason,
+                        "--raise-issue", issue]
         proc = subprocess.run(
             command,
             cwd=root, capture_output=True, text=True,

@@ -60,8 +60,16 @@ def reconcile_act(state, entry, *, pr_read, checkout, git=None, rederive=None,
     if rederive is None:
         # The default re-derivation is #661's landing
         # derivation, judged against the incoming side
-        # the act is merging in — this base ref.
-        rederive = lambda root: defaults.default_rederive(root, base_ref)  # noqa: E731
+        # the act is merging in — this base ref. It
+        # carries the act's raise pair (GR #2967, the
+        # composition's form in GR #2932): the standing
+        # reason naming the carry to the weekly
+        # consolidation act, the issue this PR itself —
+        # beyond-claim growth is recorded as raises
+        # under it, never refused.
+        carry_pair = (defaults.REDERIVE_CARRY_REASON, f"#{pr}")
+        rederive = lambda root: defaults.default_rederive(  # noqa: E731
+            root, base_ref, carry_pair)
     if not head_ref or not git.fetch() or not git.checkout(head_ref):
         watchverdict.note_reconcile_failure(state, repo, pr, "act-failed", now)
         return events, {"acted": False, "reason": "checkout-failed"}

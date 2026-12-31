@@ -181,6 +181,7 @@ and the re-proof's verdict.
 from __future__ import annotations
 import subprocess
 from .defaults import (
+    REDERIVE_CARRY_REASON,
     default_rederive,
     default_regenerate,
     default_regenerate_workflows,

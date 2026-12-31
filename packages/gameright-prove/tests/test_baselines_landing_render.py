@@ -48,6 +48,34 @@ class RenderFormTests(LandingModeTestsBase):
         self.assertEqual(refused.status, "FAIL", refused.lines)
         self.assertEqual(refused.fields["file_cap"], "refused")
 
+    def test_render_measures_growth_under_an_enabled_false_stand_down(self):
+        # GR #2967: the trees' declared stand-down stands in
+        # the enabled form (GR #2868's facts, DD #3167) — the
+        # selection is one, and the render honours the same
+        # declaration the umbrella reads.
+        write(
+            self.root, "design/prove_rules.yaml",
+            "checks:\n  file-cap:\n    enabled: false\n",
+        )
+        sized(self.root, "src/big.py", 150)
+        saved = file_cap(self.root, save_baseline=CAP)
+        self.assertEqual(saved.status, "PASS", saved.lines)
+        self._commit_all("base: big.py banked at 150, enabled false")
+        self._git("checkout", "-b", "branch-c")
+        sized(self.root, "src/big.py", 260)
+        self._commit_all("branch C: big.py grows, unbanked")
+        self._git("checkout", "main")
+        self._git(
+            "merge", "--no-commit", "--no-ff", "branch-c", check=False
+        )
+        found = baselines_report(
+            self.root, save=True, landing_with="MERGE_HEAD", render=True
+        )
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["file_cap"], "measured")
+        self.assertEqual(found.fields["refused"], 0)
+        self.assertEqual(self._records(CAP)["src/big.py"]["bytes"], 150)
+
     def test_render_with_the_gate_on_still_refuses(self):
         write(self.root, "design/prove_rules.yaml", "checks:\n  file-cap:\n    gate: on\n")
         sized(self.root, "src/big.py", 150)

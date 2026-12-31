@@ -19,8 +19,15 @@ def gate_off_by(root: Path, name: str) -> str | None:
     (issues #1751, #1942): "surface" where the tree's
     surface_config declaration governs and this run's
     surface does not enforce, "ruleset" where the tree
-    declares no surface_config and the entry's `gate: off`
-    stands it down, None where the gate stands. The one
+    declares no surface_config and its ruleset entry stands
+    the check down — by its `gate: off`, or by its
+    `enabled: false` (GR #2967: a size check the tree
+    disables stands down in every course, not only in the
+    umbrella's selection; the selection is one, and the
+    standalone surfaces that consult this read — the
+    baselines render, the plain judges — honour the same
+    declaration the umbrella reads), None where the gate
+    stands. The one
     composition the gate-off decision reads by and the verdict lines
     that name the configuration read by, so a naming never
     diverges from the decision it names."""
@@ -28,6 +35,19 @@ def gate_off_by(root: Path, name: str) -> str | None:
         return None
     from ..surfacegate import surface_enforces
 
+    rules, problem = prove_ruleset(root)
+    entry = None
+    if not problem and rules is not None:
+        entry = rules.get(name)
+    if entry and entry.get("enabled") is False:
+        # The tree's total stand-down (GR #2967): a
+        # disabled size check has no enforcement on any
+        # surface — the surface_config declaration below
+        # governs the gates of checks the tree leaves
+        # enabled, and a declaration that cannot be read
+        # stands nothing down (the read above fails
+        # toward blocking, as it always has).
+        return "ruleset"
     enforces = surface_enforces(Path(root))
     if enforces is not None:
         # Per-surface enforcement (issue #1942): the
@@ -35,16 +55,18 @@ def gate_off_by(root: Path, name: str) -> str | None:
         # tree-wide gate key stands only where no
         # surface_config is declared.
         return None if enforces else "surface"
-    rules, problem = prove_ruleset(root)
     if problem or rules is None:
         return None
-    entry = rules.get(name)
-    return "ruleset" if entry and entry.get("gate") == "off" else None
+    if entry and entry.get("gate") == "off":
+        return "ruleset"
+    return None
 
 
 def gate_off(root: Path, name: str) -> bool:
     """Whether the tree's ruleset stands check ``name``'s gate
-    down (issue #1751): the entry's declared `gate: off`, read
+    down (issue #1751): the entry's declared `gate: off`, or
+    its `enabled: false` (GR #2967 — the one stand-down, read
+    at every surface), read
     through the one ruleset reader. A tree with no ruleset
     stands no gate down, and a ruleset that cannot be read
     stands none down either — the declaration must read clean
@@ -92,8 +114,8 @@ def measured_not_blocking(found: Found, name: str, root: Path) -> Found:
         )
     else:
         naming = (
-            "the tree's prove ruleset declares "
-            f"gate: off for {name} ({PROVE_RULES_FILE})"
+            "the tree's prove ruleset stands "
+            f"{name}'s gate down ({PROVE_RULES_FILE})"
         )
     return Found(
         lines=[
