@@ -1,0 +1,1 @@
+| deployment state — deploy-db: the signal deployment state as tables — its schema (deployment) on the shared PostgreSQL server, the crossing that loads a deployment tree's classified state population (design §12.2), and the verification leg that proves deep-equality of parsed content, file vs rows | `packages/gameright-doc/src/gameright/doc/deploydb/` |
