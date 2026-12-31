@@ -23,8 +23,23 @@ class DomainServeWrites:
         if event_name == "push":
             payload = self._push_with_documents(payload)
         with self._write_lock:
-            return self._writer.github_webhook(
+            writes = self._writer.github_webhook(
                 event_name, payload, config=config)
+            # The webhook producer's success stamps its census
+            # row at the landing (GR #3008; the SQL Design
+            # desk's ruling: the serve stamps, at the landing —
+            # the stamp is census standing, not a receipt, and
+            # the writer's trigger_firing keeps the receipts
+            # rule). The stamp rides a landing: a delivery the
+            # writer lands is the route's own proof it stands;
+            # a delivery that lands nothing stamps nothing.
+            # Without the stamp the row reads never-succeeded
+            # against the journal era's refused receipts
+            # forever.
+            if writes:
+                writes = writes + self._writer.trigger_firing(
+                    "webhook", "delivered", "")
+            return writes
 
     def _push_with_documents(self, payload: dict) -> dict:
         from ..domaininit import GhCorpusFetcher

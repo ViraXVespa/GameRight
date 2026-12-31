@@ -125,16 +125,9 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     #: 11; built by GR #2356) — and stands here as
     #: the composed tuple the firing pass reads:
     #: GR #2046's one statement, its home moved to
-    #: the declarations, never restated. Two of its
+    #: the declarations, never restated. One of its
     #: members' grounds, carried from the hand-kept
-    #: tuple this replaces: deployment-cycle-failing
-    #: (GR #2345) — the cycle that completes and
-    #: fails in place refreshes the completion the
-    #: stale species ages, so its run is invisible
-    #: to that watcher; the failing species pictures
-    #: it past its bound, its consumer main on the
-    #: stale species' reasoning — and
-    #: consumer-connection-bound (GR #1692) — a
+    #: tuple this replaces: consumer-connection-bound (GR #1692) — a
     #: connection pile cannot cure itself, so its
     #: consumer is main, by wake, once per standing
     #: instance. GR #1948's generated-class
