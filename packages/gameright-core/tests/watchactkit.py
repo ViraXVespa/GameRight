@@ -110,6 +110,7 @@ class ActFixture(unittest.TestCase):
         self.assertEqual([e["verdict"] for e in fired], ["green"])
         self.records: list[str] = []
         self.rederive_refs: list = []
+        self.rederive_pairs: list = []
         self.pr_read = {
             "number": PR,
             "mergeable": False,
@@ -126,8 +127,9 @@ class ActFixture(unittest.TestCase):
         self.records.append(text)
         return True
 
-    def _rederive_ok(self, checkout, landing_with=None):
+    def _rederive_ok(self, checkout, landing_with=None, carry_pair=None):
         self.rederive_refs.append(landing_with)
+        self.rederive_pairs.append(carry_pair)
         _write(checkout, "design/docs-baseline.json", BASELINE % 20)
         return ["design/docs-baseline.json"], [], None
 

@@ -133,6 +133,17 @@ class ProveRulesetTests(ProveRulesetTestsBase):
         self.assertFalse(gate_off(self.root, "docs-size"))
         self.assertIsNone(gate_off_by(self.root, "docs-size"))
 
+    def test_gate_off_reads_an_enabled_false_stand_down(self):
+        # GR #2967: a size check the tree disables stands
+        # down at every surface that consults the gate read,
+        # not only in the umbrella's selection — the
+        # selection is one.
+        self._rules("checks:\n  file-cap:\n    enabled: false\n")
+        self.assertTrue(gate_off(self.root, "file-cap"))
+        self.assertEqual(gate_off_by(self.root, "file-cap"), "ruleset")
+        self.assertFalse(gate_off(self.root, "docs-size"))
+        self.assertIsNone(gate_off_by(self.root, "docs-size"))
+
     def test_measured_not_blocking_wraps_a_measured_failure(self):
         found = Found(
             lines=["OVER\tsrc/big.py\t200 over the cap"],
