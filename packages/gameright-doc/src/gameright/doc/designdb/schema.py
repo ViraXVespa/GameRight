@@ -37,6 +37,21 @@ The tables carry the pricing's two strata (GR #2750, comment
   statement's standing is partly derived: ``statement_standings``
   reads a statement superseded where a successor names it in
   ``supersedes_id``, whatever its stored standing says.
+
+The change notice (GR #3011; design statements 69 and 70, the SQL
+Design desk's verdict Beautiful): a row-level trigger on each write
+face — ``statements`` and ``sections`` — fires ``pg_notify`` on the
+``gameright_design`` channel at the write, for every writer, the
+trigger standing on the tables and not on any route. The payload is
+a key, never the record: the piece id, with the statement id where
+the written row names a single statement. A write that lands a
+statement and its section in one transaction states the same key
+on both faces, and the database delivers the pair once — the
+overlap's discipline is the payload's. A desk's wake route
+subscribes and re-reads the design for its areas; the notice on the
+write is the completion notice, the fold standing performed at
+write time by the routes themselves, so no second channel stands
+for a consolidation that has no separate act.
 """
 from __future__ import annotations
 
@@ -110,6 +125,41 @@ SPECS: tuple[str, ...] = (
                 WHERE n.supersedes_id = s.id
             ) THEN 'superseded' ELSE s.standing END AS standing
         FROM {SCHEMA}.statements s""",
+    # The change notice (GR #3011): one function per write face,
+    # in the layer's notify form — a statements row names its own
+    # id; a sections row names its establishing statement where
+    # it carries one. The payload is a key, never the record.
+    # The trigger pairs stand in the drop-and-create form so the
+    # apply act is idempotent whole.
+    f"""CREATE OR REPLACE FUNCTION {SCHEMA}.design_statement_notify()
+        RETURNS trigger AS $$
+        BEGIN
+            PERFORM pg_notify('gameright_design',
+                '{{"piece":' || NEW.piece_id::text
+                || ',"statement":' || NEW.id::text || '}}');
+            RETURN NULL;
+        END;
+        $$ LANGUAGE plpgsql""",
+    f"DROP TRIGGER IF EXISTS design_statements_notify ON {SCHEMA}.statements",
+    f"""CREATE TRIGGER design_statements_notify
+        AFTER INSERT ON {SCHEMA}.statements
+        FOR EACH ROW EXECUTE FUNCTION {SCHEMA}.design_statement_notify()""",
+    f"""CREATE OR REPLACE FUNCTION {SCHEMA}.design_section_notify()
+        RETURNS trigger AS $$
+        BEGIN
+            PERFORM pg_notify('gameright_design',
+                '{{"piece":' || NEW.piece_id::text
+                || CASE WHEN NEW.statement_id IS NOT NULL
+                    THEN ',"statement":' || NEW.statement_id::text
+                    ELSE '' END
+                || '}}');
+            RETURN NULL;
+        END;
+        $$ LANGUAGE plpgsql""",
+    f"DROP TRIGGER IF EXISTS design_sections_notify ON {SCHEMA}.sections",
+    f"""CREATE TRIGGER design_sections_notify
+        AFTER INSERT ON {SCHEMA}.sections
+        FOR EACH ROW EXECUTE FUNCTION {SCHEMA}.design_section_notify()""",
 )
 
 #: The statement kinds the write route accepts — the schema's CHECK
