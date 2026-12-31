@@ -23,6 +23,15 @@ classifiers = [
 
 dependencies = []
 
+# The Postgres driver's extra: the status packet's db read
+# opens the signal domain's database through the read
+# layer's composed read (rebuild Step 6d, GR #2992).
+# Optional, because a core install may carry no
+# database-facing surface; dbrecords names this extra
+# when a db read is opened without the driver.
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+
 [project.scripts]
 gameright = "gameright.core.cli:main"
 gr = "gameright.core.cli:main"
