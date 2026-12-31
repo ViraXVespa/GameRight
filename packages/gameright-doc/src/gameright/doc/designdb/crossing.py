@@ -12,10 +12,14 @@ excluded by name: a snapshot does not census itself.
 A fact piece's records cross whole: the file's comment head — its
 prose about its own records — is lifted into a statement row on the
 piece (kind ``note``, the crossing named as its source, inserted
-once), and its records become fact rows. Re-crossing is idempotent,
-over a rendered tree as over the hand-written one: piece rows update
-in place, a fact piece's fact rows are replaced whole from the file
-as it stands, the comment-head statement is not duplicated, and the
+once), and its records become section rows (GR #2972: the design
+record's model; the rows carry no establishing statement — a file
+crossing's provenance is the crossing itself). Re-crossing is
+idempotent, over a rendered tree as over the hand-written one:
+piece rows update in place, a fact piece's sections are replaced
+whole from the file as it stands — the one replace-whole act in
+the sections form, the route's appends never edited in place —
+the comment-head statement is not duplicated, and the
 render's own generated notice — a rendered file's only head — is
 never lifted and never titles the piece (its standing title, read
 from the hand-written file at the first crossing, is kept).
@@ -28,7 +32,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import factsio, schema
+from . import factsio, schema, sections
 
 #: The render's own file: excluded from the census by name.
 SNAPSHOT_PATH = "design/design-snapshot.json"
@@ -81,9 +85,9 @@ def census_paths(root: Path) -> list[str]:
 
 def cross_tree(conn, root: Path) -> dict:
     """Stand the tree's corpus up in the database: every piece a
-    row, every fact piece's records its fact rows, every fact file's
-    comment head a statement row. Runs in the caller's transaction;
-    returns the census's counts."""
+    row, every fact piece's records its section rows, every fact
+    file's comment head a statement row. Runs in the caller's
+    transaction; returns the census's counts."""
     counts = {"pieces": 0, "fact_pieces": 0, "facts": 0, "statements": 0,
               "unclassified": [], "exceptions": []}
     with conn.cursor() as cur:
@@ -150,26 +154,20 @@ def cross_tree(conn, root: Path) -> dict:
                 counts["exceptions"].append((rel, str(exc)))
                 continue
             cur.execute(
-                f"DELETE FROM {schema.SCHEMA}.facts WHERE piece_id = %s",
+                f"DELETE FROM {schema.SCHEMA}.sections WHERE piece_id = %s",
                 (piece_id,),
             )
             # One round trip per piece, not per record: the crossing
             # writes over the chain's direct reach, and a record-at-a-
             # time write is a thousand small waits on that road.
             cur.executemany(
-                f"""INSERT INTO {schema.SCHEMA}.facts
-                    (piece_id, fact_key, record, ordinal)
-                    VALUES (%s, %s, %s::json, %s)""",
+                f"""INSERT INTO {schema.SCHEMA}.sections
+                    (piece_id, slug, ordinal, body, document, statement_id)
+                    VALUES (%s, %s, %s, %s, %s::json, NULL)""",
                 [
-                    (piece_id, key, _json_text(record), ordinal)
+                    (piece_id, key, ordinal, *sections.value_to_row(record))
                     for key, record, ordinal in triples
                 ],
             )
             counts["facts"] += len(triples)
     return counts
-
-
-def _json_text(record) -> str:
-    import json
-
-    return json.dumps(factsio.json_normalize(record), ensure_ascii=False)

@@ -1,6 +1,8 @@
-"""The design database's fact route (GR #2852): one fact record
-stated or restated whole through ``store.state_fact`` and the
-``design_fact`` handler, against a scratch PostgreSQL the caller
+"""The design database's fact route (GR #2852; the sections form,
+GR #2972): one fact record stated or restated whole through
+``store.state_section`` — a section under an establishing
+statement — and the ``design_fact`` handler, against a scratch
+PostgreSQL the caller
 stands: the DSN stands in GAMERIGHT_TEST_POSTGRES_DSN (the one DSN
 form, GR #2632), and the whole module skips where it does not —
 the PG families' standing form. The schema these specimens apply
@@ -78,7 +80,7 @@ class DesignDbFactTests(unittest.TestCase):
         )
         self._cross(root)
         with self.conn.transaction():
-            stated = self.store.state_fact(
+            stated = self.store.state_section(
                 self.conn,
                 piece_path="design/facts.yaml",
                 fact_key="owner",
@@ -114,7 +116,7 @@ class DesignDbFactTests(unittest.TestCase):
         )
         self._cross(root)
         with self.conn.transaction():
-            first = self.store.state_fact(
+            first = self.store.state_section(
                 self.conn,
                 piece_path="design/facts.yaml",
                 fact_key="version",
@@ -122,17 +124,26 @@ class DesignDbFactTests(unittest.TestCase):
             )
         self.assertEqual(first["supersedes"], 1)
         with self.conn.transaction():
-            second = self.store.state_fact(
+            second = self.store.state_section(
                 self.conn,
                 piece_path="design/facts.yaml",
                 fact_key="version",
                 record=3,
             )
         # The chain reads in the route's returns: each restatement
-        # names the record that stood before it, and exactly one
-        # row stands at the key, at its standing ordinal.
+        # names the record that stood before it. Sections append:
+        # the restatement is a newer row, not the same row edited —
+        # both statements and both sections stand in the tables,
+        # and exactly one current row stands at the key, at its
+        # standing ordinal.
         self.assertEqual(second["supersedes"], 2)
-        self.assertEqual(second["id"], first["id"])
+        self.assertNotEqual(second["id"], first["id"])
+        self.assertNotEqual(second["statement"], first["statement"])
+        with self.conn.cursor() as cur:
+            cur.execute(
+                "SELECT count(*) FROM design.sections WHERE slug = 'version'"
+            )
+            self.assertEqual(cur.fetchone()[0], 3)
         self.assertEqual(self._facts("design/facts.yaml"), {"version": 3})
         snapshot = self.store.read_snapshot(self.conn)
         rows = [f for f in snapshot["facts"] if f["key"] == "version"]
@@ -148,7 +159,7 @@ class DesignDbFactTests(unittest.TestCase):
         )
         self._cross(root)
         with self.conn.transaction():
-            stated = self.store.state_fact(
+            stated = self.store.state_section(
                 self.conn,
                 piece_path="design/list.yaml",
                 fact_key="[1]",
@@ -173,7 +184,7 @@ class DesignDbFactTests(unittest.TestCase):
         def refused(**kwargs):
             with self.assertRaises(self.store.DesignDbError):
                 with self.conn.transaction():
-                    self.store.state_fact(self.conn, **kwargs)
+                    self.store.state_section(self.conn, **kwargs)
 
         # A piece that does not stand.
         refused(

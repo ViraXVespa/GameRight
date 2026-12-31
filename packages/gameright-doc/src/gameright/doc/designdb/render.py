@@ -4,7 +4,8 @@ One direction, in the house's merge/publish generation form: this
 module reads the database's standing and writes the repo's files
 from it —
 
-- each fact piece's file, serialized from its fact rows, and
+- each fact piece's file, serialized from its current sections
+  (projected to the fact shape the files carry), and
 - ``design/design-snapshot.json``, the machine-readable snapshot: a
   generated repo file carrying every piece, fact, and statement row,
   so a fresh clone and a surface with no direct reach read the
@@ -30,7 +31,7 @@ SNAPSHOT_PATH = "design/design-snapshot.json"
 
 
 def fact_file_text(path: str, triples) -> str:
-    """A fact piece's rendered file text from its fact rows."""
+    """A fact piece's rendered file text from its rows."""
     return factsio.dump_fact_file(path, factsio.join_records(triples))
 
 
