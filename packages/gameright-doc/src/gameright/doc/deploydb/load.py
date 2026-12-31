@@ -25,10 +25,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from psycopg.types.json import Json
-
 from . import schema
 from .store import DeployDbError
+
+
+def Json(value):  # noqa: N802 — mirrors psycopg's adapter name
+    """psycopg's JSON adapter, imported lazily (the house pattern:
+    the handler module imports where no psycopg stands)."""
+    from psycopg.types.json import Json as _Json
+
+    return _Json(value)
 
 # filename -> (table, typed columns drawn from the document)
 STATE_DOCUMENTS = {
