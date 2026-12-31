@@ -6,8 +6,8 @@ from the derived row.
 
 The pure specimens run anywhere; the rows specimens run
 against a scratch PostgreSQL the caller names through
-GAMERIGHT_TEST_POSTGRES_DSN (the one DSN form, GR #2632),
-in test_basedb's form. The view specimens judge the
+GAMERIGHT_TEST_POSTGRES_DSN (the one DSN form, GR #2632).
+The view specimens judge the
 schema's standings view against this derivation — the
 parity oracle's office, on the SQL Design desk's verdict
 on GR #2968: the act reads the view; the oracle proves it.
