@@ -16,10 +16,13 @@ class DomainServePostgres_part_next_marks:
 
     def _seed_marked_issue(self):
         """A marked repo's titled issue standing in the
-        prepared state: the layer's own fixture form,
-        then the refresh that prepares it."""
-        from gameright.signal import domainread
-
+        layer: the layer's own fixture form. No
+        preparation stands between the fixture and
+        the read (Step 6e): the read binds the views
+        at the asking, so the row the fixture wrote
+        is the read's own input — and an issue is
+        movement the generation reads, so the state
+        read answers over it."""
         repo = self.db.execute(
             "INSERT INTO repositories (owner, name)"
             " VALUES ('ViraXVespa', 'isekai-time') RETURNING id"
@@ -28,8 +31,6 @@ class DomainServePostgres_part_next_marks:
             "INSERT INTO issues (repository_id, number, title, state)"
             " VALUES (%s, 7, 'the specimen title', 'open')",
             (repo,))
-        self.db.commit()
-        domainread.refresh_presentation(self.db)
         self.db.commit()
 
     def _public_titles(self):
@@ -62,10 +63,10 @@ class DomainServePostgres_part_next_marks:
         # serves the title whole — no recomposition
         # stands to wait for. The generation notice the
         # composition carried (GR #2580) stands in the
-        # refresher loop as the marks watch: the
-        # record's movement marks a refresh, so the
-        # generation advances and the wake carries the
-        # standing pages to the re-read.
+        # wake listener as the marks watch: the
+        # record's movement publishes the generation
+        # again, so the wake carries the standing
+        # pages to the re-read.
         from gameright.signal import domainread
         from gameright.signal.publish.domain_serve_health import (
             LayerMarksWatch)

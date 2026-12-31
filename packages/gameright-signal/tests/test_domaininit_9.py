@@ -14,7 +14,7 @@ class FullRepullLockFormTests(unittest.TestCase, FullRepullLockForm_part2):
     """The full re-pull's lock form (GR #1889): the
     re-pull completes against a live-shaped database —
     one standing populated, with the serve's own
-    refresher cycling beside it and the state poll
+    wake listener standing beside it and the state poll
     reading — and the read layer's application holds
     no lock across its statements, the shape whose
     absence deadlocked the desk's two runs against
@@ -90,41 +90,49 @@ class FullRepullLockFormTests(unittest.TestCase, FullRepullLockForm_part2):
         stop = threading.Event()
         errors: list[BaseException] = []
 
-        def refresher() -> None:
-            """The serve's own refresher, in publish.py's
-            form: listen, poll, refresh what stands
-            pending — cycling on the writes' notices
-            while the re-pull lands."""
-            conn = psycopg.connect(self.dsn)
+        def listener() -> None:
+            """The serve's own wake listener, in
+            domain_serve_health's form since Step 6e
+            (GR #2993): it holds the layer's ear and
+            publishes the standing generation as the
+            writes' notices land — the refresher's
+            cycling form stood here until the
+            composition retired."""
+            from gameright.signal.publish.domain_serve import (
+                DomainServe)
+
+            class _Hub:
+                def publish(self, generation):
+                    pass
+
+            serve = DomainServe(self.dsn)
+            serve.wake_hub = _Hub()
             try:
-                form = domainread.PresentationRefresher(conn)
-                form.listen()
-                while not stop.is_set():
-                    form.poll(timeout=0.2)
-                    form.refresh_pending()
+                serve.start_wake_listener(stop)
+                serve._refresher_thread.join(timeout=120)
             except BaseException as exc:  # the thread's
                 # record is the test's to judge
                 errors.append(exc)
             finally:
-                conn.close()
+                serve.close()
 
         def poller() -> None:
-            """The serve's state poll: the composed
-            document, read whole, on a standing cadence
-            — each read its own transaction, as a
-            request's read is: the share stands for the
-            read's duration and releases with it."""
+            """The serve's state poll: the bindings
+            answer, read at the asking, on a standing
+            cadence — each read its own transaction, as
+            a request's read is: the share stands for
+            the read's duration and releases with it."""
             conn = psycopg.connect(self.dsn, autocommit=True)
             try:
                 while not stop.is_set():
-                    domainread.read_state(conn)
+                    domainread.read_page_state(conn)
                     stop.wait(0.05)
             except BaseException as exc:
                 errors.append(exc)
             finally:
                 conn.close()
 
-        threads = [threading.Thread(target=refresher, daemon=True),
+        threads = [threading.Thread(target=listener, daemon=True),
                    threading.Thread(target=poller, daemon=True)]
         for thread in threads:
             thread.start()
@@ -139,7 +147,7 @@ class FullRepullLockFormTests(unittest.TestCase, FullRepullLockForm_part2):
         self.assertEqual(manifest["act"], "full-repull")
         self.assertTrue(manifest["reconciliation"]["reconciled"])
         # No reader was stopped by hand, and none died
-        # in the path: the refresher and the poll stand
+        # in the path: the listener and the poll stand
         # error-free at the end of the run.
         self.assertEqual(errors, [])
         for thread in threads:
@@ -151,5 +159,5 @@ class FullRepullLockFormTests(unittest.TestCase, FullRepullLockForm_part2):
                 "SELECT count(*) FROM repo_documents").fetchone()[0],
             len(DOCUMENTS))
         self.assertIsNotNone(domaininit.read_watermark(self.db, REPO))
-        state = domainread.read_state(self.db)
+        state = domainread.read_page_state(self.db)
         self.assertIn("issues", state["state"])

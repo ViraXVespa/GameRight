@@ -395,15 +395,20 @@ class PrivateSpherePostgresTests(unittest.TestCase):
 
     # -- the serve's derivation --------------------------
 
-    def _composed(self):
-        import psycopg
-
-        refresh_db = psycopg.connect(self.dsn, autocommit=True)
-        try:
-            domainread.refresh_presentation(refresh_db)
-        finally:
-            refresh_db.close()
-        return domainread.read_state(self.db)["state"]
+    def _page_state(self):
+        # The serve's derivation, read at the asking
+        # since Step 6e (GR #2993): the page read's
+        # workers member and the observations panel —
+        # the panels are views read live, so no
+        # refresh act stands between the writes and
+        # the read, and no composed document stands
+        # at all.
+        state = domainread.read_page_state(self.db)["state"]
+        return {
+            "workers": state["workers"],
+            "surface_observations": domainread.read_panel(
+                self.db, "surface_observations"),
+        }
 
     def test_the_serve_derivation_carries_no_trace_of_the_marked(self):
         self._mark()
@@ -413,7 +418,7 @@ class PrivateSpherePostgresTests(unittest.TestCase):
             _append(root / agent / "exec-logs" / "proc_00000001.log",
                     "the course's work\n", T0 + 30)
         monitor.poll(T0 + 40)
-        state = self._composed()
+        state = self._page_state()
         observed = {row["worker"]
                     for row in state["surface_observations"]}
         self.assertEqual(observed, {CONTROL_AGENT})

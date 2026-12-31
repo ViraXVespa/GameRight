@@ -136,7 +136,7 @@ class DomainReadPostgres_part13:
         self.assertIn("issues_state_closed_at", names)
         self.assertIn("pull_requests_state_merged_at", names)
 
-    def test_the_composed_document_and_the_panel_carry_the_window(self):
+    def test_the_panel_and_the_page_read_carry_the_window(self):
         now = datetime.now(timezone.utc)
         self._window_issue(9161, "closed", now - timedelta(hours=1),
                     now - timedelta(hours=1))
@@ -145,18 +145,29 @@ class DomainReadPostgres_part13:
         self._window_pull_request(9163, "merged", now - timedelta(hours=25),
                            now - timedelta(hours=25))
         self.db.commit()
-        refresher = self._refresher()
-        try:
-            domainread.refresh_presentation(refresher.db)
-        finally:
-            refresher.db.close()
-        drawn = domainread.read_state(self.db)
-        numbers = {i["number"] for i in drawn["state"]["issues"]}
+        # The panel carries the window whole, read
+        # live: the in-tail closed issue stands in
+        # it, the out-of-tail rows stand in neither
+        # read.
+        panel = domainread.read_panel(self.db, "issues")
+        numbers = {i["number"] for i in panel}
         self.assertIn(1767, numbers)
         self.assertIn(9161, numbers)
         self.assertNotIn(9162, numbers)
-        pulls = {p["number"] for p in drawn["state"]["pull_requests"]}
-        self.assertIn(1771, pulls)
-        self.assertNotIn(9163, pulls)
-        panel = domainread.read_panel(self.db, "issues")
-        self.assertEqual({i["number"] for i in panel}, numbers)
+        pulls = domainread.read_panel(self.db, "pull_requests")
+        pull_numbers = {p["number"] for p in pulls}
+        self.assertIn(1771, pull_numbers)
+        self.assertNotIn(9163, pull_numbers)
+        # The page's Board member is the open set:
+        # the in-tail closed issue stands in the
+        # panel and explicitly not in the Board
+        # member.
+        drawn = domainread.read_page_state(self.db)
+        board = {i["number"] for i in drawn["state"]["issues"]}
+        self.assertIn(1767, board)
+        self.assertNotIn(9161, board)
+        self.assertNotIn(9162, board)
+        board_pulls = {
+            p["number"] for p in drawn["state"]["pull_requests"]}
+        self.assertIn(1771, board_pulls)
+        self.assertNotIn(9163, board_pulls)

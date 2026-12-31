@@ -44,7 +44,7 @@ class DomainServeSampler:
                 try:
                     db = self._connect()
                     try:
-                        document = domainread.read_state(db)
+                        document = domainread.read_page_state(db)
                     finally:
                         db.close()
                     count = viewers() if viewers is not None else 0

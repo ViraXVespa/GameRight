@@ -23,40 +23,6 @@ class ConditionFiring:
             " ORDER BY condition, row_id",
             tuple(self._FIRING_CONDITIONS))
         instances = [dict(row) for row in rows]
-        counts = self._row(
-            "SELECT (SELECT count(*) FROM"
-            " presentation_workers) AS composed,"
-            " (SELECT count(*) FROM"
-            " standing_current_workers) AS standing,"
-            " (SELECT max(generation) FROM"
-            " presentation_refreshes) AS generation,"
-            " (SELECT max(refreshed_at) FROM"
-            " presentation_refreshes) AS refreshed,"
-            " ((SELECT max(refreshed_at) FROM"
-            " presentation_refreshes) < clock_timestamp()"
-            " - interval '300 seconds') AS past_bound")
-        if (counts is not None and counts["past_bound"]
-                and counts["composed"] != counts["standing"]):
-            # The census condition's count form (GR
-            # #1946), evaluated by the pass: the view
-            # stands before the prepared panels in the
-            # read layer's standing order, so the count
-            # comparison — composed panel against the
-            # standing set it prepares — is the pass's
-            # to make, past the same freshness bound.
-            instances.append({
-                "condition": "census-disagreement",
-                "table": "presentation_state",
-                "row_id": int(counts["generation"] or 0),
-                "key": "presentation-workers",
-                "ground": (
-                    f"the composed workers panel carries "
-                    f"{counts['composed']} rows; the standing"
-                    f" set carries {counts['standing']} — the"
-                    f" composition disagrees with the"
-                    f" database"),
-                "since": counts["refreshed"],
-            })
         for instance in instances:
             since = instance["since"]
             since_iso = (since.isoformat()

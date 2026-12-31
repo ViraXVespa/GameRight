@@ -137,17 +137,6 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
     # -- the mode's acts --
 
     def test_a_worker_publication_lands_and_the_state_reads_it(self):
-        # The refresher stands listening before the write:
-        # a notice reaches only the listeners standing when
-        # it fires, as the serve's own thread stands.
-        import psycopg
-
-        from gameright.signal import domainread
-
-        conn = psycopg.connect(self.dsn)
-        refresher = domainread.PresentationRefresher(conn)
-        refresher.listen()
-        self.addCleanup(conn.close)
         status, answer = self._request("POST", "/events", {
             "type": "worker.started", "source_key": "t:1",
             "worker": "seat-1", "sub_contact": "GameRight",
@@ -159,25 +148,19 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
         self.assertIn("worker.opened", answer["writes"])
         self.assertEqual(answer["unmapped"], [])
 
-        # The prepared state refreshes on the write's
-        # notice, through the refresher standing above.
-        record = None
-        for _ in range(50):
-            refresher.poll(timeout=0.2)
-            record = refresher.refresh_pending()
-            if record is not None:
-                break
-        self.assertIsNotNone(record)
-        # The public leg reads the refresh's bindings
-        # at the read (GR #2776): no composition stands
-        # between the refresh and the public read — the
-        # views the page binds are read as they stand.
+        # The public leg reads the bindings at the read
+        # (GR #2776, and Step 6e's one answer, GR #2993):
+        # no composition stands between the write and
+        # the read — the views the page binds are read
+        # as they stand, and the generation is the
+        # layer's latest movement moment, carried as
+        # its ISO text.
         status, public = self._request("GET", "/state")
         self.assertEqual(status, 200)
         self.assertIsInstance(public["state"]["workers"], list)
         self.assertIsInstance(public["state"]["issues"], list)
         self.assertIsInstance(
-            public["presentation"]["generation"], int)
+            public["presentation"]["generation"], str)
         self.assertNotIn("wake_entries", public["state"])
         self.assertNotIn("keys", public["presentation"])
         self.assertEqual(
@@ -189,5 +172,14 @@ class DomainServePostgresTests(unittest.TestCase, DomainServePostgres_part2, Dom
         workers = answer["state"]["workers"]
         self.assertEqual([w["name"] for w in workers],
                          ["GameRight", "seat-1"])
-        self.assertIn("wake_entries", answer["state"])
+        # The credential changes what a reader's
+        # standing admits, never the answer's shape
+        # (Step 6e's call (a)): the credentialed leg's
+        # state carries the same members as the public
+        # leg's — wake_entries stands in neither (its
+        # home is its own /wake-entries route,
+        # GR #2928).
+        self.assertNotIn("wake_entries", answer["state"])
+        self.assertEqual(set(answer["state"]),
+                         set(public["state"]))
         self.assertIn("generation", answer["presentation"])

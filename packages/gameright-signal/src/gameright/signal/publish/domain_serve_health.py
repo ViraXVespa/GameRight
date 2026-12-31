@@ -100,12 +100,11 @@ class DomainServeHealth:
         composition stands at all, the one fact a
         consumer needs to tell a standing serve from
         one that has not composed yet."""
+        from .. import domainread
+
         db = self._connect()
         try:
-            row = db.execute(
-                "SELECT generation, refreshed_at FROM presentation_refreshes"
-                " ORDER BY generation DESC LIMIT 1"
-            ).fetchone() if _table_stands(db, "presentation_refreshes") else None
+            generation = domainread.read_generation(db)
             tables = db.execute(
                 "SELECT count(*) FROM information_schema.tables"
                 " WHERE table_schema = 'public'"
@@ -116,79 +115,94 @@ class DomainServeHealth:
             db.close()
         return {
             "tables_standing": int(tables),
-            "presentation_ready": row is not None,
-            "presentation_generation": row[0] if row else None,
-            "presentation_refreshed_at": (
-                row[1].isoformat() if row and row[1] else None),
+            "presentation_ready": generation is not None,
+            "presentation_generation": generation,
+            "presentation_refreshed_at": generation,
         }
 
-    def start_refresher(self, stop: threading.Event) -> None:
-        """The presentation refresher, standing in the
-        serve's process: it listens for the read layer's
-        change notices and refreshes the prepared state —
-        the database's own machinery is the trigger, this
-        thread is only its hands.
+    def start_wake_listener(self, stop: threading.Event) -> None:
+        """The page's wake ear, standing in the serve's
+        process (GR #2687's channel, in Step 6e's form):
+        it listens for the read layer's change notices
+        and publishes the standing generation to the
+        serve's wake hub, so the pages the wake wakes
+        re-read the state that landed. It composes
+        nothing — until Step 6e (GR #2993) this thread
+        was the presentation refresher, refreshing the
+        prepared panels and the composed state on each
+        notice; with the composition retired, the ear is
+        all that stands: the database's own machinery
+        is the trigger, this thread only carries its
+        notice to the hub.
 
-        The loop survives its cycles (GR #1891): a
-        cycle's failure — a connection the server
-        dropped, a refresh the moment refused — closes
-        the connection and re-stands the ear on the
-        next cycle, the stand's own refresh closing the
-        window the failure opened. Nothing in the
-        cycle's body ends the thread but the stop: the
-        frozen census this cured stood on the thread
-        dying silently at its first error while the
-        serve answered on with the frozen document.
+        The loop survives its cycles (GR #1891's form):
+        a cycle's failure closes the connection and
+        re-stands the ear on the next cycle. Nothing in
+        the cycle's body ends the thread but the stop.
 
         Each cycle also reads the marks watch
         (GR #2580, carried to the read by GR #2776):
-        where the layer's marks record moved, a
-        refresh is marked, so the generation advances
-        and the pages re-read under the new record —
-        the public read censors at read time, and
-        the generation is the pages' notice that
-        their held document's censorship is stale.
-        A refresh that completes whole publishes its
-        generation to the serve's wake hub (GR #2687),
-        so the pages the wake wakes re-read the state
-        that landed, never one still in flight."""
-        from ..domainread import PresentationRefresher
+        where the layer's marks record moved, the
+        generation is published again, so the pages
+        re-read under the new record — the public read
+        censors at read time, and the wake is the
+        pages' notice that their held answer's
+        censorship is stale."""
+        from .. import domainread
+        from ..domainread.notify import CHANNEL
+
+        def publish_generation(db) -> None:
+            hub = getattr(self, "wake_hub", None)
+            if hub is None:
+                return
+            generation = domainread.read_generation(db)
+            if generation is not None:
+                hub.publish(generation)
 
         def run() -> None:
             conn = None
-            refresher = None
             marks_watch = LayerMarksWatch()
             try:
                 while not stop.is_set():
                     try:
-                        if refresher is None:
+                        if conn is None:
                             # The ear stands outside the
                             # read bound (GR #1642): its
-                            # poll is a driver wait, and
-                            # the refresh it drives
-                            # is bounded by its own cycle
-                            # forms, not the read seam's.
+                            # wait is a driver wait, not a
+                            # statement.
                             conn = self._connect(bound=False)
-                            refresher = PresentationRefresher(conn)
-                            refresher.listen()
-                            refresher.mark("restand")
+                            # The ear stands in autocommit:
+                            # Postgres delivers a notice to
+                            # a listening session only
+                            # between transactions, and the
+                            # cycle's reads (the generation,
+                            # the marks watch) would hold
+                            # the ear inside one — deaf to
+                            # the movement it stands to
+                            # carry. Each of the ear's
+                            # statements stands alone.
+                            conn.autocommit = True
+                            # The ear renames its stand
+                            # (GR #1692): the connections
+                            # census names the serve's
+                            # standing ear apart from its
+                            # request reads, as it named
+                            # the refresher's ear before
+                            # the retirement.
+                            conn.execute(
+                                "SET application_name"
+                                " TO 'serve-refresh'")
+                            conn.execute(
+                                f"LISTEN {CHANNEL}")
+                            publish_generation(conn)
                         if marks_watch.changed(conn):
-                            refresher.mark("marks")
-                        refresher.poll(timeout=5.0)
-                        record = refresher.refresh_pending()
-                        if record is not None \
-                                and not record["deferred"]:
-                            # The page's wake (GR #2687):
-                            # a refresh that completed whole
-                            # wakes the
-                            # pages holding the push channel,
-                            # carrying the generation it
-                            # landed. A deferred cycle wakes
-                            # nothing: its retry completes
-                            # the refresh, and wakes then.
-                            hub = getattr(self, "wake_hub", None)
-                            if hub is not None:
-                                hub.publish(record["generation"])
+                            publish_generation(conn)
+                        # A bounded wait for notices; the
+                        # marks watch rides the same cycle.
+                        notices = list(
+                            conn.notifies(timeout=5.0))
+                        if notices:
+                            publish_generation(conn)
                     except Exception:
                         if conn is not None:
                             try:
@@ -196,14 +210,13 @@ class DomainServeHealth:
                             except Exception:
                                 pass
                         conn = None
-                        refresher = None
                         stop.wait(1.0)
             finally:
                 if conn is not None:
                     conn.close()
 
         self._refresher_thread = threading.Thread(
-            target=run, daemon=True, name="signal-presentation-refresher")
+            target=run, daemon=True, name="signal-wake-listener")
         self._refresher_thread.start()
 
     def close(self) -> None:

@@ -94,13 +94,11 @@ class ServeAccessPostgresTests(unittest.TestCase):
             SurfaceRows)
 
         self._enroll("muse", "v-muse")
-        # The prepared state's standing: one refresh
-        # record (its generation is the state read's
-        # validator) and the marks record the public
-        # leg reads under.
-        generation = self.db.execute(
-            "INSERT INTO presentation_refreshes DEFAULT VALUES"
-            " RETURNING generation").fetchone()[0]
+        # The marks record the public leg reads under.
+        # The state read's validator — the layer's
+        # movement moment (Step 6e) — is read back
+        # below, once the publication has landed
+        # movement for it to name.
         self.db.execute(
             "INSERT INTO presentation_privacy_marks"
             " (repo, private) VALUES ('ViraXVespa/GameRight', false)")
@@ -157,7 +155,15 @@ class ServeAccessPostgresTests(unittest.TestCase):
                 # A signed state read, on both its answer
                 # forms: the standing document, and the
                 # not-modified answer to a reader holding
-                # the generation's validator.
+                # the generation's validator. The
+                # validator is read back from the layer
+                # now the publication above has landed
+                # movement: the generation is the
+                # movement moment the publication made.
+                from gameright.signal import domainread
+
+                generation = domainread.read_generation(self.db)
+                self.assertIsNotNone(generation)
                 status, answer = http.call("GET", "/state")
                 self.assertEqual(status, 200, answer)
                 import urllib.error

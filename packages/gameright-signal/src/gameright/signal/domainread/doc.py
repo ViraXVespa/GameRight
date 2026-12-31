@@ -19,65 +19,41 @@ Does python not have MVVM or something?"):
   off the issue rows), pull requests, triggers, flag
   stops, the finished Jobs, the resource panel, and
   figures from the tables, each panel reading alone
-  where a panel reads alone. The whole-state
-  composition stands on the prepared side of the
-  line (GR #2551, stated with the refresh below):
-  ``standing_state`` aggregates the prepared panels
-  in one SELECT, so the document a surface draws is
-  one refresh's generation whole.
-- **The prepared presentation state is what a surface
-  draws from.** The ViewModel in the pattern's terms:
-  materialized views over the composition, held ready
-  and refreshed when the model changes, so a draw is a
-  bind to prepared state, never a computation.
-  Relations — the desk/Orchestrator/worker relations
-  the assignments table names — are placed in the
-  prepared state at refresh, read from the table that
-  dictates them, not reconstructed from the parentage
-  chain for display.
+  where a panel reads alone.
+- **A surface draws from the views directly.** The
+  ViewModel in the pattern's terms is the db itself
+  (GR #2776): no prepared document stands between the
+  layer and its readers. Relations — the
+  desk/Orchestrator/worker relations the assignments
+  table names — are read from the table that dictates
+  them, not reconstructed from the parentage chain
+  for display.
 
-The refresh is the database's own machinery, not a
-fold beside the writes. PostgreSQL cannot refresh a
-materialized view inside the transaction whose change
-it would carry, so the mechanism is the design's own
-notification shape: a trigger on each composed table
-fires ``pg_notify`` with a small key payload — the
-table's name — at commit, and a listener in the
-serve's neighbourhood (:class:`PresentationRefresher`)
-wakes on the notice and refreshes. The refresh is the
-database recomputing its own view definitions; no
-Python code derives any row of the prepared state.
-Each refresh stands recorded in
-``presentation_refreshes`` — its generation, its
-moment, and the keys that drove it — so a surface (and
-a test) reads the refresh's own record to know the
-prepared state moved, never a timing.
-
-The refresh's shape (GR #2551, priced from
-GR #2420's closing census): a cycle recomputes the
-panels its keys reach, no more. Which panels those
-are is read from the database's own dependency
-graph — each panel's stored query walked to the
-base tables it stands on — never a hand-kept list
-beside the views to drift as they evolve; a key
-naming no notified table (the marks a stand lays
-down) recomposes the whole set, and the composed
-state stands in every cycle that moves a panel.
-And the composition itself stands on the prepared
-panels: ``standing_state`` aggregates the panels'
-stored rows, so the state panel's refresh pays the
-document build alone and the document is one
-generation whole — the form this replaces composed
-from the standing views and re-derived every one
-of them in the same cycle that had just prepared
-them, half the cycle's measured cost standing in
-that second derivation.
+The prepared generation of this layer — the
+materialized panels, the composed state document
+(``standing_state``), and the refresh that maintained
+them — retired whole in rebuild Step 6e (GR #2993):
+every panel's derivation stood as a plain view over
+its source, no read-cost proof ever named a panel
+that needed preparing, and the composition existed
+only to serve the prepared form. What stands in its
+place is the design's own notification shape, kept:
+a trigger on each composed table fires ``pg_notify``
+with a small key payload — the table's name — at
+commit, and the serve's wake listener publishes the
+standing generation on the notice, so a page holding
+the generation learns the layer moved and re-reads.
+The generation itself is the layer's latest movement
+moment, derived at the asking from the movement
+tables' own stamps — no refresh record stands to
+read it from, and no cycle stands between a write
+and its read.
 
 The serve's compositions stand here as the reads the
-serve answers from: :func:`read_state` (the prepared
-state whole, in one request, with the refresh record
-that stands under it), :func:`read_panel` (one panel
-of the prepared state), :func:`read_census` (the
+serve answers from: :func:`read_page_state` (the
+page's bindings, the one /state answer since Step
+6e), :func:`read_panel` (one panel — its standing
+view, read live), :func:`read_census` (the
 census as a query — indexed aggregates over the
 domain tables, no maintained count anywhere), and
 :func:`pr_verdict` (one pull request's verdict
@@ -98,7 +74,7 @@ where a picture needs a shape the layer did not
 yet carry: its columns named in the definition,
 its bound the definition's (a current window,
 never the history). The views stand on the
-prepared panels, and :func:`read_page_state`
+standing views, and :func:`read_page_state`
 places their rows under the serve's public
 answer untouched. The maintained projection
 this replaces — a public document composed in
@@ -199,7 +175,7 @@ further panels and a mark on the worker row:
   one view, each row's ground stating which form it
   is. The kinds carry their responses on their face
   (GR #2046): the pass fires heavy-job-overrun,
-  census-disagreement, quiet-seat-residue, and
+  quiet-seat-residue, and
   stale-course as standing-condition wakes; it
   corrects unclosed-end and the finished forms of
   the four conditions in its own transaction; the

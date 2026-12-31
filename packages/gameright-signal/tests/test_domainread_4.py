@@ -110,18 +110,13 @@ class DomainReadPostgres_part3:
         )
         db.commit()
 
-        # GR #2617: the conditions stand on the
-        # prepared movements and workers panels —
-        # the refresh stands the generation the
-        # branches picture, and the panel carries
-        # the instances, as the composed document
-        # below reads them. One refresher stands
-        # for both reads: its connection carries
-        # the refresh's name while it works, and
-        # the connections branch counts that name
-        # against its bound of one.
-        refresher = self._refresher()
-        domainread.refresh_presentation(refresher.db)
+        # GR #2617's arms in Step 6e's form: the
+        # conditions stand on the movements and
+        # current-set views, read live at the asking
+        # — no refresh prepares a generation for the
+        # branches to picture, and the panel carries
+        # the instances as the page read below
+        # carries them.
         conditions = [
             (row["condition"], row["table"], row["key"],
              row["ground"])
@@ -211,18 +206,13 @@ class DomainReadPostgres_part3:
         self.assertIsNotNone(workers["OldDesk"][2])
         self.assertEqual(workers["gr-died"][3], "exit code 3")
 
-        # The prepared document carries both members,
-        # the corrections newest first with their
-        # grounds, and the census counts the conditions
-        # by class.
-        # The refresh names the tables this specimen's
-        # writes touched — the keys the channel itself
-        # would carry for them (GR #2551: the refresh
-        # scopes to its keys).
-        domainread.refresh_presentation(
-            refresher.db,
-            ["workers", "assignments", "reconciler_corrections"])
-        drawn = domainread.read_state(self.db)
+        # The page read carries both members, the
+        # corrections newest first with their
+        # grounds, and the census counts the
+        # conditions by class — each read at the
+        # asking, no cycle named between the writes
+        # and the reads.
+        drawn = domainread.read_page_state(self.db)
         self.assertEqual(
             {(c["condition"], c["key"])
              for c in drawn["state"]["conditions"]},

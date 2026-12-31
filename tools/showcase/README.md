@@ -142,13 +142,26 @@ The demo is one more file in the generator's render map:
 - **`site/signaling/index.html`** — the page shell. It reads
   the serve's state route at view time (the page's `STATE_URL`
   constant names it; the wake stream at `WAKE_URL` wakes its
-  gather). The answer it binds is the read layer's document —
-  the domain document whole, or the state form's bounded
-  document in the state life — and a page that can reach
-  neither states its boot's end rather than falling back to a
-  lagging feed (the feed route stands retired, GR #1769; the
-  page's feed routes stand in design/signal-board-views.md,
-  GR #2894).
+  gather). The answer it binds is the serve's one /state
+  answer — the bindings document (Step 6e, GR #2993), the
+  same for the public reader and the credentialed alike:
+  under `state`, each member the rows of the view its
+  picture binds, read at the asking; under `presentation`,
+  the generation alone — the layer's latest movement
+  moment in its ISO text, the answer's version and the
+  page's change test (equality of the text; the wake
+  publishes the generation when the layer moves, and a
+  wake or a poll re-reads /state and binds the live
+  answer). The composed document the answer replaced
+  stands retired with its refresh cycle — no read_state,
+  no standing_state stands behind the route — and a layer
+  carrying no movement answers no document at all: the
+  serve refuses the read with its named 503. In the state
+  life the page binds the state form's bounded document
+  instead. A page that can reach neither states its boot's
+  end rather than falling back to a lagging feed (the
+  feed route stands retired, GR #1769; the page's feed
+  routes stand in design/signal-board-views.md, GR #2894).
   The fold is per item, per worker, per desk (an item's position
   is its latest movement; an item stands with the worker of its
   latest claim); each shown ref's current state resolves live

@@ -62,6 +62,7 @@ from pathlib import Path
 __all__ = [
     "REQUIRED_FIELDS",
     "TERMINAL_STATUSES",
+    "DbRuntimeSource",
     "DictRuntimeSource",
     "JsonRuntimeSource",
     "RuntimeLeg",
@@ -211,6 +212,80 @@ class JsonRuntimeSource:
                     f"{self.path}: a records line stands "
                     f"that does not parse") from None
         return records
+
+
+class DbRuntimeSource:
+    """A source standing in the layer's own database
+    (Step 5's crossing, Step 6e's cutover — GR #2983,
+    GR #2993): the deployment's export still lands its
+    records in a file the runtime writes, and that file
+    stands as ingress alone; the record this leg reads
+    is the table (``deployment.runtime_records``, in
+    the same database the Monitor connects to). Each
+    read first lands the export's current records into
+    the table whole — one transaction, the population
+    replaced, never appended — then reads the table's
+    rows in their standing order. An export that does
+    not stand, or a landing that fails, is a schema
+    break in the leg's named-silence form: the leg
+    states no standing from a population it could not
+    land whole."""
+
+    def __init__(self, connect, export_source):
+        self._connect = connect
+        self._export = export_source
+
+    def read_records(self):
+        try:
+            exported = self._export.read_records()
+        except SchemaBreak:
+            raise
+        except Exception as exc:
+            raise SchemaBreak(
+                f"the runtime export did not read: {exc}"
+            ) from None
+        try:
+            import psycopg
+            from psycopg.types.json import Json
+        except ImportError:
+            raise SchemaBreak(
+                "psycopg is not installed — the cure is "
+                "the postgres extra "
+                "(gameright-signal[postgres])") from None
+        try:
+            db = self._connect()
+        except Exception as exc:
+            raise SchemaBreak(
+                f"the runtime records' database did not "
+                f"open: {exc}") from None
+        try:
+            with db.transaction():
+                db.execute(
+                    "DELETE FROM deployment.runtime_records")
+                rows = [
+                    (position,
+                     raw.get("agent_id")
+                     if isinstance(raw, dict) else None,
+                     raw.get("status")
+                     if isinstance(raw, dict) else None,
+                     Json(raw))
+                    for position, raw in enumerate(exported)
+                ]
+                with db.cursor() as cur:
+                    cur.executemany(
+                        "INSERT INTO deployment.runtime_records"
+                        " (position, agent_id, status, record)"
+                        " VALUES (%s, %s, %s, %s)", rows)
+            landed = db.execute(
+                "SELECT record FROM deployment.runtime_records"
+                " ORDER BY position").fetchall()
+        except Exception as exc:
+            raise SchemaBreak(
+                f"the runtime records did not land: {exc}"
+            ) from None
+        finally:
+            db.close()
+        return [row[0] for row in landed]
 
 
 def boot_stamp() -> str:

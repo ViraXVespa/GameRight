@@ -74,6 +74,15 @@ class DomainServePostgres_part3:
         self.assertIn("retired journal layer", answer["error"])
 
     def test_the_health_answer_carries_the_domain_standing(self):
+        # Movement stands first (Step 6e): the health
+        # answer's generation is the layer's latest
+        # movement moment, and a layer carrying no
+        # movement carries none — a worker write is
+        # the movement this specimen stands on.
+        self.db.execute(
+            "INSERT INTO workers (name, kind)"
+            " VALUES ('GameRight', 'desk')")
+        self.db.commit()
         status, answer = self._request("GET", "/health")
         self.assertEqual(status, 200)
         self.assertEqual(answer["domain"]["tables_standing"], 6)

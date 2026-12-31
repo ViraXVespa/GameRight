@@ -18,13 +18,22 @@ class DomainServePostgres_part_next_texts:
 
     def _receive_and_stand(self):
         """One of the Author's texts through the route,
-        and a composition standing over it: the row the
-        route wrote, read back from the layer itself."""
-        from gameright.signal import domainingress, domainread
+        and movement standing beside it: the row the
+        route wrote, read back from the layer itself,
+        and a desk worker row — a text alone is not
+        movement the generation reads (its grounds
+        are workers, issues, pull requests, work
+        records and wake entries), and a layer with
+        no movement answers the state read not-ready
+        by name (Step 6e), so the specimen stands the
+        desk beside the text it carries."""
+        from gameright.signal import domainingress
 
         route = domainingress.AuthorIngress(self.db)
         route.receive("GameRight#2422", "the run crashed 🤦")
-        domainread.refresh_presentation(self.db)
+        self.db.execute(
+            "INSERT INTO workers (name, kind)"
+            " VALUES ('GameRight', 'desk')")
         row = self.db.execute(
             "SELECT id, source_ref, body, flags FROM sanitized_texts"
             " ORDER BY id DESC LIMIT 1").fetchone()

@@ -334,16 +334,21 @@ class LandingConditionsPostgresTests(unittest.TestCase):
 
     # -- consumer-down --
 
-    def _refresh_stands(self):
-        self.db.execute(
-            "INSERT INTO presentation_refreshes DEFAULT VALUES")
+    def _serve_heartbeat_stands(self):
+        # The layer-alive witness the consumer-down
+        # branch reads since Step 6e (GR #2993): the
+        # serve's own heartbeat — a samples row inside
+        # the branch's freshness bound (300 seconds).
+        # The refresh record this fixture stood as
+        # before retired whole with the composition.
+        self.db.execute("INSERT INTO samples DEFAULT VALUES")
         self.db.commit()
 
     def test_the_consumer_down_pictures_with_work_waiting(self):
         waiting = self._pr(
             number=3055, repo_id=self.dd_repo_id,
             updated_ago="2 hours")
-        self._refresh_stands()
+        self._serve_heartbeat_stands()
         rows = self._pictured("consumer-down")
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][0], waiting)
@@ -358,7 +363,7 @@ class LandingConditionsPostgresTests(unittest.TestCase):
 
         self._pr(number=3055, repo_id=self.dd_repo_id,
                  updated_ago="2 hours")
-        self._refresh_stands()
+        self._serve_heartbeat_stands()
         holder = psycopg.connect(
             self.dsn, application_name="consumer-compose")
         self.addCleanup(holder.close)
@@ -367,18 +372,17 @@ class LandingConditionsPostgresTests(unittest.TestCase):
     def test_no_waiting_work_does_not_picture(self):
         self._pr(number=3055, repo_id=self.dd_repo_id,
                  updated_ago="10 minutes")
-        self._refresh_stands()
+        self._serve_heartbeat_stands()
         self.assertEqual(self._pictured("consumer-down"), [])
 
     def test_a_stale_layer_does_not_picture(self):
-        # The layer's own refresh standing stale: a
+        # The serve's heartbeat standing stale: a
         # whole-layer death pictures nothing here.
         self._pr(number=3055, repo_id=self.dd_repo_id,
                  updated_ago="2 hours")
+        self.db.execute("DELETE FROM samples")
         self.db.execute(
-            "DELETE FROM presentation_refreshes")
-        self.db.execute(
-            "INSERT INTO presentation_refreshes (refreshed_at)"
+            "INSERT INTO samples (at)"
             " VALUES (clock_timestamp() - interval '1 hour')")
         self.db.commit()
         self.assertEqual(self._pictured("consumer-down"), [])

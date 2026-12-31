@@ -202,9 +202,9 @@ class EscalationPostgresTests(unittest.TestCase):
     def test_a_silent_seat_past_its_bound_escalates_to_main(self):
         self._silent_seat("gr-silent-aged", "3 hours")
         # GR #2617: the silence stands on the
-        # prepared workers panel — the refresh
-        # stands the generation the pass pictures.
-        domainread.refresh_presentation(self.db)
+        # workers standings, read live at the asking
+        # since Step 6e (GR #2993) — the prepared
+        # panel's refresh stood here before it.
         self._pass()
         wakes = self._wakes("open-course-silence")
         self.assertEqual(len(wakes), 2)
@@ -221,7 +221,6 @@ class EscalationPostgresTests(unittest.TestCase):
         # escalation hour runs from the last act — the
         # desk's effective hour runs from its summons.
         self._silent_seat("gr-silent-young", "90 minutes")
-        domainread.refresh_presentation(self.db)
         self._pass()
         wakes = self._wakes("open-course-silence")
         self.assertEqual(len(wakes), 1)

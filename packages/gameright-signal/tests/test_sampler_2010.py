@@ -145,9 +145,9 @@ class SamplerTickTests(unittest.TestCase):
                 raise RuntimeError("the read failed")
             return _document()
 
-        original_read = domainread.read_state
+        original_read = domainread.read_page_state
         original_interval = domain_serve_sampler.SAMPLE_INTERVAL_SECONDS
-        domainread.read_state = flaky_read
+        domainread.read_page_state = flaky_read
         domain_serve_sampler.SAMPLE_INTERVAL_SECONDS = 0.05
         stop = threading.Event()
         try:
@@ -160,7 +160,7 @@ class SamplerTickTests(unittest.TestCase):
                 time.sleep(0.02)
         finally:
             stop.set()
-            domainread.read_state = original_read
+            domainread.read_page_state = original_read
             domain_serve_sampler.SAMPLE_INTERVAL_SECONDS = original_interval
         self.assertGreaterEqual(len(db.inserts), 2)
         for _at, _viewers, desks, workers, _users in db.inserts:

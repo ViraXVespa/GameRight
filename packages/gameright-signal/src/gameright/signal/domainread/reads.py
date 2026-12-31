@@ -25,41 +25,6 @@ def _wire(value):
     return value
 
 
-def read_state(db) -> dict:
-    """The prepared state whole, in one request: the
-    composed document a surface draws, with the refresh
-    record standing under it — the generation and
-    moment of the refresh that prepared what is drawn,
-    and the keys that drove it. One query against the
-    materialized layer; the read path computes
-    nothing."""
-    rows = _dict_rows(
-        db,
-        """
-        SELECT p.state AS state,
-               r.generation AS generation,
-               r.refreshed_at AS refreshed_at,
-               r.keys AS keys, r.form AS form
-        FROM presentation_state p
-        LEFT JOIN LATERAL (
-            SELECT generation, refreshed_at, keys, form
-            FROM presentation_refreshes
-            ORDER BY generation DESC LIMIT 1
-        ) r ON true
-        """,
-    )
-    row = rows[0]
-    return {
-        "state": row["state"],
-        "presentation": {
-            "generation": row["generation"],
-            "refreshed_at": row["refreshed_at"],
-            "keys": list(row["keys"] or []),
-            "form": row["form"],
-        },
-    }
-
-
 #: The page's bindings (GR #2776): the answer's
 #: member, the view it binds, and the order the
 #: member reads in. The views stand in the read
@@ -68,8 +33,8 @@ def read_state(db) -> dict:
 #: definition, and this read places their rows
 #: under the answer untouched — no field is picked
 #: and no row is filtered here. The triggers bind
-#: their prepared panel directly: the standing
-#: view's shape is already the picture's. The
+#: their standing view directly: its shape is
+#: already the picture's. The
 #: lane's two derivations bind in the same form
 #: (GR #2872): the enrolment standing and the
 #: surface activity — the serve access record's
@@ -82,7 +47,7 @@ _PAGE_BINDINGS: tuple[tuple[str, str, str], ...] = (
     ("pull_requests", "standing_board_pull_requests",
      "repo_owner, repo_name, number"),
     ("flag_stops", "standing_open_flag_stops", "id"),
-    ("triggers", "presentation_triggers", "id"),
+    ("triggers", "standing_triggers", "id"),
     ("queue", "standing_queue_lanes", "id"),
     ("work_records", "standing_work_window",
      "finished_at DESC"),
@@ -94,7 +59,7 @@ _PAGE_BINDINGS: tuple[tuple[str, str, str], ...] = (
      "corrected_at DESC"),
     ("correction_kinds", "standing_correction_kinds",
      "kind"),
-    ("figures", "presentation_figures", "flag"),
+    ("figures", "standing_figures", "flag"),
     ("flow", "standing_flow_window",
      "at DESC, stream, id DESC"),
     ("enrolments", "standing_surface_enrolments",
@@ -108,15 +73,17 @@ def read_page_state(db) -> dict:
     """The page's state, read from the bindings
     (GR #2776): each member the rows of the view
     the page's picture binds, in the view's own
-    shape, read at the read's moment over the
-    prepared panels the views stand on — the
-    models for the page's View Models are the db
-    itself, and no composed document re-models
-    them on the way. The standing extent the Work
-    panel states rides as the extent view's own
-    row. The presentation carries the standing
-    generation, the answer's version, as the
-    public answer has always carried it."""
+    shape, read at the read's moment — the models
+    for the page's View Models are the db itself,
+    and no composed document re-models them on
+    the way. The standing extent the Work panel
+    states rides as the extent view's own row.
+    The presentation carries the standing
+    generation, the answer's version. Since Step
+    6e (GR #2993) this is the one /state answer,
+    for the credentialed reader as for the public
+    one: the composed document it once stood
+    beside is retired, and no second form stands."""
     state = {}
     for member, view, order in _PAGE_BINDINGS:
         rows = _dict_rows(
@@ -165,92 +132,34 @@ def read_wake_entries(db, consumer: str, after_id: int = 0) -> list[dict]:
     ]
 
 
-def read_generation(db) -> int | None:
-    """The standing generation alone: the latest refresh
-    record's generation, or None while no composition
-    stands. The conditional read's whole query (GR #2420,
-    slice 1) — the stored version token the research names
-    as the cheapest validator, read without the composed
-    document it versions, so a reader whose held
-    generation stands current is answered from this row
-    and nothing else is fetched or composed."""
+def read_generation(db) -> str | None:
+    """The standing generation alone: the layer's latest
+    movement moment as ISO text, or None while the layer
+    carries no movement at all. The conditional read's
+    whole query (GR #2420, slice 1) — the version token
+    a reader holds, read without the state answer it
+    versions. Since Step 6e (GR #2993) the token is the
+    movement moment itself, derived at the asking from
+    the movement tables' own stamps; no composition
+    counter stands to read."""
     rows = _dict_rows(
         db,
         """
-        SELECT generation FROM presentation_refreshes
-        ORDER BY generation DESC LIMIT 1
+        SELECT GREATEST(
+            (SELECT max(lower(sys_period)) FROM workers),
+            (SELECT max(lower(sys_period)) FROM issues),
+            (SELECT max(lower(sys_period)) FROM pull_requests),
+            (SELECT max(GREATEST(started_at,
+                                 COALESCE(finished_at, started_at)))
+             FROM work_records),
+            (SELECT max(entered_at) FROM wake_entries)
+        ) AS moment
         """,
     )
-    return rows[0]["generation"] if rows else None
+    moment = rows[0]["moment"] if rows else None
+    return _wire(moment) if moment is not None else None
 
 
-def read_series(db, now: float, window_seconds: float = 600.0) -> dict:
-    """The samples series in the page's shape, read from
-    the ``samples`` table (GR #1818, the truth pass): the
-    sibling read with its own cadence — not a panel of
-    the composed state, and no part of ``read_state``'s
-    document. The serve's standing sampler writes one
-    sample row per interval from the standing document
-    (GR #2010; the figures the monitors state: the
-    workers standing open and their desks — the
-    standing set, GR #2008); a full state read notes
-    its own sample beside it. This read answers the standing
-    window's rows in the journal series' standing shape
-    (``t0``, ``t1``, ``pts`` of ``t``/``desks``/
-    ``workers``/``users``), striding past the bound so
-    the read stays bounded however dense the reads
-    stand. An empty window answers its frame: the
-    window's span with no points in it."""
-    rows = _dict_rows(
-        db,
-        """
-        SELECT extract(epoch from at) AS at, desks, workers, users
-        FROM samples
-        WHERE at > to_timestamp(%s) AND at <= to_timestamp(%s)
-        ORDER BY at, id
-        """,
-        (now - window_seconds, now),
-    )
-    pts = [
-        {
-            "t": float(row["at"]) * 1000.0,
-            "desks": int(row["desks"] or 0),
-            "workers": int(row["workers"] or 0),
-            "users": int(row["users"] or 0),
-        }
-        for row in rows
-    ]
-    if len(pts) > _SERIES_MAX_POINTS:
-        stride = -(-len(pts) // _SERIES_MAX_POINTS)
-        bounded = pts[::stride]
-        if bounded[-1] is not pts[-1]:
-            bounded.append(pts[-1])
-        pts = bounded
-    return {
-        "t0": pts[0]["t"] if pts else (now - window_seconds) * 1000.0,
-        "t1": pts[-1]["t"] if pts else now * 1000.0,
-        "pts": pts,
-    }
-
-
-def read_panel(db, panel: str) -> list[dict]:
-    """One panel of the prepared state, read alone:
-    the panel's rows as they stand prepared, in their
-    standing order. A panel the layer does not hold is
-    a plain-words refusal, never an empty read."""
-    panels = {
-        name.removeprefix("presentation_"): (name, key)
-        for name, _, key in PANELS
-    }
-    entry = panels.get(panel)
-    if entry is None:
-        raise ValueError(
-            f"no panel stands named {panel!r} — the panels are "
-            + ", ".join(PANEL_NAMES)
-        )
-    matview, key = entry
-    order = _PANEL_ORDERS.get(panel, key)
-    return _dict_rows(db, f"SELECT * FROM {matview} ORDER BY {order}")
 
 
 def _status_iso(value) -> str | None:
@@ -370,6 +279,74 @@ def read_repo_status(db, repo: str) -> dict:
             for row in documents
         ],
     }
+def read_series(db, now: float, window_seconds: float = 600.0) -> dict:
+    """The samples series in the page's shape, read from
+    the ``samples`` table (GR #1818, the truth pass): the
+    sibling read with its own cadence — not a panel of
+    the composed state, and no part of ``read_state``'s
+    document. The serve's standing sampler writes one
+    sample row per interval from the standing document
+    (GR #2010; the figures the monitors state: the
+    workers standing open and their desks — the
+    standing set, GR #2008); a full state read notes
+    its own sample beside it. This read answers the standing
+    window's rows in the journal series' standing shape
+    (``t0``, ``t1``, ``pts`` of ``t``/``desks``/
+    ``workers``/``users``), striding past the bound so
+    the read stays bounded however dense the reads
+    stand. An empty window answers its frame: the
+    window's span with no points in it."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT extract(epoch from at) AS at, desks, workers, users
+        FROM samples
+        WHERE at > to_timestamp(%s) AND at <= to_timestamp(%s)
+        ORDER BY at, id
+        """,
+        (now - window_seconds, now),
+    )
+    pts = [
+        {
+            "t": float(row["at"]) * 1000.0,
+            "desks": int(row["desks"] or 0),
+            "workers": int(row["workers"] or 0),
+            "users": int(row["users"] or 0),
+        }
+        for row in rows
+    ]
+    if len(pts) > _SERIES_MAX_POINTS:
+        stride = -(-len(pts) // _SERIES_MAX_POINTS)
+        bounded = pts[::stride]
+        if bounded[-1] is not pts[-1]:
+            bounded.append(pts[-1])
+        pts = bounded
+    return {
+        "t0": pts[0]["t"] if pts else (now - window_seconds) * 1000.0,
+        "t1": pts[-1]["t"] if pts else now * 1000.0,
+        "pts": pts,
+    }
+
+
+def read_panel(db, panel: str) -> list[dict]:
+    """One panel, read alone: since Step 6e (GR #2993)
+    a panel IS its standing view, read live at the
+    asking in its standing order. A panel the layer
+    does not hold is a plain-words refusal, never an
+    empty read."""
+    panels = {
+        name.removeprefix("presentation_"): (source, key)
+        for name, source, key in PANELS
+    }
+    entry = panels.get(panel)
+    if entry is None:
+        raise ValueError(
+            f"no panel stands named {panel!r} — the panels are "
+            + ", ".join(PANEL_NAMES)
+        )
+    source, key = entry
+    order = _PANEL_ORDERS.get(panel, key)
+    return _dict_rows(db, f"SELECT * FROM {source} ORDER BY {order}")
 
 
 def read_census(db) -> dict:

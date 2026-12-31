@@ -134,13 +134,10 @@ class DomainMonitorPostgresTests(unittest.TestCase):
     def _member(self):
         import psycopg
 
-        refresh_db = psycopg.connect(self.dsn, autocommit=True)
-        try:
-            domainread.refresh_presentation(
-                refresh_db, ["surface_observations"])
-        finally:
-            refresh_db.close()
-        drawn = domainread.read_state(self.db)
+        # The observations are a view read at the
+        # asking since Step 6e (GR #2993) — the
+        # scoped refresh stood them before it.
+        drawn = domainread.read_page_state(self.db)
         return drawn["state"]["surface_observations"]
 
     # -- the proofs ---------------------------------------

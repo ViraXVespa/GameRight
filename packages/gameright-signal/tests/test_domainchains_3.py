@@ -79,17 +79,14 @@ class DomainChainsPostgres_part3:
         import psycopg
 
         self._stand(self._three_leg_world())
-        refresher = psycopg.connect(self.dsn, autocommit=True)
-        try:
-            record = domainread.refresh_presentation(
-                refresher, ["chains", "chain_legs", "chain_joints"])
-            self.assertEqual(record["deferred"], [])
-        finally:
-            refresher.close()
+        # The chains panel is its view since Step 6e
+        # (GR #2993): no refresh act stands it — the
+        # scoped refresh and its deferral record stood
+        # here until the retirement.
         panel = domainread.read_panel(self.db, "chains")
         self.assertEqual([c["name"] for c in panel],
                          ["the specimen chain"])
-        drawn = domainread.read_state(self.db)
+        drawn = domainread.read_page_state(self.db)
         chains = drawn["state"]["chains"]
         self.assertEqual(len(chains), 1)
         self.assertEqual(chains[0]["state"], "in-course")

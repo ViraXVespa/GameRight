@@ -65,9 +65,8 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
     Reads take their own short-lived connections, each
     carrying the read bound (GR #1642: a statement past
     the bound is cancelled by the store and refused
-    named, never a hung door). The presentation
-    refresher stands on its own connection, in the read
-    layer's own form.
+    named, never a hung door). The wake listener stands
+    on its own connection, in the read layer's own form.
     """
 
     def __init__(self, dsn: str):
@@ -87,11 +86,12 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
         self._write_db = psycopg.connect(
             dsn, application_name="serve-write")
         self._writer = DomainWriter(self._write_db)
-        # The page's wake hub (GR #2687): the refresher's
-        # completed cycles publish their generation here,
-        # and the /wake route's subscribers take the wake
-        # from it — the serve holds the page's push
-        # channel in its own process.
+        # The page's wake hub (GR #2687): the wake
+        # listener publishes the standing generation
+        # here as the layer moves, and the /wake route's
+        # subscribers take the wake from it — the serve
+        # holds the page's push channel in its own
+        # process.
         from .wake_hub import WakeHub
 
         self.wake_hub = WakeHub()
@@ -123,16 +123,15 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
         statement past the bound is a defect to name,
         not a wait to extend.
 
-        The refresher's ear is the one unbounded
-        caller (``bound=False``): its poll is a driver
-        wait, not a statement, and the composition it
-        drives is bounded by its own cycle forms.
+        The wake listener's ear is the one unbounded
+        caller (``bound=False``): its wait is a driver
+        wait, not a statement.
 
         Every connection this seam makes carries the
         serve-read name from its birth (GR #1692):
         the read layer's bound branch reads the
         name off the server's own activity, the
-        refresher's stand renaming its own to
+        listener's stand renaming its own to
         serve-refresh."""
         db = self._psycopg.connect(
             self._dsn, application_name="serve-read")
@@ -152,4 +151,4 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
     # -- reads -------------------------------------------------------
 
 
-    # -- the refresher -------------------------------------------------
+    # -- the wake listener ---------------------------------------------

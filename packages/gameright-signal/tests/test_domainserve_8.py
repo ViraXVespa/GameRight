@@ -70,17 +70,14 @@ def _cancelled() -> Exception:
 
 
 class _CancelledDomain:
-    """The layer whose composition the store cancelled
-    at the bound: its reads raise the cancellation the
-    store surfaces — the composed document's read, and
-    (GR #2776) the page state's read the public leg
-    takes first, with the marks record's read beside
-    it — its health answers the standing. The routes'
-    half of GR #1642's cure — the cancelled composition
-    is refused named, and the door keeps answering."""
-
-    def read_state(self):
-        raise _cancelled()
+    """The layer whose read the store cancelled at
+    the bound: its reads raise the cancellation the
+    store surfaces — the page state's read (GR #2776,
+    and Step 6e's one state read), with the marks
+    record's read beside it — its health answers the
+    standing. The routes' half of GR #1642's cure —
+    the cancelled read is refused named, and the
+    door keeps answering."""
 
     def read_page_state(self):
         raise _cancelled()
@@ -103,8 +100,8 @@ class _CancelledDomain:
 
 
 class CancelledCompositionRouteTests(unittest.TestCase):
-    """GR #1642, the route specimen: a composition the
-    store cancels at the bound answers /state with the
+    """GR #1642, the route specimen: a read the store
+    cancels at the bound answers /state with the
     named 503 — the state named, the reason carried —
     and /health on the same serve answers whole after
     it. The door is never silent."""
@@ -133,7 +130,7 @@ class CancelledCompositionRouteTests(unittest.TestCase):
         self.server.server_close()
         self._tmp.cleanup()
 
-    def test_state_refuses_a_cancelled_composition_named(self):
+    def test_state_refuses_a_cancelled_read_named(self):
         http = _Http(f"http://127.0.0.1:{self.port}")
         status, answer = http.call("GET", "/state")
         self.assertEqual(status, 503)

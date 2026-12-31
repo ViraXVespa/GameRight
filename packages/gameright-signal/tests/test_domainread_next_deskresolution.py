@@ -39,10 +39,6 @@ class DomainReadPostgres_part19:
 
         now = time.time()
         db = self.db
-        # The refresher stands listening before the
-        # writes: a notice reaches only a listener
-        # already standing.
-        refresher = self._refresher()
         # A second desk, its repository, its issue, and
         # its assignment — the seat form's ground.
         dd = db.execute(
@@ -152,9 +148,9 @@ class DomainReadPostgres_part19:
                          (self.desk, "GameRight"))
 
         # The current set's observed branch reads the
-        # prepared observations panel: refresh it on the
-        # writes' notices before reading the set.
-        self._await_refresh(refresher)
+        # observations view live: the set below is
+        # read at the asking, no act between the
+        # writes and the read.
 
         # The current set carries the resolved rows and
         # the observed name under its desk — and no root
@@ -183,10 +179,10 @@ class DomainReadPostgres_part19:
              "bbbbbbbb-2825-0000-0000-000000000002"),
         })
 
-        # The scene — the prepared workers panel, stood
-        # by the same refresh, read through the scene
-        # binding — carries the resolved agent-id
-        # worker and not the orphan.
+        # The scene — the scene binding over the
+        # current set, read live — carries the
+        # resolved agent-id worker and not the
+        # orphan.
         scene = {r[0] for r in db.execute(
             "SELECT name FROM standing_scene_workers"
         ).fetchall()}
