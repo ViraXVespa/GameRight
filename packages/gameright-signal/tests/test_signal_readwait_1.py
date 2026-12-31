@@ -153,17 +153,15 @@ database, in the domain suites' form."""
         self.assertEqual(fields["repo"], "ViraXVespa/DepthDriver")
 
     def test_read_a_panel_bounded_by_limit(self):
-        # A panel is the prepared state: the read
-        # answers the panel as it stands prepared,
-        # so the specimen performs the layer's own
-        # refresh act after seeding — the act the
-        # deployment's serve performs on the wake.
+        # A panel is its standing view, read live at
+        # the asking since Step 6e (GR #2993): the
+        # read answers the panel as it stands after
+        # seeding — no refresh act stands between
+        # the seeding and the read.
         for index in range(3):
             self.db.execute(
                 "INSERT INTO triggers (name) VALUES (%s)",
                 (f"specimen-{index}",))
-        self.db.commit()
-        domainread.refresh_presentation(self.db)
         self.db.commit()
         status, fields, out = self._read(
             panel="triggers", limit=2)

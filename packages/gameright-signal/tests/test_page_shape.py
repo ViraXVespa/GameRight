@@ -290,28 +290,36 @@ class ServedStateTests(unittest.TestCase):
         self.assertEqual(body["presentation"], {"generation": 7})
         self.assertNotIn("wake_entries", body["state"])
 
-    def test_the_token_bearing_read_is_the_full_state(self):
+    def test_the_token_bearing_read_takes_the_one_bindings_answer(self):
+        # Step 6e (GR #2993): one /state answer — the
+        # credential changes what a reader's standing
+        # admits, never the answer's shape. The token
+        # leg takes the same bindings the public leg
+        # takes: the figures as their rows, no wake
+        # member and no resources member in the state,
+        # and the bindings' issue rows carry no body.
         status, body = self._read(self.signed)
         self.assertEqual(status, 200)
         self.assertEqual(body["state"]["issues"][0]["title"], "a standing issue")
-        self.assertEqual(body["state"]["figures"], {"header": 1})
-        self.assertIn("wake_entries", body["state"])
-        self.assertEqual(body["presentation"]["generation"], 7)
+        self.assertEqual(body["state"]["figures"], [
+            {"flag": "header", "hits": 1}])
+        self.assertNotIn("wake_entries", body["state"])
+        self.assertNotIn("resources", body["state"])
+        self.assertNotIn("body", body["state"]["issues"][0])
+        self.assertEqual(body["presentation"], {"generation": 7})
         self.assertIn("series", body)
         self.assertIn("viewers", body)
         self.assertIn("served_at", body)
         self.assertEqual(body["state"]["workers"][0]["kind"], "seat")
-        self.assertEqual(body["presentation"]["keys"], ["issues"])
-        self.assertIn("worktrees", body["state"]["resources"])
-        self.assertEqual(
-            body["state"]["issues"][0]["body"],
-            "the issue text stays behind the token")
 
     def test_not_ready_answers_before_either_shape(self):
         self.domain.document = {"presentation": {"generation": None}, "state": {}}
         status, body = self._read()
         self.assertEqual(status, 503)
-        self.assertIn("does not stand yet", body["error"])
+        self.assertIn(
+            "the layer carries no movement yet"
+            " — nothing stands to read on this layer",
+            body["error"])
         status, body = self._read(self.signed)
         self.assertEqual(status, 503)
         self.assertEqual(self.domain.samples, 0)
@@ -379,13 +387,15 @@ class ServedStateTests(unittest.TestCase):
         self.assertEqual(self.domain.read_page_state_calls, 1)
         self.assertEqual(self.domain.samples, 1)
 
-    def test_a_conditional_read_before_any_composition_is_not_ready(self):
+    def test_a_conditional_read_before_any_movement_is_not_ready(self):
         self.domain.document = {"presentation": {"generation": None}, "state": {}}
         status, headers, raw = self._read_raw(
             {"If-None-Match": 'W/"7"'})
         self.assertEqual(status, 503)
-        self.assertIn("does not stand yet",
-                      json.loads(raw.decode("utf-8"))["error"])
+        self.assertIn(
+            "the layer carries no movement yet"
+            " — nothing stands to read on this layer",
+            json.loads(raw.decode("utf-8"))["error"])
         self.assertEqual(self.domain.read_state_calls, 0)
 
     def test_the_state_answer_travels_gzipped_when_offered(self):
@@ -519,12 +529,21 @@ class StateGenerationRouteTests(unittest.TestCase):
         serve._connect = lambda: db
         return serve
 
-    def test_state_generation_reads_the_latest_refresh_row(self):
-        db = _FakeDb([{"generation": 22247}])
-        self.assertEqual(self._serve(db).state_generation(), 22247)
+    def test_state_generation_reads_the_latest_movement_moment(self):
+        # Since Step 6e (GR #2993) the generation is
+        # the layer's latest movement moment, carried
+        # as its ISO text — no refresh row's counter
+        # stands to read.
+        from datetime import datetime, timezone
+
+        moment = datetime(2026, 12, 31, 12, 0, tzinfo=timezone.utc)
+        db = _FakeDb([{"moment": moment}])
+        self.assertEqual(
+            self._serve(db).state_generation(),
+            "2026-12-31T12:00:00+00:00")
         self.assertTrue(db.closed)
 
-    def test_state_generation_before_any_composition_is_none(self):
+    def test_state_generation_before_any_movement_is_none(self):
         db = _FakeDb([])
         self.assertIsNone(self._serve(db).state_generation())
         self.assertTrue(db.closed)

@@ -40,7 +40,7 @@ class DomainRelayPostgres_part2:
     def test_restart_leaves_the_parked_state_standing(self):
         # The worker parks; every connection it held
         # dies with its process. The record alone is
-        # read back: the flag, the prepared document,
+        # read back: the flag, the standing views,
         # the entry whole — and the re-attach resumes
         # the exchange where it stood.
         entry = self.writer.ask(SEAT, DESK, "the VM went down under me")
@@ -51,7 +51,7 @@ class DomainRelayPostgres_part2:
         self.db = psycopg.connect(self.dsn)
         self.refresh_db = psycopg.connect(self.dsn, autocommit=True)
         self.writer = domainrelay.RelayWriter(self.db)
-        state = self._prepared()
+        state = self._standing()
         worker = next(w for w in state["workers"] if w["name"] == SEAT)
         self.assertTrue(worker["direction_requested"])
         standing = next(
@@ -129,7 +129,7 @@ class DomainRelayPostgres_part2:
             " WHERE conname = 'workers_direction_relay_fk'").fetchone()[0]
         self.assertEqual(fk, 1)
         entry = self.writer.ask(SEAT, DESK, "the shape stands after adoption")
-        state = self._prepared()
+        state = self._standing()
         worker = next(w for w in state["workers"] if w["name"] == SEAT)
         self.assertTrue(worker["direction_requested"])
         self.assertEqual(worker["direction_relay_id"], entry.id)
