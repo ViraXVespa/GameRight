@@ -23,7 +23,9 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.signal import ghaccess, github_live, privacy, sources_live  # noqa: E402
+from gameright.signal import (  # noqa: E402
+    domaininit, ghaccess, github_live, privacy, sources_live,
+)
 from gameright.signal.ghaccess import (  # noqa: E402
     GitHubAccessRefused, read_access, render_access, run_gh,
 )
@@ -143,8 +145,10 @@ class RefusalTests(unittest.TestCase):
 
 
 class DelegationTests(unittest.TestCase):
-    """The four standing runners derive through the one
-    boundary: each module's own default runner is run_gh."""
+    """The standing readers derive through the one
+    boundary: each module's own default runner is run_gh.
+    The closure's two (rebuild Step 6c, GR #2989) stand
+    below the first three."""
 
     def test_the_adapter_poll_source_delegates(self):
         with mock.patch.object(github_live.source, "run_gh", return_value="{}") as fake:
@@ -162,6 +166,42 @@ class DelegationTests(unittest.TestCase):
             self.assertEqual(privacy.derive_marks([REPO]), {REPO: True})
         fake.assert_called_once_with(
             ["gh", "api", f"repos/{REPO}", "--jq", ".private"])
+
+    def test_the_corpus_fetcher_delegates(self):
+        fetcher = domaininit.GhCorpusFetcher()
+        with mock.patch.object(
+                domaininit.fetch, "run_gh",
+                return_value='{"number": 7}') as fake:
+            self.assertEqual(
+                fetcher.fetch_issue(REPO, 7), {"number": 7})
+        fake.assert_called_once_with(
+            ["gh", "api", f"repos/{REPO}/issues/7"])
+
+    def test_the_corpus_fetcher_404_still_reads_absent(self):
+        fetcher = domaininit.GhCorpusFetcher()
+        refusal = subprocess.CalledProcessError(
+            1, ["gh"], stderr="gh: Not Found (HTTP 404)")
+        with mock.patch.object(
+                domaininit.fetch, "run_gh", side_effect=refusal):
+            self.assertIsNone(fetcher.fetch_issue(REPO, 7))
+
+    def test_the_board_hands_parent_read_delegates(self):
+        acts = sources_live.board_acts.GhBoardActs()
+        with mock.patch.object(
+                sources_live.board_acts, "run_gh",
+                return_value='{"number": 3}') as fake:
+            self.assertEqual(acts.parent(REPO, 7), (3,))
+        fake.assert_called_once_with(
+            ["gh", "api", f"repos/{REPO}/issues/7/parent"])
+
+    def test_the_board_hands_parentless_read_still_reads_empty(self):
+        acts = sources_live.board_acts.GhBoardActs()
+        refusal = subprocess.CalledProcessError(
+            1, ["gh"], stderr="gh: No parent issue found (HTTP 404)")
+        with mock.patch.object(
+                sources_live.board_acts, "run_gh",
+                side_effect=refusal):
+            self.assertEqual(acts.parent(REPO, 7), ())
 
 
 class RegistryAndSetupTests(unittest.TestCase):
