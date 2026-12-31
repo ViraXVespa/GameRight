@@ -21,10 +21,11 @@ COUPLED_HEADER = [
     "#",
     "# This tree is a coupled consumer (coupling.toml): every job",
     "# checks the declared partner out beside the tree and installs",
-    "# its toolsets editable from that checkout, so the checks judge",
-    "# with the partner's live main — the same tree a coupled",
-    "# workstation judges with — and no job installs a published",
-    "# copy (issue #806). The version each job reports is the",
+    "# its toolsets from that checkout into its own environment,",
+    "# so the checks judge with the partner's live main as an",
+    "# installed build — the same tree a coupled workstation",
+    "# judges with — and no job installs a published copy",
+    "# (issue #806). The version each job reports is the",
     "# partner's core dist's, which is the coupled tree's version.",
 ]
 

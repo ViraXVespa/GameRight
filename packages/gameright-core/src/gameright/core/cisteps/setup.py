@@ -59,8 +59,10 @@ def _setup_python_step(form: CiForm) -> list[str]:
     tree declares (its coupling declaration's [ci] table, or
     the standing default) and caches pip through
     setup-python, keyed on the tree's coupling tool — the
-    path derivation's input identity, since the coupling is
-    the tool's path set itself.
+    coupling's standing carrier in the tree: the partner
+    checkout does not stand when the Python step runs, and
+    the tool's text is the tree-side identity of the
+    coupling the install below consumes.
     """
     if isinstance(form, CoupledForm):
         return [
@@ -95,36 +97,42 @@ def _partner_checkout_step(form: CoupledForm) -> list[str]:
 
 def _install_step(form: CiForm = None) -> list[str]:
     if isinstance(form, CoupledForm):
-        # The coupled coupling (GR #2924): no install stands —
-        # the tree's own coupling tool prints the partner's
-        # path set from the checkout above, derived there from
-        # the partner tree's own declarations (issue #1004),
-        # and the step puts it on the job's PYTHONPATH through
-        # $GITHUB_ENV, so every later step consumes the coupled
-        # tree as it stands. The step names its partner
-        # (--partner): the checkout path binds to that partner
-        # alone, so the pass speaks only about the tree it
-        # actually tried, never another partner's (issue #1004).
-        # No published copy is installed either: the coupled
-        # tree is the substrate the checks judge with, exactly
-        # as on a coupled workstation. An empty path set fails
-        # the job here — a coupling that cannot name its path
-        # set judges against nothing.
+        # The coupled install (GR #2962, the Author's ruling
+        # on DD #3183's named question, form (a)): the job
+        # installs the coupled checkout into its own
+        # environment — the home form's scratch-copy install,
+        # applied to the partner checkout above. GR #2924's
+        # path step stood here before: it put the checkout's
+        # path set on the job's PYTHONPATH, and the jobs'
+        # bare gameright invocations then minted their
+        # verdicts from a bare source tree, which the
+        # judging-installs gate refuses by doctrine
+        # (judge-unnamed) — and on a clean runner the program
+        # was not on PATH at all. The install is the job's
+        # own environment act, not a consumption requirement:
+        # the workstation's path form (statement 71) stands
+        # untouched, and no path step stands beside the
+        # install — PYTHONPATH would shadow the installed
+        # build, and a verdict could mint from the
+        # uninstalled tree. The copy keeps the install's
+        # build artefacts out of the checkout: the checkout
+        # is the tree the job names as its provenance, not
+        # a tree it litters (the home form's discipline,
+        # issue #502, carried to the partner).
         script = "\n".join(
             [
-                f'paths="$(python3 {COUPLING_TOOL_REL} path '
-                f"--partner-path {form.checkout_path} "
-                f'--partner {form.partner_name})"',
-                'if [ -z "$paths" ]; then',
-                '  echo "The coupled tree\'s path set could not be named; a check that cannot name the tree it judges with must not pass."',
-                "  exit 1",
-                "fi",
-                'echo "PYTHONPATH=$paths${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"',
-                'echo "coupled by path: $paths"',
+                'src="$RUNNER_TEMP/gameright-coupled-checkout"',
+                'mkdir -p "$src"',
+                f'cp -r {form.checkout_path}/packages "$src/"',
+                f"cp {form.checkout_path}/pyproject.toml "
+                f"{form.checkout_path}/README.md "
+                f'{form.checkout_path}/LICENSE "$src/"',
+                "( cd \"$src\" && python3 -m pip install "
+                "./packages/gameright-*/ . )",
             ]
         )
         return [
-            "      - name: Couple gameright by path (coupled tree)",
+            "      - name: Install gameright (coupled checkout)",
             *_run_lines(script),
         ]
     if isinstance(form, HomeForm):

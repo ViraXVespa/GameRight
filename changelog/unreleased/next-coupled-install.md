@@ -1,0 +1,6 @@
+bump: patch
+ship: yes
+kind: changed
+---
+
+The coupled CI form runs its judging legs on an install of the coupled checkout (issue #2962, the Author's ruling: form (a)). Each coupled job in a rendered workflow now carries an install step over the coupled checkout — the HomeForm's scratch-copy install applied to the partner: the checkout's `packages/`, `pyproject.toml`, `README.md` and `LICENSE` are copied under `$RUNNER_TEMP` and installed from the copy — ahead of its judging invocations, so the bare `gameright` program the jobs invoke stands on PATH as an installed distribution and verdicts keep their installed-distribution provenance whole. The path step retires whole from the coupled CI render: inside a rendered coupled job the path set's only consumers were the bare `gameright` invocations the install now serves, and a path step standing beside the install would shadow it (PYTHONPATH precedes the installed packages), letting a verdict mint from the uninstalled tree. The coupled version step restates with it: the version is read from the installed distribution beside the checkout's HEAD, either unnamed still failing the job. The judging-installs gate and its doctrine stand untouched, and the workstation's path form (statement 71) stands as the consumption form outside CI's judging legs. The settlement stands as statement 80 on `design/coupling.md`.

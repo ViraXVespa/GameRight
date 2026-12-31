@@ -11,10 +11,11 @@ A tree's form (issue #806, :mod:`gameright.core.ciform`)
 varies the prefix: the published form installs the latest
 published gameright and reports what resolved; the coupled
 form checks the declared partner out beside the tree and
-installs its toolsets editable from that checkout through
-the tree's own coupling tool, so the job judges with the
-partner's live main, and its version report names the
-partner's core dist. The home form (issue #902) installs
+installs its toolsets from a scratch copy of that checkout
+into the job's environment (GR #2962), so the job judges
+with the partner's live main as an installed build, and
+its version report names the partner's core dist and the
+checkout's head. The home form (issue #902) installs
 the checkout's own build — the harness's own tree judging
 itself — and its version report names the checkout's
 version and head. A guard-gated job's prefix is the same
