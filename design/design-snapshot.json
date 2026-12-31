@@ -5733,6 +5733,39 @@
       "author": "Vira (the Author)",
       "supersedes_id": null,
       "created_at": "2026-12-30T17:29:52.086613-05:00"
+    },
+    {
+      "id": 77,
+      "piece": "design/signal.md",
+      "kind": "declaration",
+      "body": "The Author, 2026-12-30 17:05 CST: \"Oh, I wasn't even worried about Postgres backwards compat. We can just make it 18. I was talking about making all of our standing dbs (SQLite, json files, etc.) part of the unified PostgreSQL database system where it would achieve gains.\" What it settles: (1) the design target is PostgreSQL 18, its setup packaged by GameRight; no PostgreSQL 15/16/17 bridge tier stands — the engine evaluation's compat ladder is struck. (2) Working backwards from the optimum means migrating the house's standing stores (SQLite databases, JSON file populations, hand-rolled document stores) into the unified PostgreSQL system where that achieves gains; the gains test stands in the SQL Design desk's EVAL-engine.md (seven named gains) and the unification programme's P1 classifications apply it per store from the register; a store with no named gain stays in its form, designed not migrated (type stay cases: WhatDwellsBelow player saves, one-way exports and renders).",
+      "standing": "standing",
+      "source": "SQL Design desk, on the Author's ruling 2026-12-30 17:05 CST (SQL Design chat)",
+      "author": "main, for the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T18:09:06.723521-05:00"
+    },
+    {
+      "id": 78,
+      "piece": "design/signal.md",
+      "kind": "note",
+      "body": "Correction, the Author's word (main chat, 2026-12-30 17:10 CST): \"That discussion isn't even resolved, yet.\" Statement 77 records the Author's direction inside a still-open engine discussion, not its settlement: at the ruling the evaluation's candidate set stood incomplete (SQL Server — installed on the laptop, its engine not running — was not in the sweep; the SQL Design desk has since scored it and completed the set in its research file). The direction stands as hers (PostgreSQL 18 packaged by GameRight; the standing stores migrating into the unified system where the gains test pays); the design target firms as settled when the Author closes the discussion.",
+      "standing": "open",
+      "source": "The Author's correction, main chat 2026-12-30 17:10 CST",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T18:10:36.427685-05:00"
+    },
+    {
+      "id": 79,
+      "piece": "design/coupling.md",
+      "kind": "settlement",
+      "body": "The coupling tool's carriage, restated in its settled form: GameRight's tree carries the tool as its source; a coupled repo's copy is generated from that source by the pull's own machinery — setup writes it, advance refreshes it when the source moved — marked generated in its header and never edited in the coupled tree, because the verb must exist in each tree (each tree's hooks run it). A fix lands in GameRight's tree through GameRight's doors and reaches the coupled tree by the pull, as content; a drift read in status names a copy standing behind its source. This supersedes the no-copy statement the re-homing first carried (GR #2922's restatement), which DD #3183's course priced against the tool's root-bound form and the refinement on DD #2112's record.",
+      "standing": "standing",
+      "source": "DepthDriver#2112 comment 8233939762 (the joint decision in its refined form); restated under GameRight#2961",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T19:41:12.900365-05:00"
     }
   ]
 }

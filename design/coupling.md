@@ -12,14 +12,20 @@ live checkouts beside each other, never installed copies; each
 carries a `coupling.toml` declaration, the coupling tool —
 the `tools/coupling.py` entry (`setup` / `advance` / `status`)
 and the `tools/coupling/` pieces behind it, whose one home is
-this repo's tree: a coupled repo carries no copy of it, and
-its hooks and setup invoke the tool from the nested GameRight
-residence the coupling itself stands up (the re-homing
-settled under the Author's decision A, 2026-12-30 — the
-idea kept whole, accretions retired; the joint decision
-stands on DepthDriver #2112's record, the build under
-DD #3183; the byte-for-byte carriage the tool stood under
-since GR #2022 is retired by it) — and guarded
+this repo's tree: a coupled repo's copy of it is generated
+from this source by the pull's own machinery — setup writes
+it, and advance refreshes it when the source moved — marked
+generated in its header and never edited in the coupled
+tree, because the verb must exist in each tree (each tree's
+hooks run it); a fix lands here, through this repo's doors,
+and reaches the coupled tree by the pull, as content, and a
+drift read in `status` names a copy standing behind its
+source (the re-homing settled under the Author's decision A,
+2026-12-30 — the idea kept whole, accretions retired; the
+joint decision stands on DepthDriver #2112's record in its
+refined form, the build under DD #3183; the byte-for-byte
+carriage the tool stood under since GR #2022 is retired
+by it) — and guarded
 `.githooks` shims that fast-forward the partner on every pull and
 branch checkout — a partner that cannot advance is a printed note,
 never a failed pull.
