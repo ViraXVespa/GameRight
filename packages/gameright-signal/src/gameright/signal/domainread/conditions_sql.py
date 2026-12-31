@@ -78,10 +78,31 @@ CONDITION_BRANCHES = _compose(_discover())
 #: stated order; a discovery order that stood any
 #: other arm first left the view's columns
 #: unnamed, and the create refused.)
+#:
+#: The shared derivations stand hoisted at the
+#: composition's head (GR #3004): the three
+#: standing views the branches read between them
+#: stand as materialized passes under their own
+#: names — each CTE's body reads the standing
+#: view, and every branch's reference binds the
+#: pass — so the movements, the current set and
+#: the observations each derive once per read of
+#: the view, not once per branch that reads
+#: them. The per-branch form re-derived all
+#: three inside every arm of the Append, and the
+#: repetition priced the view out of the read
+#: standard (statement 72) though no single
+#: branch stood over it.
 _CONDITIONS_VIEW = (
     "CREATE OR REPLACE VIEW standing_conditions "
     "(condition, \"table\", row_id, key, ground, since)"
     " AS\n"
+    "WITH standing_worker_movements AS MATERIALIZED "
+    "(SELECT * FROM standing_worker_movements),\n"
+    "standing_current_workers AS MATERIALIZED "
+    "(SELECT * FROM standing_current_workers),\n"
+    "standing_surface_observations AS MATERIALIZED "
+    "(SELECT * FROM standing_surface_observations)\n"
     + "\nUNION ALL\n".join(
         branch.sql for branch in CONDITION_BRANCHES))
 

@@ -97,6 +97,8 @@ _HISTORY_TAIL = "24 hours"
 
 
 _WAKE_VIEW_HEAD = """CREATE OR REPLACE VIEW standing_wake_entries AS
+WITH standing_workers AS MATERIALIZED
+    (SELECT * FROM standing_workers)
 SELECT e.id, e.kind, e.subject,
        e.issue_id,
        CASE WHEN i.id IS NOT NULL THEN
@@ -242,6 +244,19 @@ LEFT JOIN workers a ON a.id = e.answered_by""",
         # branches' own record, and a routing
         # change lands as a branch in its kind's
         # module, never as an edit here.
+        #
+        # The branches' desk probes stand on a
+        # once-derived pass (GR #3004): three
+        # branches read a worker's resolved desk
+        # out of standing_workers per row, and the
+        # head's materialized pass under that name
+        # — its body reads the standing view, and
+        # every probe binds the pass — derives the
+        # worker set once per read of this view.
+        # The unshadowed form re-derived the whole
+        # worker derivation inside every probe, and
+        # priced the panel out of the read standard
+        # (statement 72) on probe multiplicity.
         "standing_wake_entries",
         _WAKE_VIEW_HEAD + _WAKE_CASE + _WAKE_VIEW_TAIL,
     ),
