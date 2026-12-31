@@ -217,19 +217,48 @@ class ConditionRouteConsumer(WakeReread):
         result.routed.append(
             (kind, instance["key"], desk, int(row["id"])))
 
+    def _route_instance(self, result, instance):
+        """One instance's route, in its own transaction:
+        its desk derivation reads, its dedupe read and
+        the delivery write it guards together — the
+        atomic unit this consumer's own dedupe design
+        names (one condition instance earns exactly one
+        charge however many wakes re-read it). The
+        dedupe read narrows to the item by construction:
+        it is keyed by the one instance's source_key, so
+        it stands in the item's own form inside the
+        item's transaction (GR #2927)."""
+        self._transact(lambda: self._route(result, instance))
+
     def _act(self, notices, dead):
+        # The grain is the instance (GR #2867, applied
+        # to the seventh consumer by GR #2927): the
+        # standing instances are enumerated under a read
+        # that commits first, and each instance's route
+        # runs in that instance's own transaction — the
+        # form this replaces held the enumeration, every
+        # derivation read, every dedupe read and every
+        # delivery write in one transaction spanning the
+        # pass, so a resting cycle's share locks and
+        # transaction stood against the layer's adoption
+        # for the pass's whole span. No semantics named
+        # the pass-wide snapshot: an instance that clears
+        # between the enumeration and its route is routed
+        # once against standing state, its charge deduped
+        # by key on any later pass, and an instance the
+        # enumeration missed is the next wake's re-read,
+        # this consumer's standing form. The cycle's
+        # result is cycle memory carried in the result
+        # object, not transactional state.
         result = ConditionRouteResult(dead_letters=list(dead))
-
-        def cycle():
-            marks = ", ".join(["%s"] * len(ROUTED_KINDS))
-            instances = self._rows(
-                "SELECT condition, \"table\", row_id, key,"
-                " ground, since FROM standing_conditions"
-                f" WHERE condition IN ({marks})"
-                " ORDER BY condition, row_id",
-                tuple(ROUTED_KINDS))
-            for instance in instances:
-                self._route(result, instance)
-            return result
-
-        return self._transact(cycle)
+        marks = ", ".join(["%s"] * len(ROUTED_KINDS))
+        instances = self._rows(
+            "SELECT condition, \"table\", row_id, key,"
+            " ground, since FROM standing_conditions"
+            f" WHERE condition IN ({marks})"
+            " ORDER BY condition, row_id",
+            tuple(ROUTED_KINDS))
+        self.db.commit()
+        for instance in instances:
+            self._route_instance(result, instance)
+        return result
