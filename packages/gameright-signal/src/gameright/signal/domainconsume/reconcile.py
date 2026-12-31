@@ -67,8 +67,8 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
     correction's ground — so no desk hand and no seat
     act stands in the finish path. And the pass fires
     the standing conditions the read layer derives
-    (heavy-job-overrun, census-disagreement,
-    quiet-seat-residue, stale-course) to main through
+    (heavy-job-overrun, quiet-seat-residue,
+    stale-course) to main through
     the wake fabric: one wake row per standing
     instance, keyed by the condition, its subject, and
     the moment the ground dates from, so a condition

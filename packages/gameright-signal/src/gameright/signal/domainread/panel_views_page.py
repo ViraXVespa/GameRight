@@ -39,7 +39,7 @@ SELECT w.id, w.name, w.kind, w.standing, w.parent_id,
        w.desk_name, w.current_item, w.last_movement,
        w.stale, w.stale_since, w.quiet_kind,
        w.quiet_object, w.door
-FROM presentation_workers w
+FROM standing_current_workers w
 WHERE w.standing = 'open'
   AND (w.stale IS NOT TRUE OR w.kind = 'desk')
   AND w.id IS NOT NULL
@@ -77,7 +77,7 @@ SELECT i.id, i.repo_owner, i.repo_name, i.number,
        i.title, i.state, i.milestone, i.is_claimed,
        i.claimed_by, i.claimed_by_name,
        i.claimed_by_desk_name, i.claimed_at
-FROM presentation_issues i
+FROM standing_issues i
 WHERE i.state = 'open' OR i.is_claimed""",
     ),
     (
@@ -90,7 +90,7 @@ WHERE i.state = 'open' OR i.is_claimed""",
         """CREATE OR REPLACE VIEW standing_board_pull_requests AS
 SELECT p.repo_owner, p.repo_name, p.number,
        p.title, p.state
-FROM presentation_pull_requests p
+FROM standing_pull_requests p
 WHERE p.state = 'open'""",
     ),
     (
@@ -102,7 +102,7 @@ WHERE p.state = 'open'""",
         """CREATE OR REPLACE VIEW standing_open_flag_stops AS
 SELECT f.id, f.worker_id, f.worker_name, f.species,
        f.act, f.tree, f.stopped_at, f.open
-FROM presentation_flag_stops f
+FROM standing_flag_stops f
 WHERE f.open""",
     ),
     (
@@ -115,7 +115,7 @@ WHERE f.open""",
         """CREATE OR REPLACE VIEW standing_queue_lanes AS
 SELECT q.id, q.queue, q.state, q.worker_name,
        q.kind, q.started_at, q.issue_number
-FROM presentation_resource_entries q
+FROM standing_resource_entries q
 WHERE q.state IN ('started', 'queued')""",
     ),
     (
@@ -129,7 +129,7 @@ WHERE q.state IN ('started', 'queued')""",
         """CREATE OR REPLACE VIEW standing_work_window AS
 SELECT repo_owner, repo_name, number, title,
        worker_name, desk, door, finished_at, outcome
-FROM presentation_work_records
+FROM standing_work_records
 ORDER BY finished_at DESC, id DESC
 LIMIT 100""",
     ),
@@ -146,7 +146,7 @@ LIMIT 100""",
         """CREATE OR REPLACE VIEW standing_condition_kinds AS
 SELECT condition, count(*)::integer AS standing,
        min(since) AS oldest, max(since) AS newest
-FROM presentation_conditions
+FROM standing_conditions
 GROUP BY condition""",
     ),
     (
@@ -168,7 +168,7 @@ FROM (
                PARTITION BY c.condition
                ORDER BY c.since DESC, c.row_id DESC
            ) AS place
-    FROM presentation_conditions c
+    FROM standing_conditions c
 ) ranked
 WHERE place <= 10""",
     ),
@@ -181,7 +181,7 @@ WHERE place <= 10""",
         "standing_correction_kinds",
         """CREATE OR REPLACE VIEW standing_correction_kinds AS
 SELECT kind, count(*)::integer AS standing
-FROM presentation_corrections
+FROM standing_corrections
 GROUP BY kind""",
     ),
     (
@@ -313,7 +313,7 @@ LIMIT 60""",
         "standing_corrections_window",
         """CREATE OR REPLACE VIEW standing_corrections_window AS
 SELECT kind, ground, corrected_at
-FROM presentation_corrections
+FROM standing_corrections
 ORDER BY corrected_at DESC, id DESC
 LIMIT 5""",
     ),

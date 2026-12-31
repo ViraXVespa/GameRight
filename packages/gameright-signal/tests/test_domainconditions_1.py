@@ -148,10 +148,10 @@ class StandingConditionsPostgresTests(unittest.TestCase, StandingConditionsPostg
         )
         self.db.commit()
         # GR #2617: the quiet ground stands on the
-        # prepared workers panel — the refresh stands
-        # the generation the pass pictures, as the
-        # serve's cycle stands it before the pass.
-        domainread.refresh_presentation(self.db)
+        # The pass pictures the standings as they
+        # stand at the asking — the workers are a view
+        # read live since Step 6e (GR #2993), where the
+        # prepared panel's refresh stood before it.
         result = self._pass()
         self.assertEqual(result.fired, ["gr-seat-quiet"])
         again = self._pass()

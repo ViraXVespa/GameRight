@@ -88,14 +88,14 @@ def _build_predicate(ctx, db):
         }[panel]
 
         def judge(db):
-            # The wait judges the panel's live source
-            # view, not the prepared panel itself: the
-            # presentation is a materialized refresh,
-            # standing as of its last refresh, so a
-            # wait judged on it could only be woken by
-            # a refresh — the standing state the panel
-            # prepares from is the wait's ground, and
-            # it is live at every read.
+            # The wait judges the panel's view — since
+            # Step 6e (GR #2993) the panel IS its view,
+            # live at every read: no prepared form stands
+            # between the wait and the layer. (Before the
+            # retirement the presentation was a
+            # materialized refresh, and the wait judged
+            # the source view so a refresh could not be
+            # the only thing that woke it.)
             rows = _dict_rows(db, f"SELECT * FROM {source}")
             for row in rows:
                 if str(row.get(key_column)) == str(key):

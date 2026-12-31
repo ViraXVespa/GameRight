@@ -7,13 +7,13 @@ class DomainReadPostgres_part8:
     # -- the observed current set (GR #2177) -------------
     #
     # The current set's observation member stands on
-    # the prepared observations panel (GR #2551, the
-    # workers leg): an observation written to the base
-    # table stands outside the set's picture until a
-    # refresh prepares it. Each specimen below drives
-    # its observations through that refresh — the
-    # refresher the kit carries — before it reads, and
-    # judges the pictured set (GR #2623).
+    # the observations view itself (GR #2551's workers
+    # leg, in Step 6e's form): an observation written
+    # to the base table stands in the set's picture at
+    # the asking, no refresh between the write and
+    # the read. Each specimen below writes its
+    # observations and judges the pictured set as it
+    # reads it (GR #2623).
 
     def _observe(self, worker, kind, minutes_ago, summary="",
                  label="", desk="", issue_ref=""):
@@ -41,7 +41,6 @@ class DomainReadPostgres_part8:
         # stands in the current set from its observed
         # start alone — no workers row names it anywhere.
         agent = "2177aaaa-0000-4000-8000-000000000001"
-        refresher = self._refresher()
         self._observe(agent, "started", 30, desk="GameRight",
                       label="GameRight #2177 — the worker view",
                       issue_ref="GameRight#2177")
@@ -51,10 +50,6 @@ class DomainReadPostgres_part8:
         self.assertIsNone(self.db.execute(
             "SELECT id FROM workers WHERE name = %s",
             (agent,)).fetchone())
-        # The refresh prepares the observations'
-        # generation; the reads below judge the
-        # pictured set.
-        self._await_refresh(refresher)
         row = self._current_row(agent)
         self.assertIsNotNone(row)
         (row_id, _name, _kind, standing, current_item,
@@ -71,18 +66,25 @@ class DomainReadPostgres_part8:
         self.assertEqual(current_act,
                          "muse.exec: reading the read layer")
 
-        # The page's own read, on the same generation:
-        # the composed document and the prepared panel
-        # carry the seat alike.
-        drawn = domainread.read_state(self.db)
-        by_name = {w["name"]: w
-                   for w in drawn["state"]["workers"]}
+        # The reads at the asking: the workers panel
+        # carries the seat with its observation facts;
+        # the page's scene member does not carry it —
+        # the scene binds the reported rows, and the
+        # observed seat stands on no reported row —
+        # while the fixture seat stands in the scene
+        # as it stands in the panel.
+        panel = domainread.read_panel(self.db, "workers")
+        by_name = {w["name"]: w for w in panel}
         self.assertIn(agent, by_name)
         self.assertTrue(by_name[agent]["observed"])
         self.assertEqual(by_name[agent]["surface_state"],
                          "standing")
-        panel = domainread.read_panel(self.db, "workers")
-        self.assertIn(agent, {w["name"] for w in panel})
+        self.assertEqual(by_name[agent]["current_act"],
+                         "muse.exec: reading the read layer")
+        drawn = domainread.read_page_state(self.db)
+        scene = {w["name"] for w in drawn["state"]["workers"]}
+        self.assertNotIn(agent, scene)
+        self.assertIn("gr-1767-read-seat", scene)
 
     def test_movements_without_a_lifecycle_row_stand_observed(self):
         # A worker the feed states only in motion — no
@@ -97,13 +99,11 @@ class DomainReadPostgres_part8:
         # named derivation defect, until a record
         # assigns it a desk.
         agent = "2177aaaa-0000-4000-8000-000000000002"
-        refresher = self._refresher()
         self._observe(agent, "activity", 20,
                       summary="muse.exec: an earlier act")
         self._observe(agent, "activity", 2,
                       summary="muse.read: the newest act")
         self.db.commit()
-        self._await_refresh(refresher)
         observed = self.db.execute(
             "SELECT state, current_act, issue_ref"
             " FROM standing_surface_observations"
@@ -125,13 +125,11 @@ class DomainReadPostgres_part8:
         # row — the join is by name, and the seat stands
         # once, its own fields (its id, its parent, its
         # desk) whole.
-        refresher = self._refresher()
         self._observe("gr-1767-read-seat", "started", 40,
                       desk="GameRight")
         self._observe("gr-1767-read-seat", "screen", 3,
                       summary="muse.exec: the seat at work")
         self.db.commit()
-        self._await_refresh(refresher)
         rows = self.db.execute(
             "SELECT id, parent_id, desk_name, observed,"
             " surface_state, current_act"
@@ -153,17 +151,15 @@ class DomainReadPostgres_part8:
         # whose newest lifecycle row is a finish stands
         # nowhere in the current set.
         agent = "2177aaaa-0000-4000-8000-000000000003"
-        refresher = self._refresher()
         self._observe(agent, "started", 90, desk="GameRight")
         self._observe(agent, "activity", 80,
                       summary="muse.exec: its last act")
         self._observe(agent, "finished", 70)
         self.db.commit()
-        # The refresh prepares the finish's generation,
-        # so the absence below judges the pictured set:
-        # the derivation reads the finish as the seat's
-        # lifecycle state, and the set excludes it.
-        self._await_refresh(refresher)
+        # The absence below judges the pictured set as
+        # it reads live: the derivation reads the
+        # finish as the seat's lifecycle state, and
+        # the set excludes it.
         self.assertIsNone(self._current_row(agent))
 
     def test_a_finished_row_with_an_unfinished_observation(self):
@@ -172,7 +168,6 @@ class DomainReadPostgres_part8:
         # observation stands unfinished surfaces on the
         # observed branch — the row's finish is the
         # reported path's claim.
-        refresher = self._refresher()
         worker = self._seat_worker("gr-2177-returned-seat")
         self.db.execute(
             "UPDATE workers SET standing = 'finished'"
@@ -182,7 +177,6 @@ class DomainReadPostgres_part8:
         self._observe("gr-2177-returned-seat", "activity", 1,
                       summary="muse.exec: writing again")
         self.db.commit()
-        self._await_refresh(refresher)
         row = self._current_row("gr-2177-returned-seat")
         self.assertIsNotNone(row)
         self.assertIsNone(row[0])  # the observed branch's row

@@ -95,17 +95,17 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
         view_scope, privacy_marks=marks)
     server = ThreadingHTTPServer((host, port), handler)
     stop = threading.Event()
-    # The refresher stands alone (GR #2776): no
-    # composer rides it — the page's read binds the
-    # layer's views at read time, and the refresher's
-    # own marks watch (GR #2580) marks a refresh
-    # where the layer's marks record moves, so the
-    # generation the pages hold advances under them.
-    # The MarksFile above stands for the
-    # credentialed read's pass — this serve's own
-    # answers; the public read censors under the
+    # The wake listener stands alone (GR #2776's
+    # channel, Step 6e's form): no composer rides it —
+    # every read binds the layer's views at read time,
+    # and the listener's marks watch (GR #2580)
+    # republishes the standing generation where the
+    # layer's marks record moves, so the pages re-read
+    # under the new record. The MarksFile above stands
+    # for the credentialed read's pass — this serve's
+    # own answers; the public read censors under the
     # layer's record, read at the read.
-    domain.start_refresher(stop)
+    domain.start_wake_listener(stop)
     # The standing sampler (GR #2010): the series'
     # writer on its own cadence, beside the refresher —
     # the viewer count is the handler's standing window,

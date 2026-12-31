@@ -4,12 +4,12 @@ from .conditions_declare import CORRECTED, FIRED, PICTURED, Branch
 
 # The composed state's own standings (GR #2356
 # moves them here from conditions_sql's own
-# chunks, per kind): the census against its last
-# refresh, the quiet seat standing past its bound
+# chunks, per kind): the quiet seat standing past
+# its bound
 # with no ground on its row, the seat whose end
 # stands observed while its row stands open, and
 # the wake standing undisposed past its hour. The
-# census and the quiet seat fire to main through
+# quiet seat fires to main through
 # the reconciler's pass; the unclosed end carries
 # the corrected posture (the pass's fifth
 # correction closes the row); the undisposed wake
@@ -23,57 +23,21 @@ from .conditions_declare import CORRECTED, FIRED, PICTURED, Branch
 # and its cure is derivation work of that card's
 # kind, taken by a reader.
 #
-# The quiet seat's arm reads the prepared panels
-# (GR #2617): the movements panel for the seat's
-# last movement and staleness, the workers panel
-# for its quiet ground — the arm pictures only
-# open workers, and every open worker stands in
-# the current set with its ground on the
-# prepared row.
-_CENSUS_DISAGREEMENT_BRANCH = """SELECT 'census-disagreement', 'presentation_state',
-       COALESCE((SELECT max(generation)
-                 FROM presentation_refreshes), 0),
-       'presentation',
-       'the domain last moved at '
-       || (SELECT max(t) FROM (
-               SELECT max(lower(sys_period)) AS t FROM workers
-               UNION ALL
-               SELECT max(lower(sys_period)) FROM issues
-               UNION ALL
-               SELECT max(lower(sys_period))
-                   FROM pull_requests
-               UNION ALL
-               SELECT max(GREATEST(started_at,
-                   COALESCE(finished_at, started_at)))
-                   FROM work_records) m)::text
-       || '; the composition last refreshed at '
-       || COALESCE((SELECT max(refreshed_at)
-                    FROM presentation_refreshes)::text,
-                   'never')
-       || ' — the composed census stands unrefreshed'
-       || ' past its bound behind the domain''s movement',
-       (SELECT max(t) FROM (
-           SELECT max(lower(sys_period)) AS t FROM workers
-           UNION ALL
-           SELECT max(lower(sys_period)) FROM issues
-           UNION ALL
-           SELECT max(lower(sys_period)) FROM pull_requests
-           UNION ALL
-           SELECT max(GREATEST(started_at, COALESCE(finished_at, started_at))) FROM work_records) m)
-FROM (SELECT 1 AS one) anchor
-WHERE (SELECT max(t) FROM (
-           SELECT max(lower(sys_period)) AS t FROM workers
-           UNION ALL
-           SELECT max(lower(sys_period)) FROM issues
-           UNION ALL
-           SELECT max(lower(sys_period)) FROM pull_requests
-           UNION ALL
-           SELECT max(GREATEST(started_at, COALESCE(finished_at, started_at))) FROM work_records) m)
-      > COALESCE((SELECT max(refreshed_at)
-                  FROM presentation_refreshes),
-                 '-infinity'::timestamptz)
-        + interval '300 seconds'"""
-
+# The quiet seat's arm reads the standing views
+# (GR #2617; the prepared panels it read retired
+# in Step 6e, GR #2993): the movements view for
+# the seat's last movement and staleness, the
+# current set for its quiet ground — the arm
+# pictures only open workers, and every open
+# worker stands in the current set with its
+# ground on the row.
+#
+# The census-disagreement branch stood here until
+# Step 6e: it fired when the composed census stood
+# unrefreshed past its bound behind the domain's
+# movement. With the composition retired there is
+# no composed census to disagree — the condition
+# retired with its subject.
 
 _QUIET_SEAT_RESIDUE_BRANCH = """SELECT 'quiet-seat-residue', 'workers', w.id, w.name,
        'the seat ' || w.name || ' stands open, quiet since '
@@ -84,8 +48,8 @@ _QUIET_SEAT_RESIDUE_BRANCH = """SELECT 'quiet-seat-residue', 'workers', w.id, w.
        || ' family''s quiet bound',
        mv.last_movement
 FROM workers w
-JOIN presentation_worker_movements mv ON mv.worker_id = w.id
-JOIN presentation_workers sw ON sw.id = w.id
+JOIN standing_worker_movements mv ON mv.worker_id = w.id
+JOIN standing_current_workers sw ON sw.id = w.id
 WHERE w.standing = 'open' AND mv.stale
   AND (sw.quiet_kind IS NULL OR sw.quiet_kind = 'local-course')"""
 
@@ -170,7 +134,7 @@ _WORKER_DESK_UNRESOLVED_BRANCH = """SELECT 'worker-desk-unresolved', 'workers', 
        lower(w.sys_period)
 FROM workers w
 WHERE w.standing <> 'finished'
-  AND NOT EXISTS (SELECT 1 FROM presentation_workers pw
+  AND NOT EXISTS (SELECT 1 FROM standing_current_workers pw
                   WHERE pw.id = w.id)
 UNION ALL
 SELECT 'worker-desk-unresolved', 'surface_observations',
@@ -216,8 +180,6 @@ WHERE so.state <> 'finished'
 #: them, and the reconciler's firing and
 #: escalation sets compose from them.
 BRANCHES = (
-    Branch("census-disagreement",
-           _CENSUS_DISAGREEMENT_BRANCH, FIRED),
     Branch("quiet-seat-residue", _QUIET_SEAT_RESIDUE_BRANCH,
            FIRED),
     Branch("unclosed-end", _UNCLOSED_END_BRANCH, CORRECTED),

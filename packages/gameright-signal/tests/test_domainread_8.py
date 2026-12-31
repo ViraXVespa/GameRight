@@ -156,9 +156,23 @@ class DomainReadPostgres_part7:
                 " WHERE schemaname = 'public'"
             ).fetchall()
         }
-        self.assertIn("presentation_figures", matviews)
-        self.assertIn("presentation_work_records", matviews)
-        self.assertIn("presentation_state", matviews)
+        # Step 6e (GR #2993): no prepared panel stands
+        # — the presentation names stand nowhere among
+        # the materialized views, and the derivations
+        # they prepared stand as plain views, read live.
+        for name in ("presentation_figures",
+                     "presentation_work_records",
+                     "presentation_state"):
+            self.assertNotIn(name, matviews)
+        views = {
+            row[0]
+            for row in self.db.execute(
+                "SELECT viewname FROM pg_views"
+                " WHERE schemaname = 'public'"
+            ).fetchall()
+        }
+        self.assertIn("standing_figures", views)
+        self.assertIn("standing_work_records", views)
 
 
 if __name__ == "__main__":

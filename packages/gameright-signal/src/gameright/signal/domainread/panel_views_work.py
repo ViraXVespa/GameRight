@@ -341,7 +341,7 @@ WHERE NOT EXISTS (
         # The observation member stands on the
         # prepared observations panel (GR #2551, the
         # workers leg): both branches join
-        # presentation_surface_observations, never
+        # standing_surface_observations, never
         # the observations view, so the Monitor's
         # derivation — the lateral probes per
         # observed worker over the observations
@@ -386,7 +386,7 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        so.current_act_at AS current_act_at,
        w.alive, w.last_seen, w.door
 FROM standing_workers w
-LEFT JOIN presentation_surface_observations so
+LEFT JOIN standing_surface_observations so
   ON so.worker = w.name
 WHERE w.standing <> 'finished'
   AND w.desk_id IS NOT NULL
@@ -398,7 +398,7 @@ SELECT NULL, so.worker, '', 'open',
        so.last_movement_at, NULL, NULL,
        true, so.state, so.current_act, so.current_act_at,
        NULL, NULL, NULL
-FROM presentation_surface_observations so
+FROM standing_surface_observations so
 JOIN desks d
   ON d.name = CASE so.desk
      WHEN 'DepthDriver HQ' THEN 'DepthDriver'
@@ -450,7 +450,7 @@ WITH standing_at AS (
     SELECT w.id AS worker_id, w.desk_id, w.desk_name,
            w.door, w.name AS worker_name,
            (w.direction_relay_id IS NOT NULL) AS parked
-    FROM presentation_workers w
+    FROM standing_current_workers w
     WHERE w.door IS NOT NULL AND w.door <> ''
 ),
 open_jobs AS (

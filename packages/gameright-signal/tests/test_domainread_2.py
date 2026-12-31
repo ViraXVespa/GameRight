@@ -29,11 +29,12 @@ from domainreadfixtures import DomainReadFixtures
 
 class DomainReadPostgresTests(unittest.TestCase, DomainReadPostgres_part2, DomainReadPostgres_part3, DomainReadPostgres_part4, DomainReadPostgres_part5, DomainReadPostgres_part6, DomainReadPostgres_part7, DomainReadPostgres_part8, DomainReadPostgres_part9, DomainReadPostgres_part10, DomainReadPostgres_part11, DomainReadPostgres_part12, DomainReadPostgres_part13, DomainReadPostgres_part14, DomainReadPostgres_part15, DomainReadPostgres_part16, DomainReadPostgres_part17, DomainReadPostgres_part18, DomainReadPostgres_part19, DomainReadPostgres_part20, DomainReadFixtures):
     """The read layer over a real Postgres server: the
-    composition, the refresh, and the serve's reads,
-    proved on a scratch database the run creates. The
-    class stands only where ``GAMERIGHT_TEST_POSTGRES_DSN``
-    names a reachable server; elsewhere it skips with
-    the reason named, in the standing form."""
+    standing views, the live reads over them, and the
+    serve's reads, proved on a scratch database the
+    run creates. The class stands only where
+    ``GAMERIGHT_TEST_POSTGRES_DSN`` names a reachable
+    server; elsewhere it skips with the reason named,
+    in the standing form."""
 
     @classmethod
     def setUpClass(cls):
@@ -90,7 +91,7 @@ class DomainReadPostgresTests(unittest.TestCase, DomainReadPostgres_part2, Domai
     # -- standing fixtures -------------------------------
 
 
-    # -- the composition ---------------------------------
+    # -- the series --------------------------------------
 
     def test_read_series_answers_the_samples_window(self):
         # The sibling series read (GR #1818, the truth
@@ -118,27 +119,6 @@ class DomainReadPostgresTests(unittest.TestCase, DomainReadPostgres_part2, Domai
 
 
     # -- the noticing (GR #1822) --------------------------
-
-
-    # -- the prepared state and its refresh ---------------
-
-    def _refresher(self):
-        import psycopg
-
-        conn = psycopg.connect(self.dsn)
-        refresher = domainread.PresentationRefresher(conn)
-        refresher.listen()
-        self.addCleanup(conn.close)
-        return refresher
-
-    def _await_refresh(self, refresher):
-        record = None
-        for _ in range(50):
-            refresher.poll(timeout=0.2)
-            record = refresher.refresh_pending()
-            if record is not None:
-                return record
-        self.fail("no notification refreshed the prepared state")
 
 
     # -- the work records panel ---------------------------

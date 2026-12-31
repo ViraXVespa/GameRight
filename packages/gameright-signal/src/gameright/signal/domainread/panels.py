@@ -13,101 +13,6 @@ from .panel_views_lane import _PANEL_VIEW_PART_7
 _PANEL_VIEWS: tuple[tuple[str, str], ...] = _PANEL_VIEW_PART_0 + _PANEL_VIEW_PART_1 + _PANEL_VIEW_PART_2 + _PANEL_VIEW_PART_3 + _PANEL_VIEW_PART_4 + _PANEL_VIEW_PART_5 + _PANEL_VIEW_PART_6 + _PANEL_VIEW_PART_7
 
 
-#: The one-read composition: the whole standing state
-#: as one jsonb document, in one SELECT — the form the
-#: Author directed in December, restored. The view
-#: always stands exactly one row; its ``panel`` column
-#: is the row's own key, the column the prepared
-#: state's unique index stands on.
-#:
-#: The composition stands on the prepared panels
-#: (GR #2551): each member aggregates its panel's
-#: stored rows, never the panel's source view, so a
-#: refresh of the composed state pays the document
-#: build alone — the derivations stand in the panels,
-#: computed once in the cycle that prepared them, and
-#: the document is that cycle's generation whole,
-#: every member at the one generation the refresh's
-#: record names. The form this replaces composed
-#: from the standing views themselves, and the state
-#: panel's refresh re-derived every view in the
-#: layer — the conditions derivation among them — a
-#: second time in the same cycle: 6,432 ms of the
-#: cycle's 13.1 s in GR #2420's closing census, for a
-#: document the panels already held.
-STANDING_STATE_VIEW = """CREATE OR REPLACE VIEW standing_state AS
-SELECT 'state'::text AS panel,
-    jsonb_build_object(
-        'workers', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_workers v), '[]'::jsonb),
-        'issues', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_issues v), '[]'::jsonb),
-        'groupings', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_groupings v), '[]'::jsonb),
-        'chains', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_chains v), '[]'::jsonb),
-        'doors', COALESCE((
-            SELECT jsonb_agg(row_to_json(v)
-                             ORDER BY v.door, v.desk_name)
-            FROM presentation_doors v), '[]'::jsonb),
-        'pull_requests', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_pull_requests v), '[]'::jsonb),
-        'triggers', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_triggers v), '[]'::jsonb),
-        'flag_stops', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_flag_stops v), '[]'::jsonb),
-        'work_records', COALESCE((
-            SELECT jsonb_agg(row_to_json(v)
-                             ORDER BY v.finished_at DESC, v.id DESC)
-            FROM presentation_work_records v), '[]'::jsonb),
-        'resources', jsonb_build_object(
-            'queue', COALESCE((
-                SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-                FROM presentation_resource_entries v), '[]'::jsonb),
-            'worktrees', COALESCE((
-                SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-                FROM presentation_worktree_entries v), '[]'::jsonb)),
-        'figures', COALESCE((
-            SELECT jsonb_object_agg(v.flag, v.hits)
-            FROM presentation_figures v), '{}'::jsonb),
-        'relations', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_relations v), '[]'::jsonb),
-        'conditions', COALESCE((
-            SELECT jsonb_agg(row_to_json(v)
-                             ORDER BY v.condition, v."table", v.row_id)
-            FROM presentation_conditions v), '[]'::jsonb),
-        'corrections', COALESCE((
-            SELECT jsonb_agg(row_to_json(v)
-                             ORDER BY v.corrected_at DESC, v.id DESC)
-            FROM presentation_corrections v), '[]'::jsonb),
-        'relay_entries', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_relay_entries v), '[]'::jsonb),
-        'wake_entries', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.id)
-            FROM presentation_wake_entries v), '[]'::jsonb),
-        'surface_observations', COALESCE((
-            SELECT jsonb_agg(row_to_json(v) ORDER BY v.worker)
-            FROM presentation_surface_observations v), '[]'::jsonb)
-    ) AS state"""
-
-
-_REFRESH_TABLE = """CREATE TABLE IF NOT EXISTS presentation_refreshes (
-    generation BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    refreshed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
-    keys TEXT[] NOT NULL DEFAULT '{}',
-    form TEXT NOT NULL DEFAULT ''
-)"""
-
-
 #: The retired public document's table (GR #2420,
 #: slice 3; retired by GR #2776): the maintained
 #: projection the refresh composed in Python. Under
@@ -187,7 +92,7 @@ PANELS: tuple[tuple[str, str, str], ...] = (
         ("standing_relay_entries", "id"),
         ("standing_wake_entries", "id"),
     )
-) + (("presentation_state", "standing_state", "panel"),)
+)
 
 
 #: Panel names a surface asks for, in standing order.
@@ -207,69 +112,6 @@ _PANEL_ORDERS: dict[str, str] = {
 }
 
 
-def _matview(name: str, source: str, key: str) -> str:
-    return (
-        f"CREATE MATERIALIZED VIEW IF NOT EXISTS {name} "
-        f"AS SELECT * FROM {source} WITH DATA;\n"
-        f"CREATE UNIQUE INDEX IF NOT EXISTS {name}_key "
-        f"ON {name} ({key})"
-    )
-
-
-#: Prepared panels whose source view's shape a build
-#: has changed since the panel first stood (GR #1821):
-#: the workers panel gains the relay flag's columns,
-#: appended at its view's end as a standing view's
-#: replacement requires, and the composed document
-#: gains the relay member. GR #1843 changes two more:
-#: the workers panel's source becomes the current-set
-#: view, and the issues view gains the holder's desk
-#: column at its end, so the issues panel re-states
-#: with it. GR #2184 changes one more: the wake
-#: entries view gains the derived consumer column at
-#: its end, so the wake entries panel re-states with
-#: it. A materialized view stands as first built
-#: — it has no OR REPLACE form, and a refresh
-#: recomputes its own stored query — so a build that
-#: changes a panel view's shape re-states that
-#: panel's prepared form in the same act, by name:
-#: in the read layer's acts the drop and the create
-#: stand together in the panel's own act, so the
-#: panel is never absent to a reader while it
-#: rebuilds. On a fresh database the drops are
-#: no-ops; on a standing one they are the shape
-#: change's whole adoption act, and the refresh that
-#: follows any write rebuilds the data the drop let
-#: go.
-_RESTATE_PANELS: tuple[str, ...] = (
-    "presentation_workers",
-    "presentation_issues",
-    "presentation_wake_entries",
-    "presentation_state",
-)
-
-
-def _panel_act(name: str, source: str, key: str) -> tuple[str, ...]:
-    """One prepared panel's act: the panel's build,
-    with its restate drop standing beside it where
-    the panel is one a build has reshaped
-    (:data:`_RESTATE_PANELS`). The drop carries the
-    cascade (GR #2551): the one-read composition
-    stands on the panels, so a panel's drop takes
-    the composition and its prepared panel down with
-    it — both stand later in the acts' order than
-    every panel, and the diff rebuilds each it finds
-    absent, so the layer reads whole again at the
-    apply's close, as the struck-view form proved
-    (GR #2258)."""
-    if name in _RESTATE_PANELS:
-        return (
-            f"DROP MATERIALIZED VIEW IF EXISTS {name} CASCADE",
-            _matview(name, source, key),
-        )
-    return (_matview(name, source, key),)
-
-
 #: The views that stand on a prepared panel, in
 #: two tiers (GR #2551, the workers leg; GR
 #: #2617): the current set reads the prepared
@@ -287,16 +129,6 @@ _PANEL_STANDING_VIEWS: tuple[str, ...] = (
 _PANEL_STANDING_VIEWS_ON_PREPARED: tuple[str, ...] = (
     "standing_doors",
     "standing_conditions",
-)
-
-
-#: The panels whose builds read a view of the
-#: second tier: their acts stand after those
-#: views' acts — behind the panels the views
-#: themselves stand on, one tier further down.
-_PANELS_BEHIND_STANDING_VIEWS: tuple[str, ...] = (
-    "presentation_doors",
-    "presentation_conditions",
 )
 
 
@@ -370,7 +202,7 @@ _PAGE_BINDING_VIEWS: tuple[str, ...] = (
 READ_ACTS: tuple[tuple[str, ...], ...] = (
     ((_NOTIFY_FUNCTION,),)
     + tuple((_notify_trigger(table),) for table in NOTIFIED_TABLES)
-    + ((_REFRESH_TABLE, _DROP_PUBLIC_STATE_TABLE, _MARKS_TABLE),)
+    + ((_DROP_PUBLIC_STATE_TABLE, _MARKS_TABLE),)
     + tuple(
         (sql,)
         for name, sql in _PANEL_VIEWS
@@ -379,23 +211,9 @@ READ_ACTS: tuple[tuple[str, ...], ...] = (
         and name not in _PAGE_BINDING_VIEWS
     )
     + tuple(
-        _panel_act(name, source, key)
-        for name, source, key in PANELS
-        if name == "presentation_surface_observations"
-    )
-    + tuple(
         (sql,)
         for name, sql in _PANEL_VIEWS
         if name in _PANEL_STANDING_VIEWS
-    )
-    + tuple(
-        _panel_act(name, source, key)
-        for name, source, key in PANELS
-        if name not in (
-            "presentation_state",
-            "presentation_surface_observations",
-        )
-        and name not in _PANELS_BEHIND_STANDING_VIEWS
     )
     + tuple(
         (sql,)
@@ -403,20 +221,9 @@ READ_ACTS: tuple[tuple[str, ...], ...] = (
         if name in _PANEL_STANDING_VIEWS_ON_PREPARED
     )
     + tuple(
-        _panel_act(name, source, key)
-        for name, source, key in PANELS
-        if name in _PANELS_BEHIND_STANDING_VIEWS
-    )
-    + tuple(
         (sql,)
         for name, sql in _PANEL_VIEWS
         if name in _PAGE_BINDING_VIEWS
-    )
-    + ((STANDING_STATE_VIEW,),)
-    + tuple(
-        _panel_act(name, source, key)
-        for name, source, key in PANELS
-        if name == "presentation_state"
     )
 )
 

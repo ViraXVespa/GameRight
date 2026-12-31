@@ -15,17 +15,6 @@ def _decode_refs(value) -> dict:
 
 
 class DomainServeReads:
-    def read_state(self) -> dict:
-        """The prepared state document, from the read
-        layer alone (domainread.read_state)."""
-        from .. import domainread
-
-        db = self._connect()
-        try:
-            return domainread.read_state(db)
-        finally:
-            db.close()
-
     def read_wake_entries(self, consumer: str,
                           after_id: int = 0) -> list:
         """One desk's wake set, from the read layer's
@@ -75,11 +64,13 @@ class DomainServeReads:
         finally:
             db.close()
 
-    def state_generation(self) -> int | None:
-        """The standing presentation's generation alone,
-        from the read layer alone (domainread.read_generation)
+    def state_generation(self) -> str | None:
+        """The layer's latest movement moment alone, from
+        the read layer alone (domainread.read_generation)
         — the conditional read's check (GR #2420, slice 1),
-        answered without fetching the composed document."""
+        answered without fetching the state answer. Since
+        Step 6e (GR #2993) the token is the movement
+        moment's text, not a composition counter."""
         from .. import domainread
 
         db = self._connect()

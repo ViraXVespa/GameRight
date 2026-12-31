@@ -6,10 +6,11 @@ from gameright.signal import domainread  # noqa: E402
 
 class DomainReadDoorsShapeTests(unittest.TestCase):
     """The axis's shape, no server (GR #2011): the
-    standing doors view stands among the panel views,
-    and the composition reads its panel — the axis is
-    a member of the served state in the standing
-    form, not a read beside it."""
+    standing doors view stands among the panel
+    views, and the axis stands in its panel — read
+    live from the view since Step 6e (GR #2993),
+    no composition carrying it and no doors member
+    among the page's bindings."""
 
     def test_the_axis_view_stands_among_the_panel_views(self):
         self.assertIn("doors", domainread.PANEL_NAMES)
@@ -17,15 +18,18 @@ class DomainReadDoorsShapeTests(unittest.TestCase):
             "CREATE OR REPLACE VIEW standing_doors",
             "\n".join(domainread.READ_STATEMENTS))
 
-    def test_the_composition_reads_the_doors_panel(self):
-        self.assertIn(
-            "FROM presentation_doors v",
-            domainread.STANDING_STATE_VIEW)
-        self.assertIn("'doors'", domainread.STANDING_STATE_VIEW)
+    def test_the_axis_stands_in_its_panel(self):
+        entry = next(
+            (source, key)
+            for name, source, key in domainread.PANELS
+            if name == "presentation_doors")
+        self.assertEqual(entry[0], "standing_doors")
+        self.assertFalse(hasattr(domainread, "STANDING_STATE_VIEW"))
+        self.assertFalse(hasattr(domainread, "read_state"))
 
 
 class DomainReadPostgres_part15:
-    def test_the_axis_stands_in_the_composed_state(self):
+    def test_the_axis_stands_in_its_panel(self):
         # GR #2011: the fixtures stand a desk, its
         # seat, an assignment naming the door
         # signal.page with a seat cap of two, and the
@@ -33,8 +37,7 @@ class DomainReadPostgres_part15:
         # lifecycle states the door — its row carries
         # it, as the writer's fold writes it — and a
         # second seat stands parked at the same door.
-        # The axis composes from that record alone.
-        refresher = self._refresher()
+        # The axis derives from that record alone.
         db = self.db
         db.execute(
             "UPDATE workers SET door = 'signal.page' WHERE id = %s",
@@ -67,12 +70,9 @@ class DomainReadPostgres_part15:
         # desk's band — both seats standing at it, the
         # parked one named, the open Job's reference
         # waiting at it, the assignment's cap carried.
-        # GR #2617: the axis stands on the prepared
-        # workers panel — the refresh stands the
-        # generation the axis reads, and its panel
-        # carries the row, as the composed state's
-        # own read below stands on it.
-        domainread.refresh_presentation(refresher.db)
+        # GR #2617's ground in Step 6e's form: the
+        # axis stands on the current set, read live —
+        # its panel carries the row at the asking.
         axis = [
             (row["door"], row["desk_name"], row["workers"],
              row["parked"], row["jobs"], row["seat_cap"])
@@ -98,25 +98,21 @@ class DomainReadPostgres_part15:
         db.commit()
         self.assertEqual(
             db.execute(
-                "SELECT count(*) FROM presentation_doors"
+                "SELECT count(*) FROM standing_doors"
                 " WHERE door = 'signal.unclaimed'").fetchone()[0],
             0)
 
-        # The composed state carries the axis as its
-        # doors member, and the worker rows carry
-        # their stated doors.
-        self._await_refresh(refresher)
-        drawn = domainread.read_state(db)
-        doors = drawn["state"]["doors"]
-        self.assertEqual(len(doors), 1)
-        self.assertEqual(doors[0]["door"], "signal.page")
-        self.assertEqual(doors[0]["desk_name"], "GameRight")
-        self.assertEqual(doors[0]["seat_cap"], 2)
-        by_name = {w["name"]: w for w in drawn["state"]["workers"]}
-        self.assertEqual(
-            by_name["gr-1767-read-seat"]["door"], "signal.page")
+        # The panel carries the axis whole on the
+        # second read as on the first, and the worker
+        # rows carry their stated doors in it.
         panel = domainread.read_panel(db, "doors")
         self.assertEqual([r["door"] for r in panel], ["signal.page"])
+        self.assertEqual(panel[0]["desk_name"], "GameRight")
+        self.assertEqual(panel[0]["seat_cap"], 2)
+        workers = domainread.read_panel(db, "workers")
+        by_name = {w["name"]: w for w in workers}
+        self.assertEqual(
+            by_name["gr-1767-read-seat"]["door"], "signal.page")
 
         # The page's binding read (GR #2776) carries
         # the worker rows with their stated doors —

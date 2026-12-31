@@ -100,7 +100,7 @@ _COURSE_SILENCE_BRANCH = """SELECT 'open-course-silence', 'workers', w.id, w.nam
        || 'silence, not on any death (GR #2182)',
        w.last_seen
 FROM workers w
-JOIN presentation_workers sw ON sw.id = w.id
+JOIN standing_current_workers sw ON sw.id = w.id
 JOIN LATERAL (
     SELECT r.owner || '/' || r.name || '#' || i.number AS ref
     FROM work_records j
@@ -133,7 +133,7 @@ SELECT 'open-course-silence', 'workers', w.id, w.name,
        || '(GR #2182, #2285)',
        lower(w.sys_period)
 FROM workers w
-JOIN presentation_workers sw ON sw.id = w.id
+JOIN standing_current_workers sw ON sw.id = w.id
 JOIN LATERAL (
     SELECT r.owner || '/' || r.name || '#' || i.number AS ref
     FROM work_records j
