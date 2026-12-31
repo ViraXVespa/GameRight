@@ -177,19 +177,36 @@ LEFT JOIN acts a
  AND a.route = r.route""",
     ),
     (
-        # The enrolment standing (GR #2851): per
-        # surface, the latest derived row in
-        # surface_enrolments — its standing, the
-        # moment the primary record carries, and the
-        # source it derived from. The record itself
-        # is the derivation's home; this view is only
-        # its current-standing read, as the activity
-        # view is the footprint's.
+        # The enrolment standing (GR #2851; re-grained
+        # per instance, rebuild Step 6a, GR #2986): per
+        # registry row standing in the enrolment
+        # record, the latest row's standing — its
+        # standing, the moment the primary record
+        # carries, and the source it derived from —
+        # overridden by the registry's revocation
+        # stamp: a stamped row derives 'revoked'
+        # whatever its record says, reporting the
+        # stamp's moment, and a host's stamp derives
+        # its personas revoked with it (the design's
+        # §2). A registry row carrying no enrolment
+        # rows derives nothing: enrollment is the act
+        # that brings a surface into the derivation.
+        # The record itself is the derivation's home;
+        # this view is only its current-standing read,
+        # as the activity view is the footprint's.
         "standing_surface_enrolments",
         """CREATE OR REPLACE VIEW standing_surface_enrolments AS
-SELECT DISTINCT ON (surface)
-       surface, standing, at, source
-FROM surface_enrolments
-ORDER BY surface, at DESC, id DESC""",
+SELECT latest.surface,
+       CASE WHEN COALESCE(own.revoked_at, host.revoked_at)
+                 IS NOT NULL
+            THEN 'revoked' ELSE latest.standing END AS standing,
+       COALESCE(own.revoked_at, host.revoked_at, latest.at) AS at,
+       latest.source
+FROM (SELECT DISTINCT ON (surface)
+             surface, standing, at, source
+      FROM surface_enrolments
+      ORDER BY surface, at DESC, id DESC) latest
+JOIN surfaces own ON own.key = latest.surface
+LEFT JOIN surfaces host ON host.key = own.host""",
     ),
 )
