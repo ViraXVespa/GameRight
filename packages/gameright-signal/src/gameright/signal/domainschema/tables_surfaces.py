@@ -84,6 +84,16 @@ SURFACE_TYPE_ROWS: tuple[tuple[str, str, tuple, str, tuple, tuple], ...] = (
     ("persona", "persona", (), "",
      ("deliveries-read", "deliveries-ack"),
      ("bundle", "cadence")),
+    # The deployment kind (rebuild Step 6a, GR #2986,
+    # the SQL Design desk's verdict): the kinds the
+    # instances settlement names are the standing
+    # population, not a closed set — a kind is data.
+    # The deployment surface's standing instance
+    # (deployment-laptop) takes its type from this row.
+    ("deployment", "local", ("github-device",), "Signal Deployment",
+     ("events", "observations", "deliveries-read", "deliveries-ack",
+      "claims", "state"),
+     ("credential", "routes", "bundle", "cadence")),
 )
 
 # The recorded login the standing rows' restatement

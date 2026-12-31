@@ -128,6 +128,15 @@ _TABLES_PART_3 = (
         "name": "surface_enrolments",
         "columns": (
             ("id", _IDENTITY),
+            # The enrolment record keys on the registry
+            # row in fact (rebuild Step 6a, GR #2986):
+            # enrollment is per instance, and the
+            # record's surface is the instance's key.
+            # The foreign key itself joins deferred, in
+            # the enrollment-grain migration fragment —
+            # this table's part stands before the
+            # surfaces part, the surface-relations
+            # fragment's own ground.
             ("surface", "TEXT NOT NULL"),
             ("standing", "TEXT NOT NULL"),
             ("at", "TIMESTAMPTZ NOT NULL"),
