@@ -5777,6 +5777,171 @@
       "author": "Vira (the Author)",
       "supersedes_id": null,
       "created_at": "2026-12-30T20:06:14.932667-05:00"
+    },
+    {
+      "id": 81,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "APPROVED DESIGN — the ground-up redesign of the house's coordination and record system (SQL Design desk, REDESIGN-design.md) is the approved design of record, ruled by the Author 2026-12-30. The coordination crossing is a conformance programme, not a schema replacement: the settled design and the standing layer are the same system at different conformance. Crossing order, the Author's ruling: all work on the old system stops; anything existing is incorporated into the rebuild or closed; the new version is the only concern. Nothing builds except under this design and the build plan (PLAN-build.md).",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:28.575584-05:00"
+    },
+    {
+      "id": 82,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "ACTORS AND USERS — the Author is not an actor in the chain: repo owner, never enumerated as a value (no users table, no is_author flag); escalations terminate at main as her router. Other users are other users: they interact as users on a GitHub repo, their acts entering through the GitHub ingress; no second authority class, no guest tier. Cross-user surface interaction is carried whole by surface_relations modes (pseudo-desk, co-orchestrator); no relation makes another user's surface part of the house's desk set.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:32.011714-05:00"
+    },
+    {
+      "id": 83,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "ENROLLMENT GRAIN — enrollment is per instance row (GR #2743 grain): registry rows keyed on attested identity, the enrollment record append-only, standing derived. The incumbent's per-surface-name standing, under which one expiry idles every instance of a surface, is the defect this grain designs out; the conformance programme migrates it (plan step 6). Revocation stamps the registry row; a host's revocation unenrolls its personas.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:36.481371-05:00"
+    },
+    {
+      "id": 84,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "REACH — two route forms (signed-auth, direct under a scoped role) plus exactly one further reach: the signal page's public read face, its readings passing the privacy censorship before they are sent. No unaccounted reach stands beyond that; no surface writes to the database directly as a communication channel; nothing outside actual GameRight development takes any reach. Raw intake stands struck as a question — intake is the three ingress points writing records; there is no pre-record stratum. No logical-decoding feed stands in the design, in reserve or otherwise.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:40.420979-05:00"
+    },
+    {
+      "id": 85,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "PRIVACY — the private sphere excludes at every ingestion path (GR #2793's settled form). The worktree queue's shipped view-layer anonymization (GR #2942) is an interim form the crossing replaces with exclusion; the shipped form is not carried as a second generation beside it.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:44.151532-05:00"
+    },
+    {
+      "id": 86,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "GITHUB CALLER CLOSURE — no consumer holds a GitHub reader; the standing access is ghaccess.run_gh. The closure's scope is the standing caller population, named: the catch-up's GitHub reads, the composition and landing consumers' reads, the status packet's GitHub roadmap leg, and the page's direct api.github.com fetches — each closed or carried through ghaccess in its act; a caller outside the enumeration is named on discovery and joins the scope.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:47.981041-05:00"
+    },
+    {
+      "id": 87,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "ENGINE — PostgreSQL 18 on the standing home (the GPU host's instance). Proved by the Phase 0 specimen (run 2026-12-30, passed): the packaged 18.7 build carries the standing layer whole (55 tables, 43 views restored from the live 15.2; all views within the 1-second standard) and the target shapes. Every act that restores, migrates, or copies a database ends with ANALYZE before any timing is believed. Timings judge against the fiddled incumbent (the suite's eight-index bundle, ~30-40% on the three slowest views) — never the unfiddled one. Suite record: sql-design-desk/specimen-pg18/SUITE-RESULTS.md.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:51.793528-05:00"
+    },
+    {
+      "id": 88,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "HISTORY RETENTION — ruled by the Author 2026-12-30 on this desk's recommendation: history twins retained whole for 90 days, then folded to per-entity latest-plus-daily snapshots; samples retained 30 days. This statement completes the corpus's open retention question.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:55.297172-05:00"
+    },
+    {
+      "id": 89,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "DESIGN SCHEMA FORM — the three-table design schema (pieces, facts as one JSONB record, statements) was a stopgap, never a settled form (the Author's word). Target: pieces stay the unit; the fact model is the SECTION — a sections table (piece FK, slug, ordinal, body, a document column for genuinely structured values, establishing statement FK), superseded by newer rows, current set derived; statements keep their standing supersedes_id chain with current standing derived from the chain's head; the render is a projection of derivations; a fact route writes section rows under an establishing statement. Ground: modelling integrity — the specimen proved the forms timing-equal at this population (0.45 ms old vs ~2 ms new, local), and no speed claim stands.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:26:58.756831-05:00"
+    },
+    {
+      "id": 90,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "DEPLOYMENT STATE AND THE UPDATER — deployment configuration stays authored (deployment.json reconciled into the layer by populate; rows are not its home). Deployment state migrates into the layer as part of the rebuild (not on the signal hold's lifting), per file class, credential files excluded from import by name. The deployment updater gains a designed home as an internal writer under the receipts rule; its self-state trio retires at its family's cutover.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:27:02.330076-05:00"
+    },
+    {
+      "id": 91,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "GATES — gates.md is modelled as typed rows: gate rows plus a gate-events table holding the registry's content whole (verbatim words, held work, states, multi-part gates, release events, tombstones), the markdown render of the tables becoming the registry, render-equality the proof. New ground (the desk's P1 ruling), not a supersession.",
+      "standing": "standing",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:27:05.932027-05:00"
+    },
+    {
+      "id": 92,
+      "piece": "design/signal.md",
+      "kind": "question",
+      "body": "GROK BUILD CONTACT FORM — deferred by the Author's ruling 2026-12-30: Grok Build is ignored until the rest of the system stands; then it is asked to fill in its own blanks, and the registry absorbs the answer as data.",
+      "standing": "open",
+      "source": "SQL Design desk — REDESIGN-design.md, approved by the Author 2026-12-30",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:27:09.649072-05:00"
+    },
+    {
+      "id": 93,
+      "piece": "design/signal.md",
+      "kind": "note",
+      "body": "RECORD CORRECTION (2026-12-30): statement 92 on this piece (the Grok Build contact form, kind=question) stood recorded with standing 'standing'; a question stands 'open'. The row's standing stands corrected to 'open' in the act, on the SQL Design desk's naming. The question itself is unchanged and carries as the plan's open item: Grok Build is ignored until the rest of the system stands; then it is asked to fill in its own blanks, and the registry absorbs the answer as data.",
+      "standing": "standing",
+      "source": "SQL Design desk routing, 2026-12-30 (PLAN-build.md)",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-30T23:30:12.565916-05:00"
+    },
+    {
+      "id": 94,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "STANDING CONTENT ONLY — a standing picture carries standing content only: terminal rows (a wake entry disposed, a condition corrected, a delivery delivered) are history and never enter a standing picture; prose carried for the record (a condition's ground, a disposition's reason, a record's reference list) is a drill-down read at the detail zoom, not a field of the standing picture; what /state serves is the per-picture views read at the asking, assembled in the serving, never a stored composed row. Ground: the incumbent's composed state row measured 8.13 MB on the specimen's copy, 4.97 MB of it the wake ledger whole (3,971 of 6,234 entries terminally disposed) and 753 KB the conditions' grounds (SQL Design desk size leg, SUITE-RESULTS.md). Ruled into REDESIGN-design.md §8 and PLAN-build.md Step 6e on the Author's direction, 2026-12-30.",
+      "standing": "standing",
+      "source": "SQL Design desk — Author's direction 2026-12-30 23:17 CST",
+      "author": "SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T00:18:28.337707-05:00"
+    },
+    {
+      "id": 95,
+      "piece": "design/core-platform-status-and-watch.md",
+      "kind": "declaration",
+      "body": "The composition's re-stand carries a merge commit among the branch's work over a standing composition — the hand merge-up the act's own refusals prescribe — as a merge: a new commit carrying the merge's own tree and message, parented on the re-stood head and on the merge's own later parents, so the re-stood head descends from the tip the hand merged and the composition's merge reads the hand's resolutions as the branch's own line; a pick of the merge, plain or by first parent, replays its diff but not its ancestry and re-presents the resolved lines at the merge to the tip, and a plain pick of a merge commit can never stand at all. Where a later parent does not stand in the act's checkout, the first-parent pick is the fallback: the diff replays, the ancestry cannot. Beside the baseline fold, the merge step folds a conflict confined to the code map's surfaces where both sides append from one base: the append union composes each side's insertions over the base text neither side rewrote, and a side that rewrote or removed what the other appended to refuses as content, like any other authored dispute.",
+      "standing": "standing",
+      "source": "GR #2966's landing (the composition re-stand's merge replay and the code-map append fold, built and proved in that course)",
+      "author": "Vira (the Author)",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T02:21:42.148529-05:00"
     }
   ]
 }

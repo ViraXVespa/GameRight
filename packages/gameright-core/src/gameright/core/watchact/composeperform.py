@@ -15,10 +15,40 @@ The merge step carries the standing baseline rule
 (GR #2540): a merge that stops on conflicts
 confined to the generated baseline surfaces folds
 them over the merged claims — the reconcile act's
-union, in :func:`_fold_baseline_conflicts` — and
+union, in :func:`_fold_merge_conflicts` — and
 completes, the chaining step re-deriving the
 folded baselines over the merged tree; only the
-work's own files refuse. And the ground
+work's own files refuse. The fold stands widened
+beside it (GR #2966): a conflict confined to the
+code map's surfaces, both sides appending from one
+base, folds by the append union — each side's
+insertions composed, no base text either side
+rewrote — because two landings appending to the
+one authored row is the map's ordinary growth,
+not a dispute; a side that rewrote or removed
+what the other appended to refuses as content,
+like any other authored dispute.
+
+The re-stand replays the branch's work over a
+standing composition by cherry-pick, and a merge
+commit among it — the branch's hand merging the
+tip in, the cure the act's own refusals prescribe
+— re-stands as a merge (GR #2966): a new commit
+carrying the merge's own tree and message,
+parented on the re-stood head and on the merge's
+own later parents, so the re-stood head descends
+from the tip the hand merged and the composition's
+merge reads the hand's resolutions as the branch's
+own line. A pick of the merge — plain or by first
+parent — replays its diff but not its ancestry,
+and the merge to the tip re-presents the very
+lines the hand resolved; a plain pick of a merge
+commit has no parent to read and could never
+stand at all, so the prescribed cure produced
+exactly the form the act refused. Where a later
+parent does not stand in the checkout, the
+first-parent pick is the fallback: the diff
+replays, the ancestry cannot. And the ground
 preparation fetches the base ref where the judged
 tip does not stand in the checkout, so the phantom
 species — a merge failed on an unfetchable tip
@@ -51,8 +81,8 @@ from pathlib import Path
 from .compose import COMPOSITION_SUBJECT
 from .git import Git
 from .landingboard import _gh_json
-from .paths import _is_baseline
-from .union import _union_baseline
+from .paths import _is_baseline, _is_code_map
+from .union import _union_append_text, _union_baseline
 
 #: The landing surfaces a branch's own change can
 #: carry — the surfaces the five functions move. A
@@ -349,52 +379,82 @@ def _composition_message(tip: str, pre_head: str) -> str:
             f"Pre-Composition-Head: {pre_head}\n")
 
 
-def _fold_baseline_conflicts(git, conflicts):
+def _fold_merge_conflicts(git, conflicts):
     """The merge step's fold (GR #2540; the standing
     baseline rule carried into the composition, in
     the reconcile act's form): where the merge stops
-    on conflicts confined to the generated baseline
-    surfaces, fold each over the merged claims —
-    ``_union_baseline`` over the two stage texts,
-    every entry either side carries, at the larger
-    banked size, with both sides' raise records; no
-    side taken whole. The folded file is written and
-    staged, and the caller completes the merge; the
-    chaining step then re-derives the folded
-    baselines over the merged tree, judged against
-    the union of the two sides' recorded claims.
+    on conflicts confined to the surfaces the fold
+    owns, fold each in its surface's form and
+    complete the merge — the baseline surfaces over
+    the merged claims (``_union_baseline`` over the
+    two stage texts, every entry either side carries,
+    at the larger banked size, with both sides' raise
+    records; no side taken whole), the chaining step
+    then re-deriving the folded baselines over the
+    merged tree, judged against the union of the two
+    sides' recorded claims; and the code map's
+    surfaces by the append union (GR #2966;
+    ``_union_append_text`` over the three stage
+    texts — two landings appending to the one
+    authored row compose, the folded text complete
+    as authored content, no re-derivation owed).
+    The folded file is written and staged, and the
+    caller completes the merge.
 
     Returns (folded, ground): folded when every
     conflicted path folded; ground empty when the
     conflict is not the fold's to take (a path that
-    is not a baseline surface, or a baseline whose
-    other side is absent — a delete against a
-    modify, a content conflict like any other), the
-    caller refusing in the standing form; ground
-    naming the shape when a baseline-confined
+    is neither surface, or a side absent — a delete
+    against a modify, a content conflict like any
+    other), the caller refusing in the standing form;
+    ground naming the shape when a confined
     conflict's fold cannot take a side's text — the
-    refusal then names what the re-derivation cannot
-    recompute. An empty conflict list is never a
-    fold (the phantom species stands apart, at the
-    tip check above)."""
+    refusal then names what the fold could not
+    settle. An empty conflict list is never a fold
+    (the phantom species stands apart, at the tip
+    check above)."""
     if not conflicts:
         return False, ""
     stages = git.conflicted()
     for path in conflicts:
-        if not _is_baseline(path):
-            return False, ""
-        if not stages.get(path, set()) >= {2, 3}:
+        if _is_baseline(path):
+            if not stages.get(path, set()) >= {2, 3}:
+                return False, ""
+        elif _is_code_map(path):
+            # The append union reads the base both
+            # sides grew from: a modify against a
+            # modify, all three stages standing. An
+            # add against an add carries no base, and
+            # a delete against a modify leaves a side
+            # absent — neither is the fold's to take.
+            if not stages.get(path, set()) >= {1, 2, 3}:
+                return False, ""
+        else:
             return False, ""
     for path in conflicts:
-        union = _union_baseline(
-            git.stage_text(path, 2) or "",
-            git.stage_text(path, 3) or "")
-        if union is None:
-            return False, (
-                f"the baseline at {path} conflicted in a "
-                "shape the landing re-derivation cannot "
-                "recompute (a side is not the baseline "
-                "shape: a list of path/bytes entries)")
+        if _is_baseline(path):
+            union = _union_baseline(
+                git.stage_text(path, 2) or "",
+                git.stage_text(path, 3) or "")
+            if union is None:
+                return False, (
+                    f"the baseline at {path} conflicted in a "
+                    "shape the landing re-derivation cannot "
+                    "recompute (a side is not the baseline "
+                    "shape: a list of path/bytes entries)")
+        else:
+            union = _union_append_text(
+                git.stage_text(path, 1) or "",
+                git.stage_text(path, 2) or "",
+                git.stage_text(path, 3) or "")
+            if union is None:
+                return False, (
+                    f"the code map at {path} conflicted in a "
+                    "shape the append fold cannot take (a "
+                    "side rewrote or removed what the other "
+                    "side appended to — the dispute is "
+                    "authored, and the merge refuses it as "
+                    "content)")
         git.write(path, union)
         git.add(path)
     return True, ""
@@ -458,7 +518,47 @@ def perform_composition(checkout, facts: dict,
                               f"could not be re-stood: "
                               f"{err.strip().splitlines()[-1] if err.strip() else ''}"}
         for sha in ground.get("work_over") or []:
-            rc, _, _ = _git(checkout, "cherry-pick", sha)
+            # A merge commit among the work — the
+            # branch's hand merging the tip in, the
+            # cure the act's own refusals prescribe —
+            # re-stands as a merge (GR #2966), per
+            # the module's head: commit-tree carries
+            # the merge's own tree and message onto
+            # the re-stood head and the merge's own
+            # later parents. Where a later parent
+            # does not stand in this checkout, the
+            # first-parent pick is the fallback —
+            # --allow-empty carries the merge that
+            # brought nothing its first parent
+            # lacked (a tip the branch already
+            # contained): its replay is empty, and
+            # the re-stand stands.
+            rc, out, _ = _git(checkout, "rev-list",
+                              "--parents", "-n", "1", sha)
+            parents = out.split()[1:] if rc == 0 else []
+            if len(parents) > 1 and all(
+                    git.rev_parse(p) for p in parents[1:]):
+                head = git.rev_parse("HEAD")
+                rc, tree, _ = _git(checkout, "rev-parse",
+                                   f"{sha}^{{tree}}")
+                _, message, _ = _git(
+                    checkout, "show", "-s",
+                    "--format=%B", sha)
+                args = ["commit-tree", tree.strip()]
+                for parent in [head, *parents[1:]]:
+                    args += ["-p", parent]
+                args += ["-m", message.strip()]
+                if rc == 0:
+                    rc, out, _ = _git(checkout, *args)
+                if rc == 0:
+                    rc, _, _ = _git(checkout, "reset",
+                                    "--hard", out.strip())
+            elif len(parents) > 1:
+                rc, _, _ = _git(checkout, "cherry-pick",
+                                "-m", "1", "--allow-empty",
+                                sha)
+            else:
+                rc, _, _ = _git(checkout, "cherry-pick", sha)
             if rc != 0:
                 _git(checkout, "cherry-pick", "--abort")
                 restore()
@@ -476,7 +576,7 @@ def perform_composition(checkout, facts: dict,
     # Merge the tip in.
     merged, conflicts = git.merge(tip)
     if not merged:
-        folded, fold_ground = _fold_baseline_conflicts(
+        folded, fold_ground = _fold_merge_conflicts(
             git, conflicts)
         if folded:
             # The fold settled every conflicted path:
