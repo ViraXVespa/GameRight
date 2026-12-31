@@ -23,15 +23,21 @@ def _gones(diff: _Diff) -> list[_Gone]:
     head_defs: dict[str, set[str]] = {}
     basenames = {p.rsplit("/", 1)[-1] for p in diff.files}
     for change in diff.changes:
-        old = diff.old_text(change.old) or ""
-        new = "" if change.status == "D" else (diff.new_text(change.path) or "")
         if change.status in ("D", "R"):
             out.append(_Gone("path", change.old, change.path))
             base = change.old.rsplit("/", 1)[-1]
             if base not in basenames and len(base) >= 9:
                 out.append(_Gone("path", base, change.path))
         if change.status == "D":
+            # A deletion's old text is never mined — the
+            # def/flag/key derivations below all stand down
+            # for it — so it is never fetched: fetching it
+            # priced one git spawn per deleted path, and a
+            # mass deletion (a population retiring) paid it
+            # tens of thousands of times for no judgement.
             continue
+        old = diff.old_text(change.old) or ""
+        new = diff.new_text(change.path) or ""
         if change.path.endswith(".py"):
             for flag in sorted(
                 set(_FLAG.findall(old))
@@ -62,7 +68,47 @@ def _gones(diff: _Diff) -> list[_Gone]:
     return out
 
 
-def _drift_hits(diff: _Diff, gone: _Gone, allow: set) -> list[str]:
+_RUN = re.compile(r"[\w./-]+")
+
+
+def _path_candidates(diff: _Diff, symbols: set) -> dict:
+    """symbol -> [paths that may name it], read in one pass.
+
+    The per-gone form scanned every file in the tree for
+    every removed path — a mass deletion's quadratic form
+    (tens of thousands of removals against thousands of
+    files). The index reads each file once: its path-shaped
+    runs and their slash-suffixes, intersected with the
+    removed symbols. A candidate is a superset filter only —
+    the exact regex and beside-resolution in _drift_hits
+    still judge every candidate line, so no hit is gained
+    or lost, only the scans that could never produce one
+    are skipped."""
+    found: dict[str, list[str]] = {}
+    if not symbols:
+        return found
+    for path in diff.files:
+        if not _in_scope(path):
+            continue
+        tokens: set[str] = set()
+        for run in _RUN.findall(diff.new_text(path) or ""):
+            tokens.add(run)
+            idx = run.find("/")
+            while idx != -1:
+                tokens.add(run[idx + 1:])
+                idx = run.find("/", idx + 1)
+        for hit in tokens & symbols:
+            found.setdefault(hit, []).append(path)
+    return found
+
+
+def _drift_hits(
+    diff: _Diff,
+    gone: _Gone,
+    allow: set,
+    path_index: dict | None = None,
+    folders: set | None = None,
+) -> list[str]:
     """The surviving namings of one removed thing, as finding lines."""
     owner, symbol = gone.owner, gone.symbol
     hits: list[str] = []
@@ -97,8 +143,12 @@ def _drift_hits(diff: _Diff, gone: _Gone, allow: set) -> list[str]:
             rf"(?<![\w.-])(?<![\w.-]/){re.escape(symbol)}(?![\w-])"
         )
         files = set(diff.files)
-        folders = _folders(files)
-        for path in diff.files:
+        if folders is None:
+            folders = _folders(files)
+        candidates = (
+            path_index.get(symbol, []) if path_index is not None else diff.files
+        )
+        for path in candidates:
             if path == owner or not _in_scope(path):
                 continue
             for no, line in enumerate((diff.new_text(path) or "").splitlines(), 1):
@@ -179,6 +229,16 @@ def diff_drift(
         removed_paths = {
             gone.symbol for gone in gones if gone.what == "path"
         }
+        # The generated basenames, derived once: a basename
+        # gone is exempt when the full-path removal it derives
+        # from is generated, and deriving that per gone paid a
+        # full scan of the removed set for every basename — a
+        # mass deletion's quadratic form.
+        generated_basenames = {
+            path.rsplit("/", 1)[-1]
+            for path in removed_paths
+            if _is_generated(path)
+        }
 
         def _exempt(gone: _Gone) -> bool:
             # The removed path itself is what a surface can
@@ -193,18 +253,21 @@ def diff_drift(
             if _is_generated(gone.symbol):
                 return True
             if "/" not in gone.symbol:
-                return any(
-                    _is_generated(path)
-                    for path in removed_paths
-                    if path.rsplit("/", 1)[-1] == gone.symbol
-                )
+                return gone.symbol in generated_basenames
             return False
 
         gones = [gone for gone in gones if not _exempt(gone)]
     allowed = set(allow)
+    path_index = _path_candidates(
+        diff, {gone.symbol for gone in gones if gone.what == "path"}
+    )
+    # The tree's folder set is one derivation, computed
+    # once — the per-gone form rebuilt it for every removed
+    # path, the same quadratic shape as the scan it served.
+    folders = _folders(set(diff.files))
     hits: list[str] = []
     for gone in gones:
-        hits += _drift_hits(diff, gone, allowed)
+        hits += _drift_hits(diff, gone, allowed, path_index, folders)
     hits = sorted(dict.fromkeys(hits))
     lines = [
         f"diff-drift: {len(diff.changes)} changed path(s), "
