@@ -170,6 +170,24 @@ def _exercise_set(root, cset, attribution, by_key, wheels, tmp, run):
     install += [
         spec for spec in cset.specs if dep_key(spec) not in by_key
     ]
+    # The gated suites compose the registry in this venv, and
+    # the coupled tree's providers load by path beside the
+    # installed ones (GR #2924's form) — every provider the
+    # tree carries, not only this set's closure. The registry's
+    # own doctrine puts the providers' load-time dependencies
+    # on the consuming interpreter, so the venv also carries
+    # every distribution's third-party base specs (the load-time
+    # set: pyyaml, Pillow as the tree stands), derived from the
+    # declarations — a provider outside the closure otherwise
+    # loads by path with its base deps unmet and the suite leg
+    # fails on a module the set never named.
+    carried = {dep_key(spec) for spec in cset.specs}
+    for dist in by_key.values():
+        for spec in dist.base:
+            key = dep_key(spec)
+            if key not in by_key and key not in carried:
+                install.append(spec)
+                carried.add(key)
     code, out = run(install)
     if code != 0:
         failures.append(f"{cset.name}: install failed")
