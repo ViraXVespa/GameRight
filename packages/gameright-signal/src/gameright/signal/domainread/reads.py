@@ -259,7 +259,11 @@ def read_census(db) -> dict:
     aggregates — no maintained count stands anywhere
     in this layer, and no materialized count either:
     none has been measured hot, and the design names
-    that exception where measurement names it."""
+    that exception where measurement names it. The
+    worktree queue's counts read the standing entries
+    view, not the base table (rebuild Step 6b,
+    GR #2987): a private mark's take stands in no
+    count here, as it stands in no other figure."""
     rows = _dict_rows(
         db,
         """
@@ -308,7 +312,8 @@ def read_census(db) -> dict:
             'worktree_queue', COALESCE((
                 SELECT jsonb_object_agg(s.state, s.n)
                 FROM (SELECT state, count(*) AS n
-                      FROM worktree_queue GROUP BY state) s),
+                      FROM standing_worktree_entries
+                      GROUP BY state) s),
                 '{}'::jsonb),
             'samples', (SELECT count(*) FROM samples),
             'reconciler', jsonb_build_object(
