@@ -21,6 +21,66 @@ from .ledger import (
 )
 
 
+def _office_standings(root: Path, check: str, rel: str):
+    """(lines, fields) — the judging office's standings for
+    one member (GR #2968), or ([], {}) where the tree's
+    records do not stand in the baselines database: the repo
+    stands in no schema, the database cannot be reached (the
+    read falls back to its standing form, basedb's rule), or
+    no rows stand while record files do (a pre-crossing tree,
+    whose files are the record). The lines name the carried
+    raises standing for the weekly consolidation act's
+    judgement — the act's intake, stated as records, never as
+    a verdict: a read does not fail on a carry, and no field
+    here judges one."""
+    from ..basedb import standings as _standings
+    from ..basedb import store as _store
+
+    repo = _store.crossed_repo(root)
+    if repo is None:
+        return [], {}
+    conn = _store.connect()
+    if conn is None:
+        return [], {}
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM information_schema.schemata "
+                "WHERE schema_name = %s",
+                (_store._schema.SCHEMAS[repo],),
+            )
+            if cur.fetchone() is None:
+                # The server stands but this repo's schema was
+                # never stood on it: the tree is pre-crossing
+                # there, and its files are the record.
+                return [], {}
+        context = _store.tree_context(root)
+        contexts = ("landed",) + (
+            (context,) if context and context != "landed" else ()
+        )
+        rows = _standings.standings_for_baseline(
+            conn, repo, rel, contexts
+        )
+    finally:
+        conn.close()
+    if not rows and baselinerecords.records_stand(root, rel):
+        return [], {}
+    carried = [row for row in rows if row["carried_to"] is not None]
+    if not carried:
+        return [], {}
+    lines = [
+        f"{check}: {len(carried)} carried raise(s) stand for "
+        "the weekly consolidation act to judge: "
+        + "; ".join(
+            f"{row['key_name']} carried to {row['carried_to']} "
+            f"by {row['carried_issue']}"
+            for row in carried
+        )
+    ]
+    fields = {f"{check.replace('-', '_')}_carried": len(carried)}
+    return lines, fields
+
+
 def baselines_report(
     root: Path,
     *,
@@ -168,6 +228,9 @@ def baselines_report(
                     "at the landing, in landing order; a "
                     "landed tree does not stand so."
                 )
+            office_lines, office_fields = _office_standings(root, check, rel)
+            lines += office_lines
+            fields.update(office_fields)
             if verdict in ("bankable", "raise") and check in gate_offs:
                 gate_off_members.append(check)
                 lines.append(
