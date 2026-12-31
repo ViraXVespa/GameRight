@@ -5,6 +5,42 @@ from .fold import _entry_key_of, _parse_record_texts, _record_problem, fold_reco
 from .record import _record_files_in, _record_texts_at_ref, is_claim, record_digest
 
 
+def _db_records(root: Path, rel: str):
+    """([(filename, record)], problem) from the baselines
+    database, or None when the tree's records do not stand
+    there — the repo stands in no schema, or the database
+    cannot be reached (a read falls back to the tree's own
+    standing form: its record files, or its render). The
+    records are the landed chains with the claims of the
+    landed set and of the tree's own context."""
+    from ..basedb import store as _store
+
+    repo = _store.crossed_repo(root)
+    if repo is None:
+        return None
+    conn = _store.connect()
+    if conn is None:
+        return None
+    try:
+        context = _store.tree_context(root)
+        contexts = ["landed"] + ([context] if context else [])
+        records = _store.load_records(conn, repo, rel, contexts)
+    finally:
+        conn.close()
+    if not records and _record_files_in(root, rel):
+        # No rows stand for the baseline while record files
+        # stand in the tree: the tree is pre-crossing, and
+        # its files are the record. The database form begins
+        # where the crossing loads the population and the
+        # files retire.
+        return None
+    for filename, record in records:
+        problem = _record_problem(record, f"{rel}: {filename}")
+        if problem:
+            return [], problem
+    return records, ""
+
+
 def claims_standing(
     root: Path, rel: str
 ) -> tuple[list[tuple[str, dict]], str]:
@@ -16,6 +52,16 @@ def claims_standing(
     record that fails the grammar is the fold's problem,
     returned in its words — a malformed record is not a
     claim, and no read prices claims over one."""
+    db = _db_records(root, rel)
+    if db is not None:
+        records, problem = db
+        if problem:
+            return [], problem
+        return [
+            (filename, record)
+            for filename, record in records
+            if is_claim(record)
+        ], ""
     files = _record_files_in(root, rel)
     if not files:
         return [], ""
@@ -50,6 +96,14 @@ def fold_baseline(
     payload with an empty problem means no records stand:
     the baseline stands in its file form, and the fold has
     nothing to say."""
+    db = _db_records(root, rel)
+    if db is not None:
+        records, problem = db
+        if problem:
+            return None, {}, problem
+        if not records:
+            return None, {}, ""
+        return fold_records(records, source=rel)
     files = _record_files_in(root, rel)
     if not files:
         return None, {}, ""
@@ -112,6 +166,14 @@ def fold_baseline_history(
     problem means no records stand: the baseline stands
     in its file form, where the file is the entry's only
     statement and this read has nothing to add."""
+    db = _db_records(root, rel)
+    if db is not None:
+        records, problem = db
+        if problem:
+            return None, problem
+        if not records:
+            return None, ""
+        return _history_of(records, rel)
     files = _record_files_in(root, rel)
     if not files:
         return None, ""
@@ -128,6 +190,13 @@ def fold_baseline_history(
     if problem:
         return None, problem
     assert records is not None
+    return _history_of(records, rel)
+
+
+def _history_of(records, rel: str):
+    """({(kind, name): {"raises": [...]}}, problem) — the
+    raise history across a record set, the fold_baseline_
+    history read over whichever store carried the records."""
     history: dict[tuple[str, str], dict] = {}
     for filename, record in records:
         problem = _record_problem(record, f"{rel}: {filename}")

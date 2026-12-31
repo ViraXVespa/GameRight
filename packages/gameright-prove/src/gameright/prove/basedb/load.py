@@ -73,6 +73,7 @@ def cross_records(conn, repo: str, root: Path, rel: str) -> dict:
                 key_kind,
                 key_name,
                 _canonical(record["entry"]) if record.get("entry") is not None else None,
+                _canonical(record),
                 claim,
                 path.name,
             )
@@ -92,8 +93,8 @@ def cross_records(conn, repo: str, root: Path, rel: str) -> dict:
         cur.executemany(
             f"""INSERT INTO {schema}.records
                 (digest, context, baseline, kind, key_kind, key_name,
-                 entry, is_claim, source_file)
-                VALUES (%s, %s, %s, %s, %s, %s, %s::json, %s, %s)
+                 entry, record_json, is_claim, source_file)
+                VALUES (%s, %s, %s, %s, %s, %s, %s::json, %s::json, %s, %s)
                 ON CONFLICT (digest, context) DO NOTHING""",
             rows,
         )

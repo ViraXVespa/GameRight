@@ -11,7 +11,11 @@ Tables:
   digest, and the landed context's rows are the standing chain.
   entry stands as JSON (never JSONB): the fold's payload
   serializes from it, and the writers' byte form is the standing
-  key order's to keep.
+  key order's to keep. record_json carries the record's whole
+  canonical form beside the columns, so a row rebuilds its
+  record exactly — a historical record's digest covers its
+  self-declared baseline field, which two writer generations
+  wrote in two forms, and the columns alone cannot restate it.
 - record_links — the after-chain as rows: (digest, position,
   after_digest). A claim has no links; chain_claims writes the
   chained record (a new digest) in the landed context.
@@ -61,6 +65,7 @@ CREATE TABLE IF NOT EXISTS {s}.records (
     key_kind TEXT NOT NULL CHECK (key_kind IN ({key_kinds})),
     key_name TEXT NOT NULL,
     entry JSON,
+    record_json JSON,
     is_claim BOOLEAN NOT NULL,
     source_file TEXT NOT NULL DEFAULT '',
     loaded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -234,6 +239,10 @@ def apply(conn, repo: str) -> str:
     with conn.cursor() as cur:
         cur.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
         cur.execute(_TABLES.format(s=schema, kinds=kinds, key_kinds=key_kinds))
+        cur.execute(
+            f"ALTER TABLE {schema}.records "
+            "ADD COLUMN IF NOT EXISTS record_json JSON"
+        )
         cur.execute(_VIEWS.format(s=schema))
         extra = _REPO_TABLES.get(repo)
         if extra:

@@ -11,6 +11,104 @@ from .record import (
 )
 
 
+def _chain_claims_db(root: Path, rel: str, conn, repo: str, context: str):
+    """The chaining act over rows: the act's context claims
+    chain into 'landed' serially per entry, each claim
+    consumed as its chained record is written — the file
+    form's act with rows for files, under the same
+    refusals in the same words."""
+    from ..basedb import store as _store
+
+    # The act chains its own context's claims and the claims
+    # of every branch the merge brought in (store.
+    # merged_contexts) — the row form of the claim files
+    # standing in the merged tree.
+    contexts = [context] + [
+        name for name in _store.merged_contexts(root) if name != context
+    ]
+    claims_pairs: list[tuple[str, str, dict]] = []
+    for name in contexts:
+        for filename, record in _store.claims_of(conn, repo, rel, name):
+            claims_pairs.append((name, filename, record))
+    if not claims_pairs:
+        return [], ""
+    for _ctx, filename, record in claims_pairs:
+        problem = _record_problem(record, f"{rel}: {filename}")
+        if problem:
+            return [], problem
+    claims: dict[tuple[str, str], list[tuple[str, str, dict]]] = {}
+    for ctx, filename, record in claims_pairs:
+        claims.setdefault(_entry_key_of(record["key"]), []).append(
+            (ctx, filename, record)
+        )
+    for (kind, name), entry_claims in sorted(claims.items()):
+        standing = [
+            claim for _c, _f, claim in entry_claims if claim.get("entry") is not None
+        ]
+        if standing and len(standing) != len(entry_claims):
+            return [], (
+                f"{rel}: the claims for {kind} {name} cannot "
+                "be chained — one discharges the entry while "
+                "another carries it standing, so no chain "
+                "can state both. A discharge against a "
+                "standing form is a genuine conflict — a "
+                "person's decision, recorded by hand; the "
+                "landing chained nothing."
+            )
+    chained: dict[str, tuple[str, dict]] = {}
+    for filename, record in _store.landed_records(conn, repo, rel):
+        chained[record_digest(record)] = (filename, record)
+    by_key: dict[tuple[str, str], dict[str, tuple[str, dict]]] = {}
+    for digest, pair in chained.items():
+        by_key.setdefault(_entry_key_of(pair[1]["key"]), {})[digest] = pair
+    heads: dict[tuple[str, str], str | None] = {}
+    for key, chain in by_key.items():
+        named = {
+            digest: record.get("after") or []
+            for digest, (_f, record) in chain.items()
+        }
+        chained_into = {parent for afters in named.values() for parent in afters}
+        sinks = [digest for digest in chain if digest not in chained_into]
+        if len(sinks) != 1:
+            continue
+        seen: set[str] = set()
+        stack = [sinks[0]]
+        while stack:
+            digest = stack.pop()
+            if digest in seen:
+                continue
+            seen.add(digest)
+            stack.extend(named.get(digest, []))
+        if len(seen) == len(chain):
+            heads[key] = sinks[0]
+    written: list[str] = []
+    for key in sorted(claims):
+        if key in by_key and key not in heads:
+            continue
+        head = heads.get(key)
+        ordered = sorted(
+            claims[key],
+            key=lambda claim: (
+                _claim_weight(key, claim[2].get("entry")),
+                record_digest(claim[2]),
+            ),
+        )
+        for claim_context, _filename, claim in ordered:
+            record = {
+                "baseline": claim["baseline"],
+                "kind": claim["kind"],
+                "key": claim["key"],
+                "after": [head] if head else [],
+                "entry": claim.get("entry"),
+            }
+            _store.insert_record(conn, repo, rel, record, "landed")
+            _store.delete_claim(conn, repo, record_digest(claim), claim_context)
+            written.append(record_filename(record))
+            head = record_digest(record)
+    conn.commit()
+    return written, ""
+
+
 def chain_claims(root: Path, rel: str) -> tuple[list[str], str]:
     """(written, problem) — the landing act's chaining
     (issue #2027): every claim standing for the baseline
@@ -40,6 +138,16 @@ def chain_claims(root: Path, rel: str) -> tuple[list[str], str]:
     refusal wherever the baseline is read, for the
     derivation's append to settle first; the next
     landing chains them over the cured chain."""
+    from ..basedb import store as _store
+
+    conn, repo, context, problem = _store.write_session(root, rel)
+    if problem:
+        return [], problem
+    if conn is not None:
+        try:
+            return _chain_claims_db(root, rel, conn, repo, context)
+        finally:
+            conn.close()
     files = _record_files_in(root, rel)
     if not files:
         return [], ""

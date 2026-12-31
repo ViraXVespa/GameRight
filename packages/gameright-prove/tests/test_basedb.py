@@ -193,5 +193,136 @@ class BaseDbFoldTests(unittest.TestCase):
         )
 
 
+def _git(root: Path, *args: str) -> None:
+    import subprocess
+
+    subprocess.run(
+        ["git", "-C", str(root), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+@unittest.skipUnless(DSN and HAVE_DRIVER, "no scratch PostgreSQL named")
+class BaseDbRepointTests(unittest.TestCase):
+    """The repoint (GR #2976 PR-2): the record acts run on
+    rows — a save banks claims under its branch's context,
+    the fold reads the claimed form back, and the landing
+    act chains a merged branch's claims into 'landed' — with
+    no record files written, and the views stating the same
+    fold the acts state."""
+
+    def setUp(self) -> None:
+        self.conn = psycopg.connect(DSN, autocommit=True)
+        schema = basedb_schema.SCHEMAS[REPO]
+        self.conn.execute(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "design").mkdir(parents=True)
+        _git(self.root, "init", "-b", "main")
+        _git(self.root, "config", "user.email", "specimen@example.com")
+        _git(self.root, "config", "user.name", "Specimen")
+        _git(
+            self.root,
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/ViraXVespa/GameRight.git",
+        )
+        first = _bank("a.txt", 100, after=[])
+        second = {
+            "baseline": REL,
+            "kind": "raise",
+            "key": {"path": "a.txt"},
+            "after": [record_digest(first)],
+            "entry": {"path": "a.txt", "bytes": 120},
+        }
+        _write_record(self.root, first)
+        _write_record(self.root, second)
+        payload, _heads, problem = fold_baseline(self.root, REL)
+        assert not problem and payload == [{"path": "a.txt", "bytes": 120}]
+        (self.root / REL).write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+        )
+        _git(self.root, "add", "-A")
+        _git(self.root, "commit", "-m", "standing records")
+        self._saved_dsn = os.environ.get("GAMERIGHT_BASELINES_DSN")
+        os.environ["GAMERIGHT_BASELINES_DSN"] = DSN
+
+    def tearDown(self) -> None:
+        if self._saved_dsn is None:
+            os.environ.pop("GAMERIGHT_BASELINES_DSN", None)
+        else:
+            os.environ["GAMERIGHT_BASELINES_DSN"] = self._saved_dsn
+        schema = basedb_schema.SCHEMAS[REPO]
+        self.conn.execute(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
+        self.conn.close()
+        self.tmp.cleanup()
+
+    def _record_files(self) -> list[Path]:
+        folder = self.root / "state" / "baseline-records"
+        return sorted(folder.rglob("*.json")) if folder.is_dir() else []
+
+    def test_claim_chain_cycle_over_rows(self) -> None:
+        from gameright.prove.baselinerecords.append import append_claims
+        from gameright.prove.baselinerecords.chain import chain_claims
+        from gameright.prove.baselinerecords.entry import claims_standing
+
+        with self.conn.transaction():
+            basedb_load.cross_tree(self.conn, REPO, self.root)
+        for path in self._record_files():
+            path.unlink()
+        payload, _heads, problem = fold_baseline(self.root, REL)
+        self.assertEqual(problem, "")
+        self.assertEqual(payload, [{"path": "a.txt", "bytes": 120}])
+
+        _git(self.root, "checkout", "-b", "specimen")
+        written, problem = append_claims(
+            self.root, REL, [{"path": "a.txt", "bytes": 150}]
+        )
+        self.assertEqual(problem, "")
+        self.assertEqual(len(written), 1)
+        self.assertEqual(self._record_files(), [])
+        claims, problem = claims_standing(self.root, REL)
+        self.assertEqual(problem, "")
+        self.assertEqual(len(claims), 1)
+        payload, _heads, problem = fold_baseline(self.root, REL)
+        self.assertEqual(payload, [{"path": "a.txt", "bytes": 150}])
+
+        _git(self.root, "checkout", "main")
+        _git(self.root, "merge", "--no-ff", "specimen", "-m", "land it")
+        written, problem = chain_claims(self.root, REL)
+        self.assertEqual(problem, "")
+        self.assertEqual(len(written), 1)
+        claims, problem = claims_standing(self.root, REL)
+        self.assertEqual(claims, [])
+        payload, _heads, problem = fold_baseline(self.root, REL)
+        self.assertEqual(payload, [{"path": "a.txt", "bytes": 150}])
+        view_payload, _view_heads, view_problem = basedb_fold.fold_payload(
+            self.conn, REPO, REL
+        )
+        self.assertEqual(view_problem, "")
+        self.assertEqual(view_payload, payload)
+
+    def test_write_refuses_when_the_database_cannot_be_reached(self) -> None:
+        from gameright.prove.baselinerecords.append import append_claims
+
+        with self.conn.transaction():
+            basedb_load.cross_tree(self.conn, REPO, self.root)
+        for path in self._record_files():
+            path.unlink()
+        os.environ["GAMERIGHT_BASELINES_DSN"] = (
+            "postgresql://postgres@127.0.0.1:1/none"
+        )
+        written, problem = append_claims(
+            self.root, REL, [{"path": "a.txt", "bytes": 150}]
+        )
+        self.assertEqual(written, [])
+        self.assertIn("baselines database", problem)
+        payload, _heads, problem = fold_baseline(self.root, REL)
+        self.assertEqual((payload, problem), (None, ""))
+
+
 if __name__ == "__main__":
     unittest.main()

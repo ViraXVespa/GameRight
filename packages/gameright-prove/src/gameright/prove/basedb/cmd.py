@@ -10,61 +10,12 @@ The repo a tree belongs to is read from its git origin remote;
 
 from __future__ import annotations
 
-import os
-import subprocess
 from pathlib import Path
 
 from . import fold as _fold
 from . import load as _load
 from . import schema as _schema
-
-
-class BaseDbError(Exception):
-    """A baselines-database refusal, in plain words."""
-
-
-def resolve_dsn(env: dict | None = None) -> str:
-    """The baselines database's DSN from the environment, or a
-    refusal: GAMERIGHT_BASELINES_DSN first, the domain DSN as the
-    same-server fallback (the design database's route form)."""
-    env = os.environ if env is None else env
-    dsn = env.get("GAMERIGHT_BASELINES_DSN") or env.get("GAMERIGHT_DOMAIN_DSN")
-    if not dsn:
-        raise BaseDbError(
-            "No baselines database is named: set GAMERIGHT_BASELINES_DSN "
-            "(or GAMERIGHT_DOMAIN_DSN — the same shared server) to the "
-            "PostgreSQL the baselines schemas stand on. Nothing was read "
-            "or written."
-        )
-    return dsn
-
-
-def repo_for_root(root: Path, named: str | None = None) -> str:
-    if named:
-        if named not in _schema.SCHEMAS:
-            raise BaseDbError(
-                f"{named!r} names no repo schema: the standing set is "
-                f"{', '.join(sorted(_schema.SCHEMAS))}."
-            )
-        return named
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(root), "remote", "get-url", "origin"],
-            capture_output=True,
-            text=True,
-        )
-        url = out.stdout.strip().lower()
-    except OSError:
-        url = ""
-    if "gameright" in url:
-        return "gameright"
-    if "depthdriver" in url:
-        return "depthdriver"
-    raise BaseDbError(
-        f"The tree at {root} names no repo: its git origin remote "
-        "speaks for neither GameRight nor DepthDriver. Name the "
-        "repo with --repo."
-    )
+from .store import BaseDbError, repo_for_root, resolve_dsn  # noqa: F401
 
 
 def _connect():

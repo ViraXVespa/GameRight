@@ -84,6 +84,28 @@ def _write_record(root: Path, rel: str, record: dict) -> str | None:
     return f"{records_dir_rel(rel, root)}/{filename}"
 
 
+def _store_session(root: Path, rel: str):
+    """(mode, conn, repo, context, problem) — where an append
+    writes for this tree. mode "db": the tree's repo stands
+    crossed and the baselines database answers; the append
+    writes rows under context (the tree's own for claims,
+    'landed' for the landing store — the caller names it).
+    mode "file": the repo stands in no schema; the append
+    writes record files as it always has. mode "refuse": the
+    repo stands crossed but the database cannot be reached,
+    or no context stands for the tree — a write that fell
+    back to files would fork the record the database
+    carries, so the append refuses in plain words."""
+    from ..basedb import store as _store
+
+    conn, repo, context, problem = _store.write_session(root, rel)
+    if problem:
+        return "refuse", None, repo, None, problem
+    if conn is None:
+        return "file", None, None, None, ""
+    return "db", conn, repo, context, ""
+
+
 def append_records(
     root: Path, rel: str, new_payload: list
 ) -> tuple[list[str], str]:
@@ -101,22 +123,37 @@ def append_records(
     serializing point, so the chained write happens
     where the merge happens — an in-branch save writes
     claims instead (append_claims)."""
-    old_payload, heads, cured, problem = _standing_fold(root, rel)
+    mode, conn, repo, _context, problem = _store_session(root, rel)
     if problem:
         return [], problem
-    written: list[str] = []
-    for key, kind, new in _payload_moves(old_payload, new_payload):
-        record = {
-            "baseline": rel,
-            "kind": kind,
-            "key": {key[0]: key[1]},
-            "after": [heads[key]] if key in heads else [],
-            "entry": new,
-        }
-        path = _write_record(root, rel, record)
-        if path is not None:
-            written.append(path)
-    return cured + written, ""
+    try:
+        old_payload, heads, cured, problem = _standing_fold(root, rel)
+        if problem:
+            return [], problem
+        written: list[str] = []
+        for key, kind, new in _payload_moves(old_payload, new_payload):
+            record = {
+                "baseline": rel,
+                "kind": kind,
+                "key": {key[0]: key[1]},
+                "after": [heads[key]] if key in heads else [],
+                "entry": new,
+            }
+            if mode == "db":
+                from ..basedb import store as _store
+
+                if _store.insert_record(conn, repo, rel, record, "landed"):
+                    written.append(record_filename(record))
+            else:
+                path = _write_record(root, rel, record)
+                if path is not None:
+                    written.append(path)
+        if mode == "db":
+            conn.commit()
+        return cured + written, ""
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def _claim_conflicts(
@@ -211,24 +248,39 @@ def append_claims(
     the other carries it standing) is not written: the
     save refuses it in plain words before writing
     anything (issue #2550; see _claim_conflicts)."""
-    old_payload, _heads, cured, problem = _standing_fold(root, rel)
+    mode, conn, repo, context, problem = _store_session(root, rel)
     if problem:
         return [], problem
-    moves = _payload_moves(old_payload, new_payload)
-    blocked, conflict_problem = _claim_conflicts(root, rel, moves)
-    if conflict_problem:
-        return [], conflict_problem
-    if blocked:
-        return [], _claim_conflict_problem(rel, blocked)
-    written: list[str] = []
-    for key, kind, new in moves:
-        claim = {
-            "baseline": rel,
-            "kind": kind,
-            "key": {key[0]: key[1]},
-            "entry": new,
-        }
-        path = _write_record(root, rel, claim)
-        if path is not None:
-            written.append(path)
-    return cured + written, ""
+    try:
+        old_payload, _heads, cured, problem = _standing_fold(root, rel)
+        if problem:
+            return [], problem
+        moves = _payload_moves(old_payload, new_payload)
+        blocked, conflict_problem = _claim_conflicts(root, rel, moves)
+        if conflict_problem:
+            return [], conflict_problem
+        if blocked:
+            return [], _claim_conflict_problem(rel, blocked)
+        written: list[str] = []
+        for key, kind, new in moves:
+            claim = {
+                "baseline": rel,
+                "kind": kind,
+                "key": {key[0]: key[1]},
+                "entry": new,
+            }
+            if mode == "db":
+                from ..basedb import store as _store
+
+                if _store.insert_record(conn, repo, rel, claim, context):
+                    written.append(record_filename(claim))
+            else:
+                path = _write_record(root, rel, claim)
+                if path is not None:
+                    written.append(path)
+        if mode == "db":
+            conn.commit()
+        return cured + written, ""
+    finally:
+        if conn is not None:
+            conn.close()
