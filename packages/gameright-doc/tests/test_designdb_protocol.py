@@ -114,11 +114,29 @@ class DesignDbProtocolTests(unittest.TestCase):
         ]
         self.assertEqual(len(fold_record), 1)
         self.assertIsNone(fold_record[0]["addressed_to"])
-        # GR #3042's population stands as rows: the filing gap on
-        # the filing units, the slot-install gap on Implement.
+        # GR #3042's population stood as rows; GR #3059's build
+        # retired the gaps its cures closed — the filing mechanics
+        # on the filing units, Triage's unbuilt flow, Estimate's
+        # missing measures read — and their tool rows name the
+        # built commands. The slot-install gap on Implement
+        # stands: it was never this course's named cure.
+        for letter in ("C", "A", "R"):
+            self.assertFalse(
+                any("filing mechanics" in g
+                    for g in by_letter[letter]["gaps"]),
+                letter)
+            self.assertTrue(
+                any(t["tool"] == "gameright status issue-file"
+                    for t in by_letter[letter]["tools"]),
+                letter)
+        self.assertEqual(by_letter["T"]["gaps"], [])
         self.assertTrue(
-            any("filing mechanics" in g for g in by_letter["A"]["gaps"])
-        )
+            any("issue-sort" in t["form"]
+                for t in by_letter["T"]["tools"]))
+        self.assertEqual(by_letter["E"]["gaps"], [])
+        self.assertTrue(
+            any(t["tool"] == "gameright signal worktrees"
+                for t in by_letter["E"]["tools"]))
         self.assertTrue(
             any("slot install" in g for g in by_letter["I"]["gaps"])
         )

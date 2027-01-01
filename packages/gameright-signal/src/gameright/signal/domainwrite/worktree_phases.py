@@ -202,21 +202,41 @@ class WorktreePhaseWrites:
 
         return self._transact(act)
 
-    def worktree_routing_measured(self, course: str,
-                                  token_cost: int) -> list[str]:
+    def worktree_routing_measured(
+            self, course: str,
+            token_cost: int | None = None,
+            kinds: dict | None = None,
+            unit: str | None = None) -> list[str]:
         """The course's completion act (GR #2361,
-        slice 6, the routing variable): the finishing
-        worker states its course's token cost, and the
-        cost stands on the routing measure's record —
-        one row against the course's queue row and
-        its Job, under the routing the row carries —
-        in one transaction firing the item's NOTIFY.
-        The measure is by routing: a course under no
-        declared routing accumulates none, and the
-        miss names it. One course completes once: a
-        measure already standing for the course
-        returns its standing and writes nothing — a
-        restated cost records nothing twice."""
+        slice 6, the routing variable; the token
+        kinds and unit grain GR #3059, on the shape
+        verdicted at GR #3056): the finishing worker
+        states its course's measure, and the measure
+        stands on the routing measure's record — one
+        row against the course's queue row and its
+        Job, under the routing the row carries — in
+        one transaction firing the item's NOTIFY.
+
+        The statement's forms: a total (the standing
+        form — the carrier for a report stated only
+        as a total), the four kinds as their own
+        figures (cached_input, input, output,
+        reasoning — each stated only where the
+        surface reports it, an unstated kind standing
+        null on the row, never zero, and cached
+        never derived from or summed into input), or
+        both. With ``unit`` named, the row stands at
+        that unit's grain (its letter, checked
+        against the ten); without it, the row is the
+        routing grain's. A statement carrying no
+        figure at all records nothing and names
+        itself. The measure is by routing: a course
+        under no declared routing accumulates none,
+        and the miss names it. One course completes
+        once at each grain it states: a measure
+        already standing at the stated grain returns
+        its standing and writes nothing — a restated
+        measure records nothing twice."""
 
         def act() -> list[str]:
             row = self.db.execute(
@@ -228,26 +248,64 @@ class WorktreePhaseWrites:
             ).fetchone()
             if row is None:
                 return ["worktree.routing_no_take"]
-            if int(token_cost) < 0:
+            figures = {
+                "cached_input_tokens": None,
+                "input_tokens": None,
+                "output_tokens": None,
+                "reasoning_tokens": None,
+            }
+            for key, column in (
+                    ("cached_input", "cached_input_tokens"),
+                    ("input", "input_tokens"),
+                    ("output", "output_tokens"),
+                    ("reasoning", "reasoning_tokens")):
+                if kinds and kinds.get(key) is not None:
+                    figures[column] = int(kinds[key])
+            stated = [token_cost, *figures.values()]
+            if any(v is not None and v < 0 for v in stated):
                 return ["worktree.routing_bad_cost"]
+            if unit is not None and str(unit) not in (
+                    "D", "U", "C", "T", "A", "P", "E", "R",
+                    "I", "G"):
+                return ["worktree.routing_bad_unit"]
+            if all(v is None for v in stated):
+                return ["worktree.routing_no_measure"]
             routing = str(row[2] or "")
             if not routing:
                 return ["worktree.routing_undeclared"]
-            standing = self.db.execute(
-                "SELECT id FROM routing_measures"
-                " WHERE worktree_queue_id = %s",
-                (int(row[0]),),
-            ).fetchone()
+            if unit is None:
+                standing = self.db.execute(
+                    "SELECT id FROM routing_measures"
+                    " WHERE worktree_queue_id = %s"
+                    " AND unit IS NULL",
+                    (int(row[0]),),
+                ).fetchone()
+            else:
+                standing = self.db.execute(
+                    "SELECT id FROM routing_measures"
+                    " WHERE worktree_queue_id = %s"
+                    " AND unit = %s",
+                    (int(row[0]), str(unit)),
+                ).fetchone()
             if standing is not None:
                 return ["worktree.routing_measure_standing"]
             self.db.execute(
                 "INSERT INTO routing_measures"
                 " (routing, worktree_queue_id, job_id,"
-                " token_cost)"
-                " VALUES (%s, %s, %s, %s)",
+                " unit, token_cost, cached_input_tokens,"
+                " input_tokens, output_tokens,"
+                " reasoning_tokens)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s,"
+                " %s, %s)",
                 (routing, int(row[0]),
                  int(row[3]) if row[3] is not None else None,
-                 int(token_cost)),
+                 str(unit) if unit is not None else None,
+                 int(token_cost)
+                 if token_cost is not None else None,
+                 figures["cached_input_tokens"],
+                 figures["input_tokens"],
+                 figures["output_tokens"],
+                 figures["reasoning_tokens"]),
             )
             self._note("worktree_queue", int(row[0]), str(row[1]))
             return ["worktree.routing_measured"]

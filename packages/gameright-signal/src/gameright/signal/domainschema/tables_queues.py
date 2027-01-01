@@ -126,31 +126,59 @@ _TABLES_PART_2 = (
     },
     {
         # The routing variable's measure (GR #2361,
-        # slice 6): one row per completed job — the
-        # routing it ran under and the token cost its
-        # finishing worker stated at its completion,
-        # accumulated on the record for the
-        # comparison read the sweet spot is adopted
-        # on. Append-shaped like work_records: a
-        # measure is never edited, only read. One
-        # course completes once, and the measure is
-        # that completion's — the unique queue row
-        # states it in the table's shape. The Job it
-        # completed stands as it stood linked on the
-        # course's row. No twin: the record is its
-        # rows, as the Job's is.
+        # slice 6), extended to unit grain with the
+        # token kinds (GR #3059, on the shape the SQL
+        # Design desk verdicted at GR #3056): one row
+        # per completed job at the routing grain —
+        # the routing it ran under and the token cost
+        # its finishing worker stated at its
+        # completion — and, where a course's steps
+        # state their own measures, one row per unit
+        # beside it, the unit column carrying the
+        # letter (null on a routing-grain row). The
+        # four kinds stand as their own nullable
+        # columns beside the total: a kind a surface
+        # does not report stands null, never zero,
+        # and cached stands as reported, never
+        # derived from or summed into input. The
+        # total likewise stands nullable: it is the
+        # carrier for a report stated only as a
+        # total, and a kinds-only row states no total
+        # rather than a derived one. Append-shaped
+        # like work_records: a measure is never
+        # edited, only read. One course completes
+        # once at each grain it states: the routing
+        # grain keeps one row per queue row and each
+        # unit keeps one row per queue row, carried
+        # by the two partial unique indexes the
+        # carried-forward fragment states (a plain
+        # unique over the queue row cannot state
+        # both grains). The Job it completed stands
+        # as it stood linked on the course's row. No
+        # twin: the record is its rows, as the Job's
+        # is.
         "name": "routing_measures",
         "columns": (
             ("id", _IDENTITY),
             ("routing", "TEXT NOT NULL"),
             ("worktree_queue_id", "BIGINT NOT NULL REFERENCES worktree_queue(id)"),
             ("job_id", "BIGINT REFERENCES work_records(id)"),
-            ("token_cost", "BIGINT NOT NULL"),
+            ("unit", "TEXT"),
+            ("token_cost", "BIGINT"),
+            ("cached_input_tokens", "BIGINT"),
+            ("input_tokens", "BIGINT"),
+            ("output_tokens", "BIGINT"),
+            ("reasoning_tokens", "BIGINT"),
             ("recorded_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
         ),
         "constraints": (
-            "UNIQUE (worktree_queue_id)",
             "CHECK (token_cost >= 0)",
+            "CHECK (cached_input_tokens >= 0)",
+            "CHECK (input_tokens >= 0)",
+            "CHECK (output_tokens >= 0)",
+            "CHECK (reasoning_tokens >= 0)",
+            "CHECK (unit IS NULL OR unit IN"
+            " ('D', 'U', 'C', 'T', 'A', 'P', 'E', 'R', 'I', 'G'))",
         ),
         "twin": False,
     },

@@ -115,7 +115,8 @@ class GhLedger:
 
     @staticmethod
     def _issue(d: dict) -> dict:
-        return {"number": d["number"], "state": d["state"],
+        return {"id": d.get("id"), "number": d["number"],
+                "state": d["state"],
                 "title": d.get("title") or "",
                 "body": d.get("body") or "",
                 "labels": [l["name"] for l in d["labels"]],
@@ -251,3 +252,68 @@ class GhLedger:
             "description": description,
             "color": color,
         })
+
+    # -- the filing operations (GR #3059): the acts the
+    # per-unit filing form performs, joining here as
+    # named operations by this module's own record —
+    # the create, the milestone's own PATCH (GitHub
+    # refuses a milestone at creation through this
+    # route's form), the sub-issue attach and the
+    # blocked-by link (both addressed by the issues'
+    # database ids, which the normalized record now
+    # carries), and the one-argument close.
+
+    def milestones(self) -> list[dict]:
+        """The repo's milestones, open and closed, in
+        the form the filing form verifies a fit
+        against: number, title, state, and the
+        description carrying the charter."""
+        return [{
+            "number": m["number"],
+            "title": m.get("title") or "",
+            "state": m.get("state") or "",
+            "description": m.get("description") or "",
+        } for m in self._pages(
+            f"/repos/{self.repo}/milestones", {"state": "all"})]
+
+    def create_issue(self, title: str, body: str,
+                     labels: list[str]) -> dict:
+        d, _ = self._req("POST", f"/repos/{self.repo}/issues", {
+            "title": title, "body": body, "labels": labels,
+        })
+        if not isinstance(d, dict) or "number" not in d:
+            raise GhLedgerError(
+                f"GitHub POST /repos/{self.repo}/issues failed: "
+                "the answer carried no issue record",
+                method="POST", path=f"/repos/{self.repo}/issues",
+            )
+        return self._issue(d)
+
+    def set_milestone(self, n: int, milestone: int) -> None:
+        self._req("PATCH", f"/repos/{self.repo}/issues/{n}",
+                  {"milestone": milestone})
+
+    def add_sub_issue(self, parent: int, child_id: int) -> None:
+        self._req(
+            "POST",
+            f"/repos/{self.repo}/issues/{parent}/sub_issues",
+            {"sub_issue_id": child_id})
+
+    def add_blocked_by(self, n: int, blocker_id: int) -> None:
+        self._req(
+            "POST",
+            f"/repos/{self.repo}/issues/{n}/dependencies/blocked_by",
+            {"issue_id": blocker_id})
+
+    def close_issue(self, n: int, state_reason: str) -> dict:
+        d, _ = self._req("PATCH", f"/repos/{self.repo}/issues/{n}", {
+            "state": "closed", "state_reason": state_reason,
+        })
+        if not isinstance(d, dict):
+            raise GhLedgerError(
+                f"GitHub PATCH /repos/{self.repo}/issues/{n} "
+                "failed: the answer carried no issue record",
+                method="PATCH",
+                path=f"/repos/{self.repo}/issues/{n}",
+            )
+        return self._issue(d)

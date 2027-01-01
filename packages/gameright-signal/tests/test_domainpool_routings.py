@@ -554,12 +554,197 @@ class RoutingMeasureTests(RoutingWorld):
         writer = DomainWriter(self.db)
         writer.worktree_routing_measured(COURSE, 900)
         writer.worktree_routing_measured(OTHER, 1500)
+        blank = {
+            "token_rows": 1, "cached_input_tokens": None,
+            "cached_input_rows": 0, "input_tokens": None,
+            "input_rows": 0, "output_tokens": None,
+            "output_rows": 0, "reasoning_tokens": None,
+            "reasoning_rows": 0, "unit": None,
+        }
         self.assertEqual(
             domainpool.read_routing_measures(self.db, REPO),
             [{"routing": "gather-uip-document", "jobs": 1,
-              "token_cost": 900, "cost_per_job": 900.0},
+              "token_cost": 900, "cost_per_job": 900.0, **blank},
              {"routing": "whole-course", "jobs": 1,
-              "token_cost": 1500, "cost_per_job": 1500.0}])
+              "token_cost": 1500, "cost_per_job": 1500.0,
+              **blank}])
+
+    def test_the_kinds_stand_as_their_own_figures(self):
+        # GR #3059: the four kinds stated beside the
+        # total stand as their own columns, cached
+        # apart from input; a kind no statement
+        # carries reads back null, never zero.
+        self._taken_course(routing="gather-uip-document")
+        writer = DomainWriter(self.db)
+        self.assertEqual(
+            writer.worktree_routing_measured(
+                COURSE, 1200,
+                kinds={"cached_input": 800, "input": 300,
+                       "output": 100}),
+            ["worktree.routing_measured"])
+        row = self.db.execute(
+            "SELECT token_cost, cached_input_tokens,"
+            " input_tokens, output_tokens,"
+            " reasoning_tokens, unit FROM routing_measures",
+        ).fetchone()
+        self.assertEqual(row, (1200, 800, 300, 100, None, None))
+        got = domainpool.read_routing_measures(self.db, REPO)
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["cached_input_tokens"], 800)
+        self.assertEqual(got[0]["cached_input_rows"], 1)
+        self.assertEqual(got[0]["input_tokens"], 300)
+        self.assertEqual(got[0]["reasoning_tokens"], None)
+        self.assertEqual(got[0]["reasoning_rows"], 0)
+
+    def test_a_kinds_only_unit_row_states_no_total(self):
+        # A unit-grain row carrying cached apart from
+        # input, with output and reasoning unstated:
+        # the row states no total (a derived total
+        # would be the silent derivation the shape
+        # refuses), and the read states the unit
+        # group beside the routing grain's absence.
+        self._taken_course(routing="gather-uip-document")
+        writer = DomainWriter(self.db)
+        self.assertEqual(
+            writer.worktree_routing_measured(
+                COURSE, kinds={"cached_input": 500,
+                               "input": 125},
+                unit="G"),
+            ["worktree.routing_measured"])
+        row = self.db.execute(
+            "SELECT token_cost, cached_input_tokens,"
+            " input_tokens, output_tokens,"
+            " reasoning_tokens, unit FROM routing_measures",
+        ).fetchone()
+        self.assertEqual(row, (None, 500, 125, None, None, "G"))
+        got = domainpool.read_routing_measures(self.db, REPO)
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["unit"], "G")
+        self.assertEqual(got[0]["token_cost"], None)
+        self.assertEqual(got[0]["token_rows"], 0)
+        self.assertEqual(got[0]["cost_per_job"], None)
+        self.assertEqual(got[0]["cached_input_tokens"], 500)
+        self.assertEqual(got[0]["input_tokens"], 125)
+        self.assertEqual(got[0]["output_tokens"], None)
+
+    def test_each_grain_completes_once(self):
+        self._taken_course(routing="gather-uip-document")
+        writer = DomainWriter(self.db)
+        writer.worktree_routing_measured(COURSE, 1200)
+        self.assertEqual(
+            writer.worktree_routing_measured(
+                COURSE, kinds={"input": 10}, unit="G"),
+            ["worktree.routing_measured"])
+        self.assertEqual(
+            writer.worktree_routing_measured(
+                COURSE, kinds={"input": 99}, unit="G"),
+            ["worktree.routing_measure_standing"])
+        self.assertEqual(
+            writer.worktree_routing_measured(
+                COURSE, kinds={"input": 20}, unit="U"),
+            ["worktree.routing_measured"])
+        self.assertEqual(len(self._measure_rows()), 3)
+
+    def test_a_bad_unit_and_an_empty_statement_refuse(self):
+        self._taken_course(routing="gather-uip-document")
+        writer = DomainWriter(self.db)
+        self.assertEqual(
+            writer.worktree_routing_measured(
+                COURSE, 10, unit="X"),
+            ["worktree.routing_bad_unit"])
+        self.assertEqual(
+            writer.worktree_routing_measured(COURSE),
+            ["worktree.routing_no_measure"])
+        self.assertEqual(
+            writer.worktree_routing_measured(
+                COURSE, kinds={"input": -1}),
+            ["worktree.routing_bad_cost"])
+        self.assertEqual(self._measure_rows(), [])
+
+    def test_the_fragment_restates_the_old_shape(self):
+        # The carried-forward fragment (ORDER 18)
+        # over a table stood in the pre-#3059 shape:
+        # the old row's data stands, the new columns
+        # and checks stand, the old one-row unique is
+        # gone, and both grains' rows stand for one
+        # queue row under the partial indexes.
+        from gameright.signal.domainschema import (
+            migrations_routing_measures as fragment,
+        )
+        self._taken_course(routing="whole-course")
+        queue_id = self.db.execute(
+            "SELECT id FROM worktree_queue"
+            " WHERE name = %s",
+            (COURSE,),
+        ).fetchone()
+        self.db.execute("DROP TABLE routing_measures")
+        self.db.execute(
+            "CREATE TABLE routing_measures ("
+            " id BIGINT GENERATED ALWAYS AS IDENTITY"
+            " PRIMARY KEY,"
+            " routing TEXT NOT NULL,"
+            " worktree_queue_id BIGINT NOT NULL"
+            " REFERENCES worktree_queue(id),"
+            " job_id BIGINT REFERENCES work_records(id),"
+            " token_cost BIGINT NOT NULL,"
+            " recorded_at TIMESTAMPTZ NOT NULL"
+            " DEFAULT now(),"
+            " UNIQUE (worktree_queue_id),"
+            " CHECK (token_cost >= 0))")
+        if queue_id is not None:
+            self.db.execute(
+                "INSERT INTO routing_measures"
+                " (routing, worktree_queue_id, token_cost)"
+                " VALUES ('whole-course', %s, 700)",
+                (queue_id[0],))
+        for statement in fragment.STATEMENTS:
+            self.db.execute(statement)
+        self.db.commit()
+        columns = {
+            r[0] for r in self.db.execute(
+                "SELECT column_name FROM"
+                " information_schema.columns"
+                " WHERE table_name = 'routing_measures'",
+            ).fetchall()}
+        self.assertTrue({
+            "unit", "cached_input_tokens", "input_tokens",
+            "output_tokens", "reasoning_tokens",
+        } <= columns)
+        nullable = self.db.execute(
+            "SELECT is_nullable FROM"
+            " information_schema.columns"
+            " WHERE table_name = 'routing_measures'"
+            " AND column_name = 'token_cost'",
+        ).fetchone()[0]
+        self.assertEqual(nullable, "YES")
+        if queue_id is not None:
+            self.assertEqual(
+                self.db.execute(
+                    "SELECT token_cost FROM"
+                    " routing_measures").fetchone()[0],
+                700)
+            self.db.execute(
+                "INSERT INTO routing_measures"
+                " (routing, worktree_queue_id, unit,"
+                " cached_input_tokens, input_tokens)"
+                " VALUES ('whole-course', %s, 'G', 40, 9)",
+                (queue_id[0],))
+            with self.assertRaises(Exception):
+                self.db.execute(
+                    "INSERT INTO routing_measures"
+                    " (routing, worktree_queue_id, unit,"
+                    " input_tokens)"
+                    " VALUES ('whole-course', %s, 'G', 1)",
+                    (queue_id[0],))
+            self.db.rollback()
+            with self.assertRaises(Exception):
+                self.db.execute(
+                    "INSERT INTO routing_measures"
+                    " (routing, worktree_queue_id, unit,"
+                    " input_tokens)"
+                    " VALUES ('whole-course', %s, 'X', 1)",
+                    (queue_id[0],))
+            self.db.rollback()
 
 
 class CourseCompletionReadTests(RoutingWorld):
