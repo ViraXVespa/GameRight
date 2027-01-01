@@ -94,6 +94,18 @@ SURFACE_TYPE_ROWS: tuple[tuple[str, str, tuple, str, tuple, tuple], ...] = (
      ("events", "observations", "deliveries-read", "deliveries-ack",
       "claims", "state"),
      ("credential", "routes", "bundle", "cadence")),
+    # The owner kind (GR #3074, the SQL Design desk's
+    # verdict): the owner identity stands as its own
+    # record in the registry keyspace — the row the
+    # serve's owner check reads and the identity
+    # assets record's subject reference names. It is
+    # not a surface: it presents no credential, binds
+    # no desk, travels no route, and stands in no
+    # uptake population; its one fact is its recorded
+    # login.
+    ("owner", "owner", (), "",
+     (),
+     ()),
 )
 
 # The recorded login the standing rows' restatement
@@ -204,7 +216,7 @@ _TABLES_PART_4 = (
             ("host", "TEXT"),
         ),
         "constraints": (
-            "CHECK (shape IN ('local', 'cloud', 'chat-only', 'persona'))",
+            "CHECK (shape IN ('local', 'cloud', 'chat-only', 'persona', 'owner'))",
             "CHECK (credential IN ('github-device', 'cloud-oidc'))",
             "CHECK (verifier_hash IS NULL OR verifier_hash ~ '^[0-9a-f]{64}$')",
             "CHECK (enrolled_at IS NULL OR (credential = 'github-device' AND verifier_hash IS NOT NULL)"
@@ -293,4 +305,28 @@ _PERSONA_SEED: tuple[str, ...] = (
                             name=PERSONA_DISPLAY_NAMES[k])
         for k, h, d, c in PERSONA_ROWS)
     + " ON CONFLICT (key) DO NOTHING",
+)
+
+#: The owner identity's record (GR #3074), standing
+#: after the surface seed in the apply: one row in
+#: the registry keyspace, of the owner type, carrying
+#: the owner's recorded login — the row the serve's
+#: owner check reads (the verdict on item (4)(i):
+#: the check reads a recorded owner identity, and
+#: the identity assets record's subject names the
+#: same row). It enrols nothing and is enrolled by
+#: nothing: the row stands by this seed, on a fresh
+#: database as on a standing one, and a deployment
+#: whose owner differs restates the row's login as
+#: its own stated configuration — the seed never
+#: overwrites a login that stands (ON CONFLICT DO
+#: NOTHING), so the record's restatement is an act,
+#: not an apply.
+_OWNER_SEED: tuple[str, ...] = (
+    "INSERT INTO surfaces (key, shape, desk, credential, type_id,"
+    " display_name, login) VALUES"
+    " ('owner', 'owner', '', 'github-device',"
+    " (SELECT id FROM surface_types WHERE name = 'owner'),"
+    " 'Vira', 'ViraXVespa')"
+    " ON CONFLICT (key) DO NOTHING",
 )

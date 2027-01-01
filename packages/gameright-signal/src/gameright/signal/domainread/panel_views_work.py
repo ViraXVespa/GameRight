@@ -369,11 +369,9 @@ WHERE NOT EXISTS (
 WITH desks AS MATERIALIZED (
     SELECT d.id, d.name
     FROM workers d
-    WHERE d.kind = 'desk'
-       OR EXISTS (SELECT 1 FROM assignments a
-                  WHERE a.root_worker_id = d.id)
-       OR EXISTS (SELECT 1 FROM workers c
-                  WHERE c.parent_id = d.id)
+    WHERE d.parent_id IS NULL
+      AND EXISTS (SELECT 1 FROM standing_enrolled_desks e
+                  WHERE e.desk_name = d.name)
 )
 SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        w.parent_id, w.level, w.desk_id, w.desk_name,

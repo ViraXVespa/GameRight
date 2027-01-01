@@ -381,6 +381,22 @@ _INDEXES: tuple[str, ...] = (
     " ON flag_stops(worker_id)",
     "CREATE INDEX IF NOT EXISTS workers_parent_id"
     " ON workers(parent_id)",
+    # The enrolment derivation's access paths (GR
+    # #3074): the standing reads take the latest row
+    # per desk and per parent over the enrolment
+    # records, and the assets' standing read takes
+    # the latest per subject and kind — the indexes
+    # their orders bind, in the GR #2929 form.
+    "CREATE INDEX IF NOT EXISTS desk_parents_desk_stated"
+    " ON desk_parents(desk_name, stated_at DESC, id DESC)",
+    "CREATE INDEX IF NOT EXISTS desk_parent_modes_parent_stated"
+    " ON desk_parent_modes(parent_surface, stated_at DESC, id DESC)",
+    "CREATE INDEX IF NOT EXISTS desk_opt_ins_desk_stated"
+    " ON desk_opt_ins(desk_name, stated_at DESC, id DESC)",
+    "CREATE INDEX IF NOT EXISTS desk_exclusions_desk_stated"
+    " ON desk_exclusions(desk_name, stated_at DESC, id DESC)",
+    "CREATE INDEX IF NOT EXISTS identity_assets_subject_kind_fetched"
+    " ON identity_assets(subject_key, kind, fetched_at DESC, id DESC)",
 )
 
 

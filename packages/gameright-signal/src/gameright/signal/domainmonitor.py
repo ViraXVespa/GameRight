@@ -163,6 +163,12 @@ WHERE name = %s AND standing = 'open'
 #: desk names. The join names a desk row only —
 #: the Monitor states a desk, never a worker parent —
 #: and a desk naming no such row parents nothing.
+#: The desk test is the derived enrolled set (GR
+#: #3074): a root the enrolment derivation does not
+#: enrol parents nothing here, as it resolves
+#: nothing in the read layer — the parenting
+#: derivations match against the derived set, in
+#: the verdict's form.
 _PARENT_SQL = """
 UPDATE workers w
 SET parent_id = d.id
@@ -170,11 +176,9 @@ FROM workers d
 WHERE w.name = %s AND w.parent_id IS NULL
   AND w.id <> d.id
   AND d.name = %s
-  AND (d.kind = 'desk'
-       OR EXISTS (SELECT 1 FROM assignments a
-                  WHERE a.root_worker_id = d.id)
-       OR EXISTS (SELECT 1 FROM workers c
-                  WHERE c.parent_id = d.id))
+  AND d.parent_id IS NULL
+  AND EXISTS (SELECT 1 FROM standing_enrolled_desks e
+              WHERE e.desk_name = d.name)
 """
 
 

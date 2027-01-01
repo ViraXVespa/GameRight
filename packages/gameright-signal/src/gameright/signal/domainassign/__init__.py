@@ -175,6 +175,13 @@ from .record import (
     reconcile_in,  # noqa: F401
     record_for,  # noqa: F401
 )
+from .enrolment import (
+    DeskLink,  # noqa: F401
+    EnrolmentDeclaration,  # noqa: F401
+    carry_enrolment,  # noqa: F401
+    enrolment_for,  # noqa: F401
+    reconcile_desks,  # noqa: F401
+)
 from .takes import (
     take_resource_entry,  # noqa: F401
 )
