@@ -582,11 +582,19 @@ let viewScope = null;
 // at both ends, nothing travelling) is unchanged.
 let animOn = false;
 let flowOn = true;
-// The inactive desks' reveal (the Author's word,
-// 2026-12-29): off by default — the scene draws the
-// active desks — and the settings switch stands it
-// on to reveal the whole set.
-let showInactiveDesks = false;
+// The inactive desks' standing (the Author's word,
+// 2026-12-29, as the rebuilt layer re-seats it, GR
+// #3018): the word stood when the scene's desk set
+// was the old population's — desks that stood in the
+// record without standing in the house. The rebuilt
+// layer's declared set is the house's desks exactly,
+// and the scene is a view of the surface's standing:
+// the whole set stands by default, the quiet desks
+// in their quiet dress, and the settings switch
+// thins the picture to the active desks when the
+// Author wants the thinner view. Her stored choice
+// stands over this default whenever one stands.
+let showInactiveDesks = true;
 // The monitor panel's state (§6.2): the stage (0 shut,
 // 1 open, 2 the selected monitor expanded to fill the
 // panel), the area the resting
@@ -3663,14 +3671,16 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       if (!deskStands(d, ownItems) && !vw.length) continue;
       if (lastFeed && lastFeed.domain &&
           !showInactiveDesks && !deskActive(d, ownItems)) {
-        // The default picture draws the active desks
-        // (the Author's word, 2026-12-29): a desk
-        // with no standing activity stands down out
-        // of the scene — hidden, not finished; the
-        // settings switch (Inactive desks) reveals
-        // the whole set, in the quiet form where it
-        // stands, and the bar's figures and the
-        // panels read the record whole either way.
+        // The thinned picture (the Author's word,
+        // 2026-12-29, re-seated by GR #3018): with
+        // the Inactive desks switch off, a desk with
+        // no standing activity stands down out of
+        // the scene — hidden, not finished — and
+        // the bar's figures and the panels read the
+        // record whole either way. The default
+        // picture stands the whole declared set, in
+        // its dress; the switch is the thinning, and
+        // it stands in the settings where it stood.
         // The standing-down is the domain life's
         // form, as the band's is: its desks are the
         // layer's declared set, the population the
@@ -5285,6 +5295,82 @@ function nodeGroup(n) {
     g.appendChild(halo);
   }
   g.appendChild(shape);
+  if (n.peerSurfaces) {
+    // The surfaces' entry points (GR #3018): the
+    // enrolled applications stand at the frame with
+    // the head, as its peers — the system is one
+    // shared surface its applications inhabit, and
+    // the head is one of them, first among equals,
+    // not a chain's origin. Each point carries its
+    // surface's name beneath it and its enrolment's
+    // dress: full for a standing enrolment, dimmed
+    // for an expired or revoked one. Personas stand
+    // at no point: they stand under their host, in
+    // the surfaces panel's grouping. The surfaces'
+    // own art stands at these points when its
+    // course lands (the Board Views requirement
+    // names the place and the form; the art's
+    // sources are named on GR #3018's record).
+    n.peerSurfaces.forEach((p, i) => {
+      // The points stand to the head's left, in the
+      // enrolments' order: the head's right carries
+      // its name and the face's own furniture, and a
+      // point standing there crowds both.
+      const px = n.x - (i + 1) * 58;
+      const py = n.y;
+      const link = svgEl("line", { "class": "peerlink",
+        x1: n.x, y1: n.y, x2: px, y2: py });
+      g.appendChild(link);
+      const dim = p.standing === "enrolled" ||
+        p.standing === "renewed" ? "1" : ".45";
+      const pt = svgEl("circle", { "class": "shape peer",
+        cx: px, cy: py, r: 10, fill: "#0b0b0d",
+        stroke: "#ece9e0", "stroke-width": 1.2,
+        opacity: dim });
+      g.appendChild(pt);
+      const t = svgEl("text", { "class": "tlabel peerlabel",
+        x: px, y: py + 24, opacity: dim });
+      t.textContent = p.surface;
+      g.appendChild(t);
+      const ptitle = svgEl("title", {});
+      ptitle.textContent = p.surface + " — " +
+        (p.kind || "surface") + " · " + (p.standing || "");
+      pt.appendChild(ptitle);
+    });
+  }
+  if (n.presence) {
+    // The user's presence (GR #3018): the owner
+    // stands on the graph as a moving presence in
+    // livestream mode — never a desk, never a
+    // worker, never a link in a chain. The figure
+    // stands at the place her newest act in the
+    // record names (the presence binding states it:
+    // the desk of the repo her act entered, or the
+    // root where it names none), in the users'
+    // colour, her login beneath it; its title states
+    // the act and its source, and the age stands in
+    // the flyout's terms on the panel beside — a
+    // last known place, stated as one, never an
+    // invented liveness.
+    const px = n.x + 21, py = n.y - 21;
+    const fig = svgEl("g", { "class": "presence" });
+    fig.appendChild(svgEl("circle", {
+      cx: px, cy: py, r: 8, fill: "#e879a6",
+      stroke: "#0b0b0d", "stroke-width": 1.5 }));
+    fig.appendChild(svgEl("circle", {
+      cx: px, cy: py - 2.5, r: 2.6, fill: "#0b0b0d" }));
+    const t = svgEl("text", { "class": "tlabel preslabel",
+      x: px, y: py - 13 });
+    t.textContent = n.presence.user;
+    fig.appendChild(t);
+    const ptitle = svgEl("title", {});
+    ptitle.textContent = n.presence.user + " — " +
+      (n.presence.last_act || "no act in the record") +
+      " (presence from the " + (n.presence.source || "") +
+      " record)";
+    fig.appendChild(ptitle);
+    g.appendChild(fig);
+  }
   if (n.kind === "worker") {
     // A door band's label (#1162): the band's first standing
     // worker carries its door's name at its own place, in
@@ -5460,16 +5546,20 @@ function nodeGroup(n) {
 // The empty picture (GR #1335): a record with no signal
 // yet draws the house's desks as inactive monitors on a
 // mostly black scene. The desks are not removed — the
-// fold still seeded them, and this drawing reads the
-// same declaration (HOUSE_DESKS). Main Chat is the root.
+// fold still seeded them. Main Chat is the root.
 // A finished worker is not drawn; none is connected.
-function emptyMonitorTree() {
+// The domain life's set is the layer's declared set
+// (GR #3018): the desks the folded record carries,
+// never a list the page declares — the declaration
+// (HOUSE_DESKS) stands only for a record that carries
+// no desks of its own, the feed lives' form.
+function emptyMonitorTree(names) {
   const root = { id: "root", kind: "root", label: SURFACE_NAME,
     desk: null, deskItems: [], openItems: [], children: [],
     forceQuiet: true };
   const byId = new Map([[root.id, root]]);
   const rows = [];
-  for (const name of HOUSE_DESKS) {
+  for (const name of names || HOUSE_DESKS) {
     const style = deskStyle(name);
     if (style.label === "Orchestrator") continue;
     rows.push({ name, style });
@@ -5529,7 +5619,10 @@ function renderTree(folded, deskItems, events, now) {
   let root, byId, openKeys, settlingKeys;
   if (!standing) {
     treeEl.classList.add("empty-scene");
-    const built = emptyMonitorTree();
+    const built = emptyMonitorTree(
+      lastFeed && lastFeed.domain && folded
+        ? [...folded.desks.values()].map(d => d.name)
+        : null);
     root = built.root;
     byId = built.byId;
     openKeys = new Set();
@@ -5555,6 +5648,30 @@ function renderTree(folded, deskItems, events, now) {
       events, now);
     root = built.root;
     byId = built.byId;
+    // The standing's own furniture (GR #3018): the
+    // user's presence and the surfaces' entry points,
+    // read from the served document's own members —
+    // the presence binding's row marks the node it
+    // names (its desk, or the root where no desk
+    // stands for the act), and the root carries the
+    // enrolled applications as its peers. Neither is
+    // the fold's to derive: the fold carries the
+    // workers, and these stand in the document beside
+    // them, in the layer's own shapes.
+    const doc = preparedRecord && preparedRecord.state;
+    const presence = doc && Array.isArray(doc.presence)
+      ? doc.presence[0] : null;
+    if (presence && presence.user) {
+      const target = (presence.desk &&
+          byId.get("desk:" + presence.desk)) || root;
+      target.presence = presence;
+    }
+    if (doc && Array.isArray(doc.enrolments)) {
+      root.peerSurfaces = doc.enrolments.filter(r =>
+        r.surface !== SURFACE_NAME.toLowerCase() &&
+        r.kind && r.kind !== "persona" &&
+        r.kind !== "deployment");
+    }
   }
   nodeById = byId;
   const laidOut = layoutTree(root);
@@ -7143,12 +7260,13 @@ animSwitch.addEventListener("change", () => {
   document.body.classList.toggle("noflow", !flowOn);
   storePageSettings();
 });
-// The inactive desks' switch: the reveal for the
-// desks the default picture stands down (the
-// Author's word, 2026-12-29). Its act re-renders
-// from the last feed with the whole set standing —
-// a revealed inactive desk draws in the quiet form
-// (nodeQuiet) until its own movement wakes it.
+// The inactive desks' switch: the thinning for the
+// standing picture (the Author's word, 2026-12-29,
+// re-seated by GR #3018). On, the whole declared set
+// stands, the inactive desks in the quiet form
+// (nodeQuiet) until their own movement wakes them;
+// off, the picture thins to the active desks. Its
+// act re-renders from the last feed.
 const inactiveSwitch = document.getElementById("inactiveswitch");
 inactiveSwitch.checked = showInactiveDesks;
 inactiveSwitch.addEventListener("change", () => {
@@ -7870,7 +7988,18 @@ function domainToRecord(state, data) {
     // A document carrying no stale field reads unaged,
     // the boundary this adapter states for every layer
     // field it consumes.
-    if (w.stale === true) continue;
+    // The desk's own row is the one exception (GR
+    // #3018): a desk row's staleness is the desk's
+    // quiet, not its absence — the desk tier is the
+    // layer's declared set, and a desk whose row has
+    // aged out of the window still stands, in the
+    // quiet dress its row's standing states. Before
+    // this cure the exception's absence dealt the
+    // scene from whichever desks happened to hold a
+    // fresh seat: five of the house's six desks stood
+    // nowhere in the viewing area, and the one that
+    // stood read as a chain's middle link.
+    if (w.stale === true && w.kind !== "desk") continue;
     const key = "w" + w.id;
     const held = [];
     let openItem = null;
@@ -7974,8 +8103,20 @@ function domainToRecord(state, data) {
       scanRef: undefined, sortStart: undefined,
       directPastStart: undefined };
     const d = deskOf(sceneDeskName(w.desk_name));
-    d.workers.push(key);
-    if (last && (!d.last || last > d.last)) d.last = last;
+    if (w.kind === "desk") {
+      // The desk's own root row (GR #3018): it seeds
+      // the desk and states its standing — the last
+      // movement, the aged dress — and stands as no
+      // worker under itself. The desk node is the
+      // root row's drawing; a triangle beneath it
+      // wearing the desk's own name would state a
+      // seat that does not stand.
+      d.rootStale = w.stale === true;
+      if (last && (!d.last || last > d.last)) d.last = last;
+    } else {
+      d.workers.push(key);
+      if (last && (!d.last || last > d.last)) d.last = last;
+    }
   }
   for (const key of Object.keys(items)) {
     const it = items[key];

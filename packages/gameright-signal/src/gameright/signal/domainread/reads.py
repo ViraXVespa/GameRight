@@ -66,6 +66,7 @@ _PAGE_BINDINGS: tuple[tuple[str, str, str], ...] = (
      "surface"),
     ("surface_activity", "standing_surface_activity",
      "surface, instance, route"),
+    ("presence", "standing_user_presence", "at DESC"),
 )
 
 

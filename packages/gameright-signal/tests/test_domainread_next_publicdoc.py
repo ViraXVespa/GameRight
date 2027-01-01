@@ -31,8 +31,21 @@ class DomainReadPostgres_part12:
             "triggers", "queue", "work_records", "conditions",
             "condition_kinds", "corrections", "correction_kinds",
             "figures", "extents", "flow",
-            "enrolments", "surface_activity",
+            "enrolments", "surface_activity", "presence",
         })
+        # The presence binding (GR #3018): the record's
+        # owner, from the repositories' own owner login,
+        # with the newest principal act the wake record
+        # carries — the fixture stands none, so the act
+        # fields stand empty and the row states its
+        # source: a last known place is the record's to
+        # state or to leave unstated, never the page's
+        # to invent.
+        self.assertEqual(len(state["presence"]), 1)
+        self.assertEqual(state["presence"][0]["user"],
+                         "ViraXVespa")
+        self.assertEqual(state["presence"][0]["source"], "wake")
+        self.assertIsNone(state["presence"][0]["last_act"])
         self.assertIsInstance(page["presentation"]["generation"], str)
         self.assertEqual(
             {w["name"] for w in state["workers"]},
