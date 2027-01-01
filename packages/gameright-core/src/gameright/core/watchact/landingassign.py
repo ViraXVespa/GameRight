@@ -54,6 +54,7 @@ for an act the configuration names as the App's.
 """
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -70,6 +71,35 @@ def _run(argv, *, cwd=None, timeout=600):
 def _tail(out: str) -> str:
     lines = [line for line in out.splitlines() if line.strip()]
     return lines[-1] if lines else "the invocation answered nothing"
+
+
+def standing_program() -> list[str]:
+    """The merge act's standing program: the running
+    interpreter in module form —
+    ``[sys.executable, "-m", "gameright"]``. Every
+    standing invoker runs inside a process whose own
+    environment carries the product (the estate
+    serve, the landing command, the composition
+    consumer), so the product resolves from that
+    environment on any host. A console script beside
+    the interpreter may not stand — the estate venv
+    carries none — and the bare name against the
+    host's PATH is another install's ground: on the
+    estate it resolved to a foreign user install
+    whose registry could not load, and every
+    assignment died at the invocation (GR #3103)."""
+    return [sys.executable, "-m", "gameright"]
+
+
+def _program(gameright) -> list[str]:
+    """A named program in argv form: nothing named
+    rides the standing program; a single string is
+    one word; a sequence is its words."""
+    if gameright is None:
+        return standing_program()
+    if isinstance(gameright, str):
+        return [gameright]
+    return [str(word) for word in gameright]
 
 
 def _ground(out: str) -> str:
@@ -202,19 +232,21 @@ def prepare_merged_checkout(root, repo: str, base_ref: str,
     return work
 
 
-def run_merge_act(checkout, *, gameright: str = "gameright",
+def run_merge_act(checkout, *, gameright=None,
                   run=None) -> dict:
     """The standing invocation on the merged tree in
     ``checkout`` — the identical call the composition
     perform carries (its STEP_CHANGELOG): ``gameright
-    doc changelog land --merged``. Reads the outcome
+    doc changelog land --merged``, under the standing
+    program where none is named. Reads the outcome
     from the invocation's own answer: its ``assign:``
     lines name the assignments, its refusal names the
     ground, and a pooled repo's refusal is the
     derivation's own stand-down, read as one."""
     run = run or _run
     code, out = run(
-        [gameright, "doc", "changelog", "land", "--merged"],
+        [*_program(gameright),
+         "doc", "changelog", "land", "--merged"],
         cwd=checkout, timeout=900)
     if code:
         if "derives pooled" in out:
@@ -234,7 +266,7 @@ def run_merge_act(checkout, *, gameright: str = "gameright",
 
 
 def default_assign(repo: str, base_ref: str, tree_sha: str,
-                   *, checkout_root, gameright: str = "gameright",
+                   *, checkout_root, gameright=None,
                    run=None, credential=None) -> dict:
     """Assign the merged tree's standing versionless
     entries, whole: prepare the checkout at
