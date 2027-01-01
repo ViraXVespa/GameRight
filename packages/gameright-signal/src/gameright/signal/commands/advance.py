@@ -153,24 +153,68 @@ def _queue_client(named: str) -> str | None:
 
 def _run_queue_job(client: str, by: str, title: str,
                    command: str, timeout_min: int,
-                   wait_timeout: int,
-                   tail: int) -> tuple[int, str]:
-    """The queue seam: submit one --command job through
-    the standing client and wait on it, in the client's
-    own contract (its exit code and its printed record,
-    the job's log tail included). The specimens stand
-    in this function's place."""
+                   wait_timeout: int) -> tuple[int, str]:
+    """The queue seam's submit half: submit one
+    --command job through the standing client and wait
+    on it, in the client's own contract. The wait
+    carries no log tail (--tail 0): the client's tail
+    read decodes strictly, and a job log carrying a
+    byte outside its page kills the wait after the
+    verdict line (GR #1706's specimen, met live by
+    this act's first run — the job succeeded whole and
+    the wait still answered 1). The verdict line and
+    the exit code are the client's own; the act's
+    evidence is read from the job's log separately,
+    in the byte-safe form. The specimens stand in
+    this function's place."""
     proc = subprocess.run(
         [sys.executable, client, "submit",
          "--by", by, "--title", title,
          "--command", command, "--class", "cpu",
          "--timeout-min", str(timeout_min),
          "--wait", "--wait-timeout", str(wait_timeout),
-         "--tail", str(tail)],
+         "--tail", "0"],
         capture_output=True, text=True,
         timeout=wait_timeout + 180)
     return proc.returncode, (proc.stdout or "") + \
         (proc.stderr or "")
+
+
+def _read_job_log(host: str, ssh_config: str,
+                  queue_dir: str, job_id: str) -> str | None:
+    """The queue seam's evidence half: the finished
+    job's own log, read from the queue host in
+    queue_source's byte-safe form (GR #1706) — the
+    script pins its output to UTF-8 and reads the
+    file as UTF-8, the reply is decoded tolerantly,
+    and the script rides as an EncodedCommand so no
+    quoting between here and PowerShell can mangle
+    it. None where the read does not stand."""
+    import base64
+    from ..queue_source.powershell import (
+        decode_host_output)
+    script = (
+        "$ProgressPreference = 'SilentlyContinue'\n"
+        "[Console]::OutputEncoding = "
+        "[Text.Encoding]::UTF8\n"
+        "$OutputEncoding = [Text.Encoding]::UTF8\n"
+        "Get-Content -Raw -Encoding UTF8 "
+        f"-LiteralPath '{queue_dir}\\done\\{job_id}.log'")
+    encoded = base64.b64encode(
+        script.encode("utf-16le")).decode("ascii")
+    cmd = ["ssh"]
+    if ssh_config:
+        cmd += ["-F", ssh_config]
+    cmd += [host, "powershell -NoProfile "
+            f"-EncodedCommand {encoded}"]
+    try:
+        proc = subprocess.run(
+            cmd, capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    return decode_host_output(proc.stdout).lstrip("﻿")
 
 
 def _stamp(text: str) -> datetime | None:
@@ -290,7 +334,7 @@ def advance_cmd(ctx) -> tuple[str, dict]:
             f"Advance the signal deployment to {ref} "
             "(signal advance)",
             script, timeout_min=30,
-            wait_timeout=wait_timeout, tail=200)
+            wait_timeout=wait_timeout)
     except subprocess.TimeoutExpired:
         return _fail(ctx, [
             "the advance's queue wait did not answer "
@@ -298,10 +342,35 @@ def advance_cmd(ctx) -> tuple[str, dict]:
             "the wait itself unwitnessed past it) — the "
             "job's standing is read from the queue, "
             "never assumed"])
-    marks = _markers(output)
-    job = marks.get("job", "")
-    job_line = f"queue job {job}" if job else \
-        "the queue job's id does not stand in its record"
+    job = ""
+    for raw in output.splitlines():
+        if _JOB_FORM.match(raw.strip()):
+            job = raw.strip()
+            break
+    if not job:
+        return _fail(ctx, [
+            "the advance's job did not run: the queue "
+            f"client answered {code} and no job id "
+            "stands in its output"])
+    job_line = f"queue job {job}"
+    log = _read_job_log(
+        str(getattr(args, "queue_host", "")
+            or "vira-laptop"),
+        str(getattr(args, "ssh_config", "")
+            or "/home/hatch/.ssh/config"),
+        str(getattr(args, "queue_dir", "")
+            or r"C:\Users\Vira\Muse\queue"),
+        job)
+    if log is None:
+        return _fail(ctx, [
+            "the advance's evidence does not stand: "
+            f"job {job} was submitted and the client's "
+            f"wait answered {code}, but the job's own "
+            "log could not be read from the queue host "
+            "— the act judges from that log and from "
+            "nothing else, so the advance is not "
+            "judged", job_line], job=job)
+    marks = _markers(log)
     if "fail" in marks:
         step, _, words = marks["fail"].partition(" -- ")
         lines = [
@@ -316,9 +385,12 @@ def advance_cmd(ctx) -> tuple[str, dict]:
                      job=job)
     if "begin" not in marks:
         return _fail(ctx, [
-            "the advance's job did not run: the queue "
-            f"client answered {code} and no job record "
-            "stands in its output", job_line], job=job)
+            "the advance's job did not reach the act: "
+            "its log carries no opening marker — the "
+            f"job failed outside the act's steps (the "
+            f"client's wait answered {code}); the "
+            "advance is not judged from a job that "
+            "never began", job_line], job=job)
     for step, key in (("pull", "pull"),
                       ("apply", "adopt"),
                       ("proof", "listener_pid")):
