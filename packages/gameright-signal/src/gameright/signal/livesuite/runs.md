@@ -9,3 +9,5 @@ chain that landed it stand in one place.
 A run that fails before its wiring leg, or whose wiring leg fails,
 stands recorded in its printed account and on GR #3028's card
 instead; this log carries the runs whose record landed.
+
+- Run 20270101-203755: the wiring leg's record — this PR is the run's specimen, its settling the leg's outcome.
