@@ -67,6 +67,29 @@ class DomainSchemaShapeTests(unittest.TestCase):
         ):
             self.assertIn(statement, whole)
 
+    def test_the_assignment_check_states_the_ten_letters(self):
+        # GR #3057: the worker record's check admits
+        # exactly the ten-letter canonical sets — the
+        # pattern the envelope grammar's one statement
+        # composes — in the spec's CREATE form, in the
+        # guarded add, and in the tail fragment that
+        # restates a standing database's check by its
+        # definition; the seven-letter pattern survives
+        # only as that fragment's finder.
+        from gameright.signal.envelope.refusals import (
+            assignment_steps_pattern,
+        )
+
+        whole = "\n".join(domainschema.SCHEMA_STATEMENTS)
+        pattern = assignment_steps_pattern()
+        self.assertEqual(pattern, "^D?U?C?T?A?P?E?R?I?G?$")
+        self.assertIn(f"assignment_steps ~ '{pattern}'", whole)
+        self.assertIn("LIKE '%^A?C?G?U?I?P?D?$%'", whole)
+        self.assertEqual(
+            whole.count("A?C?G?U?I?P?D?"), 1,
+            "the seven-letter pattern stands only as the"
+            " restatement's finder")
+
     def test_no_statement_builds_a_struck_or_questioned_table(self):
         whole = "\n".join(domainschema.SCHEMA_STATEMENTS)
         for absent in (

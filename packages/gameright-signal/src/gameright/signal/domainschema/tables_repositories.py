@@ -1,4 +1,5 @@
 from __future__ import annotations
+from ..envelope.refusals import assignment_steps_pattern
 from .vocabulary import _IDENTITY, _PERIOD
 
 
@@ -64,15 +65,20 @@ _TABLES_PART_0 = (
             # the empty form, and stands ungrouped.
             ("door", "TEXT NOT NULL DEFAULT ''"),
             # The worker's declared assignment (GR
-            # #3026, the SQL Design desk's ruled form):
+            # #3026, the SQL Design desk's ruled form;
+            # the alphabet restated by GR #3057):
             # the steps the worker is supposed to be
             # doing, stated by the assigning side at
             # seating — the step-set in the protocol's
-            # canonical order (A C G U I P D, each
-            # letter at most once, the check below
-            # admitting exactly the canonical sets),
-            # and the routing's name beside it where
-            # the assignment was made by naming one.
+            # canonical order (D U C T A P E R I G,
+            # the ten units of the design database's
+            # protocol population, each letter at most
+            # once, the check below admitting exactly
+            # the canonical sets — its pattern composed
+            # from the envelope grammar's one statement,
+            # never a second copy), and the routing's
+            # name beside it where the assignment was
+            # made by naming one.
             # Standing state of the open lifecycle, as
             # the door is: the seating write states
             # both, the close clears both, and a row
@@ -117,7 +123,7 @@ _TABLES_PART_0 = (
             "CHECK (parent_id IS NULL OR parent_id <> id)",
             "CHECK (assignment_steps IS NULL OR"
             " (assignment_steps <> '' AND"
-            " assignment_steps ~ '^A?C?G?U?I?P?D?$'))",
+            f" assignment_steps ~ '{assignment_steps_pattern()}'))",
         ),
         "twin": True,
     },
