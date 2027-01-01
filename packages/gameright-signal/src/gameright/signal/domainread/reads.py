@@ -203,6 +203,37 @@ def read_wake_entries(db, consumer: str, after_id: int = 0) -> list[dict]:
     ]
 
 
+def read_landing_refusals(db, limit: int = 50) -> list[dict]:
+    """The landing cycle's standing refusals, read as
+    their own query (GR #3104): the rows the cycle
+    writes at the moment a refusal stands — the
+    post-merge leg's assignments refused and the
+    cranks unanswered, each with the standing it
+    refused on and its ground — newest first. This
+    is the face a desk reads for the ground a
+    refused landing act stands on (GR #3111's first
+    act reads the push's ground here): the estate
+    ear drops the cycle's composed result, so the
+    rows are the record, and they are asked for in
+    their own terms instead of composed into the
+    standing state."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT id, kind, subject, standing, ground,
+               recorded_at
+        FROM landing_refusals
+        ORDER BY recorded_at DESC, id DESC
+        LIMIT %s
+        """,
+        (limit,),
+    )
+    return [
+        {key: _wire(value) for key, value in row.items()}
+        for row in rows
+    ]
+
+
 def read_generation(db) -> str | None:
     """The standing generation alone: the layer's latest
     movement moment as ISO text, or None while the layer

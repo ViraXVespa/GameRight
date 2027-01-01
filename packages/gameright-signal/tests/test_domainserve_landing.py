@@ -413,6 +413,97 @@ class LandingCyclePostgresTests(unittest.TestCase):
         self.assertIn("could not be read",
                       result.assignment_refused[0][1])
 
+    # -- the refusal record (GR #3104's specimens) --
+
+    def _refusal_rows(self, kind=None):
+        from gameright.signal import domainread
+
+        self.db.rollback()
+        rows = domainread.read_landing_refusals(self.db)
+        if kind is not None:
+            rows = [row for row in rows
+                    if row["kind"] == kind]
+        return rows
+
+    def test_an_assignment_refusal_stands_as_a_row(self):
+        from gameright.signal.domainconsume.results import (
+            LandingResult)
+
+        result = LandingResult()
+        config = self._leg_config("/roots")
+        assign = lambda repo, base, tip: {  # noqa: E731
+            "form": "refused", "assigned": [],
+            "ground": "the assignment commit's push "
+                      "refused: stale info"}
+        self.serve._assign_repo(
+            result, self._REPO, config, assign=assign,
+            ground=lambda repo: ("main", "tip-1"))
+        self.assertEqual(len(result.assignment_refused), 1)
+        rows = self._refusal_rows()
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["kind"], "assignment")
+        self.assertEqual(row["subject"], self._REPO)
+        self.assertEqual(row["standing"], "tip-1")
+        self.assertIn("push refused", row["ground"])
+
+    def test_the_same_standing_refusing_again_writes_no_second_row(self):
+        from gameright.signal.domainconsume.results import (
+            LandingResult)
+
+        answers = iter([
+            {"form": "refused", "assigned": [],
+             "ground": "the push refused: first words"},
+            {"form": "refused", "assigned": [],
+             "ground": "the push refused: second words"},
+        ])
+        result = LandingResult()
+        config = self._leg_config("/roots")
+        ground = lambda repo: ("main", "tip-1")  # noqa: E731
+        assign = lambda repo, base, tip: next(answers)  # noqa: E731
+        self.serve._assign_repo(
+            result, self._REPO, config, assign=assign,
+            ground=ground)
+        self.serve._assign_repo(
+            result, self._REPO, config, assign=assign,
+            ground=ground)
+        self.assertEqual(len(result.assignment_refused), 2)
+        rows = self._refusal_rows()
+        self.assertEqual(len(rows), 1)
+        # One row per standing, its ground current.
+        self.assertEqual(
+            rows[0]["ground"], "the push refused: second words")
+
+    def test_a_crank_refusal_stands_as_a_row(self):
+        self._pr(2211)
+        self.answer = (False, "the act could not be run")
+        result = self._cycle()
+        self.assertEqual(len(result.refused), 1)
+        rows = self._refusal_rows(kind="crank")
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(
+            row["subject"], "ViraXVespa/GameRight#2211")
+        self.assertTrue(row["standing"])
+        self.assertEqual(
+            row["ground"], "the act could not be run")
+
+    def test_a_performed_assignment_writes_no_row(self):
+        from gameright.signal.domainconsume.results import (
+            LandingResult)
+
+        result = LandingResult()
+        config = self._leg_config("/roots")
+        assign = lambda repo, base, tip: {  # noqa: E731
+            "form": "assigned",
+            "assigned": ["0.4.1-alpha.md"],
+            "commit": "assign-sha", "ground": ""}
+        self.serve._assign_repo(
+            result, self._REPO, config, assign=assign,
+            ground=lambda repo: ("main", "tip-1"))
+        self.assertEqual(len(result.assigned), 1)
+        self.assertEqual(self._refusal_rows(), [])
+
     # -- the machinery identity (the wiring specimens) --
 
     def _capture_assign(self, config):
