@@ -264,6 +264,32 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-state-view",
+            group="doc",
+            help="Read State's composed view at the asking (GR #3071): with --slug, one area whole — its editable account, the working state standing against it (the items naming it in their own prose, carried whole at their own grain, the naming stated as a naming), the derivations over its terrain (the firing standings for the suite its system names, where that join stands; the benchmark family's standings at their own subject grain), its divergence rows beside the accounts they judge, and the as-of moment on its face — the latest stamp among the sources composed, each source's own stamp stated beside its part. Without --slug, the glance: the whole standing set rendered in the retired hand table's successor form (area | stands now | divergence), authored nowhere, rendered at the asking. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_view",
+            args=(
+                Arg("slug", help="The area to compose: its code-map row's slug. Omit for the glance over the whole standing set."),
+            ),
+            access="read",
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-state-divergences",
+            group="doc",
+            help="Read the State schema's divergence derivation at the asking (GR #3071) — the whole of the currency question (statement 113), standing as views in the state schema: at area grain, one row per area where State's account and Design's record disagree in the typed facts that stand (the design record moved after the account's last write; an account standing for an area whose row stands retired), each row carrying both sides' standings and moments and its ground in words; at step grain, statement 121's comparison read in place — the stated routing steps against the layer's worker record, one row per (stated job, step) where they disagree, in the statement's own terms. An area with no row reads current, stated as the derivation's answer, never as a silence; a job stating no routing stands outside the step grain — the absence of a stated pattern is not a divergence. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_divergences",
+            args=(
+                Arg("slug", help="The area to read: its code-map row's slug. Omit to read every standing divergence at both grains."),
+            ),
+            access="read",
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-codemap-populate",
             group="doc",
             help="The codemap family's population act (GR #3065): the crossing's seed act — derive the code-map's rows from the tree's fragments (design/code-map-rows.md's head and design/code-map-rows.d/'s fragments, through the standing composition, its refusals carrying whole) into the design database's typed codemap tables: one append-only row per system keyed by its slug, the system cell authored whole, its paths as child rows (the tick as authored, its resolved path by the standing parse, the separator following it in the cell), the head piece's text restated from its file as a section on the piece, and the fragment pieces' registrations retired in the same act (a standing change, never a delete). Restating only what differs, so a run over a standing population writes nothing; where the tree's fragments do not stand, the act refuses in plain words — the seed derives from the fragments or not at all. Door and jobs are not populated: they derive at read through the routes family's join. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",

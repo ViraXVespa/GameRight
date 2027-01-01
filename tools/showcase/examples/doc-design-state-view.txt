@@ -1,0 +1,11 @@
+Area gameright-core (gameright-core — the core package), as of 2027-01-01T22:54:56.327848+00:00:
+Design (as of 2027-01-01T22:54:56.305832+00:00): the code-map row's standing is standing, its version of 2027-01-01T22:54:56.305832+00:00.
+Account (as of 2027-01-01T22:54:56.305832+00:00):
+The investigation stands open: two candidate causes, one specimen owed.
+
+Working state standing against this area — the items naming it in their own prose, carried whole at their own grain (the naming is a naming, never parsed):
+- [specimen-course · Building now · standing open, as of 2027-01-01T22:54:56.305832+00:00] The gameright-core specimen item, standing against the area.
+Firing standings for the suite gameright-core (the record of 2027-01-01T22:54:56.327848+00:00, anchor f727be17c000): 3 standing — (a) 1, (b) 1, (c) 1, unreached 0.
+Benchmarks (at their own subject grain; no area join stands): run 1 — latest 2026-12-01.
+Divergence: current — no divergence row stands for this area; that is the derivation's answer, not a silence.
+RESULT PASS slug=gameright-core currency=current divergences=0 as_of=2027-01-01T22:54:56.327848+00:00

@@ -1,0 +1,2 @@
+No divergence stands: every area reads current, and no stated job's record disagrees with its routing.
+RESULT PASS area_divergences=0 step_divergences=0
