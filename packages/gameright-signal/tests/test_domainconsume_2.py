@@ -15,9 +15,10 @@ from domainconsumekit import DSN_ENV, REPO, _issue, _payload
 from test_domainconsume_3 import DomainConsumePostgres_part2
 from test_domainconsume_4 import DomainConsumePostgres_part3
 from test_domainconsume_16 import DomainConsumePostgres_part4
+from test_domainconsume_17 import DomainConsumePostgres_part5
 
 
-class DomainConsumePostgresTests(unittest.TestCase, DomainConsumePostgres_part2, DomainConsumePostgres_part3, DomainConsumePostgres_part4):
+class DomainConsumePostgresTests(unittest.TestCase, DomainConsumePostgres_part2, DomainConsumePostgres_part3, DomainConsumePostgres_part4, DomainConsumePostgres_part5):
     """Consumption over a real Postgres server: the
     consumers wake on the write side's notices and act
     on the standing state, proved on a scratch database

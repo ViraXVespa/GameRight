@@ -311,16 +311,135 @@ WHERE i.state <> 'closed'
         # — and a terminal row carrying no stamp at
         # all stands, unplaceable in the tail rather
         # than cut by it.
+        #
+        # The verdict standing (GR #3021): the row's
+        # composed verdict stands on the view as data
+        # — `verdict`, the composition's state in its
+        # standing words (green / red / unsettled /
+        # unknown), and `verdict_settled`, the verdict
+        # standing settled (green or red) — so a wiring
+        # watch can name the settling itself, which
+        # until this build it could not: the verdict
+        # stood only as a composition a read performed
+        # (`domainread.pr_verdict`), never as a field,
+        # and the one registered interest in a pull
+        # request's settling (GR #3035's) watched the
+        # row's `state` standing (merged) instead. The
+        # derivation judges the row's checks as
+        # pr_verdict judges them, in the conditions
+        # family's standing SQL form: the facts the
+        # standing head names (a fact naming no head
+        # judges as the row's, the transitional form);
+        # a completed fact displaced by a same-name
+        # fact that started after its completion drops
+        # before judging (GR #2923); per name, across
+        # suites, a settled failure dominates — the
+        # failing and unsettled suites judged, the
+        # settled-green set aside — and where no suite
+        # fails the newest cluster across suites rules
+        # (the cluster rule, GR #2593, over the
+        # record's standing slots: the fold already
+        # resolved each suite's recency, one run per
+        # (name, suite)); the kept set reads unsettled
+        # while any kept run stands uncompleted, red
+        # where a kept run stands completed outside
+        # the green vocabulary (success, skipped,
+        # neutral), else green; a row naming no head
+        # derives unknown, as the composition does.
+        # The parity specimen stands in the read
+        # layer's tests: this derivation against
+        # pr_verdict's own state over the shapes where
+        # the two could disagree. Nothing is stored:
+        # the columns derive at read from the row's
+        # own record, beside the checks they judge.
         "standing_pull_requests",
         f"""CREATE OR REPLACE VIEW standing_pull_requests AS
 SELECT p.id, p.repository_id,
        r.owner AS repo_owner, r.name AS repo_name,
        p.number, p.title, p.state, p.head,
        p.worker_id, w.name AS worker_name,
-       p.checks
+       p.checks,
+       v.verdict,
+       (v.verdict IN ('green', 'red')) AS verdict_settled
 FROM pull_requests p
 JOIN repositories r ON r.id = p.repository_id
 LEFT JOIN workers w ON w.id = p.worker_id
+CROSS JOIN LATERAL (
+    WITH facts AS (
+        SELECT n.key AS check_name, e.key AS suite_key,
+               e.value ->> 'state' AS run_state,
+               e.value ->> 'conclusion' AS conclusion,
+               NULLIF(e.value ->> 'started_at', '')
+                   ::timestamptz AS started_at,
+               NULLIF(e.value ->> 'updated_at', '')
+                   ::timestamptz AS updated_at
+        FROM jsonb_each(COALESCE(p.checks, '{{}}'::jsonb)) AS n
+        CROSS JOIN LATERAL jsonb_each(
+            CASE WHEN jsonb_typeof(n.value) = 'object'
+                      AND n.value ? 'state'
+                 THEN jsonb_build_object('', n.value)
+                 WHEN jsonb_typeof(n.value) = 'object'
+                 THEN n.value
+                 ELSE '{{}}'::jsonb END) AS e
+        WHERE COALESCE(e.value ->> 'head_sha', '')
+              IN ('', COALESCE(p.head, ''))
+    ),
+    live AS (
+        SELECT f.*
+        FROM facts f
+        WHERE NOT (
+            f.run_state = 'completed'
+            AND f.updated_at IS NOT NULL
+            AND EXISTS (
+                SELECT 1 FROM facts g
+                WHERE g.check_name = f.check_name
+                  AND g.suite_key <> f.suite_key
+                  AND g.started_at IS NOT NULL
+                  AND g.started_at > f.updated_at
+            )
+        )
+    ),
+    names AS (
+        SELECT check_name,
+               bool_or(run_state = 'completed'
+                       AND COALESCE(conclusion, '')
+                           NOT IN ('success', 'skipped',
+                                   'neutral')) AS has_failing,
+               max(started_at) AS latest_started
+        FROM live
+        GROUP BY check_name
+    ),
+    kept AS (
+        SELECT l.*
+        FROM live l
+        JOIN names nm ON nm.check_name = l.check_name
+        WHERE CASE
+                  WHEN nm.has_failing THEN
+                      (l.run_state = 'completed'
+                       AND COALESCE(l.conclusion, '')
+                           NOT IN ('success', 'skipped',
+                                   'neutral'))
+                      OR l.run_state <> 'completed'
+                  ELSE l.started_at
+                       IS NOT DISTINCT FROM nm.latest_started
+              END
+    )
+    SELECT CASE
+               WHEN COALESCE(p.head, '') = '' THEN 'unknown'
+               WHEN NOT EXISTS (SELECT 1 FROM kept)
+                   THEN 'unsettled'
+               WHEN EXISTS (SELECT 1 FROM kept
+                            WHERE run_state <> 'completed')
+                   THEN 'unsettled'
+               WHEN EXISTS (SELECT 1 FROM kept
+                            WHERE COALESCE(conclusion, '')
+                                  NOT IN ('success',
+                                          'skipped',
+                                          'neutral'))
+                   THEN 'red'
+               ELSE 'green'
+           END AS verdict
+) v
 WHERE p.state NOT IN ('closed', 'merged')
    OR COALESCE(p.merged_at, p.updated_at)
       > now() - INTERVAL '{_HISTORY_TAIL}'
