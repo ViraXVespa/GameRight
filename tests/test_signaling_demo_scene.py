@@ -144,6 +144,40 @@ class SignalingDemoSceneTests(SignalingPageFixture):
                       page)
         self.assertIn("desks: counts.desks", page)
 
+    def test_the_scene_is_rooted_at_the_author(self):
+        # Her correction (GR #3022, 2026-12-31): "both
+        # me and everything else is attached to Muse
+        # instead of Muse and other surfaces being
+        # attached to me." The scene's root is the
+        # Author — her figure, her login, from the
+        # presence binding; the active surfaces stand
+        # beneath her as places of their own, their
+        # personas beneath them, and the desks hang
+        # from the house's own surface. A surface with
+        # no standing activity does not stand. The
+        # boot's answer is the prepared document: the
+        # frame facts stand in it from the first
+        # render, not from the prepared poll's later
+        # landing — before that cure, a viewing could
+        # stand indefinitely on a scene dealt before
+        # the facts arrived.
+        page = self._page()
+        self.assertIn("root.author = true;", page)
+        self.assertIn('kind: "surface", label: s.row.surface',
+                      page)
+        self.assertIn("deskParent.children.push(n);", page)
+        self.assertIn("now - lastAct.get(r.surface) <= QUIET_MS",
+                      page)
+        self.assertIn('n.kind === "surface" || n.kind === "persona"',
+                      page)
+        self.assertIn("if (preparedShapeOk(data)) {\n"
+                      "    preparedRecord = data;", page)
+        # The default picture is the active picture
+        # (her word, 2026-12-29, restored by #3022):
+        # the inactive desks stand down until the
+        # switch reveals them.
+        self.assertIn("let showInactiveDesks = false;", page)
+
     def test_workers_carry_a_number_tag(self):
         # Her direction (#951, 2026-12-17: "can we get little
         # #NNNN labels (we don't need repo labels since that's

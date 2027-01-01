@@ -219,6 +219,8 @@ body {
 .legendstory a { color: var(--ink); text-decoration: underline; }
 .legend .sw { display: inline-block; width: 12px; height: 12px;
   border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legend .sw.author { background: #e879a6; border: 1px solid #0b0b0d;
+  border-radius: 50%; }
 .legend .sw.root { background: #0b0b0d; border: 1px solid var(--ink);
   border-radius: 50%; }
 .legend .sw.desk { background: hsl(152, 52%, 40%); }

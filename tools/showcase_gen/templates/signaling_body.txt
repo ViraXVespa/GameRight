@@ -2,7 +2,8 @@
   aria-label="Legend" aria-expanded="false">?</button>
 <div id="legendpop" class="legendpop" hidden>
 <div class="legend" aria-label="Legend">
-<span><span class="sw root"></span>Muse</span>
+<span><span class="sw author"></span>Author</span>
+<span><span class="sw root"></span>Surface</span>
 <span><span class="sw desk"></span>Desk</span>
 <span><span class="sw wrkr"></span>Worker</span>
 <span><span class="sw ro"></span>Read-only worker</span>
@@ -552,6 +553,18 @@ let layerOn = { triggers: false, lanes: true,
 // served whole either way — the scope hides, it never
 // gates presence.
 let viewScope = null;
+// The scene's frame facts (GR #3022): the owner's
+// presence row and the active surfaces, read from
+// the served document's own members at each render
+// — the fold carries the workers, and these stand
+// in the document beside them, in the layer's own
+// shapes. sceneSurfaces is null where the document
+// carries no enrolments (the boundary the adapter
+// states for every layer field it consumes): the
+// tree then deals its desks at the root, as it
+// stood before the surfaces stood in it.
+let scenePresence = null;
+let sceneSurfaces = null;
 // Motion stands in two classes in the page's standing
 // form, since the re-derivation of 2026-12-20 (GR #1494).
 // The first derivation (§6.7, re-derived #1207) stood the
@@ -582,19 +595,19 @@ let viewScope = null;
 // at both ends, nothing travelling) is unchanged.
 let animOn = false;
 let flowOn = true;
-// The inactive desks' standing (the Author's word,
-// 2026-12-29, as the rebuilt layer re-seats it, GR
-// #3018): the word stood when the scene's desk set
-// was the old population's — desks that stood in the
-// record without standing in the house. The rebuilt
-// layer's declared set is the house's desks exactly,
-// and the scene is a view of the surface's standing:
-// the whole set stands by default, the quiet desks
-// in their quiet dress, and the settings switch
-// thins the picture to the active desks when the
-// Author wants the thinner view. Her stored choice
-// stands over this default whenever one stands.
-let showInactiveDesks = true;
+// The inactive desks' reveal (the Author's word,
+// 2026-12-29, re-stated on the rebuilt scene by her
+// correction of 2026-12-31, GR #3022): off by
+// default — the scene draws the active desks — and
+// the settings switch stands it on to reveal the
+// whole set. GR #3018's first form stood the whole
+// declared set by default on the ground that the
+// rebuilt layer's set is the house's desks exactly;
+// her screenshot answered it — the default picture
+// is the active picture, and the quiet desks stand
+// down until the switch reveals them, in the quiet
+// dress the fold now deals them from the record.
+let showInactiveDesks = false;
 // The monitor panel's state (§6.2): the stage (0 shut,
 // 1 open, 2 the selected monitor expanded to fill the
 // panel), the area the resting
@@ -3494,6 +3507,21 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
     deskItems: rootItems,
     openItems: [], children: [] };
   byId.set(root.id, root);
+  // The root is the Author (GR #3022, her correction
+  // of 2026-12-31: "both me and everything else is
+  // attached to Muse instead of Muse and other
+  // surfaces being attached to me"): where the
+  // document carries her presence, the root stands
+  // as her — her figure, her login — and the
+  // surfaces stand beneath her as her children, the
+  // desks beneath their surface. The head-as-surface
+  // form stands only for a document carrying no
+  // presence, the boundary this adapter states for
+  // every layer field it consumes.
+  if (scenePresence && scenePresence.user) {
+    root.author = true;
+    root.label = scenePresence.user;
+  }
   function visibleWorkers(d) {
     if (depthLevel < 3) return [];
     // A worker's place in its desk's column reads its door
@@ -3568,6 +3596,56 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       });
   }
   if (depthLevel >= 2) {
+    // The surfaces stand between the Author and her
+    // desks (GR #3022): each active surface a place
+    // of its own under the root, its personas beneath
+    // it, and the desks dealt under the house's own
+    // surface — the desks in the record are its
+    // desks, and they hang from it, not from the
+    // root. The surface's node stands whether or not
+    // its enrolment row stands in this document,
+    // where desks stand to hang: the desks are the
+    // standing fact, and their surface is their home.
+    // A document carrying no enrolments deals no
+    // surfaces, and the desks stand at the root as
+    // they stood before (the boundary at
+    // sceneSurfaces).
+    let deskParent = root;
+    if (sceneSurfaces) {
+      deskParent = null;
+      for (const s of sceneSurfaces) {
+        const sn = { id: "surface:" + s.row.surface,
+          kind: "surface", label: s.row.surface,
+          style: { h: 45, s: 72, l: 46 },
+          surface: s.row, desk: null, deskItems: [],
+          openItems: [], children: [] };
+        byId.set(sn.id, sn);
+        root.children.push(sn);
+        if (s.row.surface ===
+            SURFACE_NAME.toLowerCase()) deskParent = sn;
+        for (const p of s.personas) {
+          const pn = { id: "persona:" + p.surface,
+            kind: "persona", label: p.surface,
+            style: { h: 45, s: 72, l: 46 },
+            desk: null, deskItems: [], openItems: [],
+            children: [] };
+          byId.set(pn.id, pn);
+          sn.children.push(pn);
+        }
+      }
+      if (!deskParent) {
+        const sn = { id: "surface:" +
+            SURFACE_NAME.toLowerCase(),
+          kind: "surface",
+          label: SURFACE_NAME.toLowerCase(),
+          style: { h: 45, s: 72, l: 46 },
+          surface: null, desk: null, deskItems: [],
+          openItems: [], children: [] };
+        byId.set(sn.id, sn);
+        root.children.unshift(sn);
+        deskParent = sn;
+      }
+    }
     const ordered = [...desks.values()]
       .filter(d => d !== mainDesk)
       .sort((a, b) => (a.style.ord - b.style.ord) ||
@@ -3671,16 +3749,14 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
       if (!deskStands(d, ownItems) && !vw.length) continue;
       if (lastFeed && lastFeed.domain &&
           !showInactiveDesks && !deskActive(d, ownItems)) {
-        // The thinned picture (the Author's word,
-        // 2026-12-29, re-seated by GR #3018): with
-        // the Inactive desks switch off, a desk with
-        // no standing activity stands down out of
-        // the scene — hidden, not finished — and
-        // the bar's figures and the panels read the
-        // record whole either way. The default
-        // picture stands the whole declared set, in
-        // its dress; the switch is the thinning, and
-        // it stands in the settings where it stood.
+        // The default picture draws the active desks
+        // (the Author's word, 2026-12-29): a desk
+        // with no standing activity stands down out
+        // of the scene — hidden, not finished; the
+        // settings switch (Inactive desks) reveals
+        // the whole set, in the quiet form where it
+        // stands, and the bar's figures and the
+        // panels read the record whole either way.
         // The standing-down is the domain life's
         // form, as the band's is: its desks are the
         // layer's declared set, the population the
@@ -3735,11 +3811,11 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
           n.children.push(p);
         }
       }
-      root.children.push(n);
+      deskParent.children.push(n);
     }
     for (const f of formations) {
       byId.set(f.id, f);
-      root.children.push(f);
+      deskParent.children.push(f);
     }
     root.openItems = rootItems.filter(itemOpen);
     if (mainDesk) {
@@ -3769,9 +3845,9 @@ function buildTree(folded, deskItems, settlingKeys, events, now) {
           deskItems: [], openItems: [],
           children: bandNodes };
         byId.set(bn.id, bn);
-        root.children.push(bn);
+        deskParent.children.push(bn);
       } else {
-        for (const n of bandNodes) root.children.push(n);
+        for (const n of bandNodes) deskParent.children.push(n);
       }
     }
   }
@@ -4596,6 +4672,14 @@ function layoutTree(root) {
 function chainDrop(p, c) {
   let drop;
   if (p.kind === "root") drop = ROOT_DROP;
+  else if (p.kind === "surface") {
+    // A surface's desks stand at the old root's room
+    // beneath it (GR #3022): the desk tier's names
+    // and faces need the head's drop, as they did
+    // when the surface was the root. Its personas
+    // stand closer, at the desks' own drop.
+    drop = c.kind === "persona" ? DESK_DROP : ROOT_DROP;
+  }
   else if (p.kind === "desk" || p.kind === "formation" ||
       p.kind === "band") {
     drop = DESK_DROP;
@@ -4647,7 +4731,8 @@ function doorLabelHalf(n) {
 }
 function leftExt(n) {
   if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "band" || n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu" ||
+      n.kind === "surface" || n.kind === "persona") {
     return deskHalf(n);
   }
   // A trigger point's label, measured on the rendered
@@ -4671,10 +4756,19 @@ function leftExt(n) {
 }
 function rightExt(n) {
   if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "band") {
+      n.kind === "band" || n.kind === "surface" ||
+      n.kind === "persona") {
     return deskHalf(n);
   }
   if (n.kind === "root") {
+    // The Author's name stands centred beneath her
+    // (GR #3022): the root's reach is its label's
+    // half, not a side label's run. A presence-less
+    // root keeps the side form's measure.
+    if (n.author) {
+      return Math.max(23,
+        (n.label ? n.label.length * 7.4 : 0) / 2);
+    }
     return 23 + (n.label ? n.label.length * 7.4 : 0);
   }
   if (n.kind === "gpu") return deskHalf(n);
@@ -4703,6 +4797,8 @@ function deskHalf(n) {
   return half;
 }
 function bottomExt(n) {
+  if (n.kind === "surface") return 36;
+  if (n.kind === "persona") return 26;
   if (n.kind === "desk" || n.kind === "formation" ||
       n.kind === "band" || n.kind === "gpu") {
     // The lane's head (GR #1344) carries no face lines:
@@ -4920,6 +5016,15 @@ function edgeColour(n) {
   if (n.kind === "formation" || n.kind === "band") {
     return "#ece9e0";
   }
+  if (n.kind === "surface" || n.kind === "persona") {
+    // A surface's line runs in its own hue (GR
+    // #3022): the place's colour, as a desk's line
+    // runs in the desk's — the surface is a place,
+    // and its line is its own, not a desk's it does
+    // not have.
+    const s = n.style;
+    return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
+  }
   const s = n.desk.style;
   if (n.kind === "desk") {
     return "hsl(" + s.h + ", " + s.s + "%, " + s.l + "%)";
@@ -5120,16 +5225,44 @@ function nodeGroup(n) {
   g.appendChild(svgEl("circle", { "class": "halo",
     cx: n.x, cy: n.y, r: 21 }));
   let shape;
-  if (n.kind === "root") {
-    // The Orchestrator's own form (GR #1344): the circle
-    // its table has always named — dark with its
-    // light edge, at the root's standing size — so the
-    // root, a convening (the dark square), and a desk
-    // (its colour's square) stand as three forms,
-    // separable at a glance.
+  if (n.kind === "root" && n.author) {
+    // The Author's form (GR #3022): the root is the
+    // owner herself — the users' colour, the person
+    // mark the presence figure wears, at the head's
+    // standing size. She is not a surface and not a
+    // seat: the form is a person's, and every other
+    // place in the tree hangs from it.
+    const fig = svgEl("g", { "class": "shape" });
+    fig.appendChild(svgEl("circle", {
+      cx: n.x, cy: n.y, r: 17, fill: "#e879a6",
+      stroke: "#0b0b0d", "stroke-width": 1.5 }));
+    fig.appendChild(svgEl("circle", {
+      cx: n.x, cy: n.y - 5, r: 4.6, fill: "#0b0b0d" }));
+    fig.appendChild(svgEl("path", {
+      d: "M " + (n.x - 8) + " " + (n.y + 10) +
+        " A 8.5 8.5 0 0 1 " + (n.x + 8) + " " +
+        (n.y + 10) + " Z", fill: "#0b0b0d" }));
+    shape = fig;
+  } else if (n.kind === "root" || n.kind === "surface") {
+    // The surface's form (GR #1344, re-seated by GR
+    // #3022): the circle its table has always named
+    // — dark with its light edge — standing at the
+    // root for a document carrying no presence, and
+    // beneath the Author, as her child, for a
+    // surface's own node: the same form in both
+    // places, so a surface reads as a surface
+    // wherever it stands.
     shape = svgEl("circle", { "class": "shape",
       cx: n.x, cy: n.y, r: 17,
       fill: "#0b0b0d", stroke: "#ece9e0", "stroke-width": 1.5 });
+  } else if (n.kind === "persona") {
+    // A persona's form (GR #3022): a small open
+    // circle under its host surface — an identity
+    // the surface speaks as, present in its place,
+    // never a peer of the surface itself.
+    shape = svgEl("circle", { "class": "shape",
+      cx: n.x, cy: n.y, r: 8, fill: "none",
+      stroke: "#ece9e0", "stroke-width": 1.5 });
   } else if (n.kind === "desk") {
     const s = n.desk.style;
     shape = svgEl("rect", { "class": "shape",
@@ -5295,49 +5428,6 @@ function nodeGroup(n) {
     g.appendChild(halo);
   }
   g.appendChild(shape);
-  if (n.peerSurfaces) {
-    // The surfaces' entry points (GR #3018): the
-    // enrolled applications stand at the frame with
-    // the head, as its peers — the system is one
-    // shared surface its applications inhabit, and
-    // the head is one of them, first among equals,
-    // not a chain's origin. Each point carries its
-    // surface's name beneath it and its enrolment's
-    // dress: full for a standing enrolment, dimmed
-    // for an expired or revoked one. Personas stand
-    // at no point: they stand under their host, in
-    // the surfaces panel's grouping. The surfaces'
-    // own art stands at these points when its
-    // course lands (the Board Views requirement
-    // names the place and the form; the art's
-    // sources are named on GR #3018's record).
-    n.peerSurfaces.forEach((p, i) => {
-      // The points stand to the head's left, in the
-      // enrolments' order: the head's right carries
-      // its name and the face's own furniture, and a
-      // point standing there crowds both.
-      const px = n.x - (i + 1) * 58;
-      const py = n.y;
-      const link = svgEl("line", { "class": "peerlink",
-        x1: n.x, y1: n.y, x2: px, y2: py });
-      g.appendChild(link);
-      const dim = p.standing === "enrolled" ||
-        p.standing === "renewed" ? "1" : ".45";
-      const pt = svgEl("circle", { "class": "shape peer",
-        cx: px, cy: py, r: 10, fill: "#0b0b0d",
-        stroke: "#ece9e0", "stroke-width": 1.2,
-        opacity: dim });
-      g.appendChild(pt);
-      const t = svgEl("text", { "class": "tlabel peerlabel",
-        x: px, y: py + 24, opacity: dim });
-      t.textContent = p.surface;
-      g.appendChild(t);
-      const ptitle = svgEl("title", {});
-      ptitle.textContent = p.surface + " — " +
-        (p.kind || "surface") + " · " + (p.standing || "");
-      pt.appendChild(ptitle);
-    });
-  }
   if (n.presence) {
     // The user's presence (GR #3018): the owner
     // stands on the graph as a moving presence in
@@ -5479,7 +5569,8 @@ function nodeGroup(n) {
       g.appendChild(rt);
     }
   } else if (n.kind === "desk" || n.kind === "formation" ||
-      n.kind === "band" || n.kind === "gpu") {
+      n.kind === "band" || n.kind === "gpu" ||
+      n.kind === "surface") {
     // A desk's name stands centred under its square — the
     // columns form gives a desk one slot of width, and a
     // side label would run into the next column. A
@@ -5491,6 +5582,10 @@ function nodeGroup(n) {
     // head stands in the same form (GR #2767): its place
     // phrase centred beneath its square, and no face
     // lines — the band's face is its members, below it.
+    // A surface's name stands in the same place (GR
+    // #3022): centred beneath its circle, as a place's
+    // name stands — the surface is a place in the tree,
+    // and its name is its face's first line.
     const t = svgEl("text", { "class": "tlabel deskname",
       x: n.x, y: n.y + 30 });
     t.textContent = n.label;
@@ -5523,6 +5618,20 @@ function nodeGroup(n) {
         (n.kind === "formation" ? " more desks" : " more in hand");
       g.appendChild(lt);
     }
+  } else if (n.kind === "root" && n.author) {
+    // The Author's name stands centred beneath her
+    // figure (GR #3022), as a place's name stands:
+    // she is the tree's root, not a label beside a
+    // surface's circle.
+    const t = svgEl("text", { "class": "tlabel deskname",
+      x: n.x, y: n.y + 30 });
+    t.textContent = n.label;
+    g.appendChild(t);
+  } else if (n.kind === "persona") {
+    const t = svgEl("text", { "class": "tlabel peerlabel",
+      x: n.x, y: n.y + 22 });
+    t.textContent = n.label;
+    g.appendChild(t);
   } else {
     const t = svgEl("text", { "class": "tlabel side",
       x: n.x + 23, y: n.y + 4 });
@@ -5557,6 +5666,12 @@ function emptyMonitorTree(names) {
   const root = { id: "root", kind: "root", label: SURFACE_NAME,
     desk: null, deskItems: [], openItems: [], children: [],
     forceQuiet: true };
+  // The resting picture's root is the Author too
+  // (GR #3022), where the document carries her.
+  if (scenePresence && scenePresence.user) {
+    root.author = true;
+    root.label = scenePresence.user;
+  }
   const byId = new Map([[root.id, root]]);
   const rows = [];
   for (const name of names || HOUSE_DESKS) {
@@ -5592,6 +5707,49 @@ function domainStanding(folded) {
   return !!(g && (g.tenant || (g.staged && g.staged.length)));
 }
 function renderTree(folded, deskItems, events, now) {
+  // The frame facts, read before the dealing (GR
+  // #3022): the owner's presence row, and the
+  // surfaces that stand in the tree — the enrolled
+  // applications whose activity stands inside the
+  // quiet age, the house's own surface among them
+  // whenever its desks stand in the fold. A surface
+  // with no standing activity does not stand: it is
+  // not the scene's to show while it is inactive,
+  // and its personas stand down with it. The
+  // enrolment's own standing is not the test — an
+  // enrolled surface asleep for days is inactive,
+  // and an active one is active on its acts.
+  const doc = preparedRecord && preparedRecord.state;
+  scenePresence = doc && Array.isArray(doc.presence)
+    ? (doc.presence[0] || null) : null;
+  sceneSurfaces = null;
+  if (doc && Array.isArray(doc.enrolments)) {
+    const lastAct = new Map();
+    for (const a of doc.surface_activity || []) {
+      if (!a.last_act) continue;
+      const t = tsMs(a.last_act);
+      if (!lastAct.has(a.surface) ||
+          t > lastAct.get(a.surface)) {
+        lastAct.set(a.surface, t);
+      }
+    }
+    const personas = new Map();
+    for (const r of doc.enrolments) {
+      if (r.kind === "persona" && r.host) {
+        if (!personas.has(r.host)) personas.set(r.host, []);
+        personas.get(r.host).push(r);
+      }
+    }
+    const ownKey = SURFACE_NAME.toLowerCase();
+    sceneSurfaces = doc.enrolments
+      .filter(r => r.kind && r.kind !== "persona" &&
+        r.kind !== "deployment")
+      .filter(r => r.surface === ownKey ||
+        (lastAct.has(r.surface) &&
+         now - lastAct.get(r.surface) <= QUIET_MS))
+      .map(r => ({ row: r,
+        personas: personas.get(r.surface) || [] }));
+  }
   // The resting state (§6.1, GR #1335): before the
   // deployment's first signal the scene is mostly black,
   // the house's desks stand as inactive monitors, and
@@ -5648,29 +5806,26 @@ function renderTree(folded, deskItems, events, now) {
       events, now);
     root = built.root;
     byId = built.byId;
-    // The standing's own furniture (GR #3018): the
-    // user's presence and the surfaces' entry points,
-    // read from the served document's own members —
-    // the presence binding's row marks the node it
-    // names (its desk, or the root where no desk
-    // stands for the act), and the root carries the
-    // enrolled applications as its peers. Neither is
-    // the fold's to derive: the fold carries the
-    // workers, and these stand in the document beside
-    // them, in the layer's own shapes.
-    const doc = preparedRecord && preparedRecord.state;
-    const presence = doc && Array.isArray(doc.presence)
-      ? doc.presence[0] : null;
-    if (presence && presence.user) {
-      const target = (presence.desk &&
-          byId.get("desk:" + presence.desk)) || root;
-      target.presence = presence;
-    }
-    if (doc && Array.isArray(doc.enrolments)) {
-      root.peerSurfaces = doc.enrolments.filter(r =>
-        r.surface !== SURFACE_NAME.toLowerCase() &&
-        r.kind && r.kind !== "persona" &&
-        r.kind !== "deployment");
+    // The presence mark (GR #3018, re-seated by GR
+    // #3022): the binding's row marks the node its
+    // act names — its desk, or the root where no
+    // desk stands for the act — so the graph states
+    // where the owner's interaction stands, beside
+    // the root she stands as. The surfaces stand in
+    // the tree itself (buildTree, from sceneSurfaces
+    // below), as her children, not as points at a
+    // surface's frame: the topology is hers.
+    if (scenePresence && scenePresence.user) {
+      const target = (scenePresence.desk &&
+          byId.get("desk:" + scenePresence.desk)) || root;
+      // The root is the Author herself (GR #3022):
+      // an act naming no desk marks no node — her
+      // figure is the place, and the act stands in
+      // her flyout's terms, not as a second figure
+      // pinned to her own.
+      if (target !== root || !root.author) {
+        target.presence = scenePresence;
+      }
     }
   }
   nodeById = byId;
@@ -7104,7 +7259,7 @@ function resolveLive(items, folded) {
 // stop's name stands on the control's own row, and the
 // scene answers on input as the slider moves.
 const DEPTH_STOPS = [
-  { name: "Main Chat", depth: 1, standing: [],
+  { name: "Author", depth: 1, standing: [],
     layers: { triggers: false, lanes: false,
       gpu: false, holders: false } },
   { name: "+ desks", depth: 2, standing: ["desks"],
@@ -7260,13 +7415,12 @@ animSwitch.addEventListener("change", () => {
   document.body.classList.toggle("noflow", !flowOn);
   storePageSettings();
 });
-// The inactive desks' switch: the thinning for the
-// standing picture (the Author's word, 2026-12-29,
-// re-seated by GR #3018). On, the whole declared set
-// stands, the inactive desks in the quiet form
-// (nodeQuiet) until their own movement wakes them;
-// off, the picture thins to the active desks. Its
-// act re-renders from the last feed.
+// The inactive desks' switch: the reveal for the
+// desks the default picture stands down (the
+// Author's word, 2026-12-29). Its act re-renders
+// from the last feed with the whole set standing —
+// a revealed inactive desk draws in the quiet form
+// (nodeQuiet) until its own movement wakes it.
 const inactiveSwitch = document.getElementById("inactiveswitch");
 inactiveSwitch.checked = showInactiveDesks;
 inactiveSwitch.addEventListener("change", () => {
@@ -8327,6 +8481,24 @@ function domainFeedObject(data) {
 }
 function applyDomainAnswer(data) {
   domainLife = true;
+  // The answer is the prepared document (GR #3022):
+  // the frame facts the scene and the panels read —
+  // the presence, the enrolments, the surface
+  // activity — stand in it from the first render,
+  // not from the prepared poll's later landing.
+  // Before this, the boot's scene dealt without
+  // them, and the domain life's heartbeat paints
+  // the face alone, never the scene: a viewing
+  // could stand indefinitely on a scene dealt
+  // before the facts arrived — the Author's first
+  // picture of the rebuilt scene was the frame
+  // without her in it, the surfaces nowhere, the
+  // desks at a surface's root. The poll keeps the
+  // record current from here, as it did.
+  if (preparedShapeOk(data)) {
+    preparedRecord = data;
+    preparedGeneration = data.presentation.generation;
+  }
   bootEngaged();
   feedServedAt = data.served_at;
   domainServedAt = data.served_at;
