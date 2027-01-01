@@ -1,0 +1,2 @@
+Folded statement 1 into design/doc-system.md (section 1, slug statement-1).
+RESULT PASS folded=[1] sections=[1]

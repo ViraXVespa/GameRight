@@ -44,12 +44,14 @@ from .notices import (
     BoardRouteRefused,  # noqa: F401
     CLAIMS,  # noqa: F401
     ConnectionRestandFailed,  # noqa: F401
+    DESIGN,  # noqa: F401
     DOMAIN,  # noqa: F401
     DeadLetter,  # noqa: F401
     Notice,  # noqa: F401
     NoticeListener,  # noqa: F401
     WakeReread,  # noqa: F401
 )
+from .document import DocumentConsumer  # noqa: F401
 from .reconcile import DomainReconciler  # noqa: F401
 from .refill import RefillConsumer  # noqa: F401
 from .results import (
@@ -59,6 +61,7 @@ from .results import (
     Correction,  # noqa: F401
     CourseResult,  # noqa: F401
     DisposalResult,  # noqa: F401
+    DocumentResult,  # noqa: F401
     LandingResult,  # noqa: F401
     ObservedDisposal,  # noqa: F401
     PRIORITY_LABELS,  # noqa: F401

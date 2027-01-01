@@ -242,6 +242,23 @@ class AssignmentResult:
 
 
 @dataclass
+class DocumentResult:
+    """One Document worker cycle's record (GR #3032):
+    the statements folded (each its statement id, its
+    piece, and the section the fold stands as), the
+    folds refused (each with its refusal's words —
+    a statement that left the set between the read
+    and the fold, named, never silently skipped),
+    and the wake's dead letters. A cycle whose
+    unfolded set stands empty records nothing: the
+    lists stand empty."""
+
+    folded: list = field(default_factory=list)
+    refused: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class WiringResult:
     """One wiring pass's record: the conditions that
     fired (their trigger names), and the firings that
