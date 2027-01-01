@@ -13,6 +13,7 @@ from gameright.core.found import (
     routes_jobs,
 )
 from ..docssize import DOC_SKIP_PREFIXES
+from ..trackedfiles import repo_files
 from gameright.core.doclayout import tree_path, under
 from .indexfails import _INDEX_FOLDERS, _status_truth_fails
 from .status import _ROUTE_REF_RE
@@ -52,8 +53,16 @@ def load_graph(root: Path) -> Found:
     docs: list[str] = []
     design_dir = tree_path(root, 'design')
     if design_dir.is_dir():
+        carried = repo_files(root)
         for path in sorted(design_dir.rglob("*.md")):
             rel = _rel(root, path)
+            if carried is not None and rel not in carried:
+                # A design surface standing in the checkout but
+                # not carried by it is a render (the code map
+                # renders into design/): derived content, judged
+                # at its authored source — the rows file — never
+                # routed or rowed as a hand doc (GR #3037).
+                continue
             if not under(root, rel, *DOC_SKIP_PREFIXES):
                 docs.append(rel)
     if not routes_path.is_file():

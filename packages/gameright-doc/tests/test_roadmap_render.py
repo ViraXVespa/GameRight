@@ -92,20 +92,29 @@ class RenderCheckTests(TreeCase):
             any("the Pages publish" in ln for ln in found.lines)
         )
 
-    def test_check_still_fails_when_the_markers_vanish_beside_surfaces(self):
-        # The markers are authored content the regeneration
-        # stands on: without them the render refuses, so the
-        # landing regeneration would fail — a valid issue,
-        # still the check's to fail.
+    def test_check_states_the_vanished_markers_beside_surfaces(self):
+        # GR #3037: the markers' absence is authored content
+        # standing in the tree — a markerless README has
+        # retired its block (GR #2027) and the render writes
+        # the document and the badge alone. The leg this
+        # replaces failed the check whenever a rendered
+        # surface stood in the checkout, so the same tree
+        # passed before a render and failed after one: a
+        # verdict on the operator's local residue, not on
+        # the tree. The fact is stated, never judged.
         self.write("README.md", README)
         self.roadmap("render")
         readme_path = self.root / "README.md"
         readme_path.write_text("# Demo\n\nmarkers gone\n", encoding="utf-8")
         found = self.roadmap("check")
-        self.assertEqual(found.status, "FAIL")
+        self.assertEqual(found.status, "PASS")
         joined = "\n".join(found.lines)
         self.assertIn("has no <!-- roadmap:begin -->", joined)
-        self.assertIn("the landing regeneration refuses", joined)
+        self.assertIn("stated, not judged", joined)
+        self.assertFalse(
+            any(line.startswith("FAIL") for line in found.lines),
+            found.lines,
+        )
 
     def test_check_problems_and_regeneration_notes_stand_together(self):
         self.write("README.md", README)

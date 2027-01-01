@@ -22,6 +22,14 @@ config carries it as data:
 - **Judged**: hand text — source, docs, design records,
   tests, fragments — read whole. A file that does not
   decode as UTF-8 is not text: counted as skipped.
+- **Carried** (GR #3037): the census reads the files the
+  repository carries (``trackedfiles.repo_files`` —
+  tracked, plus new files not yet added; never an ignored
+  file), so machine-written standing copies — a render's
+  output, an install's build copies — are never read as
+  hand text: they are set aside and counted, derived
+  content judged at their sources. A tree git cannot
+  list is walked whole, as before.
 - **Excluded** (the config's ``excludes``, never read):
   banked baseline records (data the derivation banks, not
   prose — a hand cure falsifies them), shipped changelog
@@ -56,6 +64,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from gameright.core.found import Found, _fail, _missing_root, _pass
+
+from .trackedfiles import repo_files
 
 # This check's default ruleset entry (GR #2474): the failure
 # classes its failures carry by default, stated here — in the
@@ -177,11 +187,19 @@ def load_config(path: Path) -> tuple[tuple[WordClass, ...], tuple[str, ...], lis
 # --- the census ---
 
 
-def _walk(root: Path, excludes: tuple[str, ...]) -> tuple[list[tuple[str, str]], int]:
-    """(files, skipped): (relative path, text) per text file
-    in scope, and the count set aside as excluded or not text."""
+def _walk(
+    root: Path,
+    excludes: tuple[str, ...],
+    carried: set[str] | None = None,
+) -> tuple[list[tuple[str, str]], int, int]:
+    """(files, skipped, uncarried): (relative path, text)
+    per text file in scope; the count set aside as excluded
+    or not text; and the count standing in the tree but not
+    carried by it (ignored — derived or machine-written),
+    set aside unread when ``carried`` stands."""
     files: list[tuple[str, str]] = []
     skipped = 0
+    uncarried = 0
     for dirpath, dirnames, filenames in os.walk(root):
         rel_dir = Path(dirpath).relative_to(root).as_posix()
         kept = []
@@ -194,6 +212,9 @@ def _walk(root: Path, excludes: tuple[str, ...]) -> tuple[list[tuple[str, str]],
         dirnames[:] = kept
         for name in sorted(filenames):
             rel = name if rel_dir == "." else f"{rel_dir}/{name}"
+            if carried is not None and rel not in carried:
+                uncarried += 1
+                continue
             if _matches(rel, excludes):
                 skipped += 1
                 continue
@@ -203,7 +224,7 @@ def _walk(root: Path, excludes: tuple[str, ...]) -> tuple[list[tuple[str, str]],
                 skipped += 1
                 continue
             files.append((rel, text))
-    return files, skipped
+    return files, skipped, uncarried
 
 
 def _info(*lines: str) -> Found:
@@ -251,8 +272,14 @@ def word_ban(root: Path, config_arg: str | None) -> Found:
     if not classes:
         return _info(f"word-ban: the config at {config_path} declares no classes; no census was taken.")
 
-    files, skipped = _walk(root, excludes)
+    carried = repo_files(root)
+    files, skipped, uncarried = _walk(root, excludes, carried)
     lines = [f"word-ban: {len(files)} text file(s) censused against {len(classes)} class(es); {skipped} set aside."]
+    if uncarried:
+        lines.append(
+            f"  {uncarried} file(s) stand in the tree but are not carried by it "
+            "(ignored — derived or machine-written); set aside, judged at their sources."
+        )
     judged_hits = 0
     judged_files = 0
     reported_hits = 0
