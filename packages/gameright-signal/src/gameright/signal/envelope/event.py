@@ -4,7 +4,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from .refusals import DIRECTED_TYPE, FLAG_CLEARED_TYPE, FLAG_STOPPED_TYPE, LINE_WORD_LIMIT, PHASES, PROVENANCES, SCHEMA_VERSION, direction_refusal, door_refusal, flag_refusal, line_word_count
+from .refusals import DIRECTED_TYPE, FLAG_CLEARED_TYPE, FLAG_STOPPED_TYPE, LINE_WORD_LIMIT, PHASES, PROVENANCES, SCHEMA_VERSION, assignment_refusal, direction_refusal, door_refusal, flag_refusal, line_word_count
 
 
 #: The deployment's display timezone: signals render their times
@@ -80,6 +80,27 @@ class Event:
     #: states nothing, and no reader infers a door the
     #: supply did not resolve.
     door: str = ""
+    #: The worker's declared assignment (GR #3026): the
+    #: steps the worker is supposed to be doing, stated
+    #: by the assigning side on its seating movement —
+    #: each letter of ASSIGNMENT_STEPS at most once, in
+    #: the canonical order. The assignment is the
+    #: seating's statement, never the worker's own, and
+    #: never a derivation from the phase above: the
+    #: phase is the step the worker states it stands
+    #: in, inside this assignment. An event that
+    #: carries none states nothing.
+    assignment_steps: str = ""
+    #: The routing the assignment was made by naming
+    #: one (GR #3026), stated beside the step-set where
+    #: the assigner assigned that way; absent where
+    #: the assignment was an explicit set. Carried as
+    #: stated — no reader expands the name into the
+    #: set, and no reader repairs a disagreement
+    #: between the two: the record carries the
+    #: assignment as stated, and a disagreement is a
+    #: defect visible on its face.
+    assignment_routing: str = ""
     schema: int = SCHEMA_VERSION
     event_id: str = ""
 
@@ -97,6 +118,10 @@ class Event:
             )
         if self.door:
             refusal = door_refusal(self.door)
+            if refusal:
+                raise ValueError(refusal)
+        if self.assignment_steps:
+            refusal = assignment_refusal(self.assignment_steps)
             if refusal:
                 raise ValueError(refusal)
         if self.type == DIRECTED_TYPE:
@@ -150,6 +175,10 @@ class Event:
             data.pop("phase", None)
         if not self.door:
             data.pop("door", None)
+        if not self.assignment_steps:
+            data.pop("assignment_steps", None)
+        if not self.assignment_routing:
+            data.pop("assignment_routing", None)
         return json.dumps(data, sort_keys=True, separators=(",", ":"))
 
     def to_dict(self) -> dict:

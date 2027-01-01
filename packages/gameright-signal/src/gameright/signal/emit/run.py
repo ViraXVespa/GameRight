@@ -9,6 +9,7 @@ from ..envelope import (
     LINE_WORD_LIMIT,
     OWNER_WORD_GIVEN,
     PHASES,
+    assignment_refusal,
     door_refusal,
     line_word_count,
 )
@@ -67,6 +68,15 @@ def run_emit(args) -> Found:
                    f"{', '.join(PHASES)}; this one names {phase!r}. State "
                    "the step the work stands in, or state none."],
             status="FAIL", fields={"ok": False, "reason": "phase not stated", "phase": phase})
+    assignment = str(getattr(args, "assignment", "") or "")
+    if assignment:
+        refusal = assignment_refusal(assignment)
+        if refusal:
+            return Found(
+                lines=[f"refused: {refusal}."],
+                status="FAIL", fields={"ok": False, "reason": "assignment refused", "assignment": assignment})
+    assignment_routing = str(
+        getattr(args, "assignment_routing", "") or "")
     door = str(getattr(args, "door", "") or "")
     door_note = ""
     if door:
@@ -172,6 +182,9 @@ def run_emit(args) -> Found:
         label=str(getattr(args, "label", "") or "") if kind == "started" else "",
         phase=phase,
         door=door,
+        assignment_steps=assignment if kind == "started" else "",
+        assignment_routing=(
+            assignment_routing if kind == "started" else ""),
         parent=str(getattr(args, "parent", "") or ""),
         readonly=bool(getattr(args, "readonly", False)) if kind == "started" else False,
         agent_id=str(getattr(args, "agent_id", "") or "") if kind == "started" else "",

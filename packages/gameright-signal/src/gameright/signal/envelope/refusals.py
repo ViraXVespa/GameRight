@@ -14,6 +14,48 @@ PROVENANCES = ("reported", "observed", "derived")
 PHASES = ("gather", "understand", "implement", "prove")
 
 
+#: The protocol steps a worker's declared assignment may
+#: name (GR #3026), in the canonical order the Author
+#: stated them: Audit, Census, Gather, Understand,
+#: Implement, Prove, Document. A step-set states each
+#: letter at most once, in this order, so every standing
+#: notation spells one way (GUIPD, never the same set in
+#: another order).
+ASSIGNMENT_STEPS = "ACGUIPD"
+
+
+def assignment_refusal(steps: str) -> str:
+    """Why this step-set stands outside the grammar, in
+    plain words, or "" where it stands inside it (GR
+    #3026): the letters are the protocol's steps, each at
+    most once, in the canonical order — the same sets the
+    worker record's own check admits, stated once here so
+    the envelope and the schema refuse the same strings.
+    The empty form states no assignment and is no
+    refusal: an event that carries no step-set canonicalizes
+    exactly as it did before the field existed."""
+    if not steps:
+        return ""
+    last = -1
+    for letter in steps:
+        if letter not in ASSIGNMENT_STEPS:
+            return (
+                f"an assignment's steps are drawn from"
+                f" {ASSIGNMENT_STEPS} (Audit, Census, Gather,"
+                f" Understand, Implement, Prove, Document):"
+                f" {steps!r} names {letter!r}, which is no step"
+            )
+        index = ASSIGNMENT_STEPS.index(letter)
+        if index <= last:
+            return (
+                f"an assignment's steps stand in the canonical"
+                f" order {ASSIGNMENT_STEPS}, each at most once:"
+                f" {steps!r} does not"
+            )
+        last = index
+    return ""
+
+
 #: The viewer line's limit, in words (the Author's stated form
 #: on #951): a line is narration for an audience, short enough to
 #: read at a glance on the board's face.

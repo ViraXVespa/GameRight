@@ -135,6 +135,7 @@ from .refusals import (
     PHASES,  # noqa: F401
     PROVENANCES,  # noqa: F401
     SCHEMA_VERSION,  # noqa: F401
+    assignment_refusal,  # noqa: F401
     direction_refusal,  # noqa: F401
     door_refusal,  # noqa: F401
     flag_refusal,  # noqa: F401

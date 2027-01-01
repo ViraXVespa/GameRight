@@ -40,6 +40,23 @@ writes on ``workers`` and ``work_records``:
   never a derivation, as the board's grouping rule
   bars one.
 
+- The worker's declared assignment (GR #3026, the
+  SQL Design desk's ruled form): the step-set the
+  assigning side stated at seating, and the
+  routing's name beside it where the assignment
+  was made by naming one, ride the row in the
+  door's own fold — a stated assignment takes the
+  row; an unstated start keeps the standing where
+  the row stands open and states the null form
+  where the row stood closed; the close clears
+  both beside the door. The notation is the
+  declared assignment — what the worker is
+  supposed to be doing — stated by the assigning
+  side alone: the worker never writes its own, and
+  nothing derives it from the GR #1079 phase, the
+  worker's self-stated current step inside the
+  assignment.
+
 - The private sphere's gate (GR #2793) stands ahead
   of every landing in this module, in the write's
   own transaction: a started event carrying the
@@ -210,18 +227,23 @@ class WorkerWrites:
         refs = _field(event, "refs") or {}
         parent_id = self._parent_id(event, name)
         row = self.db.execute(
-            "SELECT id, standing, door FROM workers"
+            "SELECT id, standing, door, assignment_steps,"
+            " assignment_routing FROM workers"
             " WHERE name = %s ORDER BY id LIMIT 1",
             (name,),
         ).fetchone()
         item = str(refs.get("issue_ref") or _field(event, "label") or "")
         stated = str(_field(event, "door") or "")
+        steps = str(_field(event, "assignment_steps") or "")
+        routing = str(_field(event, "assignment_routing") or "")
         if row is None:
             worker_id = int(self.db.execute(
                 "INSERT INTO workers"
-                " (name, standing, current_item, parent_id, door)"
-                " VALUES (%s, 'open', %s, %s, %s) RETURNING id",
-                (name, item or None, parent_id, stated),
+                " (name, standing, current_item, parent_id, door,"
+                " assignment_steps, assignment_routing)"
+                " VALUES (%s, 'open', %s, %s, %s, %s, %s) RETURNING id",
+                (name, item or None, parent_id, stated,
+                 steps or None, routing or None),
             ).fetchone()[0])
         else:
             worker_id = int(row[0])
@@ -235,11 +257,28 @@ class WorkerWrites:
             # one's door is history.
             door = stated or (
                 str(row[2] or "") if row[1] == "open" else "")
+            # The declared assignment, in the same
+            # fold: a stated step-set takes the row
+            # with the routing stated beside it (a
+            # restated assignment restates both, so a
+            # set assigned without a routing clears a
+            # standing name); an unstated start keeps
+            # the standing pair where the row stands
+            # open, and states the null form where the
+            # row stood closed.
+            if steps:
+                keep_steps, keep_routing = steps, routing or None
+            elif row[1] == "open":
+                keep_steps, keep_routing = row[3], row[4]
+            else:
+                keep_steps, keep_routing = None, None
             self.db.execute(
                 "UPDATE workers SET standing = 'open', current_item = %s,"
-                " door = %s,"
+                " door = %s, assignment_steps = %s,"
+                " assignment_routing = %s,"
                 " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
-                (item or None, door, parent_id, worker_id),
+                (item or None, door, keep_steps, keep_routing,
+                 parent_id, worker_id),
             )
         writes = ["worker.opened"]
         self._note("workers", worker_id, name)
@@ -286,7 +325,8 @@ class WorkerWrites:
         worker_id = ensure_worker(self.db, name)
         self.db.execute(
             "UPDATE workers SET standing = 'finished', current_item = NULL,"
-            " door = '',"
+            " door = '', assignment_steps = NULL,"
+            " assignment_routing = NULL,"
             " parent_id = COALESCE(parent_id, %s) WHERE id = %s",
             (self._parent_id(event, name), worker_id),
         )

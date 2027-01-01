@@ -17,6 +17,8 @@ class RuntimeObserved:
             label=worker.label,
             phase=worker.phase,
             door=worker.door,
+            assignment_steps=worker.assignment_steps,
+            assignment_routing=worker.assignment_routing,
         )
         self._derived.add(event.dedupe_key)
         return event
@@ -33,6 +35,8 @@ class RuntimeObserved:
             line=worker.line,
             phase=worker.phase,
             door=worker.door,
+            assignment_steps=worker.assignment_steps,
+            assignment_routing=worker.assignment_routing,
         )
         self._derived.add(event.dedupe_key)
         return event

@@ -137,6 +137,56 @@ class EnvelopeTests(unittest.TestCase):
         keys = set(_json.loads(sample(phase="prove").canonical()))
         assert "phase" in keys
 
+    def test_a_stated_assignment_round_trips_verbatim(self):
+        # The declared assignment (GR #3026): the step-set
+        # in its canonical order, and the routing's name
+        # beside it, ride the event whole.
+        event = sample(assignment_steps="UIP",
+                       assignment_routing="gather-uip-document")
+        assert event.assignment_steps == "UIP"
+        assert event.assignment_routing == "gather-uip-document"
+        assert Event.from_dict(event.to_dict()) == event
+
+    def test_every_canonical_step_set_stands(self):
+        for steps in ("A", "C", "G", "U", "I", "P", "D",
+                      "GUIPD", "ACGUIPD", "AD", "CP"):
+            assert sample(assignment_steps=steps).assignment_steps \
+                == steps
+
+    def test_an_assignment_out_of_order_is_refused(self):
+        # The canonical order is the notation's one
+        # spelling: the same set in another order is a
+        # different string for the same fact, and the
+        # grammar refuses it rather than carrying it.
+        with self.assertRaises(ValueError):
+            sample(assignment_steps="PIU")
+
+    def test_an_assignment_repeating_a_step_is_refused(self):
+        with self.assertRaises(ValueError):
+            sample(assignment_steps="GG")
+
+    def test_an_assignment_naming_no_step_is_refused(self):
+        with self.assertRaises(ValueError):
+            sample(assignment_steps="UX")
+
+    def test_an_event_without_an_assignment_canonicalizes_as_before(self):
+        # Chain continuity, in the phase's and door's
+        # form: an assignment-less event's canonical form
+        # carries neither key, so standing journals
+        # verify byte-identically.
+        import json as _json
+
+        keys = set(_json.loads(sample().canonical()))
+        assert "assignment_steps" not in keys
+        assert "assignment_routing" not in keys
+
+    def test_a_stated_assignment_is_part_of_the_chained_record(self):
+        import json as _json
+
+        keys = set(_json.loads(
+            sample(assignment_steps="G").canonical()))
+        assert "assignment_steps" in keys
+
     def test_a_stated_door_round_trips_verbatim(self):
         door = "the rename chain, door two"
         event = sample(door=door)

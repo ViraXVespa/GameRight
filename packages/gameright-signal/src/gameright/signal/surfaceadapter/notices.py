@@ -38,7 +38,8 @@ class SurfaceNotice:
 #: optional fields an event may carry beside its identity
 #: and its refs — the authored viewer line, the worker's
 #: work label, its GUIP phase, its door.
-ACCOMPANYING_FIELDS = ("line", "label", "phase", "door")
+ACCOMPANYING_FIELDS = ("line", "label", "phase", "door",
+                       "assignment_steps", "assignment_routing")
 
 
 def accompanying_fields(event) -> dict:

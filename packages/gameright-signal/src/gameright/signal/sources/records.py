@@ -117,6 +117,16 @@ class WorkerRecord:
     # the standing tree's map before the record is written;
     # an empty door states nothing.
     door: str = ""
+    # The worker's declared assignment (GR #3026): the
+    # step-set the assigning side stated at seating
+    # (the envelope's ASSIGNMENT_STEPS grammar), and
+    # the routing's name beside it where the
+    # assignment was made by naming one — carried on
+    # the started emission, by the assigner, never by
+    # the worker itself. An empty step-set states no
+    # assignment.
+    assignment_steps: str = ""
+    assignment_routing: str = ""
     # The worker that spawned this one, where the record knows
     # it (#1018): the emission form's parent field, and the
     # session-file source's spawn join. The runtime adapter's

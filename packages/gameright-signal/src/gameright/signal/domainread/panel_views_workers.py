@@ -480,7 +480,9 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
            ELSE COALESCE(NULLIF(w.current_item, ''),
                          open_job.obj, '')
        END AS quiet_object,
-       w.door
+       w.door,
+       w.assignment_steps,
+       w.assignment_routing
 FROM workers w
 JOIN resolved r ON r.worker_id = w.id
 LEFT JOIN workers d ON d.id = r.desk_id

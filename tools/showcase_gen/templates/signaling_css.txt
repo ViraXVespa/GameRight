@@ -510,6 +510,7 @@ body {
 .pwork li:first-child { border-top: 0; }
 .pwork .pwname { font-weight: 600; }
 .pwork .pwitem { color: var(--ink); }
+.pwork .pwassign { color: var(--ink); letter-spacing: .04em; }
 .pwork .pwflag { color: var(--dim); }
 .pwork .flowhas { cursor: pointer; }
 .pwork .flowwhen { color: var(--dim); }

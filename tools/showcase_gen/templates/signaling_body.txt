@@ -782,6 +782,20 @@ function workerDoor(w) {
   return w.open ? (w.statedDoor || "") : "";
 }
 
+// A standing worker's declared assignment (GR #3026):
+// the steps the worker is supposed to be doing, as the
+// assigning side stated them at seating — the step-set
+// in its canonical letters, and the routing's name
+// beside it where the assignment was made by naming
+// one. A statement, never a derivation: the page
+// states what the record states, and a worker whose
+// seating stated none carries none.
+function workerAssignment(w) {
+  if (!w.open || !w.assignmentSteps) return "";
+  return w.assignmentSteps + (w.assignmentRouting
+    ? " (" + w.assignmentRouting + ")" : "");
+}
+
 // An item's standing state: its latest work-state event's
 // type and class — never a comment's (#951 D2).
 function stateType(item) {
@@ -6968,6 +6982,19 @@ function workerPanelBody(n, now) {
     box.appendChild(el("p", "counts",
       "Door: " + door + " — stated by the dispatching desk"));
   }
+  // The worker's declared assignment (#3026), where its
+  // seating stated one: the steps it is supposed to be
+  // doing, in the protocol's canonical letters, with
+  // the routing's name where the assignment was made
+  // by one — the assigning side's statement, as the
+  // door is the dispatching desk's. A worker whose
+  // seating stated none has no line here.
+  const assignment = workerAssignment(w);
+  if (assignment) {
+    box.appendChild(el("p", "counts",
+      "Assignment: " + assignment +
+      " — stated by the assigning side"));
+  }
   const past = linePastLabel(n.label, face.line);
   if (past) box.appendChild(el("span", "vline", past));
   // One saying of the same text (#1242): where the current
@@ -7543,6 +7570,8 @@ function stateToFold(record) {
       staleSince: r.staleSince ?? null, openItem: null,
       statedPhase: r.statedPhase || "",
       statedDoor: r.statedDoor || "",
+      assignmentSteps: r.assignmentSteps || "",
+      assignmentRouting: r.assignmentRouting || "",
       // The read-only standing (GR #1453), read from the
       // record's field where it stands — the record
       // carries it since GR #1455 landed that leg — and
@@ -8253,7 +8282,18 @@ function domainToRecord(state, data) {
       // flyout names it. A row carrying none states
       // none: the worker stands ungrouped, as the
       // design of record states.
-      statedPhase: "", statedDoor: w.door || "", face: null,
+      statedPhase: "", statedDoor: w.door || "",
+      // The worker's declared assignment (GR #3026),
+      // as the layer states it on the row: the
+      // step-set the assigning side stated at
+      // seating, and the routing's name beside it
+      // where the assignment was made by one —
+      // carried for every open worker so the flyout
+      // and the panel state what the worker is
+      // supposed to be doing beside what it is
+      // doing. A row carrying none states none.
+      assignmentSteps: w.assignment_steps || "",
+      assignmentRouting: w.assignment_routing || "", face: null,
       scanRef: undefined, sortStart: undefined,
       directPastStart: undefined };
     const d = deskOf(sceneDeskName(w.desk_name));
@@ -9114,6 +9154,18 @@ function renderWorkPrepared(now) {
       if (itemText) {
         li.appendChild(document.createTextNode(" · "));
         li.appendChild(el("span", "pwitem", itemText));
+      }
+      if (w.assignment_steps) {
+        // The declared assignment (GR #3026), in the
+        // row's own grammar: the steps the worker is
+        // supposed to be doing, with the routing's
+        // name where the assignment was made by one —
+        // so the panel's glance states the assignment
+        // beside the item in hand.
+        li.appendChild(document.createTextNode(" · "));
+        li.appendChild(el("span", "pwassign",
+          w.assignment_steps + (w.assignment_routing
+            ? " (" + w.assignment_routing + ")" : "")));
       }
       const stop = stops.get(w.id);
       if (stop) {

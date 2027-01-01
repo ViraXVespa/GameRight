@@ -54,6 +54,7 @@ class DomainReadPostgres_part12:
             "id", "name", "kind", "standing", "parent_id",
             "desk_name", "current_item", "last_movement", "stale",
             "stale_since", "quiet_kind", "quiet_object", "door",
+            "assignment_steps", "assignment_routing",
         })
         self.assertEqual(
             {i["number"] for i in state["issues"]},

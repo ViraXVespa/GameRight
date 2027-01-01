@@ -384,7 +384,8 @@ SELECT w.id, w.name, w.kind, w.standing, w.current_item,
        so.state AS surface_state,
        so.current_act AS current_act,
        so.current_act_at AS current_act_at,
-       w.alive, w.last_seen, w.door
+       w.alive, w.last_seen, w.door,
+       w.assignment_steps, w.assignment_routing
 FROM standing_workers w
 LEFT JOIN standing_surface_observations so
   ON so.worker = w.name
@@ -397,7 +398,7 @@ SELECT NULL, so.worker, '', 'open',
        NULL, false, NULL, false, NULL,
        so.last_movement_at, NULL, NULL,
        true, so.state, so.current_act, so.current_act_at,
-       NULL, NULL, NULL
+       NULL, NULL, NULL, NULL, NULL
 FROM standing_surface_observations so
 JOIN desks d
   ON d.name = CASE so.desk

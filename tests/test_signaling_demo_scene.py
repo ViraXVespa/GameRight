@@ -144,6 +144,31 @@ class SignalingDemoSceneTests(SignalingPageFixture):
                       page)
         self.assertIn("desks: counts.desks", page)
 
+    def test_a_worker_carries_its_declared_assignment(self):
+        # The Author's commission (GR #3026, 2026-12-31):
+        # the steps a worker is supposed to be doing —
+        # A C G U I P D and their combos — notated in
+        # the db and shown on the worker, so she can
+        # see what the workers are actually supposed to
+        # be doing. The page's side of the form: the
+        # scene fold carries the layer's two fields off
+        # the worker's row, the flyout states the
+        # assignment beside the phase and the door, and
+        # the Work panel's rows carry it beside the
+        # item in hand.
+        page = self._page()
+        self.assertIn(
+            "assignmentSteps: w.assignment_steps || \"\"", page)
+        self.assertIn(
+            "assignmentRouting: w.assignment_routing || \"\"",
+            page)
+        self.assertIn("function workerAssignment(w)", page)
+        self.assertIn(
+            '"Assignment: " + assignment +', page)
+        self.assertIn('"pwassign"', page)
+        self.assertIn("w.assignment_steps + (w.assignment_routing",
+                      page)
+
     def test_the_scene_is_rooted_at_the_author(self):
         # Her correction (GR #3022, 2026-12-31): "both
         # me and everything else is attached to Muse
