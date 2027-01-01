@@ -118,6 +118,32 @@ class _Resp:
         return self._body
 
 
+class PayloadFieldTests(unittest.TestCase):
+    def test_fields_read_through_either_rendering(self):
+        compact = '{"number":3115,"action":"taken"}'
+        spaced = '{"piece": 95, "statement": 140}'
+        self.assertEqual(reads.payload_fields(compact),
+                         {"number": 3115, "action": "taken"})
+        self.assertEqual(reads.payload_fields(spaced),
+                         {"piece": 95, "statement": 140})
+        self.assertEqual(reads.payload_fields({"id": 1, "key": "w"}),
+                         {"id": 1, "key": "w"})
+        self.assertEqual(reads.payload_fields("workers"), {})
+
+    def test_wait_notice_matches_on_fields_not_spacing(self):
+        db = _Db([
+            ("FROM public.notices",
+             [(7, "gameright_claims",
+               '{"action":"taken","number":3115}', None)]),
+        ])
+        row = reads.wait_notice(db, "public", "gameright_claims", 0,
+                                fields={"number": 3115,
+                                        "action": "taken"},
+                                bound=1.0, pace=0.01)
+        self.assertIsNotNone(row)
+        self.assertEqual(row[0], 7)
+
+
 class FetchStateTests(unittest.TestCase):
     def test_truncated_read_retries_and_reads_whole(self):
         import http.client
