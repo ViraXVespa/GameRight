@@ -58,6 +58,17 @@ class DomainReadPostgres_part19:
             " repository_id, door, seat_cap)"
             " VALUES (%s, 'DepthDriver', %s, 'signal.page', 2)",
             (dd, dd_repo))
+        # The desk stands registered in the record's
+        # own form (GR #3074): the stated-desk legs of
+        # the resolution read the derived enrolled
+        # set, and a bare workers row enrols nothing.
+        db.execute(
+            "INSERT INTO desk_parents"
+            " (desk_name, parent_surface, standing, source,"
+            " source_key)"
+            " VALUES ('DepthDriver', 'muse', 'stated',"
+            " 'declaration', 'declaration:link:DepthDriver')"
+            " ON CONFLICT (source_key) DO NOTHING")
 
         # (a) An agent-id worker whose Monitor statement
         # names its desk stands under that desk.
@@ -99,11 +110,21 @@ class DomainReadPostgres_part19:
         # (d2) A root the write path minted as a stated
         # parent — no desk kind, no assignment — stands
         # as a desk row in the parent form, and its
-        # child inherits it.
+        # child inherits it. Its registration stands in
+        # the record beside it (GR #3074): the parent
+        # form reads the derived enrolled set, as every
+        # parenting derivation now does.
         wrapper = db.execute(
             "INSERT INTO workers (name, kind)"
             " VALUES ('WrapperDesk', '') RETURNING id"
         ).fetchone()[0]
+        db.execute(
+            "INSERT INTO desk_parents"
+            " (desk_name, parent_surface, standing, source,"
+            " source_key)"
+            " VALUES ('WrapperDesk', 'muse', 'stated',"
+            " 'declaration', 'declaration:link:WrapperDesk')"
+            " ON CONFLICT (source_key) DO NOTHING")
         wrapped = db.execute(
             "INSERT INTO workers (name, kind, parent_id)"
             " VALUES ('wrapped-seat', 'seat', %s)"
