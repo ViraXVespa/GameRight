@@ -14,6 +14,15 @@ render following), creates an unstanding system's row whole,
 and retires by the terminal standing; a patch with no
 database form stands on the file form entire, retirement
 included — the system's fragment leaves the tree.
+
+The check's reversal (GR #3066) stands at the same seam:
+where the database form stands, the check judges the tree
+against the table itself — a planted tree-side divergence is
+caught with the tree's render file left untouched, a retired
+row does not cover, and the record's provenance names the
+database; where the seam does not stand (its None is also
+its answer for a tree whose head differs from the
+database's), the file form judges whole and says so.
 """
 from __future__ import annotations
 
@@ -25,7 +34,14 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.doc.codemap import dbrows, patch, row, sweep  # noqa: E402
+from gameright.doc.codemap import (  # noqa: E402
+    build_check,
+    build_check_sets,
+    dbrows,
+    patch,
+    row,
+    sweep,
+)
 from gameright.doc.codemapsync import build as sync_build  # noqa: E402
 
 HEAD = "# Code-map rows\n\n| System | Live |\n| --- | --- |\n"
@@ -196,6 +212,179 @@ class CodemapDbRowsTests(unittest.TestCase):
                 "| alpha system — the first | `scripts/a.py` |", written
             )
             self.assertIn("| beta | `scripts/c.py` |", written)
+
+
+def _check_tree(tmp: str, file_rows: str) -> Path:
+    """A tree whose rows file (the render form) carries
+    file_rows under the standing head, with no fragments."""
+    root = Path(tmp)
+    (root / "design").mkdir(parents=True, exist_ok=True)
+    (root / "design/code-map-rows.md").write_text(
+        HEAD + file_rows, encoding="utf-8"
+    )
+    return root
+
+
+def _script(root: Path, rel: str) -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x = 1\n", encoding="utf-8")
+
+
+def _finding_lines(found) -> list[str]:
+    return [
+        line
+        for line in found.lines
+        if line.startswith(
+            ("UNMAPPED ", "MISSING ", "DUPLICATE ", "AMBIGUOUS ")
+        )
+    ]
+
+
+class CodemapDbCheckTests(unittest.TestCase):
+    """The drift check reversed (GR #3066): the database is
+    the authored side, the tree the checked side."""
+
+    def test_planted_divergence_is_caught_against_the_table(self):
+        # The render (the file rows) is clean against the
+        # tree; the table lists a file the tree does not
+        # carry, and a script stands planted in a folder no
+        # standing row claims. Both findings judge from the
+        # rows — the render's cleanness proves the authored
+        # side was the table — and the render file is left
+        # byte as it stood.
+        file_rows = (
+            "| alpha | `scripts/a.py` |\n"
+            "| beta | `scripts/c.py` |\n"
+        )
+        db_text = HEAD + (
+            "| alpha | `scripts/a.py`, `scripts/gone.py` |\n"
+            "| beta | `scripts/c.py` |\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _check_tree(tmp, file_rows)
+            _script(root, "scripts/a.py")
+            _script(root, "scripts/c.py")
+            _script(root, "scripts/orphan/deep.py")
+            render_before = (
+                root / "design/code-map-rows.md"
+            ).read_bytes()
+            session = FakeSession(db_text)
+            with mock.patch.object(
+                dbrows, "open_rows", return_value=session
+            ):
+                found, unplaceable, _ambiguous = build_check_sets(root)
+            self.assertEqual(found.status, "FAIL")
+            self.assertEqual(found.fields["source"], "database")
+            self.assertIn("the design database", found.lines[0])
+            self.assertIn("MISSING scripts/gone.py", found.lines)
+            self.assertEqual(
+                unplaceable, frozenset({"scripts/orphan/deep.py"})
+            )
+            self.assertEqual(
+                (root / "design/code-map-rows.md").read_bytes(),
+                render_before,
+            )
+
+    def test_table_drift_reads_as_notes_where_the_file_form_is_clean(self):
+        # Against the table, an unlisted script in a claimed
+        # folder and a listed file the tree lacks are
+        # regeneration notes (PASS); the file form over the
+        # same tree produces neither finding — the judgment
+        # differed because the authored side did.
+        file_rows = (
+            "| alpha | `scripts/a.py` |\n"
+            "| beta | `scripts/c.py` |\n"
+        )
+        db_text = HEAD + "| alpha | `scripts/a.py`, `scripts/gone.py` |\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _check_tree(tmp, file_rows)
+            _script(root, "scripts/a.py")
+            _script(root, "scripts/c.py")
+            session = FakeSession(db_text)
+            with mock.patch.object(
+                dbrows, "open_rows", return_value=session
+            ):
+                judged = build_check(root)
+            self.assertEqual(judged.status, "PASS")
+            self.assertEqual(judged.fields["source"], "database")
+            self.assertIn("UNMAPPED scripts/c.py", judged.lines)
+            self.assertIn("MISSING scripts/gone.py", judged.lines)
+            with mock.patch.object(dbrows, "open_rows", return_value=None):
+                filed = build_check(root)
+            self.assertEqual(filed.status, "PASS")
+            self.assertEqual(filed.fields["source"], "file")
+            self.assertEqual(_finding_lines(filed), [])
+
+    def test_a_retired_row_does_not_cover(self):
+        # The composed text is read_codemap's composition:
+        # a retired row never stands in it, so the script
+        # only it claimed reads UNMAPPED — in a folder no
+        # standing row claims, so the check fails it.
+        db_text = HEAD + "| alpha | `scripts/a.py` |\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _check_tree(tmp, "| alpha | `scripts/a.py` |\n")
+            _script(root, "scripts/a.py")
+            _script(root, "scripts/old/x.py")
+            session = FakeSession(db_text)
+            with mock.patch.object(
+                dbrows, "open_rows", return_value=session
+            ):
+                found, unplaceable, _ambiguous = build_check_sets(root)
+            self.assertEqual(found.status, "FAIL")
+            self.assertIn("UNMAPPED scripts/old/x.py", found.lines)
+            self.assertEqual(
+                unplaceable, frozenset({"scripts/old/x.py"})
+            )
+
+    def test_the_two_forms_agree_finding_for_finding(self):
+        # Where the render stands current, the reversal
+        # changes the source, not the judgment: same finding
+        # lines, same counts, same status — the provenance
+        # the only difference in the record.
+        rows_text = "| alpha | `scripts/a.py` |\n"
+        composed = HEAD + rows_text
+        counts = (
+            "rows", "scripts", "mapped", "unmapped",
+            "unplaceable", "ambiguous", "missing", "duplicate",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _check_tree(tmp, rows_text)
+            _script(root, "scripts/a.py")
+            _script(root, "scripts/extra.py")
+            session = FakeSession(composed)
+            with mock.patch.object(
+                dbrows, "open_rows", return_value=session
+            ):
+                judged = build_check(root)
+            with mock.patch.object(dbrows, "open_rows", return_value=None):
+                filed = build_check(root)
+            self.assertEqual(judged.status, filed.status)
+            self.assertEqual(
+                _finding_lines(judged), _finding_lines(filed)
+            )
+            for key in counts:
+                self.assertEqual(
+                    judged.fields[key], filed.fields[key], key
+                )
+            self.assertEqual(judged.fields["source"], "database")
+            self.assertEqual(filed.fields["source"], "file")
+
+    def test_a_head_differing_tree_is_judged_in_the_file_form(self):
+        # The seam's None is its answer where the tree's head
+        # differs from the database's (a checkout at another
+        # corpus state): the file form judges whole, and the
+        # record's provenance states the file was the source.
+        file_rows = "| alpha | `scripts/a.py`, `scripts/gone.py` |\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _check_tree(tmp, file_rows)
+            _script(root, "scripts/a.py")
+            with mock.patch.object(dbrows, "open_rows", return_value=None):
+                found = build_check(root)
+            self.assertEqual(found.status, "PASS")
+            self.assertEqual(found.fields["source"], "file")
+            self.assertIn("MISSING scripts/gone.py", found.lines)
+            self.assertIn("design/code-map-rows.md", found.lines[0])
 
 
 if __name__ == "__main__":
