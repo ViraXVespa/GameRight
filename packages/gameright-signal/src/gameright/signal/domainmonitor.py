@@ -312,10 +312,10 @@ class DomainSurfaceSink:
         """The lineage's standing reconcile (GR #2825):
         parent every standing row under an agent's name
         whose parent stands null under the desk row
-        its resolved desk names — the pairs the Monitor
-        resolved from the runtime leg's verified
-        population (agent id to declared desk name), in
-        one transaction. Returns the rows parented.
+        its resolved desk names — the pairs the
+        enrolment cycle resolves from the layer's own
+        observation-stated desks (agent id to declared
+        desk name), in one transaction. Returns the rows parented.
         The act stands on driver connections only, in
         the private check's form: a unit double has no
         layer behind it, so nothing parents in one. A
@@ -387,22 +387,21 @@ def _standing_stores() -> list:
             for path in sorted(directory.glob("*.json"))]
 
 
-def build_monitor(db, root, *, sub_contacts=None, runtime_leg=None):
+def build_monitor(db, root, *, sub_contacts=None):
     """The Surface Monitor standing over the Muse
     surface's standing store at ``root`` — the agents
     folder the current runtime writes — its movements
     landing through the domain sink on ``db``: the form
     a deployment runner stands (``agentfeed``'s runner
-    carries its wake). ``sub_contacts`` maps a lineage
-    root's agent id to its desk's name, where the
-    deployment declares one (GR #2825)."""
+    carries its wake). ``sub_contacts`` maps an agent id
+    to its desk's name, where the deployment declares
+    one."""
     from .agentfeed import AgentFeedMonitor, AgentFeedReader
 
     return AgentFeedMonitor(
         AgentFeedReader(root),
         sub_contacts=sub_contacts,
         sink=DomainSurfaceSink(db),
-        runtime_leg=runtime_leg,
     )
 
 
