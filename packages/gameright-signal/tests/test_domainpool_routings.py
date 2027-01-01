@@ -662,7 +662,7 @@ class RoutingMeasureTests(RoutingWorld):
         self.assertEqual(self._measure_rows(), [])
 
     def test_the_fragment_restates_the_old_shape(self):
-        # The carried-forward fragment (ORDER 17)
+        # The carried-forward fragment (ORDER 18)
         # over a table stood in the pre-#3059 shape:
         # the old row's data stands, the new columns
         # and checks stand, the old one-row unique is

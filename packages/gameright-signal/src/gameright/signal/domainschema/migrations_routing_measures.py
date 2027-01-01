@@ -8,7 +8,7 @@ from __future__ import annotations
 #: module's ORDER and STATEMENTS — so a migration
 #: landing births its own module stating the next
 #: order and touches no composition.
-ORDER = 17
+ORDER = 18
 
 #: The routing measure's extension to unit grain
 #: with the token kinds (GR #3059, on the shape the
