@@ -12,9 +12,8 @@ from .domain_serve_ear import dict_row, dict_rows, start_ear
 #: The detected kind, stated once: the bounded form
 #: of died-unexpectedly — a worker standing open with
 #: no sign of life past the stale age, pictured by
-#: the read layer's branch (domainread's
-#: conditions_sql_core) and never fired in the
-#: reconciler's day: the kind stands PICTURED, so its
+#: the read layer's conditions branch and never fired
+#: in the reconciler's day: the kind stands PICTURED, so its
 #: instances earned no wake in the firing set, and
 #: the firing pass itself retired with the reconciler
 #: in the rebuild and was never re-homed. The two
@@ -71,7 +70,7 @@ class DomainServeDetection:
     each instance's dedupe read and wake write run
     in that instance's own transaction on the serve's
     write connection under the write lock. The ear is
-    the estate's (domain_serve_ear): its own
+    the estate's shared ear: its own
     connection, the stand-up re-read at its stand, no
     cadence under it — the cycle wakes on the
     channels the join's inputs move on (the read
@@ -174,7 +173,7 @@ class DomainServeDetection:
         """The detection cycle's standing ear: the
         presentation and domain channels, a stand-up
         cycle before the wait, and a cycle on every
-        notice the channels gather (domain_serve_ear's
+        notice the channels gather (the shared ear's
         form)."""
         self._detection_thread = start_ear(
             self, stop, name="signal-detection-cycle",
