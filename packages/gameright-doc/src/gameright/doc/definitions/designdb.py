@@ -117,6 +117,20 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-routes-populate",
+            group="doc",
+            help="The routes family's population act (GR #3063): derive the routes sections whose content is data into the design database's typed routes tables — the doors (design/routes.d/'s pieces: their file, read-when, systems and jobs, the job's uniqueness stated per door), the boot declarations (paths, files, budgets and their sets, requires — the boot section's owner/agents letterhead left standing in the section, never rows), the worktree roles (their units against the protocol family, the trunk's files riding with no unit rows) and routings (their steps as the authored names, never letters), the file components, the gates, and the indexes — from the current fact documents, restating only what differs, so a run over a standing population writes nothing and a door/job lookup answers from rows alone. A routing the two families state two ways is refused in plain words, the disagreement stated, nothing written. The triage weights' table stands in the family as Triage's stated home at zero rows, untouched by this act — no weights stand declared anywhere today, and this act invents none. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
+            handler="gameright.doc.designdb:design_routes_populate",
+            args=(root_arg,),
+            access="write",
+            posture=stand_down(
+                "The routes population", "its typed row writes and the render that follows"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-render",
             group="doc",
             help="The render leg: write the tree's fact files, its protocol pieces' files, and design/design-snapshot.json from the design database (one direction — the database authors, the docs render). With --check, write nothing and fail naming every file whose records or text differ from its rows'.",

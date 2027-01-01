@@ -69,6 +69,39 @@ The tables carry the pricing's two strata (GR #2750, comment
   is carried by its path's head (``protocol/…``), never by a
   column: the key already states it, and a second home could
   disagree with it.
+- The routes family (GR #3063; design §4, statement 134; the SQL
+  Design desk's verdict Beautiful, land it as proposed): the
+  routes sections whose content is data stand as typed tables
+  beside the fact sections they derive from — ``routes_doors``
+  (a door's name as its key, its piece beside it, its file and
+  read-when) with ``routes_door_systems`` and
+  ``routes_door_jobs`` (the job's uniqueness stated per door);
+  the boot declarations — ``routes_boot_paths``,
+  ``routes_boot_files``, ``routes_boot_budgets`` with
+  ``routes_boot_budget_sets`` and
+  ``routes_boot_budget_set_files``, and ``routes_requires`` —
+  whose letterhead (``boot.owner`` / ``boot.agents``) stands in
+  the authored section, never as rows, and whose tables carry
+  no level or owner: the surface column states whose declaration
+  each row is; ``routes_worktree_roles`` with
+  ``routes_worktree_role_units`` and
+  ``routes_worktree_role_files`` (the trunk's files ride with no
+  unit rows, as the section states them), and
+  ``routes_worktree_routings`` with
+  ``routes_worktree_routing_steps`` (the steps as the authored
+  names, never letters — the section states names, and a letter
+  derivation would be a second statement of the same fact);
+  ``routes_file_components`` with
+  ``routes_file_component_paths``; ``routes_gates``;
+  ``routes_indexes``; and ``routes_triage_weights`` — Triage's
+  per-repo weights' stated home, standing at zero rows: no
+  weights stand declared anywhere today, and the first declared
+  weight is a population, not a migration. The family's
+  record-bearing heads (doors, roles, routings, weights) carry
+  level and owner as stated columns, as the protocol family's
+  heads do; their children take both through their parents.
+  Sections outside §4's enumeration stay fact-only in this step,
+  named on GR #3063's card so the boundary is the record's.
 
 The change travel (GR #3011; design statements 69, 70 and 112, the
 SQL Design desk's verdicts Beautiful — GR #3060 for the protocol
@@ -265,6 +298,128 @@ SPECS: tuple[str, ...] = (
         unit TEXT NOT NULL REFERENCES {SCHEMA}.protocol_units(letter),
         standing TEXT NOT NULL CHECK (standing IN ('expected', 'required')),
         UNIQUE (routing, ordinal)
+    )""",
+    # The routes family (GR #3063): the routes sections whose
+    # content is data, as typed tables. Each table's key stands
+    # stated here, in the family's discipline: the heads keyed
+    # by their names, the boot children by the (surface, file)
+    # and (set, file) pairs their sections state, the remaining
+    # children by row with their ordinal. The record-bearing
+    # heads carry the level vocabulary this module states once
+    # (LEVELS below), checked in the same words the protocol
+    # family's heads state.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_doors (
+        door TEXT PRIMARY KEY,
+        piece_id BIGINT NOT NULL UNIQUE REFERENCES {SCHEMA}.pieces(id),
+        file TEXT NOT NULL DEFAULT '',
+        read_when TEXT NOT NULL DEFAULT '',
+        level TEXT NOT NULL DEFAULT 'harness' CHECK (level IN
+            ('harness', 'project')),
+        owner TEXT NOT NULL DEFAULT 'GameRight'
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_door_systems (
+        id BIGSERIAL PRIMARY KEY,
+        door TEXT NOT NULL REFERENCES {SCHEMA}.routes_doors(door),
+        system TEXT NOT NULL,
+        ordinal INTEGER NOT NULL DEFAULT 0
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_door_jobs (
+        id BIGSERIAL PRIMARY KEY,
+        door TEXT NOT NULL REFERENCES {SCHEMA}.routes_doors(door),
+        job TEXT NOT NULL,
+        path TEXT NOT NULL DEFAULT '',
+        ordinal INTEGER NOT NULL DEFAULT 0,
+        UNIQUE (door, job)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_boot_paths (
+        surface TEXT PRIMARY KEY,
+        path TEXT NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_boot_files (
+        surface TEXT NOT NULL,
+        file TEXT NOT NULL,
+        ordinal INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (surface, file)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_boot_budgets (
+        file TEXT PRIMARY KEY,
+        bytes INTEGER NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_boot_budget_sets (
+        name TEXT PRIMARY KEY,
+        bytes INTEGER NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_boot_budget_set_files (
+        set_name TEXT NOT NULL REFERENCES
+            {SCHEMA}.routes_boot_budget_sets(name),
+        file TEXT NOT NULL,
+        ordinal INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (set_name, file)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_requires (
+        surface TEXT NOT NULL,
+        file TEXT NOT NULL,
+        ordinal INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (surface, file)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_worktree_roles (
+        role TEXT PRIMARY KEY,
+        level TEXT NOT NULL DEFAULT 'harness' CHECK (level IN
+            ('harness', 'project')),
+        owner TEXT NOT NULL DEFAULT 'GameRight'
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_worktree_role_units (
+        id BIGSERIAL PRIMARY KEY,
+        role TEXT NOT NULL REFERENCES {SCHEMA}.routes_worktree_roles(role),
+        unit TEXT NOT NULL REFERENCES {SCHEMA}.protocol_units(letter),
+        ordinal INTEGER NOT NULL DEFAULT 0,
+        UNIQUE (role, unit)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_worktree_role_files (
+        id BIGSERIAL PRIMARY KEY,
+        role TEXT NOT NULL REFERENCES {SCHEMA}.routes_worktree_roles(role),
+        file TEXT NOT NULL,
+        ordinal INTEGER NOT NULL DEFAULT 0
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_worktree_routings (
+        name TEXT PRIMARY KEY,
+        level TEXT NOT NULL DEFAULT 'harness' CHECK (level IN
+            ('harness', 'project')),
+        owner TEXT NOT NULL DEFAULT 'GameRight'
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_worktree_routing_steps (
+        id BIGSERIAL PRIMARY KEY,
+        routing TEXT NOT NULL REFERENCES
+            {SCHEMA}.routes_worktree_routings(name),
+        role TEXT NOT NULL REFERENCES {SCHEMA}.routes_worktree_roles(role),
+        step TEXT NOT NULL,
+        ordinal INTEGER NOT NULL DEFAULT 0
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_file_components (
+        component TEXT PRIMARY KEY
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_file_component_paths (
+        id BIGSERIAL PRIMARY KEY,
+        component TEXT NOT NULL REFERENCES
+            {SCHEMA}.routes_file_components(component),
+        path TEXT NOT NULL,
+        ordinal INTEGER NOT NULL DEFAULT 0
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_gates (
+        gate TEXT PRIMARY KEY,
+        file TEXT NOT NULL DEFAULT '',
+        when_text TEXT NOT NULL DEFAULT ''
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_indexes (
+        topic TEXT PRIMARY KEY,
+        path TEXT NOT NULL DEFAULT ''
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.routes_triage_weights (
+        repo TEXT PRIMARY KEY,
+        weight NUMERIC NOT NULL,
+        level TEXT NOT NULL DEFAULT 'harness' CHECK (level IN
+            ('harness', 'project')),
+        owner TEXT NOT NULL DEFAULT 'GameRight'
     )""",
     # The notices record (GR #3027): this schema's own
     # record of its notices, and its one recording
