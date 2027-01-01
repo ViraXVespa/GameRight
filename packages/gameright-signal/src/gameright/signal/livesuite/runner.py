@@ -172,10 +172,16 @@ def run_suite(db, write_db, connect, *, deployment: str,
     say("channel census at the run's open: " + ", ".join(
         f"{name} {count}" for name, count in sorted(census.items())))
     if emit_self:
+        # The run's own record stands readonly: a worker
+        # id in the seat form derives the seat's course and
+        # its started emission takes the course's tree —
+        # the run is watched work, not a dispatch, and its
+        # record must stand independent of any seat's
+        # occupation of the tree it runs from.
         found = legmod._emit(
             run, "started", run.worker,
             "Live suite: one continuous run over every channel",
-            assignment="CPR")
+            assignment="CPR", readonly=True)
         if found.status != "PASS":
             say(f"the run's own started emission refused:"
                 f" {found.lines}")
@@ -231,7 +237,7 @@ def run_suite(db, write_db, connect, *, deployment: str,
             "Live suite run closed: "
             + ("every leg verified" if clean else
                "holes filed, named in the account"),
-            proof="GameRight#3028")
+            proof="GameRight#3028", readonly=True)
     say("RESULT " + ("PASS" if clean else "FAIL")
         + f" run={run.run_id} legs={len(run.results)}"
         + f" failed={len(failed)}")
