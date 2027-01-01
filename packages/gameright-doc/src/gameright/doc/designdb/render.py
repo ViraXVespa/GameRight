@@ -122,6 +122,8 @@ def protocol_file_text(unit: dict) -> str:
         "",
         f"Tier: {unit['tier']}",
         f"Mechanical share: {unit['mechanical_share']}",
+        f"Level: {unit['level']}",
+        f"Owner: {unit['owner']}",
         "",
         "## Artefacts in",
     ]

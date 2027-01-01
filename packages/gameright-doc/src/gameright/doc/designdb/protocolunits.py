@@ -42,6 +42,19 @@ Universal substrate tools likewise stand unscoped (statement
 the file reads and writes, and the GitHub route every unit's
 work travels.
 
+Every unit row and routing row carries its level and owner as
+stated columns (statement 134; the SQL Design desk's addendum
+to this step's verdict, GR #3056 comment 8279574649: the fields
+are gained in the build, not by retrofit). The levels stand
+separate in the data: this population states the harness's own
+records — level ``harness``, owner ``GameRight`` — and enters
+no project-level row; a project's protocols stand in its own
+protocol record under its doc-system instance (statement 133),
+stated as that project's, never merged into this corpus. The
+child tables carry no level or owner of their own: theirs
+stands on their unit and routing parents, one statement of
+each, never two that could disagree.
+
 The population act (:func:`populate`) is idempotent by reading:
 it writes the stated form whole in the caller's transaction,
 restating only what differs — a unit row updated where its
@@ -49,7 +62,12 @@ fields differ, child rows rewritten where their set differs,
 a section appended only where the current section's text
 differs (sections are append-only; a restatement is a newer
 row). Run against a standing population that already carries
-the stated form, it writes nothing.
+the stated form, it writes nothing. Its first act is this
+step's migration (:func:`_ensure_level_owner_columns`): the
+two columns stated on a standing table the earlier population
+stood up without them — idempotent, beside the schema, an act
+of the population and never of ``apply``, in the form the
+schema module's discipline names for a shape change.
 """
 from __future__ import annotations
 
@@ -77,6 +95,8 @@ def _unit(
     gaps: tuple = (),
     tools: tuple = (),
     variants: tuple = (),
+    level: str = "harness",
+    owner: str = "GameRight",
 ) -> dict:
     return {
         "letter": letter,
@@ -84,6 +104,8 @@ def _unit(
         "piece": f"protocol/{name.split(' ')[0].lower()}.md",
         "tier": tier,
         "mechanical_share": share,
+        "level": level,
+        "owner": owner,
         "sections": sections,
         "artefacts": artefacts,
         "gaps": gaps,
@@ -774,12 +796,15 @@ UNITS: tuple[dict, ...] = (
 
 #: The two standing routings at unit grain (design §2.4): name,
 #: label (labels stand as they stand — the notation does not
-#: rename them), and the step sequence as (unit, standing) in
+#: rename them), their level and owner (the harness's own,
+#: statement 134), and the step sequence as (unit, standing) in
 #: order. Every step stands ``required`` in the initial stating.
 ROUTINGS: tuple[dict, ...] = (
     {
         "name": "gather-uip-document",
         "label": "GUIPD",
+        "level": "harness",
+        "owner": "GameRight",
         "steps": tuple(
             (letter, "required") for letter in ("G", "U", "I", "P", "D")
         ),
@@ -787,6 +812,8 @@ ROUTINGS: tuple[dict, ...] = (
     {
         "name": "whole-course",
         "label": "",
+        "level": "harness",
+        "owner": "GameRight",
         "steps": tuple(
             (letter, "required") for letter in ("G", "U", "I", "P", "D")
         ),
@@ -915,6 +942,30 @@ def _current_texts_for(conn, piece_id: int) -> list[tuple]:
         return cur.fetchall()
 
 
+def _ensure_level_owner_columns(conn) -> None:
+    """This step's migration (statement 134): the level and
+    owner columns stated on the two tables that carry them, in
+    the columns' one stated form — the same definition the
+    schema's specs state for a fresh table. Idempotent: a table
+    already carrying the columns is untouched, and a standing
+    row takes the stated defaults (the harness's own standing:
+    level ``harness``, owner ``GameRight``), which the
+    population's restate comparison then confirms as data."""
+    with conn.cursor() as cur:
+        for table in ("protocol_units", "protocol_routings"):
+            cur.execute(
+                f"""ALTER TABLE {schema.SCHEMA}.{table}
+                    ADD COLUMN IF NOT EXISTS level TEXT NOT NULL
+                        DEFAULT 'harness'
+                        CHECK (level IN ('harness', 'project'))"""
+            )
+            cur.execute(
+                f"""ALTER TABLE {schema.SCHEMA}.{table}
+                    ADD COLUMN IF NOT EXISTS owner TEXT NOT NULL
+                        DEFAULT 'GameRight'"""
+            )
+
+
 def populate(conn) -> dict:
     """Write the stated form whole, in the caller's transaction:
     the ten pieces and unit rows, their child rows, their
@@ -922,6 +973,7 @@ def populate(conn) -> dict:
     their steps — restating only what differs, so a second run
     over a standing population writes nothing. Returns the
     counts of what the act did."""
+    _ensure_level_owner_columns(conn)
     counts = {"pieces": 0, "units": 0, "sections": 0, "children": 0,
               "routings": 0}
     # Two passes: every unit row stands before any child row is
@@ -937,19 +989,21 @@ def populate(conn) -> dict:
             counts["pieces"] += 1
         standing = _rows(
             conn,
-            f"""SELECT piece_id, name, tier, mechanical_share, ordinal
+            f"""SELECT piece_id, name, tier, mechanical_share, ordinal,
+                       level, owner
                 FROM {schema.SCHEMA}.protocol_units WHERE letter = %s""",
             (unit["letter"],),
         )
         stated_row = (piece_id, unit["name"], unit["tier"],
-                      unit["mechanical_share"], ordinal)
+                      unit["mechanical_share"], ordinal,
+                      unit["level"], unit["owner"])
         if not standing:
             with conn.cursor() as cur:
                 cur.execute(
                     f"""INSERT INTO {schema.SCHEMA}.protocol_units
                         (letter, piece_id, name, tier,
-                         mechanical_share, ordinal)
-                        VALUES (%s, %s, %s, %s, %s, %s)""",
+                         mechanical_share, ordinal, level, owner)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
                     (unit["letter"], *stated_row),
                 )
             counts["units"] += 1
@@ -958,7 +1012,8 @@ def populate(conn) -> dict:
                 cur.execute(
                     f"""UPDATE {schema.SCHEMA}.protocol_units
                         SET piece_id = %s, name = %s, tier = %s,
-                            mechanical_share = %s, ordinal = %s
+                            mechanical_share = %s, ordinal = %s,
+                            level = %s, owner = %s
                         WHERE letter = %s""",
                     (*stated_row, unit["letter"]),
                 )
@@ -1003,24 +1058,29 @@ def populate(conn) -> dict:
     for routing in ROUTINGS:
         standing = _rows(
             conn,
-            f"SELECT label FROM {schema.SCHEMA}.protocol_routings "
+            f"SELECT label, level, owner FROM "
+            f"{schema.SCHEMA}.protocol_routings "
             f"WHERE name = %s",
             (routing["name"],),
         )
+        stated_routing = (routing["label"], routing["level"],
+                          routing["owner"])
         if not standing:
             with conn.cursor() as cur:
                 cur.execute(
                     f"""INSERT INTO {schema.SCHEMA}.protocol_routings
-                        (name, label) VALUES (%s, %s)""",
-                    (routing["name"], routing["label"]),
+                        (name, label, level, owner)
+                        VALUES (%s, %s, %s, %s)""",
+                    (routing["name"], *stated_routing),
                 )
             counts["routings"] += 1
-        elif standing[0][0] != routing["label"]:
+        elif tuple(standing[0]) != stated_routing:
             with conn.cursor() as cur:
                 cur.execute(
                     f"""UPDATE {schema.SCHEMA}.protocol_routings
-                        SET label = %s WHERE name = %s""",
-                    (routing["label"], routing["name"]),
+                        SET label = %s, level = %s, owner = %s
+                        WHERE name = %s""",
+                    (*stated_routing, routing["name"]),
                 )
             counts["routings"] += 1
         steps = _rows(
@@ -1062,17 +1122,19 @@ def read_units(conn) -> list[dict]:
     for row in _rows(
         conn,
         f"""SELECT u.letter, u.name, u.tier, u.mechanical_share,
-                   u.ordinal, p.path
+                   u.ordinal, p.path, u.level, u.owner
             FROM {schema.SCHEMA}.protocol_units u
             JOIN {schema.SCHEMA}.pieces p ON p.id = u.piece_id
             ORDER BY u.ordinal""",
     ):
-        letter, name, tier, share, ordinal, path = row
+        letter, name, tier, share, ordinal, path, level, owner = row
         unit = {
             "letter": letter,
             "name": name,
             "tier": tier,
             "mechanical_share": share,
+            "level": level,
+            "owner": owner,
             "ordinal": ordinal,
             "piece": path,
             "artefacts": [
@@ -1133,18 +1195,22 @@ def read_units(conn) -> list[dict]:
 
 
 def read_routings(conn) -> list[dict]:
-    """The routings read back: each with its label and its steps
-    in order, each step's unit and standing."""
+    """The routings read back: each with its label, its level
+    and owner, and its steps in order, each step's unit and
+    standing."""
     routings = []
-    for name, label in _rows(
+    for name, label, level, owner in _rows(
         conn,
-        f"SELECT name, label FROM {schema.SCHEMA}.protocol_routings "
+        f"SELECT name, label, level, owner FROM "
+        f"{schema.SCHEMA}.protocol_routings "
         f"ORDER BY name",
     ):
         routings.append(
             {
                 "name": name,
                 "label": label,
+                "level": level,
+                "owner": owner,
                 "steps": [
                     {"unit": r[0], "standing": r[1]}
                     for r in _rows(

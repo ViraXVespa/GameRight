@@ -8,16 +8,21 @@ The pinned behaviour: the population writes the ten units in
 DUCTAPE RIG order, each read back from the database in the card's
 form — its piece, its typed fields, its sections' text, its
 variants — and the two routings at unit grain with every step
-required; the population is idempotent by reading (a second run
-writes nothing) and restates by appending (a diverged section is
-succeeded by a newer row, never edited); the variants register's
-standing is checked against the corpus's vocabulary; the render
-generates the protocol tree from the pieces and the drift read
-judges it by text identity; and the fact projection reads fact
-pieces only — a prose piece's fold sections, which carry plain
-text, stand outside it (the cure GR #3056's course recorded: the
-projection JSON-parsed prose text and the snapshot read died on
-the standing database once the fold landed).
+required; every unit and routing row carries its level and owner
+(statement 134: this population harness / GameRight), the level
+checked against its vocabulary while a project-level row stands
+as data the shape admits, and the population's migration states
+the two columns on a table the earlier population stood up
+without them; the population is idempotent by reading (a second
+run writes nothing) and restates by appending (a diverged section
+is succeeded by a newer row, never edited); the variants
+register's standing is checked against the corpus's vocabulary;
+the render generates the protocol tree from the pieces and the
+drift read judges it by text identity; and the fact projection
+reads fact pieces only — a prose piece's fold sections, which
+carry plain text, stand outside it (the cure GR #3056's course
+recorded: the projection JSON-parsed prose text and the snapshot
+read died on the standing database once the fold landed).
 """
 from __future__ import annotations
 
@@ -86,6 +91,10 @@ class DesignDbProtocolTests(unittest.TestCase):
             self.assertIn(
                 unit["tier"], ("machinery", "local-model", "frontier")
             )
+            # Statement 134: this population is the harness's own
+            # — every unit row states it as data.
+            self.assertEqual(unit["level"], "harness")
+            self.assertEqual(unit["owner"], "GameRight")
             self.assertTrue(unit["mechanical_share"])
             for slug in ("independent", "pairing", "history", "residue"):
                 self.assertTrue(unit["sections"][slug], (unit["letter"], slug))
@@ -133,6 +142,9 @@ class DesignDbProtocolTests(unittest.TestCase):
             set(routings), {"gather-uip-document", "whole-course"}
         )
         self.assertEqual(routings["gather-uip-document"]["label"], "GUIPD")
+        for routing in routings.values():
+            self.assertEqual(routing["level"], "harness")
+            self.assertEqual(routing["owner"], "GameRight")
         for routing in routings.values():
             self.assertEqual(
                 [(s["unit"], s["standing"]) for s in routing["steps"]],
@@ -210,6 +222,74 @@ class DesignDbProtocolTests(unittest.TestCase):
                     "('G', 'bogus', '', 'unvocabularied')"
                 )
 
+    def test_the_level_is_checked_and_a_project_row_stands(self):
+        self._populate()
+        # Statement 134: the shape admits a project's own record
+        # as data — stated as that project's, at its own level —
+        # beside the harness's rows, never merged into them.
+        with self.conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO design.protocol_routings "
+                "(name, label, level, owner) VALUES "
+                "('a-projects-own', '', 'project', 'DepthDriver')"
+            )
+        routings = {
+            r["name"]: r for r in self.protocolunits.read_routings(self.conn)
+        }
+        self.assertEqual(routings["a-projects-own"]["level"], "project")
+        self.assertEqual(routings["a-projects-own"]["owner"], "DepthDriver")
+        self.assertEqual(routings["whole-course"]["level"], "harness")
+        # And the level itself is a checked vocabulary, on both
+        # tables that carry it.
+        with self.assertRaises(Exception):
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO design.protocol_routings "
+                    "(name, label, level, owner) VALUES "
+                    "('bogus', '', 'unvocabularied', 'GameRight')"
+                )
+        with self.assertRaises(Exception):
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE design.protocol_units "
+                    "SET level = 'unvocabularied' WHERE letter = 'D'"
+                )
+
+    def test_the_population_states_the_columns_on_a_table_without(self):
+        # The migration (statement 134, gained in the build): a
+        # table the earlier population stood up without the two
+        # columns gains them from the population act itself, its
+        # standing rows stated harness / GameRight.
+        self._populate()
+        with self.conn.cursor() as cur:
+            cur.execute(
+                "ALTER TABLE design.protocol_units DROP COLUMN level"
+            )
+            cur.execute(
+                "ALTER TABLE design.protocol_units DROP COLUMN owner"
+            )
+            cur.execute(
+                "ALTER TABLE design.protocol_routings DROP COLUMN level"
+            )
+            cur.execute(
+                "ALTER TABLE design.protocol_routings DROP COLUMN owner"
+            )
+        self._populate()
+        units = self.protocolunits.read_units(self.conn)
+        self.assertTrue(
+            all(
+                u["level"] == "harness" and u["owner"] == "GameRight"
+                for u in units
+            )
+        )
+        routings = self.protocolunits.read_routings(self.conn)
+        self.assertTrue(
+            all(
+                r["level"] == "harness" and r["owner"] == "GameRight"
+                for r in routings
+            )
+        )
+
     def test_a_unit_piece_standing_as_fact_is_refused(self):
         with self.conn.cursor() as cur:
             cur.execute(
@@ -235,6 +315,8 @@ class DesignDbProtocolTests(unittest.TestCase):
                 encoding="utf-8"
             )
             self.assertIn("Tier: machinery", text)
+            self.assertIn("Level: harness", text)
+            self.assertIn("Owner: GameRight", text)
             self.assertIn("## Artefacts in", text)
             self.assertIn("## Independent", text)
             self.assertIn("the fold", text)

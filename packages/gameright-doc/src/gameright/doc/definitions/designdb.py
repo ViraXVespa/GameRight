@@ -104,7 +104,7 @@ def register_designdb(registry: Registry) -> None:
         Command(
             name="design-protocol-populate",
             group="doc",
-            help="The protocol family's population act (GR #3056): write the ten protocol units' stated form into the design database — each unit a piece at protocol/<unit>.md whose sections carry its text, its typed fields as rows (tier, mechanical share, artefacts in and out with their successor notes, tooling gaps, tool set, the variants register), and the two standing routings at unit grain with every step required — restating only what differs, so a run over a standing population writes nothing. The render leg follows in the same act, so the tree's rendered protocol files never stand behind the rows.",
+            help="The protocol family's population act (GR #3056): write the ten protocol units' stated form into the design database — each unit a piece at protocol/<unit>.md whose sections carry its text, its typed fields as rows (tier, mechanical share, level and owner, artefacts in and out with their successor notes, tooling gaps, tool set, the variants register), and the two standing routings at unit grain with every step required, each stating its level and owner — the harness's own records (level harness, owner GameRight) in this population, a project's records standing under its own instance — restating only what differs, so a run over a standing population writes nothing. The render leg follows in the same act, so the tree's rendered protocol files never stand behind the rows.",
             handler="gameright.doc.designdb:design_protocol_populate",
             args=(root_arg,),
             access="write",

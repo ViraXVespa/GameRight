@@ -52,7 +52,16 @@ The tables carry the pricing's two strata (GR #2750, comment
   sections under ``variant/<name>/…`` slugs), and
   ``protocol_routings`` with ``protocol_routing_steps`` (a
   routing's stated step sequence: each step's unit and its
-  standing, expected or required — statement 121). A piece's class
+  standing, expected or required — statement 121). The unit rows
+  and the routing rows carry their level and owner as stated
+  columns (statement 134): the harness's own records stand at
+  level ``harness`` under owner ``GameRight``; a project's
+  records stand under its own doc-system instance at level
+  ``project``, their owner the project — the two levels are kept
+  separate in the data, never merged into one corpus stated as
+  harness law. The child tables take their level and owner
+  through their unit and routing parents, so no second statement
+  of either stands to disagree with the first. A piece's class
   is carried by its path's head (``protocol/…``), never by a
   column: the key already states it, and a second home could
   disagree with it.
@@ -158,6 +167,9 @@ SPECS: tuple[str, ...] = (
         tier TEXT NOT NULL CHECK (tier IN
             ('machinery', 'local-model', 'frontier')),
         mechanical_share TEXT NOT NULL DEFAULT '',
+        level TEXT NOT NULL DEFAULT 'harness' CHECK (level IN
+            ('harness', 'project')),
+        owner TEXT NOT NULL DEFAULT 'GameRight',
         ordinal INTEGER NOT NULL
     )""",
     f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_artefacts (
@@ -193,7 +205,10 @@ SPECS: tuple[str, ...] = (
     )""",
     f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_routings (
         name TEXT PRIMARY KEY,
-        label TEXT NOT NULL DEFAULT ''
+        label TEXT NOT NULL DEFAULT '',
+        level TEXT NOT NULL DEFAULT 'harness' CHECK (level IN
+            ('harness', 'project')),
+        owner TEXT NOT NULL DEFAULT 'GameRight'
     )""",
     f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_routing_steps (
         id BIGSERIAL PRIMARY KEY,
@@ -272,6 +287,14 @@ STANDINGS: tuple[str, ...] = ("standing", "open", "superseded")
 #: stated sequence, required for the steps a job is defective
 #: without.
 STEP_STANDINGS: tuple[str, ...] = ("expected", "required")
+
+#: A protocol record's level (statement 134): the harness's own
+#: record, or a project's record under its own instance — the
+#: unit and routing tables' CHECK, stated once here. A record's
+#: owner is the project whose record it is (the harness's own
+#: records are GameRight's); the owner set is the projects
+#: themselves, so no vocabulary checks it.
+LEVELS: tuple[str, ...] = ("harness", "project")
 
 
 def apply(conn) -> None:
