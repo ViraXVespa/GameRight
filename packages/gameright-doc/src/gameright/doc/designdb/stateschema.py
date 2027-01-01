@@ -18,7 +18,17 @@ State view joins them, never restated; the schema home carries
 the instance (statement 133) — a State row's project is the
 database it stands in.
 
-The schema carries three homes:
+The schema's own tables stand in this schema, every spec
+qualified with it. The one stated exception is a read: the
+divergence derivation's step grain (GR #3071) joins the design
+schema's protocol rows to the signal layer's worker record
+where they stand — one database under the three schemas, the
+comparison read in place, never a population crossed into
+State to be compared (the SQL Design desk's verdict on
+GR #3071's Q2: a crossing would be the ferry's species, and a
+second statement of the layer's fact).
+
+The schema carries five homes:
 
 - The firing record (GR #2025's authored file, retired by this
   landing): ``firing_records`` carries the census act itself as
@@ -112,12 +122,52 @@ The schema carries three homes:
   stating the plan's standing: parked. No notice trigger
   stands on these tables in this form — the state notice
   is GR #3072's act.
+
+- The divergence derivation (GR #3071): two standings
+  views, one family, read at the asking — no table, no
+  stored copy, no notice trigger. ``area_divergences``
+  states, at area grain, where State's account of an area
+  and Design's record of it disagree in the typed facts
+  that stand: ``design-moved-after-state`` (the current
+  code-map row's version, or a statement on the row's own
+  piece, stands created after the area account's last
+  write) and ``state-without-design`` (an account stands
+  for an area whose current row stands retired). Each row
+  carries both sides' typed standings and moments and the
+  ground stated in words, derived with the row; an area
+  with no row reads current — the negative is the
+  derivation's answer, stated through the read face
+  (``stateview``), never a missing row's silence. The
+  vocabulary is built from exactly the typed facts that
+  stand per area and claims no third: no hand-stated
+  divergence stands beside the derivation — it is the
+  whole of the currency question (statement 113), and a
+  stated row would be a second currency apparatus,
+  freezing a judgment past its truth. ``step_divergences``
+  is statement 121's comparison at step grain, read in
+  place: the design schema's stated routing steps against
+  the layer's worker record, one row per (stated job,
+  step) where the two disagree, in statement 121's own
+  terms — a required step unrecorded (the job's standing
+  defective), an expected step unrecorded (a deviation
+  stated, not a defect), a stated step the routing does
+  not state (stated as data, neither). Jobs whose routing
+  is stated as data are its only subject: where no routing
+  is stated, the derivation states nothing — the absence
+  of a stated pattern is not a divergence. The composed
+  view itself is a read face (``stateview``), not a view:
+  one of its legs is the working state naming an area, a
+  prose naming the design refuses to parse, and a SQL view
+  encoding it as a text match would stand in the schema
+  as a pretended join.
 """
 from __future__ import annotations
 
-#: The schema this module owns. Every statement below is
-#: qualified with it; no statement here names another schema's
-#: table.
+#: The schema this module owns. The tables stand in it,
+#: every spec qualified with it; the derivation views at
+#: the foot of the specs read across to the design schema
+#: and the layer's worker record by their standing names,
+#: read in place (GR #3071, the verdict on Q2).
 SCHEMA = "state"
 
 #: The firing record's classification vocabulary: (a) fired,
@@ -165,6 +215,29 @@ ITEM_STANDINGS: tuple[str, ...] = (
 #: still open at closure is resolved one of these ways.
 ITEM_DISPOSITIONS: tuple[str, ...] = (
     "completed", "struck", "carried",
+)
+
+#: The area derivation's divergence vocabulary (GR #3071):
+#: the two typed disagreements that stand per area, and no
+#: third — a divergence the typed facts do not carry is not
+#: stated, and an area with no row reads current. The
+#: area_divergences view states the same set in its rows'
+#: kind column.
+AREA_DIVERGENCE_KINDS: tuple[str, ...] = (
+    "design-moved-after-state", "state-without-design",
+)
+
+#: The step derivation's divergence vocabulary (GR #3071;
+#: statement 121's own terms): a required step with no
+#: actual record (the job's standing defective), an expected
+#: step with no actual record (a deviation stated, not a
+#: defect), and an actual step the routing does not state
+#: (stated as data, neither). The step_divergences view
+#: states the same set in its rows' kind column.
+STEP_DIVERGENCE_KINDS: tuple[str, ...] = (
+    "required-step-unrecorded",
+    "expected-step-unrecorded",
+    "step-unstated-by-routing",
 )
 
 SPECS: tuple[str, ...] = (
@@ -533,6 +606,117 @@ SPECS: tuple[str, ...] = (
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
         UNIQUE (course_id, section, ordinal)
     )""",
+    # The divergence derivation (GR #3071): standings views,
+    # read at the asking, over the standing tables — nothing
+    # stored, nothing populated. The area grain rests on the
+    # two typed facts that stand per area (the current
+    # code-map row's standing and version moment, and the
+    # statements on the row's own piece) against the area
+    # account's last-write stamp; its ground is stated in
+    # words on the row, derived with it.
+    f"""CREATE OR REPLACE VIEW {SCHEMA}.area_divergences AS
+        WITH accounts AS (
+            SELECT a.slug, a.updated_at AS account_at,
+                   c.system, c.standing AS row_standing,
+                   c.created_at AS row_at
+            FROM {SCHEMA}.editable_areas a
+            JOIN design.current_codemap_rows c
+                ON c.slug = a.slug
+        )
+        SELECT slug, 'design-moved-after-state' AS kind,
+               system, row_standing, row_at,
+               NULL::BIGINT AS statement_id,
+               NULL::TIMESTAMPTZ AS statement_at, account_at,
+               'The area''s code-map row was restated after '
+               'its account''s last write: the design record '
+               'moved, and the account''s currency is in '
+               'doubt.' AS ground
+        FROM accounts
+        WHERE row_standing = 'standing' AND row_at > account_at
+        UNION ALL
+        SELECT a.slug, 'design-moved-after-state', a.system,
+               a.row_standing, a.row_at, s.id, s.created_at,
+               a.account_at,
+               'A statement stands on the area''s own design '
+               'piece, created after its account''s last '
+               'write: the design record moved, and the '
+               'account''s currency is in doubt.'
+        FROM accounts a
+        JOIN design.pieces p
+            ON p.path = 'design/code-map-rows.d/' || a.slug
+                || '.md'
+        JOIN design.statements s ON s.piece_id = p.id
+        WHERE a.row_standing = 'standing'
+            AND s.created_at > a.account_at
+        UNION ALL
+        SELECT slug, 'state-without-design', system,
+               row_standing, row_at, NULL::BIGINT,
+               NULL::TIMESTAMPTZ, account_at,
+               'The area''s account stands while its '
+               'code-map row stands retired: State carries '
+               'a present-tense account for an area Design '
+               'no longer stands.'
+        FROM accounts
+        WHERE row_standing = 'retired'""",
+    # The step grain (statement 121's comparison, read in
+    # place): the design schema's stated routing steps
+    # against the layer's worker record. Only jobs whose
+    # routing is stated as data stand in it; a worker's
+    # stated steps are GR #3026's notation, a canonical-order
+    # letter string the layer's own CHECK guards.
+    f"""CREATE OR REPLACE VIEW {SCHEMA}.step_divergences AS
+        WITH stated AS (
+            SELECT w.id AS worker_id, w.name AS worker,
+                   w.assignment_routing AS routing,
+                   w.assignment_steps AS actual_steps
+            FROM public.workers w
+            WHERE w.assignment_routing IS NOT NULL
+                AND w.assignment_routing <> ''
+        )
+        SELECT p.worker_id, p.worker, p.routing, rs.ordinal,
+               rs.unit, rs.standing AS step_standing,
+               p.actual_steps,
+               CASE rs.standing
+                   WHEN 'required'
+                       THEN 'required-step-unrecorded'
+                   ELSE 'expected-step-unrecorded'
+               END AS kind,
+               CASE rs.standing
+                   WHEN 'required' THEN
+                       'The routing states the step required, '
+                       'and the worker record states no such '
+                       'step: the job is not complete without '
+                       'it, and its standing is defective '
+                       '(statement 121).'
+                   ELSE
+                       'The routing states the step expected, '
+                       'and the worker record states no such '
+                       'step: a deviation stated, not a defect '
+                       '(statement 121).'
+               END AS ground
+        FROM stated p
+        JOIN design.protocol_routing_steps rs
+            ON rs.routing = p.routing
+        WHERE p.actual_steps IS NULL
+            OR position(rs.unit IN p.actual_steps) = 0
+        UNION ALL
+        SELECT s.worker_id, s.worker, s.routing, NULL::INT,
+               u.unit, NULL::TEXT, s.actual_steps,
+               'step-unstated-by-routing',
+               'The worker record states a step its routing '
+               'does not state: stated as data, neither a '
+               'defect nor a deviation (statement 121).'
+        FROM stated s
+        CROSS JOIN LATERAL (
+            SELECT DISTINCT substring(s.actual_steps FROM n
+                FOR 1) AS unit
+            FROM generate_series(1, length(s.actual_steps))
+                AS n
+        ) u
+        WHERE NOT EXISTS (
+            SELECT 1 FROM design.protocol_routing_steps rs
+            WHERE rs.routing = s.routing AND rs.unit = u.unit
+        )""",
 )
 
 

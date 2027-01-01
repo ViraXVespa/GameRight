@@ -80,6 +80,20 @@ generated render, and design-note dispatch as a reflex.
   in order, each standing open; the files' past-tense section
   crossing in neither form; a re-run over a matching standing
   population writing nothing (``stateworking``).
+- ``design-state-view`` is State's composed view (GR #3071):
+  one area composed at the asking from its editable account,
+  the working state standing against it, and the derivations
+  over its terrain — its divergence rows beside the accounts
+  they judge and the as-of moment on its face, derived from
+  the sources' own stamps; without a slug, the glance: the
+  whole standing set rendered in the retired hand table's
+  successor form (``stateview``).
+- ``design-state-divergences`` is the divergence derivation's
+  read (GR #3071): the area grain's rows and statement 121's
+  step-grain comparison, each row carrying both sides'
+  standings and its ground in words; an area with no row
+  reads current, stated as the derivation's answer, never
+  as a silence (``stateview``).
 
 The schema, the store, and the file forms stand in their own
 modules beside this one; this module is the handlers the registry
@@ -101,6 +115,7 @@ from . import (
     stateareas,
     statepopulate,
     stateschema,
+    stateview,
     stateworking,
     store,
 )
@@ -847,6 +862,133 @@ def design_state_working_populate(ctx) -> tuple[str, dict]:
         "course": counts["course"],
         "items": back["items"],
         "written": counts["items"],
+    }
+
+
+def design_state_view(ctx) -> tuple[str, dict]:
+    """Compose State's view at the asking (GR #3071):
+    with --slug, one area whole — its account, the working
+    state standing against it, the derivations over its
+    terrain, its divergence rows, and the as-of moment on
+    its face; without, the glance — the whole standing
+    set in the retired hand table's successor form."""
+    slug = getattr(ctx.args, "slug", None)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            stateschema.apply(conn)
+            if slug:
+                view = stateview.read_area_view(conn, slug)
+                glance = None
+            else:
+                view = None
+                glance = stateview.read_glance(conn)
+    finally:
+        conn.close()
+    if slug:
+        if view is None:
+            ctx.out.line(
+                f"No code-map row names the slug {slug}: "
+                "no area stands under it, and the view "
+                "composes nothing."
+            )
+            return "PASS", {"slug": slug, "stands": False}
+        for line in stateview.render_area(view):
+            ctx.out.line(line)
+        return "PASS", {
+            "slug": slug,
+            "currency": view["currency"],
+            "divergences": len(view["divergences"]),
+            "as_of": (
+                view["as_of"].isoformat()
+                if view["as_of"] is not None
+                else None
+            ),
+        }
+    for line in stateview.render_glance(glance):
+        ctx.out.line(line)
+    return "PASS", {
+        "areas": len(glance["areas"]),
+        "diverged": sum(
+            1 for v in glance["areas"] if v["divergences"]
+        ),
+        "step_divergences": len(glance["steps"]),
+        "as_of": (
+            glance["as_of"].isoformat()
+            if glance["as_of"] is not None
+            else None
+        ),
+    }
+
+
+def design_state_divergences(ctx) -> tuple[str, dict]:
+    """Read the divergence derivation at the asking
+    (GR #3071): the area grain's rows — one per area where
+    a typed disagreement stands, its ground in words —
+    and the step grain's rows, statement 121's comparison.
+    An area with no row reads current, stated here as the
+    derivation's answer."""
+    slug = getattr(ctx.args, "slug", None)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            stateschema.apply(conn)
+            area_rows = stateview.read_area_divergences(
+                conn, slug
+            )
+            step_rows = (
+                [] if slug else stateview.read_step_divergences(conn)
+            )
+            stands = (
+                stateview._current_row(conn, slug)
+                is not None
+                or stateareas.read_area(conn, slug) is not None
+            ) if slug else None
+    finally:
+        conn.close()
+    if slug and not stands and not area_rows:
+        ctx.out.line(
+            f"No area stands under {slug}: no code-map "
+            "row names it and no account stands for it."
+        )
+        return "PASS", {"slug": slug, "stands": False}
+    if slug and not area_rows:
+        ctx.out.line(
+            f"Area {slug}: current — no divergence row "
+            "stands; that is the derivation's answer, not "
+            "a silence."
+        )
+    for row in area_rows:
+        ctx.out.line(
+            f"Area {row['slug']} — {row['kind']}: "
+            f"{row['ground']}"
+        )
+    if not slug:
+        if not area_rows and not step_rows:
+            ctx.out.line(
+                "No divergence stands: every area reads "
+                "current, and no stated job's record "
+                "disagrees with its routing."
+            )
+        for row in step_rows:
+            ctx.out.line(
+                f"Job {row['worker']} under "
+                f"{row['routing']} — {row['kind']}: "
+                f"{row['ground']}"
+            )
+    return "PASS", {
+        "area_divergences": len(area_rows),
+        "step_divergences": len(step_rows),
     }
 
 
