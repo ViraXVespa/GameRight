@@ -144,6 +144,31 @@ class PayloadFieldTests(unittest.TestCase):
         self.assertEqual(row[0], 7)
 
 
+class SpecimenEntryTests(unittest.TestCase):
+    def test_entry_stands_in_pr_submit_form(self):
+        from gameright.signal.livesuite.legs import (
+            specimen_entry, supply_specimen_entry)
+        rel, text = specimen_entry("20270101-203755")
+        self.assertEqual(
+            rel, "changelog/unreleased/next-live-suite-run-"
+                 "20270101-203755.md")
+        for header in ("bump: patch", "ship: no", "kind: changed"):
+            self.assertIn(header, text)
+        self.assertIn("20270101-203755", text)
+
+    def test_supply_writes_the_entry_into_a_tree(self):
+        import tempfile
+        from gameright.signal.livesuite.legs import (
+            specimen_entry, supply_specimen_entry)
+        with tempfile.TemporaryDirectory() as tmp:
+            rel = supply_specimen_entry(Path(tmp),
+                                        "20270101-203755")
+            written = (Path(tmp) / rel).read_text(
+                encoding="utf-8")
+        self.assertEqual(written, specimen_entry(
+            "20270101-203755")[1])
+
+
 class FetchStateTests(unittest.TestCase):
     def test_truncated_read_retries_and_reads_whole(self):
         import http.client

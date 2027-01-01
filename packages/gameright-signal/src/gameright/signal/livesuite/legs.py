@@ -433,6 +433,52 @@ def leg_protocol(ctx) -> Leg:
                       " channel, keyed by the Gather unit")
 
 
+def specimen_entry(run_id: str) -> tuple[str, str]:
+    """The specimen PR's pooled changelog entry, in
+    pr-submit's form: the versionless next-<slug>.md
+    name and the completed entry text for one run. One
+    definition for every route that opens or repairs a
+    specimen — the wiring leg at its opening, and the
+    supply act for a specimen that stands already."""
+    rel = f"changelog/unreleased/next-live-suite-run-{run_id}.md"
+    text = (
+        "bump: patch\nship: no\nkind: changed\n\n"
+        f"The live suite's run {run_id} (GR #3028) appends"
+        " its record to the suite's run log — the wiring leg's"
+        " specimen PR, carrying no product change.\n"
+    )
+    return rel, text
+
+
+def supply_specimen_entry(tree, run_id: str) -> str:
+    """The opening route's entry act: write the run's
+    completed entry into a specimen tree, in place.
+    Returns the entry's path relative to the tree."""
+    rel, text = specimen_entry(run_id)
+    path = tree / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return rel
+
+
+def check_specimen_change(tree) -> str | None:
+    """The changelog family's check over a specimen
+    tree's committed change, in the form the seats run
+    it — the gate the opening act must pass before any
+    PR opens. None where the change stands; the check's
+    own lines where it does not."""
+    done = subprocess.run(
+        [sys.executable, "-m", "gameright", "doc", "changelog",
+         "check", "--range", "origin/main...HEAD",
+         "--base-ref", "origin/main"],
+        capture_output=True, text=True, cwd=str(tree),
+        timeout=600, env={**os.environ},
+    )
+    if done.returncode == 0:
+        return None
+    return (done.stdout + done.stderr).strip()[:400]
+
+
 def leg_wiring(ctx) -> Leg:
     """Leg 8 — the wiring relation (pr.settled): the
     run's record appended to the suite's run log and
@@ -462,23 +508,28 @@ def leg_wiring(ctx) -> Leg:
         fh.write(f"\n- Run {ctx.run_id}: the wiring leg's record —"
                  " this PR is the run's specimen, its settling the"
                  " leg's outcome.\n")
-    # The specimen PR carries its own changelog entry, as
-    # every PR must: without one its classify check can
-    # never settle green and its armed auto-merge can
-    # never complete (the run of 20270101-203755's
-    # specimen, PR #3117, settled red on exactly this).
-    entry_rel = ("changelog/unreleased/next-live-suite-run-"
-                 f"{ctx.run_id}.md")
-    (wt / entry_rel).write_text(
-        "bump: patch\nship: no\nkind: changed\n\n"
-        f"The live suite's run {ctx.run_id} (GR #3028) appends"
-        " its record to the suite's run log — the wiring leg's"
-        " specimen PR, carrying no product change.\n",
-        encoding="utf-8")
+    # The opening act supplies the specimen's changelog
+    # entry itself, in pr-submit's form (GR #3035's
+    # protocol, which covered seat submissions): a
+    # completed next-<slug>.md committed by the opening
+    # act, the family's check run over the change before
+    # the PR opens. The route's first form opened without
+    # it and the specimen settled red on the cheap gate
+    # (PR #3117) — the gate doing its job, the opening
+    # route the defect.
+    entry_rel = supply_specimen_entry(wt, ctx.run_id)
     _git(ctx, "add", log_rel, entry_rel, worktree=wt)
     _git(ctx, "commit", "-m",
          f"Live suite run {ctx.run_id}: the wiring leg's record"
          " (GR #3028)", worktree=wt)
+    checked = check_specimen_change(wt)
+    if checked is not None:
+        return _fail(leg, "the specimen change does not pass"
+                          " the changelog family's check — no"
+                          f" PR was opened: {checked}")
+    leg.say("the specimen's entry stands supplied by the"
+            " opening act and its change passes the family's"
+            " check")
     _git(ctx, "push", "origin", branch, worktree=wt)
     pr_url = _gh(ctx, "pr", "create", "--repo", ctx.repo,
                  "--head", branch,
