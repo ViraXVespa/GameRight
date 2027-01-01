@@ -3,6 +3,7 @@ import json
 import urllib.error
 import urllib.parse
 import urllib.request
+from .. import serveroute
 from ..watchverdict import GREEN_CONCLUSIONS
 from .reasons import _cap_reason, _reason_line
 
@@ -77,7 +78,7 @@ def _serve_read(url: str) -> tuple[dict | None, str | None]:
     exactly as the file form derives none over a read
     it cannot parse."""
     try:
-        with urllib.request.urlopen(url, timeout=30) as response:
+        with serveroute.opener_for(url)(url, timeout=30) as response:
             raw = response.read()
     except urllib.error.HTTPError as exc:
         try:

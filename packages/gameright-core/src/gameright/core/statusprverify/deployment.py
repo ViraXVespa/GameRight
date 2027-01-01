@@ -6,6 +6,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from .. import serveroute
+
 
 #: The environment variable naming the surface's signal
 #: deployment directory when it stands outside the
@@ -75,9 +77,10 @@ def _serve_answers(url: str) -> bool:
     unreachable, refused, unparseable — is the serve
     not standing at this read's moment, which is what
     not enrolled means to the derivation."""
+    health = f"{url}/health"
     try:
-        with urllib.request.urlopen(
-            f"{url}/health", timeout=_PROBE_TIMEOUT
+        with serveroute.opener_for(health)(
+            health, timeout=_PROBE_TIMEOUT
         ) as response:
             answer = json.loads(response.read())
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):

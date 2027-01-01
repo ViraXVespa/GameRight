@@ -67,7 +67,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-from . import surfacecredential
+from . import serveroute, surfacecredential
 
 
 class ReadProblem(Exception):
@@ -126,7 +126,7 @@ class DomainRead:
             method=method,
         )
         try:
-            with urllib.request.urlopen(
+            with serveroute.opener_for(self.url)(
                 request, timeout=timeout
             ) as response:
                 return json.loads(response.read().decode("utf-8"))
