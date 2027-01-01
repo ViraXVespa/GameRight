@@ -66,6 +66,9 @@ def derive_emission(record, now: float, adapter: "RuntimeAdapter | None" = None)
             label=record.get("label", "") or "",
             phase=record.get("phase", "") or "",
             door=record.get("door", "") or "",
+            assignment_steps=record.get("assignment_steps", "") or "",
+            assignment_routing=record.get(
+                "assignment_routing", "") or "",
             readonly=bool(record.get("readonly")),
             agent_id=record.get("agent_id", "") or "",
             private=bool(record.get("private")),

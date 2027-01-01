@@ -38,7 +38,8 @@ _PANEL_VIEW_PART_5 = (
 SELECT w.id, w.name, w.kind, w.standing, w.parent_id,
        w.desk_name, w.current_item, w.last_movement,
        w.stale, w.stale_since, w.quiet_kind,
-       w.quiet_object, w.door
+       w.quiet_object, w.door,
+       w.assignment_steps, w.assignment_routing
 FROM standing_current_workers w
 WHERE w.standing = 'open'
   AND (w.stale IS NOT TRUE OR w.kind = 'desk')

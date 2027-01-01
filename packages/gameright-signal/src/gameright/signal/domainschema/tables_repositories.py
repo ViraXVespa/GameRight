@@ -63,6 +63,27 @@ _TABLES_PART_0 = (
             # whose lifecycle states no door carries
             # the empty form, and stands ungrouped.
             ("door", "TEXT NOT NULL DEFAULT ''"),
+            # The worker's declared assignment (GR
+            # #3026, the SQL Design desk's ruled form):
+            # the steps the worker is supposed to be
+            # doing, stated by the assigning side at
+            # seating — the step-set in the protocol's
+            # canonical order (A C G U I P D, each
+            # letter at most once, the check below
+            # admitting exactly the canonical sets),
+            # and the routing's name beside it where
+            # the assignment was made by naming one.
+            # Standing state of the open lifecycle, as
+            # the door is: the seating write states
+            # both, the close clears both, and a row
+            # seated before the notation stood carries
+            # the null form. A statement, never a
+            # derivation — the GR #1079 phase is the
+            # worker's self-stated current step inside
+            # this assignment, a separate fact the
+            # notation is never derived from.
+            ("assignment_steps", "TEXT"),
+            ("assignment_routing", "TEXT"),
             # The exit state a died row carries (GR
             # #1822's launcher): how the process the
             # house called ended, stated on the row the
@@ -94,6 +115,9 @@ _TABLES_PART_0 = (
             "CHECK (standing IN ('open', 'finished', 'died'))",
             "CHECK ((standing = 'died') = (exit_state IS NOT NULL))",
             "CHECK (parent_id IS NULL OR parent_id <> id)",
+            "CHECK (assignment_steps IS NULL OR"
+            " (assignment_steps <> '' AND"
+            " assignment_steps ~ '^A?C?G?U?I?P?D?$'))",
         ),
         "twin": True,
     },

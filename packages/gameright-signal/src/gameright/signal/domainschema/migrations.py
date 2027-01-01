@@ -108,6 +108,16 @@ _LIVE_COLUMN_ENSURES: tuple[str, ...] = (
     # lifecycle, carried on its row.
     "ALTER TABLE workers"
     " ADD COLUMN IF NOT EXISTS door TEXT NOT NULL DEFAULT ''",
+    # The worker's declared assignment (GR #3026),
+    # on a database that already stands, in the
+    # same form: the step-set and the routing name
+    # stated at seating, carried on the row — the
+    # columns by these ensures and the step-set's
+    # check by the guarded block in apply's order.
+    "ALTER TABLE workers"
+    " ADD COLUMN IF NOT EXISTS assignment_steps TEXT",
+    "ALTER TABLE workers"
+    " ADD COLUMN IF NOT EXISTS assignment_routing TEXT",
     # The managed hold's clearance form (GR #2245),
     # on a database that already stands, in the
     # same form: a stop closes only on a clearance
@@ -259,9 +269,35 @@ END;
 $$"""
 
 
+#: The assignment step-set's check on a standing
+#: database (GR #3026), in its own guarded block,
+#: in the phase checks' catalog-read form: a fresh
+#: database's spec carries the check, and a
+#: standing one gains exactly it.
+_ASSIGNMENT_STEPS_CHECK = """DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'workers_assignment_steps_check'
+          AND conrelid = 'workers'::regclass
+    ) THEN
+        ALTER TABLE workers
+            ADD CONSTRAINT workers_assignment_steps_check
+            CHECK (assignment_steps IS NULL OR
+                   (assignment_steps <> '' AND
+                    assignment_steps ~ '^A?C?G?U?I?P?D?$'));
+    END IF;
+END;
+$$"""
+
+
 _TWIN_COLUMN_ENSURES: tuple[str, ...] = (
     "ALTER TABLE workers_history"
     " ADD COLUMN IF NOT EXISTS direction_relay_id BIGINT",
+    "ALTER TABLE workers_history"
+    " ADD COLUMN IF NOT EXISTS assignment_steps TEXT",
+    "ALTER TABLE workers_history"
+    " ADD COLUMN IF NOT EXISTS assignment_routing TEXT",
     "ALTER TABLE issues_history ADD COLUMN IF NOT EXISTS opened_at TIMESTAMPTZ",
     "ALTER TABLE issues_history ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ",
     "ALTER TABLE issues_history"
