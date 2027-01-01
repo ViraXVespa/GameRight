@@ -1,1 +1,3 @@
-placeholder — written from the live population run at the crossing
+Populated the codemap family: 76 rows stated, 427 path rows stated, 1 head sections restated, 73 fragment registrations retired — 76 rows read back.
+Rendered 44 fact files, 10 protocol files and the snapshot (design/design-snapshot.json) from the design database.
+RESULT PASS rows=76 fact_files=44

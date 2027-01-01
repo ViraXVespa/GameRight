@@ -163,6 +163,34 @@ class DesignDbCodemapTests(unittest.TestCase):
             {"rows": 0, "paths": 0, "head": 0, "pieces_retired": 0},
         )
 
+    def test_the_composition_order_is_the_fragments_order(self):
+        # The standing composition sorts the fragments by name
+        # with extension, under which a hyphenated extension
+        # of a name precedes the name itself; the render from
+        # the rows carries that order whole, or it is not the
+        # fragments' render.
+        other = Path(self.tmp.name) / "other"
+        frag_dir = other / "design/code-map-rows.d"
+        frag_dir.mkdir(parents=True)
+        (other / "design/code-map-rows.md").write_text(
+            HEAD_TEXT, encoding="utf-8"
+        )
+        for slug, system in (
+            ("gameright-godot", "gameright-godot — the base"),
+            ("gameright-godot-shot", "gameright-godot-shot — the shots"),
+        ):
+            self._stand_piece(f"design/code-map-rows.d/{slug}.md", "prose")
+            (frag_dir / f"{slug}.md").write_text(
+                f"| {system} | `src/x.py` |\n", encoding="utf-8"
+            )
+        with self.conn.transaction():
+            self.codemaprows.populate(self.conn, other)
+        composed = self.codemaprows.composed_text(self.conn)
+        self.assertLess(
+            composed.index("gameright-godot-shot —"),
+            composed.index("gameright-godot —"),
+        )
+
     def test_join_derives_door_jobs_and_doorless(self):
         with self.conn.transaction():
             self.protocolunits.populate(self.conn)

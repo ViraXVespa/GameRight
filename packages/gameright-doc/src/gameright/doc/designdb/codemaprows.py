@@ -464,18 +464,31 @@ def read_codemap(conn) -> dict:
     paths, and its door and jobs derived through the routes
     family's join (door None and doorless False where no
     decision governs the row — the undecided state, stated).
-    Rows stand in slug order, the composition's order."""
+    Rows stand in the composition's own order: the order the
+    standing composition sorts the fragments by — the
+    fragment name with its extension, under which a
+    hyphenated extension of a name precedes the name itself
+    (gameright-godot-shot before gameright-godot, as the
+    files sorted) — so the render from the rows stands
+    byte-identical to the render from the fragments."""
     found = _head_piece(conn)
     head = (
         _current_head_text(conn, found[0]) if found is not None else None
     )
     door_of, jobs_of, doorless = _join_index(conn)
+    slugs = sorted(
+        (
+            slug
+            for (slug,) in _rows(
+                conn,
+                f"""SELECT slug FROM {schema.SCHEMA}."""
+                f"""current_codemap_rows WHERE standing = 'standing'""",
+            )
+        ),
+        key=lambda slug: f"{slug}.md",
+    )
     rows = []
-    for slug, in _rows(
-        conn,
-        f"""SELECT slug FROM {schema.SCHEMA}.current_codemap_rows
-            WHERE standing = 'standing' ORDER BY slug""",
-    ):
+    for slug in slugs:
         current = _current_row(conn, slug)
         door = door_of.get(slug)
         rows.append(
