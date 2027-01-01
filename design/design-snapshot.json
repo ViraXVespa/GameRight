@@ -4709,6 +4709,7 @@
         "status claims",
         "status receipts",
         "status pr verify",
+        "status pr submit",
         "status landing",
         "status board actors",
         "status gates",
@@ -5999,6 +6000,83 @@
       "author": "main (rebuild Step 5)",
       "supersedes_id": null,
       "created_at": "2026-12-31T06:21:52.355687-05:00"
+    },
+    {
+      "id": 101,
+      "piece": "design/signal.md",
+      "kind": "declaration",
+      "body": "The ground-up rebuild stands executed whole (Steps 1-6f, each landed on the SQL Design desk's verdict at its design-bearing acts): PostgreSQL 18 stands as the engine with the old system deleted outright; the design record, the baselines, the gates registry and the deployment state stand as typed schemas with their files as renders; enrolment is grained per instance; the private sphere excludes; every GitHub caller routes through the one access boundary; the packet's read composes in the read layer; the page reads the standing views at the asking with the composed state and the refresh cycle retired; the staffing-wake hooks stand retired, the wake route the layer's own. Two remainders stand named on their records, neither hidden: the two emissions carried from Step 6a wait on the production serve's re-standing with its verifier, and the runtime export's file stands as ingress alone until the export's own re-pointing. Acceptance closes on the SQL Design desk's verdict over the execution, recorded at Step 7.",
+      "standing": "standing",
+      "source": "rebuild Step 7 acceptance, 2026-12-31",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T13:24:18.368233-05:00"
+    },
+    {
+      "id": 102,
+      "piece": "design/signal.md",
+      "kind": "declaration",
+      "body": "The design-change notification (statements 69 and 70) stands built: a trigger on each design write face fires gameright_design at the write, its payload the piece and statement keys, never the record (GR #3011, the SQL Design desk's verdict Beautiful; PR #3014). A desk's wake route subscribes and re-reads the design for its areas.",
+      "standing": "standing",
+      "source": "GR #3011 landing",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T17:11:25.497746-05:00"
+    },
+    {
+      "id": 103,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "Ingress conforms, and nothing downstream computes on prose. The Surface Monitor's drivers conform raw surface output into the observation vocabulary at ingress — kind, worker, label, issue ref, the moment, and the driver's stated summary — because ingress is the only place the raw material is visible; the conformed observation is the record. Downstream of ingress, every derivation in the layer runs on typed fields — timestamps, kinds, keys — and stated prose (an observation's summary, a delivery's summary) is carried whole for display and never filtered, compared, joined, or computed on. A fact a reader needs computed is computed from the record's typed fields or it is not computed. (The Author, 2026-12-31: the ingress drivers 'would have to conform the output in advance to make it readable, anyway' — answered 'Make that a reality.' Audited in the act: the read layer projects the observation summary for display at three places and computes on it at none.)",
+      "standing": "standing",
+      "source": "the Author's word, 2026-12-31 (main chat)",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T21:23:56.250773-05:00"
+    },
+    {
+      "id": 104,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "The worker's declared assignment stands on the worker record (GR #3026): the step-set the assigning side states at seating — the protocol's steps A (Audit), C (Census), G (Gather), U (Understand), I (Implement), P (Prove), D (Document), each at most once in that canonical order, the schema admitting exactly the canonical sets — and the routing's name beside it where the assignment was made by naming one. Both are standing state of the worker's open lifecycle in the standing door's form: the seating write states them in the same write that stands the worker up, a restated assignment restates both, the close clears them. No routings table stands and no reader expands a name into a set: a set that disagrees with its named routing's declared expansion is a defect visible on the record's face, cured at the assigning side. The GR #1079 phase stands separate and untouched — the worker's self-stated current step inside its assignment, never a source the notation derives from. The standing views project both fields to the page, where the worker's flyout and the Work panel state the assignment beside the phase, the door, and the item in hand.",
+      "standing": "standing",
+      "source": "",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T21:58:46.442453-05:00"
+    },
+    {
+      "id": 105,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "Every NOTIFY fired on the db stands recorded and readable on the signal page (GR #3027). Capture is at the firing, in the firing's transaction, through one recording function per schema: record_notice writes the notice's row — channel as fired, payload as fired and never computed on, the moment stamped by the write with clock_timestamp() — and fires pg_notify, so the row and the notice commit together or neither does and the record holds exactly the delivered notices; a standing listener does not stand, as Postgres holds nothing for one that stands down and the loss would be silent. The record is append-only, its channel stated as fired with no closed check — recording is the floor, not a gate — and its retention is seven days, pruned by the deployment's standing retention course. The design schema keeps its own record and its own recording function under its own jurisdiction; the page's read composes both records into one bounded stream, the newest 200, each row carrying its source. The page renders each payload as the fields it names, never as a raw dump. The notices table stands outside the presentation trigger set by construction: its write is the recording function's own, and a trigger on it would fire the recording function on its own insert without bound.",
+      "standing": "standing",
+      "source": "",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T22:28:41.441114-05:00"
+    },
+    {
+      "id": 106,
+      "piece": "design/setup.md",
+      "kind": "settlement",
+      "body": "The signal-chain suite is part of the GameRight setup process (GR #3028): each surface type, during its initial setup, runs the suite to ensure it can perform the entire signal chain live on the db through its own ingress and egress drivers — a surface type that cannot is not set up — and after setup the same suite is the diagnostic when messages get lost. The relays and signals it exercises stand uniform across surface types and documented where setup meets them. The suite is one continuous real-world scenario, not a series of separate tests: the minimal real work that hits every NOTIFY interaction in live usage — every tool call, Surface script, live issues, a PR — run start to finish on the live db. On a dropped message the run scopes its tests in number and shape to the problem area until the drop reproduces; the suite then files a mechanically written repro issue carrying its required command line for reproduction, enrolls in its own notify for that issue, and on the issue's closure reinstalls and verifies the message no longer drops under the repro configuration. Its set then reconfigures to the dropped-message step exercised sequentially, the real-use steps an actual scenario needs to reach that step, and every step, check, and call the initial run left untested; any further drop repeats the cycle. When coverage is complete the full suite runs again whole, so no later change stands unverified against the earlier steps; a full run from start to finish is the done condition, every usage scenario covered. Tests are dynamic and purpose driven — this cycle is the form, for this suite and as the house's test-design doctrine.",
+      "standing": "standing",
+      "source": "",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2026-12-31T23:53:17.883977-05:00"
+    },
+    {
+      "id": 107,
+      "piece": "design/routes.d/status.yaml",
+      "kind": "declaration",
+      "body": "GR #3035: the status door governs the status pr submit system — the code-map row status-pr-submit joins the door that governs pr-verify, its sibling submission surface.",
+      "standing": "standing",
+      "source": "",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T01:01:39.410152-05:00"
     }
   ]
 }
