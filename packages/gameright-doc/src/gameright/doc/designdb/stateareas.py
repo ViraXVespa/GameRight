@@ -36,9 +36,12 @@ only); this route creates no code-map row itself.
 
 Writes travel only through this route (statement 122),
 never direct table writes by seats; the reads answer at
-the asking. No notice fires on a write in this form —
-the state notice is GR #3072's act (statement 112's end
-form). No population crossed at the home's landing: the
+the asking. A write fires the state notice (GR #3072;
+statement 112's end form) through the trigger standing
+on the table itself — this face calls no firing, as the
+design schema's faces call none: the trigger stands on
+the table, not on any route, and fires for every writer.
+No population crossed at the home's landing: the
 table stood empty and fills from real work.
 """
 from __future__ import annotations

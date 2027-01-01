@@ -24,8 +24,11 @@ expected step unrecorded (a deviation, not a defect), and
 a stated step the routing does not state (neither); the
 composed view answers for a specimen area from the three
 sources, with the as-of moment derived from the sources'
-own stamps; and no notice trigger stands on any state
-table.
+own stamps; and no notice trigger stood on any state
+table in this step's form — the state notice has since
+landed (GR #3072) as the schema's one trigger, on the
+editable areas alone, and the standing-form cases below
+pin it as it now stands.
 """
 from __future__ import annotations
 
@@ -201,7 +204,10 @@ class StateViewTests(unittest.TestCase):
         )
         # The standing families' tables, and no table of
         # this step's: the derivation is views over them.
-        self.assertEqual(len(tables), 23)
+        # The one table since added is the notices record
+        # (GR #3072) — the state schema's own record, no
+        # part of the derivation.
+        self.assertEqual(len(tables), 24)
         named = self.stateview._rows(
             self.conn,
             "SELECT table_name, column_name FROM "
@@ -211,14 +217,25 @@ class StateViewTests(unittest.TestCase):
         )
         self.assertEqual(named, [])
 
-    def test_no_notice_trigger_stands_on_state(self):
+    def test_the_state_notice_is_the_one_trigger_on_state(self):
+        # This step stood no trigger; the state notice
+        # (GR #3072, statement 112's end form) has since
+        # landed as the schema's one trigger — on the
+        # editable areas alone, its INSERT and UPDATE
+        # events the two rows the information schema
+        # states for it. No trigger stands on the
+        # derivation or any other State table.
         triggers = self.stateview._rows(
             self.conn,
-            "SELECT trigger_name FROM "
+            "SELECT trigger_name, event_object_table FROM "
             "information_schema.triggers "
-            "WHERE event_object_schema = 'state'",
+            "WHERE event_object_schema = 'state' "
+            "ORDER BY trigger_name, event_object_table",
         )
-        self.assertEqual(triggers, [])
+        self.assertEqual(
+            triggers,
+            [("state_areas_notify", "editable_areas"),
+             ("state_areas_notify", "editable_areas")])
 
     # -- the area grain -------------------------------------------
 

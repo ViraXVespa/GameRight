@@ -46,8 +46,11 @@ stand; nothing in the crossing refreshes them. The files
 retire in the population's landing act. Writes travel
 only through this route (statement 122), never direct
 table writes by seats; the reads answer at the asking.
-No notice fires on a write in this form — the state
-notice is GR #3072's act (statement 112's end form).
+No notice fires on a write in this form: the state
+notice (GR #3072; statement 112's end form) keys by the
+account's area, and this family's faces carry no area
+key — the course-keyed firing stands as GR #3073's
+candidate, weighed there on its own ground.
 """
 from __future__ import annotations
 

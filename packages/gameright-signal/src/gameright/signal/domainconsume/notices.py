@@ -32,6 +32,18 @@ CLAIMS = CLAIMS_CHANNEL
 DESIGN = "gameright_design"
 
 
+#: The state schema's own change channel (GR #3072;
+#: statement 112): State's writes on the editable
+#: areas fire it — the trigger standing on
+#: state.editable_areas — with a key payload naming
+#: the area alone. No consumer stands on it in this
+#: form: the notice stands as travel, and scoping
+#: wakes off it is Course 5's work (GR #3073). The
+#: channel's name is the state schema's own, stated
+#: here beside the design schema's.
+STATE = "gameright_state"
+
+
 class BoardRouteRefused(Exception):
     """A recipient derivation yielded an empty desk: the
     movement is named, the join that produced it is

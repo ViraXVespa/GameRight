@@ -28,7 +28,7 @@ State to be compared (the SQL Design desk's verdict on
 GR #3071's Q2: a crossing would be the ferry's species, and a
 second statement of the layer's fact).
 
-The schema carries five homes:
+The schema carries six homes:
 
 - The firing record (GR #2025's authored file, retired by this
   landing): ``firing_records`` carries the census act itself as
@@ -93,9 +93,11 @@ The schema carries five homes:
   empty at its landing and fills from real work, written
   only through the standing route (``stateareas``), which
   validates at the write that the slug names a code-map row
-  standing. No notice trigger stands on it in this form —
-  the state notice is GR #3072's act, statement 112's end
-  form.
+  standing. A write on it fires the state notice (the
+  notices record below, GR #3072): the trigger stands on
+  the table, not on any route, so the firing is every
+  writer's, as the design schema's pair stands on its
+  write faces.
 
 - The working state (GR #3070): ``working_courses`` carries
   a course's own row — its stated key, its title, its
@@ -119,9 +121,14 @@ The schema carries five homes:
   (statement 113). The first population is the Course
   Correction Plan's working list, crossed whole from its
   files (retired by this landing) with the course row
-  stating the plan's standing: parked. No notice trigger
-  stands on these tables in this form — the state notice
-  is GR #3072's act.
+  stating the plan's standing: parked. No notice fires on
+  these tables: the state notice keys by the account's
+  area (statement 112) and these faces carry no area key —
+  a firing keyed by course would mix a second keying on
+  the channel, and an item's area naming is prose the
+  design refuses to compute on. The course-keyed firing
+  stands as GR #3073's candidate, weighed there on its
+  own ground.
 
 - The divergence derivation (GR #3071): two standings
   views, one family, read at the asking — no table, no
@@ -160,6 +167,37 @@ The schema carries five homes:
   prose naming the design refuses to parse, and a SQL view
   encoding it as a text match would stand in the schema
   as a pretended join.
+
+- The notices record (GR #3072; statement 112's end form):
+  this schema's own record of its notices, in the design
+  record's exact form (GR #3027's discipline: capture at
+  the firing, in the firing's own transaction, one
+  recording function per schema, each schema its own
+  record). ``notices`` carries the rows; ``record_notice``
+  writes the row and fires ``pg_notify`` in the firing's
+  own transaction, the moment stamped by the write with
+  clock_timestamp(). The one firing stood in this form is
+  the state notice: a row-level trigger on
+  ``editable_areas`` — AFTER INSERT OR UPDATE, the face
+  being an upsert, so the insert and the in-place
+  restatement are the one act the notice carries — fires
+  on ``gameright_state`` through the recording function,
+  its payload a key, never the record: the area's slug,
+  and nothing else. A state write never fires the design
+  channel: the species travel apart, as statement 112
+  settles, and the design subscription carries design
+  changes only. No other State face fires — the working
+  state's faces carry no area key, the populations are
+  machine acts whose standings are derivations, and the
+  divergence derivation writes nothing, a derivation
+  being no write for a trigger to stand on. No consumer
+  stands on the channel in this form: the notice stands
+  as travel, and scoping wakes off it is Course 5's work
+  (GR #3073); the record joins the page's composed
+  stream in the page's own course. Retention is seven
+  days, as the design and layer records stand, pruned by
+  the deployment's standing course — the layer's prune
+  names this record in its set from this landing.
 """
 from __future__ import annotations
 
@@ -579,6 +617,54 @@ SPECS: tuple[str, ...] = (
         body TEXT NOT NULL,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )""",
+    # The notices record (GR #3072): this schema's own
+    # record of its notices, and its one recording
+    # function — the row and the notice commit together
+    # or neither does, in the design record's exact form
+    # (GR #3027). The moment is stamped by the write with
+    # clock_timestamp(): the firing's moment, not its
+    # transaction's start.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.notices (
+        id BIGSERIAL PRIMARY KEY,
+        channel TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        fired_at TIMESTAMPTZ NOT NULL
+    )""",
+    f"""CREATE OR REPLACE FUNCTION {SCHEMA}.record_notice(
+        channel TEXT, payload TEXT)
+        RETURNS void AS $$
+        BEGIN
+            INSERT INTO {SCHEMA}.notices
+                (channel, payload, fired_at)
+            VALUES (channel, payload, clock_timestamp());
+            PERFORM pg_notify(channel, payload);
+        END;
+        $$ LANGUAGE plpgsql""",
+    # The state notice (GR #3072; statement 112's end
+    # form): one trigger on the editable areas' table,
+    # standing on the table and not on any route, firing
+    # at the write for every writer through the recording
+    # function. The face is an upsert, so INSERT OR
+    # UPDATE is the one act — a restated account is
+    # exactly the change the notice carries. No DELETE
+    # firing stands: no delete face stands on the table.
+    # The payload is a key, never the record — the area's
+    # slug alone, built by the database's own JSON form
+    # so no slug text can break it. The pair stands in
+    # the drop-and-create form so the apply act is
+    # idempotent whole.
+    f"""CREATE OR REPLACE FUNCTION {SCHEMA}.state_area_notify()
+        RETURNS trigger AS $$
+        BEGIN
+            PERFORM {SCHEMA}.record_notice('gameright_state',
+                json_build_object('area', NEW.slug)::text);
+            RETURN NULL;
+        END;
+        $$ LANGUAGE plpgsql""",
+    f"DROP TRIGGER IF EXISTS state_areas_notify ON {SCHEMA}.editable_areas",
+    f"""CREATE TRIGGER state_areas_notify
+        AFTER INSERT OR UPDATE ON {SCHEMA}.editable_areas
+        FOR EACH ROW EXECUTE FUNCTION {SCHEMA}.state_area_notify()""",
     # The working state (GR #3070): a course's own row, and
     # its working list as rows tied to it. Both are current
     # state, restated in place; the closure deletes them.
