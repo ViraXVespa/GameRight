@@ -18,7 +18,7 @@ State view joins them, never restated; the schema home carries
 the instance (statement 133) — a State row's project is the
 database it stands in.
 
-The first form carries two populations:
+The schema carries three homes:
 
 - The firing record (GR #2025's authored file, retired by this
   landing): ``firing_records`` carries the census act itself as
@@ -69,6 +69,23 @@ The first form carries two populations:
   coverage details. No detail takes a jsonb home. Standings
   over the rows — per kind, per arm, latest per subject —
   stand as views.
+
+- The editable areas (GR #3069): ``editable_areas`` is the
+  in-flight population's home (statement 113) — one row per
+  area, keyed by the code-map row's slug (the area identity,
+  statements 64 and 115), carrying the area's current
+  account as one text body, rewritten in place as the work
+  restates it, the last-write moment stamped by the write
+  act standing as the as-of source. Present-tense by kind:
+  no revision history stands beside the row — an area's
+  past text is past-tense matter, whose home is git and the
+  archive. No population crosses into it: the table stands
+  empty at its landing and fills from real work, written
+  only through the standing route (``stateareas``), which
+  validates at the write that the slug names a code-map row
+  standing. No notice trigger stands on it in this form —
+  the state notice is GR #3072's act, statement 112's end
+  form.
 """
 from __future__ import annotations
 
@@ -428,6 +445,17 @@ SPECS: tuple[str, ...] = (
         FROM {SCHEMA}.benchmark_results
         WHERE subject IS NOT NULL
         GROUP BY subject, kind""",
+    # The editable areas (GR #3069): one current account per
+    # area, keyed by the code-map row's slug and unique on
+    # it, its body the one text carried whole, rewritten in
+    # place — the write act stamps the last-write moment,
+    # the as-of source.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.editable_areas (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        slug TEXT NOT NULL UNIQUE,
+        body TEXT NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
 )
 
 

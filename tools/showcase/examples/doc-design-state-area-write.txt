@@ -1,0 +1,2 @@
+Wrote the editable area under area-fixture (area fixture — the first area, restated): its current account stands, as of 2027-01-01T21:19:43.644565+00:00.
+RESULT PASS slug=area-fixture codemap_row=2 updated_at=2027-01-01T21:19:43.644565+00:00
