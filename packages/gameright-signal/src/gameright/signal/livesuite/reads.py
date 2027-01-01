@@ -114,13 +114,17 @@ def worker_standing(db, name: str):
 
 def issue_claim(db, repo: str, number: int):
     """The claim standing on one issue: the holding
-    worker's name, or None where no hold stands."""
+    worker's name, or None where no hold stands. The
+    repositories table keys a repo by its owner and
+    name parts; the run's repo stands in full form and
+    splits at the join."""
+    owner, _, name = repo.partition("/")
     row = db.execute(
         "SELECT w.name FROM issues i"
         " JOIN repositories r ON r.id = i.repository_id"
         " LEFT JOIN workers w ON w.id = i.claimed_by"
-        " WHERE r.full_name = %s AND i.number = %s",
-        (repo, number),
+        " WHERE r.owner = %s AND r.name = %s AND i.number = %s",
+        (owner, name, number),
     ).fetchone()
     return row[0] if row and row[0] else None
 
