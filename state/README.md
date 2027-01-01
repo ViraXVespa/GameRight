@@ -5,7 +5,7 @@ Where this project stands now, and where that differs from the design of record,
 | page | what it holds |
 |---|---|
 | [current-state.md](current-state.md) | the glance: where the codebase stands now, and where that diverges from the design of record |
-| [course-correction-working-list.md](course-correction-working-list.md) | the plan's operative surface: what is being built, who owns it, and where each piece stands |
+| the working list's rows (the `state` schema in the design database, GR #3070) | the plan's operative surface: what is being built, who owns it, and where each piece stands — the Course Correction Plan's working list, crossed from its files (2026-12-19) into `state.working_items` under `state.working_courses`, the plan's course row stating parked, its 27 items standing open; read composed at the asking through `gameright doc design-state-working-read` |
 | [signal-behaviour.md](signal-behaviour.md) | the signal system as it behaves: the behavioural account of the live deployment, traced from its own records (2026-12-26) |
 | the firing record's rows (the `state` schema in the design database, GR #3068) | every standing test classified by whether it has ever caught anything: the firing record the test-cut course stages from — crossed from its authored file (2026-12-27) into `state.firing_classifications` under `state.firing_records`, read through the schema's standings views |
 | [facepalm-evidence.md](facepalm-evidence.md) | the facepalm page's evidence bundle, homed whole from the Marketing desk's terrain: the five angle audits, the rework records, and the GitHub census under `facepalm-evidence/` (GR #2430) |

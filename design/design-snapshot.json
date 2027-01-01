@@ -5117,7 +5117,6 @@
         "overview": "design/overview.md",
         "constraints": "design/constraints.md",
         "live": "design/code-map-rows.md",
-        "working-list": "state/course-correction-working-list.md",
         "freeze-pull-generate": "design/freeze-pull-generate.md",
         "freeze-pull-generate-the-build-s-staging": "design/freeze-pull-generate/the-build-s-staging.md",
         "freeze-pull-generate-the-decision": "design/freeze-pull-generate/the-decision.md",
@@ -6702,6 +6701,50 @@
       "author": "gr-3068-state-first-form",
       "supersedes_id": null,
       "created_at": "2027-01-01T15:52:40.788106-05:00"
+    },
+    {
+      "id": 151,
+      "piece": "design/signal-live-suite.md",
+      "kind": "note",
+      "body": "Live suite run 20270101-211258 exercised the design channel through this piece: the run's statement, standing as the suite's record on its own home.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T16:13:14.797433-05:00"
+    },
+    {
+      "id": 152,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The editable areas' home stands landed in the State schema (GR #3069, Course 4 step 2; the SQL Design desk's verdict Beautiful — land as proposed, with one mechanism precision on the area key): state.editable_areas, one row per area carrying its current account as one text body, rewritten in place as the work restates it, the last-write moment stamped by the write act standing as the as-of source — present-tense by kind, no revision history beside the row. The area reference is the code-map row's slug, stated on the row and unique on it, never a version row's id: codemap_rows is append-only, and an id-keyed reference would strand the area on history at the first patch. The write and read faces stand in the designdb family (stateareas, beside statepopulate) with two doc commands over them — gameright doc design-state-area-write states an area's account whole, gameright doc design-state-area-read answers at the asking, one area whole or every standing area in slug order. The write validates at the write that the slug names a code-map row standing, refusing in plain words where no row names it and where the row under it stands retired; the reads join to the current row by slug, so an area written against a slug reads against the row's current state after any patch. No population crossed at the landing: the table stands empty and fills from real work. No notice fires on a write in this form — the state notice is GR #3072's act, statement 112's end form.",
+      "standing": "standing",
+      "source": "GameRight#3069",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T16:40:58.843316-05:00"
+    },
+    {
+      "id": 153,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The State schema's working state stands landed (GR #3070, Course 4 step 3): state.working_courses carries a course's own row — its stated key, title, standing and successor naming, restated in place as they move — and state.working_items carries its working list, one row per item (its section named exactly as the list states it, its ordinal, its account as one markdown body whole with its references unparsed in its prose, its standing open / completed / struck / carried carried from the start). The Course Correction Plan's working list stands crossed whole from its files: the course row stating the plan's standing, parked; the 27 items of its four item-carrying sections standing open, their accounts as they stood at the files' last refresh; the fifth section, Landed, crossing in neither form — a past-tense roll-up whose accounts stand on the steps' own records. The files retire in the landing act, and the routes indexes fact and state/README.md are restated in the same act. The closure is its own named act (design-state-working-close): every item still open is resolved in the act, a carried item written as a row under the successor course — both rows naming the successor — before the closing course's rows retire by deletion, and the closure refuses in plain words where an open item names no disposition; the closure's account stands on the course's own record. The plan's own closure is the Author's to call; its rows stand parked until she calls it. No notice trigger stands on these tables in this form — the state notice is GR #3072's act, statement 112's end form.",
+      "standing": "standing",
+      "source": "GameRight#3070",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T17:02:31.628318-05:00"
+    },
+    {
+      "id": 154,
+      "piece": "design/routes.yaml",
+      "kind": "note",
+      "body": "GR #3070: the working list's files retire — its rows stand in the State schema (state.working_courses / state.working_items under the course-correction-plan course row, stating parked), read composed at the asking through gameright doc design-state-working-read; the indexes fact no longer names the retired file.",
+      "standing": "standing",
+      "source": "GameRight#3070",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T17:08:09.068474-05:00"
     }
   ]
 }

@@ -1,0 +1,2 @@
+Wrote the working item in Alpha (place 0) under specimen-course: it stands open.
+RESULT PASS course=specimen-course section=Alpha ordinal=0 standing=open

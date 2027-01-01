@@ -57,7 +57,6 @@ indexes:
   overview: design/overview.md
   constraints: design/constraints.md
   live: design/code-map-rows.md
-  working-list: state/course-correction-working-list.md
   freeze-pull-generate: design/freeze-pull-generate.md
   freeze-pull-generate-the-build-s-staging: design/freeze-pull-generate/the-build-s-staging.md
   freeze-pull-generate-the-decision: design/freeze-pull-generate/the-decision.md

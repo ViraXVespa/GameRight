@@ -179,6 +179,91 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-state-working-course",
+            group="doc",
+            help="Open a working course's row in the State schema (GR #3070), or restate it in place: its stated key, its title as its own record states it, and its standing (standing or parked). A course is closed by the closure act (design-state-working-close), never restated closed here. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_working_course",
+            args=(
+                Arg("course", help="The course's key: its stated name (e.g. course-correction-plan)."),
+                Arg("title", help="The course's title, as its own record states it."),
+                Arg("standing", choices=("standing", "parked"), help="The course's standing (default: standing)."),
+            ),
+            access="write",
+            posture=stand_down(
+                "The working-course write", "its row write"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-state-working-write",
+            group="doc",
+            help="Write one working item in the State schema (GR #3070), whole, under its course — or restate the item standing at its place: its section named exactly as the list states it, its account as one markdown body whole (its references stand in its prose, unparsed), its standing carried from the start and restated as the work moves (open, completed, struck, or carried — a carried item names its successor course, which must stand). Its place is its ordinal in its section, stated or the section's next place. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_working_write",
+            args=(
+                Arg("course", help="The course's key: the course the item serves."),
+                Arg("section", help="The item's section, exactly as the list states it (e.g. Building now)."),
+                Arg("body", help="The item's account, whole, as markdown text."),
+                Arg("standing", choices=("open", "completed", "struck", "carried"), help="The item's standing (default: open)."),
+                Arg("ordinal", type="int", help="The item's place within its section (default: the section's next place; a stated place restates the item standing there)."),
+                Arg("successor", help="The successor course's key, named on a carried item alone."),
+            ),
+            access="write",
+            posture=stand_down(
+                "The working-item write", "its row write"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-state-working-read",
+            group="doc",
+            help="Read the State schema's working state at the asking (GR #3070): with --course, the course's list composed in the files' own form — its row, then its sections and items in standing order; without, every standing course with its item count. A course that does not stand is answered in plain words, as is the home standing empty. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_working_read",
+            args=(
+                Arg("course", help="The course's key. Omit to read every standing course."),
+            ),
+            access="read",
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-state-working-close",
+            group="doc",
+            help="Close a working course in the State schema (GR #3070): the closure act — every item still standing open is resolved by its named disposition, stated as a JSON object keyed by \"Section|ordinal\" with values completed, struck, or carried; a carried item is written as a row under the successor course, both rows naming the successor, before the closing course's rows retire (deletion — the closure's account stands on the course's own record). The whole closure refuses in plain words, nothing deleted, where an open item names no disposition. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_working_close",
+            args=(
+                Arg("course", help="The course's key: the course to close."),
+                Arg("dispositions", help="The open items' dispositions as JSON text, keyed by \"Section|ordinal\" (e.g. {\"Building now|0\": \"completed\", \"Filed and staged|3\": \"carried\"})."),
+                Arg("successor", help="The successor course's key, where items carry."),
+                Arg("successor_title", help="The successor's title, where the closure opens its row in the act."),
+            ),
+            access="write",
+            posture=stand_down(
+                "The working-course closure", "its item resolutions, carried writes and row retirements"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-state-working-populate",
+            group="doc",
+            help="The working state's population act (GR #3070, Course 4 step 3): cross the Course Correction Plan's working list whole from its files (state/course-correction-working-list.md and its section files) into the State schema's working tables — the course row first, stating the plan's standing as parked, then the items of its four item-carrying sections with their sections and order as the files state them, each standing open, its account as one markdown body whole. The files' fifth section (Landed, a past-tense roll-up) crosses in neither form. Restating only what differs: a re-run over a standing population that matches the files writes nothing, and one that differs refuses in plain words. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_working_populate",
+            args=(root_arg,),
+            access="write",
+            posture=stand_down(
+                "The working-state population", "its course and item row writes"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-codemap-populate",
             group="doc",
             help="The codemap family's population act (GR #3065): the crossing's seed act — derive the code-map's rows from the tree's fragments (design/code-map-rows.md's head and design/code-map-rows.d/'s fragments, through the standing composition, its refusals carrying whole) into the design database's typed codemap tables: one append-only row per system keyed by its slug, the system cell authored whole, its paths as child rows (the tick as authored, its resolved path by the standing parse, the separator following it in the cell), the head piece's text restated from its file as a section on the piece, and the fragment pieces' registrations retired in the same act (a standing change, never a delete). Restating only what differs, so a run over a standing population writes nothing; where the tree's fragments do not stand, the act refuses in plain words — the seed derives from the fragments or not at all. Door and jobs are not populated: they derive at read through the routes family's join. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
