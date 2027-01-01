@@ -25,7 +25,7 @@ def register_designdb(registry: Registry) -> None:
         Command(
             name="design-note",
             group="doc",
-            help="Dispatch a design note to the design database, in the act it arises: one statement row on its piece (the piece must stand; its kind is the statement's kind), written whole through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server).",
+            help="Dispatch a design note to the design database, in the act it arises: one statement row on its piece (the piece must stand; its kind is the statement's kind), written whole through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
             handler="gameright.doc.designdb:design_note",
             args=(
                 Arg("piece", help="The piece the note settles or opens: its repo path (e.g. design/signal.md)."),
@@ -46,7 +46,7 @@ def register_designdb(registry: Registry) -> None:
         Command(
             name="design-fact",
             group="doc",
-            help="State or restate one fact record in the design database, in the siblings' form: one section row whole under an establishing statement the route writes in the same act, through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server). The piece must stand and be a fact piece; the record is judged against the fact stratum's standing form and the piece's file's carriage before anything is written; a restatement appends a newer section and names the record it supersedes. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
+            help="State or restate one fact record in the design database, in the siblings' form: one section row whole under an establishing statement the route writes in the same act, through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it). The piece must stand and be a fact piece; the record is judged against the fact stratum's standing form and the piece's file's carriage before anything is written; a restatement appends a newer section and names the record it supersedes. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
             handler="gameright.doc.designdb:design_fact",
             args=(
                 Arg("piece", help="The fact piece the record stands on: its repo path (e.g. design/routes.d/doc.yaml)."),

@@ -202,10 +202,25 @@ def build_packet(
     )
 
 def packet(ctx) -> tuple[str, dict]:
-    """Handler for ``gameright status packet``."""
+    """Handler for ``gameright status packet``.
+
+    The route's precondition stands first (GR #3038): the tree
+    the running code stands in must stand at its recorded base,
+    clean, or the run refuses here — before the build's first
+    read, so a refused run writes nothing and no watermark
+    moves. The check stands for a dry run too: a dry run still
+    states the world its tree carries in its lines."""
+    from .treecheck import standing_tree_refusal
+
+    requester = str(getattr(ctx.args, "requester", "") or DEFAULT_REQUESTER)
+    refusal = standing_tree_refusal()
+    if refusal is not None:
+        error, lines = refusal
+        ctx.out.extend(lines)
+        return "FAIL", {"requester": requester, "error": error}
     found, _packet = build_packet(
         _root(ctx),
-        requester=str(getattr(ctx.args, "requester", "") or DEFAULT_REQUESTER),
+        requester=requester,
         repos_override=getattr(ctx.args, "repo", None) or None,
         mode_override=str(getattr(ctx.args, "mode", "") or ""),
         read_override=str(getattr(ctx.args, "read", "") or ""),
