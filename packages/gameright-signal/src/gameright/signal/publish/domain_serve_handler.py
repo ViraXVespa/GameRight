@@ -1,4 +1,5 @@
 from __future__ import annotations
+import base64
 import gzip
 import hashlib
 import hmac
@@ -155,18 +156,168 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
         domain.close()
 
 
+#: The carriage attempts (GR #3095): a publication
+#: whose answer the carriage eats is re-fired up to
+#: this many times in all before the act refuses. The
+#: layer's land-once contract makes a re-fire safe —
+#: worker rows key by name, observations dedupe on
+#: source_key, a derived emission re-fires to the same
+#: standing — and an HTTP answer of any status is
+#: final, never re-fired.
+_CARRIAGE_ATTEMPTS = 3
+
+
+class _CarriageDown(RuntimeError):
+    """Every carriage attempt closed without an answer
+    (GR #3095): the write may stand on the layer — the
+    statement never claims it does not."""
+
+
+def _serve_connection(base_url: str, path: str, timeout: float):
+    """One explicit connection to a deployment's serve,
+    in the carriage form GR #3095's census proved.
+
+    The publish clients in this module used to ride
+    urllib, whose do_open sets ``Connection: close``
+    on every request unconditionally. The serve
+    honors the close and closes its socket after
+    writing; through the deployment's Funnel front
+    that teardown races the answer and eats it — in
+    the census battery roughly a third of fresh-
+    connection publications landed their write and
+    never delivered their answer, while the same
+    serve answered every direct publication and
+    every publication on a connection that asked for
+    no close. Here the connection is explicit: the
+    proxy is drawn from the environment in urllib's
+    own semantics (getproxies, the no_proxy bypass
+    honored, a CONNECT tunnel for https), no close
+    rides the request, the caller reads the answer's
+    body whole, and the client closes its own side
+    after the read — no answer bytes stand in flight
+    when any teardown begins.
+
+    Returns (connection, target, extra_headers): the
+    request target to address on the connection (the
+    absolute URI where a proxy carries an http
+    request, the path otherwise) and any headers the
+    carriage itself must carry."""
+    import http.client
+
+    parts = urllib.parse.urlsplit(base_url)
+    scheme = (parts.scheme or "http").lower()
+    host = parts.hostname or ""
+    port = parts.port or (443 if scheme == "https" else 80)
+    target = parts.path.rstrip("/") + path
+    proxies = urllib.request.getproxies()
+    proxy_url = None
+    if host and not urllib.request.proxy_bypass(host):
+        proxy_url = proxies.get(scheme) or None
+    if not proxy_url:
+        conn = (http.client.HTTPSConnection(host, port, timeout=timeout)
+                if scheme == "https" else
+                http.client.HTTPConnection(host, port, timeout=timeout))
+        return conn, target, {}
+    proxy = urllib.parse.urlsplit(
+        proxy_url if "//" in proxy_url else "//" + proxy_url)
+    proxy_host = proxy.hostname or ""
+    proxy_port = proxy.port or 80
+    auth = None
+    if proxy.username:
+        auth = base64.b64encode(
+            f"{urllib.parse.unquote(proxy.username)}:"
+            f"{urllib.parse.unquote(proxy.password or '')}".encode("utf-8")
+        ).decode("ascii")
+    if scheme == "https":
+        conn = http.client.HTTPSConnection(
+            proxy_host, proxy_port, timeout=timeout)
+        tunnel = {}
+        if auth:
+            tunnel["Proxy-Authorization"] = f"Basic {auth}"
+        conn.set_tunnel(host, port, headers=tunnel)
+        return conn, target, {}
+    conn = http.client.HTTPConnection(proxy_host, proxy_port, timeout=timeout)
+    extra = {"Proxy-Authorization": f"Basic {auth}"} if auth else {}
+    return conn, f"{scheme}://{host}:{port}{target}", extra
+
+
+def _serve_post_once(base_url: str, path: str, signed: dict,
+                     payload: dict, timeout: float) -> tuple[int, str]:
+    """One carriage attempt: POST the payload and read
+    the serve's answer whole. A carriage failure — the
+    connection closing without an answer, a reset, a
+    timeout — raises; an HTTP answer of any status
+    returns (status, body)."""
+    conn, target, extra = _serve_connection(base_url, path, timeout)
+    try:
+        conn.request(
+            "POST", target,
+            body=json.dumps(payload).encode("utf-8"),
+            headers={**signed, "Content-Type": "application/json",
+                     **extra})
+        response = conn.getresponse()
+        return response.status, response.read().decode("utf-8", "replace")
+    finally:
+        conn.close()
+
+
+def _serve_words(text: str) -> str:
+    """The serve's own words from an answer's body: its
+    error field where the body is the serve's JSON,
+    the body itself otherwise."""
+    try:
+        return str(json.loads(text).get("error", text))
+    except ValueError:
+        return text
+
+
+def _serve_post(base_url: str, path: str, signed: dict, payload: dict,
+                timeout: float, *, retry: bool) -> tuple[int, str]:
+    """POST to a deployment's serve through the
+    carriage (GR #3095): with ``retry``, a carriage
+    failure re-fires up to the carriage attempts in
+    all; without it, the first carriage failure
+    raises. Either way the exhausted failure raises
+    _CarriageDown naming the carriage and the
+    uncertainty — the answer never arrived, and the
+    write may stand on the layer."""
+    import http.client
+
+    attempts = _CARRIAGE_ATTEMPTS if retry else 1
+    last: Exception | None = None
+    for _ in range(attempts):
+        try:
+            return _serve_post_once(base_url, path, signed, payload, timeout)
+        except (http.client.HTTPException, OSError) as exc:
+            last = exc
+    raise _CarriageDown(
+        f"the serve's answer never arrived: the carriage closed "
+        f"{'every attempt' if attempts > 1 else 'the attempt'} "
+        f"({attempts} in all) without an answer — last: {last!r}. "
+        f"The write may stand on the layer; read it back, or fire "
+        f"the act again and the standing write answers")
+
+
 def publish_event(base_url: str, signed: dict, event: dict) -> dict:
     """The wrapper's client: publish one event to a deployment's
     endpoint under a surface's signed headers. The server stamps
-    the ingress from the surface it verified."""
-    request = urllib.request.Request(
-        base_url.rstrip("/") + "/events",
-        data=json.dumps(event).encode("utf-8"),
-        headers={**signed, "Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(request, timeout=10) as response:
-        return json.loads(response.read().decode("utf-8"))
+    the ingress from the surface it verified.
+
+    The carriage is GR #3095's cured form (see
+    _serve_connection): no close rides the request,
+    and a carriage failure re-fires within the
+    carriage attempts — the layer dedupes on the
+    event's source_key, so a re-fire after an eaten
+    answer lands once. A serve refusal raises
+    RuntimeError carrying the serve's own words; a
+    carriage that eats every answer raises
+    _CarriageDown naming the uncertainty."""
+    status, text = _serve_post(
+        base_url, "/events", signed, event, 10, retry=True)
+    if status >= 400:
+        raise RuntimeError(
+            f"the serve refused the publication: {_serve_words(text)}")
+    return json.loads(text)
 
 
 def post_delivery(base_url: str, signed: dict, delivery: dict) -> dict:
@@ -177,27 +328,24 @@ def post_delivery(base_url: str, signed: dict, delivery: dict) -> dict:
     sender. The answer is the stood row in the read's
     form. A refusal raises RuntimeError carrying the
     serve's own words, so the caller answers in plain
-    words and lands nothing."""
-    request = urllib.request.Request(
-        base_url.rstrip("/") + "/deliveries",
-        data=json.dumps(delivery).encode("utf-8"),
-        headers={**signed, "Content-Type": "application/json"},
-        method="POST",
-    )
+    words and lands nothing.
+
+    The carriage is GR #3095's cured form (see
+    _serve_connection) — no close rides the request —
+    but a delivery write is not re-fired: a delivery
+    carries no dedupe key, so an eaten answer leaves
+    the row's standing uncertain, and the raise names
+    that instead of risking a second row."""
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", "replace")
-        try:
-            detail = json.loads(detail).get("error", detail)
-        except ValueError:
-            pass
+        status, text = _serve_post(
+            base_url, "/deliveries", signed, delivery, 30, retry=False)
+    except _CarriageDown as exc:
         raise RuntimeError(
-            f"the serve refused the delivery write: {detail}") from exc
-    except urllib.error.URLError as exc:
+            f"the serve could not be reached: {exc}") from exc
+    if status >= 400:
         raise RuntimeError(
-            f"the serve could not be reached: {exc.reason}") from exc
+            f"the serve refused the delivery write: {_serve_words(text)}")
+    return json.loads(text)
 
 
 class DomainHandler(DomainHandlerOwner, BaseHTTPRequestHandler, DomainHandlerReads, DomainHandlerWrites, DomainHandlerDelivery, DomainHandlerDeclare, DomainHandlerBundle):
