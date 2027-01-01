@@ -37,6 +37,16 @@ generated render, and design-note dispatch as a reflex.
   door/job lookup answers from rows alone; the triage weights'
   home stands in the family at zero rows, untouched by this act
   (``routes.populate``).
+- ``design-state-populate`` is the State schema's population act
+  (GR #3068): the firing record crossed from its authored file
+  at test grain whole — the anchor's loader enumeration
+  executed as the record's own elimination rule, reconciled
+  against the file's stated totals per family or refused, the
+  367 outside-population firings standing under their own
+  standing — and the benchmark results crossed from their six
+  files into the spine and the per-kind detail tables,
+  reconciled per file by line count, restating only what
+  differs (``statepopulate``).
 - ``design-codemap-populate`` is the codemap family's
   population act (GR #3065): the crossing's seed act — the
   code-map's rows derived from the tree's fragments through the
@@ -56,7 +66,18 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import codemaprows, crossing, fold, protocolunits, render, routes, schema, store
+from . import (
+    codemaprows,
+    crossing,
+    fold,
+    protocolunits,
+    render,
+    routes,
+    schema,
+    statepopulate,
+    stateschema,
+    store,
+)
 
 
 def _root(ctx) -> Path:
@@ -345,6 +366,101 @@ def design_routes_populate(ctx) -> tuple[str, dict]:
         "roles": len(family["roles"]),
         "routings": len(family["routings"]),
         "fact_files": written["fact_files"],
+    }
+
+
+def design_state_populate(ctx) -> tuple[str, dict]:
+    """Populate the State schema (GR #3068): the firing record
+    crossed from its authored file at test grain whole, the
+    benchmark results crossed from their six files — each leg
+    reconciled against its sources' stated figures or refused,
+    nothing written on a refusal."""
+    root = _root(ctx)
+    firings_raw = getattr(ctx.args, "firings", None)
+    work_raw = getattr(ctx.args, "work", None)
+    record_path = root / statepopulate.FIRING_RECORD_REL
+    try:
+        if not firings_raw:
+            raise store.DesignDbError(
+                "The population names no mining record: the "
+                "outside-population set's stated source is GR "
+                "#2025's firings record, named at the act with "
+                "--firings. Nothing was written."
+            )
+        if not record_path.is_file():
+            raise store.DesignDbError(
+                f"The firing record stands nowhere at "
+                f"{record_path}. Nothing was written."
+            )
+        parsed = statepopulate.parse_firing_record(
+            record_path.read_text(encoding="utf-8")
+        )
+        import tempfile
+
+        work = (
+            Path(work_raw)
+            if work_raw
+            else Path(tempfile.gettempdir())
+            / "gameright-design-state-populate"
+        )
+        enumeration = statepopulate.enumerate_anchor(
+            root, parsed["anchor"], work
+        )
+        derived = statepopulate.derive_firing(parsed, enumeration)
+        outside = statepopulate.derive_outside(
+            Path(firings_raw), parsed, derived["distinct"]
+        )
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "populate-refused"}
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            stateschema.apply(conn)
+            sources = (
+                f"the record file ({statepopulate.FIRING_RECORD_REL} "
+                f"at the tree named); the anchor enumeration "
+                f"(loader at {parsed['anchor']}, environment built "
+                f"from the anchor tree under {work}); the mining "
+                f"record at {firings_raw}"
+            )
+            firing = statepopulate.populate_firing(
+                conn, parsed, derived, outside, sources
+            )
+            benches = statepopulate.populate_benchmarks(conn, root)
+            back = statepopulate.read_firing_record(conn)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "populate-refused"}
+    finally:
+        conn.close()
+    classes = back["classes"]
+    ctx.out.line(
+        f"Populated the State schema's firing record: record "
+        f"{back['record']} at anchor {back['anchor'][:12]} — "
+        f"{back['distinct']} classified keys read back "
+        f"((a) {classes['a']}, (b) {classes['b']}, "
+        f"(c) {classes['c']}, unreached {classes['unreached']}), "
+        f"{back['outside']['ids']} outside-population ids with "
+        f"{back['outside']['firings']} firings; this act wrote "
+        f"{firing['records']} record row, "
+        f"{firing['classifications']} classifications, "
+        f"{firing['outside']} outside rows."
+    )
+    for name, counts in benches.items():
+        ctx.out.line(
+            f"Benchmark results {name}: {counts['lines']} lines, "
+            f"{counts['written']} rows written this act."
+        )
+    return "PASS", {
+        "firing_record": back["record"],
+        "classified": back["distinct"],
+        "outside": back["outside"]["ids"],
+        "benchmark_rows": sum(c["written"] for c in benches.values()),
     }
 
 

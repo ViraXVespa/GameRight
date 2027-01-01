@@ -1,4 +1,11 @@
 from __future__ import annotations
+
+import sys as _sys
+from pathlib import Path as _Path
+_RUNNER_DIR = str(_Path(__file__).resolve().parents[1])
+if _RUNNER_DIR not in _sys.path:
+    _sys.path.insert(0, _RUNNER_DIR)
+import staterows  # noqa: E402
 import json
 import sys
 
@@ -33,24 +40,7 @@ def _die(msg: str) -> None:
 
 
 def load_rows(results) -> list[dict]:
-    if not results.is_file():
-        return []
     try:
-        text = results.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:
-        _die(f"results record {results} is not readable: {exc}")
-    rows = []
-    for lineno, line in enumerate(text.splitlines(), start=1):
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            row = json.loads(line)
-        except ValueError:
-            _die(f"results record {results} line {lineno} is not valid "
-                 "JSON — fix or remove that line and re-run")
-        if not isinstance(row, dict):
-            _die(f"results record {results} line {lineno} is not a JSON "
-                 "object — fix or remove that line and re-run")
-        rows.append(row)
-    return rows
+        return staterows.load(results)
+    except staterows.StateRowsError as exc:
+        _die(str(exc))

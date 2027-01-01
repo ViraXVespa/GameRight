@@ -36,7 +36,9 @@ def render_summary(rows: list[dict]) -> str:
     out = [
         "# Benchmark results",
         "",
-        "Rendered by `runner/record.py render` from `results.jsonl`. "
+        "Rendered by `runner/record.py render` from the results "
+        "record's rows — the State schema in the design database "
+        "since GR #3068 (the results files before it). "
         "Do not edit by hand — record rows and re-render.",
         "",
         "Scope: the subjects are real adopted trees at realistic "

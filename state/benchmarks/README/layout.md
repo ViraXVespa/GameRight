@@ -25,11 +25,10 @@ benchmarks/
       landing/               — the landing pack's composite fixture (issue #663): builder, spec, ground truth, configurations
   token_usage.py             — read `grok usage` into a row fragment
   results/
-    results.jsonl            — the results record (starts empty)
+    (the records themselves stand as rows in the design
+    database's State schema — GR #3068; this directory holds
+    only their renders, written by the recorders' render acts)
     SUMMARY.md               — the rendered summary (starts "no runs yet")
-    skills.jsonl             — the skills programme's run rows (issue #543)
-    skills-coverage.jsonl    — the skills programme's coverage series
     SKILLS-SUMMARY.md        — the skills summary, rendered by skillrecord.py
-    packs.jsonl              — the pack programme's run and drain rows (issue #663)
     PACKS-SUMMARY.md         — the pack summary, rendered by packrecord.py
 ```

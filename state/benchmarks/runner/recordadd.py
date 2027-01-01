@@ -10,6 +10,13 @@ specifies. Validation of the arguments happens earlier
 
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+_RUNNER_DIR = str(_Path(__file__).resolve().parent)
+if _RUNNER_DIR not in _sys.path:
+    _sys.path.insert(0, _RUNNER_DIR)
+import staterows  # noqa: E402
+
 import json
 from datetime import date as date_cls
 
@@ -70,8 +77,10 @@ def cmd_add(args, results) -> int:
                 row["isolation_reason"] = reason
         row["drift"] = args.drift or "none"
     results.parent.mkdir(parents=True, exist_ok=True)
-    with results.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(row, sort_keys=True) + "\n")
+    try:
+        staterows.append(results, row)
+    except staterows.StateRowsError as exc:
+        _die(str(exc))
     print(f"record: appended {args.kind} row for {args.subject} "
           f"(total_tokens={total})")
     return 0

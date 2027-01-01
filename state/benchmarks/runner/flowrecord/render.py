@@ -1,5 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
+from . import rows as _rows_pkg
 from .rows import RUNS_FILE, SUMMARY_FILE, _load
 
 
@@ -17,8 +18,10 @@ def render_summary(rows: list[dict]) -> str:
     lines = [
         "# Flow benchmark summary",
         "",
-        "Rendered by `runner/flowrecord.py render` from "
-        "`flow.jsonl`. Do not edit by hand.",
+        "Rendered by `runner/flowrecord.py render` from the "
+        "flow rows — their home is the design database's State "
+        "schema at the recorders' standing directory, the file "
+        "form at a caller-named directory. Do not edit by hand.",
         "",
         "Rows from tree builds are programme evidence only; public "
         "claims wait for released-version measurements (the "
@@ -92,6 +95,7 @@ def render_summary(rows: list[dict]) -> str:
 
 def cmd_render(args, results: Path) -> int:
     text = render_summary(_load(results / RUNS_FILE))
+    results.mkdir(parents=True, exist_ok=True)
     (results / SUMMARY_FILE).write_text(text, encoding="utf-8")
-    print(f"rendered {SUMMARY_FILE}")
+    print(f"rendered {SUMMARY_FILE} from {_rows_pkg.staterows.provenance()}")
     return 0

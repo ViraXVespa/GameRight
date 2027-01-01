@@ -131,6 +131,24 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-state-populate",
+            group="doc",
+            help="The State schema's population act (GR #3068, Course 4 step 1): stand the state schema in the design database and cross its two standing populations into rows. The firing record crosses at test grain whole from its authored file: the population executes the record's own definitions — the anchor's loader enumeration reproduced in an environment built from the anchor tree (the class-(c) elimination rule's stated source), the appendix's named sets with their evidence, the outside-population set derived from the mining record named at the act — reconciling every derived figure against the file's stated totals per family, and refusing in plain words, nothing written, where the enumeration cannot be reproduced or a figure disagrees. The benchmark results cross from their six files into the typed spine and the per-kind detail tables, reconciled per file by line count. Both legs restate only what differs, so a run over a standing population writes nothing.",
+            handler="gameright.doc.designdb:design_state_populate",
+            args=(
+                root_arg,
+                Arg("firings", help="GR #2025's mining record (its firings JSONL): the outside-population set's stated source, named at the act."),
+                Arg("work", help="The anchor enumeration's scratch home: its worktree and environment stand there, reused where they stand at the anchor (default: a stated folder under the system temp)."),
+            ),
+            access="write",
+            posture=stand_down(
+                "The State population", "its schema stand-up and row writes"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-codemap-populate",
             group="doc",
             help="The codemap family's population act (GR #3065): the crossing's seed act — derive the code-map's rows from the tree's fragments (design/code-map-rows.md's head and design/code-map-rows.d/'s fragments, through the standing composition, its refusals carrying whole) into the design database's typed codemap tables: one append-only row per system keyed by its slug, the system cell authored whole, its paths as child rows (the tick as authored, its resolved path by the standing parse, the separator following it in the cell), the head piece's text restated from its file as a section on the piece, and the fragment pieces' registrations retired in the same act (a standing change, never a delete). Restating only what differs, so a run over a standing population writes nothing; where the tree's fragments do not stand, the act refuses in plain words — the seed derives from the fragments or not at all. Door and jobs are not populated: they derive at read through the routes family's join. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
