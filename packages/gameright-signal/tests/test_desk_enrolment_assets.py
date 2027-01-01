@@ -311,7 +311,7 @@ class DeskEnrolmentAssetsPostgresTests(unittest.TestCase):
             "SELECT t.name, s.login FROM surfaces s"
             " JOIN surface_types t ON t.id = s.type_id"
             " WHERE s.key = 'owner'").fetchone()
-        self.assertEqual(row, ("owner", "ViraXVespa"))
+        self.assertEqual(row, ("user", "ViraXVespa"))
 
         import tempfile
         from pathlib import Path

@@ -94,16 +94,17 @@ SURFACE_TYPE_ROWS: tuple[tuple[str, str, tuple, str, tuple, tuple], ...] = (
      ("events", "observations", "deliveries-read", "deliveries-ack",
       "claims", "state"),
      ("credential", "routes", "bundle", "cadence")),
-    # The owner kind (GR #3074, the SQL Design desk's
-    # verdict): the owner identity stands as its own
-    # record in the registry keyspace — the row the
-    # serve's owner check reads and the identity
-    # assets record's subject reference names. It is
-    # not a surface: it presents no credential, binds
-    # no desk, travels no route, and stands in no
-    # uptake population; its one fact is its recorded
-    # login.
-    ("owner", "owner", (), "",
+    # The user kind (GR #3074, the SQL Design desk's
+    # verdict; the kind word settled on GR #3025):
+    # user names the species — statement 82's own
+    # word, the general model's User — and the owner
+    # identity stands as a record of this kind, its
+    # owner standing the record's own data (its key
+    # and its recorded login), never a kind of its
+    # own. The record is not a surface: it presents
+    # no credential, binds no desk, travels no
+    # route, and stands in no uptake population.
+    ("user", "user", (), "",
      (),
      ()),
 )
@@ -216,7 +217,7 @@ _TABLES_PART_4 = (
             ("host", "TEXT"),
         ),
         "constraints": (
-            "CHECK (shape IN ('local', 'cloud', 'chat-only', 'persona', 'owner'))",
+            "CHECK (shape IN ('local', 'cloud', 'chat-only', 'persona', 'user'))",
             "CHECK (credential IN ('github-device', 'cloud-oidc'))",
             "CHECK (verifier_hash IS NULL OR verifier_hash ~ '^[0-9a-f]{64}$')",
             "CHECK (enrolled_at IS NULL OR (credential = 'github-device' AND verifier_hash IS NOT NULL)"
@@ -309,24 +310,27 @@ _PERSONA_SEED: tuple[str, ...] = (
 
 #: The owner identity's record (GR #3074), standing
 #: after the surface seed in the apply: one row in
-#: the registry keyspace, of the owner type, carrying
-#: the owner's recorded login — the row the serve's
-#: owner check reads (the verdict on item (4)(i):
-#: the check reads a recorded owner identity, and
-#: the identity assets record's subject names the
-#: same row). It enrols nothing and is enrolled by
-#: nothing: the row stands by this seed, on a fresh
-#: database as on a standing one, and a deployment
-#: whose owner differs restates the row's login as
-#: its own stated configuration — the seed never
-#: overwrites a login that stands (ON CONFLICT DO
-#: NOTHING), so the record's restatement is an act,
-#: not an apply.
+#: the registry keyspace, of the user kind (the
+#: kind word settled on GR #3025: user names the
+#: species; owner names the role this record stands
+#: in, carried as the record's own data — its key
+#: and its recorded login), carrying the owner's
+#: recorded login — the row the serve's owner check
+#: reads (the verdict on item (4)(i): the check
+#: reads a recorded owner identity, and the identity
+#: assets record's subject names the same row). It
+#: enrols nothing and is enrolled by nothing: the
+#: row stands by this seed, on a fresh database as
+#: on a standing one, and a deployment whose owner
+#: differs restates the row's login as its own
+#: stated configuration — the seed never overwrites
+#: a login that stands (ON CONFLICT DO NOTHING), so
+#: the record's restatement is an act, not an apply.
 _OWNER_SEED: tuple[str, ...] = (
     "INSERT INTO surfaces (key, shape, desk, credential, type_id,"
     " display_name, login) VALUES"
-    " ('owner', 'owner', '', 'github-device',"
-    " (SELECT id FROM surface_types WHERE name = 'owner'),"
+    " ('owner', 'user', '', 'github-device',"
+    " (SELECT id FROM surface_types WHERE name = 'user'),"
     " 'Vira', 'ViraXVespa')"
     " ON CONFLICT (key) DO NOTHING",
 )

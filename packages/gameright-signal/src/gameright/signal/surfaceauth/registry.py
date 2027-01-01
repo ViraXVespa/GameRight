@@ -684,17 +684,21 @@ class SurfaceRegistry:
 
     def owner_login(self) -> str | None:
         """The recorded owner identity's login (GR
-        #3074): the registry row of the owner kind —
-        the owner identity standing as its own record
-        in the registry keyspace, the row the identity
-        assets record's subject names — read for its
-        recorded login alone. No owner record standing
-        (or a record carrying no login) answers None:
-        the identity is a recorded fact, and a check
-        that needs it reads the record, never a
-        configuration file's say-so."""
+        #3074): the owner identity standing as its own
+        record in the registry keyspace — a row of the
+        user kind (user names the species, statement
+        82; the kind word settled on GR #3025), its
+        owner standing the record's own data: the row
+        the keyspace names 'owner', the row the
+        identity assets record's subject names — read
+        for its recorded login alone. No owner record
+        standing (or a record carrying no login)
+        answers None: the identity is a recorded fact,
+        and a check that needs it reads the record,
+        never a configuration file's say-so."""
         for row in self.rows.all():
-            if row.get("type") == "owner":
+            if row.get("key") == "owner" \
+                    and row.get("type") == "user":
                 login = row.get("login")
                 return str(login) if login else None
         return None
