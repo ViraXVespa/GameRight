@@ -62,12 +62,6 @@
       "standing": "retired"
     },
     {
-      "path": "design/code-map-rows.d/deployment-state.md",
-      "title": "deployment-state",
-      "stratum": "prose",
-      "standing": "standing"
-    },
-    {
       "path": "design/code-map-rows.d/deps.md",
       "title": "deps",
       "stratum": "prose",
@@ -156,12 +150,6 @@
       "title": "gameright-signal",
       "stratum": "prose",
       "standing": "retired"
-    },
-    {
-      "path": "design/code-map-rows.d/gates-registry.md",
-      "title": "gates-registry",
-      "stratum": "prose",
-      "standing": "standing"
     },
     {
       "path": "design/code-map-rows.d/generation.md",
@@ -408,12 +396,6 @@
       "title": "status-packet",
       "stratum": "prose",
       "standing": "retired"
-    },
-    {
-      "path": "design/code-map-rows.d/status-pr-submit.md",
-      "title": "status-pr-submit",
-      "stratum": "prose",
-      "standing": "standing"
     },
     {
       "path": "design/code-map-rows.d/status-pr-verify.md",
@@ -1276,12 +1258,6 @@
     {
       "path": "design/signal-house-order.md",
       "title": "The house order (GR #1558)",
-      "stratum": "prose",
-      "standing": "standing"
-    },
-    {
-      "path": "design/signal-live-suite.md",
-      "title": "The live suite",
       "stratum": "prose",
       "standing": "standing"
     },
@@ -2511,7 +2487,82 @@
         "packages/gameright-prove/tests/test_conddeps.py|deps.toml",
         "design/prove_rules.yaml|deps.toml",
         "state/prove-firing-record.md|packages/gameright-signal/src/gameright/signal/typedstore/__init__.py",
-        "tools/showcase/examples/prove-word-ban.txt|packages/gameright-signal/tests/test_staffingwake.py"
+        "tools/showcase/examples/prove-word-ban.txt|packages/gameright-signal/tests/test_staffingwake.py",
+        "design/design-snapshot.json|design/code-map-rows.d/adapters.md",
+        "design/design-snapshot.json|design/code-map-rows.d/affected-selection.md",
+        "design/design-snapshot.json|design/code-map-rows.d/agent-routes.md",
+        "design/design-snapshot.json|design/code-map-rows.d/baselines-and-sizes.md",
+        "design/design-snapshot.json|design/code-map-rows.d/bench.md",
+        "design/design-snapshot.json|design/code-map-rows.d/bot-reports.md",
+        "design/design-snapshot.json|design/code-map-rows.d/changelog.md",
+        "design/design-snapshot.json|design/code-map-rows.d/code-map.md",
+        "design/design-snapshot.json|design/code-map-rows.d/deps.md",
+        "design/design-snapshot.json|design/code-map-rows.d/design-database.md",
+        "design/design-snapshot.json|design/code-map-rows.d/design-docs.md",
+        "design/design-snapshot.json|design/code-map-rows.d/diff-semantics.md",
+        "design/design-snapshot.json|design/code-map-rows.d/domain-layer.md",
+        "design/design-snapshot.json|design/code-map-rows.d/flow.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-core.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-doc.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-godot-shot.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-godot.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-img.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-look.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-media.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-prove.md",
+        "design/design-snapshot.json|design/code-map-rows.d/gameright-signal.md",
+        "design/design-snapshot.json|design/code-map-rows.d/generation.md",
+        "design/design-snapshot.json|design/code-map-rows.d/godot-lint.md",
+        "design/design-snapshot.json|design/code-map-rows.d/godot-look.md",
+        "design/design-snapshot.json|design/code-map-rows.d/godot-prove.md",
+        "design/design-snapshot.json|design/code-map-rows.d/godot-ship.md",
+        "design/design-snapshot.json|design/code-map-rows.d/guards.md",
+        "design/design-snapshot.json|design/code-map-rows.d/journal.md",
+        "design/design-snapshot.json|design/code-map-rows.d/landing.md",
+        "design/design-snapshot.json|design/code-map-rows.d/look-context.md",
+        "design/design-snapshot.json|design/code-map-rows.d/look-find.md",
+        "design/design-snapshot.json|design/code-map-rows.d/look-summary.md",
+        "design/design-snapshot.json|design/code-map-rows.d/mcp.md",
+        "design/design-snapshot.json|design/code-map-rows.d/media-animatic.md",
+        "design/design-snapshot.json|design/code-map-rows.d/media-audio.md",
+        "design/design-snapshot.json|design/code-map-rows.d/media-books.md",
+        "design/design-snapshot.json|design/code-map-rows.d/media-clips.md",
+        "design/design-snapshot.json|design/code-map-rows.d/media-review.md",
+        "design/design-snapshot.json|design/code-map-rows.d/owner-login.md",
+        "design/design-snapshot.json|design/code-map-rows.d/page-and-publish.md",
+        "design/design-snapshot.json|design/code-map-rows.d/prove-cases.md",
+        "design/design-snapshot.json|design/code-map-rows.d/reconciler.md",
+        "design/design-snapshot.json|design/code-map-rows.d/resources.md",
+        "design/design-snapshot.json|design/code-map-rows.d/roadmap.md",
+        "design/design-snapshot.json|design/code-map-rows.d/root-suite.md",
+        "design/design-snapshot.json|design/code-map-rows.d/ruleset.md",
+        "design/design-snapshot.json|design/code-map-rows.d/runtime.md",
+        "design/design-snapshot.json|design/code-map-rows.d/setup.md",
+        "design/design-snapshot.json|design/code-map-rows.d/shot-capture.md",
+        "design/design-snapshot.json|design/code-map-rows.d/shot-flows.md",
+        "design/design-snapshot.json|design/code-map-rows.d/shot-images.md",
+        "design/design-snapshot.json|design/code-map-rows.d/shot-protocol.md",
+        "design/design-snapshot.json|design/code-map-rows.d/skills.md",
+        "design/design-snapshot.json|design/code-map-rows.d/slice.md",
+        "design/design-snapshot.json|design/code-map-rows.d/static-checks.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-board-actors.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-claims.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-cross-checks.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-gates.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-landing.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-orient.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-packet.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-pr-verify.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-receipts.md",
+        "design/design-snapshot.json|design/code-map-rows.d/status-report.md",
+        "design/design-snapshot.json|design/code-map-rows.d/surface-adapter.md",
+        "design/design-snapshot.json|design/code-map-rows.d/sweep.md",
+        "design/design-snapshot.json|design/code-map-rows.d/tests-allocation.md",
+        "design/design-snapshot.json|design/code-map-rows.d/triage.md",
+        "design/design-snapshot.json|design/code-map-rows.d/watch.md",
+        "design/design-snapshot.json|design/code-map-rows.d/write-batch.md",
+        "packages/gameright-core/tests/test_found_codemaprows.py|adapters.md",
+        "packages/gameright-doc/tests/test_codemap_fragments.py|adapters.md"
       ],
       "ordinal": 1
     },
@@ -4636,8 +4687,7 @@
         "landing",
         "resources",
         "page and publish",
-        "owner login",
-        "live suite"
+        "owner login"
       ],
       "ordinal": 2
     },
@@ -4665,7 +4715,6 @@
         "grok-build": "design/signal-grok-build.md",
         "grok-cli-driver-conformance": "design/signal-grok-cli-driver-conformance.md",
         "house-order": "design/signal-house-order.md",
-        "live-suite": "design/signal-live-suite.md",
         "livestream-mode": "design/signal-livestream-mode.md",
         "open-questions-of-the-locked-design": "design/signal-open-questions-of-the-locked-design.md",
         "open-texture-of-the-locked-design": "design/signal-open-texture-of-the-locked-design.md",
@@ -6561,28 +6610,6 @@
       "author": "",
       "supersedes_id": null,
       "created_at": "2027-01-01T13:46:19.941435-05:00"
-    },
-    {
-      "id": 142,
-      "piece": "design/routes.d/signal.yaml",
-      "kind": "note",
-      "body": "The live suite (GR #3028) stands as the signal door's live-suite job: its design piece carries the chain the suite verifies and the form of its runs.",
-      "standing": "standing",
-      "source": "GameRight#3028",
-      "author": "GameRight desk (gr-3028-live-suite)",
-      "supersedes_id": null,
-      "created_at": "2027-01-01T14:05:18.182605-05:00"
-    },
-    {
-      "id": 143,
-      "piece": "design/routes.d/signal.yaml",
-      "kind": "note",
-      "body": "The live suite (GR #3028) joins the signal door's systems: the suite is one of the door's systems, verified against the door's own chain.",
-      "standing": "standing",
-      "source": "GameRight#3028",
-      "author": "GameRight desk (gr-3028-live-suite)",
-      "supersedes_id": null,
-      "created_at": "2027-01-01T14:32:29.194713-05:00"
     }
   ]
 }

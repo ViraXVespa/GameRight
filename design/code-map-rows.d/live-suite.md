@@ -1,1 +1,0 @@
-| live suite — the live NOTIFY suite (GR #3028): one continuous run over every channel fired through its real senders and verified at its outcomes, its legs, its assertion reads, its runner and repro filing, and the run log its wiring leg's PRs land | `packages/gameright-signal/src/gameright/signal/livesuite/` |

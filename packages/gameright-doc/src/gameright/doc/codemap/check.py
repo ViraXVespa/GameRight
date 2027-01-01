@@ -3,6 +3,7 @@ from pathlib import Path
 from .. import docio
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
 from gameright.core.doclayout import tree_path
+from . import dbrows
 from .format import CM_MAP_REL, Row, posix
 from .cm_rows import CM_STATUSES, parse_cm_rows
 from .loading import _MapUnreadable, _RowsRefused, _coverage, _load_rows, _missing_map, _refused_map, _unreadable_map, map_source_rel
@@ -152,11 +153,29 @@ def build_check_sets(
     (codemap/bodyform.py, issue #2720); the Found itself —
     lines and fields — is the machine record and stands whole
     for the API's readers. Every refusal and the CM-grammar
-    form return with both sets empty."""
+    form return with both sets empty.
+
+    The authored side is the design database where it stands
+    for the tree (GR #3066, the reversal): the typed rows at
+    current standing, composed by the design database's own
+    read and taken through the standing parse — the database
+    is the authored side, the tree the checked side. Where
+    no database stands (no DSN, the database dark, the family
+    unpopulated, the tree's head differing from the
+    database's — CI among them), the file form answers whole,
+    as it answers for every family act since GR #3065, and
+    its refusals stand whole. The header names the authored
+    side's source and the fields carry it ({source: database}
+    on the database path, GR #3064's settled form)."""
     if not root.is_dir():
         return _missing_root(root, "a code-map check"), frozenset(), frozenset()
     try:
-        loaded = _load_rows(root)
+        # The database form first (GR #3065's seam, as the row
+        # and sweep reads stand on): the seam never refuses —
+        # every leg's failure is None and the file form
+        # answers, with its own refusals, below.
+        db_loaded = dbrows.load_rows(root)
+        loaded = db_loaded or _load_rows(root)
     except _MapUnreadable as exc:
         return _unreadable_map(root, "check", str(exc)), frozenset(), frozenset()
     except _RowsRefused as exc:
@@ -166,11 +185,17 @@ def build_check_sets(
             return build_cm_check(root), frozenset(), frozenset()
         return _missing_map(root, "check"), frozenset(), frozenset()
     rows, _text = loaded
+    source = "database" if db_loaded else "file"
+    source_label = (
+        "the design database (codemap rows)"
+        if db_loaded
+        else map_source_rel(root)
+    )
     roots, problem = code_roots(root)
     if problem:
         return Found(
             lines=[
-                f"# code-map check: {map_source_rel(root)}",
+                f"# code-map check: {source_label}",
                 f"root: {root}",
                 "design/routes.yaml declares the code roots this check "
                 f"diffs against, but they could not be read: {problem}",
@@ -179,7 +204,10 @@ def build_check_sets(
                 "default roots (scripts/, tools/data/). Nothing was checked.",
             ],
             status="FAIL",
-            fields={"action": "check", "found": 0, "error": "code-roots-unreadable"},
+            fields={
+                "action": "check", "found": 0,
+                "error": "code-roots-unreadable", "source": source,
+            },
         ), frozenset(), frozenset()
     scripts = live_code(root, roots)
     unmapped, missing, dupes = _coverage(rows, scripts, root)
@@ -188,7 +216,7 @@ def build_check_sets(
     mapped = len(scripts) - len(unmapped)
     roots_label = ", ".join(r + "/" for r in roots)
     lines = [
-        f"# code-map check: {map_source_rel(root)}",
+        f"# code-map check: {source_label}",
         f"root: {root}",
         f"rows: {len(rows)}  scripts: {len(scripts)}  mapped: {mapped}",
         f"measure: live code .gd/.py ({roots_label}) vs code-map ticks; "
@@ -259,6 +287,7 @@ def build_check_sets(
         )
     fields = {
         "action": "check",
+        "source": source,
         "rows": len(rows),
         "scripts": len(scripts),
         "mapped": mapped,

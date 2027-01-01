@@ -1,6 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
+from . import dbrows
 from .format import Row, matches, posix
 from .loading import _MapUnreadable, _RowsRefused, _load_rows, _missing_map, _refused_map, _unreadable_map
 from .cm_rows import find_system
@@ -36,7 +37,10 @@ def build_row(root: Path, needle: str) -> Found:
             fields={"action": "row", "found": 0, "matches": 0},
         )
     try:
-        loaded = _load_rows(root)
+        # The database form first (GR #3065): where the design
+        # database stands for this tree, the rows are its typed
+        # rows; the file form answers where none stands.
+        loaded = dbrows.load_rows(root) or _load_rows(root)
     except _MapUnreadable as exc:
         return _unreadable_map(root, "row", str(exc))
     except _RowsRefused as exc:

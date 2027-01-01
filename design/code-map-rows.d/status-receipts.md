@@ -1,1 +1,0 @@
-| status receipts — receipts: receipts completeness, the receipts draft, landing receipts | `packages/gameright-core/src/gameright/core/statusreceipts/`, `packages/gameright-core/src/gameright/core/statusreceiptsdraft.py`, `statusdraftread.py`, `statusdrafttext.py`, `statusprreceipt.py`, `statusprcompose.py` |
