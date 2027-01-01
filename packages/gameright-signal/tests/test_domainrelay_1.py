@@ -45,6 +45,15 @@ class DomainRelayShapeTests(unittest.TestCase):
 
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop(DSN_ENV, None)
+            # The discovery's standing places stand fenced
+            # (GR #3076): an empty home and no declared
+            # deployment place, so no env file on the
+            # machine running the suite supplies a DSN —
+            # this test's subject is the declaration's
+            # precedence, and the discovery stands behind
+            # every presence it could name.
+            os.environ.pop("GAMERIGHT_SIGNAL_DEPLOYMENT", None)
+            os.environ["HOME"] = tempfile.mkdtemp()
             self.assertEqual(
                 commands._relay_dsn(ctx_for(
                     {"domain_init": True,

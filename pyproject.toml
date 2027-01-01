@@ -21,7 +21,16 @@ classifiers = [
     "Topic :: Software Development :: Build Tools",
 ]
 
-dependencies = ["gameright-core==0.3.9", "gameright-doc==0.3.9", "gameright-media==0.3.9", "gameright-look==0.3.9", "gameright-prove==0.3.9", "gameright-img==0.3.9", "gameright-godot==0.3.9", "gameright-godot-shot==0.3.9", "gameright-signal==0.3.9"]
+# The complete install carries each database-facing toolset's
+# postgres extra (GR #3076): the metapackage's claim is every
+# toolset in its working form, and a database-facing toolset
+# without its driver is a group whose central commands refuse —
+# pr-submit's registration leg stood broken on exactly that,
+# in every standing-form install. Each driver stays owned by
+# its own distribution's extra declaration; a pick-and-choose
+# install of one toolset keeps the opt-in, and its refusal
+# names the extra as the cure.
+dependencies = ["gameright-core[postgres]==0.3.9", "gameright-doc[postgres]==0.3.9", "gameright-media==0.3.9", "gameright-look==0.3.9", "gameright-prove[postgres]==0.3.9", "gameright-img==0.3.9", "gameright-godot==0.3.9", "gameright-godot-shot==0.3.9", "gameright-signal[postgres]==0.3.9"]
 
 # This distribution is a pure metapackage: it carries no code and
 # declares no entry points of its own. Every toolset registers itself

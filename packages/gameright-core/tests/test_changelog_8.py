@@ -78,6 +78,41 @@ class StampDiscoveryTests(unittest.TestCase):
             lockstep = cl.version_lockstep(root)
             self.assertEqual(set(lockstep.values()), {cl.Version(0, 1, 1)})
 
+    def test_pins_carrying_extras_read_and_stamp_whole(self):
+        # GR #3076's complete-install form: a pin may carry an
+        # extras bracket ("gameright-alpha[postgres]==0.1.0").
+        # The pin read names the distribution without the
+        # bracket, and the stamper's rewrite moves the version
+        # while the bracket stands.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_full_repo(
+                Path(tmp), {"0.1.1-small-fix.md": ENTRY_PATCH_QUIET}
+            )
+            pyproject = root / "pyproject.toml"
+            text = pyproject.read_text(encoding="utf-8")
+            text = text.replace(
+                'version = "0.1.0"',
+                'version = "0.1.0"\n'
+                'dependencies = ["gameright-alpha[postgres]==0.1.0", '
+                '"gameright-beta==0.1.0"]',
+            )
+            pyproject.write_text(text, encoding="utf-8")
+            pins = cl.metapackage_pins(root)
+            self.assertEqual(
+                pins,
+                {
+                    "gameright-alpha": cl.Version(0, 1, 0),
+                    "gameright-beta": cl.Version(0, 1, 0),
+                },
+            )
+            version, _ships, _count, _section = cl.assemble(
+                root, "2026-12-07", version=cl.Version(0, 1, 1)
+            )
+            self.assertEqual(version, cl.Version(0, 1, 1))
+            stamped = pyproject.read_text(encoding="utf-8")
+            self.assertIn('"gameright-alpha[postgres]==0.1.1"', stamped)
+            self.assertIn('"gameright-beta==0.1.1"', stamped)
+
     def test_lockstep_reports_a_stale_pin(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_full_repo(Path(tmp))
