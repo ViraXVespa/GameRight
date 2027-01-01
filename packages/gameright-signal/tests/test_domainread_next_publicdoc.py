@@ -32,6 +32,7 @@ class DomainReadPostgres_part12:
             "condition_kinds", "corrections", "correction_kinds",
             "figures", "extents", "flow",
             "enrolments", "surface_activity", "presence",
+            "notices",
         })
         # The presence binding (GR #3018): the record's
         # owner, from the repositories' own owner login,

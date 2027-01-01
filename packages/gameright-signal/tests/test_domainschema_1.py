@@ -23,7 +23,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "assignments", "resource_queue",
                 "worktree_queue", "desk_queue", "work_records",
                 "routing_measures", "triggers",
-                "trigger_fires", "flag_stops", "samples",
+                "trigger_fires", "notices", "flag_stops", "samples",
                 "host_samples", "serve_access", "surface_enrolments",
                 "sanitized_texts", "deliveries",
                 "reconciler_corrections", "relay_entries",

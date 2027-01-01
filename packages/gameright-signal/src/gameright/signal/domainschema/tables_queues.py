@@ -209,6 +209,26 @@ _TABLES_PART_2 = (
         "twin": False,
     },
     {
+        # The notices record (GR #3027): every NOTIFY
+        # fired on the layer, landed as a row at its
+        # firing — channel as fired, payload as fired,
+        # the firing's moment — written by the schema's
+        # one recording function in the firing's own
+        # transaction, so the record holds exactly the
+        # delivered notices. Append-only: no twin, no
+        # update ever stands on it; its retention is
+        # the deployment's standing course, seven days.
+        "name": "notices",
+        "columns": (
+            ("id", _IDENTITY),
+            ("channel", "TEXT NOT NULL"),
+            ("payload", "TEXT NOT NULL"),
+            ("fired_at", "TIMESTAMPTZ NOT NULL"),
+        ),
+        "constraints": (),
+        "twin": False,
+    },
+    {
         # Failures are rows; success is a timestamp on
         # the trigger's row (the receipts rule as table
         # shape). There is no row for a firing that

@@ -80,6 +80,19 @@ subscribes and re-reads the design for its areas; the notice on the
 write is the completion notice, the fold standing performed at
 write time by the routes themselves, so no second channel stands
 for a consolidation that has no separate act.
+
+The notices record (GR #3027, the same desk's verdict: capture at
+the firing, in the firing's transaction, through one recording
+function per schema): this schema keeps its own record — the
+``notices`` table below — and its own recording function,
+``record_notice``, which writes the notice's row and fires
+``pg_notify`` in the firing's own transaction, so the row and the
+notice commit together or neither does. The design schema's
+record stands under its own jurisdiction: the layer's table never
+carries a design notice, and a design write never depends on the
+layer's table standing. The page's read composes the two records
+into one stream. Retention is seven days, pruned by the
+deployment's standing course, as the layer's record is.
 """
 from __future__ import annotations
 
@@ -218,16 +231,40 @@ SPECS: tuple[str, ...] = (
         standing TEXT NOT NULL CHECK (standing IN ('expected', 'required')),
         UNIQUE (routing, ordinal)
     )""",
+    # The notices record (GR #3027): this schema's own
+    # record of its notices, and its one recording
+    # function — the row and the notice commit together
+    # or neither does. The moment is stamped by the
+    # write with clock_timestamp(): the firing's moment,
+    # not its transaction's start.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.notices (
+        id BIGSERIAL PRIMARY KEY,
+        channel TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        fired_at TIMESTAMPTZ NOT NULL
+    )""",
+    f"""CREATE OR REPLACE FUNCTION {SCHEMA}.record_notice(
+        channel TEXT, payload TEXT)
+        RETURNS void AS $$
+        BEGIN
+            INSERT INTO {SCHEMA}.notices
+                (channel, payload, fired_at)
+            VALUES (channel, payload, clock_timestamp());
+            PERFORM pg_notify(channel, payload);
+        END;
+        $$ LANGUAGE plpgsql""",
     # The change notice (GR #3011): one function per write face,
     # in the layer's notify form — a statements row names its own
     # id; a sections row names its establishing statement where
     # it carries one. The payload is a key, never the record.
     # The trigger pairs stand in the drop-and-create form so the
-    # apply act is idempotent whole.
+    # apply act is idempotent whole. Their firing routes through
+    # the recording function (GR #3027): the notice lands in
+    # this schema's record in the firing's own transaction.
     f"""CREATE OR REPLACE FUNCTION {SCHEMA}.design_statement_notify()
         RETURNS trigger AS $$
         BEGIN
-            PERFORM pg_notify('gameright_design',
+            PERFORM {SCHEMA}.record_notice('gameright_design',
                 '{{"piece":' || NEW.piece_id::text
                 || ',"statement":' || NEW.id::text || '}}');
             RETURN NULL;
@@ -240,7 +277,7 @@ SPECS: tuple[str, ...] = (
     f"""CREATE OR REPLACE FUNCTION {SCHEMA}.design_section_notify()
         RETURNS trigger AS $$
         BEGIN
-            PERFORM pg_notify('gameright_design',
+            PERFORM {SCHEMA}.record_notice('gameright_design',
                 '{{"piece":' || NEW.piece_id::text
                 || CASE WHEN NEW.statement_id IS NOT NULL
                     THEN ',"statement":' || NEW.statement_id::text

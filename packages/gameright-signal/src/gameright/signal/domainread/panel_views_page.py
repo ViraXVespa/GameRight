@@ -47,6 +47,23 @@ WHERE w.standing = 'open'
   AND w.desk_name IS NOT NULL AND w.desk_name <> ''""",
     ),
     (
+        # The notices record's tail (GR #3027): the
+        # layer's own notices, newest first, bounded
+        # at the standing window — the read's cost
+        # bounded by the window, never by the
+        # stream's size. The design schema's record
+        # composes into the same member at the read
+        # (reads.read_page_state), under its own
+        # jurisdiction: one stream on the page, two
+        # records at rest.
+        "standing_notices",
+        """CREATE OR REPLACE VIEW standing_notices AS
+SELECT id, channel, payload, fired_at, 'domain' AS source
+FROM notices
+ORDER BY fired_at DESC, id DESC
+LIMIT 200""",
+    ),
+    (
         # The open flag stops over their panel:
         # every read on the page reads open stops
         # only; a cleared stop is history the

@@ -603,6 +603,24 @@ body {
 .tstate.stale { color: #e8a33d; }
 .tstate.refused, .tstate.failed { color: #f04747; }
 .tlast { font-size: 11px; margin-top: 2px; }
+/* The notices readout (GR #3027): the record's
+   stream under the producers' grid — one row per
+   notice, its channel and moment on the head line,
+   its payload as the fields it names beneath. */
+.notices { display: flex; flex-direction: column;
+  gap: 4px; margin-top: 4px; }
+.notice { min-width: 0; background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 8px; }
+.notice .nhead { display: flex; align-items: baseline;
+  gap: 6px; }
+.nchan { font-size: 12px; font-weight: 600; }
+.nwhen { margin-left: auto; font-size: 11px;
+  white-space: nowrap; color: var(--muted); }
+.npayload { font-size: 11px; color: var(--muted);
+  margin-top: 2px; overflow-wrap: anywhere; }
+.noticempty { font-size: 11px; color: var(--muted);
+  margin-top: 4px; }
 .tdetail, .tcad, .troute, .tnote { font-size: 11px;
   color: var(--muted); margin-top: 2px; }
 .strip { display: flex; gap: 6px; }
