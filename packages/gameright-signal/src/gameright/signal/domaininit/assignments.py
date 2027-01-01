@@ -37,10 +37,29 @@ standing in the layer that the declaration does not
 state is retired in the act. The repository-derived
 form above stands as the bootstrap for a deployment
 that declares no desks.
+
+The enrolment derivation (GR #3074): the desk
+declaration now also states each desk's parent and
+the parents' modes, and the leg carries that
+configuration into the enrolment records and stands
+the assignment record on the derived enrolled set,
+through :func:`gameright.signal.domainassign.
+enrolment.reconcile_desks` — registration and
+enrolment kept apart, as the verdict states: a
+registered desk derives enrolled from its parent's
+standing and mode (or its own opt-in), an excluded
+desk stands out under either mode, and a desk the
+declaration registers nowhere derives nothing. The
+GR #2808 reconcile stands as the form this act
+replaced for the assignment entries themselves;
+its retirement population and entry acts are the
+enrolment reconcile's own, driven by the derived
+set instead of the stated list.
 """
 
+from ..domainassign.enrolment import enrolment_for, reconcile_desks
 from ..domainassign.record import (
-    carry_in, desks_for, reconcile_in, record_for,
+    carry_in, desks_for, record_for,
 )
 
 
@@ -53,13 +72,22 @@ def carry_assignment_record(db, repos, caps=None) -> dict:
     return carry_in(db, record_for(repos, caps))
 
 
-def carry_desk_declaration(db, declaration) -> dict:
-    """Stand the deployment's declared desk set whole
-    (GR #2808) and return the reconcile manifest (the
-    entries' acts, the retirements, the relations
-    standing, the can_claim count per named repository
-    — the set's state read back in the act)."""
-    return reconcile_in(db, desks_for(declaration))
+def carry_desk_declaration(db, declaration, parent_modes=None,
+                           desk_exclusions=None) -> dict:
+    """Stand the deployment's declared desk set on
+    the enrolment derivation (GR #3074) and return
+    the reconcile manifest (the enrolment carry-in's
+    account, the entries' acts, the held-out desks,
+    the retirements, the relations standing, the
+    can_claim count per named repository — the set's
+    state read back in the act). The declaration
+    states the desks (``desks``), each desk's parent
+    and the parents' modes (``parent_modes``), and
+    the exclusions (``desk_exclusions``) beside
+    them."""
+    return reconcile_desks(
+        db, desks_for(declaration),
+        enrolment_for(declaration, parent_modes, desk_exclusions))
 
 
 def render_assignment_manifest(manifest: dict) -> list[str]:
@@ -70,6 +98,15 @@ def render_assignment_manifest(manifest: dict) -> list[str]:
     the claimable count per repository, the ground the
     consumers read."""
     lines = []
+    enrolment = manifest.get("enrolment")
+    if enrolment is not None:
+        appended = enrolment["appended"]
+        lines.append(
+            "enrolment records: "
+            f"{appended['links']} links, {appended['modes']} modes, "
+            f"{appended['opt_ins']} opt-ins, "
+            f"{appended['exclusions']} exclusions appended; "
+            f"{appended['closed']} closed")
     for entry in manifest["entries"]:
         cap = (f"cap {entry['seat_cap']}"
                if entry["seat_cap"] is not None else "no cap stated")
@@ -84,6 +121,19 @@ def render_assignment_manifest(manifest: dict) -> list[str]:
         if entry.get("bound_name"):
             line += f"; the binding stands under {entry['bound_name']}"
         lines.append(line)
+    for held in manifest.get("held_out", []):
+        if held["act"] == "unregistered":
+            lines.append(
+                f"{held['desk']}: desk held out — no parent "
+                f"stated, so it derives nothing and stands "
+                f"no entry")
+        else:
+            lines.append(
+                f"{held['desk']}: desk held out — registered, "
+                f"not enrolled; root worker "
+                f"{held['root_worker_id']} stands, "
+                f"{held['entries_removed']} assignment "
+                f"entries removed")
     for retired in manifest.get("retired", []):
         lines.append(
             f"{retired['desk']}: desk retired — "

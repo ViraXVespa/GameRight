@@ -35,6 +35,8 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "chains", "chain_legs", "chain_joints",
                 "private_marks",
                 "surface_relations",
+                "desk_parents", "desk_parent_modes", "desk_opt_ins",
+                "desk_exclusions", "identity_assets",
             },
         )
 

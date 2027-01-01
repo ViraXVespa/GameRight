@@ -221,6 +221,30 @@ read layer's apply carries the same form (its own
 standing record, its views replaced only where
 their deparsed definitions differ), stated in
 domainread's own record.
+
+The desk-enrolment amendment (GR #3074, on the SQL
+Design desk's verdict) joins in the same forms:
+the enrolment record's manner carried to desks —
+``desk_parents`` (a desk's registration: the desk
+and its parent surface, the standing link the
+latest stated row), ``desk_parent_modes`` (a
+parent's mode, ``opt-in`` or ``automatic``; the
+default is the record's absence, and a parent with
+no row reads as ``opt-in``), ``desk_opt_ins`` and
+``desk_exclusions`` (the counter-control, which
+overrides both modes and lifts by its own record's
+lifecycle) — enrolment itself no row anywhere: the
+read layer derives it from the records, the
+parent's standing enrolment, and the exclusions.
+And ``identity_assets``: one row per fetched asset,
+its subject a registry key under a foreign key,
+its provenance the source and the bytes' digest
+standing as a pair on the row, standing derived as
+the latest per subject and kind — with the owner
+identity standing as its own record in the
+registry keyspace (a surfaces row of the owner
+kind, seeded by the apply), the row the serve's
+owner check reads and the assets' subject names.
 """
 from __future__ import annotations
 from .apply import (

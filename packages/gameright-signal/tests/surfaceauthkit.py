@@ -42,14 +42,17 @@ class FakeGitHub:
 
 
 class MemoryRows:
-    """The surfaces table's four seeded rows, in memory.
+    """The surfaces table's seeded rows, in memory.
 
     The seed carries the instance grain as the migrated
     layer carries it (GR #2766): each standing row's
     type, its display name (its desk's name, as the
     settlement's table carries them), and the device
     rows' recorded login — the fake's owner login,
-    "owner", as the layer's carries the Author's."""
+    "owner", as the layer's carries the Author's. The
+    owner identity stands as its own row (GR #3074),
+    carrying the fake's owner login in the record's
+    own form."""
 
     def __init__(self):
         self.rows = {}
@@ -58,6 +61,9 @@ class MemoryRows:
             self.configure(key, shape, desk, credential,
                            type_id=_TYPE_IDS[key], display_name=desk,
                            login="owner" if credential == "github-device" else None)
+        self.configure("owner", "user", "", "github-device",
+                       type_id=_TYPE_IDS["user"], display_name="Owner",
+                       login="owner")
 
     def _typed(self, row):
         row = dict(row)

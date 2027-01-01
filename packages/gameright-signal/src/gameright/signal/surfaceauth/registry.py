@@ -682,6 +682,27 @@ class SurfaceRegistry:
         where no App stands configured."""
         return load_app(self.app_file)
 
+    def owner_login(self) -> str | None:
+        """The recorded owner identity's login (GR
+        #3074): the owner identity standing as its own
+        record in the registry keyspace — a row of the
+        user kind (user names the species, statement
+        82; the kind word settled on GR #3025), its
+        owner standing the record's own data: the row
+        the keyspace names 'owner', the row the
+        identity assets record's subject names — read
+        for its recorded login alone. No owner record
+        standing (or a record carrying no login)
+        answers None: the identity is a recorded fact,
+        and a check that needs it reads the record,
+        never a configuration file's say-so."""
+        for row in self.rows.all():
+            if row.get("key") == "owner" \
+                    and row.get("type") == "user":
+                login = row.get("login")
+                return str(login) if login else None
+        return None
+
     def owner_attested(self, token: str) -> bool:
         """The token is the owner's, minted by the
         signal App — the attestation the owner gate
@@ -693,7 +714,9 @@ class SurfaceRegistry:
         if app is None:
             return False
         login = self._attested_login(token, now)
-        return bool(login) and login.lower() == str(app["owner"]).lower()
+        owner = self.owner_login()
+        return bool(login) and owner is not None \
+            and login.lower() == owner.lower()
 
     def _attested_login(self, token: str, now: float) -> str | None:
         """The login the token attests, under the App

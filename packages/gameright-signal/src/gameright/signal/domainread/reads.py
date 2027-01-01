@@ -136,6 +136,41 @@ def read_page_state(db) -> dict:
     }
 
 
+def read_identity_assets(db) -> list[dict]:
+    """The identity assets' standing read (GR #3074):
+    the standing asset per subject and kind, from
+    the derivation's own view — the latest row by
+    fetched_at and then by row id, its provenance
+    (the source it was fetched from and the bytes'
+    digest) riding the answer beside the bytes, so
+    a consumer serves what the record gathered and
+    can verify it against the digest before it
+    serves. This is the presentation read the page
+    phase consumes where a surface or persona icon
+    stands; the /state document does not carry the
+    bytes — a document of rows is not a media
+    answer, and the icon's serving is the page
+    phase's route, stated on GR #3074's record."""
+    rows = _dict_rows(
+        db,
+        "SELECT subject_key, kind, media_type, body,"
+        " source, digest, fetched_at"
+        " FROM standing_identity_assets"
+        " ORDER BY subject_key, kind")
+    return [
+        {
+            "subject": row["subject_key"],
+            "kind": row["kind"],
+            "media_type": row["media_type"],
+            "body": bytes(row["body"]),
+            "source": row["source"],
+            "digest": row["digest"],
+            "fetched_at": _wire(row["fetched_at"]),
+        }
+        for row in rows
+    ]
+
+
 def read_wake_entries(db, consumer: str, after_id: int = 0) -> list[dict]:
     """One desk's wake set, read as its own query
     (GR #2928, statement 73): the standing wake
