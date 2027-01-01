@@ -71,7 +71,7 @@ WHERE latest.id IS NULL
 
 #: This module's declaration (GR #2356): the
 #: presence expectation's kind and posture, stated
-#: once here; the composition in conditions_sql
+#: once here; the standing-conditions composition
 #: discovers it.
 BRANCHES = (
     Branch("author-presence-unmet",
