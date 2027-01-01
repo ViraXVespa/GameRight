@@ -94,6 +94,22 @@ class DomainServeLanding:
     deployment's configuration is where the root
     stands, as the consumer's form stated it.
 
+    The cycle's refusals stand as rows (GR #3104):
+    the ear drops every cycle's composed result, so
+    a refusal standing in no row stands in no record
+    — the post-merge leg's refused push stood so
+    until this record stood (GR #3111). Each refusal
+    the cycle composes — the leg's, on the standing
+    it refused on, and the crank's, on its judged
+    fingerprint — is written to ``landing_refusals``
+    at the moment it stands, in its own locked
+    transaction, one row per standing with its
+    ground current. The cycle's acts need no row:
+    a crank's statement stands on the PR's face, a
+    landed assignment on the repo's main, a cure in
+    the layer's landed row — the record carries
+    exactly what no other record carries.
+
     The estate's mapping of the consumer's discipline:
     the cycle's layer acts run on the serve's write
     connection under the write lock, where the
@@ -253,6 +269,45 @@ class DomainServeLanding:
                 result, f"{row['owner']}/{row['name']}",
                 config, assign=assign, ground=ground)
 
+    def _recorded(self, kind, subject, standing, ground):
+        """One refusal's record (GR #3104): the row
+        stands in landing_refusals, written in its own
+        locked transaction — as the lag cure's upsert
+        takes the lock for its own transaction alone —
+        so the ear's discard of the cycle's composed
+        result cannot reach it, and a later failure in
+        the cycle cannot take it down. One row per
+        standing: a standing refusing again refreshes
+        its row's ground and moment where the words
+        moved, and writes no second row. Returns the
+        ground as it stands composed: where the record
+        itself refused, the refusal's words carry that
+        failure named, in the wiring cycle's refusal
+        form — the composed result is then the only
+        record of it, as it is there."""
+        try:
+            with self._write_lock:
+                self._write_db.execute(
+                    "INSERT INTO landing_refusals"
+                    " (kind, subject, standing, ground)"
+                    " VALUES (%s, %s, %s, %s)"
+                    " ON CONFLICT (kind, subject, standing)"
+                    " DO UPDATE SET ground = EXCLUDED.ground,"
+                    " recorded_at = clock_timestamp()"
+                    " WHERE landing_refusals.ground"
+                    " <> EXCLUDED.ground",
+                    (kind, subject, standing, ground))
+                self._write_db.commit()
+        except Exception as exc:
+            try:
+                self._write_db.rollback()
+            except Exception:
+                pass  # a lost connection has nothing to
+                # roll back; the failure is named below
+            return (f"{ground} (the record itself "
+                    f"failed: {exc})")
+        return ground
+
     def _assign_repo(self, result, repo, config, *, assign, ground):
         memory = self._landing_memory()
         checkout_root = config["checkout_root"]
@@ -260,18 +315,22 @@ class DomainServeLanding:
             if repo not in memory["leg_down"]:
                 memory["leg_down"].add(repo)
                 result.assignment_refused.append((
-                    repo,
-                    "the post-merge leg stands down: no "
-                    "checkout root stands in this cycle's "
-                    "configuration — the deployment's "
-                    "configuration is where the root stands"))
+                    repo, self._recorded(
+                        "assignment", repo, "",
+                        "the post-merge leg stands down: no "
+                        "checkout root stands in this cycle's "
+                        "configuration — the deployment's "
+                        "configuration is where the root "
+                        "stands")))
             return
         try:
             base_ref, tip = self._leg_ground(repo, ground)
         except Exception as exc:
             result.assignment_refused.append(
-                (repo, f"the leg's ground could not be "
-                       f"read: {exc}"))
+                (repo, self._recorded(
+                    "assignment", repo, "",
+                    f"the leg's ground could not be "
+                    f"read: {exc}")))
             return
         if memory["leg_ground"].get(repo) == tip:
             return
@@ -283,13 +342,17 @@ class DomainServeLanding:
             # behind it: the refusal is recorded
             # unmarked, as a returned refusal is.
             result.assignment_refused.append(
-                (repo, f"the merge act could not be "
-                       f"run: {exc}"))
+                (repo, self._recorded(
+                    "assignment", repo, tip,
+                    f"the merge act could not be "
+                    f"run: {exc}")))
             return
         form = outcome.get("form", "")
         if form == "refused":
             result.assignment_refused.append(
-                (repo, str(outcome.get("ground", ""))))
+                (repo, self._recorded(
+                    "assignment", repo, tip,
+                    str(outcome.get("ground", "")))))
             return
         memory["leg_ground"][repo] = tip
         if form == "assigned":
@@ -461,7 +524,9 @@ class DomainServeLanding:
             f"{row['owner']}/{row['name']}", int(row["number"]),
             config, execute=execute)
         if not answered:
-            result.refused.append((subject, outcome))
+            result.refused.append((
+                subject, self._recorded(
+                    "crank", subject, fingerprint, outcome)))
             return
         self._landing_memory()["cranked"][int(row["id"])] = fingerprint
         result.cranked.append((subject, outcome))

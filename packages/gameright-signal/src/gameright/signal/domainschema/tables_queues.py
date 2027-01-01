@@ -292,4 +292,41 @@ _TABLES_PART_2 = (
         "constraints": (),
         "twin": False,
     },
+    {
+        # The landing cycle's refusals, as rows
+        # (GR #3104): failures are rows here as they
+        # are at trigger_fires — the estate ear drops
+        # every cycle's composed result, so a refusal
+        # standing in no row stands in no record, and
+        # the post-merge leg's refused push (GR #3111's
+        # specimen) is exactly such a refusal. One row
+        # per standing: the kind (the post-merge leg's
+        # assignment; the crank), the subject (the
+        # repo; the repo's pull request in its
+        # owner/name#number form), the standing the
+        # refusal stands on (the leg's read tip; the
+        # crank's judged fingerprint — empty where no
+        # standing was read), and the ground, without
+        # which no row stands. A standing refusing
+        # again in new words refreshes its row's
+        # ground and moment; it never writes a second
+        # row. A performed act writes no row: a landed
+        # assignment reads as its act on the repo's
+        # main, a crank's statement on the PR's face.
+        # No twin — the rows are a record, not a
+        # standing state.
+        "name": "landing_refusals",
+        "columns": (
+            ("id", _IDENTITY),
+            ("kind", "TEXT NOT NULL"),
+            ("subject", "TEXT NOT NULL"),
+            ("standing", "TEXT NOT NULL DEFAULT ''"),
+            ("ground", "TEXT NOT NULL"),
+            ("recorded_at", "TIMESTAMPTZ NOT NULL DEFAULT now()"),
+        ),
+        "constraints": (
+            "UNIQUE (kind, subject, standing)",
+        ),
+        "twin": False,
+    },
 )
