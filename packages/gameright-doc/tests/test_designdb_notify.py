@@ -98,6 +98,45 @@ class DesignDbNotifyTests(unittest.TestCase):
                     "VALUES (%s, 'scope', 'the body')", (self.piece,))
         self.assertEqual(self._notices(), [{"piece": self.piece}])
 
+    def test_a_statement_write_lands_in_the_design_record(self):
+        # GR #3027: the firing is captured at the
+        # firing, in this schema's own record — the
+        # notice the listener hears stands as a row
+        # with its channel, its payload as fired, and
+        # its moment.
+        with self.conn.transaction():
+            with self.conn.cursor() as cur:
+                statement = self._statement(cur)
+        self.assertEqual(len(self._notices()), 1)
+        with self.conn.cursor() as cur:
+            cur.execute(
+                "SELECT channel, payload, fired_at"
+                " FROM design.notices ORDER BY id")
+            rows = cur.fetchall()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0], "gameright_design")
+        self.assertEqual(
+            json.loads(rows[0][1]),
+            {"piece": self.piece, "statement": statement})
+        self.assertIsNotNone(rows[0][2])
+
+    def test_a_rolled_back_write_lands_nowhere(self):
+        # The row and the notice commit together or
+        # neither does: a statement write rolled back
+        # leaves the record empty and the listener
+        # unheard.
+        try:
+            with self.conn.transaction():
+                with self.conn.cursor() as cur:
+                    self._statement(cur)
+                raise RuntimeError("the specimen's rollback")
+        except RuntimeError:
+            pass
+        self.assertEqual(self._notices(), [])
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM design.notices")
+            self.assertEqual(cur.fetchone()[0], 0)
+
     def test_an_update_fires_nothing(self):
         with self.conn.transaction():
             with self.conn.cursor() as cur:

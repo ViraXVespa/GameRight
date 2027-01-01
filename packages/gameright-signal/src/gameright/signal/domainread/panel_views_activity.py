@@ -227,68 +227,59 @@ LEFT JOIN surface_types types ON types.id = own.type_id""",
         # Views reimagining requirement: users stand
         # on the graph as moving presences in
         # livestream mode, at the surface they are
-        # interacting with). The course's first read
-        # — what presence signal the standing
-        # machinery holds — stands as this view's
-        # shape: the record separates no user's own
-        # hand from their account's traffic (the
-        # house's comments post under the owner's
-        # account, and the surface screen records
-        # state the desks' activity, not the user's
-        # attention), so the one presence fact the
-        # record states is the owner's own acts
-        # entering through the ingress: the newest
-        # principal-comment wake, the place it names
-        # (the repo's desk, where the repo stands
-        # assigned), and its moment. The row states
-        # its source, and the page states the source
-        # and the age on the figure's face: a last
-        # known place, never an invented liveness.
-        # When a presence source that separates the
-        # user's hand stands — the owner login's
-        # reads written as their own record — this
-        # view re-points at it and the page's form
-        # does not change. The user is the record's
-        # own owner: the login the newest principal
-        # act names (its subject opens with it), the
-        # repositories' standing owner as the
-        # fallback — never a name the view invents,
-        # and never one row per repository owner the
-        # table happens to carry: the population
-        # holds rows whose owner field carries a
-        # desk's name, and the first form of this
-        # view (DISTINCT over that column) stated
-        # three users where one stands, caught at
-        # the landing's own verification (GR #3020).
+        # interacting with) — re-pointed by GR #3039
+        # at the presence source that separates the
+        # user's own hand: the interactions record
+        # (``user_interactions``), the landing the SQL
+        # Design desk ruled for a user's interactions,
+        # written by ingress drivers observing the
+        # user's own acts and by nothing else. The
+        # derivation is over that record alone: the
+        # latest act per user, surface, and desk,
+        # carrying the surface, the desk (NULL where
+        # the act stood in none — absence as data),
+        # the act's moment as its source stated it,
+        # and the source the observation came
+        # through. The user the row names is the
+        # subject's recorded identity — its registry
+        # row's login, the subject key itself where
+        # no login stands recorded — never a name the
+        # view invents. The row's ``last_act`` is the
+        # interaction's own identity as its source
+        # stated it: the place the act stands in its
+        # own record, in the form the retired wake
+        # derivation's subject carried. The page's
+        # form does not change: the same columns, the
+        # page stating the source and the age on the
+        # figure's face — a last known place, never
+        # an invented liveness. Presence is derived
+        # from the interactions record alone; no
+        # stored presence row stands, and no other
+        # supply feeds it (GR #3039's verdict,
+        # discharging the db-side gate for GR #3025's
+        # re-point in this form). The GitHub
+        # principal-comment derivation this replaces
+        # could not separate the user's hand from
+        # their account's traffic — the house's
+        # comments post under the owner's account,
+        # the seats' among them — which is the defect
+        # the re-point cures at its source.
         "standing_user_presence",
         """CREATE OR REPLACE VIEW standing_user_presence AS
-WITH act AS (
-    SELECT subject, entered_at
-    FROM wake_entries
-    WHERE kind = 'principal-comment'
-    ORDER BY entered_at DESC, id DESC
-    LIMIT 1
-),
-owner AS (
-    SELECT COALESCE(
-        (SELECT split_part(subject, '/', 1) FROM act),
-        (SELECT owner FROM repositories
-         GROUP BY owner ORDER BY count(*) DESC
-         LIMIT 1)) AS login
-)
-SELECT owner.login AS "user",
-       'github' AS surface,
-       desk.name AS desk,
-       act.subject AS last_act,
-       act.entered_at AS at,
-       'wake' AS source
-FROM owner
-LEFT JOIN act ON TRUE
-LEFT JOIN repositories repo
-  ON repo.owner = owner.login
- AND repo.name = substring(act.subject from
-        '^[^/]+/([^#]+)#')
-LEFT JOIN assignments a ON a.repository_id = repo.id
-LEFT JOIN workers desk ON desk.id = a.root_worker_id""",
+SELECT COALESCE(registry.login, latest.subject) AS "user",
+       latest.surface AS surface,
+       latest.desk AS desk,
+       latest.source_ref AS last_act,
+       latest.acted_at AS at,
+       latest.source AS source
+FROM (
+    SELECT DISTINCT ON (i.subject, i.surface, i.desk)
+           i.subject, i.surface, i.desk,
+           i.source_ref, i.acted_at, i.source
+    FROM user_interactions i
+    ORDER BY i.subject, i.surface, i.desk,
+             i.acted_at DESC, i.id DESC
+) latest
+JOIN surfaces registry ON registry.key = latest.subject""",
     ),
 )

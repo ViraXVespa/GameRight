@@ -38,7 +38,7 @@ class OwnerNotes:
             " home_kind) VALUES (%s, %s, %s, %s, %s) RETURNING id",
             (author, body, home["repo"], home["issue"], home["kind"]))
         note_id = int(cursor.fetchone()[0])
-        db.execute("SELECT pg_notify(%s, %s)", (
+        db.execute("SELECT record_notice(%s, %s)", (
             DOMAIN_CHANNEL,
             domain_payload("owner_notes", note_id, author)))
         db.commit()

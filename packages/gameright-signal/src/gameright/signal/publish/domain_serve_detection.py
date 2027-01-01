@@ -164,7 +164,7 @@ class DomainServeDetection:
         # write side's discipline, carried by the cycle
         # that writes a wake row of its own.
         db.execute(
-            "SELECT pg_notify(%s, %s)",
+            "SELECT record_notice(%s, %s)",
             (domainwake.WAKE_CHANNEL,
              domainwake.wake_payload(wake_id, key)))
         result.fired.append((key, wake_id))

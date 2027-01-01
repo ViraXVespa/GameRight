@@ -265,6 +265,25 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
     nothing of the signal package. The condition names the
     worker and the PR — in its name, its watch, and its
     delivery's summary — and delivers to the worker's desk.
+
+    The watch stands on the verdict's settling (GR
+    #3021's build): the pull-requests panel carries the
+    row's composed verdict as data, and its
+    ``verdict_settled`` standing — the verdict standing
+    settled, green or red — is the field the condition
+    names, its expected standing the boolean itself,
+    composed here in-process as the handler carries it.
+    The form this replaces watched the row's ``state``
+    standing (``merged``): a completion the armed
+    landings perform, standing in for a settling the
+    watch could not name until the verdict stood as a
+    field. The name and the delivery stand as they
+    stood; a re-arm in this form restates a standing
+    merged-watch on the same name as a new condition,
+    by the arming act's own rule. The delivery states
+    the settling, not the color: the woken seat re-reads
+    the verdict for the color and the failing names —
+    the consumption form, a wake and a re-read.
     Returns (armed, name, reason): on a failure the reason
     carries the arming act's own words where it spoke."""
     name = (
@@ -272,8 +291,9 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
         f"{repo.rsplit('/', 1)[-1].lower()}-{number}"
     )
     summary = (
-        f"{worker} — {repo}#{number} stands merged: the PR "
-        "this submission opened has completed."
+        f"{worker} — {repo}#{number} has settled: the PR "
+        "this submission opened stands at a verdict — "
+        "wake and read it."
     )
     try:
         command = ctx.registry.get("signal", "trigger-arm")
@@ -293,8 +313,8 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
         repo=repo,
         number=int(number),
         watch_name=None,
-        field="state",
-        equals="merged",
+        field="verdict_settled",
+        equals=True,
         desk=desk,
         kind="pr.settled",
         summary=summary,
@@ -579,6 +599,6 @@ def pr_submit(ctx) -> tuple[str, dict]:
     ctx.out.line(
         f"registered: {worker}'s interest in {repo}#{number}'s "
         f"settling stands armed as {name} — the layer wakes "
-        f"{desk} when the PR's standing stands merged."
+        f"{desk} when the PR's verdict stands settled."
     )
     return "PASS", fields

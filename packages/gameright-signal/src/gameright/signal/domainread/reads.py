@@ -67,7 +67,41 @@ _PAGE_BINDINGS: tuple[tuple[str, str, str], ...] = (
     ("surface_activity", "standing_surface_activity",
      "surface, instance, route"),
     ("presence", "standing_user_presence", "at DESC"),
+    ("notices", "standing_notices", "fired_at DESC, id DESC"),
 )
+
+
+def _composed_notices(db, layer_rows) -> list:
+    """The notices member, composed whole (GR #3027):
+    the layer's record tail (the binding's rows) and
+    the design schema's own record tail, in one
+    stream — newest first, bounded at the standing
+    window of 200. The design record stands under
+    its own jurisdiction and is read only where it
+    stands: a database the design schema has not
+    stood up composes the layer's stream alone. The
+    composition is the serve's standing read over
+    the two schemas, as the desk's verdict states
+    it; each row carries its source, and the
+    payload rides as fired, never parsed here."""
+    rows = list(layer_rows)
+    stands = _dict_rows(
+        db, "SELECT to_regclass('design.notices')"
+            " IS NOT NULL AS stands")[0]["stands"]
+    if stands:
+        design_rows = _dict_rows(
+            db, "SELECT id, channel, payload, fired_at,"
+                " 'design' AS source FROM design.notices"
+                " ORDER BY fired_at DESC, id DESC"
+                " LIMIT 200")
+        rows.extend(
+            {key: _wire(value) for key, value in row.items()}
+            for row in design_rows)
+        rows.sort(
+            key=lambda row: (row["fired_at"], row["id"]),
+            reverse=True)
+        rows = rows[:200]
+    return rows
 
 
 def read_page_state(db) -> dict:
@@ -93,6 +127,7 @@ def read_page_state(db) -> dict:
             {key: _wire(value) for key, value in row.items()}
             for row in rows
         ]
+    state["notices"] = _composed_notices(db, state["notices"])
     extent = _dict_rows(db, "SELECT * FROM standing_worker_extent")
     state["extents"] = extent[0] if extent else {"workers": 0}
     return {
