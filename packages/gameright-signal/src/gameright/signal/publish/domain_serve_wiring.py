@@ -81,7 +81,7 @@ class DomainServeWiring:
     form — so a cycle resting mid-pass holds no lock
     past the trigger it stands on (GR #2867's grain,
     the estate's per-item form). The ear is the
-    estate's (domain_serve_ear): its own connection,
+    estate's shared ear: its own connection,
     named as the consumer's connections were named
     (consumer-wiring, GR #1692), the stand-up re-read
     at its stand, no cadence under it."""
@@ -291,7 +291,7 @@ class DomainServeWiring:
         """The wiring cycle's standing ear: the
         domain channel, a stand-up cycle before the
         wait, and a cycle on every notice the channel
-        gathers (domain_serve_ear's form). Its
+        gathers (the shared ear's form). Its
         connection stands under the consumer's own
         name — the name the layer's connection census
         has carried for this pass since GR #1692."""
