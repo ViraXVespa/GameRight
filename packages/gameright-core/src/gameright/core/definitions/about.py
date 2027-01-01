@@ -32,11 +32,15 @@ def about(ctx: Context) -> tuple[str, dict]:
     """Describe this command's phase group and list its commands.
 
     Three forms (issue #2722): the default serves the index — the
-    header, each command's name and one-line purpose, and a pointer
-    to the whole form; a command's name serves that command's prose
-    line whole; ``--all`` serves the standing listing byte-identical
+    header, carrying the pointer to the whole form as its second
+    sentence, then each command's name and one-line purpose; a
+    command's name serves that command's prose line whole;
+    ``--all`` serves the standing listing byte-identical
     (every command's full text, and for the status group the worked
-    example it has always carried).
+    example it has always carried). The pointer rides the header
+    (issue #3035): a group whose index stands at the output
+    budget's line cap has no line to spend on a separate pointer,
+    and the header is where a reader looks for it first.
     """
     group = ctx.command.group
     group_help = dict(ctx.registry.groups())[group]
@@ -62,8 +66,8 @@ def about(ctx: Context) -> tuple[str, dict]:
         )
         ctx.out.line(f"  the group's commands: {names}")
         return "FAIL", {"group": group, "command": name}
-    ctx.out.line(f"{group} — {group_help}")
     if show_all:
+        ctx.out.line(f"{group} — {group_help}")
         for cmd in commands:
             ctx.out.line(_prose_line(ctx, cmd))
         if group == "status":
@@ -76,17 +80,19 @@ def about(ctx: Context) -> tuple[str, dict]:
             for line in statuspacket.about_lines():
                 ctx.out.line(line)
         return "INFO", {"group": group}
-    for cmd in commands:
-        ctx.out.line(_index_line(ctx, cmd))
     if group == "status":
         ctx.out.line(
-            "  every command's full text, and the design/status.yaml "
-            f"worked example: gameright {group} about --all"
+            f"{group} — {group_help} Every command's full text, and "
+            f"the design/status.yaml worked example: "
+            f"gameright {group} about --all"
         )
     else:
         ctx.out.line(
-            f"  every command's full text: gameright {group} about --all"
+            f"{group} — {group_help} Every command's full text: "
+            f"gameright {group} about --all"
         )
+    for cmd in commands:
+        ctx.out.line(_index_line(ctx, cmd))
     return "INFO", {"group": group}
 
 
