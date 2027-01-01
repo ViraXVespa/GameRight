@@ -27,13 +27,20 @@ build writes through its own connection. The DSN stands in
 ``GAMERIGHT_DESIGN_DSN``; where it is silent the domain layer's
 ``GAMERIGHT_DOMAIN_DSN`` names the same server and stands in — the
 design schema lives in that database, beside the signal layer's
-tables.
+tables. Where the caller's environment names neither, the route
+finds its standing env where the deployment keeps it (GR #3038):
+the deployment's env file, sought in the deployment's standing
+places — so the route runs bare, without the operator sourcing
+the file by hand in every invocation. An explicitly set variable
+stands exactly as it stands: the discovery fills an absence, it
+never overrides a presence.
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+from pathlib import Path
 
 from . import factsio, schema, sections
 
@@ -42,22 +49,101 @@ class DesignDbError(Exception):
     """A refusal in plain words: the caller prints it as it stands."""
 
 
-def resolve_dsn(env: dict | None = None) -> str:
-    """The design database's DSN from the environment, or a refusal.
+#: The file the signal deployment keeps its standing environment
+#: in: the design route's discovery target (GR #3038).
+_DEPLOYMENT_ENV_FILE = "domain-pg.env"
 
-    ``GAMERIGHT_DESIGN_DSN`` first; the domain layer's DSN as the
-    same-server fallback. No DSN anywhere is a plain-words refusal,
-    never a silent default to some other store.
+#: The two names the discovery reads, in the environment's own
+#: precedence: the design DSN first, the domain layer's as the
+#: same-server stand-in.
+_DSN_NAMES = ("GAMERIGHT_DESIGN_DSN", "GAMERIGHT_DOMAIN_DSN")
+
+
+def _deployment_dirs(env: dict) -> list[Path]:
+    """The deployment's standing places, in the order the discovery
+    seeks its env file: the directory ``GAMERIGHT_SIGNAL_DEPLOYMENT``
+    names (the deployment's own declared place — the idiom the
+    pr-verify route already reads), the guided form's default place
+    in the home directory, and the house's standing coordination
+    place. A directory named twice is sought once."""
+    home = Path(env.get("HOME") or Path.home())
+    dirs: list[Path] = []
+    named = (env.get("GAMERIGHT_SIGNAL_DEPLOYMENT") or "").strip()
+    if named:
+        dirs.append(Path(named).expanduser())
+    dirs.append(home / "signal-deployment")
+    dirs.append(home / "workspace" / "coordination" / "signal-deployment")
+    seen: list[Path] = []
+    for directory in dirs:
+        if directory not in seen:
+            seen.append(directory)
+    return seen
+
+
+def _env_file_dsn(path: Path) -> str | None:
+    """The DSN a deployment env file names, or None: the file's
+    ``GAMERIGHT_DESIGN_DSN`` first, its ``GAMERIGHT_DOMAIN_DSN`` as
+    the same-server stand-in, read from ``NAME=value`` lines (an
+    ``export`` prefix and surrounding quotes tolerated). Only those
+    two names are read; no value read here is printed or logged
+    anywhere. An unreadable or absent file names nothing."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except OSError:
+        return None
+    found: dict[str, str] = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, _, value = line.partition("=")
+        name = name.strip()
+        if name.startswith("export "):
+            name = name[len("export "):].strip()
+        if name not in _DSN_NAMES:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if value:
+            found[name] = value
+    for name in _DSN_NAMES:
+        if found.get(name):
+            return found[name]
+    return None
+
+
+def resolve_dsn(env: dict | None = None) -> str:
+    """The design database's DSN, or a refusal in plain words.
+
+    The environment first: ``GAMERIGHT_DESIGN_DSN``, then the
+    domain layer's DSN as the same-server fallback — an explicitly
+    set variable stands exactly as it stands. Where the environment
+    names neither, the deployment's env file is sought in the
+    deployment's standing places (:func:`_deployment_dirs`), and
+    the first file naming a DSN supplies it. No DSN anywhere is a
+    plain-words refusal naming what was sought, never a silent
+    default to some other store.
     """
     env = os.environ if env is None else env
     dsn = env.get("GAMERIGHT_DESIGN_DSN") or env.get("GAMERIGHT_DOMAIN_DSN")
-    if not dsn:
-        raise DesignDbError(
-            "No design database is named: set GAMERIGHT_DESIGN_DSN "
-            "(or GAMERIGHT_DOMAIN_DSN — the same shared server) to the "
-            "shared PostgreSQL server's DSN. Nothing was written."
-        )
-    return dsn
+    if dsn:
+        return dsn
+    places = _deployment_dirs(env)
+    for directory in places:
+        found = _env_file_dsn(directory / _DEPLOYMENT_ENV_FILE)
+        if found:
+            return found
+    raise DesignDbError(
+        "No design database is named: neither GAMERIGHT_DESIGN_DSN "
+        "nor GAMERIGHT_DOMAIN_DSN stands in the environment, and no "
+        f"deployment env file ({_DEPLOYMENT_ENV_FILE}) naming one "
+        "stands in the deployment's standing places ("
+        + ", ".join(str(directory) for directory in places)
+        + "). Set one of the variables to the shared PostgreSQL "
+        "server's DSN, or stand the deployment's env file in one of "
+        "those places. Nothing was written."
+    )
 
 
 def connect(dsn: str):

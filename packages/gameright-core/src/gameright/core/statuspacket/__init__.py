@@ -148,6 +148,20 @@ run is a **write** — it writes the packet file and moves
 watermarks — except a ``--dry-run`` run, which writes nothing and
 classifies as a read. A report run is a write the same way: it
 generates a packet.
+
+The route carries its own precondition (GR #3038,
+``statuspacket.treecheck``): run in the no-install form, the
+packet's code is the coupled checkout's, and a stale or dirty
+tree would silently freeze the packet — its watermarks advancing
+over a frozen world reported as current. The handler therefore
+checks the checkout holding the running code before the build's
+first read: the tree must stand at its recorded ``origin/main``,
+clean, or the run refuses in plain words naming which, writing
+nothing and moving no watermark. The gate stands in the handler,
+not in :func:`build_packet` — the build's other callers stand in
+trees whose ordinary state is a branch, and the standing flow
+runs this command first. A packaged install has no coupled tree;
+the tool section's version-and-lag is that form's provenance.
 """
 from __future__ import annotations
 from ..found import (
