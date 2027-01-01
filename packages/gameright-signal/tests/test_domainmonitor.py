@@ -273,10 +273,35 @@ class DomainMonitorPostgresTests(unittest.TestCase):
         return event
 
     def _desk_row(self):
-        return self.db.execute(
+        desk = self.db.execute(
             "INSERT INTO workers (name, kind)"
             " VALUES ('GameRight', 'desk') RETURNING id"
         ).fetchone()[0]
+        # The desk stands enrolled in the record's own
+        # form (GR #3074): registered under muse, muse
+        # enrolled, its mode automatic — the derivation
+        # the Monitor's join matches against reads the
+        # records, and a bare workers row enrols nothing.
+        self.db.execute(
+            "INSERT INTO surface_enrolments"
+            " (surface, standing, at, source, source_key)"
+            " VALUES ('muse', 'enrolled', now(), 'registry',"
+            " 'registry:muse:enrolled:monitor-test')"
+            " ON CONFLICT (source_key) DO NOTHING")
+        self.db.execute(
+            "INSERT INTO desk_parents"
+            " (desk_name, parent_surface, standing, source,"
+            " source_key)"
+            " VALUES ('GameRight', 'muse', 'stated', 'declaration',"
+            " 'declaration:link:GameRight')"
+            " ON CONFLICT (source_key) DO NOTHING")
+        self.db.execute(
+            "INSERT INTO desk_parent_modes"
+            " (parent_surface, mode, source, source_key)"
+            " VALUES ('muse', 'automatic', 'declaration',"
+            " 'declaration:mode:muse')"
+            " ON CONFLICT (source_key) DO NOTHING")
+        return desk
 
     def test_a_landing_parents_its_row_under_the_stated_desk(self):
         # GR #2825: a movement landing through the sink

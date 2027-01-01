@@ -4,6 +4,120 @@ from .notify import STALE_AGE_SECONDS
 
 _PANEL_VIEW_PART_0 = (
     (
+        # The desk enrolment derivation (GR #3074):
+        # the standing reads of the enrolment records
+        # — each record's latest row per key, by its
+        # stated moment and then its row id — and the
+        # enrolled set derived from them. Registration
+        # and enrolment stand apart in these views as
+        # they do in the records: standing_desk_parents
+        # is the registration's standing read (a desk
+        # whose latest link row stands withdrawn
+        # stands in no row here); standing_parent_modes
+        # carries only the modes that stand stated —
+        # a parent with no row reads as opt-in at the
+        # derivation, the default carried by absence,
+        # never by a row; the opt-in and exclusion
+        # reads carry the desks whose latest row
+        # stands in each. standing_enrolled_desks is
+        # the derivation itself: a desk stands enrolled
+        # when its link stands, its parent stands
+        # enrolled on the enrolment record (its latest
+        # moment an enrolment or a renewal, its
+        # registry row unrevoked — the standing
+        # enrolments view's own terms, read off the
+        # record it reads), no exclusion stands
+        # against it, and either its parent's mode is
+        # automatic or the desk stands opted in. The
+        # parenting derivations match against this
+        # derived set and no other.
+        "standing_desk_parents",
+        """CREATE OR REPLACE VIEW standing_desk_parents AS
+SELECT desk_name, parent_surface, stated_at
+FROM (SELECT DISTINCT ON (desk_name)
+             desk_name, parent_surface, standing, stated_at
+      FROM desk_parents
+      ORDER BY desk_name, stated_at DESC, id DESC) latest
+WHERE standing = 'stated'""",
+    ),
+    (
+        "standing_parent_modes",
+        """CREATE OR REPLACE VIEW standing_parent_modes AS
+SELECT parent_surface, mode, stated_at
+FROM (SELECT DISTINCT ON (parent_surface)
+             parent_surface, mode, stated_at
+      FROM desk_parent_modes
+      ORDER BY parent_surface, stated_at DESC, id DESC) latest""",
+    ),
+    (
+        "standing_desk_opt_ins",
+        """CREATE OR REPLACE VIEW standing_desk_opt_ins AS
+SELECT desk_name, stated_at
+FROM (SELECT DISTINCT ON (desk_name)
+             desk_name, standing, stated_at
+      FROM desk_opt_ins
+      ORDER BY desk_name, stated_at DESC, id DESC) latest
+WHERE standing = 'opted-in'""",
+    ),
+    (
+        "standing_desk_exclusions",
+        """CREATE OR REPLACE VIEW standing_desk_exclusions AS
+SELECT desk_name, reason, stated_at
+FROM (SELECT DISTINCT ON (desk_name)
+             desk_name, standing, reason, stated_at
+      FROM desk_exclusions
+      ORDER BY desk_name, stated_at DESC, id DESC) latest
+WHERE standing = 'excluded'""",
+    ),
+    (
+        "standing_enrolled_desks",
+        """CREATE OR REPLACE VIEW standing_enrolled_desks AS
+SELECT l.desk_name, l.parent_surface,
+       COALESCE(m.mode, 'opt-in') AS mode,
+       CASE WHEN COALESCE(m.mode, 'opt-in') = 'automatic'
+            THEN 'automatic' ELSE 'opt-in' END AS via
+FROM standing_desk_parents l
+LEFT JOIN standing_parent_modes m
+  ON m.parent_surface = l.parent_surface
+WHERE EXISTS (
+    SELECT 1
+    FROM (SELECT DISTINCT ON (surface) surface, standing
+          FROM surface_enrolments
+          ORDER BY surface, at DESC, id DESC) latest
+    JOIN surfaces parent ON parent.key = latest.surface
+    WHERE latest.surface = l.parent_surface
+      AND parent.revoked_at IS NULL
+      AND latest.standing IN ('enrolled', 'renewed')
+)
+AND NOT EXISTS (
+    SELECT 1 FROM standing_desk_exclusions x
+    WHERE x.desk_name = l.desk_name
+)
+AND (COALESCE(m.mode, 'opt-in') = 'automatic'
+     OR EXISTS (
+         SELECT 1 FROM standing_desk_opt_ins o
+         WHERE o.desk_name = l.desk_name
+     ))""",
+    ),
+    (
+        # The identity assets' standing read (GR
+        # #3074): the latest row per subject and
+        # kind, by fetched_at and then by row id —
+        # the tiebreak stated, so a batch fetch
+        # leaves the standing asset to no planner's
+        # mood. The presentation read serves this
+        # view's rows where a surface or persona
+        # icon stands; the bytes ride the row, as
+        # the record carries them.
+        "standing_identity_assets",
+        """CREATE OR REPLACE VIEW standing_identity_assets AS
+SELECT DISTINCT ON (subject_key, kind)
+       id, subject_key, kind, media_type, body,
+       source, digest, fetched_at
+FROM identity_assets
+ORDER BY subject_key, kind, fetched_at DESC, id DESC""",
+    ),
+    (
         # A worker's movements, and the aged standing
         # read off them (GR #1822): the last movement is
         # the newest trace the worker leaves anywhere in
@@ -188,15 +302,20 @@ JOIN workers w ON w.id = m.worker_id""",
         # quiet's ground stated on the row (GR #1931)
         # and the desk resolution stated whole (GR
         # #2825): a worker's desk is the root of its
-        # parent chain where that root stands as a
-        # desk row — in any of the record's three
-        # forms: by its kind, by its assignment root,
-        # or by standing as a reported worker's stated
-        # parent (the emission's parent statement,
-        # minted by the write path as the wrapper's
-        # word, is a desk statement in the record's
-        # own form); where the chain's
-        # root is no desk, the root's desk resolves
+        # parent chain where that root stands as an
+        # enrolled desk — the derived enrolled set
+        # (GR #3074: standing_enrolled_desks, the
+        # enrolment derivation over the desk-parent
+        # records), which replaced the record's three
+        # standing forms (the root's kind, its
+        # assignment root, a reported worker's stated
+        # parentage) as the desk test: a root the
+        # derivation does not enrol — unregistered,
+        # held out by an exclusion, under an unenrolled
+        # or opt-in parent without the desk's opt-in —
+        # is no desk for this resolution, whatever
+        # rows stand under its name; where the chain's
+        # root is no enrolled desk, the root's desk resolves
         # from the root's own records, in the order
         # the records bind — the root's Jobs' desk
         # (the started event's sub_contact as the
@@ -247,8 +366,8 @@ JOIN workers w ON w.id = m.worker_id""",
         # quiet ground, the one an observation and
         # the other the record.
         # The desk set's form (GR #2929): the desk
-        # test — a worker standing as a desk in any
-        # of the record's three forms, as stated
+        # test — a root standing in the derived
+        # enrolled set, as stated
         # above — stands computed once per query as
         # the desks set, and the resolution's probes
         # join that set; the per-probe form
@@ -298,11 +417,9 @@ roots AS (
 desks AS MATERIALIZED (
     SELECT d.id, d.name
     FROM workers d
-    WHERE d.kind = 'desk'
-       OR EXISTS (SELECT 1 FROM assignments a
-                  WHERE a.root_worker_id = d.id)
-       OR EXISTS (SELECT 1 FROM workers c
-                  WHERE c.parent_id = d.id)
+    WHERE d.parent_id IS NULL
+      AND EXISTS (SELECT 1 FROM standing_enrolled_desks e
+                  WHERE e.desk_name = d.name)
 ),
 root_rows AS (
     SELECT DISTINCT r.root_id, rd.name AS root_name

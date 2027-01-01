@@ -97,6 +97,18 @@ class DomainReadPostgres_part3:
             " VALUES (%s, 'OldDesk')",
             (old_root,),
         )
+        # The silent root stands registered in the
+        # record's own form (GR #3074): a desk the
+        # enrolment records never name derives
+        # nothing, so the specimen's desk stands its
+        # link under the fixture's enrolled parent.
+        db.execute(
+            "INSERT INTO desk_parents"
+            " (desk_name, parent_surface, standing, source,"
+            " source_key)"
+            " VALUES ('OldDesk', 'muse', 'stated', 'declaration',"
+            " 'declaration:link:OldDesk')"
+            " ON CONFLICT (source_key) DO NOTHING")
         # The reconciler's corrections, persisted.
         db.execute(
             "INSERT INTO reconciler_corrections"

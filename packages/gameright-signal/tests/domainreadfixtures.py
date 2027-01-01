@@ -13,6 +13,30 @@ class DomainReadFixtures:
             "INSERT INTO workers (name, kind) VALUES ('GameRight', 'desk')"
             " RETURNING id"
         ).fetchone()[0]
+        # The desk stands enrolled in the record's own
+        # form (GR #3074): registered under muse, muse
+        # enrolled, its mode automatic — the derivation
+        # the read layer's desk set reads, and a bare
+        # workers row enrols nothing.
+        db.execute(
+            "INSERT INTO surface_enrolments"
+            " (surface, standing, at, source, source_key)"
+            " VALUES ('muse', 'enrolled', now(), 'registry',"
+            " 'registry:muse:enrolled:read-test')"
+            " ON CONFLICT (source_key) DO NOTHING")
+        db.execute(
+            "INSERT INTO desk_parents"
+            " (desk_name, parent_surface, standing, source,"
+            " source_key)"
+            " VALUES ('GameRight', 'muse', 'stated', 'declaration',"
+            " 'declaration:link:GameRight')"
+            " ON CONFLICT (source_key) DO NOTHING")
+        db.execute(
+            "INSERT INTO desk_parent_modes"
+            " (parent_surface, mode, source, source_key)"
+            " VALUES ('muse', 'automatic', 'declaration',"
+            " 'declaration:mode:muse')"
+            " ON CONFLICT (source_key) DO NOTHING")
         self.seat = db.execute(
             "INSERT INTO workers (name, kind, parent_id)"
             " VALUES ('gr-1767-read-seat', 'seat', %s) RETURNING id",

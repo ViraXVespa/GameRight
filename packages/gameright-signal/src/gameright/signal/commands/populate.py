@@ -146,6 +146,14 @@ def populate_cmd(ctx) -> tuple[str, dict]:
         # retires in the act — whatever repositories this
         # run names; the repository-derived form stands
         # as the bootstrap where no declaration stands.
+        #
+        # The enrolment derivation (GR #3074): the
+        # declaration also states each desk's parent,
+        # the parents' modes, and the exclusions, and
+        # the leg stands the assignment record on the
+        # derived enrolled set — registration carried
+        # into the enrolment records, enrolment itself
+        # derived in the read layer, never listed.
         from ..domainassign.record import AssignmentRecordError
         from ..domaininit import (
             carry_assignment_record, carry_desk_declaration,
@@ -159,7 +167,9 @@ def populate_cmd(ctx) -> tuple[str, dict]:
         try:
             if config.get("desks") is not None:
                 record_manifest = carry_desk_declaration(
-                    db, config["desks"])
+                    db, config["desks"],
+                    parent_modes=config.get("parent_modes"),
+                    desk_exclusions=config.get("desk_exclusions"))
             else:
                 record_manifest = carry_assignment_record(
                     db, record_repos, caps)
