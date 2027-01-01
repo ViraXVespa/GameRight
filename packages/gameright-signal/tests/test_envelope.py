@@ -140,18 +140,31 @@ class EnvelopeTests(unittest.TestCase):
     def test_a_stated_assignment_round_trips_verbatim(self):
         # The declared assignment (GR #3026): the step-set
         # in its canonical order, and the routing's name
-        # beside it, ride the event whole.
-        event = sample(assignment_steps="UIP",
+        # beside it, ride the event whole. The routing's
+        # label stands as it stands (GR #3057) — the
+        # notation does not rename labels — while the set
+        # it names spells in the ten-letter order.
+        event = sample(assignment_steps="UPI",
                        assignment_routing="gather-uip-document")
-        assert event.assignment_steps == "UIP"
+        assert event.assignment_steps == "UPI"
         assert event.assignment_routing == "gather-uip-document"
         assert Event.from_dict(event.to_dict()) == event
 
     def test_every_canonical_step_set_stands(self):
-        for steps in ("A", "C", "G", "U", "I", "P", "D",
-                      "GUIPD", "ACGUIPD", "AD", "CP"):
+        for steps in ("D", "U", "C", "T", "A", "P", "E", "R",
+                      "I", "G", "DUPIG", "DUCTAPERIG", "DA", "CP"):
             assert sample(assignment_steps=steps).assignment_steps \
                 == steps
+
+    def test_the_seven_letter_spellings_are_refused(self):
+        # The restated grammar (GR #3057): the old
+        # canonical order's spellings of a standing set
+        # are another order under the ten letters, and
+        # the grammar refuses them rather than carrying
+        # two spellings of one set.
+        for steps in ("GUIPD", "ACGUIPD", "UIP"):
+            with self.assertRaises(ValueError):
+                sample(assignment_steps=steps)
 
     def test_an_assignment_out_of_order_is_refused(self):
         # The canonical order is the notation's one
