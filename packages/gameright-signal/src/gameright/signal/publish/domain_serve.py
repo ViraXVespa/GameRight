@@ -6,6 +6,10 @@ from .domain_serve_health import DomainServeHealth
 from .domain_serve_sampler import DomainServeSampler
 from .domain_serve_owner import DomainServeOwner
 from .domain_serve_enrolments import DomainServeEnrolments
+from .domain_serve_landing import DomainServeLanding
+from .domain_serve_revival import DomainServeRevival
+from .domain_serve_ownernotes import DomainServeOwnerNotes
+from .domain_serve_conditionroute import DomainServeConditionRoute
 
 
 #: The read bound's statement (GR #1642), set on a
@@ -16,7 +20,9 @@ _READ_BOUND = "SET statement_timeout = '30s'"
 
 class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
                   DomainServeSampler, DomainServeOwner,
-                  DomainServeEnrolments):
+                  DomainServeEnrolments, DomainServeLanding,
+                  DomainServeRevival, DomainServeOwnerNotes,
+                  DomainServeConditionRoute):
     """The serve's standing on the settled domain layer
     (GR #1769 — the cutover build of the GR #1763 series).
 
@@ -100,6 +106,18 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
         self._refresher_thread: threading.Thread | None = None
         self._sampler_thread: threading.Thread | None = None
         self._enrolment_thread: threading.Thread | None = None
+        self._landing_thread: threading.Thread | None = None
+        self._revival_thread: threading.Thread | None = None
+        self._ownernotes_thread: threading.Thread | None = None
+        self._condition_route_thread: threading.Thread | None = None
+        # The estate's directory (GR #3040, leg 7): the
+        # deployment directory this serve stands in,
+        # named by serve_domain at the serve's start —
+        # the landing cycle's configuration reads it.
+        # A serve constructed without one carries none,
+        # and the cycle's configuration stands in its
+        # unconfigured form.
+        self._estate_dir = None
 
     def _connect(self, *, bound: bool = True):
         """One short-lived connection off the serve's

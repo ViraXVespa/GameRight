@@ -20,8 +20,11 @@ Behind the gate stands the intake write: a design
 note the owner drops from the page lands as one
 ``owner_notes`` row in her layer, its home derived
 from the note's own marks at the write, and the
-homing consumer (``domainconsume.ownernotes``) lands
-it in her repo. No agent pass stands in the path.
+homing cycle (``publish.domain_serve_ownernotes``,
+the serve-estate cycle GR #3040's leg 7 seated
+beside the database in the deleted consumer's
+place) lands it in her repo. No agent pass stands
+in the path.
 """
 from __future__ import annotations
 

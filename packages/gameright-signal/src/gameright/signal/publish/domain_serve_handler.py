@@ -7,6 +7,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .. import privacy
 from ..githubadapter import AdapterConfig
@@ -119,6 +120,21 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
     # stood-down pass standing in the serve's estate,
     # in the form the SQL Design desk ruled.
     domain.start_enrolment_cycle(stop)
+    # The estate cycles (GR #3040, leg 7): the four
+    # cycles the landed consumers carried — landing,
+    # revival, owner notes, condition route — seated
+    # beside the database in the enrolment cycle's
+    # form, on the Author's ruling that the consumer
+    # classes be deleted and the cycles implemented
+    # without them in the way. The estate's directory
+    # is named first: the deployment directory this
+    # serve stands in, where the landing cycle's
+    # configuration stands.
+    domain._estate_dir = Path(app_file).parent
+    domain.start_landing_cycle(stop)
+    domain.start_revival_cycle(stop)
+    domain.start_ownernotes_cycle(stop)
+    domain.start_condition_route_cycle(stop)
     try:
         server.serve_forever()
     finally:
