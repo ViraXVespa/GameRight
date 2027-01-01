@@ -794,12 +794,20 @@ class CourseCompletionReadTests(RoutingWorld):
         # The routing measure stands on the record
         # for both routings over the comparable work,
         # and the comparison read renders it.
+        blank = {
+            "token_rows": 1, "cached_input_tokens": None,
+            "cached_input_rows": 0, "input_tokens": None,
+            "input_rows": 0, "output_tokens": None,
+            "output_rows": 0, "reasoning_tokens": None,
+            "reasoning_rows": 0, "unit": None,
+        }
         self.assertEqual(
             domainpool.read_routing_measures(self.db, REPO),
             [{"routing": "gather-uip-document", "jobs": 1,
-              "token_cost": 900, "cost_per_job": 900.0},
+              "token_cost": 900, "cost_per_job": 900.0, **blank},
              {"routing": "whole-course", "jobs": 1,
-              "token_cost": 1500, "cost_per_job": 1500.0}])
+              "token_cost": 1500, "cost_per_job": 1500.0,
+              **blank}])
         self.assertEqual(cut_files(Path(got_a["path"])),
                          DOCUMENT_SET)
         self.assertEqual(cut_files(Path(got_b["path"])),
