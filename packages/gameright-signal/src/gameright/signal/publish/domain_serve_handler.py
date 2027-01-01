@@ -112,6 +112,13 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
     # read at each tick.
     domain.start_sampler(
         stop, viewers=lambda: handler._serve.viewers.count(time.time()))
+    # The enrolment derivation cycle (GR #3040, leg 6):
+    # the registry's enrolment record derived beside
+    # the database, woken by the registry's own notices
+    # on the read layer's channel — the Monitor cycle's
+    # stood-down pass standing in the serve's estate,
+    # in the form the SQL Design desk ruled.
+    domain.start_enrolment_cycle(stop)
     try:
         server.serve_forever()
     finally:

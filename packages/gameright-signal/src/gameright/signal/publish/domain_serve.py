@@ -5,6 +5,7 @@ from .domain_serve_reads import DomainServeReads
 from .domain_serve_health import DomainServeHealth
 from .domain_serve_sampler import DomainServeSampler
 from .domain_serve_owner import DomainServeOwner
+from .domain_serve_enrolments import DomainServeEnrolments
 
 
 #: The read bound's statement (GR #1642), set on a
@@ -14,7 +15,8 @@ _READ_BOUND = "SET statement_timeout = '30s'"
 
 
 class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
-                  DomainServeSampler, DomainServeOwner):
+                  DomainServeSampler, DomainServeOwner,
+                  DomainServeEnrolments):
     """The serve's standing on the settled domain layer
     (GR #1769 — the cutover build of the GR #1763 series).
 
@@ -97,6 +99,7 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
         self.wake_hub = WakeHub()
         self._refresher_thread: threading.Thread | None = None
         self._sampler_thread: threading.Thread | None = None
+        self._enrolment_thread: threading.Thread | None = None
 
     def _connect(self, *, bound: bool = True):
         """One short-lived connection off the serve's
