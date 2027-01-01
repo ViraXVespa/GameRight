@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+The landing leg's App credential helper stands in a shell-carried form (GR #3111). The helper string the leg's git invocations run under — the estate venv's python running `gameright.core.watchact.appcredential` over the deployment's key — is composed with backslash paths on a Windows host, and git's `!` shell form eats each backslash as an escape: the helper never stood, git fell to a prompt against a terminal the serve's session does not have, and the assignment push died before GitHub's judgment, its ground standing in `landing_refusals` as the estate's recorded refusal. The runner-era form worked because it ran under a POSIX interpreter path; the form never changed, the host did. `AppCredential.git_args` now renders the interpreter and key paths forward-slashed on their string form — the shell carries them whole on both hosts, the interpreter and the key's read accept them on both, and on a POSIX path the rendering is the identity, the standing form unchanged. One composing home cures both consumers, the preparation's fetches and the push, which ride the same `git_args`.
