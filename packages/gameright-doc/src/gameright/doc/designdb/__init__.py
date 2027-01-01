@@ -56,6 +56,14 @@ generated render, and design-note dispatch as a reflex.
   differs, the render leg following in the same act, so the
   rows' file stands as the render of the piece and the table
   (``codemaprows.populate``).
+- ``design-state-area-write`` / ``design-state-area-read``
+  are the editable areas' faces (GR #3069): one current
+  account per area in the State schema, keyed by its code-map
+  row's slug — the write stating the body whole, rewritten in
+  place, its last-write moment stamped by the act, the slug
+  validated at the write against the row standing; the read
+  answering at the asking, one area whole or every standing
+  area (``stateareas``).
 
 The schema, the store, and the file forms stand in their own
 modules beside this one; this module is the handlers the registry
@@ -74,6 +82,7 @@ from . import (
     render,
     routes,
     schema,
+    stateareas,
     statepopulate,
     stateschema,
     store,
@@ -461,6 +470,89 @@ def design_state_populate(ctx) -> tuple[str, dict]:
         "classified": back["distinct"],
         "outside": back["outside"]["ids"],
         "benchmark_rows": sum(c["written"] for c in benches.values()),
+    }
+
+
+def design_state_area_write(ctx) -> tuple[str, dict]:
+    """Write one editable area's current account whole, in
+    the act (GR #3069): the slug validated against the
+    code-map row standing, the body restated in place, the
+    last-write moment stamped by the act."""
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            stateschema.apply(conn)
+            area = stateareas.write_area(
+                conn,
+                getattr(ctx.args, "slug", None),
+                getattr(ctx.args, "body", None),
+            )
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "write-refused"}
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Wrote the editable area under {area['slug']} "
+        f"({area['system']}): its current account stands, "
+        f"as of {area['updated_at'].isoformat()}."
+    )
+    return "PASS", {
+        "slug": area["slug"],
+        "codemap_row": area["codemap_row"],
+        "updated_at": area["updated_at"].isoformat(),
+    }
+
+
+def design_state_area_read(ctx) -> tuple[str, dict]:
+    """Read the editable areas at the asking (GR #3069):
+    one area whole under its slug, or every standing area
+    in slug order. An area no worker has written yet, and
+    the home standing empty, are answered in plain words."""
+    slug = getattr(ctx.args, "slug", None)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            stateschema.apply(conn)
+            if slug:
+                area = stateareas.read_area(conn, slug)
+                areas = [area] if area is not None else []
+            else:
+                area = None
+                areas = stateareas.read_areas(conn)
+    finally:
+        conn.close()
+    if slug and area is None:
+        ctx.out.line(
+            f"No editable area stands under {slug}: no "
+            "worker has written that area yet."
+        )
+        return "PASS", {"slug": slug, "stands": False}
+    if not areas:
+        ctx.out.line(
+            "No editable areas stand: the home stands "
+            "empty, and fills from real work."
+        )
+        return "PASS", {"areas": 0}
+    for each in areas:
+        ctx.out.line(
+            f"Area {each['slug']} ({each['system']}), as of "
+            f"{each['updated_at'].isoformat()}:"
+        )
+        ctx.out.line(each["body"])
+    return "PASS", {
+        "areas": len(areas),
+        "slugs": [each["slug"] for each in areas],
     }
 
 

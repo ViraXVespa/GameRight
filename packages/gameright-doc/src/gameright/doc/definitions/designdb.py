@@ -149,6 +149,36 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-state-area-write",
+            group="doc",
+            help="Write one editable area's current account in the State schema (GR #3069): the area keyed by its code-map row's slug — the identity that survives restatement — its body stated whole as text and rewritten in place at each write, the last-write moment stamped by the act as the as-of source. The route validates at the write that the slug names a code-map row standing, refusing in plain words where no row names it or the row stands retired; a subject with no code-map row gets its row created first through the code-map route. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_area_write",
+            args=(
+                Arg("slug", help="The area's key: its code-map row's slug (e.g. design-database)."),
+                Arg("body", help="The area's current account, whole, as markdown text."),
+            ),
+            access="write",
+            posture=stand_down(
+                "The editable-area write", "its row write"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
+            name="design-state-area-read",
+            group="doc",
+            help="Read the State schema's editable areas at the asking (GR #3069): with --slug, one area whole — its body, the current code-map row it keys on, and its last-write moment; without, every standing area in slug order. An area no worker has written yet is answered in plain words, as is the home standing empty. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_state_area_read",
+            args=(
+                Arg("slug", help="The area to read: its code-map row's slug. Omit to read every standing area."),
+            ),
+            access="read",
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-codemap-populate",
             group="doc",
             help="The codemap family's population act (GR #3065): the crossing's seed act — derive the code-map's rows from the tree's fragments (design/code-map-rows.md's head and design/code-map-rows.d/'s fragments, through the standing composition, its refusals carrying whole) into the design database's typed codemap tables: one append-only row per system keyed by its slug, the system cell authored whole, its paths as child rows (the tick as authored, its resolved path by the standing parse, the separator following it in the cell), the head piece's text restated from its file as a section on the piece, and the fragment pieces' registrations retired in the same act (a standing change, never a delete). Restating only what differs, so a run over a standing population writes nothing; where the tree's fragments do not stand, the act refuses in plain words — the seed derives from the fragments or not at all. Door and jobs are not populated: they derive at read through the routes family's join. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",

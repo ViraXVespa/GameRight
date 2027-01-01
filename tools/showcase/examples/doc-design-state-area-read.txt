@@ -1,0 +1,3 @@
+Area area-fixture (area fixture — the first area, restated), as of 2027-01-01T21:19:43.644565+00:00:
+The investigation stands open: two candidate causes, one specimen owed.
+RESULT PASS areas=1 slugs=['area-fixture']
