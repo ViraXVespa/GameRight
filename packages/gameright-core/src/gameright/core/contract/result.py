@@ -62,13 +62,19 @@ EXIT_USAGE = 2
 # status probe, the entry standing in compressed
 # form and the stand_downs: word on the requesters
 # line paid from that compression —
+# then by one entry's weight (46 to 47 lines, 15575
+# to 16381 bytes), when status pr-submit (issue
+# #3035) landed the same way, the entry standing in
+# compressed form (the command's own account carries
+# its full text) and the about's default form paying
+# its pointer from its header the same landing —
 # each raise is recorded in
 # the about_lines ledger in statuspacket/about.py, and the pins that copied
 # the numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 46
+DEFAULT_MAX_LINES = 47
 
 
-DEFAULT_MAX_BYTES = 15575
+DEFAULT_MAX_BYTES = 16381
 
 
 # The whole-body commands (issue #2126): a body that IS the

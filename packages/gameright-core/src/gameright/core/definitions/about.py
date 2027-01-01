@@ -40,7 +40,12 @@ def about(ctx: Context) -> tuple[str, dict]:
     example it has always carried). The pointer rides the header
     (issue #3035): a group whose index stands at the output
     budget's line cap has no line to spend on a separate pointer,
-    and the header is where a reader looks for it first.
+    and the header is where a reader looks for it first. The
+    same entry's line in the status whole form is paid the
+    ledger's standing way (see statuspacket's about ledger):
+    the entry stands in compressed form, and the remainder
+    comes from the contract's budget itself, the pins that
+    copied the budget's numbers moving with it.
     """
     group = ctx.command.group
     group_help = dict(ctx.registry.groups())[group]
