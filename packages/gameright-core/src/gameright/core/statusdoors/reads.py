@@ -269,6 +269,58 @@ def _designdb_layer():
     return db_routes, db_store, ""
 
 
+def _designdb_codemap_layer():
+    """(codemap module, store module, problem) for the
+    design database's codemap read surface (GR #3065),
+    reached under the same guarded import as the routes
+    layer: the read surface is ``composed_text`` — the
+    rows rendered from the typed tables — never the
+    tables themselves."""
+    try:
+        from gameright.doc.designdb import codemaprows as db_codemap
+        from gameright.doc.designdb import store as db_store
+    except ImportError:
+        return None, None, (
+            "the design database read layer (gameright-doc) "
+            "is not installed"
+        )
+    return db_codemap, db_store, ""
+
+
+def read_codemap_database(repo: str) -> tuple[str | None, str]:
+    """(text, note): one repo's code-map rows composed
+    from the design database's typed codemap tables
+    (GR #3065) — the head piece's text plus the current
+    rows, in the standing composition's form, ready for
+    :func:`gameright.core.statusdoors.maps.parse_codemap`.
+    The read answers only for the repo the standing
+    design database serves; where the codemap family
+    does not stand populated — the crossing not yet run
+    for the instance — it carries no text, (None, \"\"),
+    and the caller's standing transport answers: the
+    interim form, stated here, not a silent second
+    source."""
+    if repo != DESIGN_INSTANCE_REPO:
+        return None, ""
+    db_codemap, db_store, problem = _designdb_codemap_layer()
+    if db_codemap is None:
+        return None, ""
+    try:
+        dsn = db_store.resolve_dsn()
+    except db_store.DesignDbError:
+        return None, ""
+    try:
+        conn = db_store.connect(dsn)
+    except Exception:
+        return None, ""
+    try:
+        return db_codemap.composed_text(conn), ""
+    except Exception:
+        return None, ""
+    finally:
+        conn.close()
+
+
 def read_routes_database(
     repo: str,
 ) -> tuple[dict | None, str]:
@@ -362,18 +414,26 @@ def read_map_database(
     """(map, provenance, note) for one repo's map read
     from the design database (GR #3064): the composed
     routes of :func:`read_routes_database`, with the
-    code-map's rows read through the standing GitHub leg
-    — the rows' own typed crossing is a later step of
-    the course (statement 115), so until it stands the
-    rows ride the transport they ride today, and the
-    provenance names the database as the map's source
-    with the rows' blob sha beside it. (None, None, "")
-    when this transport carries no map for the repo;
-    (None, None, note) when the database form was the
-    repo's to read and did not stand."""
+    code-map's rows composed from the database's typed
+    codemap tables where that family stands populated
+    (GR #3065) — the provenance then names the database
+    as the rows' source whole, and no GitHub read rides
+    the leg. Where the codemap family does not stand
+    populated, the rows ride the standing GitHub leg —
+    the fragments composed through it — and the
+    provenance carries the rows' blob sha beside the
+    database source: the interim form for an instance
+    whose crossing has not run, stated here. (None,
+    None, "") when this transport carries no map for
+    the repo; (None, None, note) when the database form
+    was the repo's to read and did not stand."""
     routes, note = read_routes_database(repo)
     if routes is None:
         return None, None, note
+    codemap_text, _note = read_codemap_database(repo)
+    if codemap_text is not None:
+        rows = parse_codemap(codemap_text)
+        return DoorMap(routes, rows), {"source": "database"}, ""
     codemap_text, codemap_sha, _a = _github_file(
         repo, CODEMAP_ROWS_REPO_PATH
     )
@@ -388,7 +448,6 @@ def read_map_database(
     rows = parse_codemap(codemap_text) if codemap_text is not None else None
     provenance = {"source": "database", "codemap_sha": codemap_sha}
     return DoorMap(routes, rows), provenance, ""
-
 
 def read_map_checkout(checkout: Path) -> tuple[DoorMap | None, dict | None, str]:
     """(map, provenance, note) for one repo's map read

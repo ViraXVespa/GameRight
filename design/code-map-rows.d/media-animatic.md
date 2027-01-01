@@ -1,1 +1,0 @@
-| media animatic — animatic: animatics and panel composition | `packages/gameright-media/src/gameright/media/animatic.py`, `animatic_cues.py`, `animatic_plan.py`, `animatic_render.py`, `composite.py`, `composite_check.py`, `composite_plan.py`, `composite_stage.py` |

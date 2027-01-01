@@ -1,1 +1,0 @@
-| shot images — inspect, review: post-capture PNG work and the record and sweep modes | `packages/gameright-godot-shot/src/gameright/godot_shot/images/`, `packages/gameright-godot-shot/src/gameright/godot_shot/record/` |

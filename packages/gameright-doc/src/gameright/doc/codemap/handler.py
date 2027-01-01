@@ -49,6 +49,7 @@ def code_map(ctx) -> tuple[str, dict]:
             _split_list(getattr(ctx.args, "remove", None)),
             _split_list(getattr(ctx.args, "rename", None)),
             dry_run=bool(getattr(ctx.args, "dry_run", False)),
+            retire=bool(getattr(ctx.args, "retire", False)),
         )
     elif action == "sweep":
         found = build_sweep(root, str(getattr(ctx.args, "system", "") or ""))

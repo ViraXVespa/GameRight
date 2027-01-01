@@ -7,6 +7,7 @@ from gameright.core.found.codemaprows import (
     read_codemap_fragments,
 )
 from .. import docio
+from ..codemap import dbrows
 from ..codemap.paths import _iter_ticks
 from ..codemap import (
     MAP_REL,
@@ -89,7 +90,15 @@ def build_sync(root: Path, *, dry_run: bool = False) -> Found:
         found.fields = {**fields0, "found": 0, "error": "unreadable-code-map"}
         return found
     text = doc.text
-    if codemap_fragments_stand(root):
+    loaded = dbrows.load_rows(root)
+    if loaded is not None:
+        # The database form (GR #3065): where the design
+        # database stands for this tree, the rows the sync
+        # reconciles are its typed rows, rendered; the
+        # derivation against the live tree below is unchanged,
+        # and the sync's write stays the render alone.
+        text = loaded[1]
+    elif codemap_fragments_stand(root):
         # The sync composes the rows it reconciles (GR #2493);
         # its write stays the render alone, as the split's
         # form already stood.

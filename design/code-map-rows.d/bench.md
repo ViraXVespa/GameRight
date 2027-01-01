@@ -1,1 +1,0 @@
-| bench — the perf-bench machinery: a tree's declared subjects run and reduced the same way (the declaration form, the environment contract, sampling and reduction, the baseline schema and comparison, the report form; the frame, web, desktop, hitch, load and bars forms) | `packages/gameright-godot/src/gameright/godot/bench/` |
