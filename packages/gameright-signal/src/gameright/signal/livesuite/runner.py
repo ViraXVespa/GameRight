@@ -192,7 +192,16 @@ def run_suite(db, write_db, connect, *, deployment: str,
         if name in ("claims", "wake") and not run.issue_number:
             number = legmod.open_specimen_issue(run)
             say(f"scenario setup: specimen issue #{number} opened")
-        leg = _LEGS[name](run)
+        try:
+            leg = _LEGS[name](run)
+        except Exception as exc:  # a leg that throws is a
+            # failed leg on its evidence — never a dead run:
+            # the account continues to cleanup and the repro
+            # filing, and the run's own finished emission
+            # still fires (GR #3031's class).
+            leg = legmod.Leg(name, None)
+            leg.say(f"the leg raised: {type(exc).__name__}:"
+                    f" {exc}")
         run.results.append(leg)
         mark = "PASS" if leg.ok else "FAIL"
         say(f"[{mark}] leg {leg.name} ({leg.channel or 'closing'})")
