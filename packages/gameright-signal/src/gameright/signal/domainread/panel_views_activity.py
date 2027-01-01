@@ -249,27 +249,43 @@ LEFT JOIN surface_types types ON types.id = own.type_id""",
         # reads written as their own record — this
         # view re-points at it and the page's form
         # does not change. The user is the record's
-        # own owner: the repositories' owner login,
-        # stated in the layer, never a name the
-        # view invents.
+        # own owner: the login the newest principal
+        # act names (its subject opens with it), the
+        # repositories' standing owner as the
+        # fallback — never a name the view invents,
+        # and never one row per repository owner the
+        # table happens to carry: the population
+        # holds rows whose owner field carries a
+        # desk's name, and the first form of this
+        # view (DISTINCT over that column) stated
+        # three users where one stands, caught at
+        # the landing's own verification (GR #3020).
         "standing_user_presence",
         """CREATE OR REPLACE VIEW standing_user_presence AS
-SELECT owner.owner AS "user",
-       'github' AS surface,
-       desk.name AS desk,
-       act.subject AS last_act,
-       act.entered_at AS at,
-       'wake' AS source
-FROM (SELECT DISTINCT owner FROM repositories) owner
-LEFT JOIN LATERAL (
+WITH act AS (
     SELECT subject, entered_at
     FROM wake_entries
     WHERE kind = 'principal-comment'
     ORDER BY entered_at DESC, id DESC
     LIMIT 1
-) act ON TRUE
+),
+owner AS (
+    SELECT COALESCE(
+        (SELECT split_part(subject, '/', 1) FROM act),
+        (SELECT owner FROM repositories
+         GROUP BY owner ORDER BY count(*) DESC
+         LIMIT 1)) AS login
+)
+SELECT owner.login AS "user",
+       'github' AS surface,
+       desk.name AS desk,
+       act.subject AS last_act,
+       act.entered_at AS at,
+       'wake' AS source
+FROM owner
+LEFT JOIN act ON TRUE
 LEFT JOIN repositories repo
-  ON repo.owner = owner.owner
+  ON repo.owner = owner.login
  AND repo.name = substring(act.subject from
         '^[^/]+/([^#]+)#')
 LEFT JOIN assignments a ON a.repository_id = repo.id
