@@ -103,14 +103,17 @@ def _notify_trigger(table: str) -> str:
 #: prune is the layer's function; its carrier is
 #: the deployment's standing retention course (the
 #: catchup cycle), which calls it on its rounds.
-#: Both jurisdictions prune by the same bound, the
-#: design record where it stands.
+#: Each schema's record prunes by the same bound,
+#: where it stands: the layer's own, the design
+#: record (GR #3027), and the state record
+#: (GR #3072) — a record no course prunes would
+#: grow without bound from its first firing.
 NOTICES_RETENTION = "7 days"
 
 
 def prune_notices(db) -> dict:
     """Delete notice rows past the retention bound,
-    in both jurisdictions' records. Returns the
+    in each jurisdiction's record. Returns the
     counts by record. The caller owns the
     transaction."""
     counts = {}
@@ -127,4 +130,13 @@ def prune_notices(db) -> dict:
             f" < clock_timestamp()"
             f" - interval '{NOTICES_RETENTION}'")
         counts["design"] = cursor.rowcount
+    stands = db.execute(
+        "SELECT to_regclass('state.notices')"
+        " IS NOT NULL").fetchone()[0]
+    if stands:
+        cursor = db.execute(
+            "DELETE FROM state.notices WHERE fired_at"
+            f" < clock_timestamp()"
+            f" - interval '{NOTICES_RETENTION}'")
+        counts["state"] = cursor.rowcount
     return counts

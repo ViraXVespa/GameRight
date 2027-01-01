@@ -6771,6 +6771,17 @@
       "author": "GameRight desk",
       "supersedes_id": null,
       "created_at": "2027-01-01T18:07:36.618699-05:00"
+    },
+    {
+      "id": 157,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The State schema's notice stands landed (GR #3072, Course 4 step 5 — the course's last step; the SQL Design desk's verdict Beautiful — land as proposed, all six questions as proposed): statement 112's end form. The state schema keeps its own notices record in the design record's exact form (GR #3027's discipline: capture at the firing, in the firing's own transaction, one recording function per schema, each schema its own record): state.notices carries the rows, and state.record_notice writes the row and fires pg_notify in the firing's own transaction, the moment stamped by the write with clock_timestamp(). The one firing stood is the state notice: a row-level trigger on state.editable_areas — AFTER INSERT OR UPDATE, the face being an upsert, so the insert and the in-place restatement are the one act the notice carries — standing on the table and not on any route, firing gameright_state for every writer through the recording function, its payload a key, never the record: the area's slug alone. A state write never fires the design channel — the species travel apart, as statement 112 settles, and the design subscription carries design changes only; the landing's live specimen proves the negative by reading both records. No other State face fires: the working state's faces carry no area key — a course keying would mix a second keying on the channel, and an item's area naming is prose the design refuses to compute on; the populations carry no area key and are machine acts whose standings are derivations read at the asking; and the divergence derivation writes nothing — a derivation is not a write, and a divergence opening on a design write alone already travels gameright_design. No consumer stands on the channel in this form: the notice stands as travel, and scoping wakes off it is Course 5's work (GR #3073) — its area-state candidate stands directly on this notice, and its divergence-wake and course-state candidates name the firings this step deliberately does not build, each to be filed under GR #3073 and verdicted before any build. The record joins the page's composed stream in the page's own course. Retention is seven days, as the design and layer records stand: the layer's prune (prune_notices, carried by the deployment's standing catchup course) names state.notices in its set from this landing, and the channel's name stands stated beside the design channel's in the layer's consumer module. With this landing Course 4 (GR #3067) completes — its five steps landed whole — and Course 5 (GR #3073) unblocks.",
+      "standing": "standing",
+      "source": "GameRight#3072",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T18:47:19.723510-05:00"
     }
   ]
 }
