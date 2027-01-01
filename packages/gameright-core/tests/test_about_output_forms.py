@@ -1,7 +1,8 @@
 """The group ``about`` listings' three forms (issue #2722).
 
-The default serves the index — the header, each command's name and
-one-line purpose, and the pointer to the whole form; a command's
+The default serves the index — the header, carrying the pointer
+to the whole form as its second sentence, then each command's
+name and one-line purpose; a command's
 name serves that command's standing prose line; ``--all`` serves
 the standing listing whole. The planted specimens pin the forms on
 a registry of this file's own; the full-surface specimens read the
@@ -74,12 +75,12 @@ class PlantedFormTests(unittest.TestCase):
         status, lines = _run(self.registry, "signal")
         self.assertEqual(status, "INFO")
         commands = self.registry.commands("signal")
-        self.assertEqual(len(lines), len(commands) + 2)
-        for cmd, line in zip(commands, lines[1:-1]):
+        self.assertEqual(len(lines), len(commands) + 1)
+        for cmd, line in zip(commands, lines[1:]):
             self.assertEqual(
                 line, f"  gameright {cmd.id:<18} {job_line(cmd.help)}"
             )
-        self.assertIn("gameright signal about --all", lines[-1])
+        self.assertIn("gameright signal about --all", lines[0])
         body = "\n".join(lines)
         self.assertNotIn("sentence after sentence", body)
         self.assertLessEqual(len(lines), DEFAULT_MAX_LINES)
@@ -133,8 +134,8 @@ class PlantedStatusTests(unittest.TestCase):
 
     def test_default_pointer_names_the_example(self):
         _status, lines = _run(self.registry, "status")
-        self.assertIn("worked example", lines[-1])
-        self.assertIn("gameright status about --all", lines[-1])
+        self.assertIn("worked example", lines[0])
+        self.assertIn("gameright status about --all", lines[0])
         for line in statuspacket.about_lines():
             self.assertNotIn(line, lines)
 
