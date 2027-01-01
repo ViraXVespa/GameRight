@@ -122,6 +122,40 @@ class DomainHandlerWrites:
                 return
             self._send(202, result)
             return
+        if self.path == "/host-samples":
+            # A remote host's load sample (GR #3040,
+            # leg 5): the sampler on the host carries
+            # only its own machine's facts under the
+            # standing surface credential, and the
+            # serve lands the row in its own
+            # transaction, computing the standing
+            # workers count beside the database at the
+            # landing. A landed sample answers 202; a
+            # duplicate or stale one answers 200 with
+            # the landing form's own statement, having
+            # landed nothing.
+            agent = self._agent()
+            if agent is None:
+                self._send(401, {"error": "a credential verifying the declared surface is required"})
+                return
+            try:
+                data = json.loads(self._body() or b"{}")
+            except ValueError:
+                self._send(400, {"error": "the body must be valid JSON"})
+                return
+            if not isinstance(data, dict):
+                self._send(400, {"error": "the body must be a JSON object"})
+                return
+            try:
+                result = self.__class__._serve.domain.write_host_sample(data)
+            except ValueError as exc:
+                self._send(400, {"error": str(exc)})
+                return
+            except Exception as exc:
+                self._send(503, {"error": f"the host sample write failed: {exc}"})
+                return
+            self._send(202 if result["landed"] else 200, result)
+            return
         if self.path == "/events":
             agent = self._agent()
             if agent is None:
