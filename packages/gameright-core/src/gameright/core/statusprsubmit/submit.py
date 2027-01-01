@@ -253,6 +253,22 @@ def _ensure_entry(ctx, root: Path, cs, branch: str, base_ref: str, args):
     )
 
 
+def _standing_pr_url(repo: str, branch: str) -> str:
+    """The branch's standing open PR's URL, or "" where none
+    stands. A re-submission's form (GR #3076's landing act):
+    the branch was pushed in this act, so a PR already
+    standing on it stands updated by that push — its head is
+    the pushed branch — and the submission takes it as its
+    reference instead of dying at an open gh refuses."""
+    read = _gh_json(
+        "pr", "list", "--repo", repo, "--head", branch,
+        "--state", "open", "--json", "number,url",
+    )
+    if isinstance(read, list) and read and isinstance(read[0], dict):
+        return str(read[0].get("url") or "").strip()
+    return ""
+
+
 def _register_interest(ctx, *, worker: str, desk: str, repo: str,
                        number: str, deployment: str):
     """The registration step (GR #3021's mechanism, the
@@ -265,6 +281,25 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
     nothing of the signal package. The condition names the
     worker and the PR — in its name, its watch, and its
     delivery's summary — and delivers to the worker's desk.
+
+    The watch stands on the verdict's settling (GR
+    #3021's build): the pull-requests panel carries the
+    row's composed verdict as data, and its
+    ``verdict_settled`` standing — the verdict standing
+    settled, green or red — is the field the condition
+    names, its expected standing the boolean itself,
+    composed here in-process as the handler carries it.
+    The form this replaces watched the row's ``state``
+    standing (``merged``): a completion the armed
+    landings perform, standing in for a settling the
+    watch could not name until the verdict stood as a
+    field. The name and the delivery stand as they
+    stood; a re-arm in this form restates a standing
+    merged-watch on the same name as a new condition,
+    by the arming act's own rule. The delivery states
+    the settling, not the color: the woken seat re-reads
+    the verdict for the color and the failing names —
+    the consumption form, a wake and a re-read.
     Returns (armed, name, reason): on a failure the reason
     carries the arming act's own words where it spoke."""
     name = (
@@ -272,8 +307,9 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
         f"{repo.rsplit('/', 1)[-1].lower()}-{number}"
     )
     summary = (
-        f"{worker} — {repo}#{number} stands merged: the PR "
-        "this submission opened has completed."
+        f"{worker} — {repo}#{number} has settled: the PR "
+        "this submission opened stands at a verdict — "
+        "wake and read it."
     )
     try:
         command = ctx.registry.get("signal", "trigger-arm")
@@ -293,8 +329,8 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
         repo=repo,
         number=int(number),
         watch_name=None,
-        field="state",
-        equals="merged",
+        field="verdict_settled",
+        equals=True,
         desk=desk,
         kind="pr.settled",
         summary=summary,
@@ -318,7 +354,9 @@ def pr_submit(ctx) -> tuple[str, dict]:
     submission as one act — the change set derived against
     the base, the changelog entry ensured and checked as a
     step of the act, then the push and the PR open through
-    the standing seams, the PR's reference the result."""
+    the standing seams, the PR's reference the result — a
+    re-submission taking the branch's standing PR as its
+    reference, the push its update."""
     args = ctx.args
     root = _root(ctx)
     _rc, out, _err = _git(root, "branch", "--show-current")
@@ -483,22 +521,30 @@ def pr_submit(ctx) -> tuple[str, dict]:
         if issue is not None:
             parts.append(f"Closes #{issue}")
         body = "\n\n".join(parts) if parts else title
-    opened = _gh(
-        "pr", "create", "--repo", repo, "--head", branch,
-        "--base", base_branch, "--title", title, "--body", body,
-    )
-    if not opened or not opened.strip():
+    url = _standing_pr_url(repo, branch)
+    if url:
         ctx.out.line(
-            "PR submit failed at the open: gh pr create returned "
-            "nothing. The branch stands pushed; run gh pr create "
-            "by hand to read its words, or run the submission again."
+            f"standing: {url} — the branch's PR already stands; "
+            "the push above is its update, and the submission "
+            "registers against it."
         )
-        return "FAIL", {
-            "state": "pr-open-failed",
-            "branch": branch,
-            "repo": repo,
-        }
-    url = opened.strip().splitlines()[-1].strip()
+    else:
+        opened = _gh(
+            "pr", "create", "--repo", repo, "--head", branch,
+            "--base", base_branch, "--title", title, "--body", body,
+        )
+        if not opened or not opened.strip():
+            ctx.out.line(
+                "PR submit failed at the open: gh pr create returned "
+                "nothing. The branch stands pushed; run gh pr create "
+                "by hand to read its words, or run the submission again."
+            )
+            return "FAIL", {
+                "state": "pr-open-failed",
+                "branch": branch,
+                "repo": repo,
+            }
+        url = opened.strip().splitlines()[-1].strip()
     fields: dict = {
         "state": "submitted",
         "pr": url,
@@ -579,6 +625,6 @@ def pr_submit(ctx) -> tuple[str, dict]:
     ctx.out.line(
         f"registered: {worker}'s interest in {repo}#{number}'s "
         f"settling stands armed as {name} — the layer wakes "
-        f"{desk} when the PR's standing stands merged."
+        f"{desk} when the PR's verdict stands settled."
     )
     return "PASS", fields

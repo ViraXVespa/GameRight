@@ -11,6 +11,7 @@ from .domain_serve_revival import DomainServeRevival
 from .domain_serve_ownernotes import DomainServeOwnerNotes
 from .domain_serve_conditionroute import DomainServeConditionRoute
 from .domain_serve_detection import DomainServeDetection
+from .domain_serve_wiring import DomainServeWiring
 
 
 #: The read bound's statement (GR #1642), set on a
@@ -23,7 +24,8 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
                   DomainServeSampler, DomainServeOwner,
                   DomainServeEnrolments, DomainServeLanding,
                   DomainServeRevival, DomainServeOwnerNotes,
-                  DomainServeConditionRoute, DomainServeDetection):
+                  DomainServeConditionRoute, DomainServeDetection,
+                  DomainServeWiring):
     """The serve's standing on the settled domain layer
     (GR #1769 — the cutover build of the GR #1763 series).
 
@@ -112,6 +114,7 @@ class DomainServe(DomainServeWrites, DomainServeReads, DomainServeHealth,
         self._ownernotes_thread: threading.Thread | None = None
         self._condition_route_thread: threading.Thread | None = None
         self._detection_thread: threading.Thread | None = None
+        self._wiring_thread: threading.Thread | None = None
         # The estate's directory (GR #3040, leg 7): the
         # deployment directory this serve stands in,
         # named by serve_domain at the serve's start —

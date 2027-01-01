@@ -169,6 +169,27 @@ class SignalingDemoSceneTests(SignalingPageFixture):
         self.assertIn("w.assignment_steps + (w.assignment_routing",
                       page)
 
+    def test_every_notify_stands_readable_in_the_triggers_panel(self):
+        # The Author's commission (GR #3027, 2026-12-31):
+        # "every single NOTIFY on the db has to be
+        # readable on the signal page." The page's side
+        # of the form: the served document's notices
+        # member is read through its one accessor, and
+        # the Triggers panel carries the readout beside
+        # the producers — each notice's channel, its
+        # payload rendered as the fields it names
+        # (never a raw JSON dump), and its moment.
+        page = self._page()
+        self.assertIn("function noticeRows()", page)
+        self.assertIn("function noticesSection(now)", page)
+        self.assertIn("function noticePayloadText(payload)",
+                      page)
+        self.assertIn("wrap.appendChild(noticesSection(now));",
+                      page)
+        self.assertIn('"Notices"', page)
+        self.assertIn("n.channel", page)
+        self.assertIn("ago(n.fired_at, now)", page)
+
     def test_the_scene_is_rooted_at_the_author(self):
         # Her correction (GR #3022, 2026-12-31): "both
         # me and everything else is attached to Muse

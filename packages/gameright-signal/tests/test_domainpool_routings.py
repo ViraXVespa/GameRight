@@ -56,32 +56,26 @@ OTHER = "whole-course-course"
 
 ROUTES = """\
 # worktree_roles: the cutting's declared sets, in
-# the specimen corpus's small form.
+# the specimen corpus's small form — the trunk
+# named as trunk, each role's units and files
+# (GR #3058).
 worktree_roles:
+  trunk: [protocol/worker.md, protocol/slice-cycle.md]
   gather:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/slice.md
+    units: [G]
+    files: [protocol/slice.md]
   uip:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
+    units: [U, I, P]
+    files: [protocol/slice.md]
   build:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/slice.md
+    units: [G, U, I, P, D]
+    files: [protocol/slice.md]
   document:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/guip-document.md
-    - protocol/slice.md
+    units: [D]
+    files: [protocol/slice.md]
   audit:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/filing.md
+    units: [A]
+    files: [protocol/filing.md]
 
 # worktree_routings: the routing variable's
 # declared groupings, in the specimen corpus's
@@ -102,32 +96,38 @@ worktree_routings:
 CORPUS_FILES = {
     "protocol/worker.md": "the worker protocol\n",
     "protocol/slice-cycle.md": "the slice cycle\n",
-    "protocol/guip.md": "the GUIP loop\n",
+    "protocol/gather.md": "the Gather unit\n",
+    "protocol/understand.md": "the Understand unit\n",
+    "protocol/implement.md": "the Implement unit\n",
+    "protocol/prove.md": "the Prove unit\n",
+    "protocol/document.md": "the Document unit\n",
+    "protocol/audit.md": "the Audit unit\n",
     "protocol/slice.md": "the slice form\n",
-    "protocol/guip-document.md": "the Document form\n",
     "protocol/filing.md": "the filing family\n",
 }
 
 GATHER_SET = sorted([
-    "protocol/guip.md", "protocol/slice-cycle.md",
+    "protocol/gather.md", "protocol/slice-cycle.md",
     "protocol/slice.md", "protocol/worker.md",
 ])
 UIP_SET = sorted([
-    "protocol/guip.md", "protocol/slice-cycle.md",
-    "protocol/worker.md",
+    "protocol/implement.md", "protocol/prove.md",
+    "protocol/slice-cycle.md", "protocol/slice.md",
+    "protocol/understand.md", "protocol/worker.md",
 ])
 BUILD_SET = sorted([
-    "protocol/guip.md", "protocol/slice-cycle.md",
-    "protocol/slice.md", "protocol/worker.md",
+    "protocol/document.md", "protocol/gather.md",
+    "protocol/implement.md", "protocol/prove.md",
+    "protocol/slice-cycle.md", "protocol/slice.md",
+    "protocol/understand.md", "protocol/worker.md",
 ])
 DOCUMENT_SET = sorted([
-    "protocol/guip-document.md", "protocol/guip.md",
-    "protocol/slice-cycle.md", "protocol/slice.md",
-    "protocol/worker.md",
+    "protocol/document.md", "protocol/slice-cycle.md",
+    "protocol/slice.md", "protocol/worker.md",
 ])
 AUDIT_SET = sorted([
-    "protocol/filing.md", "protocol/slice-cycle.md",
-    "protocol/worker.md",
+    "protocol/audit.md", "protocol/filing.md",
+    "protocol/slice-cycle.md", "protocol/worker.md",
 ])
 
 

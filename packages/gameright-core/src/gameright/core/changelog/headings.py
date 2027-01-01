@@ -62,8 +62,14 @@ _INIT_VERSION_RE = re.compile(r'(__version__\s*=\s*")(\d+\.\d+\.\d+)(")')
 # The root metapackage's exact pins on the toolset distributions
 # ("gameright-core==0.1.0"): part of the unified version line, so the
 # stamper rewrites them with the release version and the lockstep
-# check holds them to it. Matched only in the root pyproject.
-_PIN_RE = re.compile(r'("(gameright(?:-[a-z0-9]+)*)==)(\d+\.\d+\.\d+)(")')
+# check holds them to it. Matched only in the root pyproject. A pin
+# may carry an extras bracket ("gameright-core[postgres]==0.3.9",
+# GR #3076's complete-install form): the bracket stands inside the
+# first group, so the stamper's rewrite keeps it standing and the
+# pin's name reads without it.
+_PIN_RE = re.compile(
+    r'("(gameright(?:-[a-z0-9]+)*)(?:\[[a-z0-9,]+\])?==)(\d+\.\d+\.\d+)(")'
+)
 
 
 def _read_changelog(path: Path) -> str:

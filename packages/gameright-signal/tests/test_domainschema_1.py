@@ -23,7 +23,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "assignments", "resource_queue",
                 "worktree_queue", "desk_queue", "work_records",
                 "routing_measures", "triggers",
-                "trigger_fires", "flag_stops", "samples",
+                "trigger_fires", "notices", "flag_stops", "samples",
                 "host_samples", "serve_access", "surface_enrolments",
                 "sanitized_texts", "deliveries",
                 "reconciler_corrections", "relay_entries",
@@ -31,7 +31,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "surface_observations", "pushes",
                 "schema_standings", "surfaces",
                 "surface_types",
-                "owner_notes",
+                "owner_notes", "user_interactions",
                 "chains", "chain_legs", "chain_joints",
                 "private_marks",
                 "surface_relations",
@@ -68,6 +68,29 @@ class DomainSchemaShapeTests(unittest.TestCase):
             " ADD COLUMN IF NOT EXISTS merged_at",
         ):
             self.assertIn(statement, whole)
+
+    def test_the_assignment_check_states_the_ten_letters(self):
+        # GR #3057: the worker record's check admits
+        # exactly the ten-letter canonical sets — the
+        # pattern the envelope grammar's one statement
+        # composes — in the spec's CREATE form, in the
+        # guarded add, and in the tail fragment that
+        # restates a standing database's check by its
+        # definition; the seven-letter pattern survives
+        # only as that fragment's finder.
+        from gameright.signal.envelope.refusals import (
+            assignment_steps_pattern,
+        )
+
+        whole = "\n".join(domainschema.SCHEMA_STATEMENTS)
+        pattern = assignment_steps_pattern()
+        self.assertEqual(pattern, "^D?U?C?T?A?P?E?R?I?G?$")
+        self.assertIn(f"assignment_steps ~ '{pattern}'", whole)
+        self.assertIn("LIKE '%^A?C?G?U?I?P?D?$%'", whole)
+        self.assertEqual(
+            whole.count("A?C?G?U?I?P?D?"), 1,
+            "the seven-letter pattern stands only as the"
+            " restatement's finder")
 
     def test_no_statement_builds_a_struck_or_questioned_table(self):
         whole = "\n".join(domainschema.SCHEMA_STATEMENTS)

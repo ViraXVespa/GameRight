@@ -2174,6 +2174,18 @@ let currentTriggerRows = null;
 function triggerRows() {
   return currentTriggerRows || TRIGGERS;
 }
+// The notices readout (GR #3027): every NOTIFY fired
+// on the db, recorded at its firing and read back
+// from the record — the served document's notices
+// member, composed at the read from the two
+// jurisdictions' records. One accessor, as the
+// trigger rows': the panel reads the stream through
+// it, so what the readout states is the record's,
+// never a second derivation's.
+let currentNotices = null;
+function noticeRows() {
+  return currentNotices || [];
+}
 function stateEvidence(trig) {
   const webhooks = new Map();
   const src = (trig && trig.webhooks) || {};
@@ -2332,7 +2344,56 @@ function renderTriggers(feed) {
     grid.appendChild(triggerSection(row, ev, now));
   }
   wrap.appendChild(grid);
+  wrap.appendChild(noticesSection(now));
   slot.replaceChildren(wrap);
+}
+// A notice's payload, rendered as the fields it
+// names (GR #3027): the payload is a key, carried
+// whole from the firing — a JSON payload reads as
+// its named fields, a plain payload (the
+// presentation channel's table name) reads as
+// itself. The page parses for display at the read;
+// nothing downstream of the firing computes on it.
+function noticePayloadText(payload) {
+  try {
+    const parsed = JSON.parse(payload);
+    if (parsed && typeof parsed === "object") {
+      return Object.entries(parsed)
+        .map(([k, v]) => k + " " + v).join(" · ");
+    }
+  } catch (e) { /* a plain payload reads as itself */ }
+  return String(payload);
+}
+// The notices readout (GR #3027): the record's
+// newest notices, in the panel beside the producers
+// they complement — each notice's channel, its
+// payload as the fields it names, and its moment.
+// Every NOTIFY on the db stands here or the record
+// is incomplete; the readout states the stream as
+// recorded, newest first, at the standing window.
+function noticesSection(now) {
+  const wrap = el("div", "noticeswrap");
+  wrap.appendChild(el("div", "trigtitle", "Notices"));
+  const rows = noticeRows();
+  if (!rows.length) {
+    wrap.appendChild(el("div", "noticempty",
+      "No notices recorded yet."));
+    return wrap;
+  }
+  const list = el("div", "notices");
+  for (const n of rows) {
+    const row = el("div", "notice");
+    const head = el("div", "nhead");
+    head.appendChild(el("span", "nchan", n.channel));
+    head.appendChild(el("span", "nwhen",
+      ago(n.fired_at, now)));
+    row.appendChild(head);
+    row.appendChild(el("div", "npayload",
+      noticePayloadText(n.payload)));
+    list.appendChild(row);
+  }
+  wrap.appendChild(list);
+  return wrap;
 }
 // The triggers in the graph (GR #1233; the Author's form,
 // 2026-12-18: "Like... More points in the graph."): the
@@ -3177,6 +3238,8 @@ function render(feed) {
   currentEvidence = stateEvidence(feed.state.triggers);
   currentTriggerRows = (feed.state.triggers &&
     feed.state.triggers.rows) || null;
+  currentNotices = Array.isArray(feed.state.notices)
+    ? feed.state.notices : null;
   currentRecord = recordFromState(feed.state.journal,
     feed.state.windowEvents);
   paintLiveness(feed, now);

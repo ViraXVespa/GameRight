@@ -1518,6 +1518,66 @@
       "title": "The workflow doors",
       "stratum": "prose",
       "standing": "standing"
+    },
+    {
+      "path": "protocol/audit.md",
+      "title": "Audit",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/census.md",
+      "title": "Census",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/document.md",
+      "title": "Document",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/estimate.md",
+      "title": "Estimate",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/gather.md",
+      "title": "Gather",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/implement.md",
+      "title": "Implement",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/prove.md",
+      "title": "Prove",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/report.md",
+      "title": "Report",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/triage.md",
+      "title": "Triage",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "protocol/understand.md",
+      "title": "Understand",
+      "stratum": "prose",
+      "standing": "standing"
     }
   ],
   "facts": [
@@ -5099,55 +5159,79 @@
       "piece": "design/routes.yaml",
       "key": "worktree_roles",
       "record": {
-        "gather": [
+        "trunk": [
           "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/slice.md"
+          "protocol/slice-cycle.md"
         ],
-        "uip": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/slice.md"
-        ],
-        "build": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/slice.md"
-        ],
-        "document": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/guip-document.md",
-          "protocol/slice.md"
-        ],
-        "specimen": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/guip-specimen.md",
-          "protocol/slice.md"
-        ],
-        "audit": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/filing.md",
-          "protocol/filing-fields.md",
-          "design/signal-conventions.md"
-        ],
-        "census": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "design/signal-conventions.md"
-        ],
-        "blind": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "design/signal-conventions.md"
-        ]
+        "gather": {
+          "units": [
+            "G"
+          ],
+          "files": [
+            "protocol/slice.md"
+          ]
+        },
+        "uip": {
+          "units": [
+            "U",
+            "I",
+            "P"
+          ],
+          "files": [
+            "protocol/slice.md"
+          ]
+        },
+        "build": {
+          "units": [
+            "G",
+            "U",
+            "I",
+            "P",
+            "D"
+          ],
+          "files": [
+            "protocol/slice.md"
+          ]
+        },
+        "document": {
+          "units": [
+            "D"
+          ],
+          "files": [
+            "protocol/slice.md"
+          ]
+        },
+        "specimen": {
+          "units": [],
+          "files": [
+            "protocol/guip-specimen.md",
+            "protocol/slice.md"
+          ]
+        },
+        "audit": {
+          "units": [
+            "A"
+          ],
+          "files": [
+            "protocol/filing.md",
+            "protocol/filing-fields.md",
+            "design/signal-conventions.md"
+          ]
+        },
+        "census": {
+          "units": [
+            "C"
+          ],
+          "files": [
+            "design/signal-conventions.md"
+          ]
+        },
+        "blind": {
+          "units": [],
+          "files": [
+            "design/signal-conventions.md"
+          ]
+        }
       },
       "ordinal": 14
     },
@@ -6077,6 +6161,347 @@
       "author": "",
       "supersedes_id": null,
       "created_at": "2027-01-01T01:01:39.410152-05:00"
+    },
+    {
+      "id": 108,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "The protocol family is ten units — A Audit, C Census, D Document, E Estimate (the Price protocol), G Gather, I Implement, P Prove, R Report, T Triage, U Understand — each a separate protocol document, swappable and composable. The notation's canonical order is DUCTAPE RIG (D U C T A P E R I G), how the family is referred to. A routing's label is a different thing from the notation: labels stand as they stand — the gather-uip-document routing is labelled GUIPD, and the notation does not rename it. Dispatch and Setup are not protocols: they are machinery obligations on the queue and on enrollment. Review is not a protocol: it is the State/Design divergence derivation. (GR #3033 design, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:03.871608-05:00"
+    },
+    {
+      "id": 109,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Each protocol unit stands in the database as a protocol piece whose sections carry its text, with typed fields beside the text: artefacts in and artefacts out (including its standard successor notes), tier (the lightest worker class that performs it), mechanical share with tooling gaps named, and tool set in the form the unit needs. A unit's language is versioned data, its variants selectable for the honing programme's measures — GR #552's steps-as-data, landed in corpus form. Roles and routings are database declarations composing units; the job's step plan stands as stated data beside its routing; successor notes are left addressed by letter at known locations in the job's record and read at the successor's assembly. A unit's assembled form adjusts by what it is paired with and by what steps already occurred on the same job. Routings are measured only against records naming the routing they ran.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:07.465946-05:00"
+    },
+    {
+      "id": 110,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Prove's form: a job's prove requirements are derived mechanically and early — before any change, so Before evidence is captured while a Before exists, standing in Understand's packet where diagnosis may need it. Prove's own role is verifying the results of the mechanically run After prove steps against those requirements. The demo's selection rule ('the cheapest check that would fail if this outcome were wrong') is displaced as doctrine by the Author's ruling (2027-01-01): a price-first rule is a pitfall trap for underproved results; what a job must prove is derived, not chosen cheaply. Where prove requirements cannot be mechanically derived, the decision has three named forms: expand the GameRight tooling, scratch a one-time proof, or create a project-specific testing suite for the scenario.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:11.083201-05:00"
+    },
+    {
+      "id": 111,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Report carries the family's issue reporting standards: a summary that actually contains a readable summary, and the report's parts structured — reproduction, evidence, unproven remainder, door/job — as fields, not prose habits; the filing tool's per-unit forms enforce the standards by their shape. Triage files nothing: its tooling is a separate flow, reorganization of what stands. Triage weighs by per-repo weights, declared data standing in the routes family's typed declarations beside the doors they weigh, and sorts by a stated rule — reliable and at least somewhat predictable, the rule readable from the board itself.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:22.379683-05:00"
+    },
+    {
+      "id": 112,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Change travel runs in two species. A design change changes the work itself and travels the design route (statement, Document worker fold, the area-keyed design notice), stopping and re-deriving the work under it. A protocol change changes how something works while it is doing that work: its storage is the design schema's (versioned unit texts), but its travel is its own — versioned, noticed on the protocol channel keyed by unit, effective at the next assembly boundary, never mid-phase under a running worker whose cut stands as issued; a change naming immediate adoption (a procedure whose continued use is itself the harm) interrupts and says why on the change. A state change is not a design change either: State's writes fire the state notice keyed by area, and the design subscription carries design changes only.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:26.037897-05:00"
+    },
+    {
+      "id": 113,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "State is how the house gets a view of the state of things — how something currently exists; Design holds the final shape, State the in-flight shape, and in-flight matter lives in State so it does not stack onto the design docs. Provenance is not State's subject: who wrote an account is not part of how something currently exists; a view carries its as-of moment on its face, and that is the whole of the apparatus. State's kinds: derived views, read at the asking where the state of things is computable (benchmarks the type case); manually editable areas, keyed by area, the in-flight population's home — investigations in progress above all — standing unless Issue conduct is standardized to heavily restrict accepted information; working state as rows tied to the course they serve, retiring with it; and the view itself, composed at the asking from the three, its currency judged by the divergence derivation (state against design, divergence stated as data), which is the whole of the currency question — no separate check apparatus, no provenance machinery. Dated records are not crossed into the database at all: past-tense accounts home in the archive, files in the repos under git. The homing check: present-tense to State, final shape to Design, past-tense to git.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:30.050106-05:00"
+    },
+    {
+      "id": 114,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "State's schema home (approved by the Author, 2027-01-01): State's typed tables live in a state schema beside design; its authored documents live as pieces in the design schema with their class stated — one corpus for documents, one schema per system for data. The sharing is storage, not travel.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:33.880587-05:00"
+    },
+    {
+      "id": 115,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Routes completes its crossing in form and consumption: each routes section whose content is data stands as typed tables in the design schema's routes family (doors and jobs, boot declarations, worktree_roles and worktree_routings, gates' file components, the indexes, Triage's per-repo weights); consumers read the database form where a database stands and the production read of the file from GitHub retires; routes.yaml the file is a render, regenerated at landing, drift judged by verify-generated, remaining the install/offline form. The code-map's rows stand as a typed table (system, door, jobs, paths, standing) in the design schema — the row is the area identity the design-change subscription keys on (statement 64), one identity with door/job; the composed table and the published map are renders; fragment files retire as the rows' home; the drift check reverses direction — the database is the authored side, the tree the checked side.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:42.912619-05:00"
+    },
+    {
+      "id": 116,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Gather's local form owes a re-verification in current surroundings: its efficacy was proved in the demo era in different surroundings, and the demo record carries evidence on both sides (gather-pick's six-role local chain worked; a local gather variant was tried in the same weeks and dropped). The Protocol course's acceptance includes the three Gather implementations — mechanical seed, frontier gather, local-model chain — measured against each other afresh on real jobs. No demo verdict is inherited.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:46.472204-05:00"
+    },
+    {
+      "id": 117,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "The GR #3033 design stands approved whole by the Author (2027-01-01). Its build plan stands entered as GR #3053, courses and steps as sub-issues: Course 1 the Document worker fold (GR #3032, with #3054 entering this design's statements); Course 2 Protocol (#3055, steps #3056-#3061, GR #3042's gaps as first population); Course 3 Routes and the code-map (#3062, steps #3063-#3066); Course 4 State (#3067, steps #3068-#3072); Course 5 State-scoped wake triggers (#3073, blocked by Course 4). New work that pops up becomes a new sub-issue or a freebie fixed in place. Every course is verdicted at the SQL Design desk before landing.",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T04:34:49.989775-05:00"
+    },
+    {
+      "id": 118,
+      "piece": "design/signal-livestream-mode.md",
+      "kind": "settlement",
+      "body": "Livestream state gains a database representation (the Author's ruling, 2027-01-01, amending GR #3030): a livestream-periods record in the domain schema — append-only typed rows, one per activation (started_at; ended_at stamped when the mode is set off, NULL while the period stands open; the route that set it), at most one period open at a time (a partial unique index over the open rows, the claims shape). Written only by the Author's activation route; the page never writes it and no control appears anywhere; her rulings that the mode is set by her route alone stand untouched. Recording of direction events stays ungated — the record gates carrying, for both reads: live, the mode stands on only while a period stands open and shows direction at or after the open period's start; replay (GR #3030), the direction supply for a played window is the events whose moments fall inside a recorded period — outside any period, excluded, and the frame states the exclusion as a twinless table states its absence. No replay build lands until this record stands and the replay reads' acceptance carries the specimen: a direction event inside a recorded period replays; one outside any period does not, and the frame states why.",
+      "standing": "standing",
+      "source": "GameRight#3030",
+      "author": "the SQL Design desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:05:25.562563-05:00"
+    },
+    {
+      "id": 119,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "The Document worker stands (GR #3032): a design statement folds into the corpus as one section on its piece, established by the statement, its body carried whole under its provenance head — source, author, verbatim origin where relayed, nothing beyond. The worker wakes on the design channel; each cycle re-reads the unfolded set whole at its stated floor and folds what stands. A cycle that finds the set drained folds nothing.",
+      "standing": "standing",
+      "source": "GameRight#3032",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:31:34.966403-05:00"
+    },
+    {
+      "id": 120,
+      "piece": "design/core-platform-registry-and-mcp.md",
+      "kind": "declaration",
+      "body": "The Author, 2027-01-01: 'One thing that we may not have leveraged properly with the surface monitors is that we can directly track and direct things through the GameRight MCP for work we know needs to happen in the different Ductape Rig steps.'\n\nThe design consequence, stated for the Protocol course (GR #3055) and the driver family: the Surface Monitors supply the observation of surfaces and workers; the GameRight MCP is the control surface over the same work at the granularity of the protocol steps. Work known ahead — a job's stated step sequence across Document, Understand, Census, Triage, Audit, Prove, Estimate, Report, Implement, Gather — is registered, tracked, and directed through the MCP per step: a step's standing is read there, a step's dispatch and steering go there, and a calling agent's configuration adjusts by the step and form it reports through its MCP calls (the standing design GR #3042 scoped). The chat relay and the desk passthrough are not the route for step-work the house already knows needs to happen; the route is the Monitor's observation joined to the MCP's direction, the layer between them.",
+      "standing": "standing",
+      "source": "Author, main chat, 2027-01-01 04:35 CST",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:35:37.921484-05:00"
+    },
+    {
+      "id": 121,
+      "piece": "design/core-platform-registry-and-mcp.md",
+      "kind": "declaration",
+      "body": "The Author, 2027-01-01: 'Expected and required steps should be considerations in the db designs and allows us to have structured and predictable behavior patterns that we can map to visual representations on the signal page.'\n\nThe design consequence, stated for the Protocol course (GR #3055), the State course (GR #3067), and the page: a job's step sequence as stated data (the standing design) carries two distinct standings per step — EXPECTED (the sequence states the step will occur) and REQUIRED (the job is not complete, and its standing is defective, without it). Expected and required are data in the db designs, not conventions in briefs: the Protocol design states them per routing and per job form; State, as the view of how things currently exist, derives the comparison — the actual step record against the expected/required pattern — and the signal page maps that comparison to its visual representations, so conformance and deviation read at a glance in the page's standing forms. This sharpens statement 120 on this piece: the MCP tracks and directs per step, and expected/required is what the tracking is measured against.",
+      "standing": "standing",
+      "source": "Author, main chat, 2027-01-01 04:36 CST",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:36:40.367748-05:00"
+    },
+    {
+      "id": 122,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "The doc systems' common shape: all four systems — design, protocol, state, and the routes and code-map that address them — cross into the one PostgreSQL database, each in the form its content dictates. The database authors; the files render, in that one direction; no generation is co-maintained with its source. Documents live as pieces in the design schema — one corpus of pieces, statements, and sections, the doc classes (design, protocol, state) a property of the piece; content that is data, not documents, lives as typed tables in the owning system's schema. Writes go through the standing routes; every write fires its notice; reads are at the asking, never a stored composed copy. Each crossing replaces its file form in the same course that lands it. (GR #3033 design §1, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:38:49.717955-05:00"
+    },
+    {
+      "id": 123,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Audit's unit form: a read-only investigation of a named subject against a standard, dispatched with a door/job as its scope, outside the build pool; its output is findings — defects and nonconformities, named — and its clear findings are acted on without asking. Pairing: an Audit heads a course when the terrain is unverified; its findings enter as filings in the filing step's form. History: an Audit over terrain a Census has enumerated takes the population as given and investigates against it. Share and tier: evidence collection is mechanical — machinery and local model; the findings' weighing is frontier work. Residue: what counts as a nonconformity, and whether a finding is clear or questionable. Its nearest demo ancestor is Survey, a session kind there, a unit here. (GR #3033 design §2.3, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:38:54.130427-05:00"
+    },
+    {
+      "id": 124,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Census's unit form: the complete enumeration of a bounded population, classified; its output is the population accounted for, written to its course file first, bounded parts on the card. Pairing: a Census is the enumeration leg inside Audits, Estimates, and Triage; standing alone it opens programmes. History: a Census on a job a prior Census has covered enumerates the delta against the standing population, not the world afresh. Share and tier: almost wholly mechanical — a census by standing read takes seconds; machinery tier, local model for classification of prose-shaped populations. Residue: the population's boundary, where a classification is genuinely ambiguous. The demo carried this work as tooling (route digests, code-map checks) with no role over it; the unit is the naming of it. (GR #3033 design §2.3, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:38:58.225308-05:00"
+    },
+    {
+      "id": 125,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Document's unit form: the fold — an append (a statement, a landing, a correction) is folded into the documents it belongs in, whole documents rewritten where they change, provenance carried; and, standing alone, the consolidation of design changes into the corpus. Pairing: Document closes courses (GUIPD, gather-uip-document) and stands alone on the declaration lane. History: seated on a job whose prior letters produced design changes, Document takes the consolidation form — the fold gathers the job's whole change-set, not one statement at a time. Share and tier: the fold's mechanics — locating affected documents by area, applying a settled statement's text — are machinery and local-model work; the worker wakes on the design notice, never a timer. Residue: whether a fold's wording carries the statement's intent whole, judged at the fold's statement. It descends from the demo cycle's Finish duty — update affected docs, code-map rows and any changed tunable documentation — performed there by the same worker as its closing act. (GR #3033 design §2.3, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:39:02.182290-05:00"
+    },
+    {
+      "id": 126,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Estimate's unit form (the Price protocol): the pricing of work — a build, a course, a population — stated as cost and shape before the work is charged: what it takes, what it touches, what it risks. Its standing limit is the Author's: an ask is a commission, not a pricing request; Estimate serves audits, censuses, and programme planning, never a gate on her asks. Pairing: Estimate follows Census (price the enumerated population) and Audit (price the findings' cures), and precedes Triage — a board is staged with prices in hand. History: an Estimate on a job with measures standing prices from the recorded costs of its prior routings, not from first principles each time. Share and tier: the counting is mechanical — populations, diffs, token records from the logs, never reported by the seat; the local model assembles the price's shape. Residue: the risk statement, and the call that a price is not worth paying. (GR #3033 design §2.3, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:39:06.123690-05:00"
+    },
+    {
+      "id": 127,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Gather's unit form: the preparation of the session's two files — session-context.md and session-plan.md — scoped to the door/job, noise stripped, pure signal standing ready before the heavy work. Its output weighs nothing, recommends nothing, concludes nothing; its categorized uncertainties are its standing note to Understand. Pairing: Gather heads every working course; inside a routing it is the first worker's whole assignment; its two files are Understand's starting point, by artefact. History: seated on a job that already holds session files, Gather refreshes them against what has changed rather than preparing fresh ones over the top. Share and tier: the assembly is mechanical denoising from the record — door/job context, design corpus, code-map, the card — through the slice machinery, in the three generations whose shape the design keeps: the mechanical seed, the floor every form falls back to; a gather session refining the seed's index; and the standing form, a local-model chain of small role texts (scout/mark/follow/gap/trim/review) that fails closed to the seed. The machinery checks the gather's output before the packet stands. The scout's rule: choose a script only when the task requires that script's source to change. Residue: the scoping calls — what is signal for this task. (GR #3033 design §2.3, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:39:10.701543-05:00"
+    },
+    {
+      "id": 128,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Understand's unit form: to make certain that everything an agent needs to know to complete the work is known — that is the role, before anything else (the Author's formulation, 2027-01-01). Its form: one gather; a refined packet; the Approach written as a hypothesis and checked against the code — if the Approach disagrees with the code, trust the code; Outcome is one measurable line; Open questions lists only what is still unanswered; and, for a bug or performance miss, the reproduction distinguished from evidence of its cause before any fix is attempted. The approach stands Proved in statement before Implement begins. Pairing: Understand is never merged into Gather; UIP is the core work segment, the other units its standalones and neighbours. History: Understand reads the successor notes addressed to it — Gather's categorized uncertainties first among them — as part of its starting packet; an Understand after a Report weighs the defect's record as it stands, not as retold. The job's mechanically derived prove requirements, and the Before evidence captured under them, stand in its packet where diagnosis may need them (Prove's early half). Share and tier: retrieval over the packet is mechanical; the weighing is the frontier agent's own work — the unit the tiers exist to protect. Residue: the judgment itself. (GR #3033 design §2.3, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:39:59.994137-05:00"
+    },
+    {
+      "id": 129,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Implement's unit form: the build, in slices, against Understand's stated approach — the named outcome, not a guessed cause; for a bug, the reproduction distinguished from evidence of its cause. Fixes found in course ride the work's own PR as freebies. Pairing: Implement is where routed courses converge — whole-course's build role carries GUIPD inside it. History: an Implement whose job carries a completed Audit inherits the findings as standing context instead of re-deriving them; after a Report, it builds against the defect's record; it builds against prove requirements already derived — the After steps known before the first change is made. Share and tier: the mechanical share is the tooling's — gates, renders, regeneration, the catalogue's standing tools checked before any scratch; the building is frontier work. Residue: the craft calls inside a settled design. (GR #3033 design §2.3, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:40:03.471826-05:00"
+    },
+    {
+      "id": 130,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Triage's unit form: the board worked as ongoing staging around the bottleneck — traffic cleared, stale state struck, severity and priority weighed separately, every state readable from the board itself. Pairing: Triage stands at the head of programmes and runs as a standing cadence beside them; its staging is what Dispatch's machinery consumes; it stages with Estimate's prices in hand. History: a Triage over a board its own prior pass staged works the delta — what moved, what went stale, what the bottleneck became — not the board afresh. Share and tier: the board's mechanics — reads, labels, blocked-by relations, stale detection — are machinery; the staging calls are the agent's. Residue: what the bottleneck actually is, and what waits behind it. Its per-repo weights, its stated sort rule, and its separation from the filing family stand in statement 111. (GR #3033 design §2.3, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:40:07.386399-05:00"
+    },
+    {
+      "id": 131,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "The cutting, restated at unit grain: at a take, and again at each phase's prep, the worktree queue assembles exactly the units the taken role carries — the trunk units every role carries (the worker trunk, the slice cycle) named as trunk, not as steps. The specimen that convicts the file form stands as the acceptance test: the gather and uip roles must not receive identical protocol sets. A unit's assembled form is composed from three inputs — the unit, its pairing in the routing, and the job's recorded history — read at the assembly, never a worker's recollection. A routing tried as a specimen is measured only against records naming the routing they ran (GR #3026's assignment_routing), and the measures stand in the measures table, extended to unit grain. (GR #3033 design §2.4, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:40:10.900812-05:00"
+    },
+    {
+      "id": 132,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Tooling's dynamic configuration: each unit's tool set is declared with the unit (statement 109), and the configuration adjusts on two signals kept named apart (GR #1079's discipline) — the agent's reported step/form, its stated assignment and phase, and the observed calls, tracked through the GameRight MCP. The MCP's call record is the honing instrument for tooling: per-unit usage as measured ground, configurations adjusted from evidence. A unit reaching outside its tool set is a finding in one of two kinds — a mis-scoped set or a worker off its form — and the record keeps the two distinguishable. Universal substrate tools are not unit-scoped, where scoping makes no sense. (GR #3033 design §2.5, approved whole 2027-01-01.)",
+      "standing": "standing",
+      "source": "GameRight#3033",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T05:40:14.358273-05:00"
+    },
+    {
+      "id": 133,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The Author, 2027-01-01: 'Bah. DepthDriver uses GameRight... Therefore, it should have DepthDriver specific versions of the docs systems GameRight carries...'\n\nThe architecture ruling, stated for the doc-systems programme (GR #3033 / parent GR #3053): the doc systems — design, state, and protocol under database management — are GameRight machinery, and they are not a single house instance. Each project that uses GameRight carries its own specific version of the doc systems: its own design corpus, its own state, its own protocol record, in the GameRight form. DepthDriver stands first: DepthDriver's design settlements complete in DepthDriver's own design doc system, not in GameRight's and not in repo files alone. The general form — per-project doc-system instances as part of what GameRight carries, instantiated per consuming project — enters the programme's scope as a design consideration for the remaining courses, with the instances' database shape under the SQL Design desk's gate like every other db-bearing act in the programme. Immediate application stands on DD #3146: the museum piece's home is DepthDriver's own design doc system; where none stands yet, that absence is the named gap on the card, not a repo-only landing by default.",
+      "standing": "standing",
+      "source": "Author, Marketing chat, 2027-01-01 05:03 CST",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T06:03:53.517805-05:00"
+    },
+    {
+      "id": 134,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The Author, 2027-01-01: 'We also need separation between project specific protocols and GameRight harness protocols.'\n\nThe architecture ruling, stated for the Protocol course (GR #3055) and the per-project instances (statement 133 on this piece): protocols stand at two levels, kept separate in the design's data. The GameRight harness protocols are the harness's own — the ten units' definitions, their combination adjustments, the routing forms, the machinery of DUCTAPE RIG. A project's protocols are that project's own — its specific forms, disciplines, and step variants, running on the harness — and they live in the project's own protocol record under its doc-system instance, stated as that project's, never merged into the harness's corpus and never stated as harness law. A protocol record carries its level and its owner as data: harness, or the named project's. The separation is what lets the harness stay generic (its standing design: a generic core underneath) while a project's hard-won specific forms stand at full strength in their own home, and it is read alongside statement 133 at the SQL Design desk's gate for every protocol-bearing shape in the programme.",
+      "standing": "standing",
+      "source": "Author, main chat, 2027-01-01 05:06 CST",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T06:07:04.324989-05:00"
+    },
+    {
+      "id": 135,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The Author, 2027-01-01: 'Prove shapes, shots, and other things json/yaml shaped should also be converted to db stuff. Everything that can leverage the db to become faster, more powerful, or more seamless should leverage the db to do so.'\n\nThe general principle, stated for the doc-systems programme (GR #3033 / parent GR #3053) and the estate at large: file-shaped state is the legacy form, not the design. Prove shapes, shot records, and the json/yaml-shaped state the house runs on — status files, state files, config-shaped records, registries — are candidates for conversion to database records, and the criterion is the Author's test: whatever can leverage the db to become faster, more powerful, or more seamless should do so. The conversion's first act is a census of the estate's file-shaped state, each candidate classed by the gain the db gives it under that test; conversions run through the programme's courses in the ruled order, each db-bearing shape through the SQL Design desk's gate. The design's standing settlements the test has already been applied to (dated records homed in the archive under git, per the State design) stand as its worked examples. Per-project instances (statement 133) and the protocol levels (statement 134) govern the converted shapes' homes: a project's converted state lives in that project's instance.",
+      "standing": "standing",
+      "source": "Author, main chat, 2027-01-01 05:09 CST",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T06:09:46.644673-05:00"
+    },
+    {
+      "id": 136,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "The worker's declared assignment notation stands restated to the ten letters (GR #3057): the step-set the assigning side states at seating is drawn from the ten units of DUCTAPE RIG in their canonical order — D (Document), U (Understand), C (Census), T (Triage), A (Audit), P (Prove), E (Estimate), R (Report), I (Implement), G (Gather) — each letter at most once in that order, the schema admitting exactly the canonical sets, its pattern composed from the envelope grammar's one statement so the two faces refuse the same strings by construction. The alphabet and its order are the design database's protocol population's own (design.protocol_units, GR #3056: the units read by their ordinal, harness level, GameRight's own). This restates the seven-letter form statement 104 stated; the rest of statement 104 stands as stated — the routing's name beside the set, no reader expanding a name into a set, the GR #1079 phase separate and untouched. Routing labels stand as they stand: gather-uip-document keeps its name, and the set it names spells DUPIG in the ten-letter order.",
+      "standing": "standing",
+      "source": "GameRight#3057",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T06:48:55.908015-05:00"
+    },
+    {
+      "id": 137,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "GR #3027 stands adopted. The notices record is live in both jurisdictions: the domain record and the design record stand in the layer (migration ORDER 15), every firing routes through the one recording function per schema, and the page's read composes both records into the bounded stream the signal page renders. The serve stands advanced to the build's merge (PR #3034, 4ec10ab57); the read layer stands re-applied over the landed schema. Retention is seven days, pruned by the deployment's catchup course, which carries prune_notices as a standing step. The landing record stands on GR #3027.",
+      "standing": "standing",
+      "source": "GR #3027 landing, 2027-01-01",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T07:11:58.605358-05:00"
+    },
+    {
+      "id": 138,
+      "piece": "design/routes.yaml",
+      "kind": "declaration",
+      "body": "The cutting restated at unit grain (GR #3058; design statement 131): worktree_roles gains the trunk entry named as trunk, and each role states the units it carries and its other declared files, in place of the file lists.",
+      "standing": "standing",
+      "source": "GameRight#3058",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T07:37:17.876860-05:00"
     }
   ]
 }

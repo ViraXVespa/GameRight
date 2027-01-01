@@ -30,7 +30,8 @@ class CutProtocolRenderTests(unittest.TestCase):
         root = _fixture()
         (root / "design" / "routes.yaml").write_text(
             "worktree_roles:\n  build:\n"
-            "    - protocol/worker.md\n    - design/routes.yaml\n",
+            "    units: []\n"
+            "    files: [protocol/worker.md, design/routes.yaml]\n",
             encoding="utf-8",
         )
         self.assertFalse((root / "protocol" / "worker.md").is_file())
@@ -43,7 +44,8 @@ class CutProtocolRenderTests(unittest.TestCase):
         root = _fixture()
         (root / "design" / "routes.yaml").write_text(
             "worktree_roles:\n  build:\n"
-            "    - protocol/worker.md\n    - design/nope.md\n",
+            "    units: []\n"
+            "    files: [protocol/worker.md, design/nope.md]\n",
             encoding="utf-8",
         )
         with self.assertRaises(CutRefusal):

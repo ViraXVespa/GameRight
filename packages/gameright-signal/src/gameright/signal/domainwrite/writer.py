@@ -31,9 +31,10 @@ from .worktree_phases import WorktreePhaseWrites
 from .triggers import TriggerWrites
 from .wake_discharge import WakeDischargeWrites
 from .access import AccessWrites
+from .interactions import UserInteractionWrites
 
 
-class DomainWriter(GitHubIssuesWrites, GitHubPullWrites, WakeWrites, WorkerWrites, WorkerCloseWrites, ResourceWrites, WorktreeWrites, WorktreePhaseWrites, WakeDischargeWrites, TriggerWrites, AccessWrites):
+class DomainWriter(GitHubIssuesWrites, GitHubPullWrites, WakeWrites, WorkerWrites, WorkerCloseWrites, ResourceWrites, WorktreeWrites, WorktreePhaseWrites, WakeDischargeWrites, TriggerWrites, AccessWrites, UserInteractionWrites):
     """The write side over one Postgres connection. One
     act at a time per writer: each public method is one
     signal's transaction — its writes, its notices fired
@@ -56,7 +57,7 @@ class DomainWriter(GitHubIssuesWrites, GitHubPullWrites, WakeWrites, WorkerWrite
             result = body()
             for channel, payload in self._notices:
                 self.db.execute(
-                    "SELECT pg_notify(%s, %s)", (channel, payload))
+                    "SELECT record_notice(%s, %s)", (channel, payload))
             self.db.commit()
         except Exception:
             try:

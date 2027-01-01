@@ -15,13 +15,38 @@ PHASES = ("gather", "understand", "implement", "prove")
 
 
 #: The protocol steps a worker's declared assignment may
-#: name (GR #3026), in the canonical order the Author
-#: stated them: Audit, Census, Gather, Understand,
-#: Implement, Prove, Document. A step-set states each
+#: name (GR #3026, restated by GR #3057), in the canonical
+#: order the design database's protocol population states
+#: them (GR #3056): the ten units of DUCTAPE RIG standing
+#: in design.protocol_units under the harness level,
+#: GameRight's own, read by their ordinal — Document,
+#: Understand, Census, Triage, Audit, Prove, Estimate,
+#: Report, Implement, Gather. A step-set states each
 #: letter at most once, in this order, so every standing
-#: notation spells one way (GUIPD, never the same set in
+#: notation spells one way (DUPIG, never the same set in
 #: another order).
-ASSIGNMENT_STEPS = "ACGUIPD"
+ASSIGNMENT_STEPS = "DUCTAPERIG"
+
+
+#: The steps' names, in ASSIGNMENT_STEPS' order — the
+#: population's own names, carried for the refusal's
+#: plain words.
+ASSIGNMENT_STEP_NAMES = (
+    "Document", "Understand", "Census", "Triage", "Audit",
+    "Prove", "Estimate", "Report", "Implement", "Gather",
+)
+
+
+def assignment_steps_pattern() -> str:
+    """The schema form of the assignment grammar: the
+    pattern admitting exactly the canonical step-sets —
+    each letter of ASSIGNMENT_STEPS optional, in the
+    canonical order, and nothing else. The worker
+    record's check composes its pattern from this one
+    statement, so the envelope and the schema refuse
+    the same strings by construction, never by a second
+    copy kept in step by hand."""
+    return "^" + "?".join(ASSIGNMENT_STEPS) + "?$"
 
 
 def assignment_refusal(steps: str) -> str:
@@ -29,11 +54,11 @@ def assignment_refusal(steps: str) -> str:
     plain words, or "" where it stands inside it (GR
     #3026): the letters are the protocol's steps, each at
     most once, in the canonical order — the same sets the
-    worker record's own check admits, stated once here so
-    the envelope and the schema refuse the same strings.
-    The empty form states no assignment and is no
-    refusal: an event that carries no step-set canonicalizes
-    exactly as it did before the field existed."""
+    worker record's own check admits, its pattern composed
+    from the one statement above. The empty form states
+    no assignment and is no refusal: an event that carries
+    no step-set canonicalizes exactly as it did before
+    the field existed."""
     if not steps:
         return ""
     last = -1
@@ -41,8 +66,7 @@ def assignment_refusal(steps: str) -> str:
         if letter not in ASSIGNMENT_STEPS:
             return (
                 f"an assignment's steps are drawn from"
-                f" {ASSIGNMENT_STEPS} (Audit, Census, Gather,"
-                f" Understand, Implement, Prove, Document):"
+                f" {ASSIGNMENT_STEPS} ({', '.join(ASSIGNMENT_STEP_NAMES)}):"
                 f" {steps!r} names {letter!r}, which is no step"
             )
         index = ASSIGNMENT_STEPS.index(letter)

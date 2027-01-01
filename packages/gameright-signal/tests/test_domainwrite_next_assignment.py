@@ -27,11 +27,11 @@ class DomainWritePostgres_part11:
         # routing name and its canonical step-set on
         # the row.
         writes = self._start_assigned(
-            "gr-seat-a", "UIP", "gather-uip-document", 1000.0)
+            "gr-seat-a", "UPI", "gather-uip-document", 1000.0)
         self.assertEqual(writes, ["worker.opened"])
         self.assertEqual(
             self._assignment_of("gr-seat-a"),
-            ("UIP", "gather-uip-document"))
+            ("UPI", "gather-uip-document"))
 
     def test_an_explicit_set_stands_with_no_name(self):
         # The acceptance's second form: a worker seated
@@ -43,26 +43,26 @@ class DomainWritePostgres_part11:
 
     def test_a_duplicate_start_stating_nothing_keeps_the_assignment(self):
         self._start_assigned(
-            "gr-seat-a", "UIP", "gather-uip-document", 1000.0)
+            "gr-seat-a", "UPI", "gather-uip-document", 1000.0)
         self._start_assigned("gr-seat-a", "", "", 1100.0)
         self.assertEqual(
             self._assignment_of("gr-seat-a"),
-            ("UIP", "gather-uip-document"))
+            ("UPI", "gather-uip-document"))
 
     def test_a_restated_assignment_restates_both_fields(self):
         # A set assigned without a routing clears a
         # standing name: the pair is restated whole, so
         # no stale provenance rides a new assignment.
         self._start_assigned(
-            "gr-seat-a", "UIP", "gather-uip-document", 1000.0)
-        self._start_assigned("gr-seat-a", "GUIPD", "", 1100.0)
+            "gr-seat-a", "UPI", "gather-uip-document", 1000.0)
+        self._start_assigned("gr-seat-a", "DUPIG", "", 1100.0)
         self.assertEqual(
-            self._assignment_of("gr-seat-a"), ("GUIPD", None))
+            self._assignment_of("gr-seat-a"), ("DUPIG", None))
 
     def test_the_finish_clears_the_assignment(self):
         self._seed_issue()
         self._start_assigned(
-            "gr-seat-a", "UIP", "gather-uip-document",
+            "gr-seat-a", "UPI", "gather-uip-document",
             1000.0, number=1765)
         self._finish()
         row = self._one(
@@ -74,7 +74,7 @@ class DomainWritePostgres_part11:
     def test_a_fresh_lifecycle_states_its_own(self):
         self._seed_issue()
         self._start_assigned(
-            "gr-seat-a", "UIP", "gather-uip-document",
+            "gr-seat-a", "UPI", "gather-uip-document",
             1000.0, number=1765)
         self._finish()
         self._start_assigned("gr-seat-a", "", "", 3000.0)
@@ -85,11 +85,11 @@ class DomainWritePostgres_part11:
             self._assignment_of("gr-seat-a"), ("A", None))
 
     def test_the_launcher_exit_clears_the_assignment(self):
-        self._start_assigned("gr-seat-a", "UIP", "", 1000.0)
+        self._start_assigned("gr-seat-a", "UPI", "", 1000.0)
         self.writer.worker_exit("gr-seat-a", died=False, at=2000.0)
         self.assertEqual(
             self._assignment_of("gr-seat-a"), (None, None))
-        self._start_assigned("gr-seat-a", "UIP", "", 3000.0)
+        self._start_assigned("gr-seat-a", "UPI", "", 3000.0)
         self.writer.worker_exit(
             "gr-seat-a", died=True, exit_state="exit code 3",
             at=4000.0)
@@ -115,3 +115,25 @@ class DomainWritePostgres_part11:
             "SELECT count(*) FROM workers"
             " WHERE name = 'gr-seat-a'")
         self.assertEqual(row[0], 0)
+
+    def test_the_schema_admits_the_ten_letters_and_refuses_the_seven(self):
+        # The restated check (GR #3057), at the schema's
+        # own face: the full ten-letter set lands on a
+        # direct write, and the old canonical spelling
+        # of a standing set — another order under the
+        # ten letters — is refused by the check itself.
+        import psycopg
+
+        self.db.execute(
+            "INSERT INTO workers (name, assignment_steps)"
+            " VALUES ('gr-seat-a', 'DUCTAPERIG')")
+        row = self._one(
+            "SELECT assignment_steps FROM workers"
+            " WHERE name = 'gr-seat-a'")
+        self.assertEqual(row[0], "DUCTAPERIG")
+        self.db.rollback()
+        with self.assertRaises(psycopg.errors.CheckViolation):
+            self.db.execute(
+                "INSERT INTO workers (name, assignment_steps)"
+                " VALUES ('gr-seat-a', 'GUIPD')")
+        self.db.rollback()

@@ -21,24 +21,30 @@ def names_domain_database(ref: str) -> bool:
     """Whether a reference names the domain layer's
     database: a PostgreSQL DSN in either of psycopg's
     forms — a ``postgres://``/``postgresql://`` URI, or
-    a keyword conninfo — read by the driver's own
-    parser. A file path, the form another store's
-    reference takes, is refused by that parser and
-    names nothing here. The eligibility is stated in
-    the domain layer's own terms: the question is what
-    the reference names to the driver that would open
-    it, not which store some other layer would choose
-    for it."""
+    a keyword conninfo opening with a known assignment
+    — read from the reference alone, by the package's
+    own standing classifier (``journal_backend_for``,
+    the verdict the domain surfaces read references
+    with: setup refuses a non-Postgres DSN by it, and
+    the typed store refuses a non-Postgres reference
+    by it). A file path, the form another store's
+    reference takes, names one of those stores instead
+    and names nothing here. The eligibility is stated
+    in the domain layer's own terms: the question is
+    what the reference names, not which store some
+    other layer would choose for it — and not whether
+    the driver stands in this install. An absent
+    driver is the connect call's refusal to state, in
+    its own words; an eligibility read that borrows
+    the driver's parser answers False for every
+    reference where the driver is absent, and the
+    refusal that speaks blames a DSN that stands good
+    (GR #3076)."""
     if not ref or not str(ref).strip():
         return False
-    try:
-        from psycopg import conninfo
-    except ImportError:
-        return False
-    try:
-        return bool(conninfo.conninfo_to_dict(str(ref)))
-    except Exception:
-        return False
+    from ..journal import journal_backend_for
+
+    return journal_backend_for(str(ref)) == "postgres"
 
 
 def initialize(db, repo: str, fetcher: CorpusFetcher, *,

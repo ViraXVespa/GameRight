@@ -13,7 +13,8 @@ class ReceiveRefusalTests(unittest.TestCase):
     by its standing refusals, proved without a server:
     the receive refuses without its source ref and
     text, and without a DSN named by flag, deployment,
-    or environment it answers in plain words naming
+    or environment, or discovered in the deployment's
+    standing places, it answers in plain words naming
     the DSN routes and lands nothing. (The write
     itself is proved against a scratch database in
     the class below, and stands proved live on the
@@ -35,15 +36,15 @@ class ReceiveRefusalTests(unittest.TestCase):
         self.assertIn("the receive names its source ref", out)
 
     def test_receive_refuses_without_a_dsn_via_cli(self):
+        from unittest import mock
         logs = self.tmp_path / "logs"
-        saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
-        try:
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
+            os.environ.pop("GAMERIGHT_SIGNAL_DEPLOYMENT", None)
+            os.environ["HOME"] = tempfile.mkdtemp()
             code, out = _run(
                 ["signal", "receive", "--source-ref", "GameRight#2422",
                  "--text", "a message for the route"], logs)
-        finally:
-            if saved is not None:
-                os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
         self.assertEqual(code, 1, out)
         self.assertIn("PostgreSQL: name its DSN", out)
 

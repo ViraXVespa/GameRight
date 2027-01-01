@@ -1,6 +1,7 @@
 from __future__ import annotations
 import importlib
 import pkgutil
+from ..envelope.refusals import assignment_steps_pattern
 from .ddl import TWINNED
 
 
@@ -273,8 +274,15 @@ $$"""
 #: database (GR #3026), in its own guarded block,
 #: in the phase checks' catalog-read form: a fresh
 #: database's spec carries the check, and a
-#: standing one gains exactly it.
-_ASSIGNMENT_STEPS_CHECK = """DO $$
+#: standing one gains exactly it. Its pattern is
+#: the envelope grammar's one statement, composed
+#: (GR #3057) — the ten-letter form, as the spec
+#: carries it; a standing database whose check
+#: still names the seven letters is restated by
+#: the carried-forward tail's own fragment
+#: (migrations_assignment_steps), which runs after
+#: this block in the apply's standing order.
+_ASSIGNMENT_STEPS_CHECK = f"""DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_constraint
@@ -285,7 +293,7 @@ BEGIN
             ADD CONSTRAINT workers_assignment_steps_check
             CHECK (assignment_steps IS NULL OR
                    (assignment_steps <> '' AND
-                    assignment_steps ~ '^A?C?G?U?I?P?D?$'));
+                    assignment_steps ~ '{assignment_steps_pattern()}'));
     END IF;
 END;
 $$"""
