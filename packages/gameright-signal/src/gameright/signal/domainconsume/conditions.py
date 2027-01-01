@@ -81,7 +81,7 @@ class ConditionFiring:
                 pull_request_id=pull_request_id,
                 refs=refs)
             self.db.execute(
-                "SELECT pg_notify(%s, %s)",
+                "SELECT record_notice(%s, %s)",
                 (domainwake.WAKE_CHANNEL,
                  domainwake.wake_payload(
                      wake_id, instance["key"])))
@@ -170,7 +170,7 @@ class ConditionFiring:
                 pull_request_id=pull_request_id,
                 refs=refs)
             self.db.execute(
-                "SELECT pg_notify(%s, %s)",
+                "SELECT record_notice(%s, %s)",
                 (domainwake.WAKE_CHANNEL,
                  domainwake.wake_payload(
                      wake_id, instance["key"])))

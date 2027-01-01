@@ -17,7 +17,7 @@ def _fact(state, conclusion=None, started=None, updated=None,
     return fact
 
 
-class DomainReadPostgres_part21:
+class DomainReadPostgres_part22:
     """The verdict standing (GR #3021): the standing
     pull-requests view carries the row's composed
     verdict as data — ``verdict`` and

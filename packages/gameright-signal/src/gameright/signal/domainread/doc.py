@@ -38,8 +38,9 @@ its source, no read-cost proof ever named a panel
 that needed preparing, and the composition existed
 only to serve the prepared form. What stands in its
 place is the design's own notification shape, kept:
-a trigger on each composed table fires ``pg_notify``
-with a small key payload — the table's name — at
+a trigger on each composed table fires its notice
+through the recording function (GR #3027) with a
+small key payload — the table's name — at
 commit, and the serve's wake listener publishes the
 standing generation on the notice, so a page holding
 the generation learns the layer moved and re-reads.
