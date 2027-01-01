@@ -1,0 +1,3 @@
+Populated the routes family: 27 door rows stated, 43 door sets restated, 6 boot tables restated, 9 role rows stated, 15 role sets restated, 2 routing rows stated, 2 routing step sets restated, 1 component sets restated, 1 gate sets restated, 1 index sets restated — 27 doors read back, 0 triage weights standing.
+Rendered 44 fact files, 10 protocol files and the snapshot (design/design-snapshot.json) from the design database.
+RESULT PASS doors=27 roles=9 routings=2 fact_files=44
