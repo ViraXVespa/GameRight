@@ -76,9 +76,9 @@ class DesignDbProtocolTests(unittest.TestCase):
         counts = self._populate()
         self.assertEqual(counts["pieces"], 10)
         self.assertEqual(counts["units"], 10)
-        # Four standing sections per unit, plus Gather's three
+        # Four standing sections per unit, plus Gather's four
         # variant texts.
-        self.assertEqual(counts["sections"], 43)
+        self.assertEqual(counts["sections"], 44)
         units = self.protocolunits.read_units(self.conn)
         self.assertEqual(
             [u["letter"] for u in units],
@@ -140,15 +140,33 @@ class DesignDbProtocolTests(unittest.TestCase):
         self.assertTrue(
             any("slot install" in g for g in by_letter["I"]["gaps"])
         )
-        # Gather's three generations stand as its variants.
+        # Gather's forms stand as its variants, as GR #3061's
+        # re-verification settled them on its measures: the
+        # gather session the standing form at frontier tier,
+        # the seed its floor, the six-role chain superseded
+        # (never carried into this system), the pick open and
+        # not chosen; Gather's re-verification gap stands
+        # closed.
+        self.assertEqual(by_letter["G"]["tier"], "frontier")
+        self.assertEqual(by_letter["G"]["gaps"], [])
         variants = by_letter["G"]["variants"]
         self.assertEqual(
             {v["name"] for v in variants},
-            {"mechanical-seed", "gather-session", "local-model-chain"},
+            {"mechanical-seed", "gather-session",
+             "local-model-chain", "local-model-pick"},
         )
-        self.assertTrue(all(v["standing"] == "standing" for v in variants))
+        self.assertEqual(
+            {v["name"]: v["standing"] for v in variants},
+            {"mechanical-seed": "standing",
+             "gather-session": "standing",
+             "local-model-chain": "superseded",
+             "local-model-pick": "open"},
+        )
         self.assertIn(
             "variant/local-model-chain/text", by_letter["G"]["sections"]
+        )
+        self.assertIn(
+            "variant/local-model-pick/text", by_letter["G"]["sections"]
         )
 
     def test_the_routings_stand_at_unit_grain(self):

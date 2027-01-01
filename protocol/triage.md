@@ -17,10 +17,10 @@ Owner: GameRight
 - the staging, consumed by Dispatch's machinery (successor note, no letter)
 
 ## Tooling gaps
-- Triage's own tooling flow stands unbuilt — §2.5 states it a separate flow shaped for reorganization; no standing tool performs it
+- None named.
 
 ## Tool set
-- the board reads and relations — in Triage's separate flow's form — reads, labels, blocked-by relations, stale detection; Triage files nothing
+- the board reads and relations — in Triage's separate flow's form — reads, labels, blocked-by relations, stale detection, performed by the sort and route actors (gameright status issue-sort, issue-route, and their kin); the filing family stands disjoint from it — Triage files nothing (GR #3059)
 
 ## Independent
 

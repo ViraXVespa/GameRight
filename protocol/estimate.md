@@ -17,10 +17,10 @@ Owner: GameRight
 - prices in hand (successor note, addressed to T)
 
 ## Tooling gaps
-- no standing read states the token records per routing or unit — the routing_measures token-kinds shape (stated in this course's Understand, gated by the SQL Design desk's verdict) is that gap's ground; its migration builds with GR #3059
+- None named.
 
 ## Tool set
-- the measures read — recorded costs of prior routings, token records from the logs
+- gameright signal worktrees — the measures read — recorded costs of prior routings at routing and unit grain, the four token kinds distinct, an unstated kind never read as zero (GR #3059's migration)
 - the counting tooling — populations, diffs
 
 ## Independent

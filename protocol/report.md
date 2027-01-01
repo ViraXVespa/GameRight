@@ -18,10 +18,10 @@ Owner: GameRight
 - the filings, entering Triage's board already triage-shaped
 
 ## Tooling gaps
-- the filing mechanics — kind headers, the Row: line, the milestone fitted by charter, the milestone-PATCH-after-create form, the native blocked-by and sub-issue forms, the one-argument close — performed from memory in every brief; no tool performs or verifies them (GR #3042, tooling class); the cure's home is GR #3059's per-unit forms
+- None named.
 
 ## Tool set
-- the filing tool, in Report's form — carrying the issue reporting standards in its shape
+- gameright status issue-file — the filing tool, in Report's form — carrying the issue reporting standards in its shape (GR #3059)
 - the reproduction and log tooling — reproductions scripted where they can be
 
 ## Independent
