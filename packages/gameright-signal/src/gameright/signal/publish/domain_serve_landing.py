@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 import threading
 import time
 from pathlib import Path
@@ -135,18 +134,22 @@ class DomainServeLanding:
         """The cycle's configuration, read from the
         estate's directory in its standing form: the
         watch state and sink the crank performs over,
-        the post-merge leg's checkout root, the
-        estate's own ``gameright`` (the executable
-        standing beside the serve's python, as the
-        deployment runner's stood beside its own), and
-        the machinery identity's pair where the
-        deployment names it."""
+        the post-merge leg's checkout root, the merge
+        act's program (the invoker's standing program —
+        the serve's own interpreter in module form:
+        the serve's environment carries the product,
+        where a console script beside the interpreter
+        may not stand and the bare name is another
+        install's ground, GR #3103), and the machinery
+        identity's pair where the deployment names
+        it."""
+        from gameright.core.watchact.landingassign import (
+            standing_program,
+        )
         estate = getattr(self, "_estate_dir", None)
-        gameright = Path(sys.executable).with_name("gameright")
         config = {
             "state": None, "sink": None, "checkout_root": None,
-            "gameright": (str(gameright) if gameright.is_file()
-                          else "gameright"),
+            "gameright": standing_program(),
             "app_key": None, "app_id": None,
         }
         if estate is None:

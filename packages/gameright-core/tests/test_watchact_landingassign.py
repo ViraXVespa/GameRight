@@ -191,6 +191,42 @@ class MergeActReadTests(unittest.TestCase):
             outcome["ground"],
             "the first problem; the second problem")
 
+    def _capturing(self, code=0, out="nothing stands\n"):
+        argv_seen = []
+
+        def run(argv, *, cwd=None, timeout=600):
+            argv_seen.append(list(argv))
+            return code, out
+
+        return argv_seen, run
+
+    def test_the_standing_program_is_the_own_interpreter(self):
+        # GR #3103: the unnamed program resolves from
+        # the invoking process's own environment — its
+        # interpreter in module form — never the bare
+        # name against the host's PATH.
+        self.assertEqual(
+            landingassign.standing_program(),
+            [sys.executable, "-m", "gameright"])
+
+    def test_an_unnamed_program_rides_the_standing_program(self):
+        argv_seen, run = self._capturing()
+        outcome = landingassign.run_merge_act("/tree", run=run)
+        self.assertEqual(outcome["form"], "none")
+        self.assertEqual(
+            argv_seen,
+            [[sys.executable, "-m", "gameright",
+              "doc", "changelog", "land", "--merged"]])
+
+    def test_a_named_sequence_rides_as_its_words(self):
+        argv_seen, run = self._capturing()
+        landingassign.run_merge_act(
+            "/tree", gameright=["/estate/python", "-m",
+                                "gameright"], run=run)
+        self.assertEqual(
+            argv_seen[0][:3],
+            ["/estate/python", "-m", "gameright"])
+
 
 # -- the paired-landing specimen (the card's discharge) --
 
