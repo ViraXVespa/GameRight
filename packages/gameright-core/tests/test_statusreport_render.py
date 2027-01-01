@@ -62,8 +62,18 @@ class RenderTests(unittest.TestCase):
         # The handler runs at the real instant (no pinned now),
         # so its config declares a deadline safely in the future;
         # the pinned-shape assertions live in test_golden_render.
+        # The deadline derives from the run's own instant — a
+        # calendar date in this seat is a bomb with a known
+        # fuse: the 2027-01-01 date stood "safely in the
+        # future" until the night it arrived, and the test
+        # went red on main with no change near it
+        # (GR #3016's course, 2027-01-01).
+        from datetime import datetime, timedelta, timezone
+        deadline = (
+            datetime.now(timezone.utc) + timedelta(days=30)
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
         config = CONFIG.replace(
-            "2026-01-20T00:00:00Z", "2027-01-01T00:00:00Z"
+            "2026-01-20T00:00:00Z", deadline
         )
         root = self.seeded_report_tree(config=config)
         registry = Registry()
