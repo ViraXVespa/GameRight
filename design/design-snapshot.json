@@ -6513,6 +6513,17 @@
       "author": "GameRight desk",
       "supersedes_id": null,
       "created_at": "2027-01-01T09:57:40.163715-05:00"
+    },
+    {
+      "id": 140,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Protocol change travel stands on its own channel (GR #3060, landed PR #3093 at 9cb14b6bd; the SQL Design desk's verdict Beautiful in the ruled form). The design schema's trigger pair discriminates on the written piece's path head and splits by face within the protocol class: a protocol statement fires gameright_design only, the fold wake in its standing form; a protocol section fires gameright_protocol only, at the moment the change lands, its payload the piece key, the statement key where the written row names one, and the unit's letter where the piece is a unit's piece — a protocol piece carrying no unit fires with the piece key alone, the letter absent. A statement's adoption naming stands as data on its row (design.statements.adoption: boundary the default, immediate for a change whose continued use is itself the harm), stated at the write through the design-note route's stated choice; a protocol statement so marked fires its interrupt at its landing on both channels — the protocol channel keyed by unit with the marker as a stated key field, and the design channel in its stop form, the design firing for that statement carrying the marker — before any fold stands. On a design piece the marker is inert beyond naming. The specimens stand on GR #3060's landing record: the interrupt read back from design.notices before the fold, a boundary statement firing none, the fold noticed keyed by unit, and the next assembly's cut carrying a restated unit text while the issued cut reads back unchanged.",
+      "standing": "standing",
+      "source": "GameRight#3060",
+      "author": "GameRight desk, GR #3060 build seat",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T09:59:00.033373-05:00"
     }
   ]
 }

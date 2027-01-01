@@ -28,6 +28,15 @@ generated render, and design-note dispatch as a reflex.
   written whole through the stated data the package carries,
   restating only what differs, the render leg following in the
   same act (``protocolunits.populate``).
+- ``design-routes-populate`` is the routes family's population
+  act (GR #3063): the routes sections whose content is data —
+  the doors and their jobs, the boot declarations, the worktree
+  roles and routings, the file components, the gates, the
+  indexes — derived from the current fact documents into the
+  family's typed tables, restating only what differs, so a
+  door/job lookup answers from rows alone; the triage weights'
+  home stands in the family at zero rows, untouched by this act
+  (``routes.populate``).
 
 The schema, the store, and the file forms stand in their own
 modules beside this one; this module is the handlers the registry
@@ -38,7 +47,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import crossing, fold, protocolunits, render, schema, store
+from . import crossing, fold, protocolunits, render, routes, schema, store
 
 
 def _root(ctx) -> Path:
@@ -279,6 +288,54 @@ def design_protocol_populate(ctx) -> tuple[str, dict]:
         "units": counts["units"],
         "sections": counts["sections"],
         "protocol_files": written["protocol_files"],
+    }
+
+
+def design_routes_populate(ctx) -> tuple[str, dict]:
+    """Populate the routes family's typed tables from the
+    current fact documents, the render following in the same
+    act (GR #3063)."""
+    root = _root(ctx)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            counts = routes.populate(conn)
+            family = routes.read_routes(conn)
+            written = render.render_tree(conn, root)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "populate-refused"}
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Populated the routes family: {counts['doors']} door rows "
+        f"stated, {counts['door_children']} door sets restated, "
+        f"{counts['boot']} boot tables restated, "
+        f"{counts['roles']} role rows stated, "
+        f"{counts['role_children']} role sets restated, "
+        f"{counts['routings']} routing rows stated, "
+        f"{counts['routing_steps']} routing step sets restated, "
+        f"{counts['components']} component sets restated, "
+        f"{counts['gates']} gate sets restated, "
+        f"{counts['indexes']} index sets restated — "
+        f"{len(family['doors'])} doors read back, "
+        f"{len(family['triage_weights'])} triage weights standing."
+    )
+    ctx.out.line(
+        f"Rendered {written['fact_files']} fact files, "
+        f"{written['protocol_files']} protocol files and the "
+        f"snapshot ({written['snapshot']}) from the design database."
+    )
+    return "PASS", {
+        "doors": len(family["doors"]),
+        "roles": len(family["roles"]),
+        "routings": len(family["routings"]),
+        "fact_files": written["fact_files"],
     }
 
 
