@@ -5,7 +5,10 @@ module reads the database's standing and writes the repo's files
 from it —
 
 - each fact piece's file, serialized from its current sections
-  (projected to the fact shape the files carry), and
+  (projected to the fact shape the files carry),
+- each protocol piece's file (GR #3056): the unit's typed fields
+  stated first, in a stated block, then its sections' text — the
+  protocol tree generated from the pieces, and
 - ``design/design-snapshot.json``, the machine-readable snapshot: a
   generated repo file carrying every piece, fact, and statement row,
   so a fresh clone and a surface with no direct reach read the
@@ -15,19 +18,29 @@ A render is never hand-edited beside its rows; a hand edit to a
 crossed file is drift the next render overwrites. The check form
 (``check_renders``) renders in memory and compares against the
 standing files by data identity — the rendered file parses to the
-same records as the file on disk — which is the form the crossing's
-proof and the drift read both travel.
+same records as the file on disk; a protocol file, whose form is
+text, is judged by text identity, the prose form of the same
+standard — which is the form the crossing's proof and the drift
+read both travel.
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from . import factsio, store
+from . import factsio, protocolunits, store
 
 #: The snapshot's repo path, stated once (the census excludes it by
 #: the same name in ``crossing``).
 SNAPSHOT_PATH = "design/design-snapshot.json"
+
+#: The generated-file notice a protocol render carries at its
+#: head, in the fact render's own form: the rows author the file.
+PROTOCOL_NOTICE = (
+    "Generated from the design database (the design schema's "
+    "protocol pieces) by `gameright doc design-render` — the rows "
+    "author this file; do not hand-edit it."
+)
 
 
 def fact_file_text(path: str, triples) -> str:
@@ -84,24 +97,98 @@ def _fact_triples(snapshot: dict) -> dict[str, list]:
     return triples
 
 
+def _artefact_line(artefact: dict) -> str:
+    line = f"- {artefact['name']}"
+    if artefact["kind"] == "successor-note":
+        if artefact["addressed_to"]:
+            line += (
+                f" (successor note, addressed to "
+                f"{artefact['addressed_to']})"
+            )
+        else:
+            line += " (successor note, no letter)"
+    return line
+
+
+def protocol_file_text(unit: dict) -> str:
+    """A protocol piece's rendered file text from its rows: the
+    typed fields first, in a stated block, then the sections'
+    text in their standing order, the variants' text last under
+    its own heads."""
+    lines = [
+        f"# {unit['name']} — protocol unit {unit['letter']}",
+        "",
+        f"> {PROTOCOL_NOTICE}",
+        "",
+        f"Tier: {unit['tier']}",
+        f"Mechanical share: {unit['mechanical_share']}",
+        "",
+        "## Artefacts in",
+    ]
+    incoming = [a for a in unit["artefacts"] if a["direction"] == "in"]
+    outgoing = [a for a in unit["artefacts"] if a["direction"] == "out"]
+    lines += [_artefact_line(a) for a in incoming] or ["- None named."]
+    lines += ["", "## Artefacts out"]
+    lines += [_artefact_line(a) for a in outgoing] or ["- None named."]
+    lines += ["", "## Tooling gaps"]
+    lines += [f"- {gap}" for gap in unit["gaps"]] or ["- None named."]
+    lines += ["", "## Tool set"]
+    lines += [
+        f"- {t['tool']} — {t['form']}" if t["form"] else f"- {t['tool']}"
+        for t in unit["tools"]
+    ] or ["- None named."]
+    if unit["variants"]:
+        lines += ["", "## Variants"]
+        lines += [
+            f"- {v['name']} — {v['purpose']} ({v['standing']})"
+            for v in unit["variants"]
+        ]
+    for slug, head in (
+        ("independent", "Independent"),
+        ("pairing", "Pairing"),
+        ("history", "History"),
+        ("residue", "Residue"),
+    ):
+        text = unit["sections"].get(slug)
+        if text:
+            lines += ["", f"## {head}", "", text]
+    for variant in unit["variants"]:
+        text = unit["sections"].get(f"variant/{variant['name']}/text")
+        if text:
+            lines += ["", f"## Variant: {variant['name']}", "", text]
+    return "\n".join(lines) + "\n"
+
+
 def render_tree(conn, root: Path) -> dict:
-    """Write every render into the tree: the fact pieces' files and
-    the snapshot. Returns the counts of what was written."""
+    """Write every render into the tree: the fact pieces' files,
+    the protocol pieces' files, and the snapshot. Returns the
+    counts of what was written."""
     snapshot = store.read_snapshot(conn)
     triples = _fact_triples(snapshot)
     written = 0
     for path, rows in sorted(triples.items()):
         (root / path).write_text(fact_file_text(path, rows), encoding="utf-8")
         written += 1
+    protocol_written = 0
+    for unit in protocolunits.read_units(conn):
+        target = root / unit["piece"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(protocol_file_text(unit), encoding="utf-8")
+        protocol_written += 1
     (root / SNAPSHOT_PATH).write_text(snapshot_text(snapshot), encoding="utf-8")
-    return {"fact_files": written, "snapshot": SNAPSHOT_PATH}
+    return {
+        "fact_files": written,
+        "protocol_files": protocol_written,
+        "snapshot": SNAPSHOT_PATH,
+    }
 
 
 def check_renders(conn, root: Path) -> list[str]:
     """The drift read: every fact piece whose standing file does not
-    parse to the records its rows carry, named with its ground. An
-    empty return is a clean read — the renders and the files agree
-    as data."""
+    parse to the records its rows carry, and every protocol piece
+    whose standing file's text differs from its render, named with
+    its ground. An empty return is a clean read — the renders and
+    the files agree as data."""
     snapshot = store.read_snapshot(conn)
     triples = _fact_triples(snapshot)
     drift: list[str] = []
@@ -117,5 +204,15 @@ def check_renders(conn, root: Path) -> list[str]:
         if standing != rendered:
             drift.append(
                 f"{path}: the file's records differ from its rows' records"
+            )
+    for unit in protocolunits.read_units(conn):
+        target = root / unit["piece"]
+        if not target.exists():
+            drift.append(f"{unit['piece']}: its file does not stand in the tree")
+            continue
+        if target.read_text(encoding="utf-8") != protocol_file_text(unit):
+            drift.append(
+                f"{unit['piece']}: the file's text differs from its "
+                "rows' render"
             )
     return drift

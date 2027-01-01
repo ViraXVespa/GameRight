@@ -58,17 +58,46 @@ def row_to_value(body: str | None, document_text: str | None):
 def current_triples(conn) -> list[tuple[int, str, object, int]]:
     """The current section set as fact-shaped triples —
     (piece_id, key, record, ordinal) — the projection the render
-    and the snapshot carry, in standing order."""
+    and the snapshot carry, in standing order.
+
+    The projection is the fact stratum's: it reads fact pieces
+    only. A prose piece's sections carry text, not records — the
+    fold's sections are the standing case (GR #3032) — and a
+    fact-shaped read over them is a category error the projection
+    made until GR #3056's course, when the fold's standing
+    population first stood beside it: the snapshot read died on
+    prose text it was never shaped to parse. Prose sections are
+    read as text, by :func:`current_texts`."""
     with conn.cursor() as cur:
         cur.execute(
-            f"""SELECT piece_id, slug, body, document::text, ordinal
-                FROM {schema.SCHEMA}.current_sections
-                ORDER BY piece_id, ordinal"""
+            f"""SELECT cs.piece_id, cs.slug, cs.body,
+                    cs.document::text, cs.ordinal
+                FROM {schema.SCHEMA}.current_sections cs
+                JOIN {schema.SCHEMA}.pieces p ON p.id = cs.piece_id
+                WHERE p.stratum = 'fact'
+                ORDER BY cs.piece_id, cs.ordinal"""
         )
         return [
             (r[0], r[1], row_to_value(r[2], r[3]), r[4])
             for r in cur.fetchall()
         ]
+
+
+def current_texts(conn) -> list[tuple[int, str, str, int]]:
+    """The current prose sections as text — (piece_id, slug, body,
+    ordinal) — the prose stratum's read, beside the fact
+    projection: a prose piece's sections carry their text in the
+    body, and the current set is the same derivation read in its
+    own form."""
+    with conn.cursor() as cur:
+        cur.execute(
+            f"""SELECT cs.piece_id, cs.slug, cs.body, cs.ordinal
+                FROM {schema.SCHEMA}.current_sections cs
+                JOIN {schema.SCHEMA}.pieces p ON p.id = cs.piece_id
+                WHERE p.stratum = 'prose' AND cs.body IS NOT NULL
+                ORDER BY cs.piece_id, cs.ordinal"""
+        )
+        return [(r[0], r[1], r[2], r[3]) for r in cur.fetchall()]
 
 
 def cross_facts(conn) -> dict:
