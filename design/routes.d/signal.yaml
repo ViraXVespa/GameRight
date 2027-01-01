@@ -23,6 +23,7 @@ jobs:
   grok-build: design/signal-grok-build.md
   grok-cli-driver-conformance: design/signal-grok-cli-driver-conformance.md
   house-order: design/signal-house-order.md
+  live-suite: design/signal-live-suite.md
   livestream-mode: design/signal-livestream-mode.md
   open-questions-of-the-locked-design: design/signal-open-questions-of-the-locked-design.md
   open-texture-of-the-locked-design: design/signal-open-texture-of-the-locked-design.md
