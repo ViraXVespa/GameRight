@@ -39,6 +39,7 @@ def register_code_map(registry: Registry) -> None:
                 Arg("remove", help="Patch: comma-separated listed paths to remove from the row."),
                 Arg("rename", help="Patch: comma-separated old=new path renames within the row."),
                 Arg("dry-run", kind="flag", help="Patch/sync: print what would change; write nothing."),
+                Arg("retire", kind="flag", help="Patch only: retire the named system's row whole, with no path operations — where the design database stands, a superseding row carrying the terminal standing (never a delete), the render following in the same act; in the file form, the system's fragment leaves the tree."),
                 Arg("all", kind="flag", help="Check only: serve the whole standing body — every UNMAPPED and MISSING line — instead of the default drift form: the verdict, the drift set as counts, and the failure lines (duplicates, ambiguous and folder-unclaimed findings) in full, with the derivable drift's lines behind this flag (issue #2720)."),
             ),
             access=lambda a: value(a, "action") in ("patch", "sweep", "sync")

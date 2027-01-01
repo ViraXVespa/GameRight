@@ -102,6 +102,40 @@ The tables carry the pricing's two strata (GR #2750, comment
   heads do; their children take both through their parents.
   Sections outside §4's enumeration stay fact-only in this step,
   named on GR #3063's card so the boundary is the record's.
+- The codemap family (GR #3065; design §5, statement 64; the
+  SQL Design desk's verdict Beautiful, land it as proposed, all
+  four questions as proposed): the code-map's rows as typed
+  tables beside the routes family — ``codemap_rows`` (one row
+  per authored state of a system's row, keyed by the slug, the
+  system cell authored whole — name and gloss together, because
+  the gloss carries placement decisions in prose and splitting
+  it would author a second text) with ``codemap_row_paths``
+  beneath it (the tick as authored, its resolved path by the
+  standing parse, the separator that follows it in the cell as
+  authored, and its ordinal — the separator stands as part of
+  the tick's authored carriage because the standing cells join
+  their ticks two ways, comma and semicolon, and the render
+  reproduces the live cell byte-for-byte only with it). The
+  family is append-only under the schema's authored-record
+  discipline, as statements and sections are — this table IS
+  the authored record, nothing stands behind it to re-derive
+  from, so a restatement supersedes and a system's retirement
+  is a superseding row carrying the terminal standing
+  (``retired``, in the vocabulary below), never a delete. The
+  current standings compose the map, read through
+  ``current_codemap_rows`` (the latest row per slug). Door and
+  jobs are NOT columns here: statement 64 makes door/job and
+  the code-map row one identity, and a row's door is the routes
+  family's own statement of that fact (``routes_door_systems``,
+  the doorless declaration beside it), derived at read — an
+  authored door column would be a second statement of it, free
+  to disagree. The rows' head — the prose standing above the
+  table in ``design/code-map-rows.md`` — remains a design
+  piece; its text stands as a section on that piece, and the
+  file becomes the render of the piece plus the composed
+  table. A row write fires the design notice through the
+  family's own trigger below: the payload is the head piece's
+  key, as every firing's payload is a key, never the record.
 
 The change travel (GR #3011; design statements 69, 70 and 112, the
 SQL Design desk's verdicts Beautiful — GR #3060 for the protocol
@@ -421,6 +455,39 @@ SPECS: tuple[str, ...] = (
             ('harness', 'project')),
         owner TEXT NOT NULL DEFAULT 'GameRight'
     )""",
+    # The codemap family (GR #3065): the code-map's rows as an
+    # append-only authored record. A row's states accumulate
+    # under its slug; the current row per slug is the
+    # derivation in current_codemap_rows, and the map composes
+    # from the rows standing `standing` there. The paths are
+    # children of one row state: the tick as authored, its
+    # resolved path, the separator following it in the cell,
+    # and its ordinal.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.codemap_rows (
+        id BIGSERIAL PRIMARY KEY,
+        slug TEXT NOT NULL,
+        system TEXT NOT NULL,
+        standing TEXT NOT NULL DEFAULT 'standing' CHECK (standing IN
+            ('standing', 'superseded', 'retired')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
+    f"""CREATE INDEX IF NOT EXISTS codemap_rows_slug_idx
+        ON {SCHEMA}.codemap_rows (slug, id DESC)""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.codemap_row_paths (
+        id BIGSERIAL PRIMARY KEY,
+        row_id BIGINT NOT NULL REFERENCES {SCHEMA}.codemap_rows(id),
+        tick TEXT NOT NULL,
+        resolved TEXT NOT NULL DEFAULT '',
+        separator TEXT NOT NULL DEFAULT '',
+        ordinal INTEGER NOT NULL DEFAULT 0
+    )""",
+    # The current row set: the latest row per slug, as the
+    # sections' current set is the latest row per (piece, slug).
+    f"""CREATE OR REPLACE VIEW {SCHEMA}.current_codemap_rows AS
+        SELECT DISTINCT ON (slug)
+            id, slug, system, standing, created_at
+        FROM {SCHEMA}.codemap_rows
+        ORDER BY slug, id DESC""",
     # The notices record (GR #3027): this schema's own
     # record of its notices, and its one recording
     # function — the row and the notice commit together
@@ -529,6 +596,32 @@ SPECS: tuple[str, ...] = (
     f"""CREATE TRIGGER design_sections_notify
         AFTER INSERT ON {SCHEMA}.sections
         FOR EACH ROW EXECUTE FUNCTION {SCHEMA}.design_section_notify()""",
+    # The codemap family's travel (GR #3065): a row write is a
+    # design write, and its notice fires on the design channel
+    # through this schema's recording function, in the firing's
+    # own transaction — the payload the head piece's key, the
+    # rows' one piece home. A write standing before the head
+    # piece stands fires nothing: the family's write routes
+    # refuse without the piece, so the silence names no write
+    # the routes carried.
+    f"""CREATE OR REPLACE FUNCTION {SCHEMA}.design_codemap_notify()
+        RETURNS trigger AS $$
+        DECLARE
+            head_id BIGINT;
+        BEGIN
+            SELECT id INTO head_id FROM {SCHEMA}.pieces
+                WHERE path = 'design/code-map-rows.md';
+            IF head_id IS NOT NULL THEN
+                PERFORM {SCHEMA}.record_notice('gameright_design',
+                    '{{"piece":' || head_id::text || '}}');
+            END IF;
+            RETURN NULL;
+        END;
+        $$ LANGUAGE plpgsql""",
+    f"DROP TRIGGER IF EXISTS design_codemap_notify ON {SCHEMA}.codemap_rows",
+    f"""CREATE TRIGGER design_codemap_notify
+        AFTER INSERT ON {SCHEMA}.codemap_rows
+        FOR EACH ROW EXECUTE FUNCTION {SCHEMA}.design_codemap_notify()""",
 )
 
 #: The standing-shape migrations, in the module's discipline
@@ -583,6 +676,13 @@ UNIT_TIERS: tuple[str, ...] = ("machinery", "local-model", "frontier")
 #: on GR #3056: an unchecked standing is a value nobody can
 #: predicate on). The statements table's CHECK states the same set.
 STANDINGS: tuple[str, ...] = ("standing", "open", "superseded")
+
+#: A codemap row's standings (GR #3065): the row stands, is
+#: superseded by a newer row under its slug, or stands retired
+#: — the terminal standing a system's retirement is recorded
+#: by, a superseding row carrying it, never a delete. The
+#: codemap_rows table's CHECK states the same set.
+CODEMAP_STANDINGS: tuple[str, ...] = ("standing", "superseded", "retired")
 
 #: A routing step's standing (statement 121): expected for the
 #: stated sequence, required for the steps a job is defective

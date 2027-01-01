@@ -3,6 +3,7 @@ from collections.abc import Callable
 from pathlib import Path
 from gameright.core.found import DEFAULT_CODE_ROOTS, Found, _missing_root, _root, code_roots
 from gameright.core.doclayout import tree_path
+from . import dbrows
 from .loading import _MapUnreadable, _RowsRefused, _load_rows, _missing_map, _refused_map, _unreadable_map
 from .patch import _no_rows_refusal
 from .format import _resolve_ticks
@@ -92,7 +93,8 @@ def build_sweep(root: Path, system: str = "") -> Found:
     if not root.is_dir():
         return _missing_root(root, "a code-map sweep")
     try:
-        loaded = _load_rows(root)
+        # The database form first (GR #3065), as the row read's.
+        loaded = dbrows.load_rows(root) or _load_rows(root)
     except _MapUnreadable as exc:
         return _unreadable_map(root, "sweep", str(exc))
     except _RowsRefused as exc:
