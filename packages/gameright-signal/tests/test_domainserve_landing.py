@@ -470,6 +470,19 @@ class LandingCyclePostgresTests(unittest.TestCase):
                 config["app_key"], str(root / "landing-app.pem"))
             self.assertEqual(config["app_id"], "123456")
 
+    def test_the_configuration_carries_the_standing_program(self):
+        # GR #3103: the leg's gameright is the
+        # invoker's standing program — the serve's
+        # own interpreter in module form — not an
+        # executable spelled beside the interpreter
+        # and never the bare name.
+        import sys
+
+        config = self.serve._landing_configuration()
+        self.assertEqual(
+            config["gameright"],
+            [sys.executable, "-m", "gameright"])
+
     # -- the lifecycle: the ear and the stand-up
     #    re-read --
 

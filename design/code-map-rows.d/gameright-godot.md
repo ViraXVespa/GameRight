@@ -1,1 +1,0 @@
-| gameright-godot — the Godot package's shared base: command definitions, the godot-qa kit, and its test suite | `packages/gameright-godot/src/gameright/godot/__init__.py`, `packages/gameright-godot/src/gameright/godot/definitions/`, `packages/gameright-godot/src/godot_qa/`, `packages/gameright-godot/tests/` |

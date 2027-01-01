@@ -1,1 +1,0 @@
-| bot reports — bot-status: the Maintenance's bot-status worklist and cluster report | `packages/gameright-prove/src/gameright/prove/botstatus/`, `packages/gameright-prove/src/gameright/prove/clusterreport/` |

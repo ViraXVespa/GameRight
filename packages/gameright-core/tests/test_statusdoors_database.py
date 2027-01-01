@@ -129,6 +129,22 @@ def layer(family=None, snapshot=None, dsn_error=None):
     )
 
 
+class _FakeCodemap:
+    """The codemap family's read surface (GR #3065): the
+    composed text from the typed rows, or None where the
+    family stands unpopulated."""
+
+    def __init__(self, text=CODEMAP):
+        self._text = text
+
+    def composed_text(self, conn):
+        return self._text
+
+
+def codemap_layer(text=CODEMAP):
+    return (_FakeCodemap(text), _FakeStore(), "")
+
+
 class ComposedReadTests(unittest.TestCase):
     def test_the_map_composes_from_rows_and_fact_records(self):
         with mock.patch.object(reads, "_designdb_layer", return_value=layer()):
@@ -161,6 +177,9 @@ class ComposedReadTests(unittest.TestCase):
         )
 
     def test_the_provenance_names_the_database(self):
+        # The interim form (GR #3065): the codemap family
+        # stands unpopulated at this seam, so the rows ride
+        # the GitHub leg and the provenance carries its sha.
         def fake_file(repo, path):
             if path.endswith("code-map-rows.md"):
                 return None, None, True
@@ -168,6 +187,10 @@ class ComposedReadTests(unittest.TestCase):
 
         with mock.patch.object(
             reads, "_designdb_layer", return_value=layer()
+        ), mock.patch.object(
+            reads,
+            "_designdb_codemap_layer",
+            return_value=codemap_layer(None),
         ), mock.patch.object(reads, "_github_file", side_effect=fake_file):
             door_map, provenance, note = reads.read_map_database(REPO)
         self.assertEqual(note, "")
@@ -225,6 +248,49 @@ class ComposedReadTests(unittest.TestCase):
             routes, note = reads.read_routes_database(REPO)
         self.assertIsNone(routes)
         self.assertIn("unpopulated", note)
+
+
+class CodemapLegTests(unittest.TestCase):
+    """The rows leg of the database map read (GR #3065):
+    composed from the typed tables where the codemap
+    family stands populated — provenance {source:
+    database} whole, no GitHub read riding the leg — and
+    the standing GitHub leg where it does not."""
+
+    def test_the_rows_come_from_the_tables(self):
+        def no_github(repo, path):  # pragma: no cover - a call is the failure
+            raise AssertionError(f"GitHub read on the database leg: {path}")
+
+        with mock.patch.object(
+            reads, "_designdb_layer", return_value=layer()
+        ), mock.patch.object(
+            reads, "_designdb_codemap_layer", return_value=codemap_layer()
+        ), mock.patch.object(reads, "_github_file", side_effect=no_github):
+            door_map, provenance, note = reads.read_map_database(REPO)
+        self.assertEqual(note, "")
+        self.assertEqual(provenance, {"source": "database"})
+        self.assertIsNotNone(door_map.rows)
+        slugs = [r.slug for r in door_map.rows]
+        self.assertIn("gameright-signal", slugs)
+
+    def test_an_unpopulated_family_rides_the_github_leg(self):
+        def fake_file(repo, path):
+            if path.endswith("code-map-rows.md"):
+                return None, None, True
+            return CODEMAP, "blobsha", True
+
+        with mock.patch.object(
+            reads, "_designdb_layer", return_value=layer()
+        ), mock.patch.object(
+            reads,
+            "_designdb_codemap_layer",
+            return_value=codemap_layer(None),
+        ), mock.patch.object(reads, "_github_file", side_effect=fake_file):
+            door_map, provenance, note = reads.read_map_database(REPO)
+        self.assertEqual(note, "")
+        self.assertEqual(provenance["source"], "database")
+        self.assertEqual(provenance["codemap_sha"], "blobsha")
+        self.assertIsNotNone(door_map.rows)
 
 
 class DeclaredDoorsTests(unittest.TestCase):

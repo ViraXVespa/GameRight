@@ -1,1 +1,0 @@
-| tests allocation — tests: the split test files' working names, the merge act that assigns their families' numbers, and the re-keys that follow | `packages/gameright-core/src/gameright/core/testsland/` |

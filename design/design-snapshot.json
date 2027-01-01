@@ -6614,6 +6614,17 @@
       "author": "gr-3068-state-first-form",
       "supersedes_id": null,
       "created_at": "2027-01-01T14:59:06.682533-05:00"
+    },
+    {
+      "id": 147,
+      "piece": "design/signal-setup-shipped-surface.md",
+      "kind": "note",
+      "body": "The live suite (GR #3028) stands as this setup's verification act: a surface that has completed this setup proves it by running gameright signal suite run from its own surface — one continuous scenario over the live chain, every channel fired through the act that fires it in production and verified at its outcome, the run watched on the page as it goes. A full clean run is the setup's proved state; a leg that cannot fire through a standing route is a hole, filed by the run itself.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (gr-3028-live-suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T15:13:42.921641-05:00"
     }
   ]
 }

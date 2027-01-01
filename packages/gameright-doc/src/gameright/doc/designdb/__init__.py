@@ -47,6 +47,15 @@ generated render, and design-note dispatch as a reflex.
   files into the spine and the per-kind detail tables,
   reconciled per file by line count, restating only what
   differs (``statepopulate``).
+- ``design-codemap-populate`` is the codemap family's
+  population act (GR #3065): the crossing's seed act — the
+  code-map's rows derived from the tree's fragments through the
+  standing composition into the family's typed tables, the head
+  piece's text restated from its file, the fragment pieces'
+  registrations retired in the same act — restating only what
+  differs, the render leg following in the same act, so the
+  rows' file stands as the render of the piece and the table
+  (``codemaprows.populate``).
 
 The schema, the store, and the file forms stand in their own
 modules beside this one; this module is the handlers the registry
@@ -58,6 +67,7 @@ import json
 from pathlib import Path
 
 from . import (
+    codemaprows,
     crossing,
     fold,
     protocolunits,
@@ -451,6 +461,45 @@ def design_state_populate(ctx) -> tuple[str, dict]:
         "classified": back["distinct"],
         "outside": back["outside"]["ids"],
         "benchmark_rows": sum(c["written"] for c in benches.values()),
+    }
+
+
+def design_codemap_populate(ctx) -> tuple[str, dict]:
+    """Seed the codemap family's typed tables from the tree's
+    fragments — the crossing's seed act — the render following
+    in the same act (GR #3065)."""
+    root = _root(ctx)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            counts = codemaprows.populate(conn, root)
+            family = codemaprows.read_codemap(conn)
+            written = render.render_tree(conn, root)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "populate-refused"}
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Populated the codemap family: {counts['rows']} rows "
+        f"stated, {counts['paths']} path rows stated, "
+        f"{counts['head']} head sections restated, "
+        f"{counts['pieces_retired']} fragment registrations "
+        f"retired — {len(family['rows'])} rows read back."
+    )
+    ctx.out.line(
+        f"Rendered {written['fact_files']} fact files, "
+        f"{written['protocol_files']} protocol files and the "
+        f"snapshot ({written['snapshot']}) from the design database."
+    )
+    return "PASS", {
+        "rows": len(family["rows"]),
+        "fact_files": written["fact_files"],
     }
 
 

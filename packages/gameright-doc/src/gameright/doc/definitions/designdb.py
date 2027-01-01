@@ -149,9 +149,23 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-codemap-populate",
+            group="doc",
+            help="The codemap family's population act (GR #3065): the crossing's seed act — derive the code-map's rows from the tree's fragments (design/code-map-rows.md's head and design/code-map-rows.d/'s fragments, through the standing composition, its refusals carrying whole) into the design database's typed codemap tables: one append-only row per system keyed by its slug, the system cell authored whole, its paths as child rows (the tick as authored, its resolved path by the standing parse, the separator following it in the cell), the head piece's text restated from its file as a section on the piece, and the fragment pieces' registrations retired in the same act (a standing change, never a delete). Restating only what differs, so a run over a standing population writes nothing; where the tree's fragments do not stand, the act refuses in plain words — the seed derives from the fragments or not at all. Door and jobs are not populated: they derive at read through the routes family's join. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows.",
+            handler="gameright.doc.designdb:design_codemap_populate",
+            args=(root_arg,),
+            access="write",
+            posture=stand_down(
+                "The codemap population", "its typed row writes, its head section and registration standings, and the render that follows"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-render",
             group="doc",
-            help="The render leg: write the tree's fact files, its protocol pieces' files, and design/design-snapshot.json from the design database (one direction — the database authors, the docs render). With --check, write nothing and fail naming every file whose records or text differ from its rows'.",
+            help="The render leg: write the tree's fact files, its protocol pieces' files, the code-map rows' head file where its family stands, and design/design-snapshot.json from the design database (one direction — the database authors, the docs render). With --check, write nothing and fail naming every file whose records or text differ from its rows'.",
             handler="gameright.doc.designdb:design_render",
             args=(
                 root_arg,

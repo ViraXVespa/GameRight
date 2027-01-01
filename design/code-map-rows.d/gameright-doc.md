@@ -1,1 +1,0 @@
-| gameright-doc — the doc package's shared base: command definitions, shared text I/O, and its test suite | `packages/gameright-doc/src/gameright/doc/__init__.py`, `packages/gameright-doc/src/gameright/doc/definitions/`, `packages/gameright-doc/src/gameright/doc/docio.py`, `packages/gameright-doc/tests/` |

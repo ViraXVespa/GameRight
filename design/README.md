@@ -114,6 +114,7 @@ Every design doc in this folder, rendered from the docs' own headers — `Status
 | `signal-grok-build.md` | current plan | signal — Grok Build's surface record: its name and desk identity, reporting path, receiving form and wake, identity split, and setup |
 | `signal-grok-cli-driver-conformance.md` | current plan | signal — The Grok CLI driver's conformance (GR #1851) |
 | `signal-house-order.md` | current plan | signal — The house order (GR #1558) |
+| `signal-live-suite.md` | current plan | signal — The live suite (GR #3028) |
 | `signal-livestream-mode.md` | current plan | signal — Livestream Mode |
 | `signal-open-questions-of-the-locked-design.md` | current plan | signal — The locked design's open questions (GR #1760, GR #2035) |
 | `signal-open-texture-of-the-locked-design.md` | current plan | signal — the locked design's open texture: the questioned trio, the inefficiency note, the design's own hedges, the ingress set's openness |

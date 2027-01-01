@@ -1,7 +1,7 @@
 # Generated from the design database (the design schema's facts) by `gameright doc design-render` — the rows author this file; do not hand-edit it.
 file: design/signal.md
 read_when: the signaling module, domain serve, the journal, or movement signals
-systems: [gameright-signal, journal, adapters, runtime, reconciler, domain layer, surface adapter, landing, resources, page and publish, owner login]
+systems: [gameright-signal, journal, adapters, runtime, reconciler, domain layer, surface adapter, landing, resources, page and publish, owner login, live suite]
 jobs:
   authors-ingress-route: design/signal-authors-ingress-route.md
   board-doors-and-grouping: design/signal-board-doors-and-grouping.md
@@ -23,6 +23,7 @@ jobs:
   grok-build: design/signal-grok-build.md
   grok-cli-driver-conformance: design/signal-grok-cli-driver-conformance.md
   house-order: design/signal-house-order.md
+  live-suite: design/signal-live-suite.md
   livestream-mode: design/signal-livestream-mode.md
   open-questions-of-the-locked-design: design/signal-open-questions-of-the-locked-design.md
   open-texture-of-the-locked-design: design/signal-open-texture-of-the-locked-design.md

@@ -61,3 +61,4 @@ from .surface import (
     surface_cmd,  # noqa: F401
     surface_setup_cmd,  # noqa: F401
 )
+from .suite import suite_cmd  # noqa: F401
