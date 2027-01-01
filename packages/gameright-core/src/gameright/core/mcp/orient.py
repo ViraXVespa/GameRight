@@ -20,6 +20,8 @@ class ServerOrient:
         the map cannot go stale.
         """
         purposes = dict(self.registry.groups())
+        tools, op_schemas, roots = self._effective()
+        tool_names = [t["name"] for t in tools]
         if root is None:
             if operation is not None:
                 raise _ParamsError("orient needs a root with an operation")
@@ -29,17 +31,28 @@ class ServerOrient:
                 "command's arguments beside it.",
                 "",
             ]
-            for name in self._root_names():
+            if self._registration is not None:
+                reg = self._registration
+                lines.append(
+                    f"This session stands registered at step "
+                    f"{reg['step']} ({reg['unit']}); the map below is "
+                    f"that step's configured surface — its unit's "
+                    f"declared set plus the substrate (GR #3059)."
+                )
+                lines.append("")
+            for name in tool_names:
                 if name == generate.SERVER_ROOT:
                     lines.append(
-                        f"{name} — the server itself: orient (this map) "
-                        f"and server_info (version and distance from origin/main)."
+                        f"{name} — the server itself: orient (this map), "
+                        f"server_info (version and distance from "
+                        f"origin/main), register_step and step_record "
+                        f"(the step registration, GR #3059)."
                     )
                     continue
-                group = self._roots[name]
+                group = roots[name]
                 lines.append(
                     f"{name} — {purposes[group]} "
-                    f"({len(self._op_schemas[name])} ops)"
+                    f"({len(op_schemas[name])} ops)"
                 )
             return {"content": [{"type": "text", "text": "\n".join(lines)}]}
         if root == generate.SERVER_ROOT:
@@ -53,16 +66,19 @@ class ServerOrient:
                 t for t in self._tool_list if t["name"] == generate.SERVER_ROOT
             )
             return {"content": [{"type": "text", "text": tool["description"]}]}
-        group = self._roots.get(root)
-        if group is None and root in self._roots.values():
+        group = roots.get(root)
+        if group is None and root in roots.values():
             group = root
             root = generate.root_name(group)
         if group is None:
             raise _ParamsError(
                 f"no root {root!r}: the roots are "
-                f"{', '.join(self._root_names())}"
+                f"{', '.join(tool_names)}"
             )
-        commands = {c.name: c for c in self.registry.commands(group)}
+        commands = {
+            c.name: c for c in self.registry.commands(group)
+            if c.name in op_schemas[root]
+        }
         if operation is None:
             lines = [f"{root} — {purposes[group]}", ""]
             for command in commands.values():
@@ -78,6 +94,6 @@ class ServerOrient:
             f"{command.id} — {command.help}\n\n"
             f"Call {root} with `op` set to {operation!r} and these "
             f"arguments beside it:\n\n"
-            + json.dumps(self._op_schemas[root][operation], indent=2)
+            + json.dumps(op_schemas[root][operation], indent=2)
         )
         return {"content": [{"type": "text", "text": text}]}

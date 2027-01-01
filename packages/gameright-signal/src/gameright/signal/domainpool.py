@@ -257,17 +257,33 @@ def read_queue(db, repo: str) -> list[dict]:
 
 def read_routing_measures(db, repo: str = "") -> list[dict]:
     """The routing measure's comparison read
-    (GR #2361, slice 6): the record read by routing —
-    for each routing, the completed jobs counted,
-    their token costs summed, and the cost per
-    completed job (the measure the design names,
-    token cost per completed job, by routing) — the
-    evidence the sweet spot is adopted on. Narrowed
-    to one repository where one is named, through
-    the course rows the measures stand against."""
+    (GR #2361, slice 6; the token kinds and unit
+    grain GR #3059): the record read by routing and
+    by unit — for each routing, its routing-grain
+    row group first (``unit`` None), then one group
+    per unit the routing's courses stated measures
+    under. Each group states the completed jobs
+    counted, the total summed over the rows that
+    state one, and the cost per total-stating row;
+    each of the four kinds likewise — summed over
+    the rows that state it, with the count of rows
+    stating it standing beside the sum as the
+    calculation's basis. A measure no row in the
+    group states reads as None, never zero: the
+    record keeps the reported figures, and a kind's
+    absence is a surface that did not report it,
+    not a zero it reported. Narrowed to one
+    repository where one is named, through the
+    course rows the measures stand against."""
     query = (
-        "SELECT m.routing, COUNT(*),"
-        " COALESCE(SUM(m.token_cost), 0)"
+        "SELECT m.routing, m.unit, COUNT(*),"
+        " SUM(m.token_cost), COUNT(m.token_cost),"
+        " SUM(m.cached_input_tokens),"
+        " COUNT(m.cached_input_tokens),"
+        " SUM(m.input_tokens), COUNT(m.input_tokens),"
+        " SUM(m.output_tokens), COUNT(m.output_tokens),"
+        " SUM(m.reasoning_tokens),"
+        " COUNT(m.reasoning_tokens)"
         " FROM routing_measures m"
         " JOIN worktree_queue q ON q.id = m.worktree_queue_id"
         " JOIN repositories r ON r.id = q.repository_id"
@@ -277,16 +293,35 @@ def read_routing_measures(db, repo: str = "") -> list[dict]:
         owner, name = _split_repo(repo)
         query += " WHERE r.owner = %s AND r.name = %s"
         params = [owner, name]
-    query += " GROUP BY m.routing ORDER BY m.routing"
-    return [
-        {
+    query += (
+        " GROUP BY m.routing, m.unit"
+        " ORDER BY m.routing, m.unit NULLS FIRST"
+    )
+
+    def _sum(value, rows: int):
+        return int(value) if rows else None
+
+    out = []
+    for r in db.execute(query, params).fetchall():
+        total = _sum(r[3], int(r[4]))
+        out.append({
             "routing": str(r[0]),
-            "jobs": int(r[1]),
-            "token_cost": int(r[2]),
-            "cost_per_job": int(r[2]) / int(r[1]),
-        }
-        for r in db.execute(query, params).fetchall()
-    ]
+            "unit": str(r[1]) if r[1] is not None else None,
+            "jobs": int(r[2]),
+            "token_cost": total,
+            "token_rows": int(r[4]),
+            "cost_per_job": (
+                total / int(r[4]) if int(r[4]) else None),
+            "cached_input_tokens": _sum(r[5], int(r[6])),
+            "cached_input_rows": int(r[6]),
+            "input_tokens": _sum(r[7], int(r[8])),
+            "input_rows": int(r[8]),
+            "output_tokens": _sum(r[9], int(r[10])),
+            "output_rows": int(r[10]),
+            "reasoning_tokens": _sum(r[11], int(r[12])),
+            "reasoning_rows": int(r[12]),
+        })
+    return out
 
 
 class DomainPool:

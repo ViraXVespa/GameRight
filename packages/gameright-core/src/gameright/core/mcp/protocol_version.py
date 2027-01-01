@@ -19,7 +19,11 @@ INSTRUCTIONS = (
     "surface — every root, its ops, and any op's full input schema. "
     "Before any work, call `gameright_server` op `server_info` once "
     "and read freshness: the version and its distance from "
-    "origin/main. Do not proceed on a version that read did not return."
+    "origin/main. Do not proceed on a version that read did not return. "
+    "When the work stands on a protocol step, report it through "
+    "`gameright_server` op `register_step`: the session's tooling is "
+    "then configured by the reported step, and its calls are recorded "
+    "against it (GR #3059)."
 )
 
 

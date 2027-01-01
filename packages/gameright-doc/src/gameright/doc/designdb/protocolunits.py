@@ -127,15 +127,6 @@ def _tool(tool: str, form: str = "") -> tuple:
     return (tool, form)
 
 
-_FILING_GAP = (
-    "the filing mechanics — kind headers, the Row: line, the "
-    "milestone fitted by charter, the milestone-PATCH-after-create "
-    "form, the native blocked-by and sub-issue forms, the "
-    "one-argument close — performed from memory in every brief; "
-    "no tool performs or verifies them (GR #3042, tooling class); "
-    "the cure's home is GR #3059's per-unit forms"
-)
-
 UNITS: tuple[dict, ...] = (
     _unit(
         "D", "Document", "machinery",
@@ -306,13 +297,14 @@ UNITS: tuple[dict, ...] = (
             _note("out", "the population", "E"),
             _note("out", "the population", "T"),
         ),
-        gaps=(_FILING_GAP,),
+        gaps=(),
         tools=(
             _tool("the standing enumeration reads",
                   "route digests, code-map checks — the demo's "
                   "tooling the unit names"),
-            _tool("the filing tool, in Census's form",
-                  "its population's cards"),
+            _tool("gameright status issue-file",
+                  "the filing tool, in Census's form — its "
+                  "population's cards (GR #3059)"),
         ),
     ),
     _unit(
@@ -364,16 +356,16 @@ UNITS: tuple[dict, ...] = (
             _note("out", "the staging, consumed by Dispatch's "
                          "machinery", None),
         ),
-        gaps=(
-            "Triage's own tooling flow stands unbuilt — §2.5 "
-            "states it a separate flow shaped for "
-            "reorganization; no standing tool performs it",
-        ),
+        gaps=(),
         tools=(
             _tool("the board reads and relations",
                   "in Triage's separate flow's form — reads, "
                   "labels, blocked-by relations, stale "
-                  "detection; Triage files nothing"),
+                  "detection, performed by the sort and route "
+                  "actors (gameright status issue-sort, "
+                  "issue-route, and their kin); the filing "
+                  "family stands disjoint from it — Triage "
+                  "files nothing (GR #3059)"),
         ),
     ),
     _unit(
@@ -417,10 +409,11 @@ UNITS: tuple[dict, ...] = (
             _note("out", "the findings, as filings on the "
                          "board", "T"),
         ),
-        gaps=(_FILING_GAP,),
+        gaps=(),
         tools=(
-            _tool("the filing tool, in Audit's form",
-                  "its findings as filings"),
+            _tool("gameright status issue-file",
+                  "the filing tool, in Audit's form — its "
+                  "findings as filings (GR #3059)"),
             _tool("the collection reads",
                   "logs, traces, the standing censuses"),
         ),
@@ -550,17 +543,13 @@ UNITS: tuple[dict, ...] = (
                         "takes, what it touches, what it risks"),
             _note("out", "prices in hand", "T"),
         ),
-        gaps=(
-            "no standing read states the token records per "
-            "routing or unit — the routing_measures token-kinds "
-            "shape (stated in this course's Understand, gated "
-            "by the SQL Design desk's verdict) is that gap's "
-            "ground; its migration builds with GR #3059",
-        ),
+        gaps=(),
         tools=(
-            _tool("the measures read",
-                  "recorded costs of prior routings, token "
-                  "records from the logs"),
+            _tool("gameright signal worktrees",
+                  "the measures read — recorded costs of prior "
+                  "routings at routing and unit grain, the "
+                  "four token kinds distinct, an unstated kind "
+                  "never read as zero (GR #3059's migration)"),
             _tool("the counting tooling", "populations, diffs"),
         ),
     ),
@@ -622,11 +611,12 @@ UNITS: tuple[dict, ...] = (
             _art("out", "the filings, entering Triage's board "
                         "already triage-shaped"),
         ),
-        gaps=(_FILING_GAP,),
+        gaps=(),
         tools=(
-            _tool("the filing tool, in Report's form",
+            _tool("gameright status issue-file",
+                  "the filing tool, in Report's form — "
                   "carrying the issue reporting standards in "
-                  "its shape"),
+                  "its shape (GR #3059)"),
             _tool("the reproduction and log tooling",
                   "reproductions scripted where they can be"),
         ),

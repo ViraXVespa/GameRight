@@ -182,12 +182,39 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                 fields={"ok": False, "writes": writes}))
         if action == "measures":
             measures = read_routing_measures(db, repo)
-            lines = [
-                f"{m['routing']}: {m['jobs']} completed "
-                f"job(s), {m['token_cost']} tokens, "
-                f"{m['cost_per_job']:g} per completed job"
-                for m in measures
-            ] or ["no routing measure stands on the record"]
+            lines = []
+            for m in measures:
+                grain = (
+                    f"{m['routing']}" if m["unit"] is None
+                    else f"{m['routing']} / {m['unit']}")
+                if m["token_rows"]:
+                    head = (
+                        f"{grain}: {m['jobs']} completed "
+                        f"job(s), {m['token_cost']} tokens, "
+                        f"{m['cost_per_job']:g} per completed "
+                        f"job")
+                else:
+                    head = (
+                        f"{grain}: {m['jobs']} completed "
+                        f"job(s), no total stated")
+                kinds = []
+                for label, total_key, rows_key in (
+                        ("cached input", "cached_input_tokens",
+                         "cached_input_rows"),
+                        ("input", "input_tokens", "input_rows"),
+                        ("output", "output_tokens",
+                         "output_rows"),
+                        ("reasoning", "reasoning_tokens",
+                         "reasoning_rows")):
+                    if m[rows_key]:
+                        kinds.append(
+                            f"{label} {m[total_key]}"
+                            f" (over {m[rows_key]} row(s))")
+                if kinds:
+                    head += "; " + "; ".join(kinds)
+                lines.append(head)
+            lines = lines or [
+                "no routing measure stands on the record"]
             return _emit(ctx, Found(
                 lines=lines, status="PASS",
                 fields={"measures": measures}))
@@ -201,29 +228,70 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                            "(--course, the taken row's name)"],
                     status="FAIL", fields={"ok": False}))
             cost = getattr(args, "cost", None)
-            if cost is None:
+            kinds = {}
+            for arg_name, key in (
+                    ("cached_input", "cached_input"),
+                    ("input", "input"),
+                    ("output", "output"),
+                    ("reasoning", "reasoning")):
+                value = getattr(args, arg_name, None)
+                if value is not None:
+                    kinds[key] = int(value)
+            unit = getattr(args, "unit", None) or None
+            figures = [
+                v for v in [cost, *kinds.values()]
+                if v is not None]
+            if not figures:
                 return _emit(ctx, Found(
-                    lines=["the measure act states its cost "
-                           "(--cost, the course's token cost "
-                           "in tokens)"],
+                    lines=["the measure act states a figure "
+                           "(--cost, the course's token total, "
+                           "or one of the kind figures "
+                           "--cached-input / --input / "
+                           "--output / --reasoning, each as "
+                           "its surface reports it)"],
                     status="FAIL", fields={"ok": False}))
-            if int(cost) < 0:
+            if any(int(v) < 0 for v in figures):
                 return _emit(ctx, Found(
-                    lines=[f"a course's token cost is a "
-                           f"non-negative count; this one "
-                           f"states {cost}"],
+                    lines=[f"a course's token figures are "
+                           f"non-negative counts; this one "
+                           f"states {figures}"],
+                    status="FAIL", fields={"ok": False}))
+            if unit is not None and unit not in (
+                    "D", "U", "C", "T", "A", "P", "E", "R",
+                    "I", "G"):
+                return _emit(ctx, Found(
+                    lines=[f"the unit the measure names "
+                           f"({unit}) is not one of the ten "
+                           f"letters (DUCTAPE RIG)"],
                     status="FAIL", fields={"ok": False}))
             writer = DomainWriter(db)
             writes = writer.worktree_routing_measured(
-                course, int(cost))
+                course,
+                int(cost) if cost is not None else None,
+                kinds=kinds or None, unit=unit)
             if writes == ["worktree.routing_measured"]:
+                stated = []
+                if cost is not None:
+                    stated.append(f"{cost} tokens in total")
+                for key in ("cached_input", "input",
+                            "output", "reasoning"):
+                    if key in kinds:
+                        stated.append(
+                            f"{key.replace('_', ' ')} "
+                            f"{kinds[key]}")
+                grain = (
+                    f" at {unit}'s grain"
+                    if unit is not None else "")
                 return _emit(ctx, Found(
-                    lines=[f"measured {course}: {cost} tokens "
-                           f"stand on the routing measure's "
-                           f"record"],
+                    lines=[f"measured {course}{grain}: "
+                           f"{', '.join(stated)} stand on "
+                           f"the routing measure's record"],
                     status="PASS",
                     fields={"writes": writes, "course": course,
-                            "cost": int(cost)}))
+                            "cost": (int(cost)
+                                     if cost is not None
+                                     else None),
+                            "kinds": kinds, "unit": unit}))
             miss = {
                 "worktree.routing_no_take":
                     f"no taken row stands under the course "
@@ -236,12 +304,19 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
                     f"none",
                 "worktree.routing_measure_standing":
                     f"a measure already stands for "
-                    f"{course}: one course completes once, "
+                    f"{course} at the stated grain: one "
+                    f"course completes once at each grain, "
                     f"and its measure is that completion's",
                 "worktree.routing_bad_cost":
-                    f"a course's token cost is a "
-                    f"non-negative count; this one states "
-                    f"{cost}",
+                    f"a course's token figures are "
+                    f"non-negative counts; this one states "
+                    f"{figures}",
+                "worktree.routing_bad_unit":
+                    f"the unit the measure names ({unit}) "
+                    f"is not one of the ten letters",
+                "worktree.routing_no_measure":
+                    f"the measure act states no figure: a "
+                    f"total or one of the kinds must stand",
             }.get(writes[0] if writes else "",
                   f"the measure act did not stand for "
                   f"{course}")

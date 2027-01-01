@@ -170,6 +170,124 @@ def register_status_claims_check(registry: Registry) -> None:
             posture=handler_wired(STAND_DOWN),
         )
     )
+    registry.register(
+        Command(
+            name="issue-file",
+            group="status",
+            help="File one issue through the filing unit's form (GR #3059): the kind's header fields and the unit's additions validated before any write, the header and Row line composed by the form, the milestone set by PATCH after the create, the sub-issue and blocked-by links in their native forms, the filing read back. Units: Census, Audit, Report — Triage files nothing; its tooling is the reorganization flow (issue-sort and its kin). Acts through the GitHub API (GITHUB_TOKEN).",
+            handler="gameright.core.statusissuefiling:issue_file",
+            args=(
+                Arg(
+                    "repo",
+                    help="The repo to file into, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).",
+                ),
+                Arg(
+                    "root",
+                    help="The tree the posture gates read (default: the working directory's tree).",
+                ),
+                Arg(
+                    "unit",
+                    required=True,
+                    help="The filing unit's letter: C (Census), A (Audit), or R (Report). The form adjusts to the unit — Report's carries its issue reporting standards (a readable summary; reproduction, evidence, unproven remainder as fields). T (Triage) is refused: Triage's tooling is the reorganization flow, not filing.",
+                ),
+                Arg(
+                    "kind",
+                    required=True,
+                    help="The filing's kind, one of the eight: work-order, bug, audit, census, pricing, design-question, parent, specimen. Each kind's header fields stand in protocol/filing/the-kind-formats.md and are validated by the form.",
+                ),
+                Arg(
+                    "title",
+                    required=True,
+                    help="The issue's title.",
+                ),
+                Arg(
+                    "owner",
+                    required=True,
+                    help="The desk charged — the header's owner: line.",
+                ),
+                Arg(
+                    "field",
+                    many=True,
+                    help="One header field as key=value, repeatable: the kind's declared fields plus the unit's additions (Report: summary on every kind; evidence and unproven-remainder on a bug). Undeclared fields refuse; missing required fields refuse.",
+                ),
+                Arg(
+                    "body-file",
+                    required=True,
+                    help="The filing's body sections as a file: the sections under the header the form composes, carrying a ## Acceptance head with its first line. A file opening with a header refuses — the form composes the header.",
+                ),
+                Arg(
+                    "priority",
+                    required=True,
+                    help="The priority word (critical, high, medium, low): applied as the priority: label, which must stand on the board.",
+                ),
+                Arg(
+                    "task",
+                    help="The task family word: applied as the task: label, which must stand on the board.",
+                ),
+                Arg(
+                    "row",
+                    required=True,
+                    help="The derivation record's text — the filing's Row: line, composed into the body by the form.",
+                ),
+                Arg(
+                    "door",
+                    help="The filing's door, recorded on the filing's output face (the door/job labels do not stand on the board yet — GR #2745's open build).",
+                ),
+                Arg(
+                    "job",
+                    help="The filing's job, recorded beside the door on the output face.",
+                ),
+                Arg(
+                    "milestone",
+                    help="The milestone's title, fitted by its charter: verified standing among the repo's milestones, then set by its own PATCH after the create (GitHub refuses a milestone at creation through this route's form).",
+                ),
+                Arg(
+                    "parent",
+                    type="int",
+                    help="The parent issue's number: the filing attaches as its sub-issue, in the native form (the child's database id).",
+                ),
+                Arg(
+                    "blocked-by",
+                    type="int",
+                    many=True,
+                    help="A blocking issue's number, repeatable: linked as a native blocked-by dependency (the blocker's database id).",
+                ),
+            ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
+        )
+    )
+    registry.register(
+        Command(
+            name="issue-close",
+            group="status",
+            help="Close exactly one issue with its reason (GR #3059): the one-argument close in the API's own form, read back. Acts through the GitHub API (GITHUB_TOKEN).",
+            handler="gameright.core.statusissuefiling:issue_close",
+            args=(
+                Arg(
+                    "issue",
+                    kind="positional",
+                    type="int",
+                    help="The one issue to close.",
+                ),
+                Arg(
+                    "repo",
+                    help="The repo the issue stands on, as OWNER/REPO (default: the GITHUB_REPOSITORY the runner names).",
+                ),
+                Arg(
+                    "root",
+                    help="The tree the posture gates read (default: the working directory's tree).",
+                ),
+                Arg(
+                    "reason",
+                    default="completed",
+                    help="The close's reason: completed, not_planned, or duplicate (default: completed).",
+                ),
+            ),
+            access="write",
+            posture=handler_wired(STAND_DOWN),
+        )
+    )
 
 #: The definitions composition entry (GR #2460): the package's
 #: definitions entry composes every module exposing ``register``.

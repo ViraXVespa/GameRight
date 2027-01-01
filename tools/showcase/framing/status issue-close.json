@@ -1,0 +1,1 @@
+{"produces":"Exactly one issue closed with its reason (GR #3059): the one-argument close in the GitHub API's own form — the issue named once, the reason one of completed, not_planned, or duplicate — performed through the ledger home and read back, so the close stands on the board as the record states it, never as the caller hoped it."}

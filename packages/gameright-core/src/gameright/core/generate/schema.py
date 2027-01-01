@@ -57,7 +57,7 @@ def _command_schema(command: Command) -> dict:
 SERVER_ROOT = "gameright_server"
 
 
-SERVER_OPS = ("orient", "server_info")
+SERVER_OPS = ("orient", "server_info", "register_step", "step_record")
 
 
 def root_name(group: str) -> str:
@@ -170,7 +170,19 @@ def _server_tool() -> dict:
             "their full help; with `root` and `operation`, that op's "
             "full help and complete input schema.\n"
             "- server_info — the server's name, version, surface shape, "
-            "and its distance from origin/main."
+            "and its distance from origin/main.\n"
+            "- register_step — the calling agent reports the protocol "
+            "step it stands on (GR #3059, design statements 120 and 132): "
+            "its unit letter, and its form as stated facts kept apart — "
+            "the assignment it works, the routing it runs under, the "
+            "phase it stands in. After registering, the session's tool "
+            "surface is that unit's declared set plus the substrate, and "
+            "every call is recorded against the step standing at the "
+            "call.\n"
+            "- step_record — the session's record read: the reported "
+            "step and form, the effective set, and the calls observed, "
+            "with out-of-set findings carrying both facts — the "
+            "reported step, and the called command's declared units."
         ),
         "inputSchema": {
             "type": "object",
@@ -189,6 +201,28 @@ def _server_tool() -> dict:
                     "type": "string",
                     "description": "orient with root: an op (command) "
                     "name in that root",
+                },
+                "step": {
+                    "type": "string",
+                    "description": "register_step: the unit letter the "
+                    "agent reports standing on — one of D, U, C, T, A, P, "
+                    "E, R, I, G (DUCTAPE RIG)",
+                },
+                "assignment": {
+                    "type": "string",
+                    "description": "register_step: the assignment the "
+                    "agent works, as a stated fact (e.g. an issue "
+                    "reference)",
+                },
+                "routing": {
+                    "type": "string",
+                    "description": "register_step: the routing the agent "
+                    "runs under, as a stated fact",
+                },
+                "phase": {
+                    "type": "string",
+                    "description": "register_step: the phase the agent "
+                    "stands in, as a stated fact",
                 },
             },
             "required": ["op"],
