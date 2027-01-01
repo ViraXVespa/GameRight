@@ -135,6 +135,13 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
     domain.start_revival_cycle(stop)
     domain.start_ownernotes_cycle(stop)
     domain.start_condition_route_cycle(stop)
+    # The wiring cycle (GR #3085): the trigger-firing
+    # pass — the one landed consumer leg 7 did not
+    # re-home, its VM unit retired with no estate
+    # standing in its place — seated beside the
+    # database in the same ear form, judging the
+    # standing triggers on the domain channel.
+    domain.start_wiring_cycle(stop)
     # The detection cycle (GR #3051): the bounded
     # died-unexpectedly instances' firing — the
     # reconciler's retired firing act for the pictured
