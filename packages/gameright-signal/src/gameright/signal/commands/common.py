@@ -12,10 +12,11 @@ def _split(value: str | None) -> list[str]:
 
 
 def _layer_connect(ctx):
-    """Open the read/wait connection, in populate's
+    """Open the read/wait connection, in the relay's
     DSN form (a deployment declaring the domain
     layer first, then --dsn, then the domain DSN's
-    environment variable; the value is never
+    environment variable, then the discovery in the
+    deployment's standing places; the value is never
     printed), or the plain-words refusal the
     command answers with: (connection, None) or
     (None, Found)."""
@@ -29,8 +30,10 @@ def _layer_connect(ctx):
         return None, Found(
             lines=["the standing read stands on the domain "
                    "layer's PostgreSQL: name its DSN (--dsn, a "
-                   "deployment declaring the domain layer, or "
-                   f"the {DSN_ENV} environment variable)"],
+                   "deployment declaring the domain layer, "
+                   f"the {DSN_ENV} environment variable, or "
+                   "the deployment's env file in its standing "
+                   "places)"],
             status="FAIL",
             fields={"ok": False, "exit_code": 3})
     try:

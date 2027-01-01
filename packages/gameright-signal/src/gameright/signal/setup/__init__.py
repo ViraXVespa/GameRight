@@ -59,9 +59,13 @@ from .standup import (
 )
 from .steps import SETUP_STEPS  # noqa: F401
 from .vocabulary import (
+    DEPLOYMENT_ENV_FILE,  # noqa: F401
     DSN_ENV,  # noqa: F401
     GUIDED_LOCAL_AGENT,  # noqa: F401
     GUIDED_ROOT_NAME,  # noqa: F401
+    deployment_dirs,  # noqa: F401
+    discovered_dsn,  # noqa: F401
+    env_file_dsn,  # noqa: F401
     guided_root,  # noqa: F401
     mask_dsn,  # noqa: F401
 )

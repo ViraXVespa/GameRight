@@ -8,13 +8,19 @@ from .common import _emit
 
 def _relay_dsn(ctx) -> str:
     """The relay commands' DSN resolution, in populate's
-    form: a deployment declaring the domain layer names
-    its declared database first, then --dsn, then the
-    domain DSN's environment variable. The value is
-    never printed."""
+    form first: a deployment declaring the domain layer
+    names its declared database, then --dsn, then the
+    domain DSN's environment variable — and where none
+    of those names one, the discovery (GR #3076): the
+    deployment's env file sought in the deployment's
+    standing places, in GR #3038's form for the design
+    route, so the route runs bare on a machine where
+    the deployment stands. The discovery fills an
+    absence; it never overrides a presence. The value
+    is never printed."""
     import os
 
-    from ..setup import DSN_ENV
+    from ..setup import DSN_ENV, discovered_dsn
 
     deployment = getattr(ctx.args, "deployment", None)
     dsn = getattr(ctx.args, "dsn", None) or ""
@@ -24,6 +30,8 @@ def _relay_dsn(ctx) -> str:
             dsn = str(config.get("domain", ""))
     if not dsn:
         dsn = os.environ.get(DSN_ENV, "")
+    if not dsn:
+        dsn = discovered_dsn(os.environ, deployment)
     return dsn
 
 
@@ -39,8 +47,10 @@ def _relay_connect(ctx):
         return None, Found(
             lines=["the relay stands on the domain layer's "
                    "PostgreSQL: name its DSN (--dsn, a deployment "
-                   "declaring the domain layer, or the "
-                   f"{DSN_ENV} environment variable)"],
+                   "declaring the domain layer, the "
+                   f"{DSN_ENV} environment variable, or the "
+                   "deployment's env file in its standing "
+                   "places)"],
             status="FAIL", fields={"ok": False})
     try:
         import psycopg
@@ -167,11 +177,13 @@ def relay_answer_cmd(ctx) -> tuple[str, dict]:
 
 def _record_connect(ctx):
     """Open the assignment record's read connection, in
-    populate's DSN form (a deployment declaring the
+    the relay's DSN form (a deployment declaring the
     domain layer first, then --dsn, then the domain
-    DSN's environment variable; the value is never
-    printed), or the plain-words refusal the command
-    answers with: (connection, None) or (None, Found)."""
+    DSN's environment variable, then the discovery in
+    the deployment's standing places; the value is
+    never printed), or the plain-words refusal the
+    command answers with: (connection, None) or
+    (None, Found)."""
     from ..domaininit import names_domain_database
     from ..setup import DSN_ENV
 
@@ -180,8 +192,10 @@ def _record_connect(ctx):
         return None, Found(
             lines=["the assignment record stands on the domain "
                    "layer's PostgreSQL: name its DSN (--dsn, a "
-                   "deployment declaring the domain layer, or the "
-                   f"{DSN_ENV} environment variable)"],
+                   "deployment declaring the domain layer, the "
+                   f"{DSN_ENV} environment variable, or the "
+                   "deployment's env file in its standing "
+                   "places)"],
             status="FAIL", fields={"ok": False})
     try:
         import psycopg
