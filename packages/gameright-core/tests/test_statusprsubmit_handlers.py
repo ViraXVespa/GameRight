@@ -210,6 +210,33 @@ class SubmitTests(unittest.TestCase):
         named = " ".join(lines)
         self.assertIn("verdict stands settled", named)
 
+    def test_a_resubmission_takes_the_standing_pr(self):
+        # GR #3076's landing act: a submission for a branch
+        # whose PR already stands takes that PR as its
+        # reference — the push is its update — and registers
+        # the worker's interest against the standing PR's
+        # number. No create call stands.
+        from statusprsubmitkit import ARM_CALLS, GhStub
+
+        change_commit(self.tree)
+        entry_commit(self.tree, "next-pr-submit-3035.md")
+        gh = GhStub()
+        gh.standing_pr = {"number": 7, "url": PR_URL}
+        status, fields, lines, gh = run_submit(
+            self.tree, gh=gh,
+            worker="gr-3035-pr-submit", desk="GameRight",
+        )
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["state"], "submitted")
+        self.assertEqual(fields["pr"], PR_URL)
+        self.assertEqual(fields["registration"], "armed")
+        creates = [c for c in gh.calls if c[:2] == ("pr", "create")]
+        self.assertEqual(creates, [])
+        self.assertEqual(len(ARM_CALLS), 1)
+        self.assertEqual(ARM_CALLS[0].number, 7)
+        self.assertTrue(any("already stands" in line for line in lines))
+        self.assertIn("seat/3035-pr-submit", remote_branches(self.remote))
+
     def test_a_failed_registration_states_the_submission_incomplete(self):
         # The failure face: the PR stands opened, and the
         # submission states its own incompleteness in plain

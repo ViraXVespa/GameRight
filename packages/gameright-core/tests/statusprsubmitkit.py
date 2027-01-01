@@ -93,6 +93,10 @@ class GhStub:
     def __init__(self):
         self.calls = []
         self.json_calls = []
+        #: The branch's standing open PR, as a ``pr list``
+        #: row ({"number": ..., "url": ...}); None stands for
+        #: no PR standing — the open path.
+        self.standing_pr = None
 
     def gh(self, *args):
         self.calls.append(args)
@@ -104,6 +108,8 @@ class GhStub:
         self.json_calls.append(args)
         if args[:2] == ("issue", "view"):
             return {"title": ISSUE_TITLE}
+        if args[:2] == ("pr", "list"):
+            return [self.standing_pr] if self.standing_pr else []
         return None
 
 
