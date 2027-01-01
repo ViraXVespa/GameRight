@@ -248,3 +248,47 @@ class DomainServeWrites:
             "duplicates": duplicates,
             "total": len(events),
         }
+
+    def write_host_sample(self, sample: dict) -> dict:
+        """Land one remote host's load sample
+        (GR #3040, leg 5): the payload the signed
+        ``/host-samples`` route carries — the host,
+        its boot stamp, the three load averages, the
+        moment they were read — validated here, and
+        landed through the series' own landing form
+        (:func:`gameright.signal.hostsamples.land_sample`),
+        which computes the standing workers count
+        beside the database at the landing. A field
+        standing absent or unparseable refuses the
+        publication whole, in the write side's
+        standing ValueError form."""
+        from .. import hostsamples
+
+        if not isinstance(sample, dict):
+            raise ValueError("the body must be a JSON object")
+        host = str(sample.get("host") or "").strip()
+        boot = str(sample.get("boot") or "").strip()
+        missing = [name for name, value in
+                   (("host", host), ("boot", boot)) if not value]
+        numbers = {}
+        for name in ("load1", "load5", "load15", "sampled_at"):
+            try:
+                numbers[name] = float(sample[name])
+            except (KeyError, TypeError, ValueError):
+                missing.append(name)
+        if missing:
+            raise ValueError(
+                "missing or unparseable field(s): "
+                + ", ".join(missing)
+                + " — a host sample carries host, boot,"
+                " load1, load5, load15 and sampled_at")
+        with self._write_lock:
+            try:
+                return hostsamples.land_sample(
+                    self._write_db, host, boot,
+                    (numbers["load1"], numbers["load5"],
+                     numbers["load15"]),
+                    numbers["sampled_at"])
+            except Exception:
+                self._write_db.rollback()
+                raise

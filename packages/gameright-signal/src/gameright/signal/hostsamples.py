@@ -120,6 +120,60 @@ def write_sample(db, host: str, boot: str,
     db.commit()
 
 
+def land_sample(db, host: str, boot: str,
+                loads: tuple[float, float, float],
+                sampled_at: float) -> dict:
+    """One remote host's sample, landed by the serve
+    (GR #3040, leg 5): the sampler on the remote host
+    carries only its own machine's facts — the boot
+    stamp, the three load averages, the moment it
+    read them — and the serve lands the row in its
+    own transaction, computing ``workers_standing``
+    beside the database at the landing, the count
+    being the layer's own fact at that moment. The
+    row's ``at`` is the sample's own moment, so the
+    series keeps the sampling machine's cadence, not
+    the landing's.
+
+    The series stands append-only in time order per
+    host and boot, and the landing states that form:
+    a sample whose moment already stands as a row
+    for the same host and boot is a duplicate, and
+    one whose moment falls before the newest
+    standing row is stale — both land nothing, and
+    the answer names which. A retry of a sample
+    whose first landing's answer was lost therefore
+    lands nothing twice, and a clock set back on the
+    sampling machine cannot rewrite the series'
+    standing span."""
+    from datetime import timezone
+
+    moment = datetime.fromtimestamp(
+        float(sampled_at), tz=timezone.utc)
+    row = db.execute(
+        "SELECT max(at) FROM host_samples"
+        " WHERE host = %s AND boot = %s",
+        (host, boot)).fetchone()
+    newest = row[0] if row else None
+    if newest is not None and moment <= newest:
+        return {"landed": False,
+                "duplicate": moment == newest,
+                "stale": moment < newest,
+                "workers_standing": None}
+    workers = standing_workers(db)
+    db.execute(
+        "INSERT INTO host_samples"
+        " (at, host, boot, load1, load5, load15,"
+        " workers_standing)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s)",
+        (moment, host, boot, loads[0], loads[1],
+         loads[2], workers))
+    db.commit()
+    return {"landed": True, "duplicate": False,
+            "stale": False,
+            "workers_standing": workers}
+
+
 def sample_once(db, host: str | None = None,
                 loadavg_path: Path = LOADAVG_PATH,
                 boot_id_path: Path = BOOT_ID_PATH) -> dict:
