@@ -76,6 +76,15 @@ class AppCredentialProblem(Exception):
     in plain words."""
 
 
+def _shell_path(path) -> str:
+    """A path rendered for a shell string: every
+    backslash a forward slash. The rendering is
+    exact for the composed paths this machinery
+    hands a shell (see ``AppCredential.git_args``)
+    and the identity on a POSIX path."""
+    return str(path).replace("\\", "/")
+
+
 # -- the key: a minimal DER reader, and RS256
 #    signing in oidc's idiom --
 
@@ -342,10 +351,31 @@ class AppCredential:
         reset first (the host's credential answers
         for the leg's other work, not for this), then
         this module as the helper. The token itself
-        travels only through the helper's answer."""
-        helper = (f"!{python or sys.executable} -m "
+        travels only through the helper's answer.
+
+        The helper string rides git's shell (the
+        ``!`` form), and the shell eats a backslash
+        path's backslashes as escapes — on a host
+        whose interpreter and key paths carry
+        backslashes the helper never stands, and git
+        dies at its prompt fallback (GR #3111, the
+        estate's recorded refusal). Both paths are
+        therefore rendered forward-slashed, which the
+        shell carries whole on both hosts and the
+        interpreter and the key's read accept on
+        both. The rendering is on the string form,
+        not the host's path flavour: the paths this
+        string carries are composed by this machinery
+        (the interpreter's own, the deployment's key)
+        and carry no backslash as a name character on
+        any host, so rendering each backslash a slash
+        is exact for every path the string can carry
+        — and the identity on a POSIX path, where the
+        standing form is unchanged."""
+        helper = (f"!{_shell_path(python or sys.executable)}"
+                  f" -m "
                   f"gameright.core.watchact.appcredential "
-                  f"{self.key_path} {self.app_id}")
+                  f"{_shell_path(self.key_path)} {self.app_id}")
         return ["-c", "credential.helper=",
                 "-c", f"credential.helper={helper}"]
 

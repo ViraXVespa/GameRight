@@ -240,6 +240,29 @@ class CredentialFormTests(unittest.TestCase):
                      "123456"):
             self.assertIn(word, helper)
 
+    def test_a_windows_shaped_path_renders_forward_slashed(self):
+        # GR #3111: the helper rides git's shell,
+        # which eats a backslash path's backslashes
+        # as escapes — the estate's recorded refusal.
+        # Both paths render forward-slashed, so the
+        # shell carries the helper whole.
+        cred = appcredential.AppCredential(
+            "C:\\Users\\Vira\\GameRight\\signal\\deployment"
+            "\\landing-app.pem", "6426801")
+        args = cred.git_args(
+            python="C:\\Users\\Vira\\GameRight\\signal\\venv"
+                   "\\Scripts\\python.exe")
+        helper = args[3]
+        self.assertEqual(
+            helper,
+            "credential.helper="
+            "!C:/Users/Vira/GameRight/signal/venv/Scripts/"
+            "python.exe -m "
+            "gameright.core.watchact.appcredential "
+            "C:/Users/Vira/GameRight/signal/deployment/"
+            "landing-app.pem 6426801")
+        self.assertNotIn("\\", helper)
+
     def test_the_bot_identity_derives_from_the_app_id(self):
         cred = appcredential.AppCredential("/k.pem", "123456")
         self.assertEqual(
