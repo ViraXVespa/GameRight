@@ -4636,7 +4636,8 @@
         "landing",
         "resources",
         "page and publish",
-        "owner login"
+        "owner login",
+        "live suite"
       ],
       "ordinal": 2
     },
@@ -6571,6 +6572,17 @@
       "author": "GameRight desk (gr-3028-live-suite)",
       "supersedes_id": null,
       "created_at": "2027-01-01T14:05:18.182605-05:00"
+    },
+    {
+      "id": 143,
+      "piece": "design/routes.d/signal.yaml",
+      "kind": "note",
+      "body": "The live suite (GR #3028) joins the signal door's systems: the suite is one of the door's systems, verified against the door's own chain.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (gr-3028-live-suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T14:32:29.194713-05:00"
     }
   ]
 }
