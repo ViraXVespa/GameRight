@@ -174,7 +174,7 @@ def register_status_claims_check(registry: Registry) -> None:
         Command(
             name="issue-file",
             group="status",
-            help="File one issue through the filing unit's form (GR #3059): the kind's header fields and the unit's additions validated before any write, the header and Row line composed by the form, the milestone set by PATCH after the create, the sub-issue and blocked-by links in their native forms, the filing read back. Units: Census, Audit, Report — Triage files nothing; its tooling is the reorganization flow (issue-sort and its kin). Acts through the GitHub API (GITHUB_TOKEN).",
+            help="File one issue through the filing unit's form (GR #3059), its fields validated before any write. The kind's header fields and the unit's additions are validated before any write, the header and Row line composed by the form, the milestone set by PATCH after the create, the sub-issue and blocked-by links in their native forms, the filing read back. Units: Census, Audit, Report — Triage files nothing; its tooling is the reorganization flow (issue-sort and its kin). Acts through the GitHub API (GITHUB_TOKEN).",
             handler="gameright.core.statusissuefiling:issue_file",
             args=(
                 Arg(
@@ -261,7 +261,7 @@ def register_status_claims_check(registry: Registry) -> None:
         Command(
             name="issue-close",
             group="status",
-            help="Close exactly one issue with its reason (GR #3059): the one-argument close in the API's own form, read back. Acts through the GitHub API (GITHUB_TOKEN).",
+            help="Close exactly one issue with its reason (GR #3059), read back. The one-argument close in the API's own form. Acts through the GitHub API (GITHUB_TOKEN).",
             handler="gameright.core.statusissuefiling:issue_close",
             args=(
                 Arg(

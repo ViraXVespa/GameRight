@@ -70,7 +70,7 @@ BEGIN
         WHERE conrelid = 'routing_measures'::regclass
           AND contype = 'c'
           AND pg_get_constraintdef(oid)
-              LIKE 'CHECK ((unit IS NULL) OR (unit = ANY (%'
+              LIKE '%(unit IS NULL)%'
     ) THEN
         ALTER TABLE routing_measures
             ADD CONSTRAINT routing_measures_unit_check

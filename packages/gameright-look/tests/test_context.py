@@ -153,7 +153,7 @@ class CliBudgetTests(unittest.TestCase):
             i for i, line in enumerate(lines) if "line(s) omitted" in line
         )
         kept = lines[:note_index]
-        # The contract budget: at most 47 lines and 16381 bytes reach
+        # The contract budget: at most 49 lines and 17096 bytes reach
         # stdout before the note; the note and the RESULT line sit
         # outside it. (The numbers are the contract's, copied as
         # literals: they rose from 30 / 8192 with the claims-sweep
@@ -176,10 +176,13 @@ class CliBudgetTests(unittest.TestCase):
         # entry on the tree merged with it, issue #1953:
         # 46 lines / 15575 bytes, and both numbers again
         # with pr-submit's entry, issue #3035:
-        # 47 lines / 16381 bytes.)
-        self.assertLessEqual(len(kept), 47)
+        # 47 lines / 16381 bytes, and both numbers
+        # again with issue-file's and issue-close's
+        # entries, GR #3059:
+        # 49 lines / 17096 bytes.)
+        self.assertLessEqual(len(kept), 49)
         self.assertLessEqual(
-            sum(len(line.encode("utf-8")) + 1 for line in kept), 16381
+            sum(len(line.encode("utf-8")) + 1 for line in kept), 17096
         )
         # The note names the output store's handle, and the stored
         # body it points at holds the full packet, omitted tail

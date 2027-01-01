@@ -68,13 +68,22 @@ EXIT_USAGE = 2
 # compressed form (the command's own account carries
 # its full text) and the about's default form paying
 # its pointer from its header the same landing —
+# then by two entries' weight (47 to 49 lines, 16381
+# to 17096 bytes), when status issue-file and
+# issue-close (GR #3059) landed the same way, the
+# entries standing in compressed form (the commands'
+# own accounts carry their full text) and the
+# remainder coming from the budget itself, by the
+# two entries' measured weight (two lines, 715 bytes
+# of entry text, the about standing at 49 lines /
+# 17096 bytes as they land) —
 # each raise is recorded in
 # the about_lines ledger in statuspacket/about.py, and the pins that copied
 # the numbers moved with it, named in their comments.
-DEFAULT_MAX_LINES = 47
+DEFAULT_MAX_LINES = 49
 
 
-DEFAULT_MAX_BYTES = 16381
+DEFAULT_MAX_BYTES = 17096
 
 
 # The whole-body commands (issue #2126): a body that IS the
