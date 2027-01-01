@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Record benchmark results and render the summary.
 
-The results record is results/results.jsonl — one JSON object per line,
-two record kinds:
+The results record's home is the State schema's rows in the
+design database (GR #3068) — the recorders write and read
+through staterows, which carries the standing-directory rule:
+rows at the recorders' own results directory, the JSONL file
+form at a caller-named directory. The rows themselves are one
+JSON object per line in the files' form, two record kinds:
 
   setup  {"kind": "setup", "subject", "tier" (simple|full), "agent_id",
           "model", "input_tokens", "output_tokens", "total_tokens",
@@ -90,6 +94,7 @@ _RUNNER_DIR = str(Path(__file__).resolve().parent)
 if _RUNNER_DIR not in sys.path:
     sys.path.insert(0, _RUNNER_DIR)
 
+import staterows  # noqa: E402
 import recordadd
 import recordrender
 from recordvalidate import (
@@ -144,8 +149,10 @@ def cmd_add(args) -> int:
 
 def cmd_render(_args) -> int:
     rows = load_rows()
+    SUMMARY.parent.mkdir(parents=True, exist_ok=True)
     SUMMARY.write_text(render_summary(rows), encoding="utf-8")
-    print(f"record: rendered {SUMMARY} from {len(rows)} row(s)")
+    print(f"record: rendered {SUMMARY} from {len(rows)} row(s), "
+          f"read from {staterows.provenance()}")
     return 0
 
 

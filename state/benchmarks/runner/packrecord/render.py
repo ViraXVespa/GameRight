@@ -1,5 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
+from . import rows as _rows_pkg
 from .rows import ARMS, DRAIN_ARMS, ROWS_FILE, SUMMARY_FILE, _load
 from .compare import _arm_figure, _median
 
@@ -97,6 +98,7 @@ def render_summary(rows: list[dict]) -> str:
 
 def cmd_render(args, results: Path) -> int:
     text = render_summary(_load(results / ROWS_FILE))
+    results.mkdir(parents=True, exist_ok=True)
     (results / SUMMARY_FILE).write_text(text, encoding="utf-8")
-    print(f"rendered {SUMMARY_FILE}")
+    print(f"rendered {SUMMARY_FILE} from {_rows_pkg.staterows.provenance()}")
     return 0

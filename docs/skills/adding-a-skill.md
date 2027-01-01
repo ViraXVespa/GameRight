@@ -16,7 +16,8 @@ loadable and unaccounted for; the check prints its census
 (skills by class, pinned and unpinned) in one run.
 Whether a new skill *earns* its place is measured, not
 assumed: the skills programme keeps a benchmark corpus
-(`state/benchmarks/results/skills.jsonl`, with its rendered
+(the benchmark results record — the `state` schema's
+rows in the design database since GR #3068, with its rendered
 summary) recording with-skill and without-skill runs of the
 operations the skills cover — tokens, steps, extra reads and
 completion — so a skill that does not streamline its

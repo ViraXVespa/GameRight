@@ -8,6 +8,12 @@ from pathlib import Path
 
 RESULTS = Path(__file__).resolve().parents[2] / "results"
 
+import sys as _sys
+_RUNNER_DIR = str(Path(__file__).resolve().parents[1])
+if _RUNNER_DIR not in _sys.path:
+    _sys.path.insert(0, _RUNNER_DIR)
+import staterows  # noqa: E402
+
 
 RUNS_FILE = "flow.jsonl"
 
@@ -36,18 +42,19 @@ def _die(msg: str) -> None:
 
 
 def _load(path: Path) -> list[dict]:
-    if not path.is_file():
-        return []
-    rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            rows.append(json.loads(line))
-    return rows
+    try:
+        return staterows.load(path)
+    except staterows.StateRowsError as exc:
+        _die(str(exc))
 
 
 def _append(path: Path, row: dict) -> None:
-    with path.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(row, sort_keys=True) + "\n")
+    try:
+        staterows.append(path, row)
+    except staterows.StateRowsError as exc:
+        _die(str(exc))
+
+
 
 
 def arm_hash(arm: str, pipeline: dict, g_scenario: str | None) -> str:

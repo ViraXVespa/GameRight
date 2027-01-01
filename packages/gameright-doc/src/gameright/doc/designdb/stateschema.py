@@ -1,0 +1,440 @@
+"""The State schema (GR #3068, Course 4 step 1 under GR #3067):
+the state of things as typed rows in a ``state`` schema beside
+``design`` in the same database (statement 114), where the state
+of things is computable from records — State's view is the
+derivation read at the asking, nothing stored as a composed copy,
+no hand writing what a derivation states (statement 113). The
+SQL Design desk's verdict on the first form stands Beautiful in
+the ruled form, all six questions settled (GR #3068, comment
+8288416062).
+
+The form follows the design schema's own discipline
+(``gameright.doc.designdb.schema``): the tables are stated whole
+as ``CREATE TABLE IF NOT EXISTS`` specs, and the apply act runs
+the specs and nothing else. No State table carries a level or
+owner column (settled at the gate): statement 134's fields are
+the protocol family's data, referenced by foreign key where a
+State view joins them, never restated; the schema home carries
+the instance (statement 133) — a State row's project is the
+database it stands in.
+
+The first form carries two populations:
+
+- The firing record (GR #2025's authored file, retired by this
+  landing): ``firing_records`` carries the census act itself as
+  data — the anchor, the window, the rules' identity, the
+  stated totals the population must reconcile to or refuse, and
+  the derivation's stated sources. ``firing_classifications``
+  carries the population at test grain whole — one row per
+  (suite, test id), its class a checked value ((a) true catch /
+  (b) environmental only / (c) never fired / unreached), its
+  family a column, the appendix's evidence typed beside it:
+  firing count and first run for the fired classes, the
+  exception text and follow-fix commit for (a) with its touched
+  files as ``firing_fix_files`` rows, the reason vocabulary for
+  (b) as ``firing_classification_reasons`` rows, and the
+  hand-adjudication marker with its ground for the six. Class
+  (c) is the record's own rule executed — a standing test in
+  neither appendix list — derived by the population from the
+  anchor's loader enumeration, reconciled against the file's
+  per-family counts or refused. The 367 ids that fired in the
+  window but do not stand at the anchor stand in
+  ``firing_outside`` under their own standing — ids and firing
+  counts, no class: class is a property of the classified
+  population, and the outside set is precisely what was not
+  classified. A restatement (a future census act at a new
+  anchor) appends a new record row and its classifications
+  under it; no row is updated in place — the record is authored,
+  and the authored discipline is append-only. Standings stand
+  as views over the current record, read at the asking.
+
+- The benchmark results (the six JSONL files, retired by this
+  landing; the runner writes rows from this landing on):
+  ``benchmark_results`` carries the typed spine at run grain —
+  one row per recorded run, append-only, a run's row a
+  measurement that never changes — kind checked against the
+  standing kinds, the token figures as their own nullable
+  columns (input, output, cached, reasoning, total: distinct
+  kinds under GR #3059's discipline, an unstated kind reading
+  null, never zero), graded counts where stated, and the row's
+  provenance (its source file, and its line where the
+  population crossed it from the file). Each kind's detail
+  types into its own child table, carrying the detail's stated
+  fields as the specimens show them — the flow pipeline's
+  stages and quality, the pack modifications and interactions,
+  the drain's bleed, the prove correctness and coverage with
+  its missed list, the run record's environment and its attach
+  evidence typed field by field (the evidence's call arguments
+  as key/value rows, its surface roots as rows), the skill and
+  coverage details. No detail takes a jsonb home. Standings
+  over the rows — per kind, per arm, latest per subject —
+  stand as views.
+"""
+from __future__ import annotations
+
+#: The schema this module owns. Every statement below is
+#: qualified with it; no statement here names another schema's
+#: table.
+SCHEMA = "state"
+
+#: The firing record's classification vocabulary: (a) fired,
+#: true catch; (b) fired, environmental only; (c) never fired;
+#: unreached — the board's runner never starts the test. The
+#: classifications table's CHECK states the same set. The
+#: outside-population set carries no class value: it stands in
+#: its own table, under its own standing.
+FIRING_CLASSES: tuple[str, ...] = ("a", "b", "c", "unreached")
+
+#: The benchmark results' standing kinds, as the six retired
+#: files state them: the results table's CHECK states the same
+#: set, and the write face refuses a kind outside it in plain
+#: words before the schema's backstop speaks.
+BENCHMARK_KINDS: tuple[str, ...] = (
+    "setup",
+    "run",
+    "flow-run",
+    "pack-run",
+    "pack-drain",
+    "prove-setup-run",
+    "skill-run",
+    "skill-coverage",
+)
+
+SPECS: tuple[str, ...] = (
+    f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}",
+    # The firing record: the census act as data.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.firing_records (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        anchor TEXT NOT NULL,
+        window_start TIMESTAMPTZ,
+        window_end TIMESTAMPTZ,
+        runs_read INT NOT NULL,
+        runs_failed INT NOT NULL,
+        mass_runs INT,
+        enumerated_occurrences INT NOT NULL,
+        enumerated_distinct INT NOT NULL,
+        board_reached INT,
+        stated_a INT NOT NULL,
+        stated_b INT NOT NULL,
+        stated_c INT NOT NULL,
+        stated_unreached INT NOT NULL,
+        outside_ids INT NOT NULL,
+        outside_firings INT NOT NULL,
+        rules_identity TEXT NOT NULL,
+        sources TEXT NOT NULL,
+        recorded_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.firing_classifications (
+        record_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.firing_records(id),
+        suite TEXT NOT NULL,
+        test_id TEXT NOT NULL,
+        family TEXT NOT NULL,
+        class TEXT NOT NULL CHECK (class IN
+            ('a', 'b', 'c', 'unreached')),
+        firings INT,
+        first_run_id TEXT,
+        first_run_date DATE,
+        exception_text TEXT,
+        fix_commit TEXT,
+        hand_adjudicated BOOLEAN NOT NULL DEFAULT FALSE,
+        adjudication TEXT,
+        PRIMARY KEY (record_id, suite, test_id)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.firing_classification_reasons (
+        record_id BIGINT NOT NULL,
+        suite TEXT NOT NULL,
+        test_id TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        ordinal INT NOT NULL,
+        PRIMARY KEY (record_id, suite, test_id, ordinal),
+        FOREIGN KEY (record_id, suite, test_id)
+            REFERENCES {SCHEMA}.firing_classifications
+                (record_id, suite, test_id)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.firing_fix_files (
+        record_id BIGINT NOT NULL,
+        suite TEXT NOT NULL,
+        test_id TEXT NOT NULL,
+        path TEXT NOT NULL,
+        ordinal INT NOT NULL,
+        PRIMARY KEY (record_id, suite, test_id, ordinal),
+        FOREIGN KEY (record_id, suite, test_id)
+            REFERENCES {SCHEMA}.firing_classifications
+                (record_id, suite, test_id)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.firing_outside (
+        record_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.firing_records(id),
+        suite TEXT NOT NULL,
+        test_id TEXT NOT NULL,
+        firings INT NOT NULL,
+        PRIMARY KEY (record_id, suite, test_id)
+    )""",
+    f"""CREATE OR REPLACE VIEW {SCHEMA}.current_firing_record AS
+        SELECT * FROM {SCHEMA}.firing_records
+        ORDER BY id DESC LIMIT 1""",
+    f"""CREATE OR REPLACE VIEW {SCHEMA}.firing_standings AS
+        SELECT c.suite,
+               count(*) AS standing,
+               count(*) FILTER (WHERE c.class = 'a') AS a,
+               count(*) FILTER (WHERE c.class = 'b') AS b,
+               count(*) FILTER (WHERE c.class = 'c') AS c,
+               count(*) FILTER (WHERE c.class = 'unreached')
+                   AS unreached
+        FROM {SCHEMA}.firing_classifications c
+        WHERE c.record_id = (SELECT id FROM
+            {SCHEMA}.current_firing_record)
+        GROUP BY c.suite""",
+    f"""CREATE OR REPLACE VIEW {SCHEMA}.firing_family_standings AS
+        SELECT c.suite, c.family,
+               count(*) AS standing,
+               count(*) FILTER (WHERE c.class = 'a') AS a,
+               count(*) FILTER (WHERE c.class = 'b') AS b,
+               count(*) FILTER (WHERE c.class = 'c') AS c,
+               count(*) FILTER (WHERE c.class = 'unreached')
+                   AS unreached
+        FROM {SCHEMA}.firing_classifications c
+        WHERE c.record_id = (SELECT id FROM
+            {SCHEMA}.current_firing_record)
+        GROUP BY c.suite, c.family""",
+    # The benchmark results: the spine at run grain.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_results (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        kind TEXT NOT NULL CHECK (kind IN ('setup', 'run',
+            'flow-run', 'pack-run', 'pack-drain',
+            'prove-setup-run', 'skill-run', 'skill-coverage')),
+        run_date DATE,
+        arm TEXT,
+        configuration TEXT,
+        model TEXT,
+        gameright_version TEXT,
+        agent_id TEXT,
+        completion TEXT,
+        duration_seconds DOUBLE PRECISION,
+        input_tokens BIGINT,
+        output_tokens BIGINT,
+        cached_tokens BIGINT,
+        reasoning_tokens BIGINT,
+        total_tokens BIGINT,
+        graded_scored INT,
+        graded_of INT,
+        subject TEXT,
+        instrument TEXT,
+        provenance TEXT,
+        notes TEXT,
+        source_file TEXT NOT NULL,
+        source_line INT,
+        recorded_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
+    f"""CREATE UNIQUE INDEX IF NOT EXISTS
+        benchmark_results_source_line
+        ON {SCHEMA}.benchmark_results (source_file, source_line)
+        WHERE source_line IS NOT NULL""",
+    # setup: the results record's setup cells.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_setup_details (
+        run_id BIGINT NOT NULL PRIMARY KEY
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        tier TEXT,
+        prompt_sha256 TEXT,
+        turns INT,
+        tool_calls INT,
+        env_godot TEXT
+    )""",
+    # run: the results record's run cells, with the environment
+    # the cell verified and the attach evidence where it stands.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_run_details (
+        run_id BIGINT NOT NULL PRIMARY KEY
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        battery TEXT,
+        run_index INT,
+        prompt TEXT,
+        success BOOLEAN,
+        drift TEXT,
+        env_cli TEXT,
+        env_mcp TEXT,
+        env_godot TEXT,
+        env_mcp_mechanism TEXT,
+        prompt_sha256 TEXT,
+        turns INT,
+        tool_calls INT,
+        isolation TEXT,
+        isolation_reason TEXT,
+        evidence_server_command TEXT,
+        evidence_server_name TEXT,
+        evidence_server_version TEXT,
+        evidence_protocol_version TEXT,
+        evidence_catalog_count INT,
+        evidence_surface_shape TEXT,
+        evidence_call_tool TEXT,
+        evidence_call_result TEXT,
+        evidence_call_result_sha256 TEXT,
+        evidence_call_result_bytes INT,
+        evidence_mechanism TEXT,
+        evidence_call_op TEXT
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS
+        {SCHEMA}.benchmark_run_evidence_arguments (
+        run_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        key TEXT NOT NULL,
+        value_text TEXT NOT NULL,
+        value_kind TEXT NOT NULL DEFAULT 'text'
+            CHECK (value_kind IN ('text', 'int', 'float',
+                'bool')),
+        PRIMARY KEY (run_id, key)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS
+        {SCHEMA}.benchmark_run_evidence_roots (
+        run_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        root TEXT NOT NULL,
+        ordinal INT NOT NULL,
+        PRIMARY KEY (run_id, ordinal)
+    )""",
+    # flow-run: the pipeline descriptor and the scorer's quality.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_flow_details (
+        run_id BIGINT NOT NULL PRIMARY KEY
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        task TEXT,
+        arm_hash TEXT,
+        g_scenario TEXT,
+        usability TEXT,
+        unusable_reason TEXT,
+        tool_calls INT,
+        reads_beyond_packet INT,
+        steps INT,
+        quality_checks TEXT,
+        quality_verdict TEXT
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_flow_stages (
+        run_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        stage TEXT NOT NULL,
+        enabled BOOLEAN,
+        impl TEXT,
+        language TEXT,
+        version INT,
+        PRIMARY KEY (run_id, stage)
+    )""",
+    # pack-run and pack-drain: the pack cells' stated fields,
+    # their modifications and interactions as rows.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_pack_details (
+        run_id BIGINT NOT NULL PRIMARY KEY
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        pack TEXT,
+        pack_version INT,
+        fixture TEXT,
+        member TEXT,
+        route TEXT,
+        downstream TEXT,
+        probe TEXT,
+        subject_kind TEXT,
+        reads INT,
+        steering INT,
+        stops INT,
+        steps INT,
+        tool_calls INT
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS
+        {SCHEMA}.benchmark_pack_modifications (
+        run_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        member TEXT NOT NULL,
+        item TEXT NOT NULL,
+        ordinal INT NOT NULL,
+        PRIMARY KEY (run_id, member, ordinal)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS
+        {SCHEMA}.benchmark_pack_interactions (
+        run_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        ordinal INT NOT NULL,
+        class TEXT,
+        note TEXT,
+        planted BOOLEAN,
+        PRIMARY KEY (run_id, ordinal)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_pack_bleed (
+        run_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        item TEXT NOT NULL,
+        ordinal INT NOT NULL,
+        PRIMARY KEY (run_id, ordinal)
+    )""",
+    # prove-setup-run: the scorer's correctness and coverage.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_prove_details (
+        run_id BIGINT NOT NULL PRIMARY KEY
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        scenario TEXT,
+        task TEXT,
+        rep INT,
+        godot_version TEXT,
+        tool_calls INT,
+        steps INT,
+        usability TEXT,
+        unusable_reason TEXT,
+        clean_checks TEXT,
+        clean_verdict TEXT,
+        mutations_caught INT,
+        mutations_planted INT,
+        coverage_cases INT,
+        coverage_disabled INT,
+        coverage_live INT,
+        coverage_skipped INT,
+        coverage_uncovered_areas INT,
+        coverage_unproved_cases INT,
+        coverage_unreached_shot_states INT,
+        coverage_unrouted_cases INT
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_prove_missed (
+        run_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        item TEXT NOT NULL,
+        ordinal INT NOT NULL,
+        PRIMARY KEY (run_id, ordinal)
+    )""",
+    # skill-run: the skill cells' stated fields.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.benchmark_skill_details (
+        run_id BIGINT NOT NULL PRIMARY KEY
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        operation TEXT,
+        skill TEXT,
+        skill_version INT,
+        skill_tokens INT,
+        route TEXT,
+        reads INT,
+        steps INT,
+        tool_calls INT
+    )""",
+    # skill-coverage: the coverage cells' stated fields.
+    f"""CREATE TABLE IF NOT EXISTS
+        {SCHEMA}.benchmark_coverage_details (
+        run_id BIGINT NOT NULL PRIMARY KEY
+            REFERENCES {SCHEMA}.benchmark_results(id),
+        operation TEXT,
+        skill TEXT,
+        state TEXT
+    )""",
+    f"""CREATE OR REPLACE VIEW {SCHEMA}.benchmark_standings AS
+        SELECT kind, arm, count(*) AS rows,
+               min(run_date) AS first_date,
+               max(run_date) AS last_date
+        FROM {SCHEMA}.benchmark_results
+        GROUP BY kind, arm""",
+    f"""CREATE OR REPLACE VIEW {SCHEMA}.benchmark_latest_by_subject AS
+        SELECT subject, kind, count(*) AS rows,
+               max(run_date) AS last_date
+        FROM {SCHEMA}.benchmark_results
+        WHERE subject IS NOT NULL
+        GROUP BY subject, kind""",
+)
+
+
+def apply(conn) -> None:
+    """Stand the State schema on a connection, whole or not at
+    all. The specs are idempotent: applying over a standing
+    schema changes nothing. The caller owns the transaction."""
+    with conn.cursor() as cur:
+        for spec in SPECS:
+            cur.execute(spec)

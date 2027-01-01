@@ -7,7 +7,7 @@ Where this project stands now, and where that differs from the design of record,
 | [current-state.md](current-state.md) | the glance: where the codebase stands now, and where that diverges from the design of record |
 | [course-correction-working-list.md](course-correction-working-list.md) | the plan's operative surface: what is being built, who owns it, and where each piece stands |
 | [signal-behaviour.md](signal-behaviour.md) | the signal system as it behaves: the behavioural account of the live deployment, traced from its own records (2026-12-26) |
-| [prove-firing-record.md](prove-firing-record.md) | every standing test classified by whether it has ever caught anything: the firing record the test-cut course stages from (2026-12-27) |
+| the firing record's rows (the `state` schema in the design database, GR #3068) | every standing test classified by whether it has ever caught anything: the firing record the test-cut course stages from — crossed from its authored file (2026-12-27) into `state.firing_classifications` under `state.firing_records`, read through the schema's standings views |
 | [facepalm-evidence.md](facepalm-evidence.md) | the facepalm page's evidence bundle, homed whole from the Marketing desk's terrain: the five angle audits, the rework records, and the GitHub census under `facepalm-evidence/` (GR #2430) |
 | [benchmarks/README.md](benchmarks/README.md) | the token-efficiency benchmark suite: its method, and the results under [benchmarks/results/](benchmarks/results/) |
 | `baseline-records/` | the recorded size baselines, one record per banked decision |

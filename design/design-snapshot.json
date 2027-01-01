@@ -17,47 +17,53 @@
       "path": "design/code-map-rows.d/adapters.md",
       "title": "adapters",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/affected-selection.md",
       "title": "affected-selection",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/agent-routes.md",
       "title": "agent-routes",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/baselines-and-sizes.md",
       "title": "baselines-and-sizes",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/bench.md",
       "title": "bench",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/bot-reports.md",
       "title": "bot-reports",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/changelog.md",
       "title": "changelog",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/code-map.md",
       "title": "code-map",
+      "stratum": "prose",
+      "standing": "retired"
+    },
+    {
+      "path": "design/code-map-rows.d/deployment-state.md",
+      "title": "deployment-state",
       "stratum": "prose",
       "standing": "standing"
     },
@@ -65,89 +71,95 @@
       "path": "design/code-map-rows.d/deps.md",
       "title": "deps",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/design-database.md",
       "title": "design-database",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/design-docs.md",
       "title": "design-docs",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/diff-semantics.md",
       "title": "diff-semantics",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/domain-layer.md",
       "title": "domain-layer",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/flow.md",
       "title": "flow",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-core.md",
       "title": "gameright-core",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-doc.md",
       "title": "gameright-doc",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-godot-shot.md",
       "title": "gameright-godot-shot",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-godot.md",
       "title": "gameright-godot",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-img.md",
       "title": "gameright-img",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-look.md",
       "title": "gameright-look",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-media.md",
       "title": "gameright-media",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-prove.md",
       "title": "gameright-prove",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-signal.md",
       "title": "gameright-signal",
+      "stratum": "prose",
+      "standing": "retired"
+    },
+    {
+      "path": "design/code-map-rows.d/gates-registry.md",
+      "title": "gates-registry",
       "stratum": "prose",
       "standing": "standing"
     },
@@ -155,245 +167,251 @@
       "path": "design/code-map-rows.d/generation.md",
       "title": "generation",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/godot-lint.md",
       "title": "godot-lint",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/godot-look.md",
       "title": "godot-look",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/godot-prove.md",
       "title": "godot-prove",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/godot-ship.md",
       "title": "godot-ship",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/guards.md",
       "title": "guards",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/journal.md",
       "title": "journal",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/landing.md",
       "title": "landing",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/look-context.md",
       "title": "look-context",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/look-find.md",
       "title": "look-find",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/look-summary.md",
       "title": "look-summary",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/mcp.md",
       "title": "mcp",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-animatic.md",
       "title": "media-animatic",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-audio.md",
       "title": "media-audio",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-books.md",
       "title": "media-books",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-clips.md",
       "title": "media-clips",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-review.md",
       "title": "media-review",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/owner-login.md",
       "title": "owner-login",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/page-and-publish.md",
       "title": "page-and-publish",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/prove-cases.md",
       "title": "prove-cases",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/reconciler.md",
       "title": "reconciler",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/resources.md",
       "title": "resources",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/roadmap.md",
       "title": "roadmap",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/root-suite.md",
       "title": "root-suite",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/ruleset.md",
       "title": "ruleset",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/runtime.md",
       "title": "runtime",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/setup.md",
       "title": "setup",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/shot-capture.md",
       "title": "shot-capture",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/shot-flows.md",
       "title": "shot-flows",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/shot-images.md",
       "title": "shot-images",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/shot-protocol.md",
       "title": "shot-protocol",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/skills.md",
       "title": "skills",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/slice.md",
       "title": "slice",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/static-checks.md",
       "title": "static-checks",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-board-actors.md",
       "title": "status-board-actors",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-claims.md",
       "title": "status-claims",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-cross-checks.md",
       "title": "status-cross-checks",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-gates.md",
       "title": "status-gates",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-landing.md",
       "title": "status-landing",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-orient.md",
       "title": "status-orient",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-packet.md",
       "title": "status-packet",
+      "stratum": "prose",
+      "standing": "retired"
+    },
+    {
+      "path": "design/code-map-rows.d/status-pr-submit.md",
+      "title": "status-pr-submit",
       "stratum": "prose",
       "standing": "standing"
     },
@@ -401,55 +419,55 @@
       "path": "design/code-map-rows.d/status-pr-verify.md",
       "title": "status-pr-verify",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-receipts.md",
       "title": "status-receipts",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-report.md",
       "title": "status-report",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/surface-adapter.md",
       "title": "surface-adapter",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/sweep.md",
       "title": "sweep",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/tests-allocation.md",
       "title": "tests-allocation",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/triage.md",
       "title": "triage",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/watch.md",
       "title": "watch",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/write-batch.md",
       "title": "write-batch",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.md",
@@ -1258,6 +1276,12 @@
     {
       "path": "design/signal-house-order.md",
       "title": "The house order (GR #1558)",
+      "stratum": "prose",
+      "standing": "standing"
+    },
+    {
+      "path": "design/signal-live-suite.md",
+      "title": "The live suite",
       "stratum": "prose",
       "standing": "standing"
     },
@@ -2486,7 +2510,6 @@
         "packages/gameright-core/tests/test_generate_2.py|deps.toml",
         "packages/gameright-prove/tests/test_conddeps.py|deps.toml",
         "design/prove_rules.yaml|deps.toml",
-        "state/prove-firing-record.md|packages/gameright-signal/src/gameright/signal/typedstore/__init__.py",
         "tools/showcase/examples/prove-word-ban.txt|packages/gameright-signal/tests/test_staffingwake.py"
       ],
       "ordinal": 1
@@ -4612,7 +4635,8 @@
         "landing",
         "resources",
         "page and publish",
-        "owner login"
+        "owner login",
+        "live suite"
       ],
       "ordinal": 2
     },
@@ -4640,6 +4664,7 @@
         "grok-build": "design/signal-grok-build.md",
         "grok-cli-driver-conformance": "design/signal-grok-cli-driver-conformance.md",
         "house-order": "design/signal-house-order.md",
+        "live-suite": "design/signal-live-suite.md",
         "livestream-mode": "design/signal-livestream-mode.md",
         "open-questions-of-the-locked-design": "design/signal-open-questions-of-the-locked-design.md",
         "open-texture-of-the-locked-design": "design/signal-open-texture-of-the-locked-design.md",
@@ -5448,7 +5473,6 @@
             "docs/watch/*",
             "docs/skills/triaging-prove-failures.md",
             "state/current-state.md",
-            "state/prove-firing-record.md",
             "tools/showcase/framing/*"
           ],
           "reason": "the agent's flagged buzzword (the Author's ruling of 2026-12-27) — say pinned down, worked out, or named instead."
@@ -6524,6 +6548,72 @@
       "author": "GameRight desk, GR #3060 build seat",
       "supersedes_id": null,
       "created_at": "2027-01-01T09:59:00.033373-05:00"
+    },
+    {
+      "id": 141,
+      "piece": "design/prove_rules.d/diff-drift.yaml",
+      "kind": "declaration",
+      "body": "GR #3065's crossing retires the code-map fragment files whole: the snapshot's naming of the retired fragment pieces is the retirement's own record (each stands retired beside its name), and the two fragment test fixtures name a scratch tree's fragment deliberately — the file form's standing corpus for trees without an instance. These namings are deliberate and stand allowed.",
+      "standing": "standing",
+      "source": "",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T13:46:19.941435-05:00"
+    },
+    {
+      "id": 142,
+      "piece": "design/routes.d/signal.yaml",
+      "kind": "note",
+      "body": "The live suite (GR #3028) stands as the signal door's live-suite job: its design piece carries the chain the suite verifies and the form of its runs.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (gr-3028-live-suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T14:05:18.182605-05:00"
+    },
+    {
+      "id": 143,
+      "piece": "design/routes.d/signal.yaml",
+      "kind": "note",
+      "body": "The live suite (GR #3028) joins the signal door's systems: the suite is one of the door's systems, verified against the door's own chain.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (gr-3028-live-suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T14:32:29.194713-05:00"
+    },
+    {
+      "id": 144,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The State schema's first form stands landed (GR #3068, Course 4 step 1): a state schema in the design database beside design, through the designdb family's stateschema module. The firing record stands as rows at test grain whole — firing_records carrying the census act as data, firing_classifications at (suite, test id) grain with the appendix's evidence typed and the six hand adjudications marked, firing_outside carrying the 367 outside-population ids under their own standing with no class, standings as views over the current record — populated by gameright doc design-state-populate, which executes the record's own definitions (the anchor's loader enumeration as the class-(c) rule's source) and reconciles or refuses; state/prove-firing-record.md is retired and GR #2028's staging read re-points to the rows. The benchmark results stand as rows — benchmark_results' typed spine (token figures as distinct nullable columns, an unstated kind reading null, never zero) with per-kind detail in per-kind child tables, no jsonb home — and the runner writes rows through its re-pointed record faces, the summaries rendering from the rows. No State table carries a level or owner column: statement 134's fields are the protocol family's data, and the schema home carries the instance (statement 133). Statement 121's comparison is not built here; it stands in GR #3071's family as a divergence derivation.",
+      "standing": "standing",
+      "source": "GameRight#3068",
+      "author": "gr-3068-state-first-form",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T14:41:17.926662-05:00"
+    },
+    {
+      "id": 145,
+      "piece": "design/word-ban.toml",
+      "kind": "note",
+      "body": "Stated fact 'class' on design/word-ban.toml through the design-fact route.",
+      "standing": "standing",
+      "source": "GameRight#3068",
+      "author": "gr-3068-state-first-form",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T14:56:41.793645-05:00"
+    },
+    {
+      "id": 146,
+      "piece": "design/prove_rules.d/diff-drift.yaml",
+      "kind": "note",
+      "body": "Stated fact 'allow' on design/prove_rules.d/diff-drift.yaml through the design-fact route.",
+      "standing": "standing",
+      "source": "GameRight#3068",
+      "author": "gr-3068-state-first-form",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T14:59:06.682533-05:00"
     }
   ]
 }

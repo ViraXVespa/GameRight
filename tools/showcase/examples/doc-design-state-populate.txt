@@ -1,0 +1,8 @@
+Populated the State schema's firing record: record 1 at anchor f727be17cfda — 7556 classified keys read back ((a) 27, (b) 82, (c) 7171, unreached 276), 367 outside-population ids with 872 firings; this act wrote 1 record row, 7556 classifications, 367 outside rows.
+Benchmark results results.jsonl: 55 lines, 55 rows written this act.
+Benchmark results flow.jsonl: 99 lines, 99 rows written this act.
+Benchmark results packs.jsonl: 360 lines, 360 rows written this act.
+Benchmark results prove.jsonl: 18 lines, 18 rows written this act.
+Benchmark results skills.jsonl: 185 lines, 185 rows written this act.
+Benchmark results skills-coverage.jsonl: 43 lines, 43 rows written this act.
+RESULT PASS firing_record=1 classified=7556 outside=367 benchmark_rows=760

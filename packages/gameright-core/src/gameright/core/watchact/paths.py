@@ -56,7 +56,13 @@ CODE_MAP_ROWS_REL = "design/code-map-rows.md"
 # shape as a tree with no code map.
 # The benchmark results (issue #739): the rows files the
 # tree's recorders append to, under the one directory
-# every recorder reads and writes.
+# every recorder reads and writes. The record's home in a
+# tree carrying a design-database instance is the State
+# schema's rows (GR #3068) — the recorders write rows
+# there and the summaries render from them — so in such a
+# tree no rows files stand for the union to meet; the seam
+# stands for trees whose rows still stand as files, which
+# is every tree at a landing this one merges into.
 BENCHMARK_RESULTS_REL = "state/benchmarks/results"
 
 

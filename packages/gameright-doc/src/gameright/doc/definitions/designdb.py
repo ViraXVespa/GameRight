@@ -131,6 +131,24 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-state-populate",
+            group="doc",
+            help="The State schema's population act (GR #3068, Course 4 step 1): stand the state schema in the design database and cross its two standing populations into rows. The firing record crosses at test grain whole from its authored file: the population executes the record's own definitions — the anchor's loader enumeration reproduced in an environment built from the anchor tree (the class-(c) elimination rule's stated source), the appendix's named sets with their evidence, the outside-population set derived from the mining record named at the act — reconciling every derived figure against the file's stated totals per family, and refusing in plain words, nothing written, where the enumeration cannot be reproduced or a figure disagrees. The benchmark results cross from their six files into the typed spine and the per-kind detail tables, reconciled per file by line count. Both legs restate only what differs, so a run over a standing population writes nothing.",
+            handler="gameright.doc.designdb:design_state_populate",
+            args=(
+                root_arg,
+                Arg("firings", help="GR #2025's mining record (its firings JSONL): the outside-population set's stated source, named at the act."),
+                Arg("work", help="The anchor enumeration's scratch home: its worktree and environment stand there, reused where they stand at the anchor (default: a stated folder under the system temp)."),
+            ),
+            access="write",
+            posture=stand_down(
+                "The State population", "its schema stand-up and row writes"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-render",
             group="doc",
             help="The render leg: write the tree's fact files, its protocol pieces' files, and design/design-snapshot.json from the design database (one direction — the database authors, the docs render). With --check, write nothing and fail naming every file whose records or text differ from its rows'.",
