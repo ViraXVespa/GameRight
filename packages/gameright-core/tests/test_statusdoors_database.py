@@ -177,6 +177,9 @@ class ComposedReadTests(unittest.TestCase):
         )
 
     def test_the_provenance_names_the_database(self):
+        # The interim form (GR #3065): the codemap family
+        # stands unpopulated at this seam, so the rows ride
+        # the GitHub leg and the provenance carries its sha.
         def fake_file(repo, path):
             if path.endswith("code-map-rows.md"):
                 return None, None, True
@@ -184,6 +187,10 @@ class ComposedReadTests(unittest.TestCase):
 
         with mock.patch.object(
             reads, "_designdb_layer", return_value=layer()
+        ), mock.patch.object(
+            reads,
+            "_designdb_codemap_layer",
+            return_value=codemap_layer(None),
         ), mock.patch.object(reads, "_github_file", side_effect=fake_file):
             door_map, provenance, note = reads.read_map_database(REPO)
         self.assertEqual(note, "")
