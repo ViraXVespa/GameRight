@@ -84,7 +84,8 @@ class CompositionTests(unittest.TestCase):
              "pr-green-unlanded", "pr-red-standing",
              "pr-unarmed-composition-owed",
              "consumer-down", "pr-undated",
-             "worker-desk-unresolved"})
+             "worker-desk-unresolved",
+             "author-presence-unmet"})
 
     def test_the_firing_set_composes_from_the_declarations(self):
         # census-disagreement fired from the refresh
