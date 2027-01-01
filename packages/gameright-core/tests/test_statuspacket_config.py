@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest import mock
 from gameright.core import definitions, found, mcp, statuspacket, statustool
 from gameright.core.contract import DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES, Reporter
+from gameright.core.statuspacket import treecheck
 from gameright.core.registry import Context, Registry
 from statuspacketkit import CONFIG, FakeGh, clean_gh, make_tree, read_state, run_packet
 
@@ -147,9 +148,12 @@ class HandlerAndMcpTests(unittest.TestCase):
         stream = io.StringIO()
         out = Reporter(stream)
         ctx = Context(command, args, out, registry)
+        # The tree seam stands at None (GR #3038): this specimen's
+        # subject is the dispatch, and its world carries no coupled
+        # tree — the gate's own specimens are test_statuspacket_treecheck's.
         with mock.patch.object(found, "_gh", clean_gh()), mock.patch.object(
             statuspacket.ghseam, "_gh_on_path", lambda: True
-        ):
+        ), mock.patch.object(treecheck, "_code_tree", lambda: None):
             status, fields = statuspacket.packet(ctx)
         self.assertEqual(status, "PASS")
         self.assertEqual(fields["repos"], 1)
