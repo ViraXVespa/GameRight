@@ -222,4 +222,57 @@ JOIN surfaces own ON own.key = latest.surface
 LEFT JOIN surfaces host ON host.key = own.host
 LEFT JOIN surface_types types ON types.id = own.type_id""",
     ),
+    (
+        # The user's presence (GR #3018, the Board
+        # Views reimagining requirement: users stand
+        # on the graph as moving presences in
+        # livestream mode, at the surface they are
+        # interacting with). The course's first read
+        # — what presence signal the standing
+        # machinery holds — stands as this view's
+        # shape: the record separates no user's own
+        # hand from their account's traffic (the
+        # house's comments post under the owner's
+        # account, and the surface screen records
+        # state the desks' activity, not the user's
+        # attention), so the one presence fact the
+        # record states is the owner's own acts
+        # entering through the ingress: the newest
+        # principal-comment wake, the place it names
+        # (the repo's desk, where the repo stands
+        # assigned), and its moment. The row states
+        # its source, and the page states the source
+        # and the age on the figure's face: a last
+        # known place, never an invented liveness.
+        # When a presence source that separates the
+        # user's hand stands — the owner login's
+        # reads written as their own record — this
+        # view re-points at it and the page's form
+        # does not change. The user is the record's
+        # own owner: the repositories' owner login,
+        # stated in the layer, never a name the
+        # view invents.
+        "standing_user_presence",
+        """CREATE OR REPLACE VIEW standing_user_presence AS
+SELECT owner.owner AS "user",
+       'github' AS surface,
+       desk.name AS desk,
+       act.subject AS last_act,
+       act.entered_at AS at,
+       'wake' AS source
+FROM (SELECT DISTINCT owner FROM repositories) owner
+LEFT JOIN LATERAL (
+    SELECT subject, entered_at
+    FROM wake_entries
+    WHERE kind = 'principal-comment'
+    ORDER BY entered_at DESC, id DESC
+    LIMIT 1
+) act ON TRUE
+LEFT JOIN repositories repo
+  ON repo.owner = owner.owner
+ AND repo.name = substring(act.subject from
+        '^[^/]+/([^#]+)#')
+LEFT JOIN assignments a ON a.repository_id = repo.id
+LEFT JOIN workers desk ON desk.id = a.root_worker_id""",
+    ),
 )

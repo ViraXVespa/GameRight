@@ -120,7 +120,14 @@ class SignalingDemoSceneTests(SignalingPageFixture):
         # only in its flyout.
         page = self._page()
         self.assertIn("const HOUSE_DESKS", page)
-        self.assertIn("for (const name of HOUSE_DESKS)", page)
+        # The domain life's empty picture deals the
+        # record's own declared set (GR #3018): the
+        # desks the folded record carries, with the
+        # page's declaration standing only for a
+        # record that carries none — the population
+        # is the layer's to state, not the page's.
+        self.assertIn("for (const name of names || HOUSE_DESKS)",
+                      page)
         self.assertIn("function deskStands", page)
         self.assertIn("function deskStands(d, ownItems) {\n"
                       "  return true;\n}", page)
