@@ -102,9 +102,23 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-protocol-populate",
+            group="doc",
+            help="The protocol family's population act (GR #3056): write the ten protocol units' stated form into the design database — each unit a piece at protocol/<unit>.md whose sections carry its text, its typed fields as rows (tier, mechanical share, level and owner, artefacts in and out with their successor notes, tooling gaps, tool set, the variants register), and the two standing routings at unit grain with every step required, each stating its level and owner — the harness's own records (level harness, owner GameRight) in this population, a project's records standing under its own instance — restating only what differs, so a run over a standing population writes nothing. The render leg follows in the same act, so the tree's rendered protocol files never stand behind the rows.",
+            handler="gameright.doc.designdb:design_protocol_populate",
+            args=(root_arg,),
+            access="write",
+            posture=stand_down(
+                "The protocol population", "its piece, row and section writes and the render that follows"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-render",
             group="doc",
-            help="The render leg: write the tree's fact files and design/design-snapshot.json from the design database (one direction — the database authors, the docs render). With --check, write nothing and fail naming every fact file whose records differ from its rows'.",
+            help="The render leg: write the tree's fact files, its protocol pieces' files, and design/design-snapshot.json from the design database (one direction — the database authors, the docs render). With --check, write nothing and fail naming every file whose records or text differ from its rows'.",
             handler="gameright.doc.designdb:design_render",
             args=(
                 root_arg,

@@ -22,6 +22,12 @@ generated render, and design-note dispatch as a reflex.
 - ``design-render`` is the render leg: the database authors, the
   docs render — the fact pieces' files and the machine-readable
   snapshot, one direction only (``render``).
+- ``design-protocol-populate`` is the protocol family's population
+  act (GR #3056): the ten units' stated form — pieces, typed
+  fields, sections, the variants register, the two routings —
+  written whole through the stated data the package carries,
+  restating only what differs, the render leg following in the
+  same act (``protocolunits.populate``).
 
 The schema, the store, and the file forms stand in their own
 modules beside this one; this module is the handlers the registry
@@ -32,7 +38,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import crossing, fold, render, schema, store
+from . import crossing, fold, protocolunits, render, schema, store
 
 
 def _root(ctx) -> Path:
@@ -132,7 +138,8 @@ def design_fact(ctx) -> tuple[str, dict]:
             "stood there."
         )
     ctx.out.line(
-        f"Rendered {written['fact_files']} fact files and the snapshot "
+        f"Rendered {written['fact_files']} fact files, "
+        f"{written['protocol_files']} protocol files and the snapshot "
         f"({written['snapshot']}) from the design database."
     )
     return "PASS", {
@@ -233,6 +240,47 @@ def design_cross(ctx) -> tuple[str, dict]:
     }
 
 
+def design_protocol_populate(ctx) -> tuple[str, dict]:
+    """Populate the ten protocol units' stated form, the render
+    following in the same act (GR #3056)."""
+    root = _root(ctx)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            counts = protocolunits.populate(conn)
+            units = protocolunits.read_units(conn)
+            written = render.render_tree(conn, root)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "populate-refused"}
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Populated the protocol units: {counts['pieces']} pieces "
+        f"stood up, {counts['units']} unit rows stated, "
+        f"{counts['sections']} sections appended, "
+        f"{counts['children']} child sets restated, "
+        f"{counts['routings']} routings stated — "
+        f"{len(units)} units read back."
+    )
+    ctx.out.line(
+        f"Rendered {written['fact_files']} fact files, "
+        f"{written['protocol_files']} protocol files and the "
+        f"snapshot ({written['snapshot']}) from the design database."
+    )
+    return "PASS", {
+        "pieces": counts["pieces"],
+        "units": counts["units"],
+        "sections": counts["sections"],
+        "protocol_files": written["protocol_files"],
+    }
+
+
 def design_render(ctx) -> tuple[str, dict]:
     """Render the tree's docs from the database, or check the drift."""
     root = _root(ctx)
@@ -258,7 +306,11 @@ def design_render(ctx) -> tuple[str, dict]:
     finally:
         conn.close()
     ctx.out.line(
-        f"Rendered {written['fact_files']} fact files and the snapshot "
+        f"Rendered {written['fact_files']} fact files, "
+        f"{written['protocol_files']} protocol files and the snapshot "
         f"({written['snapshot']}) from the design database."
     )
-    return "PASS", {"fact_files": written["fact_files"]}
+    return "PASS", {
+        "fact_files": written["fact_files"],
+        "protocol_files": written["protocol_files"],
+    }

@@ -37,6 +37,34 @@ The tables carry the pricing's two strata (GR #2750, comment
   statement's standing is partly derived: ``statement_standings``
   reads a statement superseded where a successor names it in
   ``supersedes_id``, whatever its stored standing says.
+- The protocol family (GR #3056; design §2, statements 108/109/122):
+  a unit's text stands as sections on its piece, as the corpus's
+  prose does; its typed fields stand as typed tables beside the
+  corpus tables — ``protocol_units`` (one row per unit: its piece,
+  name, tier, mechanical share as text read always with the unit,
+  and its DUCTAPE RIG ordinal), ``protocol_artefacts`` (artefacts
+  in and out, successor notes among them, a note's addressee a
+  unit foreign key), ``protocol_tooling_gaps`` (the mechanical
+  share's gaps, named as rows so a cure retires one by its row),
+  ``protocol_tools`` (the unit's tool set, in the form the unit
+  needs it), ``protocol_variants`` (the variant register: name,
+  purpose, standing — the variant's text rides the unit piece's
+  sections under ``variant/<name>/…`` slugs), and
+  ``protocol_routings`` with ``protocol_routing_steps`` (a
+  routing's stated step sequence: each step's unit and its
+  standing, expected or required — statement 121). The unit rows
+  and the routing rows carry their level and owner as stated
+  columns (statement 134): the harness's own records stand at
+  level ``harness`` under owner ``GameRight``; a project's
+  records stand under its own doc-system instance at level
+  ``project``, their owner the project — the two levels are kept
+  separate in the data, never merged into one corpus stated as
+  harness law. The child tables take their level and owner
+  through their unit and routing parents, so no second statement
+  of either stands to disagree with the first. A piece's class
+  is carried by its path's head (``protocol/…``), never by a
+  column: the key already states it, and a second home could
+  disagree with it.
 
 The change notice (GR #3011; design statements 69 and 70, the SQL
 Design desk's verdict Beautiful): a row-level trigger on each write
@@ -125,6 +153,71 @@ SPECS: tuple[str, ...] = (
                 WHERE n.supersedes_id = s.id
             ) THEN 'superseded' ELSE s.standing END AS standing
         FROM {SCHEMA}.statements s""",
+    # The protocol family (GR #3056): the units' typed fields as
+    # typed tables. The letter set, the tiers, the standings, and
+    # the step standings are checked against the vocabularies this
+    # module states once (UNIT_LETTERS and its siblings below), so
+    # the population's data and the schema's constraints are one
+    # statement of each set.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_units (
+        letter TEXT PRIMARY KEY CHECK (letter IN
+            ('D', 'U', 'C', 'T', 'A', 'P', 'E', 'R', 'I', 'G')),
+        piece_id BIGINT NOT NULL UNIQUE REFERENCES {SCHEMA}.pieces(id),
+        name TEXT NOT NULL,
+        tier TEXT NOT NULL CHECK (tier IN
+            ('machinery', 'local-model', 'frontier')),
+        mechanical_share TEXT NOT NULL DEFAULT '',
+        level TEXT NOT NULL DEFAULT 'harness' CHECK (level IN
+            ('harness', 'project')),
+        owner TEXT NOT NULL DEFAULT 'GameRight',
+        ordinal INTEGER NOT NULL
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_artefacts (
+        id BIGSERIAL PRIMARY KEY,
+        unit TEXT NOT NULL REFERENCES {SCHEMA}.protocol_units(letter),
+        direction TEXT NOT NULL CHECK (direction IN ('in', 'out')),
+        name TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('artefact', 'successor-note')),
+        addressed_to TEXT REFERENCES {SCHEMA}.protocol_units(letter),
+        ordinal INTEGER NOT NULL DEFAULT 0
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_tooling_gaps (
+        id BIGSERIAL PRIMARY KEY,
+        unit TEXT NOT NULL REFERENCES {SCHEMA}.protocol_units(letter),
+        gap TEXT NOT NULL,
+        ordinal INTEGER NOT NULL DEFAULT 0
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_tools (
+        id BIGSERIAL PRIMARY KEY,
+        unit TEXT NOT NULL REFERENCES {SCHEMA}.protocol_units(letter),
+        tool TEXT NOT NULL,
+        form TEXT NOT NULL DEFAULT '',
+        ordinal INTEGER NOT NULL DEFAULT 0
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_variants (
+        id BIGSERIAL PRIMARY KEY,
+        unit TEXT NOT NULL REFERENCES {SCHEMA}.protocol_units(letter),
+        name TEXT NOT NULL,
+        purpose TEXT NOT NULL DEFAULT '',
+        standing TEXT NOT NULL DEFAULT 'standing' CHECK (standing IN
+            ('standing', 'open', 'superseded')),
+        UNIQUE (unit, name)
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_routings (
+        name TEXT PRIMARY KEY,
+        label TEXT NOT NULL DEFAULT '',
+        level TEXT NOT NULL DEFAULT 'harness' CHECK (level IN
+            ('harness', 'project')),
+        owner TEXT NOT NULL DEFAULT 'GameRight'
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.protocol_routing_steps (
+        id BIGSERIAL PRIMARY KEY,
+        routing TEXT NOT NULL REFERENCES {SCHEMA}.protocol_routings(name),
+        ordinal INTEGER NOT NULL,
+        unit TEXT NOT NULL REFERENCES {SCHEMA}.protocol_units(letter),
+        standing TEXT NOT NULL CHECK (standing IN ('expected', 'required')),
+        UNIQUE (routing, ordinal)
+    )""",
     # The change notice (GR #3011): one function per write face,
     # in the layer's notify form — a statements row names its own
     # id; a sections row names its establishing statement where
@@ -172,6 +265,36 @@ STATEMENT_KINDS: tuple[str, ...] = (
     "finding",
     "note",
 )
+
+#: The protocol family's letters, in the notation's canonical
+#: order (DUCTAPE RIG, design §2.1): the unit table's CHECK and
+#: the population's order both read this one statement of the set.
+UNIT_LETTERS: tuple[str, ...] = (
+    "D", "U", "C", "T", "A", "P", "E", "R", "I", "G",
+)
+
+#: A unit's tier: the lightest worker class that performs it
+#: (design §2.2) — the unit table's CHECK, stated once here.
+UNIT_TIERS: tuple[str, ...] = ("machinery", "local-model", "frontier")
+
+#: The corpus's standing vocabulary, which the variants register's
+#: standing column checks against (the SQL Design desk's precision
+#: on GR #3056: an unchecked standing is a value nobody can
+#: predicate on). The statements table's CHECK states the same set.
+STANDINGS: tuple[str, ...] = ("standing", "open", "superseded")
+
+#: A routing step's standing (statement 121): expected for the
+#: stated sequence, required for the steps a job is defective
+#: without.
+STEP_STANDINGS: tuple[str, ...] = ("expected", "required")
+
+#: A protocol record's level (statement 134): the harness's own
+#: record, or a project's record under its own instance — the
+#: unit and routing tables' CHECK, stated once here. A record's
+#: owner is the project whose record it is (the harness's own
+#: records are GameRight's); the owner set is the projects
+#: themselves, so no vocabulary checks it.
+LEVELS: tuple[str, ...] = ("harness", "project")
 
 
 def apply(conn) -> None:
