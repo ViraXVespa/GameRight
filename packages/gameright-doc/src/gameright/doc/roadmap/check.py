@@ -39,10 +39,13 @@ from .validate import citation_problems, roadmap_problems
 
 def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     """`check`: the format is valid, every item's state has a
-    source (citation or manual mark), and the inputs the
-    landing regeneration stands on stand — the README's
-    markers (the render refuses without them) and readable
-    surface files. The rendered surfaces' freshness is
+    source (citation or manual mark), and the surface files
+    standing in the checkout are readable. The README's
+    markers are stated, never judged: a markerless README
+    has retired its block (GR #2027), and a verdict keyed
+    on the rendered surfaces standing in the checkout
+    would judge the operator's local residue, not the
+    tree (GR #3037). The rendered surfaces' freshness is
     REPORTED, never judged (#733): each behind-or-missing
     surface earns a regeneration note on the sitting judge's
     own basis, with its cause when the judge's basis carries
@@ -96,16 +99,22 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
             docio.read_text(badge_path)
         except (OSError, UnicodeDecodeError):
             problems.append(f"{BADGE_REL} is not readable UTF-8 text")
+    markers_note: str | None = None
     if span is None and (doc_exists or badge_exists):
-        # The markers are authored content the regeneration
-        # stands on: without them the render refuses, so the
-        # landing regeneration would fail on this tree — a
-        # valid issue, named here, before it lands.
-        problems.append(
-            f"{README_REL} has no {BEGIN} ... {END} block: add the markers "
-            "and run `gameright doc roadmap render` — without them the "
-            "landing regeneration refuses, so the surfaces it would "
-            "refresh stand unrefreshable"
+        # The markers' absence is authored content standing
+        # in the tree: a markerless README has retired its
+        # block (GR #2027) and the render writes the document
+        # and the badge alone. Stated, never judged (GR
+        # #3037): the leg this replaces fired only when a
+        # rendered surface stood in the checkout, so the
+        # same tree passed before a render and failed after
+        # one — a verdict on the operator's local residue,
+        # not on the tree.
+        markers_note = (
+            f"{README_REL} has no {BEGIN} ... {END} block — stated, "
+            "not judged: the block stands retired on a markerless "
+            "README (GR #2027), and no verdict keys on the rendered "
+            "surfaces standing in the checkout (GR #3037)"
         )
     # The freshness basis: the derived state when the board
     # was read, the stored state otherwise — and on the
@@ -123,6 +132,8 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
         found = _problems_found(problems, rm)
         found.fields["regen"] = len(notes)
         found.lines += notes
+        if markers_note:
+            found.lines.append(markers_note)
         if d.grounded:
             found.lines.append(_ground_line())
         elif not d.live and cited:
@@ -145,6 +156,8 @@ def _do_check(root: Path, rm: Roadmap, d: Derivation) -> Found:
     if stretch and not eff.stretch_phase():
         lines[0] += f", {len(stretch)} stretch beyond the plan"
     lines += notes
+    if markers_note:
+        lines.append(markers_note)
     note = _derivation_line(d, cited)
     if note:
         lines.append(note)

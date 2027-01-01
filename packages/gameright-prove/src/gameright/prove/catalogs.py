@@ -24,6 +24,15 @@ publish form the index stands unversioned in a branch at
 all — a materialization a seat made, or none — and the
 same statement covers both. The shape follows the roadmap
 check's regeneration note (issue #733).
+
+The reference scan reads the documents the repository
+carries (``trackedfiles.repo_files`` — tracked, plus new
+files not yet added; never an ignored file), so a
+standing render's references are never judged here (GR
+#3037): the render is derived content, and its agreement
+with the registry is the publish render's read-back,
+stated by the freshness and index legs above. A tree git
+cannot list is walked whole, as before.
 """
 from __future__ import annotations
 
@@ -33,6 +42,8 @@ from pathlib import Path
 from gameright.core import generate as _generate
 from gameright.core.found import Found, _missing_root, _rel, _walk
 from gameright.core.registry import Registry, load_registry
+
+from .trackedfiles import repo_files
 
 
 # This check's default ruleset entry (GR #2474): the failure
@@ -154,11 +165,15 @@ def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
 
     ref_re = _ref_re(registry)
     known = {(c.group, c.name) for c in registry.commands()}
+    carried = repo_files(root)
     refs = 0
     bad_refs: set[str] = set()
     for dirpath, filenames in _walk(root):
         for name in filenames:
             if not name.endswith(".md"):
+                continue
+            rel = _rel(root, dirpath / name)
+            if carried is not None and rel not in carried:
                 continue
             text = (dirpath / name).read_text(encoding="utf-8-sig", errors="replace")
             if name.lower() == "changelog.md":
@@ -174,7 +189,7 @@ def catalogs_check(root: Path, registry: Registry | None = None) -> Found:
                 refs += 1
                 if (match.group(1), match.group(2)) not in known:
                     bad_refs.add(
-                        f"{_rel(root, dirpath / name)}: `gameright {match.group(1)} "
+                        f"{rel}: `gameright {match.group(1)} "
                         f"{match.group(2)}` is not a registered command"
                     )
     problems += sorted(bad_refs)

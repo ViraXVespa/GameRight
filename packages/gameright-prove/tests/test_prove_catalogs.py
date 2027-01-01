@@ -258,5 +258,61 @@ class CatalogsTests(unittest.TestCase):
         self.assertEqual(found.status, "PASS", found.lines)
 
 
+def _git(root: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", *args], cwd=root, check=True, capture_output=True
+    )
+
+
+class CatalogsCarriedSetTests(unittest.TestCase):
+    """GR #3037: in a repository the reference scan reads
+    the documents the repository carries — a standing
+    render is derived content, so a reference inside it
+    never fails this check (its agreement with the
+    registry is the publish render's read-back, stated by
+    the index note); a reference in carried text fails as
+    before. (A tree git cannot list keeps the whole-walk
+    form: the CatalogsTests above.)"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self.registry = load_registry()
+        _git(self.root, "init", "-q")
+        _git(self.root, "config", "user.email", "specimen@example.invalid")
+        _git(self.root, "config", "user.name", "Specimen")
+
+    def commit(self, *rels: str) -> None:
+        _git(self.root, "add", *rels)
+        _git(self.root, "commit", "-q", "-m", "specimen")
+
+    def test_a_reference_in_ignored_residue_is_not_scanned(self):
+        write(self.root, ".gitignore", "generated/\n")
+        write(self.root, "guide.md", "Run `gameright look route` for a card.\n")
+        self.commit(".gitignore", "guide.md")
+        write(
+            self.root,
+            "generated/catalog.md",
+            "See `gameright look nosuch` for details.\n",
+        )
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["problems"], 0)
+        self.assertEqual(found.fields["refs"], 1)
+
+    def test_a_reference_in_carried_text_fails(self):
+        write(self.root, "guide.md", "Then run `gameright look nosuch`.\n")
+        found = catalogs_check(self.root, self.registry)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any(
+                "`gameright look nosuch` is not a registered command" in line
+                for line in found.lines
+            ),
+            found.lines,
+        )
+
+
 
 
