@@ -1,7 +1,8 @@
-"""``gameright doc design-note`` / ``design-fact`` / ``design-cross``
-/ ``design-render``: the design database (GR #2750; the fact route,
-GR #2852) — the design corpus as an actual database, the repo docs
-as its generated render, and design-note dispatch as a reflex.
+"""``gameright doc design-note`` / ``design-fact`` / ``design-fold``
+/ ``design-cross`` / ``design-render``: the design database
+(GR #2750; the fact route, GR #2852; the fold, GR #3032) — the
+design corpus as an actual database, the repo docs as its
+generated render, and design-note dispatch as a reflex.
 
 - ``design-note`` is the write route: a design note dispatched in
   the act it arises, landing as a statement row with its home
@@ -10,6 +11,11 @@ as its generated render, and design-note dispatch as a reflex.
   stated or restated whole on its piece, as a section under an
   establishing statement, the render leg following in the same act
   (``store.state_section``).
+- ``design-fold`` is the Document worker's fold route: a standing
+  statement folded into the corpus as one section row on its
+  piece, established by it, its provenance carried in the fold's
+  head (``fold``) — one statement named, or the unfolded set
+  whole at a stated floor.
 - ``design-cross`` is the crossing: a tree's standing corpus gains
   its rows — every piece censused, the fact stratum's records
   crossed whole (``crossing.cross_tree``).
@@ -26,7 +32,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from . import crossing, render, schema, store
+from . import crossing, fold, render, schema, store
 
 
 def _root(ctx) -> Path:
@@ -136,6 +142,60 @@ def design_fact(ctx) -> tuple[str, dict]:
         "key": stated["key"],
         "superseded": stated["supersedes"] is not None,
         "fact_files": written["fact_files"],
+    }
+
+
+def design_fold(ctx) -> tuple[str, dict]:
+    """Fold a standing statement into the corpus — or the
+    unfolded set whole, at the stated floor (GR #3032)."""
+    statement = getattr(ctx.args, "statement", None)
+    floor = getattr(ctx.args, "floor", None)
+    if statement is None and floor is None:
+        ctx.out.line(
+            "Name the statement to fold, or the floor to fold "
+            "the unfolded set from. Nothing was written."
+        )
+        return "FAIL", {"error": "no-fold-target"}
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            schema.apply(conn)
+            if statement is not None:
+                landed = fold.fold_statement(
+                    conn,
+                    int(statement),
+                    source=getattr(ctx.args, "source", None) or None,
+                    verbatim_origin=getattr(
+                        ctx.args, "verbatim_origin", None
+                    )
+                    or "",
+                )
+                folds = [landed]
+            else:
+                folds = fold.fold_unfolded(conn, floor_id=int(floor))
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "fold-refused"}
+    finally:
+        conn.close()
+    for landed in folds:
+        ctx.out.line(
+            f"Folded statement {landed['statement']} into "
+            f"{landed['piece']} (section {landed['section']}, "
+            f"slug {landed['slug']})."
+        )
+    if not folds:
+        ctx.out.line(
+            "The unfolded set stands empty at the stated floor: "
+            "nothing to fold."
+        )
+    return "PASS", {
+        "folded": [landed["statement"] for landed in folds],
+        "sections": [landed["section"] for landed in folds],
     }
 
 

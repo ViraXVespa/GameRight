@@ -68,6 +68,25 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-fold",
+            group="doc",
+            help="The Document worker's fold (GR #3032): fold one standing statement into the corpus — one section row appended on its piece, established by the statement, its body carried whole under its provenance head (source, author, verbatim origin where relayed; the closed set, nothing beyond) — or, with --floor, fold the unfolded set whole (standing statements on prose pieces at or above the floor, carrying no fold). A statement already folded, not standing, or not standing `standing` is refused in plain words; nothing is written on a refusal.",
+            handler="gameright.doc.designdb:design_fold",
+            args=(
+                Arg("statement", type="int", help="The statement to fold, by its id (the single-fold form)."),
+                Arg("floor", type="int", help="Fold the unfolded set from this statement id (the worker's stated seating bound; the set form)."),
+                Arg("source", help="Provenance the statement's own row does not carry, read at its origin (e.g. its commissioning card); enters the fold's head only — the statement's row is never edited."),
+                Arg("verbatim_origin", help="The statement's verbatim origin where it is a relayed ruling (its commissioning words, quoted); enters the fold's head only."),
+            ),
+            access="write",
+            posture=stand_down(
+                "The design fold", "its section-row writes"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-cross",
             group="doc",
             help="The crossing: stand a tree's design/ corpus up in the design database — every piece a row by the census's stratum rule, the fact pieces' records crossed whole as section rows, their comment heads lifted to statement rows.",

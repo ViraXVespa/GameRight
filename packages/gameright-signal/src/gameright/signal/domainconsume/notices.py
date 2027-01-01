@@ -22,6 +22,16 @@ DOMAIN = DOMAIN_CHANNEL
 CLAIMS = CLAIMS_CHANNEL
 
 
+#: The design schema's own change channel (GR #3011):
+#: the design corpus's write faces fire it — its
+#: statements and sections triggers — with a key
+#: payload naming the piece and the statement. The
+#: Document worker stands on it (GR #3032); the
+#: channel's name is the design schema's own, stated
+#: here beside the domain layer's pair.
+DESIGN = "gameright_design"
+
+
 class BoardRouteRefused(Exception):
     """A recipient derivation yielded an empty desk: the
     movement is named, the join that produced it is
