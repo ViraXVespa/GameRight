@@ -57,9 +57,6 @@ from gameright.signal.agentfeed import (  # noqa: E402
 from gameright.signal.domainwrite import DomainWriter  # noqa: E402
 from gameright.signal.emit import run_emit  # noqa: E402
 from gameright.signal.runtimeadapter import derive_emission  # noqa: E402
-from gameright.signal.runtimeleg import (  # noqa: E402
-    DictRuntimeSource, RuntimeLeg,
-)
 from gameright.signal.sources import WorkerRecord  # noqa: E402
 
 T0 = 1_700_000_000.0
@@ -333,7 +330,7 @@ class PrivateSpherePostgresTests(unittest.TestCase):
 
     # -- the Monitor's two legs --------------------------
 
-    def _feed_world(self, runtime_leg=None):
+    def _feed_world(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
@@ -341,8 +338,7 @@ class PrivateSpherePostgresTests(unittest.TestCase):
             _write(root / agent / "exec-logs" / "proc_00000001.log",
                    "standing output\n", T0)
         monitor = AgentFeedMonitor(
-            AgentFeedReader(root), sink=self.sink,
-            runtime_leg=runtime_leg)
+            AgentFeedReader(root), sink=self.sink)
         return root, monitor
 
     def test_the_filesystem_leg_lands_nothing_for_a_marked_agent(self):
@@ -358,42 +354,6 @@ class PrivateSpherePostgresTests(unittest.TestCase):
         control = [row[0] for row in self._observations(CONTROL_AGENT)]
         self.assertEqual(control, ["activity", "screen"])
         self.assertEqual(self._worker_rows(CONTROL_AGENT), 1)
-
-    def test_the_runtime_leg_lands_nothing_for_a_marked_agent(self):
-        self._mark()
-        source = DictRuntimeSource([
-            {"agent_id": MARKED_AGENT, "status": "running",
-             "created_at": T0, "updated_at": T0},
-            {"agent_id": CONTROL_AGENT, "status": "running",
-             "created_at": T0, "updated_at": T0},
-        ])
-        leg = RuntimeLeg(source)
-        root, monitor = self._feed_world(runtime_leg=leg)
-        self.assertEqual(monitor.poll(T0 + 10), [])
-        for agent in (MARKED_AGENT, CONTROL_AGENT):
-            _append(root / agent / "exec-logs" / "proc_00000001.log",
-                    "the course's work\n", T0 + 30)
-        monitor.poll(T0 + 40)
-        # Both sessions end on the runtime's record; the
-        # whole-root cycle derives both finishes.
-        source.set_records([
-            {"agent_id": MARKED_AGENT, "status": "completed",
-             "created_at": T0, "updated_at": T0 + 300},
-            {"agent_id": CONTROL_AGENT, "status": "completed",
-             "created_at": T0, "updated_at": T0 + 300},
-        ])
-        monitor.poll(T0 + 400)
-        self.assertEqual(self._observations(MARKED_AGENT), [])
-        self.assertEqual(self._worker_rows(MARKED_AGENT), 0)
-        control = [row[0] for row in self._observations(CONTROL_AGENT)]
-        self.assertIn("finished", control)
-        finished = self.db.execute(
-            "SELECT summary FROM surface_observations"
-            " WHERE worker = %s AND kind = 'finished'",
-            (CONTROL_AGENT,)).fetchone()[0]
-        self.assertIn("the runtime record: completed", finished)
-
-    # -- the serve's derivation --------------------------
 
     def _page_state(self):
         # The serve's derivation, read at the asking

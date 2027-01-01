@@ -97,19 +97,26 @@ it; with one, the view reads its lifecycle off the
 newest such row, as it does for the transcript
 derivation's workers.
 
-Since GR #2785 the derivation reads a second leg beside
-this store — the runtime leg (``runtimeleg``): the
-runtime's own agent records, joined by agent id. A row
-is created with its lifecycle binding — the agent id,
-and the process anchor the creation read states (the
-seat's newest exec instance, refreshed at each movement
-read) — and on whole-root cycles a worker whose session
-stands terminal in the runtime's record closes on that
-record, with its moment, ahead of the stale-age
-derivation. The leg's schema check is
-deployment-triggered and its failure is the leg's named
-silence, carried on the monitor as it is read; while
-the leg stands down it closes nothing.
+A row is created with its lifecycle binding — the
+agent id, and the process anchor the creation read
+states (the seat's newest exec instance, refreshed at
+each movement read).
+
+The runtime leg (GR #2785's second reader leg, fed by
+the runtime-records ferry's export) stands retired
+(GR #3051): the derivation reads this store alone.
+What the export carried that the tree does not state —
+the runtime's own verdict on a session's end, and
+parentage — the feed does without: a finish here is
+the stale-age derivation's, species unstated, and a
+worker's desk is the deployment's declaration for the
+agent itself or its presence key, the form the feed
+stood in before the leg. The verdict the export
+bundled with detection is the on-need pull's to land
+now (the detection cycle beside the database, woken
+by the layer's own notices); parentage for enrolled
+workers stands in the layer's own worker records,
+where the read layer resolves it.
 
 The cycle carries a second derivation beside the
 feed's own (GR #2883): the enrolment pass — the
@@ -398,23 +405,13 @@ class AgentFeedMonitor:
     name = "agentfeed"
 
     def __init__(self, reader=None, *, root=None, sub_contacts=None,
-                 sink=None, cursor=None, runtime_leg=None,
-                 anchor_pid_of=None):
+                 sink=None, cursor=None, anchor_pid_of=None):
         if reader is None:
             reader = AgentFeedReader(root)
         self.reader = reader
         self.sub_contacts = dict(sub_contacts or {})
         self.sink = sink
-        # The runtime leg (GR #2785): the second reader leg,
-        # joined by agent id; None where a deployment has
-        # not stood one, and the derivation then carries
-        # the filesystem leg alone, as it stood before.
-        self.runtime_leg = runtime_leg
         self._anchor_pid_of = anchor_pid_of or find_anchor_pid
-        # The leg's named silence as the last cycle read
-        # it — the picture's statement that the leg is
-        # down, carried beside the derivation.
-        self.last_leg_silence: str | None = None
         self._agents: dict[str, dict] = {}
         if cursor:
             cursor = dict(cursor)
@@ -433,24 +430,6 @@ class AgentFeedMonitor:
         self._baseline = False
         self._derived: set[str] = set()
         self._screens: dict[str, str] = {}
-        # The lineage pairs last handed to the sink's
-        # reconcile (GR #2825): the reconcile re-runs
-        # when the resolution moves, not per cycle.
-        self._lineage_handed: dict = {}
-        # The cycle's lineage roots, read once per poll
-        # (GR #2825): agent id to its chain's root, over
-        # the runtime leg's verified population.
-        self._roots: dict = {}
-
-    def runtime_leg_standing(self) -> str | None:
-        """The runtime leg's named silence where it stands
-        down; None where it stands, or where no leg does."""
-        if self.runtime_leg is None:
-            return None
-        self.last_leg_silence = self.runtime_leg.standing()
-        return self.last_leg_silence
-
-    # -- the kept frontier --
 
     def frontier(self):
         """The state this derivation keeps: the reader
@@ -468,79 +447,17 @@ class AgentFeedMonitor:
 
     # -- the derivation --
 
-    def _lineage_roots(self) -> dict:
-        """The lineage's roots over the leg's verified
-        population, read once for the cycle (GR #2825):
-        agent id to the highest ancestor its record's
-        chain names. An empty map where no leg stands,
-        the leg stands down, or the population states
-        no lineage — the derivation then keys on the
-        agent itself, as it stood before the cure."""
-        if self.runtime_leg is None:
-            return {}
-        records = self._runtime_records()
-        if not records or self.last_leg_silence is not None:
-            return {}
-        return {
-            agent: self.runtime_leg.root_of(agent, records)
-            for agent in records}
-
     def _desk_of(self, agent: str) -> str:
-        """The desk a worker's movements state (GR
-        #2825): the deployment's declared name for the
-        root of the agent's lineage — the runtime leg's
-        walk over the records' parent fields — or the
-        root's presence key where no declaration names
-        it: the transcript source's standing form (GR
-        #1323), carried by the feed that replaced it.
-        Before this cure the map keyed on the agent
-        itself and the fallback was the agent's own key,
-        so a seat stated itself as its desk and stood
-        parentless in the layer whatever dispatched it.
-        Where no leg stands, or the leg states no record
-        for the agent, the agent is its own root, as it
-        stood before."""
-        root = self._roots.get(agent) or agent
-        return self.sub_contacts.get(root) or presence_key(root)
-
-    def _lineage_pairs(self) -> dict:
-        """The desk resolution the lineage states, as
-        (agent id, declared desk name) pairs for the
-        sink's reconcile (GR #2825): every agent the
-        leg's verified population names whose root the
-        deployment's declaration names a desk for.
-        Undeclared roots state no pair — their workers
-        resolve in the read layer from the record, or
-        stand in the conditions as the defect."""
-        pairs = {}
-        for agent, root in self._roots.items():
-            desk = self.sub_contacts.get(root) if root else None
-            if desk:
-                pairs[agent] = desk
-        return pairs
-
-    def _reconcile_lineage(self) -> None:
-        """The runtime-records reconcile that feeds
-        parentage (GR #2825): on a whole-root cycle,
-        hand the sink the lineage's resolved pairs, so a
-        standing row under an agent's name takes the
-        parent the lineage names even where no movement
-        of its own will land again. The hand runs only
-        where the pairs have moved since the last cycle
-        — the reconcile is a standing feed, not a
-        per-cycle write — and only to a sink that
-        carries the act; a unit double has no layer
-        behind it and states none."""
-        reconcile = getattr(self.sink, "reconcile_worker_desks",
-                            None)
-        if reconcile is None:
-            return
-        pairs = self._lineage_pairs()
-        if pairs == self._lineage_handed:
-            return
-        self._lineage_handed = pairs
-        if pairs:
-            reconcile(pairs)
+        """The desk a worker's movements state: the
+        deployment's declared name for the agent itself,
+        or the agent's presence key where no declaration
+        names it — the transcript source's standing form
+        (GR #1323), carried by the feed that replaced it.
+        Parentage is not stated on this store at all
+        (GR #3051's census): the feed keys on the agent,
+        and the layer resolves an enrolled worker's
+        parent from its own worker records."""
+        return self.sub_contacts.get(agent) or presence_key(agent)
 
     def _activity_key(self, agent: str, seq: str) -> str:
         return f"worker.activity|runtime:{agent}:activity:{seq}"
@@ -658,34 +575,11 @@ class AgentFeedMonitor:
         the stale age behind the head — and none of it
         lands. Movement is what changes after it."""
         head = self._head()
-        records = self._runtime_records()
         for agent, state in self._agents.items():
             state["opened"] = True
-            record = records.get(agent)
-            if record is not None and record.terminal:
-                # Not marked, and nothing lands: the
-                # runtime closure is the next whole-root
-                # cycle's to land, so the standing row
-                # closes on the record through the
-                # derivation's ordinary form, not the
-                # baseline's silence.
-                state["finished"] = False
-                continue
             state["finished"] = bool(
                 head is not None
                 and head - state["last"] > STALE_AGE_SECONDS)
-
-    def _runtime_records(self) -> dict:
-        """The runtime leg's verified population, or none
-        where no leg stands or the leg stands down — its
-        named silence carried on the monitor as it is
-        read."""
-        if self.runtime_leg is None:
-            return {}
-        self.last_leg_silence = self.runtime_leg.standing()
-        if self.last_leg_silence is not None:
-            return {}
-        return self.runtime_leg.records()
 
     def _started_event(self, agent: str, stamp: float,
                        returned: bool, now: float):
@@ -701,8 +595,8 @@ class AgentFeedMonitor:
                            "started_at": stamp,
                            # The row is created WITH its
                            # lifecycle binding (GR #2785):
-                           # the agent id the runtime leg
-                           # joins on, and the process anchor
+                           # the agent id the feed joins
+                           # on, and the process anchor
                            # the creation read states — part
                            # of the row's standing, not an
                            # enrichment a later pass may add.
@@ -743,70 +637,6 @@ class AgentFeedMonitor:
                     f"no sign of life past the stale age)",
         )
 
-    def _runtime_finished_event(self, agent: str, record,
-                                state: dict, now: float):
-        anomaly = state["last"] > record.updated_at
-        source_record = {
-            "worker": agent, "state": "finished",
-            "finished_at": record.updated_at,
-            "agent_id": agent,
-            "ground": "the runtime's own record: the "
-                      "session stands terminal "
-                      f"({record.status}) with its moment",
-            "runtime_status": record.status,
-            "runtime_created_at": record.created_at,
-            "anchor": state.get("anchor")}
-        if anomaly:
-            # The disagreement stated, not assumed
-            # (GR #2673): the ending is the lifecycle
-            # leg's fact; movement after it stands as
-            # the anomaly it is.
-            source_record["anomaly"] = (
-                "movement in the filesystem leg after the "
-                "runtime record's terminal moment")
-        refs = {"issue_ref": "", "proof_ref": "", "parent": ""}
-        summary = (f"Worker {agent} finished (the runtime "
-                   f"record: {record.status})")
-        if anomaly:
-            refs["anomaly"] = source_record["anomaly"]
-            summary += (" — movement after the record's "
-                        "terminal moment stands as an anomaly")
-        return make_event(
-            "worker.finished", occurred_at=record.updated_at,
-            observed_at=now, provenance="observed",
-            source_key=f"runtime:{agent}:finished:"
-                       f"runtime:{record.updated_at:.3f}",
-            source_record=source_record,
-            ingress=self.name,
-            sub_contact=self._desk_of(agent), worker=agent,
-            refs=refs,
-            summary=summary,
-        )
-
-    def _derive_runtime_finishes(self, now: float) -> list:
-        """The runtime leg's closures, on a whole-root
-        cycle: each opened worker, not already finished,
-        whose session stands terminal in the runtime's
-        record closes with its moment. A worker the leg
-        states as still running closes nothing here — its
-        stale filesystem silence derives the filesystem
-        form's finish, species unstated, as it stands."""
-        records = self._runtime_records()
-        if not records:
-            return []
-        events = []
-        for agent in sorted(self._agents):
-            state = self._agents[agent]
-            if state["finished"] or not state["opened"]:
-                continue
-            record = records.get(agent)
-            if record is None or not record.terminal:
-                continue
-            state["finished"] = True
-            events.append(self._runtime_finished_event(
-                agent, record, state, now))
-        return events
-
     def _derive_finishes(self, now: float) -> list:
         """The finishes a whole-root cycle derives: each
         opened worker, not already finished, whose last
@@ -834,7 +664,6 @@ class AgentFeedMonitor:
         paths on an accelerated cycle; the backstop's
         cycle names none and reconciles the whole root."""
         writes, self._cursor = self.reader.read(self._cursor, only)
-        self._roots = self._lineage_roots()
         first = not self._baseline
         self._baseline = True
         openings = self._note_writes(writes)
@@ -879,24 +708,12 @@ class AgentFeedMonitor:
             events.append(self._started_event(
                 agent, stamp, returned, now))
         if only is None:
-            # The runtime leg closes first: a session the
-            # record states terminal closes on the record,
-            # and the stale-age derivation then states its
-            # finish only for the workers the leg leaves.
-            events.extend(self._derive_runtime_finishes(now))
             events.extend(self._derive_finishes(now))
         events.sort(key=lambda e: (e.occurred_at,
                                    _TYPE_ORDER.get(e.type, 9)))
         if self.sink is not None:
             for event in events:
                 self.sink.append(event)
-        if only is None:
-            # The lineage reconcile rides the whole-root
-            # cycle, as the finishes do (GR #2825): the
-            # population stands whole there, and the
-            # parenting it feeds is a standing read of
-            # it, not a movement's side effect.
-            self._reconcile_lineage()
         return events
 
 
@@ -1103,7 +920,7 @@ class FeedMonitorRunner:
 
 
 def run_feed_monitor(db, root, *, sub_contacts=None,
-                     runtime_leg=None, **runner_kw):
+                     **runner_kw):
     """The deployment's standing form: the Monitor over
     the agents folder at ``root``, its movements landing
     through the domain sink on ``db``, served on
@@ -1113,7 +930,7 @@ def run_feed_monitor(db, root, *, sub_contacts=None,
 
     monitor = AgentFeedMonitor(
         AgentFeedReader(root), sub_contacts=sub_contacts,
-        sink=DomainSurfaceSink(db), runtime_leg=runtime_leg,
+        sink=DomainSurfaceSink(db),
         cursor=_kept_cursor(runner_kw.get("cursor_path")))
     runner = FeedMonitorRunner(monitor, **runner_kw)
     runner.serve()

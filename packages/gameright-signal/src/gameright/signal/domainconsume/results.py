@@ -272,6 +272,18 @@ class ConditionRouteResult:
 
 
 @dataclass
+class DetectionResult:
+    """One detection cycle's record (GR #3051): the
+    detection wakes fired (the worker's key and the
+    wake's id, in the standing set's order) and the
+    instances deduped against a wake already standing
+    for them."""
+
+    fired: list = field(default_factory=list)
+    deduped: int = 0
+
+
+@dataclass
 class Refilled:
     """One freed seat the loop filled: the worker whose
     finish freed it, the seat that took the refill, the
