@@ -185,6 +185,31 @@ class SubmitTests(unittest.TestCase):
         self.assertIn("specimen/repo#7", arming.summary)
         self.assertTrue(any("registered" in line for line in lines))
 
+    def test_the_registration_watches_the_verdicts_settling(self):
+        # GR #3021's build: the watch stands re-pointed
+        # from the row's merged standing to the verdict's
+        # settling — the panel's `verdict_settled` field
+        # and the boolean standing itself, composed
+        # in-process — and the delivery states the
+        # settling, not the merged completion it replaces.
+        from statusprsubmitkit import ARM_CALLS
+
+        change_commit(self.tree)
+        entry_commit(self.tree, "next-pr-submit-3035.md")
+        status, fields, lines, gh = run_submit(
+            self.tree, worker="gr-3035-pr-submit", desk="GameRight"
+        )
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["registration"], "armed")
+        self.assertEqual(len(ARM_CALLS), 1)
+        arming = ARM_CALLS[0]
+        self.assertEqual(arming.field, "verdict_settled")
+        self.assertIs(arming.equals, True)
+        self.assertIn("has settled", arming.summary)
+        self.assertNotIn("stands merged", arming.summary)
+        named = " ".join(lines)
+        self.assertIn("verdict stands settled", named)
+
     def test_a_failed_registration_states_the_submission_incomplete(self):
         # The failure face: the PR stands opened, and the
         # submission states its own incompleteness in plain

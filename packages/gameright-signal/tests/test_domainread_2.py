@@ -24,10 +24,11 @@ from test_domainread_17 import DomainReadPostgres_part17
 from test_domainread_next_flowview import DomainReadPostgres_part18
 from test_domainread_next_deskresolution import DomainReadPostgres_part19
 from test_domainread_next_wakeset import DomainReadPostgres_part20
+from test_domainread_next_verdictstanding import DomainReadPostgres_part21
 from domainreadfixtures import DomainReadFixtures
 
 
-class DomainReadPostgresTests(unittest.TestCase, DomainReadPostgres_part2, DomainReadPostgres_part3, DomainReadPostgres_part4, DomainReadPostgres_part5, DomainReadPostgres_part6, DomainReadPostgres_part7, DomainReadPostgres_part8, DomainReadPostgres_part9, DomainReadPostgres_part10, DomainReadPostgres_part11, DomainReadPostgres_part12, DomainReadPostgres_part13, DomainReadPostgres_part14, DomainReadPostgres_part15, DomainReadPostgres_part16, DomainReadPostgres_part17, DomainReadPostgres_part18, DomainReadPostgres_part19, DomainReadPostgres_part20, DomainReadFixtures):
+class DomainReadPostgresTests(unittest.TestCase, DomainReadPostgres_part2, DomainReadPostgres_part3, DomainReadPostgres_part4, DomainReadPostgres_part5, DomainReadPostgres_part6, DomainReadPostgres_part7, DomainReadPostgres_part8, DomainReadPostgres_part9, DomainReadPostgres_part10, DomainReadPostgres_part11, DomainReadPostgres_part12, DomainReadPostgres_part13, DomainReadPostgres_part14, DomainReadPostgres_part15, DomainReadPostgres_part16, DomainReadPostgres_part17, DomainReadPostgres_part18, DomainReadPostgres_part19, DomainReadPostgres_part20, DomainReadPostgres_part21, DomainReadFixtures):
     """The read layer over a real Postgres server: the
     standing views, the live reads over them, and the
     serve's reads, proved on a scratch database the

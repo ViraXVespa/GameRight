@@ -15,7 +15,7 @@ def _register_10(registry: Registry) -> None:
             Arg("number", type="int", help="The watched row's issue or pull request number."),
             Arg("watch-name", help="The watched row's name (the workers panel's key form) — one key form per watch."),
             Arg("field", help="The field of the watched row whose standing the condition reads."),
-            Arg("equals", help="The standing the field must hold for the condition to stand met."),
+            Arg("equals", help="The standing the field must hold for the condition to stand met — a JSON scalar (true, false, a number, null) stands as that value; any other text stands as itself."),
             Arg("desk", help="The desk the firing announces to, in the outbox."),
             Arg("kind", help="The delivery's kind (default: wiring.fired)."),
             Arg("summary", help="The delivery's summary line — the firing stated in plain words."),

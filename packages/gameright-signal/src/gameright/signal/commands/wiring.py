@@ -1,7 +1,32 @@
 from __future__ import annotations
+import json
 from gameright.core.found import Found
 from .common import _emit
 from .relay import _relay_connect
+
+
+def _stated_standing(value):
+    """The standing an ``--equals`` names, read as the
+    data it states (GR #3021): the command's argument
+    arrives as text, and a text standing can never
+    stand equal to a non-text field's value — a watch
+    on a boolean or numeric field armed through this
+    form stood armed and silently never fired, the
+    species the arming judge exists to refuse. An
+    argument that reads as a JSON scalar — true,
+    false, a number, null — stands as that value;
+    any other text stands as itself, so the text
+    standings the standing population names (a state,
+    a name) read exactly as they read before."""
+    if not isinstance(value, str):
+        return value
+    try:
+        parsed = json.loads(value)
+    except ValueError:
+        return value
+    if parsed is None or isinstance(parsed, (bool, int, float)):
+        return parsed
+    return value
 
 
 def _watch_line(name: str, config: dict) -> str:
@@ -80,7 +105,8 @@ def trigger_arm_cmd(ctx) -> tuple[str, dict]:
 
         watch: dict = {"panel": panel,
                        "field": getattr(args, "field", None),
-                       "equals": getattr(args, "equals", None)}
+                       "equals": _stated_standing(
+                           getattr(args, "equals", None))}
         watch_name = getattr(args, "watch_name", None)
         if watch_name:
             watch["name"] = watch_name
