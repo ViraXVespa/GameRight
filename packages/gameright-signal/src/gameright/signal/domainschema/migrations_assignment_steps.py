@@ -10,7 +10,7 @@ from ..envelope.refusals import assignment_steps_pattern
 #: module's ORDER and STATEMENTS — so a migration
 #: landing births its own module stating the next
 #: order and touches no composition.
-ORDER = 15
+ORDER = 16
 
 #: The seven-letter pattern this migration retires,
 #: named once as the finder: the standing check is
