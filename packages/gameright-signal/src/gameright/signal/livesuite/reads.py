@@ -18,7 +18,7 @@ import json
 import time
 import urllib.request
 
-from gameright.core import serveroute
+from gameright.core import surfacecredential
 
 
 def channel_census(db) -> dict[str, int]:
@@ -228,7 +228,7 @@ def fetch_state(serve_url: str, timeout: float = 30.0) -> dict:
     fetched whole. The suite judges the page by what the
     page's surface carries, never by a private read of
     the tables behind it. The fetch travels the route
-    the serve's readers stand on (serveroute: the
+    the serve's readers stand on (surfacecredential: the
     tailnet carriage where this machine's environment
     names it — the public funnel's carriage through
     the general egress closed mid-body on this
@@ -241,7 +241,7 @@ def fetch_state(serve_url: str, timeout: float = 30.0) -> dict:
     failure: Exception | None = None
     for _attempt in range(3):
         try:
-            with serveroute.opener_for(url)(url, timeout=timeout) as resp:
+            with surfacecredential.opener_for(url)(url, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except (http.client.IncompleteRead, ConnectionError,
                 TimeoutError) as exc:

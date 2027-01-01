@@ -14,6 +14,11 @@ A github-device configuration may also carry the App's
 (GR #2464): the refresh grant sends it when it stands,
 because GitHub's endpoint refuses this App's refresh
 without it.
+
+The route a reader travels to the configured serve
+stands here too (``opener_for``, GR #3112): the serve's
+readers open through it, so the carriage is stated in
+the one place the configuration itself is read.
 """
 from __future__ import annotations
 
@@ -337,6 +342,92 @@ def signed_headers(named: str | None = None) -> tuple[dict, dict]:
         raise CredentialProblem(
             f"{config['surface']} has no verifier: run `gameright signal surface-setup`")
     return config, headers(config, token, verifier(path))
+
+
+#: The runtime proxy's stated pair: the general
+#: port, through which ordinary traffic leaves,
+#: and the tailnet port, through which the same
+#: proxy reaches the fleet's own machines.
+GENERAL_PORT = 3128
+TAILNET_PORT = 3130
+
+#: A tailnet name's suffix (MagicDNS): the serve
+#: a surface configuration names stands under it,
+#: and so does every machine on the fleet.
+TAILNET_SUFFIX = ".ts.net"
+
+
+def tunnel_proxy(env: dict | None = None) -> str | None:
+    """The tailnet form of the standing runtime
+    proxy: its address read from the environment,
+    its port set to the tailnet port. None where
+    the environment names no proxy in the runtime
+    form (no proxy at all, or a proxy standing at
+    any other port) — the derivation claims only
+    the one standing form it can name whole."""
+    env = os.environ if env is None else env
+    raw = env.get("HTTPS_PROXY") or env.get("https_proxy") or ""
+    if not raw.strip():
+        return None
+    parts = urllib.parse.urlsplit(raw.strip())
+    if parts.scheme not in ("http", "https"):
+        return None
+    if not parts.hostname or parts.port != GENERAL_PORT:
+        return None
+    authority = ""
+    if parts.username:
+        authority = parts.username
+        if parts.password:
+            authority += ":" + parts.password
+        authority += "@"
+    host = parts.hostname
+    if ":" in host:
+        host = f"[{host}]"
+    return f"{parts.scheme}://{authority}{host}:{TAILNET_PORT}"
+
+
+def route_for(url: str, env: dict | None = None) -> str | None:
+    """The proxy a request for `url` travels, or
+    None for the standing default route: the
+    tailnet route stands only for a tailnet
+    name's serve, and only where the environment
+    names the runtime proxy to derive it from."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    if not host.endswith(TAILNET_SUFFIX):
+        return None
+    return tunnel_proxy(env)
+
+
+def opener_for(url: str, env: dict | None = None):
+    """The opener a request to the configured
+    serve opens with (GR #3112). The serve stands
+    on the fleet's tailnet under its MagicDNS
+    name, fronted publicly by the funnel; a reader
+    standing where the runtime's proxy stands
+    between it and the open internet reached that
+    funnel through the proxy's general port — a
+    carriage that closed mid-body on the serve's
+    larger answers, the state document truncated
+    at the asking while the serve's own answer
+    stood whole at its source and the tailnet
+    carriage delivered it whole. Where
+    `route_for` derives the tailnet route, the
+    request travels it; everywhere else the
+    opener is urllib's own urlopen — the identical
+    callable the readers stood on before this
+    route existed, so a reader whose serve stands
+    anywhere else (the serve machine itself, a
+    scratch serve, a test's fake) is untouched.
+    No address stands written here: the proxy's
+    address is read from the environment at the
+    asking, and only its port is the runtime's
+    stated pair."""
+    proxy = route_for(url, env)
+    if proxy is None:
+        return urllib.request.urlopen
+    handler = urllib.request.ProxyHandler(
+        {"http": proxy, "https": proxy})
+    return urllib.request.build_opener(handler).open
 
 
 def main(argv=None) -> int:

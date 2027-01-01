@@ -6,7 +6,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from .. import serveroute
+from .. import surfacecredential
 
 
 #: The environment variable naming the surface's signal
@@ -79,7 +79,7 @@ def _serve_answers(url: str) -> bool:
     not enrolled means to the derivation."""
     health = f"{url}/health"
     try:
-        with serveroute.opener_for(health)(
+        with surfacecredential.opener_for(health)(
             health, timeout=_PROBE_TIMEOUT
         ) as response:
             answer = json.loads(response.read())

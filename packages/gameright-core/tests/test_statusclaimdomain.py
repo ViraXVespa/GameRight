@@ -118,26 +118,26 @@ class StandingClaimsComposedTests(unittest.TestCase):
 
     def test_the_read_travels_the_serves_route(self):
         # GR #3112: the client opens through
-        # serveroute's opener for the serve's own
-        # address — the carriage the serve's readers
-        # stand on.
+        # the surface configuration's opener for
+        # the serve's own address — the carriage
+        # the serve's readers stand on.
         import urllib.request
 
-        from gameright.core import serveroute
+        from gameright.core import surfacecredential
 
         seen = []
-        real = serveroute.opener_for
+        real = surfacecredential.opener_for
 
         def recording(url, env=None):
             seen.append(url)
             return real(url, env)
 
         serve = _Serve(claims=[])
-        serveroute.opener_for = recording
+        surfacecredential.opener_for = recording
         try:
             self._read(serve).standing_claims()
         finally:
-            serveroute.opener_for = real
+            surfacecredential.opener_for = real
             serve.close()
         self.assertEqual(seen, [serve.url])
 
