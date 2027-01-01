@@ -385,45 +385,6 @@ _TABLES_PART_3 = (
         ),
         "twin": False,
     },
-    {
-        # The deployment cycle's own standing record
-        # (GR #2255): one row, written by the cycle
-        # itself in its completion act — the moment
-        # the cycle last completed, its result word,
-        # and the head it carried. The read layer's
-        # conditions picture the row when its moment
-        # ages past the cycle's bound: a cycle that
-        # stops completing derives a condition while
-        # it is happening, not at the next human read
-        # of its log. No twin stands beside it, on
-        # schema_standings' reasoning: the row is a
-        # standing record, updated in place at each
-        # completion; the completions' history is the
-        # deployment record's own (the update log),
-        # not a second truth in the schema. The
-        # failure run's clock stands beside the
-        # completion's own fields (GR #2345): the
-        # moment the standing run of failed
-        # completions began, held while the run
-        # stands and cleared by a completion that
-        # does not fail — the read layer's failing
-        # species ages that moment, since a failing
-        # cycle refreshes its completion's moment
-        # forever and the completion alone can
-        # never age.
-        "name": "deployment_cycle_standings",
-        "columns": (
-            ("id", "BIGINT PRIMARY KEY"),
-            ("completed_at", "TIMESTAMPTZ NOT NULL"),
-            ("result", "TEXT NOT NULL"),
-            ("head", "TEXT"),
-            ("failed_since", "TIMESTAMPTZ"),
-        ),
-        "constraints": (
-            "CHECK (id = 1)",
-        ),
-        "twin": False,
-    },
 )
 
 
