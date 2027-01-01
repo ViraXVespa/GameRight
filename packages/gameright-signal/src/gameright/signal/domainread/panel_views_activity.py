@@ -194,6 +194,15 @@ LEFT JOIN acts a
         # The record itself is the derivation's home;
         # this view is only its current-standing read,
         # as the activity view is the footprint's.
+        # The row carries its kind and shape from the
+        # registry's own type record (GR #3016): a
+        # consumer tells an application from a persona
+        # from a deployment instance by the record the
+        # registry keeps, never by the key's name —
+        # the page listed a deployment instance as a
+        # peer surface and a persona twice (its own
+        # block and its host's) while the record that
+        # could tell them apart never travelled.
         "standing_surface_enrolments",
         """CREATE OR REPLACE VIEW standing_surface_enrolments AS
 SELECT latest.surface,
@@ -201,12 +210,16 @@ SELECT latest.surface,
                  IS NOT NULL
             THEN 'revoked' ELSE latest.standing END AS standing,
        COALESCE(own.revoked_at, host.revoked_at, latest.at) AS at,
-       latest.source
+       latest.source,
+       types.name AS kind,
+       own.shape AS shape,
+       own.host AS host
 FROM (SELECT DISTINCT ON (surface)
              surface, standing, at, source
       FROM surface_enrolments
       ORDER BY surface, at DESC, id DESC) latest
 JOIN surfaces own ON own.key = latest.surface
-LEFT JOIN surfaces host ON host.key = own.host""",
+LEFT JOIN surfaces host ON host.key = own.host
+LEFT JOIN surface_types types ON types.id = own.type_id""",
     ),
 )
