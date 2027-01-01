@@ -10,6 +10,7 @@ assert the assembled form never appears in the check's own
 output — a report about a hit must not become a fresh
 carrier.
 """
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -243,6 +244,68 @@ class ConfigTests(unittest.TestCase):
     def test_bad_toml_is_a_problem(self):
         _, _, problems = self.load("[[class]\n")
         self.assertTrue(problems)
+
+
+def git(root: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", *args], cwd=root, check=True, capture_output=True
+    )
+
+
+class CarriedSetTests(unittest.TestCase):
+    """GR #3037: in a repository the census reads the files
+    the repository carries — an ignored machine-written
+    copy (a render's output, an install's build copy) is
+    set aside and stated, never judged as hand text; hand
+    text the tree carries — tracked, or new and not yet
+    added — is judged as before. (A tree git cannot list
+    keeps the whole-walk form: the CensusTests above.)"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_tree(Path(self._tmp.name))
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "specimen@example.invalid")
+        git(self.root, "config", "user.name", "Specimen")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def commit(self, *rels: str) -> None:
+        git(self.root, "add", *rels)
+        git(self.root, "commit", "-q", "-m", "specimen")
+
+    def test_ignored_residue_is_set_aside_not_judged(self):
+        write(self.root, ".gitignore", "site/\n")
+        write(self.root, "docs/page.md", "clean hand text\n")
+        self.commit(".gitignore", "docs/page.md")
+        write(self.root, "site/render.html", f"the total was {PAST}\n")
+        found = word_ban(self.root, None)
+        self.assertEqual(found.status, "PASS", found.lines)
+        self.assertEqual(found.fields["hits"], 0)
+        self.assertTrue(
+            any("not carried by it" in line for line in found.lines),
+            found.lines,
+        )
+        self.assertFalse(
+            any("render.html" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_new_unadded_hand_text_is_judged(self):
+        write(self.root, "docs/draft.md", f"the total was {PAST}\n")
+        found = word_ban(self.root, None)
+        self.assertEqual(found.status, "FAIL", found.lines)
+        self.assertTrue(
+            any("docs/draft.md" in line for line in found.lines),
+            found.lines,
+        )
+
+    def test_tracked_hand_text_is_judged(self):
+        write(self.root, "docs/page.md", f"the total was {PAST}\n")
+        self.commit("docs/page.md")
+        found = word_ban(self.root, None)
+        self.assertEqual(found.status, "FAIL", found.lines)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ from gameright.core.found import (
     read_routes,
     routes_jobs,
 )
+from ..trackedfiles import repo_files
 from .indexfails import _INDEX_EXEMPT_BUCKETS, _index_ref, _index_ref_column, _index_tables, _resolve_index_ref
 
 
@@ -114,6 +115,7 @@ def _index_agreement(
         if facade_rel.startswith(f"{folder}/") and facade_rel.endswith(".md"):
             covered.update(_facade_table_refs(root, folder, facade_rel))
     exempt = tuple(f"{folder}/{bucket}/" for bucket in _INDEX_EXEMPT_BUCKETS)
+    carried = repo_files(root)
     docs: list[str] = []
     for path in sorted(folder_path.rglob("*.md")):
         rel = _rel(root, path)
@@ -122,6 +124,11 @@ def _index_agreement(
             # front door — is the naming system, not a doc it names.
             continue
         if rel.startswith(exempt):
+            continue
+        if carried is not None and rel not in carried:
+            # Standing in the checkout but not carried by it: a
+            # render (the code map renders into design/) — derived
+            # content, owed no row as a hand doc (GR #3037).
             continue
         docs.append(rel)
     for rel in docs:
