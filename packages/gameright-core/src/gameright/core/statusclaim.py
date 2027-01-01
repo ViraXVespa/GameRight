@@ -177,6 +177,7 @@ def run_claim(
     act = statusclaimact.Act(
         repo=repo, issue=issue, agent=agent, moment=moment,
         lines=lines, fields=fields,
+        checkouts=config.checkouts or {},
     )
     if watch.claims_form_for(repo) == "assignment":
         # The board's declared form chooses the acts

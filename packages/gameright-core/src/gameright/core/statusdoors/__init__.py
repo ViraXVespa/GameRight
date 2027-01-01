@@ -108,6 +108,9 @@ from .maps import (
     parse_record,  # noqa: F401
 )
 from .reads import (
+    DESIGN_INSTANCE_REPO,  # noqa: F401
     read_map_checkout,  # noqa: F401
+    read_map_database,  # noqa: F401
     read_map_github,  # noqa: F401
+    read_routes_database,  # noqa: F401
 )

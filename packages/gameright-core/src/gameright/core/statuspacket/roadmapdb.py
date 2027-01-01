@@ -60,17 +60,53 @@ def _db_board_records(
 
 
 def _db_axis(repo: str, documents: list, records: dict, section: dict):
-    """(axis, problem) from the document view. The db read
-    reads a landing, not a source: routes absent from the
-    standing documents names the landing's absence, never
+    """(axis, problem) from the document view. Where a
+    design database stands for the repo, the axis composes
+    from the database's routes family (GR #3064) and the
+    documents below are not consulted for the map; the
+    rows leg stays on the landed code-map document either
+    way. Otherwise the db read reads a landing, not a
+    source: routes absent from the standing documents
+    names the landing's absence, never
     "no map" — the silent case belongs to the source
     transports, whose reads establish absence (an answered
     listing, the checkout itself). A routes file that does
     not parse cannot answer the door counts, and that is a
     problem the same way."""
-    from ..statusdoors import DoorMap, build_axis, parse_codemap
+    from ..statusdoors import (
+        DoorMap,
+        build_axis,
+        parse_codemap,
+        read_routes_database,
+    )
 
     by_path = {str(item.get("path")): item for item in documents}
+    # The database form first (GR #3064): where a design
+    # database stands for the repo, the axis composes from
+    # the database's routes family — the rows leg stays on
+    # the landed code-map document below, as it stands
+    # today — and the provenance names the database. Where
+    # none stands, the documents composition answers as it
+    # always has, under this read's own provenance.
+    db_routes, _db_note = read_routes_database(repo)
+    if db_routes is not None:
+        codemap = by_path.get("design/code-map.md")
+        rows = (
+            parse_codemap(str(codemap.get("body") or ""))
+            if codemap is not None else None
+        )
+        axis, issue_addresses, pr_addresses = build_axis(
+            DoorMap(db_routes, rows),
+            {"source": "database"},
+            records.get("issues") or [],
+            records.get("prs") or [],
+            section,
+        )
+        for entry in section["issues"]["new"] + section["issues"]["closed"]:
+            entry["address"] = issue_addresses.get(entry["number"], "")
+        for entry in section["prs"]["merged"] + section["prs"]["open"]:
+            entry["address"] = pr_addresses.get(entry["number"], "")
+        return axis, ""
     if "design/routes.yaml" not in by_path:
         return None, (
             f"db read for {repo}: design/routes.yaml has not "

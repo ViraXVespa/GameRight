@@ -226,6 +226,170 @@ def read_map_github(repo: str) -> tuple[DoorMap | None, dict | None, str]:
     return DoorMap(routes, rows), provenance, ""
 
 
+#: The repo the standing design database serves. Each
+#: project that uses GameRight carries its own design
+#: instance (statement 133); the instance standing in
+#: this deployment is GameRight's — its corpus is
+#: GameRight's design corpus, and its routes family is
+#: GameRight's doors. The database-form reads below
+#: answer for this repo alone: another repo's map is its
+#: own project's, read through the standing transports
+#: until its instance stands (DepthDriver's is
+#: DD #3146's act, unseated). The identity stands
+#: stated here because no record in the database or the
+#: status config names it — a second instance's seating
+#: is the act that generalizes this constant.
+DESIGN_INSTANCE_REPO = "ViraXVespa/GameRight"
+
+
+#: The routes piece's path in its corpus — the piece
+#: whose fact records carry the map's sections.
+ROUTES_PIECE_PATH = "design/routes.yaml"
+
+
+def _designdb_layer():
+    """(routes module, store module, problem) for the
+    design database's read layer, reached under a
+    guarded import (the guarded federation of GR #2937's
+    settlement, on statuspacket/dbrecords.py's
+    precedent): core never requires gameright-doc, and
+    where the layer is not installed the problem names
+    it in plain words. The import reaches the layer's
+    stated read surface only — ``read_routes``,
+    ``read_snapshot``, ``resolve_dsn``, ``connect`` —
+    never its tables."""
+    try:
+        from gameright.doc.designdb import routes as db_routes
+        from gameright.doc.designdb import store as db_store
+    except ImportError:
+        return None, None, (
+            "the design database read layer (gameright-doc) "
+            "is not installed"
+        )
+    return db_routes, db_store, ""
+
+
+def read_routes_database(
+    repo: str,
+) -> tuple[dict | None, str]:
+    """(routes, note): one repo's routes as a parsed-form
+    dict, composed from the design database (GR #3064,
+    statement 115's consumption form) — the typed rows
+    for the doors, the one typed section this read's
+    consumers consume, and the database's own current
+    fact records for the sections that stay fact-only
+    (``doorless_systems`` among them): the typed/fact
+    split is the database's internal stratum, not two
+    sources, and no file is parsed on either leg.
+
+    The read answers only for the repo the standing
+    design database serves (:data:`DESIGN_INSTANCE_REPO`);
+    for any other repo it carries no map — (None, "") —
+    and the caller's standing transport answers. For the
+    instance's repo, the database stands when the triple
+    stands: the design DSN resolves (designdb's own
+    resolution), the database answers, and the routes
+    family stands populated. Where any leg fails the
+    read is (None, note), the note naming why in plain
+    words — a database that answers but stands
+    unpopulated composes nothing, so a half-map never
+    answers silently."""
+    if repo != DESIGN_INSTANCE_REPO:
+        return None, ""
+    db_routes, db_store, problem = _designdb_layer()
+    if db_routes is None:
+        return None, (
+            f"door axis not read for {repo}: {problem}, so "
+            "no design database stands for it"
+        )
+    try:
+        dsn = db_store.resolve_dsn()
+    except db_store.DesignDbError as exc:
+        return None, f"door axis not read for {repo}: {exc}"
+    try:
+        conn = db_store.connect(dsn)
+    except Exception:
+        return None, (
+            f"door axis not read for {repo}: the design "
+            "database did not open"
+        )
+    try:
+        family = db_routes.read_routes(conn)
+        snapshot = db_store.read_snapshot(conn)
+    except Exception:
+        return None, (
+            f"door axis not read for {repo}: the design "
+            "database did not answer"
+        )
+    finally:
+        conn.close()
+    doors_rows = family.get("doors") or []
+    if not doors_rows:
+        return None, (
+            f"door axis not read for {repo}: the design "
+            "database's routes family stands unpopulated, "
+            "so no map composes from it"
+        )
+    paths = {
+        piece.get("id"): piece.get("path")
+        for piece in snapshot.get("pieces") or []
+    }
+    routes: dict = {}
+    for fact in snapshot.get("facts") or []:
+        if paths.get(fact.get("piece_id")) != ROUTES_PIECE_PATH:
+            continue
+        routes[str(fact.get("key"))] = fact.get("record")
+    doors: dict[str, dict] = {}
+    for row in doors_rows:
+        doors[str(row.get("door"))] = {
+            "file": str(row.get("file") or ""),
+            "read_when": str(row.get("read_when") or ""),
+            "systems": [
+                str(s) for s in row.get("systems") or []
+            ],
+            "jobs": {
+                str(job.get("job")): str(job.get("path") or "")
+                for job in row.get("jobs") or []
+            },
+        }
+    routes["doors"] = doors
+    return routes, ""
+
+
+def read_map_database(
+    repo: str,
+) -> tuple[DoorMap | None, dict | None, str]:
+    """(map, provenance, note) for one repo's map read
+    from the design database (GR #3064): the composed
+    routes of :func:`read_routes_database`, with the
+    code-map's rows read through the standing GitHub leg
+    — the rows' own typed crossing is a later step of
+    the course (statement 115), so until it stands the
+    rows ride the transport they ride today, and the
+    provenance names the database as the map's source
+    with the rows' blob sha beside it. (None, None, "")
+    when this transport carries no map for the repo;
+    (None, None, note) when the database form was the
+    repo's to read and did not stand."""
+    routes, note = read_routes_database(repo)
+    if routes is None:
+        return None, None, note
+    codemap_text, codemap_sha, _a = _github_file(
+        repo, CODEMAP_ROWS_REPO_PATH
+    )
+    if codemap_text is not None:
+        codemap_text, note = _github_codemap_fragments(repo, codemap_text)
+        if codemap_text is None:
+            return None, None, note
+    if codemap_text is None:
+        codemap_text, codemap_sha, _a = _github_file(
+            repo, CODEMAP_REPO_PATH
+        )
+    rows = parse_codemap(codemap_text) if codemap_text is not None else None
+    provenance = {"source": "database", "codemap_sha": codemap_sha}
+    return DoorMap(routes, rows), provenance, ""
+
+
 def read_map_checkout(checkout: Path) -> tuple[DoorMap | None, dict | None, str]:
     """(map, provenance, note) for one repo's map read
     from a configured local checkout: (None, None, "")
