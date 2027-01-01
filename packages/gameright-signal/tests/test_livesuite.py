@@ -104,5 +104,75 @@ class RoleDerivationTests(unittest.TestCase):
         self.assertEqual(sorted(roles["uip"]), ["I", "P", "U"])
 
 
+class _Resp:
+    def __init__(self, body: bytes):
+        self._body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        return self._body
+
+
+class FetchStateTests(unittest.TestCase):
+    def test_truncated_read_retries_and_reads_whole(self):
+        import http.client
+        import urllib.request
+        calls = []
+
+        def flaky(url, timeout=None):
+            calls.append(url)
+            if len(calls) == 1:
+                raise http.client.IncompleteRead(b"{}", 10)
+            return _Resp(b'{"workers": []}')
+
+        original = urllib.request.urlopen
+        urllib.request.urlopen = flaky
+        try:
+            state = reads.fetch_state("http://serve.invalid")
+        finally:
+            urllib.request.urlopen = original
+        self.assertEqual(state, {"workers": []})
+        self.assertEqual(len(calls), 2)
+
+
+class RunResilienceTests(unittest.TestCase):
+    def test_a_raising_leg_fails_and_the_run_continues(self):
+        def boom(run):
+            raise RuntimeError("the specimen stand-in blew up")
+
+        def fine(run):
+            leg = Leg("cleanup", None)
+            leg.verdict(True, "closed")
+            return leg
+
+        saved = dict(runner._LEGS)
+        runner._LEGS["domain"] = boom
+        runner._LEGS["cleanup"] = fine
+        try:
+            db = _Db([
+                ("max(id)", [(0,)]),
+                ("standing_conditions", []),
+            ])
+            clean, account = runner.run_suite(
+                db, db, lambda: db, deployment="/deployment",
+                serve_url="http://serve.invalid", root="/tmp",
+                worker="suite-test", pace=0.0, only=("domain",),
+                file_repros=False, emit_self=False,
+                out=lambda line: None)
+        finally:
+            runner._LEGS.clear()
+            runner._LEGS.update(saved)
+        self.assertFalse(clean)
+        text = "\n".join(account)
+        self.assertIn("[FAIL] leg domain", text)
+        self.assertIn("blew up", text)
+        self.assertIn("[PASS] leg cleanup", text)
+
+
 if __name__ == "__main__":
     unittest.main()

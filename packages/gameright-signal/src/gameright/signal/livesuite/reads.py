@@ -13,6 +13,7 @@ in plain words at its bound.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import time
 import urllib.request
@@ -197,10 +198,24 @@ def fetch_state(serve_url: str, timeout: float = 30.0) -> dict:
     """The page's own read: the serve's /state document,
     fetched whole. The suite judges the page by what the
     page's surface carries, never by a private read of
-    the tables behind it."""
+    the tables behind it. The fetch retries twice on a
+    truncated read (the standing route to the serve has
+    closed mid-body on observed specimens); a body that
+    still does not arrive whole raises, and the leg
+    carrying the read fails on the evidence."""
     url = serve_url.rstrip("/") + "/state"
-    with urllib.request.urlopen(url, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    failure: Exception | None = None
+    for _attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except (http.client.IncompleteRead, ConnectionError,
+                TimeoutError) as exc:
+            failure = exc
+    raise RuntimeError(
+        f"the /state read did not arrive whole in 3 attempts:"
+        f" {failure}"
+    ) from failure
 
 
 def state_carries(state: dict, needle: str) -> bool:
