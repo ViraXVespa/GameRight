@@ -18,6 +18,8 @@ import json
 import time
 import urllib.request
 
+from gameright.core import surfacecredential
+
 
 def channel_census(db) -> dict[str, int]:
     """Every channel standing in the notices record, both
@@ -225,16 +227,21 @@ def fetch_state(serve_url: str, timeout: float = 30.0) -> dict:
     """The page's own read: the serve's /state document,
     fetched whole. The suite judges the page by what the
     page's surface carries, never by a private read of
-    the tables behind it. The fetch retries twice on a
-    truncated read (the standing route to the serve has
-    closed mid-body on observed specimens); a body that
-    still does not arrive whole raises, and the leg
-    carrying the read fails on the evidence."""
+    the tables behind it. The fetch travels the route
+    the serve's readers stand on (surfacecredential: the
+    tailnet carriage where this machine's environment
+    names it — the public funnel's carriage through
+    the general egress closed mid-body on this
+    document, GR #3112). The fetch retries twice on a
+    truncated read, for a transient failure on any
+    route; a body that still does not arrive whole
+    raises, and the leg carrying the read fails on
+    the evidence."""
     url = serve_url.rstrip("/") + "/state"
     failure: Exception | None = None
     for _attempt in range(3):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as resp:
+            with surfacecredential.opener_for(url)(url, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except (http.client.IncompleteRead, ConnectionError,
                 TimeoutError) as exc:

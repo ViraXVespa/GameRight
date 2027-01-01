@@ -190,6 +190,35 @@ class FetchStateTests(unittest.TestCase):
         self.assertEqual(state, {"workers": []})
         self.assertEqual(len(calls), 2)
 
+    def test_the_fetch_travels_the_serves_route(self):
+        # GR #3112: the read opens through the surface
+        # configuration's opener for the serve's own
+        # address — the carriage the serve's readers
+        # stand on — not through a bare urlopen of the
+        # caller's own.
+        seen = []
+
+        def recording_opener(url, env=None):
+            seen.append(url)
+
+            def open_(opened, timeout=None):
+                seen.append(opened)
+                return _Resp(b'{"workers": []}')
+
+            return open_
+
+        original = reads.surfacecredential.opener_for
+        reads.surfacecredential.opener_for = recording_opener
+        try:
+            state = reads.fetch_state(
+                "https://vincentv-laptop.tail34b98c.ts.net")
+        finally:
+            reads.surfacecredential.opener_for = original
+        self.assertEqual(state, {"workers": []})
+        self.assertEqual(
+            seen,
+            ["https://vincentv-laptop.tail34b98c.ts.net/state"] * 2)
+
 
 class RunResilienceTests(unittest.TestCase):
     def test_a_raising_leg_fails_and_the_run_continues(self):

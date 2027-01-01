@@ -126,7 +126,7 @@ class DomainRead:
             method=method,
         )
         try:
-            with urllib.request.urlopen(
+            with surfacecredential.opener_for(self.url)(
                 request, timeout=timeout
             ) as response:
                 return json.loads(response.read().decode("utf-8"))
