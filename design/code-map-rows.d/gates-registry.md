@@ -1,1 +1,0 @@
-| gates registry — gates-db: the approval gates registry as tables — its schema (coordination) on the shared PostgreSQL server, the crossing that loads a coordination root's gates.md, and the render that writes the file back from the rows | `packages/gameright-doc/src/gameright/doc/gatedb/` |

@@ -17,439 +17,439 @@
       "path": "design/code-map-rows.d/adapters.md",
       "title": "adapters",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/affected-selection.md",
       "title": "affected-selection",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/agent-routes.md",
       "title": "agent-routes",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/baselines-and-sizes.md",
       "title": "baselines-and-sizes",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/bench.md",
       "title": "bench",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/bot-reports.md",
       "title": "bot-reports",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/changelog.md",
       "title": "changelog",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/code-map.md",
       "title": "code-map",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/deps.md",
       "title": "deps",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/design-database.md",
       "title": "design-database",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/design-docs.md",
       "title": "design-docs",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/diff-semantics.md",
       "title": "diff-semantics",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/domain-layer.md",
       "title": "domain-layer",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/flow.md",
       "title": "flow",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-core.md",
       "title": "gameright-core",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-doc.md",
       "title": "gameright-doc",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-godot-shot.md",
       "title": "gameright-godot-shot",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-godot.md",
       "title": "gameright-godot",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-img.md",
       "title": "gameright-img",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-look.md",
       "title": "gameright-look",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-media.md",
       "title": "gameright-media",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-prove.md",
       "title": "gameright-prove",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/gameright-signal.md",
       "title": "gameright-signal",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/generation.md",
       "title": "generation",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/godot-lint.md",
       "title": "godot-lint",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/godot-look.md",
       "title": "godot-look",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/godot-prove.md",
       "title": "godot-prove",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/godot-ship.md",
       "title": "godot-ship",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/guards.md",
       "title": "guards",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/journal.md",
       "title": "journal",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/landing.md",
       "title": "landing",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/look-context.md",
       "title": "look-context",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/look-find.md",
       "title": "look-find",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/look-summary.md",
       "title": "look-summary",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/mcp.md",
       "title": "mcp",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-animatic.md",
       "title": "media-animatic",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-audio.md",
       "title": "media-audio",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-books.md",
       "title": "media-books",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-clips.md",
       "title": "media-clips",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/media-review.md",
       "title": "media-review",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/owner-login.md",
       "title": "owner-login",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/page-and-publish.md",
       "title": "page-and-publish",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/prove-cases.md",
       "title": "prove-cases",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/reconciler.md",
       "title": "reconciler",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/resources.md",
       "title": "resources",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/roadmap.md",
       "title": "roadmap",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/root-suite.md",
       "title": "root-suite",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/ruleset.md",
       "title": "ruleset",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/runtime.md",
       "title": "runtime",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/setup.md",
       "title": "setup",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/shot-capture.md",
       "title": "shot-capture",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/shot-flows.md",
       "title": "shot-flows",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/shot-images.md",
       "title": "shot-images",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/shot-protocol.md",
       "title": "shot-protocol",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/skills.md",
       "title": "skills",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/slice.md",
       "title": "slice",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/static-checks.md",
       "title": "static-checks",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-board-actors.md",
       "title": "status-board-actors",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-claims.md",
       "title": "status-claims",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-cross-checks.md",
       "title": "status-cross-checks",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-gates.md",
       "title": "status-gates",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-landing.md",
       "title": "status-landing",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-orient.md",
       "title": "status-orient",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-packet.md",
       "title": "status-packet",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-pr-verify.md",
       "title": "status-pr-verify",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-receipts.md",
       "title": "status-receipts",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/status-report.md",
       "title": "status-report",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/surface-adapter.md",
       "title": "surface-adapter",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/sweep.md",
       "title": "sweep",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/tests-allocation.md",
       "title": "tests-allocation",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/triage.md",
       "title": "triage",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/watch.md",
       "title": "watch",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.d/write-batch.md",
       "title": "write-batch",
       "stratum": "prose",
-      "standing": "standing"
+      "standing": "retired"
     },
     {
       "path": "design/code-map-rows.md",
