@@ -47,6 +47,6 @@ class DomainReadShapeTests(unittest.TestCase):
                 "trigger_fires", "flag_stops", "sanitized_texts",
                 "deliveries", "reconciler_corrections",
                 "relay_entries", "wake_entries",
-                "surface_observations", "pushes",
+                "surface_observations", "pushes", "surfaces",
             },
         )

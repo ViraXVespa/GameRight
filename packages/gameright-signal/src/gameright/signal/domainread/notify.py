@@ -16,6 +16,11 @@ _SERIES_MAX_POINTS = 1440
 #: The tables the composition reads — the notification
 #: set. A write to any of them fires the channel at
 #: commit; the prepared state refreshes on the wake.
+#: The surfaces registry stands in the set on its own
+#: ground (GR #3040, leg 6): its acts are the enrolment
+#: derivation's trigger, and the serve's enrolment
+#: cycle wakes on the registry's notices as the pages
+#: wake on the rest.
 NOTIFIED_TABLES: tuple[str, ...] = (
     "repositories",
     "workers",
@@ -39,6 +44,7 @@ NOTIFIED_TABLES: tuple[str, ...] = (
     "wake_entries",
     "surface_observations",
     "pushes",
+    "surfaces",
 )
 
 
