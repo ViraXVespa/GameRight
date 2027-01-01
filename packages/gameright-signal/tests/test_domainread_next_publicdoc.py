@@ -54,7 +54,14 @@ class DomainReadPostgres_part12:
             })
         self.assertEqual(
             [p["number"] for p in state["pull_requests"]], [1771])
-        self.assertEqual(state["extents"], {"workers": 2})
+        # The extent states the standing classes once
+        # (GR #3016): the fixture's seat stands under
+        # an open flag stop, so the working class is
+        # empty and the seat counts as stopped, the
+        # desk as a desk — not two workers standing.
+        self.assertEqual(
+            state["extents"],
+            {"workers": 0, "desks": 1, "stopped": 1})
         self.assertEqual(len(state["flag_stops"]), 1)
         self.assertEqual(state["flag_stops"][0]["species"], "approval")
         self.assertEqual(len(state["work_records"]), 1)

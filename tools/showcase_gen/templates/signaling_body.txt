@@ -2858,6 +2858,18 @@ function renderMonitors(events, feed, now, counts, folded) {
 // nothing of its own. No prepared record — the fold
 // lives carry neither member — and the section stands
 // empty.
+// The grouping is the registry's own (GR #3016): a
+// row's kind, carried from the surface type record,
+// decides its place — an application stands as a peer
+// block; a persona stands under its host, never as
+// its own peer (it stood twice before this cure, its
+// own block and its host's instance); a deployment
+// instance does not stand in this list at all — it is
+// not an agent surface, and its standing is the
+// deployment's own record, not this panel's. A row
+// carrying no kind (a document the layer stated
+// before kinds travelled) stands as a peer, as every
+// row stood before.
 function renderSurfaces(now) {
   const slot = document.getElementById("surfaceslot");
   const s = preparedRecord ? preparedRecord.state : null;
@@ -2870,13 +2882,23 @@ function renderSurfaces(now) {
   }
   const enrolled = new Map(
     enrolments.map(r => [r.surface, r]));
-  const names = enrolments.map(r => r.surface);
+  const kindOf = (name) => {
+    const r = enrolled.get(name);
+    return r ? r.kind : undefined;
+  };
+  const personas = enrolments.filter(
+    r => r.kind === "persona");
+  let names = enrolments.map(r => r.surface);
   for (const r of activity) {
     if (!enrolled.has(r.surface) &&
         !names.includes(r.surface)) {
       names.push(r.surface);
     }
   }
+  names = names.filter(name => {
+    const k = kindOf(name);
+    return k !== "persona" && k !== "deployment";
+  });
   const blocks = [el("div", "surfhead", "Surfaces")];
   for (const name of names) {
     const block = el("div", "surfblock");
@@ -2886,6 +2908,14 @@ function renderSurfaces(now) {
       ? enr.standing + " · " + ago(enr.at, now)
       : "not enrolled"));
     block.appendChild(head);
+    for (const p of personas) {
+      if (p.host !== name) continue;
+      const prow = el("div", "surfpersona");
+      prow.appendChild(el("span", "surfname", p.surface));
+      prow.appendChild(el("span", "surfenrol",
+        p.standing + " · " + ago(p.at, now)));
+      block.appendChild(prow);
+    }
     const rows = activity.filter(r => r.surface === name);
     const instances = [];
     for (const r of rows) {
@@ -8707,9 +8737,11 @@ function renderWorkPrepared(now) {
     if (q.state === "queued") queued += 1;
   }
   const byDesk = new Map();
+  let listed = 0;
   for (const w of s.workers) {
     if (w.standing !== "open") continue;
     standing += 1;
+    listed += 1;
     const desk = w.desk_name || "—";
     if (!byDesk.has(desk)) byDesk.set(desk, []);
     byDesk.get(desk).push(w);
@@ -8745,7 +8777,13 @@ function renderWorkPrepared(now) {
     metric(stops.size, stops.size === 1 ? "flag stop open" : "flag stops open");
   }
   const children = [el("div", "tileshead", "In progress"), metrics];
-  if (!standing) {
+  // The empty state reads the listed population, not
+  // the headline figure (GR #3016): the extent's
+  // workers figure is the working class — a panel
+  // whose standing seats all stand stopped states 0
+  // there, and its list still stands, each stopped
+  // seat marked with its stop.
+  if (!listed) {
     children.push(el("div", "tilesempty", "No work in hand."));
   }
   for (const desk of [...byDesk.keys()].sort()) {

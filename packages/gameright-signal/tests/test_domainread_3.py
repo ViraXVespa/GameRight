@@ -63,8 +63,14 @@ class DomainReadPostgres_part2:
         self.assertEqual(len(state["queue"]), 1)
         worktrees = domainread.read_panel(self.db, "worktree_entries")
         self.assertEqual(len(worktrees), 1)
+        # The extent states the standing classes once
+        # (GR #3016): the fixture's seat stands under
+        # an open flag stop, so the working class is
+        # empty and the seat counts as stopped, the
+        # desk as a desk — not the row count whole.
         self.assertEqual(
-            state["extents"], {"workers": len(state["workers"])})
+            state["extents"],
+            {"workers": 0, "desks": 1, "stopped": 1})
         # The finished Job stands in the panel with
         # the item in the repository's own naming;
         # the open Job on the issue stands nowhere in

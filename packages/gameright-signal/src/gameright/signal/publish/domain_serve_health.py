@@ -79,13 +79,24 @@ class DomainServeHealth:
                     and row.get("desk_name")
                     and row.get("stale") is not True
                     and row.get("id") not in stopped]
+        # The extent the read layer states is the one
+        # derivation (GR #3016): when the document
+        # carries it, the sample binds it, and the
+        # derivation above stands only for a document
+        # the layer did not state an extent for.
+        extents = state.get("extents") or {}
+        workers_count = len(open_set)
+        if isinstance(extents.get("workers"), int):
+            workers_count = extents["workers"]
+        if isinstance(extents.get("desks"), int):
+            desks = extents["desks"]
         try:
             db = self._connect()
             try:
                 db.execute(
                     "INSERT INTO samples (at, viewers, desks, workers,"
                     " users) VALUES (to_timestamp(%s), %s, %s, %s, %s)",
-                    (at, viewers, desks, len(open_set), viewers))
+                    (at, viewers, desks, workers_count, viewers))
                 db.commit()
             finally:
                 db.close()

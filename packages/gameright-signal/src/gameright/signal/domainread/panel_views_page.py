@@ -46,21 +46,58 @@ WHERE w.standing = 'open'
   AND w.desk_name IS NOT NULL AND w.desk_name <> ''""",
     ),
     (
+        # The open flag stops over their panel:
+        # every read on the page reads open stops
+        # only; a cleared stop is history the
+        # signed route keeps. The view stands ahead
+        # of the extent below, whose stopped class
+        # reads it (GR #3016).
+        "standing_open_flag_stops",
+        """CREATE OR REPLACE VIEW standing_open_flag_stops AS
+SELECT f.id, f.worker_id, f.worker_name, f.species,
+       f.act, f.tree, f.stopped_at, f.open
+FROM standing_flag_stops f
+WHERE f.open""",
+    ),
+    (
         # The standing extent the Work panel states:
-        # the count of the scene's set above, as one
-        # row. The panel's figure and the document's
-        # worker rows are one population counted
-        # once, here — an extent counted over the
-        # wider panel instead (every standing-open
-        # row, stale and unplaceable included)
-        # states a population the page never
-        # carries, and the two disagree on the
-        # page's face (GR #2891: 48 stated against
-        # 24 rows in one document).
+        # the standing classes, counted once, here
+        # (GR #3016). The scene's set above is the
+        # rows the page draws; this row is the count
+        # every figure on the page binds — the Work
+        # panel's headline and the serve's own
+        # sampler alike (GR #2008's stated form: the
+        # sampler's set is the set the page's counts
+        # bind). Before this cure the extent counted
+        # the scene's rows whole — desks and
+        # flag-stopped seats inside a figure labelled
+        # workers standing — while the sampler
+        # counted the working class (open, not stale,
+        # not stopped, GR #1351's grouping term), and
+        # the page stated 12 and 0 for one fact in
+        # one minute. The classes stand stated
+        # separately now: workers (the working
+        # class), desks (the declared desk set),
+        # stopped (standing seats under an open flag
+        # stop, in neither working class, GR #1693).
         "standing_worker_extent",
         """CREATE OR REPLACE VIEW standing_worker_extent AS
-SELECT count(*)::integer AS workers
-FROM standing_scene_workers""",
+SELECT count(*) FILTER (
+           WHERE w.kind IS DISTINCT FROM 'desk'
+             AND w.stale IS NOT TRUE
+             AND NOT EXISTS (
+                 SELECT 1 FROM standing_open_flag_stops f
+                 WHERE f.worker_id = w.id)
+       )::integer AS workers,
+       count(*) FILTER (
+           WHERE w.kind = 'desk')::integer AS desks,
+       count(*) FILTER (
+           WHERE w.kind IS DISTINCT FROM 'desk'
+             AND EXISTS (
+                 SELECT 1 FROM standing_open_flag_stops f
+                 WHERE f.worker_id = w.id)
+       )::integer AS stopped
+FROM standing_scene_workers w""",
     ),
     (
         # The Board's open tab: open rows (the
@@ -92,18 +129,6 @@ SELECT p.repo_owner, p.repo_name, p.number,
        p.title, p.state
 FROM standing_pull_requests p
 WHERE p.state = 'open'""",
-    ),
-    (
-        # The open flag stops over their panel:
-        # every read on the page reads open stops
-        # only; a cleared stop is history the
-        # signed route keeps.
-        "standing_open_flag_stops",
-        """CREATE OR REPLACE VIEW standing_open_flag_stops AS
-SELECT f.id, f.worker_id, f.worker_name, f.species,
-       f.act, f.tree, f.stopped_at, f.open
-FROM standing_flag_stops f
-WHERE f.open""",
     ),
     (
         # The queue lane: the standing states over
