@@ -6502,6 +6502,17 @@
       "author": "the GameRight desk",
       "supersedes_id": null,
       "created_at": "2027-01-01T07:37:17.876860-05:00"
+    },
+    {
+      "id": 139,
+      "piece": "design/doc-system.md",
+      "kind": "settlement",
+      "body": "Gather's standing form, settled on re-verification (GR #3061): the three forms measured against the same population of four real jobs in current surroundings, no demo verdict inherited. The mechanical seed's Core recall stood 0.000 / 0.000 / 0.000 / 0.167 — the floor: instant, free of model cost, job-blind at file grain. The local form as it stands — the single-call pick; the six-role chain statement 127 named was never carried into this system — promoted 18 (path, function) pairs across three completed runs: none in any job's change set, 15 naming functions that do not exist; the fourth run failed closed, as designed. The gather session's Core recall stood 1.000 / 0.500 / 0.381 / 0.833. The gather session is Gather's standing form and the seed its floor; in the population register the chain variant stands superseded and the pick stands open, not chosen, carrying its measures. Gather's tier restates to frontier. Statement 116's re-verification stands discharged on this record, and statement 127's standing-form sentence is superseded by this statement.",
+      "standing": "standing",
+      "source": "GameRight#3061",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T09:57:40.163715-05:00"
     }
   ]
 }

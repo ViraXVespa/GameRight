@@ -18,11 +18,11 @@ Owner: GameRight
 - the population (successor note, addressed to T)
 
 ## Tooling gaps
-- the filing mechanics — kind headers, the Row: line, the milestone fitted by charter, the milestone-PATCH-after-create form, the native blocked-by and sub-issue forms, the one-argument close — performed from memory in every brief; no tool performs or verifies them (GR #3042, tooling class); the cure's home is GR #3059's per-unit forms
+- None named.
 
 ## Tool set
 - the standing enumeration reads — route digests, code-map checks — the demo's tooling the unit names
-- the filing tool, in Census's form — its population's cards
+- gameright status issue-file — the filing tool, in Census's form — its population's cards (GR #3059)
 
 ## Independent
 
