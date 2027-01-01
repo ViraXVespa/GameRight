@@ -37,7 +37,7 @@ The domain layer (PostgreSQL) is the live system — the cutover stands complete
 
 ## The plan surface
 
-`state/course-correction-working-list.md` is dated 2026-12-19 and states the course-correction plan's position that day. The plan parked on the Author's word 2026-12-21; the restoration's course has since run and been superseded by the courses this page records. The list stands as the record of that state — it no longer operates as the plan's surface, and this glance is the present one.
+The course-correction plan's working list stands as rows in the design database's `state` schema (GR #3070): the course row stating parked, its 27 items standing open, crossed whole from the list's files as they stood at their 2026-12-19 refresh, which stated the plan's position that day; the files retired in the crossing's landing act. The plan parked on the Author's word 2026-12-21; the restoration's course has since run and been superseded by the courses this page records. The rows stand as the record of that state — they no longer operate as the plan's surface, and this glance is the present one.
 
 ## Standing calls that are the Author's
 

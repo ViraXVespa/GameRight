@@ -1,0 +1,3 @@
+Populated the working state: course course-correction-plan (parked) — this act wrote 1 course row and 27 items (Building now 2, Gather and decisions owed 1, Filed and staged 20, Open items — no step carries these 4); 27 items read back.
+Not crossed: Landed — a past-tense roll-up whose accounts stand on their own records (statement 113's homing check).
+RESULT PASS course=course-correction-plan items=27 written=27

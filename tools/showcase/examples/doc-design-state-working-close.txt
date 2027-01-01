@@ -1,0 +1,2 @@
+Closed course specimen-course: 1 item(s) — 1 completed, 0 struck, 0 carried in this act; its rows are retired, and its account stands on its own record.
+RESULT PASS course=specimen-course items=1 completed=1 struck=0 carried=0 successor=None

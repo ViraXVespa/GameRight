@@ -86,6 +86,32 @@ The schema carries three homes:
   standing. No notice trigger stands on it in this form —
   the state notice is GR #3072's act, statement 112's end
   form.
+
+- The working state (GR #3070): ``working_courses`` carries
+  a course's own row — its stated key, its title, its
+  standing (standing / parked / closed), the successor's
+  key where a closure carries work into a named successor,
+  and the write act's stamps — and ``working_items``
+  carries the course's working list: one row per item, its
+  section named exactly as the list states it (a text
+  column; the list's own present-tense grouping, no sections
+  table), its ordinal within the section, its account as
+  one markdown body whole (its references stand in its
+  prose, unparsed), its standing (open / completed / struck
+  / carried — carried from the start, restated as the work
+  moves), the successor's key on a carried item, and the
+  write act's stamp. Present-tense by kind: a course's rows
+  retire with it — the closure (``stateworking``) resolves
+  every item still open in its own act, a carried item
+  written under the successor before the closing course's
+  rows are deleted, and the closure's account stands on the
+  course's own record, where past-tense matter homes
+  (statement 113). The first population is the Course
+  Correction Plan's working list, crossed whole from its
+  files (retired by this landing) with the course row
+  stating the plan's standing: parked. No notice trigger
+  stands on these tables in this form — the state notice
+  is GR #3072's act.
 """
 from __future__ import annotations
 
@@ -115,6 +141,30 @@ BENCHMARK_KINDS: tuple[str, ...] = (
     "prove-setup-run",
     "skill-run",
     "skill-coverage",
+)
+
+#: The working courses' standing vocabulary: a course
+#: stands, stands parked, or stands closed (its rows
+#: retiring in the closure act — a closed course's row
+#: itself is deleted, so the value names the act's target
+#: standing on the write face, never a row read back). The
+#: tables' CHECK states the same set.
+COURSE_STANDINGS: tuple[str, ...] = ("standing", "parked", "closed")
+
+#: The working items' standing vocabulary: the standing
+#: state (open) and the card's three retirements
+#: (completed / struck / carried). The table's CHECK
+#: states the same set, and the write face refuses a
+#: standing outside it in plain words before the schema's
+#: backstop speaks.
+ITEM_STANDINGS: tuple[str, ...] = (
+    "open", "completed", "struck", "carried",
+)
+
+#: The retirements a closure disposition may name: an item
+#: still open at closure is resolved one of these ways.
+ITEM_DISPOSITIONS: tuple[str, ...] = (
+    "completed", "struck", "carried",
 )
 
 SPECS: tuple[str, ...] = (
@@ -455,6 +505,33 @@ SPECS: tuple[str, ...] = (
         slug TEXT NOT NULL UNIQUE,
         body TEXT NOT NULL,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
+    # The working state (GR #3070): a course's own row, and
+    # its working list as rows tied to it. Both are current
+    # state, restated in place; the closure deletes them.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.working_courses (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        key TEXT NOT NULL UNIQUE,
+        title TEXT NOT NULL,
+        standing TEXT NOT NULL CHECK (standing IN
+            ('standing', 'parked', 'closed')),
+        successor_key TEXT,
+        opened_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        closed_at TIMESTAMPTZ
+    )""",
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.working_items (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        course_id BIGINT NOT NULL
+            REFERENCES {SCHEMA}.working_courses(id),
+        section TEXT NOT NULL,
+        ordinal INT NOT NULL,
+        body TEXT NOT NULL,
+        standing TEXT NOT NULL CHECK (standing IN
+            ('open', 'completed', 'struck', 'carried')),
+        successor_key TEXT,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        UNIQUE (course_id, section, ordinal)
     )""",
 )
 

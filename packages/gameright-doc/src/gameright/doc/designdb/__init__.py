@@ -64,6 +64,22 @@ generated render, and design-note dispatch as a reflex.
   validated at the write against the row standing; the read
   answering at the asking, one area whole or every standing
   area (``stateareas``).
+- ``design-state-working-course`` / ``design-state-working-write``
+  / ``design-state-working-read`` / ``design-state-working-close``
+  are the working state's faces (GR #3070): a course's own row
+  opened or restated; one working item written or restated
+  whole under its course; a course's list composed at the
+  asking (or the standing courses named); and the closure as
+  its own named act — every open item resolved in the act, a
+  carried item written under the successor before the closing
+  course's rows retire (``stateworking``).
+- ``design-state-working-populate`` is the working state's
+  population act (GR #3070): the Course Correction Plan's
+  working list crossed whole from its files — the course row
+  stating parked, then its four item-carrying sections' items
+  in order, each standing open; the files' past-tense section
+  crossing in neither form; a re-run over a matching standing
+  population writing nothing (``stateworking``).
 
 The schema, the store, and the file forms stand in their own
 modules beside this one; this module is the handlers the registry
@@ -85,6 +101,7 @@ from . import (
     stateareas,
     statepopulate,
     stateschema,
+    stateworking,
     store,
 )
 
@@ -553,6 +570,283 @@ def design_state_area_read(ctx) -> tuple[str, dict]:
     return "PASS", {
         "areas": len(areas),
         "slugs": [each["slug"] for each in areas],
+    }
+
+
+def design_state_working_course(ctx) -> tuple[str, dict]:
+    """Open a working course's row, or restate it in place
+    (GR #3070): its stated key, title and standing — a course
+    is closed by the closure act, never restated closed
+    here."""
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            stateschema.apply(conn)
+            course = stateworking.write_course(
+                conn,
+                getattr(ctx.args, "course", None),
+                getattr(ctx.args, "title", None),
+                getattr(ctx.args, "standing", None) or "standing",
+            )
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "write-refused"}
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Course {course['key']} stands {course['standing']}: "
+        f"{course['title']}."
+    )
+    return "PASS", {
+        "course": course["key"],
+        "standing": course["standing"],
+    }
+
+
+def design_state_working_write(ctx) -> tuple[str, dict]:
+    """Write one working item whole under its course, or
+    restate the item standing at its place (GR #3070): its
+    section named exactly as the list states it, its
+    account as one markdown body, its standing carried from
+    the start and restated as the work moves."""
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            stateschema.apply(conn)
+            item = stateworking.write_item(
+                conn,
+                getattr(ctx.args, "course", None),
+                getattr(ctx.args, "section", None),
+                getattr(ctx.args, "body", None),
+                standing=getattr(ctx.args, "standing", None)
+                or "open",
+                ordinal=getattr(ctx.args, "ordinal", None),
+                successor_key=getattr(ctx.args, "successor", None),
+            )
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "write-refused"}
+    finally:
+        conn.close()
+    ctx.out.line(
+        f"Wrote the working item in {item['section']} "
+        f"(place {item['ordinal']}) under "
+        f"{ctx.args.course}: it stands {item['standing']}."
+    )
+    return "PASS", {
+        "course": ctx.args.course,
+        "section": item["section"],
+        "ordinal": item["ordinal"],
+        "standing": item["standing"],
+    }
+
+
+def design_state_working_read(ctx) -> tuple[str, dict]:
+    """Read the working state at the asking (GR #3070):
+    with --course, the course's list composed in the files'
+    own form — its sections and items in standing order;
+    without, every standing course with its item count. A
+    course that does not stand is answered in plain words,
+    as is the home standing empty."""
+    course_key = getattr(ctx.args, "course", None)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            stateschema.apply(conn)
+            if course_key:
+                course = stateworking.read_course(conn, course_key)
+                courses = None
+            else:
+                course = None
+                courses = stateworking.read_courses(conn)
+    finally:
+        conn.close()
+    if course_key and course is None:
+        ctx.out.line(
+            f"No working course stands under {course_key}: "
+            "no course has been opened under that key."
+        )
+        return "PASS", {"course": course_key, "stands": False}
+    if courses is not None:
+        if not courses:
+            ctx.out.line(
+                "No working courses stand: the home stands "
+                "empty, and fills from real work."
+            )
+            return "PASS", {"courses": 0}
+        for each in courses:
+            ctx.out.line(
+                f"Course {each['key']} ({each['title']}) "
+                f"stands {each['standing']}: {each['items']} "
+                "item(s)."
+            )
+        return "PASS", {
+            "courses": len(courses),
+            "keys": [each["key"] for each in courses],
+        }
+    ctx.out.line(
+        f"Course {course['key']} ({course['title']}), "
+        f"standing {course['standing']}, as of "
+        f"{course['updated_at'].isoformat()}:"
+    )
+    ctx.out.line(course["text"])
+    return "PASS", {
+        "course": course["key"],
+        "standing": course["standing"],
+        "items": course["items"],
+        "sections": [
+            group["name"] for group in course["sections"]
+        ],
+    }
+
+
+def design_state_working_close(ctx) -> tuple[str, dict]:
+    """Close a working course (GR #3070): the closure act —
+    every item still open resolved by its named disposition
+    (the --dispositions JSON: {"Section|ordinal":
+    "completed|struck|carried"}), a carried item written
+    under the successor before the course's rows retire,
+    the whole closure refused in plain words where an open
+    item names no disposition."""
+    raw = getattr(ctx.args, "dispositions", None)
+    dispositions: dict = {}
+    if raw:
+        try:
+            stated = json.loads(raw)
+        except (TypeError, ValueError):
+            ctx.out.line(
+                f"The dispositions are not JSON: {raw!r}. "
+                "They are stated as a JSON object keyed by "
+                '"Section|ordinal". Nothing was written.'
+            )
+            return "FAIL", {"error": "malformed-dispositions"}
+        if not isinstance(stated, dict):
+            ctx.out.line(
+                "The dispositions are a JSON object keyed by "
+                '"Section|ordinal", not a list or a scalar. '
+                "Nothing was written."
+            )
+            return "FAIL", {"error": "malformed-dispositions"}
+        for name, disposition in stated.items():
+            section, _, ordinal = name.rpartition("|")
+            try:
+                place = (section, int(ordinal))
+            except ValueError:
+                ctx.out.line(
+                    f"The disposition key {name!r} names no "
+                    "place: its form is \"Section|ordinal\". "
+                    "Nothing was written."
+                )
+                return "FAIL", {"error": "malformed-dispositions"}
+            dispositions[place] = disposition
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            stateschema.apply(conn)
+            closed = stateworking.close_course(
+                conn,
+                getattr(ctx.args, "course", None),
+                dispositions=dispositions,
+                successor_key=getattr(ctx.args, "successor", None),
+                successor_title=getattr(
+                    ctx.args, "successor_title", None
+                ),
+            )
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "close-refused"}
+    finally:
+        conn.close()
+    resolved = closed["resolved"]
+    ctx.out.line(
+        f"Closed course {closed['course']}: {closed['items']} "
+        f"item(s) — {resolved['completed']} completed, "
+        f"{resolved['struck']} struck, {resolved['carried']} "
+        "carried in this act; its rows are retired, and its "
+        "account stands on its own record."
+    )
+    if closed["successor"]:
+        ctx.out.line(
+            f"Carried items stand written under "
+            f"{closed['successor']}."
+        )
+    return "PASS", {
+        "course": closed["course"],
+        "items": closed["items"],
+        "completed": resolved["completed"],
+        "struck": resolved["struck"],
+        "carried": resolved["carried"],
+        "successor": closed["successor"],
+    }
+
+
+def design_state_working_populate(ctx) -> tuple[str, dict]:
+    """Populate the working state (GR #3070): the Course
+    Correction Plan's working list crossed whole from its
+    files — the course row stating parked, then the items
+    of its four item-carrying sections in order, each
+    standing open; the past-tense section crossing in
+    neither form. A re-run over a matching standing
+    population writes nothing; a differing one refuses."""
+    root = _root(ctx)
+    try:
+        parsed = stateworking.parse_working_list(root)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "populate-refused"}
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        with conn.transaction():
+            stateschema.apply(conn)
+            counts = stateworking.populate_working_list(conn, root)
+            back = stateworking.read_course(
+                conn, stateworking.PLAN_KEY
+            )
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "populate-refused"}
+    finally:
+        conn.close()
+    sections = ", ".join(
+        f"{name} {count}" for name, count in counts["sections"]
+    )
+    ctx.out.line(
+        f"Populated the working state: course "
+        f"{counts['course']} (parked) — this act wrote "
+        f"{counts['courses']} course row and "
+        f"{counts['items']} items ({sections}); "
+        f"{back['items']} items read back."
+    )
+    for each in counts["excluded"]:
+        ctx.out.line(
+            f"Not crossed: {each['name']} — a past-tense "
+            "roll-up whose accounts stand on their own "
+            "records (statement 113's homing check)."
+        )
+    return "PASS", {
+        "course": counts["course"],
+        "items": back["items"],
+        "written": counts["items"],
     }
 
 

@@ -1,0 +1,2 @@
+Course specimen-course stands standing: The Specimen Course.
+RESULT PASS course=specimen-course standing=standing
