@@ -18,8 +18,10 @@ def render_summary(run_rows: list[dict], coverage_rows: list[dict]) -> str:
     lines = [
         "# Skills benchmark summary",
         "",
-        "Rendered by `runner/skillrecord.py render` from "
-        "`skills.jsonl` and `skills-coverage.jsonl`. Do not edit by hand.",
+        "Rendered by `runner/skillrecord.py render` from the "
+        "skill rows — their home is the design database's State "
+        "schema at the recorders' standing directory, the file "
+        "form at a caller-named directory. Do not edit by hand.",
         "",
         "Rows from tree builds are programme evidence only; public "
         "claims wait for released-version measurements (the #110/#188 "

@@ -18,8 +18,10 @@ def render_summary(rows: list[dict]) -> str:
     lines = [
         "# Prove Full-setup benchmark summary",
         "",
-        "Rendered by `runner/proverecord.py render` from "
-        "`prove.jsonl`. Do not edit by hand.",
+        "Rendered by `runner/proverecord.py render` from the "
+        "prove rows — their home is the design database's State "
+        "schema at the recorders' standing directory, the file "
+        "form at a caller-named directory. Do not edit by hand.",
         "",
         "Rows from tree builds are programme evidence only; public "
         "claims wait for released-version measurements (the "
