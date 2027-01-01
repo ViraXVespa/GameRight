@@ -253,6 +253,22 @@ def _ensure_entry(ctx, root: Path, cs, branch: str, base_ref: str, args):
     )
 
 
+def _standing_pr_url(repo: str, branch: str) -> str:
+    """The branch's standing open PR's URL, or "" where none
+    stands. A re-submission's form (GR #3076's landing act):
+    the branch was pushed in this act, so a PR already
+    standing on it stands updated by that push — its head is
+    the pushed branch — and the submission takes it as its
+    reference instead of dying at an open gh refuses."""
+    read = _gh_json(
+        "pr", "list", "--repo", repo, "--head", branch,
+        "--state", "open", "--json", "number,url",
+    )
+    if isinstance(read, list) and read and isinstance(read[0], dict):
+        return str(read[0].get("url") or "").strip()
+    return ""
+
+
 def _register_interest(ctx, *, worker: str, desk: str, repo: str,
                        number: str, deployment: str):
     """The registration step (GR #3021's mechanism, the
@@ -338,7 +354,9 @@ def pr_submit(ctx) -> tuple[str, dict]:
     submission as one act — the change set derived against
     the base, the changelog entry ensured and checked as a
     step of the act, then the push and the PR open through
-    the standing seams, the PR's reference the result."""
+    the standing seams, the PR's reference the result — a
+    re-submission taking the branch's standing PR as its
+    reference, the push its update."""
     args = ctx.args
     root = _root(ctx)
     _rc, out, _err = _git(root, "branch", "--show-current")
@@ -503,22 +521,30 @@ def pr_submit(ctx) -> tuple[str, dict]:
         if issue is not None:
             parts.append(f"Closes #{issue}")
         body = "\n\n".join(parts) if parts else title
-    opened = _gh(
-        "pr", "create", "--repo", repo, "--head", branch,
-        "--base", base_branch, "--title", title, "--body", body,
-    )
-    if not opened or not opened.strip():
+    url = _standing_pr_url(repo, branch)
+    if url:
         ctx.out.line(
-            "PR submit failed at the open: gh pr create returned "
-            "nothing. The branch stands pushed; run gh pr create "
-            "by hand to read its words, or run the submission again."
+            f"standing: {url} — the branch's PR already stands; "
+            "the push above is its update, and the submission "
+            "registers against it."
         )
-        return "FAIL", {
-            "state": "pr-open-failed",
-            "branch": branch,
-            "repo": repo,
-        }
-    url = opened.strip().splitlines()[-1].strip()
+    else:
+        opened = _gh(
+            "pr", "create", "--repo", repo, "--head", branch,
+            "--base", base_branch, "--title", title, "--body", body,
+        )
+        if not opened or not opened.strip():
+            ctx.out.line(
+                "PR submit failed at the open: gh pr create returned "
+                "nothing. The branch stands pushed; run gh pr create "
+                "by hand to read its words, or run the submission again."
+            )
+            return "FAIL", {
+                "state": "pr-open-failed",
+                "branch": branch,
+                "repo": repo,
+            }
+        url = opened.strip().splitlines()[-1].strip()
     fields: dict = {
         "state": "submitted",
         "pr": url,

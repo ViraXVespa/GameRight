@@ -5159,55 +5159,79 @@
       "piece": "design/routes.yaml",
       "key": "worktree_roles",
       "record": {
-        "gather": [
+        "trunk": [
           "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/slice.md"
+          "protocol/slice-cycle.md"
         ],
-        "uip": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/slice.md"
-        ],
-        "build": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/slice.md"
-        ],
-        "document": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/guip-document.md",
-          "protocol/slice.md"
-        ],
-        "specimen": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/guip.md",
-          "protocol/guip-specimen.md",
-          "protocol/slice.md"
-        ],
-        "audit": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "protocol/filing.md",
-          "protocol/filing-fields.md",
-          "design/signal-conventions.md"
-        ],
-        "census": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "design/signal-conventions.md"
-        ],
-        "blind": [
-          "protocol/worker.md",
-          "protocol/slice-cycle.md",
-          "design/signal-conventions.md"
-        ]
+        "gather": {
+          "units": [
+            "G"
+          ],
+          "files": [
+            "protocol/slice.md"
+          ]
+        },
+        "uip": {
+          "units": [
+            "U",
+            "I",
+            "P"
+          ],
+          "files": [
+            "protocol/slice.md"
+          ]
+        },
+        "build": {
+          "units": [
+            "G",
+            "U",
+            "I",
+            "P",
+            "D"
+          ],
+          "files": [
+            "protocol/slice.md"
+          ]
+        },
+        "document": {
+          "units": [
+            "D"
+          ],
+          "files": [
+            "protocol/slice.md"
+          ]
+        },
+        "specimen": {
+          "units": [],
+          "files": [
+            "protocol/guip-specimen.md",
+            "protocol/slice.md"
+          ]
+        },
+        "audit": {
+          "units": [
+            "A"
+          ],
+          "files": [
+            "protocol/filing.md",
+            "protocol/filing-fields.md",
+            "design/signal-conventions.md"
+          ]
+        },
+        "census": {
+          "units": [
+            "C"
+          ],
+          "files": [
+            "design/signal-conventions.md"
+          ]
+        },
+        "blind": {
+          "units": [],
+          "files": [
+            "design/signal-conventions.md"
+          ]
+        }
       },
       "ordinal": 14
     },
@@ -6445,6 +6469,39 @@
       "author": "main",
       "supersedes_id": null,
       "created_at": "2027-01-01T06:09:46.644673-05:00"
+    },
+    {
+      "id": 136,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "The worker's declared assignment notation stands restated to the ten letters (GR #3057): the step-set the assigning side states at seating is drawn from the ten units of DUCTAPE RIG in their canonical order — D (Document), U (Understand), C (Census), T (Triage), A (Audit), P (Prove), E (Estimate), R (Report), I (Implement), G (Gather) — each letter at most once in that order, the schema admitting exactly the canonical sets, its pattern composed from the envelope grammar's one statement so the two faces refuse the same strings by construction. The alphabet and its order are the design database's protocol population's own (design.protocol_units, GR #3056: the units read by their ordinal, harness level, GameRight's own). This restates the seven-letter form statement 104 stated; the rest of statement 104 stands as stated — the routing's name beside the set, no reader expanding a name into a set, the GR #1079 phase separate and untouched. Routing labels stand as they stand: gather-uip-document keeps its name, and the set it names spells DUPIG in the ten-letter order.",
+      "standing": "standing",
+      "source": "GameRight#3057",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T06:48:55.908015-05:00"
+    },
+    {
+      "id": 137,
+      "piece": "design/signal.md",
+      "kind": "settlement",
+      "body": "GR #3027 stands adopted. The notices record is live in both jurisdictions: the domain record and the design record stand in the layer (migration ORDER 15), every firing routes through the one recording function per schema, and the page's read composes both records into the bounded stream the signal page renders. The serve stands advanced to the build's merge (PR #3034, 4ec10ab57); the read layer stands re-applied over the landed schema. Retention is seven days, pruned by the deployment's catchup course, which carries prune_notices as a standing step. The landing record stands on GR #3027.",
+      "standing": "standing",
+      "source": "GR #3027 landing, 2027-01-01",
+      "author": "main",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T07:11:58.605358-05:00"
+    },
+    {
+      "id": 138,
+      "piece": "design/routes.yaml",
+      "kind": "declaration",
+      "body": "The cutting restated at unit grain (GR #3058; design statement 131): worktree_roles gains the trunk entry named as trunk, and each role states the units it carries and its other declared files, in place of the file lists.",
+      "standing": "standing",
+      "source": "GameRight#3058",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T07:37:17.876860-05:00"
     }
   ]
 }

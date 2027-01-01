@@ -65,28 +65,31 @@ doors:
     jobs:
       queue: design/signal-queue.md
       pool: design/signal-pool.md
-# worktree_roles: the cutting's declared sets, in the
-# specimen corpus's small form.
+# worktree_roles: the cutting's declared sets, in
+# the specimen corpus's small form — the trunk
+# named as trunk, each role's units and files
+# (GR #3058).
 worktree_roles:
+  trunk: [protocol/worker.md, protocol/slice-cycle.md]
   gather:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/slice.md
+    units: [G]
+    files: [protocol/slice.md]
   uip:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
+    units: [U, I, P]
+    files: [protocol/slice.md]
   audit:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/filing.md
+    units: [A]
+    files: [protocol/filing.md]
 """
 
 CORPUS_FILES = {
     "protocol/worker.md": "the worker protocol\n",
     "protocol/slice-cycle.md": "the slice cycle\n",
-    "protocol/guip.md": "the GUIP loop\n",
+    "protocol/gather.md": "the Gather unit\n",
+    "protocol/understand.md": "the Understand unit\n",
+    "protocol/implement.md": "the Implement unit\n",
+    "protocol/prove.md": "the Prove unit\n",
+    "protocol/audit.md": "the Audit unit\n",
     "protocol/slice.md": "the slice form\n",
     "protocol/filing.md": "the filing family\n",
     "design/signal.md": "the signal door\n",

@@ -39,6 +39,9 @@ from gameright.signal.worktreepool import (  # noqa: E402
 from gameright.signal.worktreepool.cuts import (  # noqa: E402
     CutRefusal, apply_cut, cut_files, cut_set,
 )
+from gameright.signal.worktreepool.routings import (  # noqa: E402
+    routing_workers,
+)
 from test_domainpool import (  # noqa: E402
     DomainPoolWorld, REPO, _git,
 )
@@ -46,46 +49,72 @@ from test_domainpool import (  # noqa: E402
 COURSE = "cut-course"
 
 ROUTES = """\
-# worktree_roles: the cutting's declared sets, in the
-# specimen corpus's small form.
+# worktree_roles: the cutting's declared sets, in
+# the specimen corpus's small form — the trunk
+# named as trunk, each role's units and files
+# (GR #3058).
 worktree_roles:
+  trunk: [protocol/worker.md, protocol/slice-cycle.md]
   gather:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
-    - protocol/slice.md
+    units: [G]
+    files: [protocol/slice.md]
   uip:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/guip.md
+    units: [U, I, P]
+    files: [protocol/slice.md]
+  build:
+    units: [G, U, I, P, D]
+    files: [protocol/slice.md]
+  document:
+    units: [D]
+    files: [protocol/slice.md]
   audit:
-    - protocol/worker.md
-    - protocol/slice-cycle.md
-    - protocol/filing.md
+    units: [A]
+    files: [protocol/filing.md]
   broken:
+    units: [G]
+    files: [protocol/no-such-file.md]
+  oldform:
     - protocol/worker.md
-    - protocol/no-such-file.md
+  badletter:
+    units: [Z]
+    files: [protocol/slice.md]
+
+# worktree_routings: the declared groupings the
+# acceptance specimen reads its workers from.
+worktree_routings:
+  gather-uip-document:
+    gather: [gather]
+    uip: [understand, implement, prove]
+    document: [document]
+  whole-course:
+    build: [gather, understand, implement, prove, document]
 """
 
 CORPUS_FILES = {
     "protocol/worker.md": "the worker protocol\n",
     "protocol/slice-cycle.md": "the slice cycle\n",
-    "protocol/guip.md": "the GUIP loop\n",
+    "protocol/gather.md": "the Gather unit\n",
+    "protocol/understand.md": "the Understand unit\n",
+    "protocol/implement.md": "the Implement unit\n",
+    "protocol/prove.md": "the Prove unit\n",
+    "protocol/document.md": "the Document unit\n",
+    "protocol/audit.md": "the Audit unit\n",
     "protocol/slice.md": "the slice form\n",
     "protocol/filing.md": "the filing family\n",
 }
 
 GATHER_SET = [
-    "protocol/guip.md", "protocol/slice-cycle.md",
+    "protocol/gather.md", "protocol/slice-cycle.md",
     "protocol/slice.md", "protocol/worker.md",
 ]
 UIP_SET = [
-    "protocol/guip.md", "protocol/slice-cycle.md",
-    "protocol/worker.md",
+    "protocol/implement.md", "protocol/prove.md",
+    "protocol/slice-cycle.md", "protocol/slice.md",
+    "protocol/understand.md", "protocol/worker.md",
 ]
 AUDIT_SET = [
-    "protocol/filing.md", "protocol/slice-cycle.md",
-    "protocol/worker.md",
+    "protocol/audit.md", "protocol/filing.md",
+    "protocol/slice-cycle.md", "protocol/worker.md",
 ]
 
 
@@ -135,7 +164,72 @@ class CutDerivationTests(unittest.TestCase):
         self.assertEqual(
             cut_set(self.tree, "gather"),
             ["protocol/worker.md", "protocol/slice-cycle.md",
-             "protocol/guip.md", "protocol/slice.md"])
+             "protocol/gather.md", "protocol/slice.md"])
+
+    def test_gather_and_uip_differ_exactly_in_their_units(self):
+        # The design's acceptance specimen (statement
+        # 131): the two roles' assembled sets differ
+        # exactly where their step sets differ, and
+        # read the same where they do not — the trunk
+        # and the shared files stand in both, the
+        # unit pieces stand apart.
+        gather = set(cut_set(self.tree, "gather"))
+        uip = set(cut_set(self.tree, "uip"))
+        self.assertEqual(
+            gather - uip, {"protocol/gather.md"})
+        self.assertEqual(
+            uip - gather,
+            {"protocol/understand.md",
+             "protocol/implement.md", "protocol/prove.md"})
+        self.assertEqual(
+            gather & uip,
+            {"protocol/worker.md", "protocol/slice-cycle.md",
+             "protocol/slice.md"})
+
+    def test_the_routings_workers_differ_where_their_steps_differ(self):
+        # The card's acceptance form: the routing's
+        # three workers' assembled sets differ
+        # pairwise exactly in the units their step
+        # sets name, and whole-course's one worker
+        # carries every unit the three carry apart.
+        workers = routing_workers(
+            self.tree, "gather-uip-document")
+        sets = {
+            role: set(cut_set(self.tree, role))
+            for role, _steps in workers
+        }
+        self.assertEqual(
+            sets["gather"] ^ sets["uip"],
+            {"protocol/gather.md", "protocol/understand.md",
+             "protocol/implement.md", "protocol/prove.md"})
+        self.assertEqual(
+            sets["gather"] ^ sets["document"],
+            {"protocol/gather.md", "protocol/document.md"})
+        self.assertEqual(
+            sets["uip"] ^ sets["document"],
+            {"protocol/understand.md", "protocol/implement.md",
+             "protocol/prove.md", "protocol/document.md"})
+        shared = sets["gather"] & sets["uip"] & sets["document"]
+        self.assertEqual(
+            shared,
+            {"protocol/worker.md", "protocol/slice-cycle.md",
+             "protocol/slice.md"})
+        whole = set(cut_set(self.tree, "build"))
+        self.assertEqual(
+            whole,
+            sets["gather"] | sets["uip"] | sets["document"])
+
+    def test_the_file_list_form_refuses_in_plain_words(self):
+        with self.assertRaises(CutRefusal) as caught:
+            cut_set(self.tree, "oldform")
+        self.assertIn("file-list form", str(caught.exception))
+        self.assertIn("oldform", str(caught.exception))
+
+    def test_a_unit_the_alphabet_does_not_carry_refuses(self):
+        with self.assertRaises(CutRefusal) as caught:
+            cut_set(self.tree, "badletter")
+        self.assertIn("'Z'", str(caught.exception))
+        self.assertIn("does not carry", str(caught.exception))
 
     def test_an_undeclared_role_refuses_in_plain_words(self):
         with self.assertRaises(CutRefusal) as caught:
@@ -160,9 +254,13 @@ class CutDerivationTests(unittest.TestCase):
         record = (self.tree / "protocol-cut" / "cut.md").read_text()
         self.assertIn("Role: gather", record)
         self.assertIn("Phase: 0", record)
+        self.assertIn(
+            "Trunk: protocol/worker.md, protocol/slice-cycle.md",
+            record)
+        self.assertIn("Units: G", record)
         copied = (self.tree / "protocol-cut" / "protocol"
-                  / "guip.md").read_text()
-        self.assertEqual(copied, "the GUIP loop\n")
+                  / "gather.md").read_text()
+        self.assertEqual(copied, "the Gather unit\n")
         apply_cut(self.tree, "uip", 2)
         self.assertEqual(cut_files(self.tree), UIP_SET)
         record = (self.tree / "protocol-cut" / "cut.md").read_text()

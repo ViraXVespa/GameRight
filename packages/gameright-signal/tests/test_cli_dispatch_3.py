@@ -54,21 +54,23 @@ class CliDispatch_part3:
     def test_adopt_schema_refuses_without_a_dsn_via_cli(self):
         """GR #2048's command, named in the suites by its
         standing refusal: with no DSN named by flag,
-        deployment, or environment, `signal adopt-schema`
-        answers in plain words naming the DSN routes and
-        lands nothing — the rehearsal form's guard, proved
-        without a server. (The adoption itself is proved
-        against scratch databases in the domainschema
-        suites and stands proved live by the deployment's
-        own cycle.)"""
+        deployment, or environment, and none discovered
+        in the deployment's standing places, `signal
+        adopt-schema` answers in plain words naming the
+        DSN routes and lands nothing — the rehearsal
+        form's guard, proved without a server. (The
+        adoption itself is proved against scratch
+        databases in the domainschema suites and stands
+        proved live by the deployment's own cycle.)"""
         import os
+        import tempfile
+        from unittest import mock
         logs = self.tmp_path / "logs"
-        saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
-        try:
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
+            os.environ.pop("GAMERIGHT_SIGNAL_DEPLOYMENT", None)
+            os.environ["HOME"] = tempfile.mkdtemp()
             code, out = _run(["signal", "adopt-schema"], logs)
-        finally:
-            if saved is not None:
-                os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
         self.assertEqual(code, 1, out)
         self.assertIn("PostgreSQL: name its DSN", out)
 
@@ -87,44 +89,48 @@ class CliDispatch_part3:
     def test_blocked_refuses_without_a_dsn_via_cli(self):
         """GR #2316's command, named by its standing
         refusal: with the wait named and no DSN named
-        by flag, deployment, or environment, `signal
-        blocked` answers in plain words naming the DSN
-        routes and lands nothing."""
+        by flag, deployment, or environment, and none
+        discovered in the deployment's standing places,
+        `signal blocked` answers in plain words naming
+        the DSN routes and lands nothing."""
         import os
+        import tempfile
+        from unittest import mock
         logs = self.tmp_path / "logs"
-        saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
-        try:
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
+            os.environ.pop("GAMERIGHT_SIGNAL_DEPLOYMENT", None)
+            os.environ["HOME"] = tempfile.mkdtemp()
             code, out = _run(
                 ["signal", "blocked",
                  "--issue", "ViraXVespa/GameRight#2249",
                  "--by", "ViraXVespa/DepthDriver#3014",
                  "--desk", "Grok Build"], logs)
-        finally:
-            if saved is not None:
-                os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
         self.assertEqual(code, 1, out)
         self.assertIn("PostgreSQL: name its DSN", out)
 
     def test_deliver_refuses_without_a_dsn_via_cli(self):
         """GR #2269's command, named in the suites by its
         standing refusal: with no DSN named by flag,
-        deployment, or environment, `signal deliver`
-        answers in plain words naming the DSN routes and
-        lands nothing — the guard, proved without a
-        server. (The write itself is proved against a
-        scratch database in the domaindelivery suite
-        and stands proved live by its specimen delivery
-        to a listener-watched desk.)"""
+        deployment, or environment, and none discovered
+        in the deployment's standing places, `signal
+        deliver` answers in plain words naming the DSN
+        routes and lands nothing — the guard, proved
+        without a server. (The write itself is proved
+        against a scratch database in the domaindelivery
+        suite and stands proved live by its specimen
+        delivery to a listener-watched desk.)"""
         import os
+        import tempfile
+        from unittest import mock
         logs = self.tmp_path / "logs"
-        saved = os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
-        try:
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GAMERIGHT_DOMAIN_DSN", None)
+            os.environ.pop("GAMERIGHT_SIGNAL_DEPLOYMENT", None)
+            os.environ["HOME"] = tempfile.mkdtemp()
             code, out = _run(
                 ["signal", "deliver", "--to", "grok-build",
                  "--summary", "a notice"], logs)
-        finally:
-            if saved is not None:
-                os.environ["GAMERIGHT_DOMAIN_DSN"] = saved
         self.assertEqual(code, 1, out)
         self.assertIn("PostgreSQL: name its DSN", out)
 
