@@ -56,6 +56,64 @@ class DesignDbStoreTests(unittest.TestCase):
             self.schema.apply(self.conn)
             self.schema.apply(self.conn)
 
+    def test_apply_carries_a_standing_statements_table_forward(self):
+        # GR #3060: a statements table standing in the shape
+        # before the adoption column gains the column from the
+        # apply's migration, in the spec's own definition —
+        # its standing rows taking the default, boundary.
+        with self.conn.transaction():
+            with self.conn.cursor() as cur:
+                cur.execute("DROP SCHEMA design CASCADE")
+                cur.execute("CREATE SCHEMA design")
+                cur.execute(
+                    "CREATE TABLE design.pieces ("
+                    "id BIGSERIAL PRIMARY KEY, "
+                    "path TEXT NOT NULL UNIQUE, "
+                    "title TEXT NOT NULL DEFAULT '', "
+                    "stratum TEXT NOT NULL, "
+                    "standing TEXT NOT NULL DEFAULT 'standing', "
+                    "created_at TIMESTAMPTZ NOT NULL DEFAULT now(), "
+                    "updated_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+                )
+                cur.execute(
+                    "CREATE TABLE design.statements ("
+                    "id BIGSERIAL PRIMARY KEY, "
+                    "piece_id BIGINT NOT NULL "
+                    "REFERENCES design.pieces(id), "
+                    "kind TEXT NOT NULL, body TEXT NOT NULL, "
+                    "standing TEXT NOT NULL DEFAULT 'standing', "
+                    "source TEXT NOT NULL DEFAULT '', "
+                    "author TEXT NOT NULL DEFAULT '', "
+                    "supersedes_id BIGINT "
+                    "REFERENCES design.statements(id), "
+                    "created_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+                )
+                cur.execute(
+                    "INSERT INTO design.pieces (path, stratum) "
+                    "VALUES ('design/signal.md', 'prose')"
+                )
+                cur.execute(
+                    "INSERT INTO design.statements "
+                    "(piece_id, kind, body) "
+                    "VALUES (1, 'note', 'A standing row.')"
+                )
+            self.schema.apply(self.conn)
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "SELECT adoption FROM design.statements "
+                    "WHERE id = 1"
+                )
+                self.assertEqual(cur.fetchone()[0], "boundary")
+                cur.execute(
+                    "INSERT INTO design.statements "
+                    "(piece_id, kind, body, adoption) "
+                    "VALUES (1, 'settlement', 'A harm named.', "
+                    "'immediate') RETURNING id"
+                )
+                self.assertIsNotNone(cur.fetchone())
+            # The apply over the carried shape is idempotent.
+            self.schema.apply(self.conn)
+
     def test_dispatch_lands_a_row_with_its_home(self):
         self._piece()
         with self.conn.transaction():
@@ -73,6 +131,46 @@ class DesignDbStoreTests(unittest.TestCase):
         self.assertEqual(row["id"], note_id)
         self.assertEqual(row["kind"], "settlement")
         self.assertEqual(row["body"], "The thing is settled thus.")
+
+    def test_dispatch_states_its_adoption_naming(self):
+        # GR #3060 (statement 112): the adoption naming is
+        # data on the row, stated at the write — boundary
+        # where the dispatch names none, immediate where
+        # it names it.
+        self._piece()
+        with self.conn.transaction():
+            self.store.dispatch_note(
+                self.conn,
+                piece_path="design/signal.md",
+                kind="note",
+                body="An ordinary note.",
+            )
+            self.store.dispatch_note(
+                self.conn,
+                piece_path="design/signal.md",
+                kind="settlement",
+                body="A change whose continued use is the harm.",
+                adoption="immediate",
+            )
+        snapshot = self.store.read_snapshot(self.conn)
+        self.assertEqual(
+            [row["adoption"] for row in snapshot["statements"]],
+            ["boundary", "immediate"],
+        )
+
+    def test_dispatch_refuses_an_unknown_adoption_naming(self):
+        self._piece()
+        with self.assertRaises(self.store.DesignDbError):
+            with self.conn.transaction():
+                self.store.dispatch_note(
+                    self.conn,
+                    piece_path="design/signal.md",
+                    kind="note",
+                    body="A note naming its adoption amiss.",
+                    adoption="whenever",
+                )
+        snapshot = self.store.read_snapshot(self.conn)
+        self.assertEqual(snapshot["statements"], [])
 
     def test_dispatch_to_an_unstanding_piece_refuses(self):
         with self.assertRaises(self.store.DesignDbError):
