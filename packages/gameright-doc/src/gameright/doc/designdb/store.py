@@ -171,17 +171,28 @@ def dispatch_note(
     source: str = "",
     author: str = "",
     supersedes_id: int | None = None,
+    adoption: str = "boundary",
 ) -> int:
     """Dispatch one design note to its row, in the act it arises.
 
     The piece must stand (the schema's foreign key is the backstop;
     this read names the refusal in plain words first). The row is
     written whole in the caller's transaction and its id returned.
+    The adoption naming is stated at the write (statement 112;
+    GR #3060): ``boundary`` unless the dispatch names
+    ``immediate`` — a naming outside the vocabulary is refused
+    in plain words before anything is written.
     """
     if kind not in schema.STATEMENT_KINDS:
         raise DesignDbError(
             f"Unknown statement kind {kind!r}: the kinds are "
             + ", ".join(schema.STATEMENT_KINDS)
+            + ". Nothing was written."
+        )
+    if adoption not in schema.ADOPTIONS:
+        raise DesignDbError(
+            f"Unknown adoption naming {adoption!r}: the namings are "
+            + ", ".join(schema.ADOPTIONS)
             + ". Nothing was written."
         )
     if not body.strip():
@@ -202,9 +213,11 @@ def dispatch_note(
         piece_id = row[0]
         cur.execute(
             f"""INSERT INTO {schema.SCHEMA}.statements
-                (piece_id, kind, body, standing, source, author, supersedes_id)
-                VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id""",
-            (piece_id, kind, body, standing, source, author, supersedes_id),
+                (piece_id, kind, body, standing, source, author,
+                 supersedes_id, adoption)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+            (piece_id, kind, body, standing, source, author,
+             supersedes_id, adoption),
         )
         return cur.fetchone()[0]
 
@@ -386,7 +399,8 @@ def read_snapshot(conn) -> dict:
     with conn.cursor() as cur:
         cur.execute(
             f"""SELECT s.id, s.piece_id, s.kind, s.body, d.standing,
-                       s.source, s.author, s.supersedes_id, s.created_at
+                       s.source, s.author, s.supersedes_id, s.adoption,
+                       s.created_at
                 FROM {schema.SCHEMA}.statements s
                 JOIN {schema.SCHEMA}.statement_standings d ON d.id = s.id
                 ORDER BY s.id"""
@@ -401,7 +415,8 @@ def read_snapshot(conn) -> dict:
                 "source": r[5],
                 "author": r[6],
                 "supersedes_id": r[7],
-                "created_at": r[8].isoformat() if r[8] is not None else None,
+                "adoption": r[8],
+                "created_at": r[9].isoformat() if r[9] is not None else None,
             }
             for r in cur.fetchall()
         ]

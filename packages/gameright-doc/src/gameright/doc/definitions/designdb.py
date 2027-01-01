@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from gameright.core.registry import Arg, Command, Registry, flag, read_form, stand_down
 
-from ..designdb.schema import STATEMENT_KINDS
+from ..designdb.schema import ADOPTIONS, STATEMENT_KINDS
 
 root_arg = Arg(
     "root",
@@ -32,6 +32,7 @@ def register_designdb(registry: Registry) -> None:
                 Arg("kind", choices=STATEMENT_KINDS, help="The statement's kind."),
                 Arg("body", help="The note's text, whole."),
                 Arg("standing", choices=("standing", "open", "superseded"), help="The statement's standing (default: standing; a question stands open)."),
+                Arg("adoption", choices=ADOPTIONS, help="The statement's adoption naming (statement 112; default: boundary — its change takes effect at the next assembly boundary; immediate names a change whose continued use is itself the harm, its landing firing the interrupt)."),
                 Arg("source", help="The record the note came from (e.g. GameRight#2750)."),
                 Arg("author", help="The surface dispatching the note (e.g. the GameRight desk)."),
             ),

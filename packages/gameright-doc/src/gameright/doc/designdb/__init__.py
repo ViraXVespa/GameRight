@@ -70,6 +70,7 @@ def design_note(ctx) -> tuple[str, dict]:
                 standing=getattr(ctx.args, "standing", None) or "standing",
                 source=getattr(ctx.args, "source", None) or "",
                 author=getattr(ctx.args, "author", None) or "",
+                adoption=getattr(ctx.args, "adoption", None) or "boundary",
             )
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))

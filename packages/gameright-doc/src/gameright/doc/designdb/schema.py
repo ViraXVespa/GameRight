@@ -36,7 +36,11 @@ The tables carry the pricing's two strata (GR #2750, comment
   itself: the pricing's consistency-as-constraint, made literal. A
   statement's standing is partly derived: ``statement_standings``
   reads a statement superseded where a successor names it in
-  ``supersedes_id``, whatever its stored standing says.
+  ``supersedes_id``, whatever its stored standing says. A statement
+  also carries its adoption naming as data on the row (statement
+  112; GR #3060): ``adoption`` — ``boundary``, the default, or
+  ``immediate`` — stated at the statement's write, in the checked
+  vocabulary the change travel below reads.
 - The protocol family (GR #3056; design §2, statements 108/109/122):
   a unit's text stands as sections on its piece, as the corpus's
   prose does; its typed fields stand as typed tables beside the
@@ -66,20 +70,49 @@ The tables carry the pricing's two strata (GR #2750, comment
   column: the key already states it, and a second home could
   disagree with it.
 
-The change notice (GR #3011; design statements 69 and 70, the SQL
-Design desk's verdict Beautiful): a row-level trigger on each write
-face — ``statements`` and ``sections`` — fires ``pg_notify`` on the
-``gameright_design`` channel at the write, for every writer, the
-trigger standing on the tables and not on any route. The payload is
-a key, never the record: the piece id, with the statement id where
-the written row names a single statement. A write that lands a
-statement and its section in one transaction states the same key
-on both faces, and the database delivers the pair once — the
-overlap's discipline is the payload's. A desk's wake route
-subscribes and re-reads the design for its areas; the notice on the
-write is the completion notice, the fold standing performed at
-write time by the routes themselves, so no second channel stands
-for a consolidation that has no separate act.
+The change travel (GR #3011; design statements 69, 70 and 112, the
+SQL Design desk's verdicts Beautiful — GR #3060 for the protocol
+channel's form): a row-level trigger on each write face —
+``statements`` and ``sections`` — fires the notice at the write,
+for every writer, the trigger standing on the tables and not on
+any route. The travel splits by the written piece's class, read
+from its path's head (``protocol/…``) at the firing — the key
+stating the class, never a column — and, within the protocol
+class, by face: a protocol statement fires ``gameright_design``
+(the fold wake: machinery travel, as a design statement does),
+and a protocol section fires ``gameright_protocol``, the change's
+own channel, at the moment the change lands — a statement changes
+no standing text until its fold lands, so the protocol channel
+fires at the section write, never at the statement. A design
+piece's writes travel the design route whole, as they always
+have. The payload is a key, never the record: the piece id, with
+the statement id where the written row names a single statement,
+and — on the protocol channel — the unit's letter where the piece
+is a unit's piece, resolved through ``protocol_units`` at the
+firing; a protocol piece carrying no unit fires with the piece
+key alone, the letter absent, never fabricated. A write that
+lands a statement and its section in one transaction states the
+same key on both faces, and the database delivers the pair once —
+the overlap's discipline is the payload's. A desk's wake route
+subscribes and re-reads the design for its areas; the notice on
+the write is the completion notice, the fold standing performed
+at write time by the routes themselves, so no second channel
+stands for a consolidation that has no separate act.
+
+Where a protocol statement stands marked ``immediate``, its
+landing fires the interrupt at the landing, before any fold: on
+``gameright_protocol``, keyed by unit, the payload carrying the
+adoption marker as a stated key field; and on ``gameright_design``
+in its stop form — the design firing for that statement carries
+the marker as a stated key field, the one firing being both the
+fold wake and the stop running work reads. On a design piece the
+marker is inert beyond naming: the design channel's firing at a
+settlement's landing already is the interrupt. No kind names the
+adoption (kinds name a statement's species; adoption timing is
+orthogonal to species) and no marker in the body carries it (a
+firing route parsing bodies is prose computation on the firing
+path, refused by statement 103); the why needs no field — the
+statement's body is the why.
 
 The notices record (GR #3027, the same desk's verdict: capture at
 the firing, in the firing's transaction, through one recording
@@ -122,6 +155,8 @@ SPECS: tuple[str, ...] = (
         source TEXT NOT NULL DEFAULT '',
         author TEXT NOT NULL DEFAULT '',
         supersedes_id BIGINT REFERENCES {SCHEMA}.statements(id),
+        adoption TEXT NOT NULL DEFAULT 'boundary' CHECK (adoption IN
+            ('boundary', 'immediate')),
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )""",
     # A section's document stands as JSON, not JSONB, deliberately:
@@ -253,20 +288,49 @@ SPECS: tuple[str, ...] = (
             PERFORM pg_notify(channel, payload);
         END;
         $$ LANGUAGE plpgsql""",
-    # The change notice (GR #3011): one function per write face,
-    # in the layer's notify form — a statements row names its own
-    # id; a sections row names its establishing statement where
-    # it carries one. The payload is a key, never the record.
-    # The trigger pairs stand in the drop-and-create form so the
-    # apply act is idempotent whole. Their firing routes through
-    # the recording function (GR #3027): the notice lands in
-    # this schema's record in the firing's own transaction.
+    # The change travel (GR #3011; GR #3060): one function per
+    # write face, in the layer's notify form — a statements row
+    # names its own id; a sections row names its establishing
+    # statement where it carries one. The payload is a key,
+    # never the record. Each function reads the written piece's
+    # class from its path's head at the firing: within the
+    # protocol class the pair splits by face (statements to the
+    # design wake, sections to the protocol channel), and a
+    # protocol statement marked immediate fires its interrupt
+    # on both channels at its landing. The trigger pairs stand
+    # in the drop-and-create form so the apply act is idempotent
+    # whole. Their firing routes through the recording function
+    # (GR #3027): the notice lands in this schema's record in
+    # the firing's own transaction.
     f"""CREATE OR REPLACE FUNCTION {SCHEMA}.design_statement_notify()
         RETURNS trigger AS $$
+        DECLARE
+            piece_path TEXT;
+            unit_letter TEXT;
         BEGIN
-            PERFORM {SCHEMA}.record_notice('gameright_design',
-                '{{"piece":' || NEW.piece_id::text
-                || ',"statement":' || NEW.id::text || '}}');
+            SELECT path INTO piece_path
+                FROM {SCHEMA}.pieces WHERE id = NEW.piece_id;
+            IF split_part(piece_path, '/', 1) = 'protocol'
+                AND NEW.adoption = 'immediate' THEN
+                SELECT letter INTO unit_letter
+                    FROM {SCHEMA}.protocol_units
+                    WHERE piece_id = NEW.piece_id;
+                PERFORM {SCHEMA}.record_notice('gameright_design',
+                    '{{"piece":' || NEW.piece_id::text
+                    || ',"statement":' || NEW.id::text
+                    || ',"adoption":"immediate"}}');
+                PERFORM {SCHEMA}.record_notice('gameright_protocol',
+                    '{{"piece":' || NEW.piece_id::text
+                    || ',"statement":' || NEW.id::text
+                    || CASE WHEN unit_letter IS NOT NULL
+                        THEN ',"unit":"' || unit_letter || '"'
+                        ELSE '' END
+                    || ',"adoption":"immediate"}}');
+            ELSE
+                PERFORM {SCHEMA}.record_notice('gameright_design',
+                    '{{"piece":' || NEW.piece_id::text
+                    || ',"statement":' || NEW.id::text || '}}');
+            END IF;
             RETURN NULL;
         END;
         $$ LANGUAGE plpgsql""",
@@ -276,13 +340,33 @@ SPECS: tuple[str, ...] = (
         FOR EACH ROW EXECUTE FUNCTION {SCHEMA}.design_statement_notify()""",
     f"""CREATE OR REPLACE FUNCTION {SCHEMA}.design_section_notify()
         RETURNS trigger AS $$
+        DECLARE
+            piece_path TEXT;
+            unit_letter TEXT;
         BEGIN
-            PERFORM {SCHEMA}.record_notice('gameright_design',
-                '{{"piece":' || NEW.piece_id::text
-                || CASE WHEN NEW.statement_id IS NOT NULL
-                    THEN ',"statement":' || NEW.statement_id::text
-                    ELSE '' END
-                || '}}');
+            SELECT path INTO piece_path
+                FROM {SCHEMA}.pieces WHERE id = NEW.piece_id;
+            IF split_part(piece_path, '/', 1) = 'protocol' THEN
+                SELECT letter INTO unit_letter
+                    FROM {SCHEMA}.protocol_units
+                    WHERE piece_id = NEW.piece_id;
+                PERFORM {SCHEMA}.record_notice('gameright_protocol',
+                    '{{"piece":' || NEW.piece_id::text
+                    || CASE WHEN NEW.statement_id IS NOT NULL
+                        THEN ',"statement":' || NEW.statement_id::text
+                        ELSE '' END
+                    || CASE WHEN unit_letter IS NOT NULL
+                        THEN ',"unit":"' || unit_letter || '"'
+                        ELSE '' END
+                    || '}}');
+            ELSE
+                PERFORM {SCHEMA}.record_notice('gameright_design',
+                    '{{"piece":' || NEW.piece_id::text
+                    || CASE WHEN NEW.statement_id IS NOT NULL
+                        THEN ',"statement":' || NEW.statement_id::text
+                        ELSE '' END
+                    || '}}');
+            END IF;
             RETURN NULL;
         END;
         $$ LANGUAGE plpgsql""",
@@ -290,6 +374,22 @@ SPECS: tuple[str, ...] = (
     f"""CREATE TRIGGER design_sections_notify
         AFTER INSERT ON {SCHEMA}.sections
         FOR EACH ROW EXECUTE FUNCTION {SCHEMA}.design_section_notify()""",
+)
+
+#: The standing-shape migrations, in the module's discipline
+#: (above): idempotent statements carrying a standing table to
+#: the shape the specs state for a fresh one, run by the apply
+#: act after the specs. A table already carrying the shape is
+#: untouched; a standing row takes the stated default.
+MIGRATIONS: tuple[str, ...] = (
+    # GR #3060 (statement 112): the adoption column on a
+    # standing statements table — the same definition the spec
+    # states for a fresh table; a standing row takes the
+    # default, boundary.
+    f"""ALTER TABLE {SCHEMA}.statements
+        ADD COLUMN IF NOT EXISTS adoption TEXT NOT NULL
+            DEFAULT 'boundary'
+            CHECK (adoption IN ('boundary', 'immediate'))""",
 )
 
 #: The statement kinds the write route accepts — the schema's CHECK
@@ -302,6 +402,15 @@ STATEMENT_KINDS: tuple[str, ...] = (
     "finding",
     "note",
 )
+
+#: The adoption vocabulary (statement 112; GR #3060): a
+#: statement's change takes effect at the next assembly
+#: boundary, or — where continued use of what it changes is
+#: itself the harm — immediately, its landing firing the
+#: interrupt. The statements table's CHECK states the same
+#: set; the write route refuses a naming outside it in plain
+#: words before the schema's backstop speaks.
+ADOPTIONS: tuple[str, ...] = ("boundary", "immediate")
 
 #: The protocol family's letters, in the notation's canonical
 #: order (DUCTAPE RIG, design §2.1): the unit table's CHECK and
@@ -338,8 +447,12 @@ def apply(conn) -> None:
     """Stand the schema on a connection, whole or not at all.
 
     The specs are idempotent: applying over a standing schema
-    changes nothing. The caller owns the transaction.
+    changes nothing. The migrations follow the specs, carrying
+    a standing table to the specs' stated shape in the same
+    idempotent form. The caller owns the transaction.
     """
     with conn.cursor() as cur:
         for spec in SPECS:
             cur.execute(spec)
+        for migration in MIGRATIONS:
+            cur.execute(migration)
