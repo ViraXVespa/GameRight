@@ -99,7 +99,16 @@ class EmitCarriageTests(CarriageFixture, unittest.TestCase):
             "started", "--worker", "w-1", "--line", "A line stands here",
             "--serve-url", "http://127.0.0.1:1")
         self.assertNotEqual(code, 0)
-        self.assertIn("did not land", out)
+        # GR #3095's restated refusal: the carriage is
+        # named and the write's standing left honestly
+        # uncertain — the retired form asserted the
+        # emission "did not land" and wrote nothing,
+        # which the census disproved for the eaten
+        # answer (the write lands; the answer is lost).
+        self.assertIn("did not stand", out)
+        self.assertIn("answer never arrived", out)
+        self.assertIn("may stand", out)
+        self.assertNotIn("nothing was written", out)
         self.assertEqual(self.captured, [])
 
 

@@ -329,11 +329,15 @@ def _publish(args, record: dict, now: float):
     (None, the refusal's line): standing carries the
     serve the write landed on, the answer's line, and
     its writes. A publish that cannot stand fails the
-    act in plain words and writes nothing anywhere —
-    no file, no queue, no silent hold; the layer
-    dedupes on the event's source_key, so an act
-    re-fired after an uncertain outcome derives the
-    same key and lands once."""
+    act in plain words and writes nothing on the
+    emitting side — no file, no queue, no silent hold.
+    Where the carriage eats the serve's answer
+    (GR #3095), the refusal says so and claims
+    nothing about the write: the layer dedupes on
+    the event's source_key, so an act re-fired after
+    an uncertain outcome derives the same key and
+    lands once, and the publish client re-fires
+    within its carriage attempts before refusing."""
     from ..runtimeadapter import RuntimeAdapter, derive_emission
     from ..runtimeadapter.flags import EmissionRefused
 
@@ -361,9 +365,7 @@ def _publish(args, record: dict, now: float):
         result = publish_event(base, signed, event.to_dict())
     except Exception as exc:
         return None, (
-            f"refused: the emission did not land at {base}: {exc!r} — "
-            "nothing was written; fire the act again when the route "
-            "stands")
+            f"refused: the emission did not stand at {base}: {exc}")
     if not isinstance(result, dict) or "writes" not in result:
         keys = (", ".join(sorted(result)) if isinstance(result, dict)
                 else type(result).__name__)
