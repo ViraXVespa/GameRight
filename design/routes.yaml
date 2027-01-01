@@ -137,14 +137,31 @@ skills:
   list_xref: .grok/skills/list-xref/SKILL.md
   show_func: .grok/skills/show-func/SKILL.md
 worktree_roles:
-  gather: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/slice.md]
-  uip: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/slice.md]
-  build: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/slice.md]
-  document: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/guip-document.md, protocol/slice.md]
-  specimen: [protocol/worker.md, protocol/slice-cycle.md, protocol/guip.md, protocol/guip-specimen.md, protocol/slice.md]
-  audit: [protocol/worker.md, protocol/slice-cycle.md, protocol/filing.md, protocol/filing-fields.md, design/signal-conventions.md]
-  census: [protocol/worker.md, protocol/slice-cycle.md, design/signal-conventions.md]
-  blind: [protocol/worker.md, protocol/slice-cycle.md, design/signal-conventions.md]
+  trunk: [protocol/worker.md, protocol/slice-cycle.md]
+  gather:
+    units: [G]
+    files: [protocol/slice.md]
+  uip:
+    units: [U, I, P]
+    files: [protocol/slice.md]
+  build:
+    units: [G, U, I, P, D]
+    files: [protocol/slice.md]
+  document:
+    units: [D]
+    files: [protocol/slice.md]
+  specimen:
+    units: []
+    files: [protocol/guip-specimen.md, protocol/slice.md]
+  audit:
+    units: [A]
+    files: [protocol/filing.md, protocol/filing-fields.md, design/signal-conventions.md]
+  census:
+    units: [C]
+    files: [design/signal-conventions.md]
+  blind:
+    units: []
+    files: [design/signal-conventions.md]
 worktree_routings:
   gather-uip-document:
     gather: [gather]
