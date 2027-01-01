@@ -2,7 +2,7 @@ from __future__ import annotations
 from pathlib import Path
 from .maps import DoorMap
 from .buckets import issue_bucket, pr_bucket
-from .reads import read_map_checkout, read_map_github
+from .reads import read_map_checkout, read_map_database, read_map_github
 
 
 # The counted fields, in the section's own terms: the
@@ -155,7 +155,9 @@ def section_axis(
     """(axis, note) for one repo's packet section: reads
     the repo's map through the run's transport for the
     repo (the roadmap read's split — GitHub, or the
-    configured checkout), builds the axis over the
+    configured checkout), the GitHub leg reading the
+    database form first where a design database stands
+    for the repo (GR #3064), builds the axis over the
     records the caller's board read took, and stamps each
     carried brief in the section with its address in
     place. (None, "") when the repo carries no map;
@@ -163,7 +165,15 @@ def section_axis(
     additive, so its absence degrades to a note, never a
     failed read."""
     if read == "github":
-        door_map, provenance, note = read_map_github(repo)
+        # The database form first (GR #3064): where a
+        # design database stands for the repo, the map
+        # composes from it and the provenance says so;
+        # where none stands, the run's GitHub transport
+        # answers as the render's standing read, its
+        # provenance naming it.
+        door_map, provenance, note = read_map_database(repo)
+        if door_map is None:
+            door_map, provenance, note = read_map_github(repo)
     else:
         raw_path = config.checkouts.get(repo)
         if not raw_path:

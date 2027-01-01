@@ -1,4 +1,5 @@
 from __future__ import annotations
+from pathlib import Path
 from .. import statusclaimboard as board
 from .. import statusclaims, statuspacket, statusrows
 from .. import statusclaimtext as text
@@ -7,6 +8,16 @@ from .words import live_claims, scope_words
 
 
 class ActPost:
+    def checkout_for(self, repo: str) -> Path | None:
+        """The configured checkout for ``repo`` as a Path,
+        or None where the status config configures none:
+        the claim machinery's render fallback for a repo
+        whose design instance does not stand (GR #3064)."""
+        raw = (getattr(self, "checkouts", None) or {}).get(repo)
+        if not raw:
+            return None
+        return Path(raw).expanduser()
+
     def _carry(self, claim: dict) -> None:
         self.fields["row"] = claim["row"]
         self.fields["batch"] = claim["batch"]
@@ -32,7 +43,9 @@ class ActPost:
             and derivation.get("kind") == "none"
             and str(derivation.get("reason") or "").startswith("door:")
         ):
-            doors, door_note = text.declared_doors(repo)
+            doors, door_note = text.declared_doors(
+                repo, self.checkout_for(repo)
+            )
         row_line, refusal = text.derive_row(
             derivation, batch, doors, door_note
         )

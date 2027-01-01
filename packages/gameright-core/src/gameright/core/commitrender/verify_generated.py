@@ -12,7 +12,12 @@ from ..cisetup import (
     render_toolset,
 )
 from ..found import Found, _git, _ignored_paths, _missing_root, _root, git_stand_down
-from ..mergeregen import GeneratedSurface, _pattern_matches, surface_generated
+from ..mergeregen import (
+    ROUTES_REL,
+    GeneratedSurface,
+    _pattern_matches,
+    surface_generated,
+)
 from .all import EXCLUDED_SURFACES
 from .stale_report import _stale_report
 from .triggered_surfaces import _triggered_surfaces, _verify_declared
@@ -56,7 +61,11 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     GR #2027) are not judged at all: they render at the
     Pages publish, so their freshness is the publish
     act's read-back, and this read names them
-    publish-rendered and renders nothing for them. A
+    publish-rendered and renders nothing for them.
+    design/routes.yaml is named the same way (GR #3064):
+    the design database's render, whose drift
+    design-render --check judges where a database
+    stands. A
     declared output that does not stand in the judged
     tree at all is judged as a materialization, not a
     staleness (issue #1747): the unversioned instances —
@@ -143,6 +152,26 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
     ]
     for key in merge_keys:
         del declared[key]
+    # design/routes.yaml is named in the same form
+    # (GR #3064): it is the design database's render,
+    # regenerated at landing — not a surface this read
+    # renders or judges, and its drift is judged by
+    # `gameright doc design-render --check` where a
+    # database stands, never by a branch read demanding
+    # the database in CI.
+    routes_lines = (
+        [
+            "publish-rendered: design/routes.yaml — the "
+            "design database's render, regenerated at "
+            "landing by `gameright doc design-render`; "
+            "this read judges nothing of it, and its "
+            "drift is judged by `gameright doc "
+            "design-render --check` where a database "
+            "stands (GR #3064)."
+        ]
+        if (top / ROUTES_REL).is_file()
+        else []
+    )
     if not declared:
         lines = [
             "This tree carries no generated surface with a "
@@ -155,6 +184,7 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
             "nothing of it (GR #2027)."
             for key in merge_keys
         ]
+        lines += routes_lines
         return Found(
             lines=lines,
             status="PASS",
@@ -233,6 +263,7 @@ def verify_generated(root: Path, changed: list[str] | None = None) -> Found:
             "nothing of it; the publish act's read-back is "
             "its verdict (GR #2027)."
         )
+    lines += routes_lines
     for key in untriggered:
         lines.append(
             f"not triggered: the {key} surface — this change "

@@ -22,6 +22,7 @@ refuses in plain words: the tool derives the key or
 does not act, and accepts no free-typed Row.
 """
 from __future__ import annotations
+from pathlib import Path
 
 
 def claim_block(
@@ -52,20 +53,55 @@ def release_block(agent: str, date_text: str, note: str = "") -> str:
     return body
 
 
-def declared_doors(repo: str) -> tuple[set[str] | None, str]:
-    """(door names, note) from ``repo``'s
-    ``design/routes.yaml`` on GitHub — the one door
-    list, read, not copied. The set is the file's
-    door names when the read stands. None with an
-    empty note means the repo carries no routes file.
-    None with a note means the map was not read, and
-    the note says why."""
-    from .statusdoors import read_map_github
+def declared_doors(
+    repo: str, checkout: Path | None = None
+) -> tuple[set[str] | None, str]:
+    """(door names, note): ``repo``'s declared doors —
+    the one door list, read, not copied. The database
+    form where a design database stands for the repo
+    (GR #3064: statusdoors' composed read of the design
+    database's routes family); the configured
+    checkout's render where one is configured — that
+    repo's standing declaration in its install form;
+    a plain-words refusal where neither stands. The
+    set is the standing read's door names when the
+    read stands. None with an empty note means the
+    repo carries no routes file. None with a note
+    means the doors were not read, and the note says
+    why."""
+    from .statusdoors import (
+        DoorMap,
+        read_map_checkout,
+        read_routes_database,
+    )
 
-    door_map, _provenance, note = read_map_github(repo)
-    if door_map is None:
+    routes, note = read_routes_database(repo)
+    if routes is not None:
+        return set(DoorMap(routes, None).doors), ""
+    if checkout is not None:
+        if not checkout.is_dir():
+            return None, (
+                f"door list not read for {repo}: the "
+                f"configured checkout {checkout} is not "
+                "a directory"
+            )
+        door_map, _provenance, checkout_note = read_map_checkout(
+            checkout
+        )
+        if door_map is not None:
+            return set(door_map.doors), ""
+        if checkout_note:
+            return None, checkout_note
+        return None, ""
+    if note:
         return None, note
-    return set(door_map.doors), ""
+    return None, (
+        f"door list not read for {repo}: no design "
+        "database stands for that repo — its design "
+        "instance has not stood — and no checkout is "
+        "configured for it, so its declared doors "
+        "cannot be read"
+    )
 
 
 def derive_row(

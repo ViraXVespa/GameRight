@@ -1,5 +1,5 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from .. import statusclaimboard as board
 from .. import statusclaims, statuspacket, statusrows
@@ -19,6 +19,10 @@ class Act(ActPost):
     moment: datetime
     lines: list
     fields: dict
+    # The status config's configured checkouts, by repo:
+    # the claim machinery's render fallback for a repo
+    # whose design instance does not stand (GR #3064).
+    checkouts: dict = field(default_factory=dict)
 
     def fail(self, error: str, *extra: str) -> Found:
         return Found(

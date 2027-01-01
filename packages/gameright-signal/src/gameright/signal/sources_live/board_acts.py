@@ -14,10 +14,12 @@ class GhBoardActs:
 
     The hand also carries the grouping axis's door read
     (issue #1230): each board's carried map, read once per
-    board through the status packet's GitHub transport
-    (``gameright.core.statusdoors.read_map_github`` — the
-    packet mirror's own read, so the reconciler judges
-    against the same map copy the packet derives from), and
+    board through the status packet's own door read — the
+    database form where a design database stands for the
+    repo (``gameright.core.statusdoors.read_map_database``,
+    GR #3064), the GitHub transport where none stands
+    (``read_map_github``) — so the reconciler judges
+    against the same map copy the packet derives from, and
     each issue's derivation judged by that module's
     ``issue_bucket`` over the issue's face — body and
     comments, the reconciler's standing read form, where
@@ -40,7 +42,13 @@ class GhBoardActs:
         if repo not in self._door_maps:
             from gameright.core import statusdoors
 
-            door_map, _provenance, note = statusdoors.read_map_github(repo)
+            # The database form first (GR #3064): where a
+            # design database stands for the repo, the map
+            # composes from it; where none stands, the
+            # packet's GitHub transport answers as before.
+            door_map, _provenance, note = statusdoors.read_map_database(repo)
+            if door_map is None:
+                door_map, _provenance, note = statusdoors.read_map_github(repo)
             self._door_maps[repo] = door_map
             if note:
                 self.map_notes[repo] = note
