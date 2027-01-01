@@ -1,26 +1,35 @@
+"""GR #3040 leg 7's machinery proof: the revival
+cycle seated as a serve-estate cycle — the revival
+consumer's cycle (GR #2253) standing beside the
+database in the serve's composition, the landed
+consumer class deleted on the Author's ruling. The
+specimens are the consumer suite's (_14), re-pinned
+at the estate grain behaviour for behaviour: the
+cycle derives one revival candidate per cleared,
+unresumed hold standing on an open worker — the
+candidate a worker-stopped wake, form flag-revival,
+carrying the hold's whole record, its notice fired
+inside the derivation's own transaction, routed to
+the owning desk by the standing derivation — and
+the standing disposal consumer retires the estate's
+candidate on the release ground, as it retired the
+consumer's. Against the seat's own scratch
+database, in the domain suites' form."""
 from __future__ import annotations
-from domainconsumekit import *  # noqa: F401,F403
-from domainscratchkit import create_scratch, drop_scratch, scratch_dsn
+
 import os
+import threading
+import time
 import unittest
-from gameright.signal import domainconsume, domainread, domainschema
 
-
-DSN = os.environ.get("GAMERIGHT_TEST_POSTGRES_DSN", "")
+from domainconditionskit import DSN
+from domainscratchkit import create_scratch, drop_scratch, scratch_dsn
 
 
 @unittest.skipUnless(DSN, "GAMERIGHT_TEST_POSTGRES_DSN is not set")
-class RevivalConsumerPostgresTests(unittest.TestCase):
-    """GR #2253's specimens: the revival consumer
-    derives one revival candidate per cleared,
-    unresumed hold standing on an open worker — the
-    candidate a worker-stopped wake, form
-    flag-revival, carrying the hold's whole record,
-    routed to the owning desk — and disposal retires
-    it on the release ground. Against one scratch
-    database, in the domain suites' form."""
+class RevivalCyclePostgresTests(unittest.TestCase):
 
-    _scratch = "gr_consume_test14"
+    _scratch = "gr_3040_test_revival_cycle"
 
     @classmethod
     def setUpClass(cls):
@@ -34,6 +43,9 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
     def setUp(self):
         import psycopg
 
+        from gameright.signal import domainread, domainschema
+        from gameright.signal.publish.domain_serve import DomainServe
+
         self.db = psycopg.connect(self.dsn)
         self.db.execute("DROP SCHEMA public CASCADE")
         self.db.execute("CREATE SCHEMA public")
@@ -41,14 +53,8 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
         domainschema.apply_schema(self.db)
         domainread.apply_read_layer(self.db)
         self._fixtures()
-        listener = psycopg.connect(self.dsn)
-        self.consumer = domainconsume.RevivalConsumer(
-            listener, self.db)
-        self.addCleanup(listener.close)
-        disposal_listener = psycopg.connect(self.dsn)
-        self.disposal = domainconsume.WakeDisposalConsumer(
-            disposal_listener, self.db)
-        self.addCleanup(disposal_listener.close)
+        self.serve = DomainServe(self.dsn)
+        self.addCleanup(self.serve.close)
         self.addCleanup(self.db.close)
 
     def _fixtures(self):
@@ -110,17 +116,11 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
         return row[0] if row else None
 
     def _cycle(self):
-        return self.consumer._act([], [])
+        return self.serve.derive_revival_cycle()
 
     # -- specimens --
 
     def test_a_cleared_hold_derives_its_candidate(self):
-        # The seeded row stands stamped in the retired
-        # value (the _stop default): a standing row is
-        # evidence, and the derivation reads it under
-        # the clearance's current form (GR #2277) — no
-        # form presented, the fact the value carried
-        # presented as the given-word record.
         stop = self._stop()
         result = self._cycle()
         self.assertEqual(len(result.derived), 1)
@@ -146,11 +146,6 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
         self.assertEqual(self._consumer_of(wake_id), "GameRight")
 
     def test_a_hold_cleared_in_the_new_form_derives_whole(self):
-        # GR #2277's form as written since the cure: the
-        # form and the given-word record ride the row
-        # as separate facts, and the candidate carries
-        # both — the form in its place, the record as
-        # the authority the clearance answers to.
         self._stop(clearance="re-seat", owner_word="given")
         result = self._cycle()
         self.assertEqual(len(result.derived), 1)
@@ -161,6 +156,29 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
         self.assertEqual(refs["clearance"], "re-seat")
         self.assertEqual(refs["owner_word"], "given")
 
+    def test_the_candidate_notice_fires_inside_the_derivation(self):
+        # Derivation and notice, one transaction: a
+        # listener standing on the wake channel before
+        # the cycle receives the candidate's notice as
+        # the cycle's commit lands it — the payload the
+        # write side's key form, naming the wake row
+        # the cycle wrote.
+        import json
+
+        import psycopg
+
+        listener = psycopg.connect(self.dsn, autocommit=True)
+        self.addCleanup(listener.close)
+        listener.execute("LISTEN gameright_wake")
+        self._stop()
+        self._cycle()
+        wake_id = self._candidates()[0][0]
+        notices = list(listener.notifies(timeout=5))
+        payloads = [json.loads(n.payload) for n in notices
+                    if n.channel == "gameright_wake"]
+        self.assertIn(
+            wake_id, [p["id"] for p in payloads])
+
     def test_a_second_cycle_writes_no_second_candidate(self):
         self._stop()
         self._cycle()
@@ -170,8 +188,6 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
         self.assertEqual(len(self._candidates()), 1)
 
     def test_an_uncleared_hold_derives_nothing(self):
-        # Its standing carriers already stand: the
-        # stop's wake to main and the seat-held firing.
         self._stop(cleared=False)
         result = self._cycle()
         self.assertEqual(result.derived, [])
@@ -200,10 +216,23 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
         self.assertEqual(self._candidates(), [])
 
     def test_disposal_retires_the_candidate_on_the_release(self):
+        # The standing disposal consumer reads the
+        # estate cycle's candidate as it read the
+        # consumer's: the same outbox row, retired on
+        # the release ground when the seat is observed
+        # acting since its clearance.
+        from gameright.signal import domainconsume
+
+        import psycopg
+
         self._stop()
         self._cycle()
         wake_id = self._candidates()[0][0]
-        standing = self.disposal._act([], [])
+        listener = psycopg.connect(self.dsn)
+        self.addCleanup(listener.close)
+        disposal = domainconsume.WakeDisposalConsumer(
+            listener, self.db)
+        standing = disposal._act([], [])
         self.assertEqual(standing.disposed, [])
         self.db.execute(
             "INSERT INTO surface_observations (worker, kind,"
@@ -211,7 +240,7 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
             " ('gr-held-seat', 'started', '', now(),"
             " 'held:resume')")
         self.db.commit()
-        self.disposal._act([], [])
+        disposal._act([], [])
         row = self.db.execute(
             "SELECT disposition, disposition_reason"
             " FROM wake_entries WHERE id = %s",
@@ -220,17 +249,55 @@ class RevivalConsumerPostgresTests(unittest.TestCase):
         self.assertIn("stands released", row[1])
 
     def test_the_cycle_leaves_no_transaction_standing(self):
-        # GR #2210's form: the cycle's reads and writes
-        # close at the framework's boundary — nothing
-        # the derivation read holds a lock across the
-        # consumer's idle.
         from psycopg.pq import TransactionStatus
 
         self._stop()
         self._cycle()
         self.assertEqual(
-            self.db.info.transaction_status,
+            self.serve._write_db.info.transaction_status,
             TransactionStatus.IDLE)
+
+    def test_the_cycle_stands_under_the_serve_lifecycle(self):
+        # The ear's stand-up cycle derives the hold
+        # that stood while no serve stood; a second
+        # hold landing after the stand, its write-side
+        # notice fired in the domain payload's form,
+        # wakes the ear and derives without a cycle
+        # called by hand.
+        import json
+
+        from gameright.signal.domainwrite import domain_payload
+
+        self._stop()
+        stop_event = threading.Event()
+        self.addCleanup(stop_event.set)
+        self.serve.start_revival_cycle(stop_event)
+        deadline = time.time() + 15
+        rows = []
+        while time.time() < deadline:
+            self.db.rollback()
+            rows = self._candidates()
+            if rows:
+                break
+            time.sleep(0.1)
+        self.assertEqual(len(rows), 1)
+        second = self._stop()
+        self.db.execute(
+            "SELECT pg_notify('gameright_domain', %s)",
+            (domain_payload("flag_stops", second,
+                            "gr-held-seat"),))
+        self.db.commit()
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            self.db.rollback()
+            rows = self._candidates()
+            if len(rows) == 2:
+                break
+            time.sleep(0.1)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(
+            json.loads(json.dumps(rows[1][3]))["flag_stop_id"],
+            second)
 
 
 if __name__ == "__main__":
