@@ -2554,7 +2554,11 @@
         "tools/showcase/examples/doc-design-state-populate.txt|prove.jsonl",
         "tools/showcase/examples/doc-design-state-populate.txt|results.jsonl",
         "tools/showcase/examples/doc-design-state-populate.txt|skills-coverage.jsonl",
-        "tools/showcase/examples/doc-design-state-populate.txt|skills.jsonl"
+        "tools/showcase/examples/doc-design-state-populate.txt|skills.jsonl",
+        "packages/gameright-doc/src/gameright/doc/designdb/stateworking.py|state/course-correction-working-list.md",
+        "packages/gameright-doc/src/gameright/doc/definitions/designdb.py|state/course-correction-working-list.md",
+        "packages/gameright-doc/tests/test_designdb_stateworking.py|course-correction-working-list.md",
+        "packages/gameright-doc/tests/test_designdb_stateworking.py|landed.md"
       ],
       "ordinal": 1
     },
@@ -6745,6 +6749,17 @@
       "author": "the GameRight desk",
       "supersedes_id": null,
       "created_at": "2027-01-01T17:08:09.068474-05:00"
+    },
+    {
+      "id": 155,
+      "piece": "design/prove_rules.d/diff-drift.yaml",
+      "kind": "note",
+      "body": "GR #3070: the working list's retired paths stand named pairwise as allowed — the population machinery (stateworking, its command text) names the crossing's source files, which is the crossing route's own record, and the working suite's fixture builds its synthetic list under the files' own names inside its scratch tree. state/current-state.md's naming is not allowed: it is restated in the same act.",
+      "standing": "standing",
+      "source": "GameRight#3070",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T17:21:52.706611-05:00"
     }
   ]
 }
