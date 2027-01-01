@@ -91,7 +91,7 @@ class DomainReconciler(WakeReread, ReconcileChecks, ConditionFiring):
 
     def _note(self, table, row_id, key):
         self.db.execute(
-            "SELECT pg_notify(%s, %s)",
+            "SELECT record_notice(%s, %s)",
             (DOMAIN, domain_payload(table, row_id, key)))
 
     def _record(self, result, correction):

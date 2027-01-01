@@ -56,7 +56,7 @@ class DomainWriter(GitHubIssuesWrites, GitHubPullWrites, WakeWrites, WorkerWrite
             result = body()
             for channel, payload in self._notices:
                 self.db.execute(
-                    "SELECT pg_notify(%s, %s)", (channel, payload))
+                    "SELECT record_notice(%s, %s)", (channel, payload))
             self.db.commit()
         except Exception:
             try:

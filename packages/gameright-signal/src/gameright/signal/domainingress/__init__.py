@@ -82,8 +82,9 @@ the viewing state as it is given.
 #1765): one signal, one transaction, the row inserted
 into ``sanitized_texts`` — the separate table the Author
 directed, carrying the ref of the ledger entry the text
-was generated upon in ``source_ref`` — and ``pg_notify``
-fired inside the transaction on the domain channel with
+was generated upon in ``source_ref`` — and the notice
+fired inside the transaction, through the recording
+function (GR #3027), on the domain channel with
 a key payload, delivered at commit. A redelivery of the
 same ledger entry writes nothing and fires nothing: the
 standing row is the record, and reprocessing is not a

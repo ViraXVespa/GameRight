@@ -65,7 +65,7 @@ class AuthorIngress:
                 (source_ref, processed.body, list(processed.flags)),
             ).fetchone()[0]
             self.db.execute(
-                "SELECT pg_notify(%s, %s)",
+                "SELECT record_notice(%s, %s)",
                 (DOMAIN_CHANNEL,
                  domain_payload("sanitized_texts", row_id, source_ref)))
             self.db.commit()

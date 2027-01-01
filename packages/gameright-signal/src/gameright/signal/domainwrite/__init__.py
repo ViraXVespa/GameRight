@@ -18,8 +18,12 @@ no-ops instead of double-recording, by the schema's own
 constraints.
 
 **NOTIFY at commit.** A write that changes a row fires
-``pg_notify`` inside its transaction — delivered at
-commit, never before — on the design's channels: one
+its notice inside its transaction — delivered at
+commit, never before — through the schema's one
+recording function (``record_notice``, GR #3027),
+which lands the notice in the notices record in the
+same transaction, so the record holds exactly the
+delivered notices. The firing stands on the design's channels: one
 channel for state changes (:data:`DOMAIN_CHANNEL`), the
 claims movement carried on the claims channel
 (``CLAIMS_CHANNEL``) — the design's two channels. The payload is a key, never the record:

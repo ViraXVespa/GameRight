@@ -68,10 +68,21 @@ NOTIFIED_TABLES: tuple[str, ...] = (
 STALE_AGE_SECONDS = 7200.0
 
 
+#: The presentation firing routes through the
+#: layer's recording function (GR #3027), so the
+#: page's own wake stands in the notices record
+#: like every other firing. The notices table
+#: itself stands outside NOTIFIED_TABLES by
+#: construction: its write is the recording
+#: function's own, and a trigger on it would fire
+#: the recording function on its own insert,
+#: without bound. The page's refresh rides the
+#: composed tables' changes, as it always has —
+#: every firing's underlying write touches one.
 _NOTIFY_FUNCTION = """CREATE OR REPLACE FUNCTION domainread_notify()
 RETURNS trigger AS $$
 BEGIN
-    PERFORM pg_notify('gameright_presentation', TG_TABLE_NAME);
+    PERFORM record_notice('gameright_presentation', TG_TABLE_NAME);
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql"""
@@ -84,3 +95,36 @@ def _notify_trigger(table: str) -> str:
         f"AFTER INSERT OR UPDATE OR DELETE ON {table} "
         f"FOR EACH STATEMENT EXECUTE FUNCTION domainread_notify()"
     )
+
+
+#: The notices record's retention (GR #3027): seven
+#: days, stated on the card — the record is a
+#: diagnostic stream, not a record of acts. The
+#: prune is the layer's function; its carrier is
+#: the deployment's standing retention course (the
+#: catchup cycle), which calls it on its rounds.
+#: Both jurisdictions prune by the same bound, the
+#: design record where it stands.
+NOTICES_RETENTION = "7 days"
+
+
+def prune_notices(db) -> dict:
+    """Delete notice rows past the retention bound,
+    in both jurisdictions' records. Returns the
+    counts by record. The caller owns the
+    transaction."""
+    counts = {}
+    cursor = db.execute(
+        "DELETE FROM notices WHERE fired_at"
+        f" < clock_timestamp() - interval '{NOTICES_RETENTION}'")
+    counts["domain"] = cursor.rowcount
+    stands = db.execute(
+        "SELECT to_regclass('design.notices')"
+        " IS NOT NULL").fetchone()[0]
+    if stands:
+        cursor = db.execute(
+            "DELETE FROM design.notices WHERE fired_at"
+            f" < clock_timestamp()"
+            f" - interval '{NOTICES_RETENTION}'")
+        counts["design"] = cursor.rowcount
+    return counts

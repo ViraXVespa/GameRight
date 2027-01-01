@@ -15,9 +15,10 @@ from test_domainwrite_next_resourcebinding import DomainWritePostgres_part8
 from test_domainwrite_next_doors import DomainWritePostgres_part9
 from test_domainwrite_next_openedat import DomainWritePostgres_part10
 from test_domainwrite_next_assignment import DomainWritePostgres_part11
+from test_domainwrite_next_notices import DomainWritePostgres_part12
 
 
-class DomainWritePostgresTests(unittest.TestCase, DomainWritePostgres_part2, DomainWritePostgres_part3, DomainWritePostgres_part4, DomainWritePostgres_part5, DomainWritePostgres_part6, DomainWritePostgres_part7, DomainWritePostgres_part8, DomainWritePostgres_part9, DomainWritePostgres_part10, DomainWritePostgres_part11):
+class DomainWritePostgresTests(unittest.TestCase, DomainWritePostgres_part2, DomainWritePostgres_part3, DomainWritePostgres_part4, DomainWritePostgres_part5, DomainWritePostgres_part6, DomainWritePostgres_part7, DomainWritePostgres_part8, DomainWritePostgres_part9, DomainWritePostgres_part10, DomainWritePostgres_part11, DomainWritePostgres_part12):
     """The write side over a real Postgres server, in the
     domain schema tests' standing form: the class stands
     only where ``GAMERIGHT_TEST_POSTGRES_DSN`` names a
