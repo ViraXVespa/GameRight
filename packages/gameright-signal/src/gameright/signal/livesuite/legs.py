@@ -64,6 +64,23 @@ def _emit(ctx, kind: str, worker: str, line: str, **kw):
     return run_emit(args)
 
 
+def _emit_retry(ctx, kind: str, worker: str, line: str, **kw):
+    """An emission with one re-fire on a refusal. The
+    publish route's refusal states that nothing was
+    written and names the re-fire as its own cure; one
+    re-fire separates a dropped connection (the run of
+    20270101-203755 lost two emissions to it) from a
+    standing refusal, which fails the leg on the second
+    refusal's evidence."""
+    found = _emit(ctx, kind, worker, line, **kw)
+    if found.status != "PASS":
+        import time as _time
+
+        _time.sleep(2.0)
+        found = _emit(ctx, kind, worker, line, **kw)
+    return found
+
+
 def _gh(ctx, *argv: str, check: bool = True) -> str:
     """The surface's GitHub egress: gh, as the surface's
     own act, in the checkout the run stands in."""
@@ -116,11 +133,17 @@ def leg_domain(ctx) -> Leg:
     started and finished emissions, written by the
     serve's DomainWriter."""
     leg = Leg("domain", "gameright_domain")
-    worker = "suite3028-domain"
+    # The specimen carries the run's own id: a fixed name
+    # lets a prior run's leftover standing satisfy this
+    # run's reads (the run of 20270101-203755's
+    # presentation leg read a crashed run's specimen).
+    worker = f"suite3028-domain-{ctx.run_id}"
+    ctx.domain_worker = worker
+    ctx.specimens.append(worker)
     head = reads.notice_head(ctx.db, "public")
-    found = _emit(ctx, "started", worker,
-                  "Live suite specimen: the domain channel's worker",
-                  assignment="G")
+    found = _emit_retry(ctx, "started", worker,
+                        "Live suite specimen: the domain channel's"
+                        " worker", assignment="G")
     if found.status != "PASS":
         return _fail(leg, f"the started emission refused: {found.lines}")
     row = reads.wait_for(
@@ -134,9 +157,9 @@ def leg_domain(ctx) -> Leg:
     if not notice:
         return _fail(leg, "no domain notice names the specimen's start")
     leg.say(f"domain notice {notice[0]} names the specimen's start")
-    found = _emit(ctx, "finished", worker,
-                  "Live suite specimen: the domain channel verified",
-                  proof="GameRight#3028")
+    found = _emit_retry(ctx, "finished", worker,
+                        "Live suite specimen: the domain channel"
+                        " verified", proof="GameRight#3028")
     if found.status != "PASS":
         return _fail(leg, f"the finished emission refused: {found.lines}")
     def _finished():
@@ -191,7 +214,8 @@ def leg_claims(ctx) -> Leg:
         "--body", "/claim")
     notice = reads.wait_notice(
         ctx.db, "public", "gameright_claims", head,
-        match=f'"number": {number}', bound=ctx.bound)
+        fields={"number": number, "action": "taken"},
+        bound=ctx.bound)
     if not notice:
         return _fail(leg, "no claims notice names the specimen's take"
                           " — the /claim derivation did not land")
@@ -207,8 +231,9 @@ def leg_claims(ctx) -> Leg:
         "--body", "/release")
     notice = reads.wait_notice(
         ctx.db, "public", "gameright_claims", int(notice[0]),
-        match=f'"number": {number}', bound=ctx.bound)
-    if not notice or '"released"' not in str(notice[2]):
+        fields={"number": number, "action": "released"},
+        bound=ctx.bound)
+    if not notice:
         return _fail(leg, "no claims notice names the release")
     leg.say(f"claims notice {notice[0]}: {notice[2]}")
     cleared = reads.wait_for(
@@ -318,7 +343,11 @@ def leg_presentation(ctx) -> Leg:
                           " table in the run's window")
     leg.say(f"presentation notice {notice[0]} names the workers table")
     state = reads.fetch_state(ctx.serve_url)
-    if not reads.state_carries(state, "suite3028-domain"):
+    if not ctx.domain_worker:
+        return _fail(leg, "the domain leg stood no specimen for"
+                          " this run — the page's read has nothing"
+                          " of this run's to carry")
+    if not reads.state_carries(state, ctx.domain_worker):
         return _fail(leg, "/state does not carry the domain specimen")
     leg.say("/state carries the domain specimen — the page's prepared"
             " state refreshed on the notice")
@@ -354,7 +383,7 @@ def leg_design(ctx) -> Leg:
         " suite's record on its own home.")
     leg.say(out.splitlines()[0] if out else "the note dispatched")
     notice = reads.wait_notice(ctx.db, "design", "gameright_design",
-                               head, match=f'"piece": {piece_id}',
+                               head, fields={"piece": piece_id},
                                bound=120)
     if not notice:
         return _fail(leg, "no design notice names the suite's piece")
@@ -392,7 +421,7 @@ def leg_protocol(ctx) -> Leg:
         " as the suite's record of the exercise.")
     leg.say(out.splitlines()[0] if out else "the note dispatched")
     notice = reads.wait_notice(ctx.db, "design", "gameright_protocol",
-                               head, match=f'"piece": {piece_id}',
+                               head, fields={"piece": piece_id},
                                bound=ctx.fold_bound)
     if not notice:
         return _fail(leg, "the fold landed no protocol notice inside"
@@ -433,7 +462,20 @@ def leg_wiring(ctx) -> Leg:
         fh.write(f"\n- Run {ctx.run_id}: the wiring leg's record —"
                  " this PR is the run's specimen, its settling the"
                  " leg's outcome.\n")
-    _git(ctx, "add", log_rel, worktree=wt)
+    # The specimen PR carries its own changelog entry, as
+    # every PR must: without one its classify check can
+    # never settle green and its armed auto-merge can
+    # never complete (the run of 20270101-203755's
+    # specimen, PR #3117, settled red on exactly this).
+    entry_rel = ("changelog/unreleased/next-live-suite-run-"
+                 f"{ctx.run_id}.md")
+    (wt / entry_rel).write_text(
+        "bump: patch\nship: no\nkind: changed\n\n"
+        f"The live suite's run {ctx.run_id} (GR #3028) appends"
+        " its record to the suite's run log — the wiring leg's"
+        " specimen PR, carrying no product change.\n",
+        encoding="utf-8")
+    _git(ctx, "add", log_rel, entry_rel, worktree=wt)
     _git(ctx, "commit", "-m",
          f"Live suite run {ctx.run_id}: the wiring leg's record"
          " (GR #3028)", worktree=wt)
@@ -537,9 +579,9 @@ def leg_queue(ctx) -> Leg:
     _cli(ctx, "signal", "worktrees", "exit", "--repo", ctx.repo,
          "--course", course, "--deployment", ctx.deployment)
     leg.say("the worker entered and exited at the phase boundary")
-    found = _emit(ctx, "finished", worker_a,
-                  "Live suite specimen: the first phase closes at"
-                  " the boundary", proof="GameRight#3028")
+    found = _emit_retry(ctx, "finished", worker_a,
+                        "Live suite specimen: the first phase closes"
+                        " at the boundary", proof="GameRight#3028")
     if found.status != "PASS":
         return _fail(leg, f"the boundary finish refused: {found.lines}")
     _cli(ctx, "signal", "worktrees", "cycle", "--repo", ctx.repo,
@@ -610,8 +652,11 @@ def leg_cleanup(ctx) -> Leg:
             "--repo", ctx.repo, check=False)
         leg.say(f"specimen issue #{ctx.issue_number} closed")
     if ctx.queue_tree:
+        # The pool keys its repos by their short name; the
+        # run's repo stands in its full owner/name form.
         out = _cli(ctx, "signal", "worktrees", "release",
-                   "--repo", ctx.repo, "--path", ctx.queue_tree,
+                   "--repo", ctx.repo.rsplit("/", 1)[-1],
+                   "--path", ctx.queue_tree,
                    "--deployment", ctx.deployment)
         leg.say("the specimen tree released")
     if ctx.wiring_worktree:

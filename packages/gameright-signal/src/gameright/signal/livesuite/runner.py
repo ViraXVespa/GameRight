@@ -81,6 +81,7 @@ class Run:
         }
         self.conditions_before = reads.conditions_digest(db)
         self.issue_number: int | None = None
+        self.domain_worker = ""
         self.claim_holder = ""
         self.specimens: list[str] = []
         self.queue_tree = ""

@@ -43,11 +43,30 @@ def notice_head(db, schema: str) -> int:
     return int(row[0])
 
 
+def payload_fields(payload) -> dict:
+    """A notice payload as its field mapping. Payloads
+    stand in the record in more than one rendering (a
+    jsonb value reads back as a mapping; a composed text
+    payload parses as JSON); a leg matches on the fields,
+    never on a rendering's spacing — the run of
+    20270101-203755 waited out three legs' bounds against
+    needles whose spacing the record never carried."""
+    if isinstance(payload, dict):
+        return payload
+    try:
+        parsed = json.loads(str(payload))
+    except (TypeError, ValueError):
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
+
+
 def wait_notice(db, schema: str, channel: str, after_id: int,
-                match=None, bound: float = 300.0, pace: float = 2.0):
+                match=None, fields: dict | None = None,
+                bound: float = 300.0, pace: float = 2.0):
     """Poll one schema's notices record for a firing on a
     channel past `after_id` whose payload the matcher
-    accepts (a payload substring, or None for any firing).
+    accepts (a payload substring, a field mapping the
+    parsed payload must carry, or None for any firing).
     Returns the row (id, channel, payload, fired_at) or
     None at the bound."""
     deadline = time.monotonic() + bound
@@ -58,7 +77,11 @@ def wait_notice(db, schema: str, channel: str, after_id: int,
             (after_id, channel),
         ).fetchall()
         for row in rows:
-            if match is None or match in str(row[2]):
+            if fields is not None:
+                carried = payload_fields(row[2])
+                if all(carried.get(k) == v for k, v in fields.items()):
+                    return row
+            elif match is None or match in str(row[2]):
                 return row
         if time.monotonic() >= deadline:
             return None
