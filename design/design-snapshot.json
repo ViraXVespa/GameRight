@@ -5423,7 +5423,7 @@
           "AGENTS.md": 4096,
           "CONVENTIONS.md": 8192,
           "docs/README.md": 8192,
-          "design/code-map-rows.md": 32768,
+          "design/code-map-rows.md": 36864,
           "protocol/worker.md": 9216,
           "protocol/slice-cycle.md": 8192,
           "protocol/handoff.md": 8192,
@@ -7090,6 +7090,17 @@
       "author": "GameRight desk",
       "supersedes_id": null,
       "created_at": "2027-01-02T07:53:45.292025-05:00"
+    },
+    {
+      "id": 186,
+      "piece": "design/routes.yaml",
+      "kind": "settlement",
+      "body": "The boot budget for design/code-map-rows.md stands raised from 32768 to 36864 bytes (GameRight#3227). The weighing on that card: the boot budgets are caps against accumulation, stated in whole-KiB round figures — no measured boot cost stands behind 32768, and the committed file already stood seven bytes under it, so the cap tracked the file's size, not a cost. The restated head (statement 185, through GR #3224's verdicted leg) carries the file to 33891 by design; the cap is restated at the next whole-KiB figure above the standing file, leaving headroom in the grain the table itself uses. The Author-vetted prose stands untouched.",
+      "standing": "standing",
+      "source": "GameRight#3227",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T08:09:17.634637-05:00"
     }
   ]
 }
