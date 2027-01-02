@@ -6782,6 +6782,138 @@
       "author": "GameRight desk",
       "supersedes_id": null,
       "created_at": "2027-01-01T18:47:19.723510-05:00"
+    },
+    {
+      "id": 158,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-001216 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T19:12:22.793393-05:00"
+    },
+    {
+      "id": 159,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The State notice's consumer stands landed (GR #3145, Course 5's first build; the SQL Design desk's verdict on the card: form (b) — the seating in the consumer's own configuration, no subscription record): the area wake. A WakeReread consumer stands on gameright_state (GR #3072's channel), seated on one area stated at its construction — a seating is the deployment's seating act, whose record already stands in the layer, so no subscription record stands in State for it, and state.notices remains the travel's record; the deployment carries which consumers stand, by launch. The payload is a key, never the record, and the consumer computes nothing on it beyond the seating's own name: a burst naming the seated area composes one packet — the area's account read whole (the stateareas read face) and the area composed at the asking (the stateview read face), both handed in at construction, the burst's firings counted on the packet — the re-read at the asking is the currency check, and per-firing packets would carry stale duplicates of the one standing account. A firing naming another area, or no area, is heard, passed over, and named on the cycle's result; the seated area's account stands unchanged by it and no read is spent on it. The read faces are handed in because gameright-signal imports nothing of gameright-doc: the deployment's runner composes the two, in the Document worker's precedent form — the runner ensures the kept tunnel before the consumer is built, states its area at launch and refuses by name where none stands, and logs the cycle's packet whole. No standing seating stands yet: a seating enrolls its runner when it is launched, and the specimen seating the landing proves stands down with the act, its accounts named on the landing record as residue. If a second consumer ever needs the scoping as data, that need is a new gate item, as the verdict states.",
+      "standing": "standing",
+      "source": "GameRight#3145",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T19:16:50.663416-05:00"
+    },
+    {
+      "id": 160,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The working state's wake stands landed (GR #3147, Course 5's third build; the SQL Design desk's verdict on the card: Beautiful in the ruled form): the course wake. Statement 112's travel stands in species, each keyed by its own subject, and the working state's faces carried no key the state notice could carry — the course-keyed firing stands on its own channel, gameright_course, through the State schema's one recording function into state.notices, the course rows standing in the record with their channel named, not in a second table. The firing stands in the write faces themselves (stateworking: write_course, write_item, close_course), not on the tables: the face knows the old and new standings, so the firing set is mechanical at the face — a course row created; an item created; an item's standing changed; the closure — while a restatement changing neither the set nor any standing (an item's account edited, its standing unmoved) fires nothing; the State notice's trigger stands on its table because the editable areas' face is a bare upsert whose every act is the notice's subject, and no standing-set distinction exists there to draw. The ordinary payload is the course key alone; the closure's firing stands in the closure act's own transaction before the retirement, its payload carrying the course key and the successor key both — the family's one bounded exception, both fields keys: the closure is the one firing whose subject retires in its own act, and without the successor key the wake's target is unrecoverable from the firing. The consumer is a WakeReread form seated on one course in its own configuration (no subscription record stands for the seating): a burst naming the seated course composes one packet — the course's list composed at the asking through the read face handed in at construction, the burst's firings counted — and at a closure the packet's subject is the successor, the carried items written under it in the closure act (statement 153's invariant) standing in the read as rows. The deployment's crank stands in the area wake's form, its seating stated at launch, its tunnel ensured before the consumer is built. The specimens stand on the course's record: the firings read back in state.notices over a specimen course, the closure's inheritance read whole, the negatives in the same act — a text-only restatement firing nothing, and nothing on gameright_state or gameright_design from a working-state write. One delivery property stands named: identical payloads in one transaction deliver once, while the record carries every firing — the re-read at the asking is the currency check.",
+      "standing": "standing",
+      "source": "GameRight#3147",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T19:54:45.069662-05:00"
+    },
+    {
+      "id": 161,
+      "piece": "design/signal-live-suite.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-010420 exercised the design channel through this piece: the run's statement, standing as the suite's record on its own home.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:05:12.482247-05:00"
+    },
+    {
+      "id": 162,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Diagnostic read for GR #3161: the live suite's whole run 20270102-010420 saw this route refuse from its protocol leg while the same route carried its design leg; this act reads the refusal's whole text at the face.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:09:46.269280-05:00"
+    },
+    {
+      "id": 163,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-013938 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:39:43.189030-05:00"
+    },
+    {
+      "id": 164,
+      "piece": "design/signal-live-suite.md",
+      "kind": "note",
+      "body": "GR #3161 read, round 0: the concurrent-apply repro's suite-piece note, fired beside the protocol piece's.",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 read)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:46:36.308442-05:00"
+    },
+    {
+      "id": 165,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "GR #3161 read, round 2: the concurrent-apply repro's protocol-piece note — three design-route acts fired in one act to read whether concurrent schema applies kill one another (the whole run 20270102-010420's protocol leg died in this posture).",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 read)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:47:56.895079-05:00"
+    },
+    {
+      "id": 166,
+      "piece": "design/doc-system.md",
+      "kind": "note",
+      "body": "GR #3161 read, round 4: the concurrent-apply repro's doc-system note, fired beside the protocol piece's.",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 read)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:49:31.681722-05:00"
+    },
+    {
+      "id": 167,
+      "piece": "design/doc-system.md",
+      "kind": "note",
+      "body": "GR #3161 read, round 5: the concurrent-apply repro's doc-system note, fired beside the protocol piece's.",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 read)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:50:14.413785-05:00"
+    },
+    {
+      "id": 168,
+      "piece": "design/code-map-rows.d/code-map.md",
+      "kind": "note",
+      "body": "GR #3148's live specimen, the design move: this statement stands on the code-map area's own piece after the area's first account was written in the same act (the account under code-map, written 2027-01-01 by the course), so the area derivation states a divergence — the design record moved after the account's last write — and the course's new standing-conditions branch (state-divergence-standing) is proved against it live: the divergence stands in state.area_divergences from this act, and the pictured condition and the condition route's charge follow once it stands past the branch's bound. The statement is the specimen's planting, stated as itself; it settles nothing about the code-map's design.",
+      "standing": "standing",
+      "source": "GameRight#3148",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:00:05.162288-05:00"
+    },
+    {
+      "id": 169,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "GR #3161's cure stands in two parts. The design-note dispatch re-runs its act entire — the schema apply and the dispatch together, in a fresh transaction — where the server aborts the transaction whole (the deadlock and serialization classes, named by SQLSTATE), bounded at three attempts; a failure of any other class, and a stated refusal, are never re-run, and a connection lost mid-commit is never re-fired. The live suite's refusal evidence carries the refused act's tail, where the refusal's name stands, never a head truncation. The apply's own lock discipline — whether the design schema's apply-on-every-act gains a stated serialization of its own — stands as a gate item the GameRight desk routes on this course's record; this course does not build it.",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 course)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:01:59.688926-05:00"
     }
   ]
 }

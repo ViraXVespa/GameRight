@@ -85,16 +85,39 @@ class PoolConfig:
 
     repos: dict[str, RepoPool] = field(default_factory=dict)
 
+    def resolve(self, name: str) -> str:
+        """The configured key a stated repo resolves
+        to — the one resolution every pool lookup
+        reads (GR #3167): the name as stated where it
+        stands configured, else its short name where
+        that stands, else the configured key whose
+        short name matches. A repo is stated in any
+        of its forms — its configured key, the
+        domain's full name, its short name — and the
+        lookup answers to all of them; the dispatch
+        side reads this same resolution, no second
+        copy standing. A name no configured repo
+        answers to refuses, naming what was asked
+        and what stands configured."""
+        if name in self.repos:
+            return name
+        short = name.rpartition("/")[2]
+        if short in self.repos:
+            return short
+        for key in self.repos:
+            if key.rpartition("/")[2] == short:
+                return key
+        raise PoolRefusal(
+            f"no pool is configured for {name!r}: the "
+            f"configured repos are "
+            f"{', '.join(sorted(self.repos)) or 'none'} — "
+            f"a repo answers to its configured key, its "
+            f"full name, or its short name, and no "
+            f"configured repo answers to {name!r}: "
+            f"configure the pool for it first")
+
     def repo(self, name: str) -> RepoPool:
-        pool = self.repos.get(name)
-        if pool is None:
-            raise PoolRefusal(
-                f"no pool is configured for {name!r}: the "
-                f"configured repos are "
-                f"{', '.join(sorted(self.repos)) or 'none'} — "
-                f"name one of them, or configure the pool "
-                f"for {name} first")
-        return pool
+        return self.repos[self.resolve(name)]
 
 
 def default_config(workspace: str | Path) -> PoolConfig:

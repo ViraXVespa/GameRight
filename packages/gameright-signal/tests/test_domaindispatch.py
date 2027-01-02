@@ -356,5 +356,49 @@ class DispatchEmissionTests(WorktreeQueueWorld):
         self.assertFalse(emissions.exists())
 
 
+class DispatchRepoResolutionTests(unittest.TestCase):
+    """The dispatch's repo resolution is the pool
+    config's one resolution, read in the dispatch's
+    refusal form (GR #3167): no second copy of the
+    rule stands here."""
+
+    def _config(self, *keys):
+        from gameright.signal.worktreepool import (
+            PoolConfig, RepoPool,
+        )
+
+        return PoolConfig(repos={
+            key: RepoPool(repo=key, clone="/clone",
+                          pool_root=f"/trees/{key}")
+            for key in keys})
+
+    def test_a_full_name_resolves_to_the_short_keyed_pool(self):
+        config = self._config("GameRight")
+        self.assertEqual(
+            domaindispatch._resolve_repo(
+                config, "ViraXVespa/GameRight"),
+            "GameRight")
+
+    def test_a_full_named_key_resolves_as_itself(self):
+        # The deployment runner's form: pools keyed by
+        # the repos' full names, the cycle's standing
+        # unharmed by the shared resolution.
+        config = self._config("ViraXVespa/GameRight")
+        self.assertEqual(
+            domaindispatch._resolve_repo(
+                config, "ViraXVespa/GameRight"),
+            "ViraXVespa/GameRight")
+
+    def test_an_unknown_repo_refuses_in_the_dispatchs_form(self):
+        config = self._config("GameRight")
+        with self.assertRaises(
+                domaindispatch.DispatchRefusal) as raised:
+            domaindispatch._resolve_repo(
+                config, "ViraXVespa/NoSuchRepo")
+        self.assertIn("'ViraXVespa/NoSuchRepo'",
+                      str(raised.exception))
+        self.assertIn("GameRight", str(raised.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

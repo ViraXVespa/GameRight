@@ -168,3 +168,62 @@ class SlotFormTests(unittest.TestCase):
         self.assertIn("--workspace", str(raised.exception))
 
 
+class PoolResolutionTests(unittest.TestCase):
+    """The pool lookup's one resolution (GR #3167):
+    a repo answers to its configured key, its full
+    name, or its short name — the resolution the
+    dispatch side reads too, standing in one place
+    on the config that owns the pools."""
+
+    def _config(self, *keys):
+        return worktreepool.PoolConfig(repos={
+            key: worktreepool.RepoPool(
+                repo=key, clone="/clone",
+                pool_root=f"/trees/{key}")
+            for key in keys})
+
+    def test_a_full_name_resolves_to_the_short_keyed_pool(self):
+        config = self._config("GameRight")
+        self.assertEqual(
+            config.resolve("ViraXVespa/GameRight"), "GameRight")
+        self.assertIs(
+            config.repo("ViraXVespa/GameRight"),
+            config.repos["GameRight"])
+
+    def test_a_short_name_resolves_to_itself(self):
+        config = self._config("GameRight")
+        self.assertEqual(config.resolve("GameRight"), "GameRight")
+        self.assertIs(
+            config.repo("GameRight"), config.repos["GameRight"])
+
+    def test_an_exact_key_resolves_as_itself(self):
+        config = self._config("ViraXVespa/GameRight")
+        self.assertEqual(
+            config.resolve("ViraXVespa/GameRight"),
+            "ViraXVespa/GameRight")
+        self.assertIs(
+            config.repo("ViraXVespa/GameRight"),
+            config.repos["ViraXVespa/GameRight"])
+
+    def test_a_short_name_resolves_to_a_full_named_key(self):
+        config = self._config("ViraXVespa/GameRight")
+        self.assertEqual(
+            config.resolve("GameRight"), "ViraXVespa/GameRight")
+        self.assertIs(
+            config.repo("GameRight"),
+            config.repos["ViraXVespa/GameRight"])
+
+    def test_an_unknown_repo_refuses_by_name_with_the_configured_set(self):
+        config = self._config("GameRight", "DepthDriver")
+        with self.assertRaises(
+                worktreepool.PoolRefusal) as raised:
+            config.repo("ViraXVespa/NoSuchRepo")
+        text = str(raised.exception)
+        self.assertIn("'ViraXVespa/NoSuchRepo'", text)
+        self.assertIn("GameRight", text)
+        self.assertIn("DepthDriver", text)
+        self.assertIn(
+            "its configured key, its full name, or its "
+            "short name", text)
+
+

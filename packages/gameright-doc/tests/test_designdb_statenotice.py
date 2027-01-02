@@ -16,12 +16,14 @@ in the firing's transaction, and nothing fires on
 gameright_design — the species travel apart, a state
 write never waking the design subscription. The trigger
 stands on the table, not on any route: a direct table
-write fires as the face's write does. The working
-state's writes fire nothing — its faces carry no area
-key, and the course-keyed firing is GR #3073's candidate,
-not this step's build. A rolled-back write lands
-nowhere, and a re-apply leaves exactly one firing per
-write standing.
+write fires as the face's write does. A working-state
+write fires nothing on this channel or the design
+channel — its faces carry no area key; its own
+course-keyed firing stands as GR #3147's build, on
+gameright_course through this same record, restated in
+this module's working-state case at that landing. A
+rolled-back write lands nowhere, and a re-apply leaves
+exactly one firing per write standing.
 """
 from __future__ import annotations
 
@@ -166,9 +168,16 @@ class StateNoticeTests(unittest.TestCase):
             self._record("state"),
             [("gameright_state", {"area": SLUG})])
 
-    def test_a_working_state_write_fires_nothing(self):
+    def test_a_working_state_write_fires_nothing_here(self):
         # The working state's faces carry no area key:
-        # no firing stands on its tables in this form.
+        # no firing stands on the state or design
+        # channels for its writes. Its own course-keyed
+        # firing (GR #3147) stands in the state record
+        # on its own channel — the record read below
+        # carries exactly the write's two course
+        # firings, restated at that landing from this
+        # case's earlier form, which pinned an empty
+        # record when no course firing stood.
         with self.conn.transaction():
             self.stateworking.write_course(
                 self.conn, "specimen-course", "A specimen course")
@@ -176,7 +185,11 @@ class StateNoticeTests(unittest.TestCase):
                 self.conn, "specimen-course", "Open items",
                 "An item naming the area fixture in its prose.\n")
         self.assertEqual(self._heard(), [])
-        self.assertEqual(self._record("state"), [])
+        self.assertEqual(
+            self._record("state"),
+            [("gameright_course", {"course": "specimen-course"}),
+             ("gameright_course", {"course": "specimen-course"})])
+        self.assertEqual(self._record("design"), [])
 
     def test_a_rolled_back_write_lands_nowhere(self):
         # The row and the notice commit together or

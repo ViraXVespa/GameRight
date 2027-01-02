@@ -81,6 +81,23 @@ def _emit_retry(ctx, kind: str, worker: str, line: str, **kw):
     return found
 
 
+def _refusal_tail(text: str, limit: int = 2000) -> str:
+    """A refused act's output, carried at the length that
+    names it: the tail, never a head truncation. A
+    refusal's name stands at its end — a traceback's
+    exception line is its last line — so a head cut at a
+    few hundred characters files a repro that cannot
+    name its own failure (GR #3161: the protocol leg's
+    filed evidence ended mid-frame, the exception
+    unrecoverable from the record). The tail keeps the
+    naming end whole; the marker states the cut where
+    one stands."""
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    return "[...head elided...]\n" + text[-limit:]
+
+
 def _gh(ctx, *argv: str, check: bool = True) -> str:
     """The surface's GitHub egress: gh, as the surface's
     own act, in the checkout the run stands in."""
@@ -91,7 +108,7 @@ def _gh(ctx, *argv: str, check: bool = True) -> str:
     if check and done.returncode != 0:
         raise RuntimeError(
             f"gh {' '.join(argv[:2])} refused: "
-            f"{done.stderr.strip()[:300]}")
+            f"{_refusal_tail(done.stderr)}")
     return done.stdout.strip()
 
 
@@ -106,7 +123,7 @@ def _cli(ctx, *argv: str) -> str:
     if done.returncode != 0:
         raise RuntimeError(
             f"gameright {' '.join(argv[:3])} refused: "
-            f"{(done.stdout + done.stderr).strip()[:400]}")
+            f"{_refusal_tail(done.stdout + done.stderr)}")
     return done.stdout.strip()
 
 
@@ -476,7 +493,7 @@ def check_specimen_change(tree) -> str | None:
     )
     if done.returncode == 0:
         return None
-    return (done.stdout + done.stderr).strip()[:400]
+    return _refusal_tail(done.stdout + done.stderr)
 
 
 def leg_wiring(ctx) -> Leg:
@@ -703,10 +720,8 @@ def leg_cleanup(ctx) -> Leg:
             "--repo", ctx.repo, check=False)
         leg.say(f"specimen issue #{ctx.issue_number} closed")
     if ctx.queue_tree:
-        # The pool keys its repos by their short name; the
-        # run's repo stands in its full owner/name form.
         out = _cli(ctx, "signal", "worktrees", "release",
-                   "--repo", ctx.repo.rsplit("/", 1)[-1],
+                   "--repo", ctx.repo,
                    "--path", ctx.queue_tree,
                    "--deployment", ctx.deployment)
         leg.say("the specimen tree released")
