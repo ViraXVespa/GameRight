@@ -9,6 +9,7 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 try:
     from playwright.sync_api import sync_playwright
@@ -132,7 +133,49 @@ class SignalingFitFixture(unittest.TestCase):
                     body=json.dumps(
                         {"notes": holder.get("notes", [])}))
 
+        def replay_route(route):
+            # The replay's two reads (GR #3216): the
+            # window's index, and the frame at the
+            # stated moment — the holder states both,
+            # the frames keyed by their moments, and
+            # the keying is by the parsed instant (the
+            # page re-states the moment in its own
+            # ISO spelling, as a reader would).
+            query = parse_qs(urlparse(route.request.url).query)
+            if "at" in query:
+                from datetime import datetime
+
+                def _ms(text):
+                    parsed = datetime.fromisoformat(
+                        text.replace("Z", "+00:00"))
+                    return int(parsed.timestamp() * 1000)
+
+                asked = _ms(query["at"][0])
+                frame = None
+                for key, stated in (
+                        holder.get("replay_frames") or {}).items():
+                    if _ms(key) == asked:
+                        frame = stated
+                        break
+                if frame is None:
+                    route.fulfill(
+                        status=404,
+                        content_type="application/json",
+                        body='{"error": "no frame stands"}')
+                else:
+                    route.fulfill(
+                        status=200,
+                        content_type="application/json",
+                        body=json.dumps(frame))
+            else:
+                route.fulfill(
+                    status=200, content_type="application/json",
+                    body=json.dumps(holder.get("replay_index") or {
+                        "window": {}, "moments": [],
+                        "frame": {}, "timings": {}}))
+
         page.route("**/state", state_route)
+        page.route("**/replay**", replay_route)
         page.route("**/feed", feed_route)
         page.route("**/auth/session", session_route)
         page.route("**/auth/device/start", device_start)

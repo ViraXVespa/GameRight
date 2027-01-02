@@ -90,4 +90,11 @@ suite, issue #1942)."""
 #   stands inside the bound; the ring is drawn from
 #   the flag stops' standing fields, and the page's
 #   own tick removes it as the bound passes.
+# - replay (GR #3216): the replay bar stands under
+#   the floor — a stated window, its change moments
+#   on a track, play and stepping — and the banner
+#   stands over the scene whenever a past frame
+#   stands in it, so the house as it stood is never
+#   read as the house as it stands. The frame's own
+#   statements stand in the bar under the track.
 # """

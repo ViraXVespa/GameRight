@@ -363,3 +363,94 @@ def empty_document(now: float | None = None) -> dict:
     empty list, the extents zero — the page stands and
     states the emptiness, inventing nothing."""
     return _base(now or time.time())
+
+
+def replay_world(now: float | None = None):
+    """The replay's world (GR #3216): a window index
+    over two change moments forty and twenty minutes
+    back, and the frame at each — one desk with one
+    worker whose item turns between the moments, and
+    a blocker wake five minutes before the first
+    moment (inside salience's bound at that moment,
+    far outside it by the wall clock, so the frame's
+    emphasis proves the derivation follows the
+    rendered moment). The index's frame states no
+    period in the window and the four absences, in
+    the read layer's own terms. Returns the index
+    and the frames keyed by their moments' ISO
+    text."""
+    now = now or time.time()
+    m1 = now - 2400
+    m2 = now - 1200
+    absent = [
+        {"member": "triggers",
+         "why": "the triggers' past standings do not stand"},
+        {"member": "conditions",
+         "why": "the standing conditions are a derivation "
+                "over the record as it stands"},
+        {"member": "condition_kinds",
+         "why": "the condition kinds count the standing "
+                "conditions"},
+        {"member": "surface_activity",
+         "why": "the surface activity derives over the "
+                "registry's rows as they stand"},
+    ]
+    index = {
+        "window": {"from": _iso(now - 3600), "to": _iso(now)},
+        "moments": [_iso(m1), _iso(m2)],
+        "frame": {
+            "record_from": _iso(now - 86400),
+            "window_before_record": False,
+            "crosses_fold": False,
+            "fold_line": _iso(now - 90 * 86400),
+            "periods": [],
+            "direction": {"periods_in_window": 0,
+                          "streamed_texts_in_window": 0},
+            "absent": absent,
+            "track_bounded": False,
+            "track_cap": 1000,
+        },
+        "timings": {"twins": 1.0, "flow": 1.0, "records": 1.0},
+    }
+
+    def frame(moment, item, flow):
+        doc = _base(now)
+        doc["presentation"] = {"generation": _iso(moment)}
+        doc["served_at"] = now
+        s = doc["state"]
+        s["workers"] = [
+            _desk(1, "GameRight", moment - 60),
+            _worker(21, "gr-90-replayed", "GameRight", 1,
+                    item, moment - 30, steps="DU"),
+        ]
+        s["extents"] = {"workers": 1, "desks": 1, "stopped": 0}
+        s["enrolments"] = [
+            {"surface": "muse", "standing": "renewed",
+             "at": _iso(now - 86400), "source": "surface-store",
+             "kind": "muse", "shape": "local", "host": None},
+        ]
+        s["flow"] = flow
+        doc["series"] = {
+            "t0": (moment - 600) * 1000, "t1": moment * 1000,
+            "pts": [{"t": (moment - 600 + i * 150) * 1000,
+                     "desks": 1, "workers": 1, "users": 0}
+                    for i in range(5)]}
+        doc["replay"] = {
+            "at": _iso(moment), "period": None,
+            "direction": {"in_period": False},
+            "absent": absent, "timings": {"workers": 1.0},
+        }
+        return doc
+
+    frames = {
+        _iso(m1): frame(m1, "GameRight#90", [
+            {"stream": "wake", "kind": "blocker-card",
+             "stage": "entered", "at": _iso(m1 - 300),
+             "desk": "", "actor": "",
+             "subject": "GameRight#200 entered",
+             "gist": "GameRight#200 entered the blocker",
+             "detail": "", "id": 9},
+        ]),
+        _iso(m2): frame(m2, "GameRight#91", []),
+    }
+    return index, frames

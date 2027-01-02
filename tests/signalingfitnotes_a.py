@@ -59,6 +59,20 @@ GR #3214, in the rebuilt page's own terms)."""
 # does not; and the emphasis ages out on the page's
 # own tick with no reload and no new document.
 #
+# The replay world (GR #3216) states a window over
+# two change moments with a worker whose item turns
+# between them: loading the window stands the banner
+# and the first frame in the scene, the live-only
+# worker nowhere in it, the frame's statements in
+# plain words (no period in the window, the members
+# no frame carries); a step forward shows the turned
+# item; and the blocker wake standing five minutes
+# before the frame's moment stands emphasized with
+# "just moved" there though it stands far past the
+# bound by the wall clock — the derivation follows
+# the rendered moment. Leaving the replay hides the
+# banner and the live house stands again.
+#
 # The retired generation of this suite (the journal
 # feeds, the translation kit, the stacking law's and
 # the fold's specimens) stood retired with the page it

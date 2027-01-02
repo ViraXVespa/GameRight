@@ -4,6 +4,7 @@ import queue
 import time
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from .. import privacy, statevocabulary
 from .page_shape import withhold_marked_titles
 from .receipts import PAGE_ORIGIN
@@ -217,6 +218,149 @@ class DomainHandlerReads:
                 "Access-Control-Allow-Origin", PAGE_ORIGIN)
             self.end_headers()
             self.wfile.write(body)
+            return
+        if self.path == "/replay" or self.path.startswith("/replay?"):
+            # The replay read (GR #3216, under GR
+            # #3030's verdict and statement 118's
+            # amendment): the retro read beside the
+            # live one — the window's moment index
+            # (`from` and `to`), or the state as it
+            # stood at one past moment (`at`). Two
+            # bounded reads at the asking over the
+            # history twins and the flow record; no
+            # replay store stands behind either, and
+            # no conditional answer stands on this
+            # route: a frame is a derivation at the
+            # asking, never a prepared document a
+            # validator could version. No sample lands
+            # from a replay read — a past frame is not
+            # the standing set, and the samples record
+            # the standing set alone. The legs mirror
+            # /state's: the public leg takes the
+            # layer's marks pass at the read and
+            # refuses by name where no marks record
+            # stands; the credentialed leg takes the
+            # serve's own marks and joins the
+            # period-gated texts at the send where the
+            # frame's moment stands inside a recorded
+            # period, under the same desk-for
+            # exception as the live leg's texts — a
+            # text outside every period is excluded at
+            # every moment, and the frame states the
+            # supply's standing either way.
+            query = urllib.parse.parse_qs(
+                urllib.parse.urlparse(self.path).query)
+
+            def _stated_moment(name):
+                values = query.get(name)
+                if not values:
+                    return None
+                try:
+                    parsed = datetime.fromisoformat(
+                        values[0].replace("Z", "+00:00"))
+                except ValueError:
+                    return None
+                if parsed.tzinfo is None:
+                    return None
+                return parsed
+
+            at = _stated_moment("at") if "at" in query else None
+            start = _stated_moment("from") if "from" in query else None
+            end = _stated_moment("to") if "to" in query else None
+            named = [name for name in ("at", "from", "to")
+                     if name in query]
+            if named == ["at"] and at is not None:
+                if at > datetime.now(timezone.utc):
+                    self._send(400, {
+                        "error": "the stated moment stands ahead "
+                                 "of the record — a replay reads "
+                                 "the past the record carries, "
+                                 "never a moment it has not "
+                                 "reached",
+                    }, cors_origin=PAGE_ORIGIN)
+                    return
+                presented = self._agent()
+                try:
+                    document = (
+                        self.__class__._serve.domain
+                        .read_replay_state(at))
+                    if presented is None:
+                        standing = (
+                            self.__class__._serve.domain
+                            .layer_marks())
+                    else:
+                        standing = None
+                except Exception as exc:
+                    self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                    return
+                if presented is None:
+                    if standing is None:
+                        self._send(503, {
+                            "error": "the layer's marks record "
+                                     "does not stand — the "
+                                     "public read waits on the "
+                                     "derivation that writes it "
+                                     "(GR #2580)",
+                        }, cors_origin=PAGE_ORIGIN)
+                        return
+                    marks, _marks_read_at = standing
+                    withhold_marked_titles(document["state"], marks)
+                else:
+                    withhold_marked_titles(
+                        document["state"],
+                        self.__class__._serve.current_marks())
+                payload = {
+                    "envelope": statevocabulary.STATE_ENVELOPE,
+                    "served_at": time.time(),
+                    "state": document["state"],
+                    "presentation": document["presentation"],
+                    "replay": document["replay"],
+                    "series": document["series"],
+                }
+                if presented is not None:
+                    if document["replay"].get("period") is not None \
+                            and not (
+                                self._surface is not None
+                                and self.__class__._serve.surfaces
+                                .relation(self._surface["key"])
+                                is not None):
+                        try:
+                            payload["texts"] = (
+                                self.__class__._serve.domain
+                                .read_replay_texts(at))
+                        except Exception as exc:
+                            self._refuse_layer(
+                                exc, cors_origin=PAGE_ORIGIN)
+                            return
+                    self.__class__._serve.domain.note_access(
+                        presented, "state-read")
+                self._send(200, payload, cors_origin=PAGE_ORIGIN)
+                return
+            if sorted(named) == ["from", "to"] and start is not None \
+                    and end is not None:
+                if start >= end:
+                    self._send(400, {
+                        "error": "the stated window stands empty "
+                                 "— its start does not precede "
+                                 "its end",
+                    }, cors_origin=PAGE_ORIGIN)
+                    return
+                try:
+                    answer = (
+                        self.__class__._serve.domain
+                        .read_replay_index(start, end))
+                except Exception as exc:
+                    self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                    return
+                self._send(200, answer, cors_origin=PAGE_ORIGIN)
+                return
+            self._send(400, {
+                "error": "a replay read names either one past "
+                         "moment (`at`) or one window (`from` "
+                         "and `to`), each as an ISO moment with "
+                         "its zone — the read names nothing "
+                         "else, and sets nothing",
+            }, cors_origin=PAGE_ORIGIN)
             return
         if self.path == "/state" or self.path.startswith("/state?"):
             # Two reads (GR #2301). The signaling page's
