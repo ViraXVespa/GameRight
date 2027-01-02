@@ -2,6 +2,7 @@ from statusprsubmitkit import *  # noqa: F401,F403
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from gameright.core.statusprsubmit.scaffold import scaffold_text
 from statusprsubmitkit import (
     COMPLETED_ENTRY,
@@ -293,6 +294,89 @@ class SubmitTests(unittest.TestCase):
         self.assertEqual(fields["error"], "tree-not-clean")
         self.assertTrue(any("src.txt" in line for line in lines))
         self.assertEqual(gh.calls, [])
+
+
+class LabelledGhStub(GhStub):
+    """The gh seam with the card's labels standing:
+    the labels read answers the specimen's label set,
+    the title read its title, as the two reads' own
+    --json faces name them."""
+
+    def __init__(self, labels=()):
+        super().__init__()
+        self.labels = list(labels)
+
+    def gh_json(self, *args):
+        if args[:2] == ("issue", "view") and "labels" in args:
+            return {"labels": [
+                {"name": name} for name in self.labels]}
+        return super().gh_json(*args)
+
+
+class FieldStepTests(unittest.TestCase):
+    """The submission's field step (GR #3188): the
+    card's fields set from the priority (and severity)
+    the card itself states, the standing reported
+    beside the arms; what cannot be set named, never
+    dressed as set."""
+
+    def setUp(self):
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        self.tree, self.remote = make_tree(Path(tmp) / "specimen")
+        self.sets: list[tuple] = []
+
+    def _setter(self, repo, issue, field, value):
+        self.sets.append((repo, issue, field, value))
+        return value
+
+    def _submit(self, gh, setter=None):
+        from gameright.core.statusprsubmit import submit as sm
+
+        change_commit(self.tree)
+        entry_commit(self.tree, "next-pr-submit-3035.md")
+        with mock.patch.object(
+                sm, "_set_issue_field",
+                setter or self._setter):
+            return run_submit(self.tree, gh=gh)
+
+    def test_the_cards_stated_priority_and_severity_are_set(self):
+        gh = LabelledGhStub(
+            labels=["priority:high", "severity:major",
+                    "task:signal"])
+        status, fields, lines, _ = self._submit(gh)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(
+            self.sets,
+            [("specimen/repo", 3035, "Priority", "high"),
+             ("specimen/repo", 3035, "Severity", "major")])
+        self.assertEqual(fields["priority_field"], "high")
+        self.assertEqual(fields["severity_field"], "major")
+        named = " ".join(lines)
+        self.assertIn("Priority field: card #3035's field "
+                      "stands at high", named)
+
+    def test_a_card_stating_no_priority_names_its_empty_slot(self):
+        gh = LabelledGhStub(labels=["task:signal"])
+        status, fields, lines, _ = self._submit(gh)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(self.sets, [])
+        self.assertEqual(fields["priority_field"],
+                         "unset — the card states no priority")
+        self.assertNotIn("severity_field", fields)
+        self.assertIn("states no priority", " ".join(lines))
+
+    def test_a_refused_set_is_named_not_dressed(self):
+        def refusing(repo, issue, field, value):
+            raise RuntimeError("the platform refused the set")
+
+        gh = LabelledGhStub(labels=["priority:critical"])
+        status, fields, lines, _ = self._submit(gh, setter=refusing)
+        self.assertEqual(status, "PASS")
+        self.assertTrue(
+            fields["priority_field"].startswith("not-set — "))
+        self.assertIn("the platform refused the set",
+                      fields["priority_field"])
+        self.assertIn("Priority field: not set", " ".join(lines))
 
 
 if __name__ == "__main__":
