@@ -242,6 +242,25 @@ class AssignmentResult:
 
 
 @dataclass
+class AreaWakeResult:
+    """One area-wake cycle's record (GR #3145): the
+    area the consumer stands seated on, the packets
+    composed (at most one per cycle — the account
+    read whole and the composed area view, with the
+    burst's firings counted), the firings passed over
+    named (each the area it named, or the absence it
+    carried), and the wake's dead letters. A cycle
+    whose wake names only other areas records no
+    packet: the passed-over firings stand named and
+    the packet list stands empty."""
+
+    area: str = ""
+    packets: list = field(default_factory=list)
+    passed_over: list = field(default_factory=list)
+    dead_letters: list = field(default_factory=list)
+
+
+@dataclass
 class DocumentResult:
     """One Document worker cycle's record (GR #3032):
     the statements folded (each its statement id, its

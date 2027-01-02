@@ -6782,6 +6782,28 @@
       "author": "GameRight desk",
       "supersedes_id": null,
       "created_at": "2027-01-01T18:47:19.723510-05:00"
+    },
+    {
+      "id": 158,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-001216 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T19:12:22.793393-05:00"
+    },
+    {
+      "id": 159,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The State notice's consumer stands landed (GR #3145, Course 5's first build; the SQL Design desk's verdict on the card: form (b) — the seating in the consumer's own configuration, no subscription record): the area wake. A WakeReread consumer stands on gameright_state (GR #3072's channel), seated on one area stated at its construction — a seating is the deployment's seating act, whose record already stands in the layer, so no subscription record stands in State for it, and state.notices remains the travel's record; the deployment carries which consumers stand, by launch. The payload is a key, never the record, and the consumer computes nothing on it beyond the seating's own name: a burst naming the seated area composes one packet — the area's account read whole (the stateareas read face) and the area composed at the asking (the stateview read face), both handed in at construction, the burst's firings counted on the packet — the re-read at the asking is the currency check, and per-firing packets would carry stale duplicates of the one standing account. A firing naming another area, or no area, is heard, passed over, and named on the cycle's result; the seated area's account stands unchanged by it and no read is spent on it. The read faces are handed in because gameright-signal imports nothing of gameright-doc: the deployment's runner composes the two, in the Document worker's precedent form — the runner ensures the kept tunnel before the consumer is built, states its area at launch and refuses by name where none stands, and logs the cycle's packet whole. No standing seating stands yet: a seating enrolls its runner when it is launched, and the specimen seating the landing proves stands down with the act, its accounts named on the landing record as residue. If a second consumer ever needs the scoping as data, that need is a new gate item, as the verdict states.",
+      "standing": "standing",
+      "source": "GameRight#3145",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T19:16:50.663416-05:00"
     }
   ]
 }
