@@ -193,8 +193,25 @@ carries a design notice, and a design write never depends on the
 layer's table standing. The page's read composes the two records
 into one stream. Retention is seven days, pruned by the
 deployment's standing course, as the layer's record is.
+
+The form stamp (GR #3165, the same desk's verdict on GR #3161's
+gate item): the apply stands down when the schema's standing form
+already stands. ``schema_form`` — the schema's own meta home, one
+row — records the digest of the last completed apply's stated
+specs, written in that apply's own transaction; an act whose
+specs digest to the stamp's word skips the DDL whole on plain
+reads and takes no DDL lock, so in the steady state no design act
+convoys behind another's apply and no apply stands in a lock
+cycle with the Document worker's re-read. The transition window
+(the first act after a specs change runs the full apply) is the
+bounded retry's ground, and the apply act itself runs under a
+bounded lock wait the ``formstamp`` module states with its
+ground. The advisory-lock discipline stands refused on the
+verdict's two grounds and is not built here.
 """
 from __future__ import annotations
+
+from . import formstamp
 
 #: The schema this package owns. Every statement below is qualified
 #: with it; no statement here names another schema's table.
@@ -202,6 +219,17 @@ SCHEMA = "design"
 
 SPECS: tuple[str, ...] = (
     f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}",
+    # The form stamp's home (GR #3165): one row, keyed by
+    # the constant, carrying the digest of the last
+    # completed apply's stated form and the moment it
+    # landed. The apply reads it before anything else and
+    # writes it last, in its own transaction — see
+    # ``formstamp``.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.schema_form (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        digest TEXT NOT NULL,
+        applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
     f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.pieces (
         id BIGSERIAL PRIMARY KEY,
         path TEXT NOT NULL UNIQUE,
@@ -698,16 +726,18 @@ STEP_STANDINGS: tuple[str, ...] = ("expected", "required")
 LEVELS: tuple[str, ...] = ("harness", "project")
 
 
-def apply(conn) -> None:
-    """Stand the schema on a connection, whole or not at all.
+def apply(conn) -> bool:
+    """Stand the schema on a connection, whole or not at all —
+    or read that it already stands, and stand down.
 
     The specs are idempotent: applying over a standing schema
     changes nothing. The migrations follow the specs, carrying
     a standing table to the specs' stated shape in the same
-    idempotent form. The caller owns the transaction.
+    idempotent form. Since GR #3165 the apply first reads the
+    form stamp (``formstamp.apply_form``): where the stamp
+    names this specs set's digest, the DDL is skipped whole —
+    no DDL statement runs, no DDL lock is taken — and False
+    stands returned; where the DDL ran, True. The caller owns
+    the transaction.
     """
-    with conn.cursor() as cur:
-        for spec in SPECS:
-            cur.execute(spec)
-        for migration in MIGRATIONS:
-            cur.execute(migration)
+    return formstamp.apply_form(conn, SCHEMA, SPECS, MIGRATIONS)

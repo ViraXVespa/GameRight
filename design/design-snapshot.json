@@ -6914,6 +6914,28 @@
       "author": "GameRight desk (GR #3161 course)",
       "supersedes_id": null,
       "created_at": "2027-01-01T21:01:59.688926-05:00"
+    },
+    {
+      "id": 170,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-021926 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:19:31.559462-05:00"
+    },
+    {
+      "id": 171,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The design schema's apply stands down when the schema's standing form already stands (GR #3165, landed): the apply digests its stated SPECS and migrations and reads the form stamp — design.schema_form, one row recording the last completed apply's digest, written in that apply's own transaction — and a matching act skips the DDL whole on plain reads, taking no DDL lock; a mismatch, or no stamp standing, runs the full apply and restamps in the same transaction. The State schema carries its own stamp (state.schema_form) through the same shared apply path, each schema's stamp in its own meta home. The bounded retry GR #3164 landed for design_note and design_render extends in the same landing to every design-database handler — the fact, the fold, the cross, the populate family, the State faces — whose residual exposure is the transition window alone. The apply act runs under a bounded lock wait (thirty seconds, stated in the formstamp module with its ground), released before the apply returns, and that posture's abort class (55P03) joins the retry's scope. The advisory-lock discipline stands refused, on the SQL Design desk's verdict over GR #3161's gate item: it does not cure the proved act-against-worker cycle — the worker's re-read takes no advisory lock — and it keeps the convoy's full cost while importing GR #3092's open release defect one schema over; GR #3092 stands as its own card, and if the stand-down proves in this family its form is the shape that course weighs.",
+      "standing": "standing",
+      "source": "GameRight#3165",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:48:56.749768-05:00"
     }
   ]
 }
