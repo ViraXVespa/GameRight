@@ -51,10 +51,12 @@ from .notices import (
     NoticeListener,  # noqa: F401
     WakeReread,  # noqa: F401
 )
+from .areawake import AreaWakeConsumer  # noqa: F401
 from .document import DocumentConsumer  # noqa: F401
 from .reconcile import DomainReconciler  # noqa: F401
 from .refill import RefillConsumer  # noqa: F401
 from .results import (
+    AreaWakeResult,  # noqa: F401
     AssignmentResult,  # noqa: F401
     ComposeResult,  # noqa: F401
     ConditionRouteResult,  # noqa: F401
