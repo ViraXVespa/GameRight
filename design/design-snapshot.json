@@ -6914,6 +6914,50 @@
       "author": "GameRight desk (GR #3161 course)",
       "supersedes_id": null,
       "created_at": "2027-01-01T21:01:59.688926-05:00"
+    },
+    {
+      "id": 170,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-021926 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:19:31.559462-05:00"
+    },
+    {
+      "id": 171,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The design schema's apply stands down when the schema's standing form already stands (GR #3165, landed): the apply digests its stated SPECS and migrations and reads the form stamp — design.schema_form, one row recording the last completed apply's digest, written in that apply's own transaction — and a matching act skips the DDL whole on plain reads, taking no DDL lock; a mismatch, or no stamp standing, runs the full apply and restamps in the same transaction. The State schema carries its own stamp (state.schema_form) through the same shared apply path, each schema's stamp in its own meta home. The bounded retry GR #3164 landed for design_note and design_render extends in the same landing to every design-database handler — the fact, the fold, the cross, the populate family, the State faces — whose residual exposure is the transition window alone. The apply act runs under a bounded lock wait (thirty seconds, stated in the formstamp module with its ground), released before the apply returns, and that posture's abort class (55P03) joins the retry's scope. The advisory-lock discipline stands refused, on the SQL Design desk's verdict over GR #3161's gate item: it does not cure the proved act-against-worker cycle — the worker's re-read takes no advisory lock — and it keeps the convoy's full cost while importing GR #3092's open release defect one schema over; GR #3092 stands as its own card, and if the stand-down proves in this family its form is the shape that course weighs.",
+      "standing": "standing",
+      "source": "GameRight#3165",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:48:56.749768-05:00"
+    },
+    {
+      "id": 172,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The State-derived standing wake stands landed (GR #3148, Course 5's fourth build under GR #3073; the SQL Design desk's verdict Beautiful in the ruled form — the bound as the branch's declared constant, the cross-schema read standing, the boundary governing populations not reads). A pictured branch of standing_conditions in the read layer's conditions family, kind state-divergence-standing, reads the composed view's divergence derivations (state.area_divergences, state.step_divergences — GR #3071's family) as its field at the asking and stores no second copy of the divergence set. The area arm stands one instance per (area, divergence kind), dated from the moment the second side of the disagreement landed — the later of the design side's latest stamp and the account's. The step arm stands one instance per worker, and only for the required-step-unrecorded kind — the one kind the derivation itself states as a defect (statement 121) — dated from the worker record's standing period opening. The bound is one hour, declared as the branch's own constant, in the family's standing hour's company. The condition route carries the kind in its routed set under its standing dedupe: an area instance's desk derives through the routes join (the area's codemap row to its system, the system's door, the door's owner) and the instance stands unrouted, named, where no door stands for the system; a step instance rides the standing workers arm. The signal tests' scratch kit stands the bound cross-schema shapes as typed empty stubs where a suite's database carries neither the State nor the design schema.",
+      "standing": "standing",
+      "source": "GameRight#3148",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:55:41.324395-05:00"
+    },
+    {
+      "id": 173,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "The divergence wake stands landed (GR #3146, Course 5's second build, filed by GR #3073's evaluation course; the SQL Design desk's verdict Beautiful in the ruled form). A WakeReread consumer stands in the serve estate beside the wiring cycle and the condition route: its cycle stands on gameright_design and gameright_state — a divergence can open on either side's write, both channels already firing — and re-reads the divergence derivation (state.area_divergences and state.step_divergences, GR #3071's views) at the asking, routing each newly-standing instance to the area's desk for triage. No trigger stands on the derivation and none is built: the derivation writes nothing, and the cycle's read is the travel. Newly-standing is judged against the layer's standing wake record: an instance carrying no wake of the divergence kind routes; a standing instance routes once; a closed-and-reopened divergence routes afresh — the wake row is the routing's delivery record, never a currency check, so statement 113 stands unbreached, and the whole-set re-routing form stands refused (it multiplies noise by the number of desks). The instance is keyed as the derivation states it: at area grain, the area's key, the divergence's kind, and the moment it opened (the group's earliest design moment — a statement's moment where a statement row stands, else the row's); at step grain, the view stating no moment, the stated tuple (the worker, its routing, the unit, the kind) — the grain the derivation itself states, named as such. The desk derives through the routes join at area grain — the area's slug to its current code-map row (gameright-core's row_slug rule, imported, never restated), the row to its doors through design.routes_door_systems, a door to its owning desk in design.routes_doors — and at step grain through the worker's standing desk in the layer's standing_workers read. The wake carries keys only: the area key and the divergence kind as the view states them in its refs, the derived desk named beside them; the derivation's ground prose is read by the triage the wake wakes, never parsed by the wake. The wake record's kinds widen by one — divergence — in the fresh form and by a tail migration on standing stores, and its object check widens with it: an area-grain row carries no object, a step-grain row carries its worker, no third form admitted. An instance whose area no standing route governs routes nowhere and writes nothing: the unrouted instance stands in the cycle's result with its ground, never as a wake with nowhere to go (GR #1598's discipline). With this landing Course 5's filed population stands half landed — the area-state wake (GR #3145) and the course-state wake (GR #3147) landed in the same course order, and the State-derived standing wake (GR #3148) remains.",
+      "standing": "standing",
+      "source": "GameRight#3146",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:59:14.235166-05:00"
     }
   ]
 }
