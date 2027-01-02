@@ -1,178 +1,71 @@
+"""The signaling demo suite (its notes stand in tests/signalingdemonotes_a.py and tests/signalingdemonotes_b.py)."""
 from signalingdemokit import *  # noqa: F401,F403
 from signalingdemokit import SignalingPageFixture
 
+
 class SignalingDemoMonitorsTests(SignalingPageFixture):
-    def test_page_reads_the_envelopes_epoch_timestamps(self):
-        # The §3.6 envelope carries epoch seconds; the page must
-        # convert them through its one boundary helper. A bare
-        # Date.parse on an epoch number is NaN, and formatting
-        # NaN throws — the page rendered its ISO fixtures and
-        # choked on the real journal (#996).
+    def test_the_three_monitors_stand_in_the_agents_panel(self):
+        # Users, Desks, Workers — each with its counter
+        # and its trace, the traces drawn from the
+        # answer's own series member (the layer's
+        # samples, GR #1818), never recomputed here.
         page = self._page()
-        self.assertIn("function tsMs(v)", page)
-        self.assertEqual(
-            page.count("Date.parse("), 1,
-            "the one Date.parse in the page is the helper's own "
-            "(an ISO string inside tsMs); a second one anywhere "
-            "is the #996 defect returning")
-        self.assertIn("const ms = Date.parse(v);", page)
+        self.assertIn('monitor("users", "Users", "#e879a6")', page)
+        self.assertIn('monitor("desks", "Desks", "#57c98a")', page)
+        self.assertIn('monitor("workers", "Workers", "#7cc4ff")', page)
+        self.assertIn("DOC.series", page)
+        self.assertIn("function spark(canvas, pts, key, color)", page)
 
-    def test_the_monitors_stand_in_the_bar_and_the_panel(self):
-        # The monitors in their panel-system form (§6.2,
-        # GR #1351, the Author's correction of 2026-12-19:
-        # the three monitors were merged into one monitor
-        # by #1234 instead of standing as three independent
-        # monitors inside one Agents panel, and the panel
-        # system around them was lost with the merge): the
-        # monitor bar carries several monitor widgets, each
-        # differentiated by its colour styling, and each
-        # opens its own panel — the Agents panel carries
-        # the three monitors standing independent, each
-        # with its own counter and its own chart; the Work
-        # panel carries the work in hand; the Board panel
-        # carries the restored board views; the Triggers
-        # panel carries the trigger detail, last in the
-        # panel family (§6.6). The movement figures stand
-        # housed in the Agents panel under the monitors
-        # (#1165's housing, carried into the derivation).
-        # The empty state stands as ever.
+    def test_the_agents_widget_stands_in_the_dock(self):
+        # The monitors' widget is itself the control —
+        # no Monitors button stands anywhere.
         page = self._page()
-        dock = page.split('<div class="stripdock">', 1)[1].split(
-            "<script>", 1)[0]
-        self.assertIn('<div id="monitorpanel" hidden>', dock)
-        panel = dock.split('<div id="monitorpanel" hidden>', 1)[1].split(
-            '<div id="settingspanel"', 1)[0]
-        self.assertIn('id="panel-agents"', panel)
-        self.assertIn('id="panel-work"', panel)
-        self.assertIn('id="panel-board"', panel)
-        self.assertIn('id="panel-triggers"', panel)
-        self.assertIn('id="monitorsrow"', panel)
-        self.assertIn('id="figstrip"', panel)
-        self.assertIn('id="boardrow"', panel)
-        self.assertIn('id="boardslot"', panel)
-        self.assertIn('id="triggerslot"', panel)
-        # The work-in-hand tiles (item 11 on #1219) stand
-        # in the Work panel, their own surface: after the
-        # Agents panel's figures, before the Triggers
-        # panel, whose last place §6.6 fixes. A tile
-        # carries its worker's item and its head PR's
-        # state in the node's own mark class, and its tap
-        # opens the worker's flyout — the detail reachable
-        # without returning to the scene.
-        self.assertIn('id="tilesslot"', panel)
-        self.assertLess(panel.index('id="figstrip"'),
-                        panel.index('id="tilesslot"'))
-        self.assertLess(panel.index('id="tilesslot"'),
-                        panel.index('id="triggerslot"'))
-        self.assertIn("function renderTiles(now)", page)
-        tiles = page.split("function renderTiles(now)", 1)[1]
-        tiles = tiles.split("\n}\n", 1)[0]
-        self.assertIn('"The work in hand"', tiles)
-        self.assertIn("prMarkClass(pr)", tiles)
-        self.assertIn("showPanel(n, now)", tiles)
-        self.assertIn('id="monitorbar"', dock)
-        self.assertIn('id="monitorwidgets"', dock)
-        self.assertLess(dock.index('id="monitorpanel"'),
-                        dock.index('id="settingspanel"'))
-        self.assertLess(dock.index('id="settingspanel"'),
-                        dock.index('id="monitorbar"'))
-        self.assertLess(dock.index('id="monitorwidgets"'),
-                        dock.index('id="settingsbtn"'))
-        self.assertIn("function renderMonitors(", page)
-        self.assertIn("function renderTriggers(", page)
-        self.assertIn("function renderBoard(", page)
-        self.assertIn(".mwidget {", page)
-        self.assertIn(".mwidgets {", page)
-        # The Agents widget's face is the selected
-        # monitor's widget: its counter in its head over
-        # its own chart, in its colour — and each panel
-        # monitor stands as its own card the same way.
-        self.assertIn('stat.appendChild(el("span", "mname", mon.name))',
-                      page)
-        self.assertIn('stat.appendChild(el("b", "mcount",',
-                      page)
-        self.assertIn('mini.appendChild(chartSvg(series,',
-                      page)
-        self.assertIn('chart.appendChild(chartSvg(series, mon))',
-                      page)
-        self.assertNotIn("chartSvgMulti", page)
-        self.assertNotIn('id="tilepanel"', page)
-        self.assertNotIn('id="monitorstoggle"', page)
-        self.assertIn("No one&rsquo;s here!", page)
-        self.assertIn("Connect your", page)
+        self.assertIn('{ id: "agents", name: "Agents" }', page)
+        self.assertNotIn("Monitors</button>", page)
+        self.assertIn('data-spark="workers"', page)
 
-    def test_a_quiet_receipt_is_not_a_delivery_in_the_pages_evidence(self):
-        # GR #1514: the page's evidence reads a repo's
-        # latest webhook delivery. The intake's receipts
-        # carry the webhook ingress too; counted as
-        # deliveries, a no-movement delivery stood as a
-        # movement. The exclusion stood in the page's fold
-        # while the page read events; in the standing form
-        # (GR #2894) the page derives no evidence from
-        # events at all — the served triggers member states
-        # the webhooks and the reported moment as the layer
-        # derived them, receipts never among them, so the
-        # page and the layer cannot disagree.
+    def test_the_class_account_stands_in_the_workers_monitor(self):
+        # The working class and the stopped class, from
+        # the extents the layer states — a stopped worker
+        # is a flag stop, named in Triggers.
         page = self._page()
-        evidence = page.split("function stateEvidence", 1)[1]
-        evidence = evidence.split("\n}\n", 1)[0]
-        self.assertIn("(trig && trig.webhooks) || {}", evidence)
-        self.assertIn("reported: trig ? trig.reported : null",
-                      evidence)
-
-    def test_the_orphan_finish_closes_what_it_names(self):
-        # GR #1697: the journal's orphan-finish flag (GR
-        # #1419) stands in the page's terminal vocabulary
-        # with its own state word — an item whose latest
-        # work event is the flag stands closed, never
-        # working — and a finish that names another item
-        # closes the worker it names whole (the mis-keyed
-        # finish: the standing projection closes the worker
-        # whole, its rows keyed by desk and name, never by
-        # item). The closing stood in the page's fold while
-        # the page read events; in the standing form
-        # (GR #2894) the layer's record carries each
-        # worker's standing as it derived it, and the page
-        # reads the worker rows as served — the vocabulary
-        # above is the page's half of the same rule.
-        # Before this, the flag classed as movement by
-        # default and its item stood open forever, and a
-        # mis-keyed finish left its worker standing in the
-        # count with no panel listing it — the WORK tile
-        # counting a ghost.
-        page = self._page()
-        terminal = page.split("const TERMINAL = new Set([", 1)[1]
-        terminal = terminal.split("]);", 1)[0]
-        self.assertIn('"worker orphan finish"', terminal)
-        self.assertIn(
-            '"worker orphan finish": "finished — no start stood"',
-            page)
-        self.assertIn("open: !!r.open, jobHolder: !!r.jobHolder,",
-                      page)
-        self.assertIn("for (const key of Object.keys(record.workers || {})) {",
+        self.assertIn("ext.workers - ext.stopped", page)
+        self.assertIn("the class account the record carries", page)
+        self.assertIn("a stopped worker is a flag stop, named in Triggers",
                       page)
 
-    def test_the_flag_stop_stands_on_the_page_as_a_state(self):
-        # GR #1693: the flag stop stands in the page's own
-        # vocabulary as a named state — the stop classes its
-        # item blocked with its own state word, the record
-        # carries the stop on the worker it interrupted
-        # (the served flag_stops bound onto the worker rows
-        # the state fold reads), the worker's card names
-        # the stop in words, and the scene node stands
-        # dimmed under its own mark, never breathing as
-        # working. Before this, a stopped seat stood on the
-        # page as working until its silence aged it stale —
-        # the stop itself was nowhere.
+    def test_users_read_presence_and_enrolments(self):
+        # The Users monitor's detail: who stands present,
+        # and every surface's enrolment standing — read
+        # from the members, in their rows' own fields.
         page = self._page()
-        blocked = page.split("const BLOCKED = new Set([", 1)[1]
-        blocked = blocked.split("]);", 1)[0]
-        self.assertIn('"worker flag stopped"', blocked)
-        self.assertIn(
-            '"worker flag stopped": "stopped on a flag"', page)
-        self.assertIn("for (const f of state.flag_stops || []) {",
-                      page)
-        self.assertIn("flagStop: r.flagStop || null,", page)
-        self.assertIn("Stopped on a flag — ", page)
-        self.assertIn('g.setAttribute("data-flag-stop"', page)
-        self.assertIn("!w.flagStop", page)
+        self.assertIn("No user presence stands in the record.", page)
+        self.assertIn("<th>Surface</th><th>Standing</th>", page)
+        self.assertIn("e.standing", page)
+
+    def test_the_floor_counts_carry_their_units(self):
+        # The cold-visitor cure (GR #3030): every count
+        # on the floor carries its unit in words — desks
+        # standing, workers standing, open issues, jobs
+        # running and queued.
+        page = self._page()
+        for unit in ("desk standing", "desks standing",
+                     "worker standing", "workers standing",
+                     "worker stopped", "workers stopped",
+                     "open issue", "open issues",
+                     "open pull request", "open pull requests",
+                     "job running", "jobs running",
+                     "job queued", "jobs queued"):
+            self.assertIn(unit, page)
+
+    def test_the_clock_and_the_records_moment_stand_on_the_floor(self):
+        # Live reads as live on the first screen: a
+        # ticking Chicago clock, the record's own moment
+        # stated, and the stale badge at the standing
+        # bar — a generation older than a minute.
+        page = self._page()
+        self.assertIn('id="clock"', page)
+        self.assertIn('"America/Chicago"', page)
+        self.assertIn("the record as of ", page)
+        self.assertIn("Date.now() - genMs > 60000", page)
+        self.assertIn("the record's newest movement", page)

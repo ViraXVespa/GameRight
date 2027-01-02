@@ -167,6 +167,57 @@ class DomainHandlerReads:
                 "after": after,
             })
             return
+        if self.path == "/assets" \
+                or self.path.startswith("/assets?"):
+            # The identity assets' serving route (GR
+            # #3074, the page phase's leg): the record's
+            # standing asset for a subject and kind, its
+            # bytes served under their recorded media
+            # type, the digest verified in the read
+            # before anything is served. The /state
+            # document carries no bytes — a document of
+            # rows is not a media answer — so the page's
+            # marks and the owner's picture travel this
+            # route. A subject or kind the record does
+            # not carry is refused in plain words; the
+            # page draws its plain form where no asset
+            # stands, and invents no mark.
+            query = urllib.parse.parse_qs(
+                urllib.parse.urlparse(self.path).query)
+            subject = (query.get("subject") or [""])[0]
+            kind = (query.get("kind") or [""])[0]
+            if not subject or not kind:
+                self._send(400, {
+                    "error": "the asset read names its "
+                             "subject and kind — "
+                             "?subject=<key>&kind=<kind>"},
+                    cors_origin=PAGE_ORIGIN)
+                return
+            try:
+                row = (
+                    self.__class__._serve.domain
+                    .identity_asset(subject, kind))
+            except Exception as exc:
+                self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                return
+            if row is None:
+                self._send(404, {
+                    "error": f"no identity asset stands "
+                             f"for {subject} ({kind}) — "
+                             f"the record carries none"},
+                    cors_origin=PAGE_ORIGIN)
+                return
+            body = row["body"]
+            self.send_response(200)
+            self.send_header("Content-Type", row["media_type"])
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header(
+                "Cache-Control", "public, max-age=300")
+            self.send_header(
+                "Access-Control-Allow-Origin", PAGE_ORIGIN)
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path == "/state" or self.path.startswith("/state?"):
             # Two reads (GR #2301). The signaling page's
             # domain-life shape goes to a reader without

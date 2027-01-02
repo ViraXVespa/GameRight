@@ -62,6 +62,13 @@ def _floor_page(
         f"{len(groups)} departments · every card on this floor is generated "
         "from the command registry's own catalog, so nothing here can "
         "promise a command the tool does not have.</p>\n"
+        # The way in (GR #3214): the floor's head carries
+        # the live signal page's door — a stranger landing
+        # on the site's root finds the house at work one
+        # step away, named in plain words.
+        '<p class="meta">Watch it work: <a href="signaling/">the '
+        "live signal page</a> — the house's desks and workers, "
+        "read from its own record as it stands.</p>\n"
         "</div>\n</header>\n"
         "<main>\n<div class=\"wrap\">\n"
         f"<p class=\"lede\">{_esc(framing['intro'])}</p>\n"

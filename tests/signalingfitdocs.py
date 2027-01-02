@@ -1,0 +1,257 @@
+"""The signaling fit suite's worlds, stated as the
+bindings documents the read layer serves (GR #3214).
+
+The retired kit stated its worlds as journal events and
+translated them into the document; the journal life the
+translation served is retired whole, so the suite's
+fixtures now state the document itself, in the shapes
+the read layer's views state (standing_scene_workers,
+the Board's panels, standing_queue_lanes,
+standing_work_window, standing_triggers, the enrolments,
+the notices, the flow, the series). Every row is stated
+in the view's own fields — the translation derives
+nothing, and neither do these fixtures.
+"""
+from __future__ import annotations
+
+import time
+from datetime import datetime, timezone
+
+
+def _iso(seconds: float) -> str:
+    return datetime.fromtimestamp(
+        seconds, timezone.utc).isoformat()
+
+
+def _base(now: float) -> dict:
+    return {
+        "envelope": "signaling-state/1",
+        "presentation": {"generation": _iso(now)},
+        "state": {
+            "workers": [], "issues": [], "pull_requests": [],
+            "flag_stops": [], "triggers": [], "queue": [],
+            "work_records": [], "conditions": [],
+            "condition_kinds": [], "corrections": [],
+            "correction_kinds": [], "figures": [],
+            "flow": [], "enrolments": [],
+            "surface_activity": [], "presence": [],
+            "notices": [],
+            "extents": {"workers": 0, "desks": 0, "stopped": 0},
+        },
+        "served_at": now,
+        "viewers": 1,
+        "view_scope": None,
+        "series": {"t0": (now - 600) * 1000, "t1": now * 1000,
+                   "pts": []},
+    }
+
+
+def _desk(wid, name, last, stale=False):
+    return {"id": wid, "name": name, "kind": "desk",
+            "standing": "open", "parent_id": None,
+            "desk_name": name, "current_item": None,
+            "last_movement": _iso(last), "stale": stale,
+            "stale_since": _iso(last) if stale else None,
+            "quiet_kind": None, "quiet_object": None,
+            "door": None, "assignment_steps": None,
+            "assignment_routing": None}
+
+
+def _worker(wid, name, desk, parent, item, last, steps=None,
+            door=None, stale=False):
+    return {"id": wid, "name": name, "kind": "",
+            "standing": "open", "parent_id": parent,
+            "desk_name": desk, "current_item": item,
+            "last_movement": _iso(last), "stale": stale,
+            "stale_since": _iso(last) if stale else None,
+            "quiet_kind": None, "quiet_object": None,
+            "door": door, "assignment_steps": steps,
+            "assignment_routing": None}
+
+
+def house_document(now: float | None = None) -> dict:
+    """The house at work: two desks standing with
+    workers (one blocked by a flag stop), one desk
+    quiet, a finished work in the last hour, the
+    queues with a job running, and every panel's
+    members standing."""
+    now = now or time.time()
+    doc = _base(now)
+    s = doc["state"]
+    s["workers"] = [
+        _desk(1, "GameRight", now - 60),
+        _desk(2, "DepthDriver", now - 120),
+        _desk(3, "WhatDwellsBelow", now - 9000, stale=True),
+        _worker(11, "gr-100-page", "GameRight", 1,
+                "GameRight#100", now - 30, steps="DU"),
+        _worker(12, "dd-50-art", "DepthDriver", 2,
+                "DepthDriver#50", now - 90, steps="UG"),
+        _worker(13, "dd-51-sound", "DepthDriver", 2,
+                None, now - 45),
+    ]
+    s["extents"] = {"workers": 3, "desks": 3, "stopped": 1}
+    s["flag_stops"] = [{
+        "id": 1, "worker_id": 12, "worker_name": "dd-50-art",
+        "species": "approval", "act": "a specimen run",
+        "tree": "seat/50", "stopped_at": _iso(now - 80),
+        "open": True}]
+    s["issues"] = [
+        {"id": 1, "repo_owner": "ViraXVespa",
+         "repo_name": "GameRight", "number": 100,
+         "title": "The page, rebuilt", "state": "open",
+         "milestone": "6", "is_claimed": True,
+         "claimed_by": 11, "claimed_by_name": "gr-100-page",
+         "claimed_by_desk_name": "GameRight",
+         "claimed_at": _iso(now - 300)},
+        {"id": 2, "repo_owner": "ViraXVespa",
+         "repo_name": "GameRight", "number": 101,
+         "title": "A waiting piece", "state": "open",
+         "milestone": None, "is_claimed": False,
+         "claimed_by": None, "claimed_by_name": None,
+         "claimed_by_desk_name": None, "claimed_at": None},
+        {"id": 3, "repo_owner": "ViraXVespa",
+         "repo_name": "DepthDriver", "number": 50,
+         "title": "The art pass", "state": "open",
+         "milestone": "2", "is_claimed": True,
+         "claimed_by": 12, "claimed_by_name": "dd-50-art",
+         "claimed_by_desk_name": "DepthDriver",
+         "claimed_at": _iso(now - 400)},
+    ]
+    s["pull_requests"] = [{
+        "repo_owner": "ViraXVespa", "repo_name": "GameRight",
+        "number": 102, "title": "The page PR", "state": "open"}]
+    s["queue"] = [
+        {"id": 1, "queue": "gpu", "state": "started",
+         "worker_name": None, "kind": "",
+         "started_at": _iso(now - 600), "issue_number": None},
+        {"id": 2, "queue": "gpu", "state": "queued",
+         "worker_name": None, "kind": "",
+         "started_at": None, "issue_number": None},
+    ]
+    s["work_records"] = [{
+        "repo_owner": "ViraXVespa", "repo_name": "GameRight",
+        "number": 99, "title": "The finished piece",
+        "worker_name": "gr-99-done", "desk": "GameRight",
+        "door": None, "finished_at": _iso(now - 900),
+        "outcome": "finished"}]
+    s["triggers"] = [
+        {"id": 1, "name": "webhook", "config": {},
+         "last_success_at": _iso(now - 120),
+         "failed_fires": 2, "last_fire_at": _iso(now - 300)},
+        {"id": 2, "name": "queue-poller", "config": {},
+         "last_success_at": _iso(now - 60),
+         "failed_fires": 0, "last_fire_at": None},
+    ]
+    s["notices"] = [{
+        "id": 1, "channel": "gameright_domain",
+        "payload": "a claim stood", "fired_at": _iso(now - 30),
+        "source": "domain"}]
+    s["condition_kinds"] = [{
+        "condition": "wake-route-blocker", "standing": 1,
+        "oldest": _iso(now - 80), "newest": _iso(now - 80)}]
+    s["conditions"] = [{
+        "condition": "wake-route-blocker", "table": "workers",
+        "row_id": 12, "key": "dd-50-art",
+        "ground": "the wake route is blocked",
+        "since": _iso(now - 80)}]
+    s["figures"] = [{"flag": "facepalm", "hits": 2}]
+    s["flow"] = [
+        {"stream": "movement", "kind": "started",
+         "stage": None, "at": _iso(now - 30), "desk": "GameRight",
+         "actor": "gr-100-page", "subject": "GameRight#100",
+         "gist": "gr-100-page started GameRight#100",
+         "detail": "the claim and the started emission stand",
+         "id": 3},
+        {"stream": "movement", "kind": "finished",
+         "stage": None, "at": _iso(now - 900), "desk": "GameRight",
+         "actor": "gr-99-done", "subject": "GameRight#99",
+         "gist": "gr-99-done finished GameRight#99",
+         "detail": "the landing stands", "id": 2},
+    ]
+    s["enrolments"] = [
+        {"surface": "muse", "standing": "renewed",
+         "at": _iso(now - 86400), "source": "surface-store",
+         "kind": "muse", "shape": "local", "host": None},
+        {"surface": "grok-bot", "standing": "enrolled",
+         "at": _iso(now - 86400), "source": "registry",
+         "kind": "grok-bot", "shape": "cloud", "host": None},
+        {"surface": "grok-cli", "standing": "expired",
+         "at": _iso(now - 86400), "source": "surface-store",
+         "kind": "grok-cli", "shape": "local", "host": None},
+        {"surface": "bottie-boop", "standing": "enrolled",
+         "at": _iso(now - 86400), "source": "registry",
+         "kind": "persona", "shape": "persona",
+         "host": "grok-bot"},
+    ]
+    s["presence"] = [{
+        "user": "ViraXVespa", "surface": "muse",
+        "desk": "GameRight", "last_act": "a read",
+        "at": _iso(now - 300), "source": "on-need-pull"}]
+    doc["series"]["pts"] = [
+        {"t": (now - 600 + i * 150) * 1000, "desks": 3,
+         "workers": 3, "users": 1}
+        for i in range(5)]
+    return doc
+
+
+def tall_document(count: int = 24,
+                  now: float | None = None) -> dict:
+    """One desk with many workers: the fit's stress
+    world — the whole set stands in the tree's area at
+    the Author's target, or the fit fails."""
+    now = now or time.time()
+    doc = _base(now)
+    s = doc["state"]
+    workers = [_desk(1, "DepthDriver", now - 60)]
+    for i in range(count):
+        workers.append(_worker(
+            100 + i, f"dd-w{i:02d}", "DepthDriver", 1,
+            f"DepthDriver#{200 + i}", now - 60 - i,
+            steps="DU"))
+    s["workers"] = workers
+    s["extents"] = {"workers": count, "desks": 1, "stopped": 0}
+    s["enrolments"] = [{
+        "surface": "muse", "standing": "renewed",
+        "at": _iso(now - 86400), "source": "surface-store",
+        "kind": "muse", "shape": "local", "host": None}]
+    return doc
+
+
+def quiet_document(now: float | None = None) -> dict:
+    """A quiet house: every desk stale, no worker
+    standing — the scene stands with the Author and her
+    surfaces, and the counts read zero with units."""
+    now = now or time.time()
+    doc = _base(now)
+    s = doc["state"]
+    s["workers"] = [
+        _desk(1, "GameRight", now - 9000, stale=True),
+        _desk(2, "DepthDriver", now - 9000, stale=True),
+    ]
+    s["extents"] = {"workers": 0, "desks": 2, "stopped": 0}
+    s["enrolments"] = [{
+        "surface": "muse", "standing": "renewed",
+        "at": _iso(now - 86400), "source": "surface-store",
+        "kind": "muse", "shape": "local", "host": None}]
+    return doc
+
+
+def direction_document(now: float | None = None) -> dict:
+    """The house with a livestream period standing
+    open: the answer carries the texts member beside
+    the state, the Author's words at the period's
+    start or after."""
+    doc = house_document(now)
+    now = doc["served_at"]
+    doc["texts"] = [{
+        "id": 1, "source_ref": "gist:1",
+        "body": "watching the page stand up",
+        "flags": [], "created_at": _iso(now - 20)}]
+    return doc
+
+
+def empty_document(now: float | None = None) -> dict:
+    """The record standing empty: every member an
+    empty list, the extents zero — the page stands and
+    states the emptiness, inventing nothing."""
+    return _base(now or time.time())
