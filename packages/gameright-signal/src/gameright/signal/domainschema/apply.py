@@ -87,7 +87,10 @@ def schema_fingerprint() -> str:
 #: spans the apply for a transaction-scoped lock to
 #: ride; the session form spans the same ground and
 #: releases on the connection's close if the apply's
-#: own unlock is never reached.
+#: own unlock is never reached. The apply's own unlock
+#: is attempted on a rolled-back transaction in every
+#: exit path, so the close is the release only where
+#: the connection itself is gone (GR #3092).
 _APPLY_LOCK = (
     "SELECT pg_advisory_lock("
     "hashtext('gameright.domainschema.apply'))"
@@ -227,6 +230,13 @@ def apply_schema(db) -> dict:
     transaction — so the record can only ever name
     a schema that stands whole, exactly as the
     one-transaction form it replaces guaranteed.
+    The lock's release stands in the act itself
+    (GR #3092): the release path rolls the
+    transaction back before it attempts the unlock,
+    so a failed apply — its failing statement's
+    transaction standing aborted — releases the
+    lock before it raises, and a following apply
+    never waits on a holder whose act has ended.
     Every lock wait the apply stands in is bounded
     (``_LOCK_WAIT_BOUND``): a standing holder fails
     the apply inside a minute, instead of holding
@@ -292,6 +302,31 @@ def apply_schema(db) -> dict:
                 "skipped": skipped,
             }
         finally:
+            # The release stands in the act itself
+            # (GR #3092): on the failure path the
+            # statement's transaction stands aborted
+            # here, and an unlock attempted on it is
+            # refused by the server and swallowed
+            # below — the lock then rides the
+            # connection's close, which a holder of
+            # the connection (a test framework's error
+            # records, a pool) can postpone past every
+            # following apply, each refused at its
+            # bound naming the dead act's session as
+            # the standing holder. Roll back first —
+            # a no-op on the paths where the last act
+            # committed — so the unlock executes on a
+            # clean transaction in every exit path and
+            # the lock is released before the act
+            # returns or raises, whatever the failure
+            # was. The connection's close remains the
+            # release only where the connection itself
+            # is gone.
+            try:
+                db.rollback()
+            except Exception:
+                pass  # a lost connection has nothing to
+                # roll back; its close is the release
             try:
                 db.execute(_APPLY_UNLOCK)
                 db.commit()
