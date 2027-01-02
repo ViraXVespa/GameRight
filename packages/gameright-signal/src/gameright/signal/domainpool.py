@@ -335,6 +335,20 @@ class DomainPool:
         self.db = db
         self.writer = DomainWriter(db)
 
+    def _key(self, repo: str) -> str:
+        """The configured key a stated repo resolves
+        to (GR #3167): the pool's acts read and write
+        the queue under the resolved key — the
+        identity the dispatch's takes stand under,
+        whose partition of the repositories record
+        the take's movements wrote — so an act
+        stated in any of the repo's forms works the
+        same rows the take wrote. The queue's own
+        read (``read_queue``) keys on the name it is
+        given; the resolution stands here, at the
+        pool's boundary, where the config stands."""
+        return self.config.resolve(repo)
+
     # -- the record's side
 
     def _movement(self, action: str, repo: str, path: str,
@@ -345,7 +359,7 @@ class DomainPool:
             worker=worker, base=base, at=at))
 
     def state(self, repo: str) -> list[dict]:
-        return read_queue(self.db, repo)
+        return read_queue(self.db, self._key(repo))
 
     def _standing(self, repo: str) -> dict[str, dict]:
         """Standing rows by path: at most one stands per
@@ -369,6 +383,7 @@ class DomainPool:
         quarantining any whose sync cannot be verified —
         and clean every free slot's scratch in place.
         Returns the acts taken."""
+        repo = self._key(repo)
         pool = self.config.repo(repo)
         ops = WorktreeOps(pool)
         acts: list[dict] = []
@@ -491,6 +506,7 @@ class DomainPool:
         install left standing for the next occupant. A
         tree whose reset cannot be verified is
         quarantined instead, and the refusal names it."""
+        repo = self._key(repo)
         pool = self.config.repo(repo)
         ops = WorktreeOps(pool)
         held = [row for row in self._standing(repo).values()
@@ -780,6 +796,7 @@ class DomainPool:
 
         if connection_name(self.db) != "pool":
             name_connection(self.db, "pool")
+        repo = self._key(repo)
         self.config.repo(repo)
         reaped: list[dict] = []
         refused: list[dict] = []

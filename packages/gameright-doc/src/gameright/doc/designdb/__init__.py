@@ -133,13 +133,18 @@ def _connect(ctx):
 
 
 #: The retryable class: the server aborted the transaction
-#: whole (a deadlock's chosen victim, a serialization
-#: failure), so nothing was written and the act may be
-#: re-run entire. Every other failure keeps the standing
-#: form — it propagates or refuses in its own words, never
-#: re-run: a connection lost mid-commit, whose outcome
-#: the caller cannot know, is never re-fired.
-_DEADLOCK_SQLSTATES = ("40P01", "40001")
+#: whole, so nothing was written and the act may be re-run
+#: entire — a deadlock's chosen victim (40P01), a
+#: serialization failure (40001), or a lock wait that
+#: outlived the apply's stated lock posture (55P03: the
+#: class can arise only where a lock timeout stands, and
+#: the only lock timeout in these transactions is the
+#: apply's own, stated in ``formstamp``). Every other
+#: failure keeps the standing form — it propagates or
+#: refuses in its own words, never re-run: a connection
+#: lost mid-commit, whose outcome the caller cannot know,
+#: is never re-fired.
+_ABORT_SQLSTATES = ("40P01", "40001", "55P03")
 
 #: The apply-transaction's attempts under that class.
 #: The bound is small on purpose: the retry answers a
@@ -153,36 +158,43 @@ def _aborted_whole(exc: BaseException) -> bool:
     """The exception is the server's whole-transaction
     abort (its SQLSTATE says so), never a refusal the
     route stated or a failure of unknown outcome."""
-    return getattr(exc, "sqlstate", None) in _DEADLOCK_SQLSTATES
+    return getattr(exc, "sqlstate", None) in _ABORT_SQLSTATES
 
 
-def _in_apply_transaction(conn, act):
-    """Run ``act(conn)`` in one transaction with the
-    design schema applied, under the bounded retry the
-    class above states.
+def _in_apply_transaction(conn, act, applies=None):
+    """Run ``act(conn)`` in one transaction with the named
+    schemas applied, under the bounded retry the class
+    above states. Every handler in this module rides this
+    form (GR #3165: the retry GR #3164 landed for the note
+    and the render extends to the sibling handlers whole —
+    the fact, the fold, the cross, the populations, the
+    State faces — whose apply-transactions carried the
+    same exposure).
 
-    The apply inside the transaction takes the design
-    schema's locks in its stated order on every act, and
-    two design acts in flight — two dispatches, a
-    dispatch against a fold, a render against the
-    Document worker's re-read — can form a lock cycle
-    the server's deadlock detector settles by aborting
-    one whole (GR #3161: the live suite's protocol leg
-    lost its note act to exactly that, its statement
-    never written; this course's own render act died on
-    the same cycle, named whole at the act). An aborted
-    act is re-run entire, apply and all, so the act
-    lands once or the failure stands named after the
-    bound. The handlers whose acts are not one
-    apply-transaction of this shape keep the standing
-    form; their exposure stands named on GR #3161's
-    record for the desk's weighing."""
+    The apply inside the transaction takes the schema's
+    locks in its stated order, and two design acts in
+    flight — two dispatches, a dispatch against a fold, a
+    render against the Document worker's re-read — can
+    form a lock cycle the server's deadlock detector
+    settles by aborting one whole (GR #3161: the live
+    suite's protocol leg lost its note act to exactly
+    that, its statement never written; that course's own
+    render act died on the same cycle, named whole at the
+    act). An aborted act is re-run entire, applies and
+    all, so the act lands once or the failure stands named
+    after the bound. Since GR #3165 the applies themselves
+    stand down where the schema's form already stands (the
+    form stamp, ``formstamp``), so the cycle's remaining
+    ground is the transition window the retry covers."""
+    if applies is None:
+        applies = (schema.apply,)
     attempt = 0
     while True:
         attempt += 1
         try:
             with conn.transaction():
-                schema.apply(conn)
+                for apply_schema in applies:
+                    apply_schema(conn)
                 return act(conn)
         except Exception as exc:
             if attempt >= _APPLY_ATTEMPTS or not _aborted_whole(exc):
@@ -244,10 +256,9 @@ def design_fact(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
+        def _act(c):
             stated = store.state_section(
-                conn,
+                c,
                 piece_path=ctx.args.piece,
                 fact_key=ctx.args.key,
                 record=record,
@@ -259,7 +270,9 @@ def design_fact(ctx) -> tuple[str, dict]:
                 source=getattr(ctx.args, "source", None) or "",
                 author=getattr(ctx.args, "author", None) or "",
             )
-            written = render.render_tree(conn, root)
+            return stated, render.render_tree(c, root)
+
+        stated, written = _in_apply_transaction(conn, _act)
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "state-refused"}
@@ -310,11 +323,10 @@ def design_fold(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
+        def _act(c):
             if statement is not None:
                 landed = fold.fold_statement(
-                    conn,
+                    c,
                     int(statement),
                     source=getattr(ctx.args, "source", None) or None,
                     verbatim_origin=getattr(
@@ -322,9 +334,10 @@ def design_fold(ctx) -> tuple[str, dict]:
                     )
                     or "",
                 )
-                folds = [landed]
-            else:
-                folds = fold.fold_unfolded(conn, floor_id=int(floor))
+                return [landed]
+            return fold.fold_unfolded(c, floor_id=int(floor))
+
+        folds = _in_apply_transaction(conn, _act)
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "fold-refused"}
@@ -359,9 +372,8 @@ def design_cross(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            counts = crossing.cross_tree(conn, root)
+        counts = _in_apply_transaction(
+            conn, lambda c: crossing.cross_tree(c, root))
     finally:
         conn.close()
     ctx.out.line(
@@ -391,11 +403,12 @@ def design_protocol_populate(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            counts = protocolunits.populate(conn)
-            units = protocolunits.read_units(conn)
-            written = render.render_tree(conn, root)
+        def _act(c):
+            counts = protocolunits.populate(c)
+            units = protocolunits.read_units(c)
+            return counts, units, render.render_tree(c, root)
+
+        counts, units, written = _in_apply_transaction(conn, _act)
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "populate-refused"}
@@ -433,11 +446,12 @@ def design_routes_populate(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            counts = routes.populate(conn)
-            family = routes.read_routes(conn)
-            written = render.render_tree(conn, root)
+        def _act(c):
+            counts = routes.populate(c)
+            family = routes.read_routes(c)
+            return counts, family, render.render_tree(c, root)
+
+        counts, family, written = _in_apply_transaction(conn, _act)
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "populate-refused"}
@@ -520,8 +534,7 @@ def design_state_populate(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            stateschema.apply(conn)
+        def _act(c):
             sources = (
                 f"the record file ({statepopulate.FIRING_RECORD_REL} "
                 f"at the tree named); the anchor enumeration "
@@ -530,10 +543,14 @@ def design_state_populate(ctx) -> tuple[str, dict]:
                 f"record at {firings_raw}"
             )
             firing = statepopulate.populate_firing(
-                conn, parsed, derived, outside, sources
+                c, parsed, derived, outside, sources
             )
-            benches = statepopulate.populate_benchmarks(conn, root)
-            back = statepopulate.read_firing_record(conn)
+            benches = statepopulate.populate_benchmarks(c, root)
+            back = statepopulate.read_firing_record(c)
+            return firing, benches, back
+
+        firing, benches, back = _in_apply_transaction(
+            conn, _act, applies=(stateschema.apply,))
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "populate-refused"}
@@ -576,14 +593,15 @@ def design_state_area_write(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            stateschema.apply(conn)
-            area = stateareas.write_area(
-                conn,
+        area = _in_apply_transaction(
+            conn,
+            lambda c: stateareas.write_area(
+                c,
                 getattr(ctx.args, "slug", None),
                 getattr(ctx.args, "body", None),
-            )
+            ),
+            applies=(schema.apply, stateschema.apply),
+        )
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "write-refused"}
@@ -613,15 +631,14 @@ def design_state_area_read(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            stateschema.apply(conn)
+        def _act(c):
             if slug:
-                area = stateareas.read_area(conn, slug)
-                areas = [area] if area is not None else []
-            else:
-                area = None
-                areas = stateareas.read_areas(conn)
+                one = stateareas.read_area(c, slug)
+                return one, [one] if one is not None else []
+            return None, stateareas.read_areas(c)
+
+        area, areas = _in_apply_transaction(
+            conn, _act, applies=(schema.apply, stateschema.apply))
     finally:
         conn.close()
     if slug and area is None:
@@ -659,14 +676,16 @@ def design_state_working_course(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            stateschema.apply(conn)
-            course = stateworking.write_course(
-                conn,
+        course = _in_apply_transaction(
+            conn,
+            lambda c: stateworking.write_course(
+                c,
                 getattr(ctx.args, "course", None),
                 getattr(ctx.args, "title", None),
                 getattr(ctx.args, "standing", None) or "standing",
-            )
+            ),
+            applies=(stateschema.apply,),
+        )
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "write-refused"}
@@ -694,10 +713,10 @@ def design_state_working_write(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            stateschema.apply(conn)
-            item = stateworking.write_item(
-                conn,
+        item = _in_apply_transaction(
+            conn,
+            lambda c: stateworking.write_item(
+                c,
                 getattr(ctx.args, "course", None),
                 getattr(ctx.args, "section", None),
                 getattr(ctx.args, "body", None),
@@ -705,7 +724,9 @@ def design_state_working_write(ctx) -> tuple[str, dict]:
                 or "open",
                 ordinal=getattr(ctx.args, "ordinal", None),
                 successor_key=getattr(ctx.args, "successor", None),
-            )
+            ),
+            applies=(stateschema.apply,),
+        )
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "write-refused"}
@@ -738,14 +759,13 @@ def design_state_working_read(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            stateschema.apply(conn)
+        def _act(c):
             if course_key:
-                course = stateworking.read_course(conn, course_key)
-                courses = None
-            else:
-                course = None
-                courses = stateworking.read_courses(conn)
+                return stateworking.read_course(c, course_key), None
+            return None, stateworking.read_courses(c)
+
+        course, courses = _in_apply_transaction(
+            conn, _act, applies=(stateschema.apply,))
     finally:
         conn.close()
     if course_key and course is None:
@@ -832,17 +852,19 @@ def design_state_working_close(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            stateschema.apply(conn)
-            closed = stateworking.close_course(
-                conn,
+        closed = _in_apply_transaction(
+            conn,
+            lambda c: stateworking.close_course(
+                c,
                 getattr(ctx.args, "course", None),
                 dispositions=dispositions,
                 successor_key=getattr(ctx.args, "successor", None),
                 successor_title=getattr(
                     ctx.args, "successor_title", None
                 ),
-            )
+            ),
+            applies=(stateschema.apply,),
+        )
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "close-refused"}
@@ -891,12 +913,15 @@ def design_state_working_populate(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            stateschema.apply(conn)
-            counts = stateworking.populate_working_list(conn, root)
+        def _act(c):
+            counts = stateworking.populate_working_list(c, root)
             back = stateworking.read_course(
-                conn, stateworking.PLAN_KEY
+                c, stateworking.PLAN_KEY
             )
+            return counts, back
+
+        counts, back = _in_apply_transaction(
+            conn, _act, applies=(stateschema.apply,))
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "populate-refused"}
@@ -939,15 +964,13 @@ def design_state_view(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            stateschema.apply(conn)
+        def _act(c):
             if slug:
-                view = stateview.read_area_view(conn, slug)
-                glance = None
-            else:
-                view = None
-                glance = stateview.read_glance(conn)
+                return stateview.read_area_view(c, slug), None
+            return None, stateview.read_glance(c)
+
+        view, glance = _in_apply_transaction(
+            conn, _act, applies=(schema.apply, stateschema.apply))
     finally:
         conn.close()
     if slug:
@@ -1000,20 +1023,22 @@ def design_state_divergences(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            stateschema.apply(conn)
+        def _act(c):
             area_rows = stateview.read_area_divergences(
-                conn, slug
+                c, slug
             )
             step_rows = (
-                [] if slug else stateview.read_step_divergences(conn)
+                [] if slug else stateview.read_step_divergences(c)
             )
             stands = (
-                stateview._current_row(conn, slug)
+                stateview._current_row(c, slug)
                 is not None
-                or stateareas.read_area(conn, slug) is not None
+                or stateareas.read_area(c, slug) is not None
             ) if slug else None
+            return area_rows, step_rows, stands
+
+        area_rows, step_rows, stands = _in_apply_transaction(
+            conn, _act, applies=(schema.apply, stateschema.apply))
     finally:
         conn.close()
     if slug and not stands and not area_rows:
@@ -1063,11 +1088,12 @@ def design_codemap_populate(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            counts = codemaprows.populate(conn, root)
-            family = codemaprows.read_codemap(conn)
-            written = render.render_tree(conn, root)
+        def _act(c):
+            counts = codemaprows.populate(c, root)
+            family = codemaprows.read_codemap(c)
+            return counts, family, render.render_tree(c, root)
+
+        counts, family, written = _in_apply_transaction(conn, _act)
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "populate-refused"}
