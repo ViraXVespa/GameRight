@@ -3,6 +3,7 @@ from domainconsumekit import *  # noqa: F401,F403
 from domainscratchkit import create_scratch, drop_scratch, scratch_dsn
 import os
 import threading
+import time
 import unittest
 from unittest import mock
 from gameright.signal import (  # noqa: E402
@@ -251,6 +252,72 @@ class DomainAdoptionPostgresTests(unittest.TestCase):
         holder.commit()
         report = domainschema.apply_schema(self._conn())
         self.assertTrue(report["standing"])
+
+    def test_a_failed_schema_apply_releases_its_lock_in_its_act(self):
+        # GR #3092: an apply forced to fail
+        # mid-composition releases the schema advisory
+        # lock in its own act, whatever the failing
+        # statement left standing — the failed session,
+        # its connection still open, holds no granted
+        # lock after the failure, and a second apply in
+        # the same process completes without waiting on
+        # the first's lock. In the form this cures, the
+        # release's unlock was attempted on the failed
+        # statement's aborted transaction, refused by
+        # the server and swallowed, and the lock rode
+        # the connection's close — which a holder of
+        # the connection can postpone past every
+        # following apply (GR #3059's cascade).
+        import psycopg
+
+        failed = self._conn("failed-apply")
+        self.db.execute(
+            "UPDATE schema_standings"
+            " SET statements_hash = 'an-older-form'"
+            " WHERE id = 1")
+        self.db.commit()
+        plan = [
+            (None, ("CREATE TABLE gr3092_group_one"
+                    " (id int)",)),
+            (None, ("SELECT no_such_function_3092()",)),
+            (None, ("CREATE TABLE gr3092_group_three"
+                    " (id int)",)),
+        ]
+        saved = _apply._PLAN
+        _apply._PLAN = plan
+        try:
+            with self.assertRaises(
+                    psycopg.errors.UndefinedFunction):
+                domainschema.apply_schema(failed)
+        finally:
+            _apply._PLAN = saved
+        # The failure stood mid-composition: the first
+        # group stands committed, the third never ran.
+        self.assertIsNotNone(self._fresh(
+            "SELECT to_regclass('gr3092_group_one')")[0])
+        self.assertIsNone(self._fresh(
+            "SELECT to_regclass('gr3092_group_three')")[0])
+        # The failed session stands open — and holds
+        # no granted advisory lock: the release stood
+        # in the failed act itself, not in the
+        # connection's close.
+        row = self._fresh(
+            "SELECT count(*) FROM pg_locks"
+            " WHERE locktype = 'advisory' AND granted"
+            " AND classid = 0 AND objid ="
+            " hashtext('gameright.domainschema.apply')::oid")
+        self.assertEqual(row[0], 0)
+        # A second apply in the same process completes
+        # without waiting on the first's lock: it lands
+        # well inside the standing bound the refused
+        # form would have spent whole before refusing.
+        start = time.monotonic()
+        report = domainschema.apply_schema(self._conn())
+        elapsed = time.monotonic() - start
+        self.assertLess(elapsed, 30)
+        self.assertFalse(report["standing"])
+        again = domainschema.apply_schema(self._conn())
+        self.assertTrue(again["standing"])
 
     def test_the_refusal_reads_only_the_lock_bound(self):
         # A statement cancelled for another ground is
