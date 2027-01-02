@@ -44,7 +44,7 @@ from __future__ import annotations
 import time
 from .. import domainwake
 from .payload import _field, _ts
-from .upsert import ensure_repository, ensure_worker
+from .upsert import ensure_worker, repository_for_ref
 from .documents import issue_id_for
 
 
@@ -174,7 +174,9 @@ class WorkerCloseWrites:
             number = int(ref)
         if not repo or not number:
             return None
-        repo_id = ensure_repository(self.db, repo)
+        repo_id = repository_for_ref(self.db, repo)
+        if repo_id is None:
+            return None
         return issue_id_for(self.db, repo_id, number)
 
     def worker_exit(self, name: str, *, died: bool,

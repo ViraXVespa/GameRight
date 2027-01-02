@@ -151,6 +151,21 @@ the standing where it disagrees. The turn is the
 one cycle act that touches a taken tree's
 contents, and only under the flag: an unflagged
 row is never pulled.
+
+The record's resolution (GR #3180): every act of
+this module names its repo in whatever form it
+holds it and resolves it through the record's own
+resolution (``domainwrite.resolve_repository``) —
+the acts read and write the one partition the
+record stands, and the movements they write carry
+the standing row's full name. The pool config's
+spelling governs the pool (clone, pool root) and
+nothing else: the split this cures had each
+config's spelling minting its own side of the
+repositories record — stock under the full name
+on one side, the cycle's reads under the short
+key on the other, a take stranded where the
+prep's partition never saw it.
 """
 
 
@@ -159,7 +174,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .domainwrite import DomainWriter
+from .domainwrite import DomainWriter, resolve_repository
 from .worktreepool import (
     PoolChange, PoolConfig, PoolRefusal, WorktreeOps,
 )
@@ -173,11 +188,6 @@ from .worktreepool.sessiondocs import (
 )
 
 __all__ = ["DomainPool", "read_queue", "read_routing_measures"]
-
-
-def _split_repo(repo: str) -> tuple[str, str]:
-    owner, _, name = str(repo).partition("/")
-    return owner, name
 
 
 def read_queue(db, repo: str) -> list[dict]:
@@ -200,8 +210,20 @@ def read_queue(db, repo: str) -> list[dict]:
     account, each at its default where none stands),
     and its declared routing (slice 6: the routing
     its course runs under, the empty string where
-    none stands)."""
-    owner, name = _split_repo(repo)
+    none stands). The repo is named in whatever form
+    the caller holds it and resolved through the
+    record's own resolution (GR #3180): the rows read
+    are the one standing repository's, under either
+    form — the name-split this replaces keyed the
+    read on the stated spelling, so each spelling
+    read its own partition of the record — and a
+    repo no row stands for reads as an empty queue.
+    The rows carry the resolved row's full name as
+    their ``repo``."""
+    resolved = resolve_repository(db, repo)
+    if resolved is None:
+        return []
+    repo_id, owner, name = resolved
     rows = db.execute(
         "SELECT q.id, q.name, q.path, q.state, q.job_id,"
         " q.prepped_at, q.taken_at, w.name,"
@@ -210,19 +232,18 @@ def read_queue(db, repo: str) -> list[dict]:
         " q.merge_beneath, q.beneath_head, q.beneath_conflict,"
         " q.routing, q.worker, hw.standing"
         " FROM worktree_queue q"
-        " JOIN repositories r ON r.id = q.repository_id"
         " LEFT JOIN work_records wr ON wr.id = q.job_id"
         " LEFT JOIN workers w ON w.id = wr.worker_id"
         " LEFT JOIN workers hw ON hw.name = q.worker"
-        " WHERE r.owner = %s AND r.name = %s"
+        " WHERE q.repository_id = %s"
         " AND q.state IN ('prepped', 'taken')"
         " ORDER BY q.path, q.prepped_at",
-        (owner, name),
+        (repo_id,),
     ).fetchall()
     return [
         {
             "id": int(r[0]),
-            "repo": repo,
+            "repo": f"{owner}/{name}",
             "name": str(r[1]),
             "path": str(r[2]),
             "state": str(r[3]),
@@ -274,7 +295,12 @@ def read_routing_measures(db, repo: str = "") -> list[dict]:
     absence is a surface that did not report it,
     not a zero it reported. Narrowed to one
     repository where one is named, through the
-    course rows the measures stand against."""
+    course rows the measures stand against — the
+    repository resolved through the record's own
+    resolution (GR #3180), under either of its
+    forms, as every consumer of the record now
+    reads it; a named repo no row stands for
+    narrows the read to nothing."""
     query = (
         "SELECT m.routing, m.unit, COUNT(*),"
         " SUM(m.token_cost), COUNT(m.token_cost),"
@@ -286,13 +312,14 @@ def read_routing_measures(db, repo: str = "") -> list[dict]:
         " COUNT(m.reasoning_tokens)"
         " FROM routing_measures m"
         " JOIN worktree_queue q ON q.id = m.worktree_queue_id"
-        " JOIN repositories r ON r.id = q.repository_id"
     )
     params: list = []
     if repo:
-        owner, name = _split_repo(repo)
-        query += " WHERE r.owner = %s AND r.name = %s"
-        params = [owner, name]
+        resolved = resolve_repository(db, repo)
+        if resolved is None:
+            return []
+        query += " WHERE q.repository_id = %s"
+        params = [resolved[0]]
     query += (
         " GROUP BY m.routing, m.unit"
         " ORDER BY m.routing, m.unit NULLS FIRST"
@@ -335,19 +362,43 @@ class DomainPool:
         self.db = db
         self.writer = DomainWriter(db)
 
-    def _key(self, repo: str) -> str:
-        """The configured key a stated repo resolves
-        to (GR #3167): the pool's acts read and write
-        the queue under the resolved key — the
-        identity the dispatch's takes stand under,
-        whose partition of the repositories record
-        the take's movements wrote — so an act
-        stated in any of the repo's forms works the
-        same rows the take wrote. The queue's own
-        read (``read_queue``) keys on the name it is
-        given; the resolution stands here, at the
-        pool's boundary, where the config stands."""
-        return self.config.resolve(repo)
+    def _record_name(self, repo: str) -> str:
+        """The name the record knows the repo by
+        (GR #3180): the standing row's full name,
+        resolved through the record's own resolution
+        — the pool's acts read and write the queue
+        under the one partition the record stands,
+        whatever form the act stated the repo in.
+        Where no row stands, a stated full name
+        stands as stated (the fill's first stocking
+        creates the row under it, at the movement);
+        a bare name with no standing row refuses in
+        plain words — a short key alone resolves to
+        a standing row or refuses, it never creates
+        one. The form this replaces (GR #3167) keyed
+        the acts on the pool config's resolved key,
+        and the key's spelling became the record's
+        partition: the deployment runner's config
+        keys by full names and stocked one side, the
+        default config keys by clone names and the
+        cycle read the other. The config's own
+        resolution (``PoolConfig.resolve``) still
+        governs the pool the acts work — clone and
+        pool root, read from the stated form at each
+        act's config lookup — and keys no partition
+        of the record."""
+        resolved = resolve_repository(self.db, repo)
+        if resolved is not None:
+            return f"{resolved[1]}/{resolved[2]}"
+        if "/" in str(repo):
+            return str(repo)
+        raise PoolRefusal(
+            f"no repository row stands under the bare "
+            f"name {repo!r}: the pool's acts resolve a "
+            f"repo through the record, and a bare name "
+            f"names a standing row or nothing — state "
+            f"the repo's full owner/name, or stand its "
+            f"row first")
 
     # -- the record's side
 
@@ -359,7 +410,7 @@ class DomainPool:
             worker=worker, base=base, at=at))
 
     def state(self, repo: str) -> list[dict]:
-        return read_queue(self.db, self._key(repo))
+        return read_queue(self.db, repo)
 
     def _standing(self, repo: str) -> dict[str, dict]:
         """Standing rows by path: at most one stands per
@@ -383,7 +434,7 @@ class DomainPool:
         quarantining any whose sync cannot be verified —
         and clean every free slot's scratch in place.
         Returns the acts taken."""
-        repo = self._key(repo)
+        repo = self._record_name(repo)
         pool = self.config.repo(repo)
         ops = WorktreeOps(pool)
         acts: list[dict] = []
@@ -506,7 +557,7 @@ class DomainPool:
         install left standing for the next occupant. A
         tree whose reset cannot be verified is
         quarantined instead, and the refusal names it."""
-        repo = self._key(repo)
+        repo = self._record_name(repo)
         pool = self.config.repo(repo)
         ops = WorktreeOps(pool)
         held = [row for row in self._standing(repo).values()
@@ -796,7 +847,7 @@ class DomainPool:
 
         if connection_name(self.db) != "pool":
             name_connection(self.db, "pool")
-        repo = self._key(repo)
+        repo = self._record_name(repo)
         self.config.repo(repo)
         reaped: list[dict] = []
         refused: list[dict] = []

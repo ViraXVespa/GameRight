@@ -162,7 +162,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from .domainwrite import DomainWriter
+from .domainwrite import DomainWriter, resolve_repository
 from .worktreepool import (
     PoolChange, PoolConfig, PoolRefusal, WorktreeOps,
     load_config,
@@ -221,6 +221,29 @@ def _resolve_repo(config: PoolConfig, repo: str) -> str:
         raise DispatchRefusal(str(refusal)) from refusal
 
 
+def _record_repo(db, repo: str) -> str:
+    """The name the record knows the dispatch's repo
+    by (GR #3180): the standing row's full name,
+    through the record's own resolution — the
+    dispatch's draw and its movements read and write
+    the one partition the record stands, whatever
+    form the dispatch stated the repo in. A stated
+    full name with no standing row stands as stated
+    (the take's binding creates the row under it);
+    a bare name with no standing row refuses — the
+    dispatch names a standing repository, or the
+    full name it stocks."""
+    resolved = resolve_repository(db, repo)
+    if resolved is not None:
+        return f"{resolved[1]}/{resolved[2]}"
+    if "/" in str(repo):
+        return str(repo)
+    raise DispatchRefusal(
+        f"no repository row stands under the bare "
+        f"name {repo!r}: state the repo's full "
+        f"owner/name, or stand its row first")
+
+
 def create_course_tree(db, *, repo: str, course: str,
                        worker: str, at: float,
                        workspace: str = "",
@@ -262,6 +285,7 @@ def create_course_tree(db, *, repo: str, course: str,
         except PoolRefusal as refusal:
             raise DispatchRefusal(str(refusal)) from refusal
     key = _resolve_repo(config, repo)
+    record = _record_repo(db, repo)
     pool = config.repo(key)
     ops = WorktreeOps(pool)
     branch = f"seat/{course}"
@@ -273,7 +297,7 @@ def create_course_tree(db, *, repo: str, course: str,
                  move_merge: bool = False,
                  move_routing: str = "") -> None:
         writer.worktree_movement(PoolChange(
-            action=action, repo=key, path=path,
+            action=action, repo=record, path=path,
             worker=worker, base=base, role=move_role,
             merge_beneath=move_merge, routing=move_routing,
             at=at))
@@ -323,8 +347,8 @@ def create_course_tree(db, *, repo: str, course: str,
             f"{key}: name the course's own branch, or "
             f"land and delete the standing one first")
     bound = _take_prepped(
-        db, writer, ops, key, course, branch, worker, at,
-        role, address, merge_beneath, routing)
+        db, writer, ops, key, record, course, branch,
+        worker, at, role, address, merge_beneath, routing)
     if bound is not None:
         return bound
     if not ops.add_tree_on_branch(path, branch, "origin/main"):
@@ -437,7 +461,8 @@ def _routing_first_role(tree: str, routing: str,
 
 
 def _take_prepped(db, writer: DomainWriter,
-                  ops: WorktreeOps, key: str, course: str,
+                  ops: WorktreeOps, key: str, record: str,
+                  course: str,
                   branch: str, worker: str,
                   at: float, role: str = "",
                   address: str = "",
@@ -470,7 +495,7 @@ def _take_prepped(db, writer: DomainWriter,
     so a refusal leaves the tree in the pool with
     nothing of the course in it — the binding then
     carries the documents as it carries the tree."""
-    rows = _prepped_rows(db, key)
+    rows = _prepped_rows(db, record)
     for row in rows:
         stock = row["path"]
         if not Path(stock).exists():
@@ -479,7 +504,7 @@ def _take_prepped(db, writer: DomainWriter,
         if not ops.sync(stock):
             ops.remove_tree(stock)
             writer.worktree_movement(PoolChange(
-                action="quarantined", repo=key, path=stock,
+                action="quarantined", repo=record, path=stock,
                 at=at))
             continue
         if routing:
@@ -583,23 +608,26 @@ def _take_prepped(db, writer: DomainWriter,
     return None
 
 
-def _prepped_rows(db, key: str) -> list[dict]:
+def _prepped_rows(db, repo: str) -> list[dict]:
     """The repo's standing prepped rows, oldest first.
-    The read resolves the repo in the layer by its
-    name (and its owner, where the key carries one):
-    the fill writes its rows under the repo's full
-    name while a dispatch may key the repo by its
-    short name — the take reads the queue the fill
-    actually wrote, under either keying."""
-    owner, _, name = key.rpartition("/")
+    The repo is resolved through the record's own
+    resolution (GR #3180): the take reads the one
+    partition the record stands, under either of the
+    repo's forms. The loose name match this replaces
+    read rows by the stated name and owner — the
+    fill's rows under the full name, and the
+    malformed partition's under neither spelling,
+    the split GR #3180's fold retired."""
+    resolved = resolve_repository(db, repo)
+    if resolved is None:
+        return []
     rows = db.execute(
         "SELECT q.id, q.path, q.prepped_at"
         " FROM worktree_queue q"
-        " JOIN repositories r ON r.id = q.repository_id"
-        " WHERE r.name = %s AND (%s = '' OR r.owner = %s)"
+        " WHERE q.repository_id = %s"
         " AND q.state = 'prepped'"
         " ORDER BY q.prepped_at, q.id",
-        (name, owner, owner),
+        (resolved[0],),
     ).fetchall()
     return [{"id": int(r[0]), "path": str(r[1]),
              "prepped_at": r[2]} for r in rows]

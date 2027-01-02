@@ -231,10 +231,19 @@ class DispatchEmissionTests(WorktreeQueueWorld):
     borns its tree in the act, through the real CLI
     surface, the world standing in the house's shape —
     a home whose workspace holds the clone and the
-    worktrees bucket."""
+    worktrees bucket. The emission names the repo by
+    its bare name, so the record's canonical row
+    stands in the world first (GR #3180: a bare name
+    resolves through the record or refuses — it
+    creates nothing)."""
 
     def setUp(self):
         super().setUp()
+        from gameright.signal.domainwrite import (
+            ensure_repository,
+        )
+        ensure_repository(self.db, REPO)
+        self.db.commit()
         self._old_home = os.environ.get("HOME")
         self._old_dsn = os.environ.get("GAMERIGHT_DOMAIN_DSN")
         self._old_xdg = os.environ.get("XDG_CONFIG_HOME")

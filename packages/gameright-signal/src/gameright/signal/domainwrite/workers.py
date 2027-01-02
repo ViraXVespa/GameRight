@@ -70,7 +70,7 @@ writes on ``workers`` and ``work_records``:
 from .. import domainwake
 from ..statevocabulary import desk_name
 from .payload import _field, _ts
-from .upsert import ensure_repository, ensure_worker
+from .upsert import ensure_worker, repository_for_ref
 from .documents import issue_id_for
 
 
@@ -157,24 +157,25 @@ class WorkerWrites:
 
     def _repository_id(self, repo: str) -> int | None:
         """The repository row one worker event's repo
-        string names, or None. A full "owner/name"
-        resolves through the ingress's own upsert,
-        standing or created. A bare name — the short ref
+        string names, or None — the record's own
+        resolution for a reference's head
+        (:func:`repository_for_ref`, GR #3180): a full
+        "owner/name" stands or is created under its
+        stated full name; a bare name — the short ref
         form the emissions carry ("GameRight#2143") —
         resolves to the standing row of that name, and
-        to nothing where none stands: an upsert on the
-        bare name partitions it as an owner with an
-        empty name and mints a row no issue stands
-        under, so the Job silently never opened for
-        every short-form start (GR #2143)."""
-        if "/" in repo:
-            return ensure_repository(self.db, repo)
-        row = self.db.execute(
-            "SELECT id FROM repositories WHERE name = %s"
-            " ORDER BY id LIMIT 1",
-            (repo,),
-        ).fetchone()
-        return int(row[0]) if row is not None else None
+        to nothing where none stands, the GR #2143
+        lesson the shared form carries (an upsert on
+        the bare name partitions it as an owner with
+        an empty name and mints a row no issue stands
+        under). The hand-rolled name read this
+        replaces picked the first row of the name —
+        a tolerance that stood only while a malformed
+        second partition could stand beside the
+        canonical row; the fold retired the partition
+        and the resolution refuses a name that
+        matches several."""
+        return repository_for_ref(self.db, repo)
 
     def _parent_id(self, event, name: str) -> int | None:
         """The worker's parent, as one event states it: the
