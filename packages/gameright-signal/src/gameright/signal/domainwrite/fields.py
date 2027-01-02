@@ -31,8 +31,12 @@ delivery in this build's specimens before any
 judgment relied on it — GR #3186's first
 precision). The parse below reads exactly that
 carrying, tolerantly in the value's own shape (the
-value stated as the option's name, or an object
-carrying it under ``name``/``value``):
+single-select value rides under the value node's
+``option`` — its name the standing — with ``value``
+null beside it, the form the platform's own schema
+documents and GR #3187's live specimen read back;
+a plainer node carrying the value under
+``name``/``value``/``text`` reads the same):
 
 - a field delivery whose carrying does not resolve
   — no field named, or a set carrying no value —
@@ -70,18 +74,36 @@ FIELD_ACTIONS = ("field_added", "field_removed")
 
 def _value_of(node) -> str | None:
     """One carried value, in the value's own shape:
-    the option's name stated plainly, or an object
-    carrying it under ``name``/``value``/``text``.
-    Anything else resolves to no value."""
+    the option's name stated plainly, an object
+    carrying it under ``name``/``value``/``text``, a
+    numeric value stated as its word, or — the
+    single-select form the platform's own schema
+    documents, read at GR #3187's live specimen —
+    a node whose chosen option rides under
+    ``option`` (its name the value), ``value``
+    standing null beside it. Anything else
+    resolves to no value."""
     if node is None:
         return None
     if isinstance(node, str):
         return node or None
+    if isinstance(node, (int, float)):
+        return str(node)
     if isinstance(node, dict):
         for key in ("name", "value", "text"):
             value = node.get(key)
             if isinstance(value, str) and value:
                 return value
+            if isinstance(value, (int, float)):
+                return str(value)
+        option = node.get("option")
+        if option is not None:
+            resolved = _value_of(option)
+            if resolved:
+                return resolved
+        options = node.get("options")
+        if isinstance(options, list) and options:
+            return _value_of(options[0])
     return None
 
 

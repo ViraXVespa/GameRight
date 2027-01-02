@@ -79,7 +79,7 @@ query($owner: String!, $name: String!, $number: Int!) {
         nodes {
           ... on IssueFieldSingleSelectValue {
             name
-            field { name }
+            field { ... on IssueFieldSingleSelect { name } }
           }
         }
       }
