@@ -121,14 +121,26 @@ The schema carries six homes:
   (statement 113). The first population is the Course
   Correction Plan's working list, crossed whole from its
   files (retired by this landing) with the course row
-  stating the plan's standing: parked. No notice fires on
-  these tables: the state notice keys by the account's
-  area (statement 112) and these faces carry no area key —
-  a firing keyed by course would mix a second keying on
-  the channel, and an item's area naming is prose the
-  design refuses to compute on. The course-keyed firing
-  stands as GR #3073's candidate, weighed there on its
-  own ground.
+  stating the plan's standing: parked. A write on the
+  working state's faces fires the course notice
+  (GR #3147): the course-keyed species of statement
+  112's travel, on its own channel
+  (``gameright_course``), through this schema's one
+  recording function into this record — the firing
+  stands in the write faces (``stateworking``), not on
+  these tables, so no trigger stands on them: the face
+  knows the old and new standings, and the firing set
+  is the plan-advancing transitions stated
+  mechanically (a course row created; an item created;
+  an item's standing changed; the closure — whose
+  firing stands in the closure act's own transaction
+  before the retirement, its payload carrying the
+  course key and the successor key both, the family's
+  one bounded exception). A restatement changing
+  neither the set nor any standing fires nothing. The
+  state notice's area keying stands untouched: a
+  working-state write fires nothing on
+  ``gameright_state``, and the species travel apart.
 
 - The divergence derivation (GR #3071): two standings
   views, one family, read at the asking — no table, no
@@ -186,8 +198,11 @@ The schema carries six homes:
   and nothing else. A state write never fires the design
   channel: the species travel apart, as statement 112
   settles, and the design subscription carries design
-  changes only. No other State face fires — the working
-  state's faces carry no area key, the populations are
+  changes only. No other State face fires on this
+  channel — the working state's faces carry no area
+  key (their own course-keyed firing stands in the
+  faces themselves, GR #3147, on ``gameright_course``
+  through this same record), the populations are
   machine acts whose standings are derivations, and the
   divergence derivation writes nothing, a derivation
   being no write for a trigger to stand on. No consumer
