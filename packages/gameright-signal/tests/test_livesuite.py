@@ -144,6 +144,32 @@ class PayloadFieldTests(unittest.TestCase):
         self.assertEqual(row[0], 7)
 
 
+class RefusalTailTests(unittest.TestCase):
+    """GR #3161: a refused act's evidence carries the
+    refusal's tail — the end where its name stands —
+    never a head truncation that files a repro unable
+    to name its own failure."""
+
+    def test_a_short_refusal_stands_whole(self):
+        from gameright.signal.livesuite.legs import _refusal_tail
+        self.assertEqual(_refusal_tail("  refused: no such piece  "),
+                         "refused: no such piece")
+
+    def test_a_tracebacks_exception_line_survives(self):
+        from gameright.signal.livesuite.legs import _refusal_tail
+        frames = "\n".join(
+            f'  File "mod{i}.py", line {i}, in act{i}'
+            for i in range(120))
+        text = ("Traceback (most recent call last):\n" + frames
+                + "\npsycopg.errors.DeadlockDetected: deadlock"
+                  " detected")
+        carried = _refusal_tail(text)
+        self.assertIn("psycopg.errors.DeadlockDetected: deadlock"
+                      " detected", carried)
+        self.assertIn("[...head elided...]", carried)
+        self.assertLess(len(carried), len(text))
+
+
 class SpecimenEntryTests(unittest.TestCase):
     def test_entry_stands_in_pr_submit_form(self):
         from gameright.signal.livesuite.legs import (

@@ -6815,6 +6815,105 @@
       "author": "GameRight desk",
       "supersedes_id": null,
       "created_at": "2027-01-01T19:54:45.069662-05:00"
+    },
+    {
+      "id": 161,
+      "piece": "design/signal-live-suite.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-010420 exercised the design channel through this piece: the run's statement, standing as the suite's record on its own home.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:05:12.482247-05:00"
+    },
+    {
+      "id": 162,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Diagnostic read for GR #3161: the live suite's whole run 20270102-010420 saw this route refuse from its protocol leg while the same route carried its design leg; this act reads the refusal's whole text at the face.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:09:46.269280-05:00"
+    },
+    {
+      "id": 163,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-013938 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:39:43.189030-05:00"
+    },
+    {
+      "id": 164,
+      "piece": "design/signal-live-suite.md",
+      "kind": "note",
+      "body": "GR #3161 read, round 0: the concurrent-apply repro's suite-piece note, fired beside the protocol piece's.",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 read)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:46:36.308442-05:00"
+    },
+    {
+      "id": 165,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "GR #3161 read, round 2: the concurrent-apply repro's protocol-piece note — three design-route acts fired in one act to read whether concurrent schema applies kill one another (the whole run 20270102-010420's protocol leg died in this posture).",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 read)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:47:56.895079-05:00"
+    },
+    {
+      "id": 166,
+      "piece": "design/doc-system.md",
+      "kind": "note",
+      "body": "GR #3161 read, round 4: the concurrent-apply repro's doc-system note, fired beside the protocol piece's.",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 read)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:49:31.681722-05:00"
+    },
+    {
+      "id": 167,
+      "piece": "design/doc-system.md",
+      "kind": "note",
+      "body": "GR #3161 read, round 5: the concurrent-apply repro's doc-system note, fired beside the protocol piece's.",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 read)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T20:50:14.413785-05:00"
+    },
+    {
+      "id": 168,
+      "piece": "design/code-map-rows.d/code-map.md",
+      "kind": "note",
+      "body": "GR #3148's live specimen, the design move: this statement stands on the code-map area's own piece after the area's first account was written in the same act (the account under code-map, written 2027-01-01 by the course), so the area derivation states a divergence — the design record moved after the account's last write — and the course's new standing-conditions branch (state-divergence-standing) is proved against it live: the divergence stands in state.area_divergences from this act, and the pictured condition and the condition route's charge follow once it stands past the branch's bound. The statement is the specimen's planting, stated as itself; it settles nothing about the code-map's design.",
+      "standing": "standing",
+      "source": "GameRight#3148",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:00:05.162288-05:00"
+    },
+    {
+      "id": 169,
+      "piece": "design/doc-system.md",
+      "kind": "declaration",
+      "body": "GR #3161's cure stands in two parts. The design-note dispatch re-runs its act entire — the schema apply and the dispatch together, in a fresh transaction — where the server aborts the transaction whole (the deadlock and serialization classes, named by SQLSTATE), bounded at three attempts; a failure of any other class, and a stated refusal, are never re-run, and a connection lost mid-commit is never re-fired. The live suite's refusal evidence carries the refused act's tail, where the refusal's name stands, never a head truncation. The apply's own lock discipline — whether the design schema's apply-on-every-act gains a stated serialization of its own — stands as a gate item the GameRight desk routes on this course's record; this course does not build it.",
+      "standing": "standing",
+      "source": "GameRight#3161",
+      "author": "GameRight desk (GR #3161 course)",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T21:01:59.688926-05:00"
     }
   ]
 }
