@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: changed
+
+The friction append trigger's standing brief files dressed cards (issue #3154). The brief — the gameright-friction-append hook definition's prompt, carried in the hook estate — told the scrape to file a GameRight issue with the pool entry quoted as evidence and a door/row derivation comment, and named nothing else: no kind header, no labels, no milestone. Its first filing under the restored substrate stood bare on the board until the instance was dressed by hand. The filing sentence now carries the house filing form: the body opens with its kind header (protocol/filing/the-kind-formats.md; ordinarily bug or work-order) and carries its ## Acceptance; exactly one priority: label and its task: family label are set at creation; the milestone, fitted by charter, is set in the same act by PATCH after creation, milestone assignment failing through gh issue create; a card fitting no milestone stands unfitted, its gap named in the receipts note, never force-fit. The brief's other sentences stand untouched.
