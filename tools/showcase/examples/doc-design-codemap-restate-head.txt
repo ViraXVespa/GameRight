@@ -1,0 +1,3 @@
+Restated the head text on design/code-map-rows.md (section 2, under statement 1).
+Rendered 0 fact files, 0 protocol files and the snapshot (design/design-snapshot.json) from the design database.
+RESULT PASS restated=True section=2 statement=1 piece=design/code-map-rows.md fact_files=0
