@@ -19,8 +19,8 @@ ORDER = 19
 #: it — a divergence row at area grain carries no
 #: object reference, where every other object-
 #: carrying kind carries exactly one (the standing-
-#: condition widening, migrations_wake_condition,
-#: is its precedent). Each check is found by its
+#: condition widening is its precedent). Each
+#: check is found by its
 #: definition, never by an assumed name; on a fresh
 #: database both widened checks already stand and
 #: this changes nothing.
