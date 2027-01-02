@@ -63,13 +63,23 @@ class GitHubIssuesWrites:
                 (standing,),
             ).fetchone()
             prior_state = str(row[0]) if row else None
-            if action in ("opened", "labeled"):
-                prior_labels = {
-                    str(row[0]) for row in self.db.execute(
-                        "SELECT label FROM issue_labels"
-                        " WHERE issue_id = %s", (standing,)
-                    ).fetchall()
-                }
+            # The row's standing labels before this
+            # delivery's upsert, read on every delivery
+            # that carries the issue (GR #3121): the
+            # blocker-card entry is judged on the
+            # crossing wherever this write lands the
+            # label, and a delivery whose word the
+            # judgment does not watch — the platform's
+            # own status_changed, which upserts the
+            # issue and its labels like any other — must
+            # not consume the crossing by landing the
+            # label first, unread.
+            prior_labels = {
+                str(row[0]) for row in self.db.execute(
+                    "SELECT label FROM issue_labels"
+                    " WHERE issue_id = %s", (standing,)
+                ).fetchall()
+            }
         issue_id = upsert_issue(self.db, repo_id, issue)
         writes = ["issue.upsert"]
         self._note("issues", issue_id, f"{repo}#{issue['number']}")
