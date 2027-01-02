@@ -313,5 +313,49 @@ class GitCwdTests(unittest.TestCase):
         self.assertEqual(Path(top).resolve(), root)
 
 
+class FieldDocumentShapeTests(unittest.TestCase):
+    """GR #3204: the wake leg died at the platform's
+    validation in whole run 20270102-065452 — the
+    field set's mutation selected id directly on the
+    IssueFieldValue union, and the platform refuses
+    every direct selection on a union whole. GR
+    #3187's specimens stood on the layer's side of
+    the leg, over stubbed deliveries; no specimen
+    judged the leg's own GraphQL, so the documents'
+    shape was first exercised in the whole run.
+    These specimens judge the documents themselves:
+    every selection the leg opens on a union rides
+    an inline fragment on a concrete type."""
+
+    def _documents(self):
+        from gameright.signal.livesuite.legs import (
+            _CREATE_FIELD_VALUE_MUTATION,
+            _FIELD_DEFINITIONS_QUERY)
+
+        return [_CREATE_FIELD_VALUE_MUTATION,
+                _FIELD_DEFINITIONS_QUERY % "owner"]
+
+    def test_no_bare_union_selection_stands(self):
+        import re
+
+        for doc in self._documents():
+            self.assertIsNone(
+                re.search(r"issueFieldValue\s*\{\s*[A-Za-z_]", doc),
+                doc)
+            self.assertIsNone(
+                re.search(r"\bfield\s*\{\s*name\b", doc), doc)
+
+    def test_the_mutation_reads_the_standing_through_its_fragment(self):
+        from gameright.signal.livesuite.legs import (
+            _CREATE_FIELD_VALUE_MUTATION as doc)
+
+        fragment = ("... on IssueFieldSingleSelectValue"
+                    " { id name")
+        self.assertIn(fragment, doc)
+        self.assertIn(
+            "field { ... on IssueFieldSingleSelect"
+            " { name } }", doc)
+
+
 if __name__ == "__main__":
     unittest.main()
