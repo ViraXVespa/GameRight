@@ -39,6 +39,7 @@ class DomainSchemaShapeTests(unittest.TestCase):
                 "surface_relations",
                 "desk_parents", "desk_parent_modes", "desk_opt_ins",
                 "desk_exclusions", "identity_assets",
+                "livestream_periods",
             },
         )
 
