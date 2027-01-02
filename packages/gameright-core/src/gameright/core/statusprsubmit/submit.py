@@ -354,15 +354,11 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
 def _card_field_step(ctx, repo: str, issue) -> dict:
     """The submission's field step (GR #3188): the
     course card's Priority field set from the priority
-    the card itself states, and its Severity field
-    likewise where the card states a severity. A card
-    states its priority on two faces in the crossing
-    window: its field, where one stands — the field
-    governs (GR #3185) — and its ``priority:`` label,
-    the field's carriage until GR #3189 retires it;
-    the step reads the field first and the label
-    beside it, so a card filed in either era's form is
-    read whole. The submission is the standing act
+    the card itself states — its field's standing, the
+    one record (GR #3185; the ``priority:`` label
+    carriage retired at GR #3189) — and its Severity
+    field likewise where the card's field states a
+    severity. The submission is the standing act
     that touches the card beside its filing; the field
     is set here so the card stands with its field set,
     its standing reported in the result beside the arms.
@@ -382,27 +378,11 @@ def _card_field_step(ctx, repo: str, issue) -> dict:
             "no card, so no card's field stands to set.")
         return {"priority_field": "not-set — the branch "
                 "names no card"}
-    read = _gh_json(
-        "issue", "view", str(issue), "--repo", repo,
-        "--json", "labels")
-    labels: list[str] = []
-    if isinstance(read, dict):
-        labels = [
-            str(label.get("name") or "")
-            for label in read.get("labels") or []
-            if isinstance(label, dict)
-        ]
     entries: dict = {}
-    for field, prefix in (("Priority", "priority:"),
-                          ("Severity", "severity:")):
+    for field in ("Priority", "Severity"):
         key = f"{field.lower()}_field"
-        labelled = next(
-            (label[len(prefix):] for label in labels
-             if label.startswith(prefix) and label[len(prefix):]),
-            "")
         try:
-            standing_now = _field_standing(repo, issue, field)
-            stated = standing_now or labelled
+            stated = _field_standing(repo, issue, field)
             if not stated:
                 if field == "Priority":
                     ctx.out.line(

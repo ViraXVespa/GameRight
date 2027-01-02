@@ -296,29 +296,13 @@ class SubmitTests(unittest.TestCase):
         self.assertEqual(gh.calls, [])
 
 
-class LabelledGhStub(GhStub):
-    """The gh seam with the card's labels standing:
-    the labels read answers the specimen's label set,
-    the title read its title, as the two reads' own
-    --json faces name them."""
-
-    def __init__(self, labels=()):
-        super().__init__()
-        self.labels = list(labels)
-
-    def gh_json(self, *args):
-        if args[:2] == ("issue", "view") and "labels" in args:
-            return {"labels": [
-                {"name": name} for name in self.labels]}
-        return super().gh_json(*args)
-
-
 class FieldStepTests(unittest.TestCase):
     """The submission's field step (GR #3188): the
     card's fields set from the priority (and severity)
-    the card itself states, the standing reported
-    beside the arms; what cannot be set named, never
-    dressed as set."""
+    the card's own fields state — the field the one
+    record since GR #3189 retired the label families —
+    the standing reported beside the arms; what cannot
+    be set named, never dressed as set."""
 
     def setUp(self):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
@@ -329,7 +313,7 @@ class FieldStepTests(unittest.TestCase):
         self.sets.append((repo, issue, field, value))
         return value
 
-    def _submit(self, gh, setter=None, standings=None):
+    def _submit(self, setter=None, standings=None):
         from gameright.core.statusprsubmit import submit as sm
 
         standings = standings or {}
@@ -344,13 +328,12 @@ class FieldStepTests(unittest.TestCase):
                 setter or self._setter), \
                 mock.patch.object(
                     sm, "_field_standing", standing):
-            return run_submit(self.tree, gh=gh)
+            return run_submit(self.tree)
 
     def test_the_cards_stated_priority_and_severity_are_set(self):
-        gh = LabelledGhStub(
-            labels=["priority:high", "severity:major",
-                    "task:signal"])
-        status, fields, lines, _ = self._submit(gh)
+        status, fields, lines, _ = self._submit(
+            standings={"Priority": "high",
+                       "Severity": "major"})
         self.assertEqual(status, "PASS")
         self.assertEqual(
             self.sets,
@@ -362,23 +345,8 @@ class FieldStepTests(unittest.TestCase):
         self.assertIn("Priority field: card #3035's field "
                       "stands at high", named)
 
-    def test_a_field_the_card_already_states_governs(self):
-        # A card filed in the fields' era carries no
-        # priority label; its standing field is the
-        # statement the step reads (the field governs,
-        # GR #3185), and the set confirms it standing.
-        gh = LabelledGhStub(labels=["task:signal"])
-        status, fields, _lines, _ = self._submit(
-            gh, standings={"Priority": "critical"})
-        self.assertEqual(status, "PASS")
-        self.assertEqual(
-            self.sets,
-            [("specimen/repo", 3035, "Priority", "critical")])
-        self.assertEqual(fields["priority_field"], "critical")
-
     def test_a_card_stating_no_priority_names_its_empty_slot(self):
-        gh = LabelledGhStub(labels=["task:signal"])
-        status, fields, lines, _ = self._submit(gh)
+        status, fields, lines, _ = self._submit()
         self.assertEqual(status, "PASS")
         self.assertEqual(self.sets, [])
         self.assertEqual(fields["priority_field"],
@@ -390,8 +358,8 @@ class FieldStepTests(unittest.TestCase):
         def refusing(repo, issue, field, value):
             raise RuntimeError("the platform refused the set")
 
-        gh = LabelledGhStub(labels=["priority:critical"])
-        status, fields, lines, _ = self._submit(gh, setter=refusing)
+        status, fields, lines, _ = self._submit(
+            setter=refusing, standings={"Priority": "critical"})
         self.assertEqual(status, "PASS")
         self.assertTrue(
             fields["priority_field"].startswith("not-set — "))
