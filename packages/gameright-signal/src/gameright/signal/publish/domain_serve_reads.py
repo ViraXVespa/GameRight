@@ -184,6 +184,73 @@ class DomainServeReads:
         finally:
             db.close()
 
+    def read_replay_index(self, start, end) -> dict:
+        """The replay's window index, from the read
+        layer alone (domainread.read_replay_index,
+        GR #3216): the window's change moments and
+        its frame — the reach, the periods, the
+        direction supply's standing, the absences —
+        derived at the asking from the twins and the
+        flow record, nothing stored."""
+        from .. import domainread
+
+        db = self._connect()
+        try:
+            return domainread.read_replay_index(db, start, end)
+        finally:
+            db.close()
+
+    def read_replay_state(self, moment) -> dict:
+        """The page's state as it stood at one past
+        moment, from the read layer alone
+        (domainread.read_replay_state, GR #3216):
+        the as-of document in the standing answer's
+        shape, with the sibling series read asked at
+        the moment beside it, as the live answer
+        carries its own — the samples standing in
+        the moment's window, read through the
+        standing series read with its now stated as
+        the moment. A failed series read never fails
+        the frame: the answer carries the window's
+        empty frame."""
+        from .. import domainread
+
+        db = self._connect()
+        try:
+            answer = domainread.read_replay_state(db, moment)
+            try:
+                answer["series"] = domainread.read_series(
+                    db, moment.timestamp())
+            except Exception:
+                epoch = moment.timestamp()
+                answer["series"] = {
+                    "t0": (epoch - 600.0) * 1000.0,
+                    "t1": epoch * 1000.0, "pts": []}
+            return answer
+        finally:
+            db.close()
+
+    def read_replay_texts(self, moment) -> list:
+        """The author's-ingress texts for one replay
+        frame (GR #3216): the route's stored gists
+        standing at or before the moment whose own
+        moments fall inside a recorded livestream
+        period, through the route's own replay read
+        (domainingress.replay_texts) — the periods
+        judged from the record inside the read, a
+        text outside every period excluded at every
+        moment. The caller joins the member only
+        where the frame's moment stands inside a
+        period, as the live leg joins its texts only
+        while a period stands open."""
+        from .. import domainingress
+
+        db = self._connect()
+        try:
+            return domainingress.replay_texts(db, at=moment)
+        finally:
+            db.close()
+
     def pr_verdict(self, owner: str, name: str, number: int) -> dict:
         from .. import domainread
 
