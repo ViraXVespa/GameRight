@@ -132,6 +132,63 @@ def _connect(ctx):
     return store.connect(store.resolve_dsn())
 
 
+#: The retryable class: the server aborted the transaction
+#: whole (a deadlock's chosen victim, a serialization
+#: failure), so nothing was written and the act may be
+#: re-run entire. Every other failure keeps the standing
+#: form — it propagates or refuses in its own words, never
+#: re-run: a connection lost mid-commit, whose outcome
+#: the caller cannot know, is never re-fired.
+_DEADLOCK_SQLSTATES = ("40P01", "40001")
+
+#: The apply-transaction's attempts under that class.
+#: The bound is small on purpose: the retry answers a
+#: transient lock cycle between concurrent design acts
+#: (GR #3161), not a standing contention — a cycle that
+#: outlives the bound is a failure to name, not to hide.
+_APPLY_ATTEMPTS = 3
+
+
+def _aborted_whole(exc: BaseException) -> bool:
+    """The exception is the server's whole-transaction
+    abort (its SQLSTATE says so), never a refusal the
+    route stated or a failure of unknown outcome."""
+    return getattr(exc, "sqlstate", None) in _DEADLOCK_SQLSTATES
+
+
+def _in_apply_transaction(conn, act):
+    """Run ``act(conn)`` in one transaction with the
+    design schema applied, under the bounded retry the
+    class above states.
+
+    The apply inside the transaction takes the design
+    schema's locks in its stated order on every act, and
+    two design acts in flight — two dispatches, a
+    dispatch against a fold, a render against the
+    Document worker's re-read — can form a lock cycle
+    the server's deadlock detector settles by aborting
+    one whole (GR #3161: the live suite's protocol leg
+    lost its note act to exactly that, its statement
+    never written; this course's own render act died on
+    the same cycle, named whole at the act). An aborted
+    act is re-run entire, apply and all, so the act
+    lands once or the failure stands named after the
+    bound. The handlers whose acts are not one
+    apply-transaction of this shape keep the standing
+    form; their exposure stands named on GR #3161's
+    record for the desk's weighing."""
+    attempt = 0
+    while True:
+        attempt += 1
+        try:
+            with conn.transaction():
+                schema.apply(conn)
+                return act(conn)
+        except Exception as exc:
+            if attempt >= _APPLY_ATTEMPTS or not _aborted_whole(exc):
+                raise
+
+
 def design_note(ctx) -> tuple[str, dict]:
     """Dispatch one note to the design database, in the act."""
     try:
@@ -140,18 +197,21 @@ def design_note(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            note_id = store.dispatch_note(
-                conn,
+        note_id = _in_apply_transaction(
+            conn,
+            lambda c: store.dispatch_note(
+                c,
                 piece_path=ctx.args.piece,
                 kind=ctx.args.kind,
                 body=ctx.args.body,
-                standing=getattr(ctx.args, "standing", None) or "standing",
+                standing=getattr(ctx.args, "standing", None)
+                or "standing",
                 source=getattr(ctx.args, "source", None) or "",
                 author=getattr(ctx.args, "author", None) or "",
-                adoption=getattr(ctx.args, "adoption", None) or "boundary",
-            )
+                adoption=getattr(ctx.args, "adoption", None)
+                or "boundary",
+            ),
+        )
     except store.DesignDbError as exc:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "dispatch-refused"}
@@ -1040,19 +1100,19 @@ def design_render(ctx) -> tuple[str, dict]:
         ctx.out.line(str(exc))
         return "FAIL", {"error": "no-design-db"}
     try:
-        with conn.transaction():
-            schema.apply(conn)
-            if getattr(ctx.args, "check", False):
-                drift = render.check_renders(conn, root)
-                for line in drift:
-                    ctx.out.line(line)
-                if drift:
-                    return "FAIL", {"drift": len(drift)}
-                ctx.out.line(
-                    "The fact renders and the standing files agree as data."
-                )
-                return "PASS", {"drift": 0}
-            written = render.render_tree(conn, root)
+        if getattr(ctx.args, "check", False):
+            drift = _in_apply_transaction(
+                conn, lambda c: render.check_renders(c, root))
+            for line in drift:
+                ctx.out.line(line)
+            if drift:
+                return "FAIL", {"drift": len(drift)}
+            ctx.out.line(
+                "The fact renders and the standing files agree as data."
+            )
+            return "PASS", {"drift": 0}
+        written = _in_apply_transaction(
+            conn, lambda c: render.render_tree(c, root))
     finally:
         conn.close()
     ctx.out.line(
