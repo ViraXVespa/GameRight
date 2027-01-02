@@ -78,8 +78,10 @@ def issue_file(ctx) -> tuple[str, dict]:
     head, and the board's standing labels and
     milestones, then performs the acts in their
     standing order — create, the milestone's PATCH,
-    the sub-issue attach, the blocked-by links —
-    and reads the filing back."""
+    the sub-issue attach, the blocked-by links, the
+    field acts (the Priority field beside its label;
+    the Severity field where the filing carries a
+    severity, GR #3188) — and reads the filing back."""
     refusal, repo, gh = _prepare(
         ctx, "The issue filing", "the filing of an issue")
     if refusal is not None:
@@ -196,6 +198,9 @@ def issue_file(ctx) -> tuple[str, dict]:
     task = str(getattr(args, "task", "") or "").strip()
     if task:
         labels.append(f"task:{task}")
+    severity = str(getattr(args, "severity", "") or "").strip()
+    if severity:
+        labels.append(f"severity:{severity}")
     absent = [lbl for lbl in labels if lbl not in board]
     if absent:
         return _refuse(
@@ -259,6 +264,40 @@ def issue_file(ctx) -> tuple[str, dict]:
     except RuntimeError as exc:
         ctx.out.line(f"Issue file failed: {exc}")
         return "FAIL", {"state": "failed", "error": "api-error"}
+    # The field acts (GR #3188): the filing states its
+    # priority once, and the form sets label and field in
+    # the one act — the Priority field beside its label,
+    # the Severity field beside its label where the filing
+    # carries a severity. The create stands by now, so a
+    # refused field act does not unfile the card: it fails
+    # the filing's form with the card named and its field
+    # standing empty on its face — named, never dressed
+    # as set.
+    priority_standing = None
+    severity_standing = None
+    failed_field = ""
+    try:
+        priority_standing = gh.set_field(number, "Priority", priority)
+        if severity:
+            failed_field = "Severity"
+            severity_standing = gh.set_field(
+                number, "Severity", severity)
+    except RuntimeError as exc:
+        failed_field = failed_field or "Priority"
+        ctx.out.line(
+            f"Issue file stands incomplete: #{number} stands "
+            f"filed, but its {failed_field} field could not be "
+            f"set: {exc}. The card's field stands empty on its "
+            "face; set it by hand through the fields' route, "
+            "or file the correction as its own act.")
+        return "FAIL", {
+            "state": "field-failed", "repo": repo,
+            "issue": number, "unit": unit, "kind": kind,
+            "labels": labels, "milestone": milestone_no,
+            "priority_field": priority_standing,
+            "severity_field": severity_standing,
+            "field_failed": failed_field,
+        }
     ctx.out.line(f"Filed #{number}: {title}")
     ctx.out.line(
         f"  unit {unit} ({UNIT_NAMES[unit]}), kind {kind}; "
@@ -286,6 +325,13 @@ def issue_file(ctx) -> tuple[str, dict]:
             f"(GR #2745's open build), so the pair rides this "
             f"record and the Row line.")
     ctx.out.line(
+        f"  Priority field: stands at {priority_standing} "
+        "(set in the filing act).")
+    if severity:
+        ctx.out.line(
+            f"  Severity field: stands at {severity_standing} "
+            "(set in the filing act).")
+    ctx.out.line(
         f"  read back: #{back['number']} stands "
         f"{back['state']} with {len(back['labels'])} label(s).")
     return "PASS", {
@@ -294,6 +340,8 @@ def issue_file(ctx) -> tuple[str, dict]:
         "milestone": milestone_no, "parent": parent_no,
         "blocked_by": [n for n, _ in blocked_recs],
         "door": door, "job": job,
+        "priority_field": priority_standing,
+        "severity_field": severity_standing,
     }
 
 

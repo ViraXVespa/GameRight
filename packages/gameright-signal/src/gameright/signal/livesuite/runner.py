@@ -19,6 +19,8 @@ import subprocess
 import tempfile
 import time
 
+from gameright.core.found import issuefields
+
 from . import legs as legmod
 from . import reads
 
@@ -120,7 +122,12 @@ def repro_body(run: Run, leg: legmod.Leg) -> str:
 def file_repro(run: Run, leg: legmod.Leg) -> tuple[int, str]:
     """File one leg's repro and arm the suite's own
     notify on its closure. Returns (issue number,
-    trigger name)."""
+    trigger name). The filing carries its Priority
+    field beside its label (GR #3188): set in the
+    filing act, after the enrollment stands — the
+    suite's recovery is never the field's hostage —
+    and a refused set is named on the card's own face,
+    its field standing empty, never dressed as set."""
     title = (f"Live suite hole: the {leg.name} leg's message drops"
              f" (run {run.run_id})")
     done = subprocess.run(
@@ -145,6 +152,19 @@ def file_repro(run: Run, leg: legmod.Leg) -> tuple[int, str]:
         f"suite3028 repro #{number} (the {leg.name} leg) stands"
         " closed — re-run scoped, then whole.",
         "--deployment", run.deployment)
+    try:
+        issuefields.set_field(run.repo, number, "Priority", "high")
+    except issuefields.FieldError as exc:
+        subprocess.run(
+            ["gh", "issue", "comment", str(number),
+             "--repo", run.repo, "--body",
+             "Filed mechanically by the live suite: its "
+             "Priority field could not be set in the filing "
+             f"act ({exc}) — the field stands empty on this "
+             "card, named here rather than dressed as filed "
+             "(GR #3188's form)."],
+            capture_output=True, text=True, cwd=run.root or None,
+            timeout=120)
     return number, trigger
 
 

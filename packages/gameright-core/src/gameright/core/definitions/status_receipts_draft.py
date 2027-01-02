@@ -56,7 +56,7 @@ def register_status_receipts_draft(registry: Registry) -> None:
         Command(
             name="gate-check",
             group="status",
-            help="The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in stated scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope field's terms meet the act's blocks, named with its release condition; a gate whose coverage the terms cannot settle stands in the residue, named for a person's call (INFO, state=residue — neither blocked nor cleared); a released gate over the act's ground is named as a fact. An act stating no terms is refused, and an unread registry is unverified, never a clearance. The check releases nothing, edits nothing, and dispatches nothing. Reads only.",
+            help="The dispatch-time consultation of the approval-gates registry (issue #1043): read the registry (--registry, the gates: path, or gates.md) fresh and judge one act, stated in scope terms (--term, repeatable; --act names it for the record), against it. A standing gate whose Scope terms meet the act's blocks, named with its release condition; a gate the terms cannot settle stands in the residue, named for a person's call (INFO, state=residue — neither blocked nor cleared); a released gate over the act's ground named as a fact. An act stating no terms is refused; an unread registry is unverified, never a clearance. The check releases, edits, and dispatches nothing. Reads only.",
             handler="gameright.core.statusgatecheck:gate_check",
             args=(
                 Arg(

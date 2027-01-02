@@ -16,6 +16,8 @@ from ..changelog.versions import _discover_base_ref, base_from, derive_version
 from ..changelogpool import EntryError, load_entries, parse_entry, read_mode
 from ..contract import Reporter
 from ..found import _gh, _gh_json, _git, _root
+from ..found.issuefields import field_standing as _field_standing
+from ..found.issuefields import set_field as _set_issue_field
 from ..registry import Context
 from .scaffold import (
     branch_facts,
@@ -349,6 +351,80 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
     return True, name, ""
 
 
+def _card_field_step(ctx, repo: str, issue) -> dict:
+    """The submission's field step (GR #3188): the
+    course card's Priority field set from the priority
+    the card itself states, and its Severity field
+    likewise where the card states a severity. A card
+    states its priority on two faces in the crossing
+    window: its field, where one stands — the field
+    governs (GR #3185) — and its ``priority:`` label,
+    the field's carriage until GR #3189 retires it;
+    the step reads the field first and the label
+    beside it, so a card filed in either era's form is
+    read whole. The submission is the standing act
+    that touches the card beside its filing; the field
+    is set here so the card stands with its field set,
+    its standing reported in the result beside the arms.
+
+    The step names what it cannot set, in plain words,
+    in the lines and the result both: a branch naming
+    no card, a card stating no priority, a set the
+    platform refuses. An unset field is a visible empty
+    slot on the card's face — never a silent absence
+    dressed as set. Returns the result's field entries:
+    ``priority_field`` (and ``severity_field`` where the
+    card carries a severity) — the standing's name, or
+    the not-set naming."""
+    if issue is None:
+        ctx.out.line(
+            "Priority field: not set — the branch names "
+            "no card, so no card's field stands to set.")
+        return {"priority_field": "not-set — the branch "
+                "names no card"}
+    read = _gh_json(
+        "issue", "view", str(issue), "--repo", repo,
+        "--json", "labels")
+    labels: list[str] = []
+    if isinstance(read, dict):
+        labels = [
+            str(label.get("name") or "")
+            for label in read.get("labels") or []
+            if isinstance(label, dict)
+        ]
+    entries: dict = {}
+    for field, prefix in (("Priority", "priority:"),
+                          ("Severity", "severity:")):
+        key = f"{field.lower()}_field"
+        labelled = next(
+            (label[len(prefix):] for label in labels
+             if label.startswith(prefix) and label[len(prefix):]),
+            "")
+        try:
+            standing_now = _field_standing(repo, issue, field)
+            stated = standing_now or labelled
+            if not stated:
+                if field == "Priority":
+                    ctx.out.line(
+                        f"Priority field: not set — card "
+                        f"#{issue} states no priority; its "
+                        "field stands empty, named here "
+                        "rather than dressed as set.")
+                    entries[key] = ("unset — the card states "
+                                    "no priority")
+                continue
+            standing = _set_issue_field(repo, issue, field, stated)
+        except Exception as exc:  # the platform's refusal, named
+            ctx.out.line(f"{field} field: not set — {exc}")
+            entries[key] = f"not-set — {exc}"
+            continue
+        ctx.out.line(
+            f"{field} field: card #{issue}'s field stands "
+            f"at {standing} (the submission's act).")
+        entries[key] = standing
+    return entries
+
+
 def pr_submit(ctx) -> tuple[str, dict]:
     """Handler for ``gameright status pr-submit``: the
     submission as one act — the change set derived against
@@ -558,6 +634,10 @@ def pr_submit(ctx) -> tuple[str, dict]:
         fields["version"] = str(verdict.version)
     ctx.out.line(f"submitted: {url}")
     number = url.rstrip("/").rsplit("/", 1)[-1]
+    # The field step, beside the arms in the result:
+    # the course card's fields set from the priority
+    # (and severity) the card itself states (GR #3188).
+    fields.update(_card_field_step(ctx, repo, issue))
     if getattr(args, "auto_merge", False):
         armed = _gh(
             "pr", "merge", number, "--repo", repo, "--auto", "--merge"

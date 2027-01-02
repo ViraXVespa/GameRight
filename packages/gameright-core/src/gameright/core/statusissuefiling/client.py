@@ -1,4 +1,5 @@
 from __future__ import annotations
+from ..found import issuefields
 from ..found import GhLedger
 
 
@@ -40,6 +41,16 @@ class FilingClient:
 
     def set_milestone(self, n: int, milestone: int) -> None:
         self.home.set_milestone(n, milestone)
+
+    def set_field(self, n: int, field: str, value: str) -> str:
+        """The filing's field act (GR #3188): the card's
+        standing in the named issue field, set over the
+        home's own GraphQL operation — the fields' logic
+        stands in ``gameright.core.found.issuefields``, over
+        either transport. Returns the standing after the
+        act."""
+        return issuefields.set_field(
+            self.repo, n, field, value, graphql=self.home.graphql)
 
     def attach(self, parent: int, child: dict) -> None:
         self.home.add_sub_issue(parent, int(child["id"]))

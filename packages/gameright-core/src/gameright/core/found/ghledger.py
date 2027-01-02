@@ -79,12 +79,13 @@ class GhLedger:
 
     # -- transport: the one request act and the one page fold
 
-    def _req(self, method: str, path: str, body: dict | None = None, params: dict | None = None):
+    def _req(self, method: str, path: str, body: dict | None = None, params: dict | None = None, headers: dict | None = None):
         url = f"{self.api}{path}" + (("?" + urllib.parse.urlencode(params)) if params else "")
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(url, data=data, method=method, headers={
             "Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", "User-Agent": "gameright"})
+            "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", "User-Agent": "gameright",
+            **(headers or {})})
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 raw = resp.read()
@@ -304,6 +305,32 @@ class GhLedger:
             "POST",
             f"/repos/{self.repo}/issues/{n}/dependencies/blocked_by",
             {"issue_id": blocker_id})
+
+    def graphql(self, query: str, variables: dict) -> dict:
+        """One GraphQL call on the home's own transport
+        (GR #3188): the issue fields' faces stand behind
+        their feature header, which rides the request as
+        the route GR #3186 proved. Answers the response's
+        data; a refusal — HTTP or the payload's own
+        errors — raises GhLedgerError, as every act here
+        raises. The fields' acts compose over this
+        operation (``gameright.core.issuefields``); no
+        query text stands in this module."""
+        d, _ = self._req(
+            "POST", "/graphql",
+            {"query": query, "variables": variables},
+            headers={"GraphQL-Features": "issue_fields"})
+        if not isinstance(d, dict):
+            raise GhLedgerError(
+                "GitHub POST /graphql failed: the answer "
+                "carried no record",
+                method="POST", path="/graphql")
+        if d.get("errors"):
+            raise GhLedgerError(
+                "GitHub POST /graphql failed: "
+                + str(d["errors"][0].get("message", "")),
+                method="POST", path="/graphql")
+        return d.get("data") or {}
 
     def close_issue(self, n: int, state_reason: str) -> dict:
         d, _ = self._req("PATCH", f"/repos/{self.repo}/issues/{n}", {
