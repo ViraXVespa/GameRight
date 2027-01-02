@@ -27,7 +27,7 @@ facts ``resourcequeue`` journals today) as rows in
 """
 from datetime import datetime, timezone
 from .payload import RESOURCE_QUEUES, _stamp
-from .upsert import ensure_repository, ensure_worker
+from .upsert import ensure_worker, repository_for_ref
 from .documents import issue_id_for
 
 
@@ -71,8 +71,10 @@ class ResourceWrites:
         if "#" in ref:
             head, _, tail = ref.rpartition("#")
             if head and tail.isdigit():
-                repo_id = ensure_repository(self.db, head)
-                issue_id = issue_id_for(self.db, repo_id, int(tail))
+                repo_id = repository_for_ref(self.db, head)
+                if repo_id is not None:
+                    issue_id = issue_id_for(
+                        self.db, repo_id, int(tail))
         return worker_id, issue_id
 
     def _resource_key(self, queue, record) -> tuple:

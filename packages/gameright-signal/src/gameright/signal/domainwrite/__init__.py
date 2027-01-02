@@ -59,6 +59,8 @@ from .payload import (
 from .upsert import (
     ensure_repository,  # noqa: F401
     ensure_worker,  # noqa: F401
+    repository_for_ref,  # noqa: F401
+    resolve_repository,  # noqa: F401
     upsert_issue,  # noqa: F401
     upsert_pull_request,  # noqa: F401
 )
@@ -75,6 +77,8 @@ __all__ = [
     "domain_payload",
     "ensure_pull_request",
     "ensure_repository",
+    "repository_for_ref",
+    "resolve_repository",
     "ensure_worker",
     "issue_id_for",
     "remove_repo_document",

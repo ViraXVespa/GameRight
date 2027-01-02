@@ -20,7 +20,21 @@ def ensure_repository(db, full_name: str) -> int:
     """The repository row for "owner/name", standing or
     created: the (owner, name) natural key is the
     schema's own unique, and the upsert's no-op update
-    returns the standing row's id on either path."""
+    returns the standing row's id on either path. The
+    stated name is a full "owner/name" or the act does
+    not stand: a bare name is a shorthand for a
+    standing row, never a creation — it resolves
+    through :func:`resolve_repository` or refuses
+    there, and an upsert on it would partition the
+    shorthand as an owner with an empty name, minting
+    the malformed row GR #3180's fold retired."""
+    if "/" not in str(full_name):
+        raise ValueError(
+            f"a repository is created under its stated "
+            f"full name only: {full_name!r} states no "
+            f"owner — resolve the bare name through "
+            f"resolve_repository, which names a standing "
+            f"row or nothing")
     owner, _, name = str(full_name).partition("/")
     row = db.execute(
         "INSERT INTO repositories (owner, name) VALUES (%s, %s)"
@@ -29,6 +43,71 @@ def ensure_repository(db, full_name: str) -> int:
         (owner, name),
     ).fetchone()
     return int(row[0])
+
+
+def resolve_repository(db, name: str) -> tuple[int, str, str] | None:
+    """The record's own resolution (GR #3180): the
+    standing repository row a stated name names, as
+    (id, owner, name), or None where none stands. A
+    full "owner/name" matches the (owner, name)
+    natural key exactly. A bare name matches the one
+    standing row of that name — the short form is a
+    shorthand for a standing row, never a second
+    spelling of the identity — and where it matches
+    several it refuses in plain words, naming them:
+    a shorthand that names two repositories names
+    neither, and no read may pick one in silence.
+    This is the one resolution every consumer of the
+    record reads; no consumer derives its own key
+    from a stated name's spelling."""
+    stated = str(name)
+    if "/" in stated:
+        owner, _, short = stated.partition("/")
+        row = db.execute(
+            "SELECT id, owner, name FROM repositories"
+            " WHERE owner = %s AND name = %s",
+            (owner, short),
+        ).fetchone()
+        return (int(row[0]), str(row[1]), str(row[2])) \
+            if row is not None else None
+    rows = db.execute(
+        "SELECT id, owner, name FROM repositories"
+        " WHERE name = %s ORDER BY id",
+        (stated,),
+    ).fetchall()
+    if len(rows) > 1:
+        named = ", ".join(f"{r[1]}/{r[2]}" for r in rows)
+        raise ValueError(
+            f"the bare name {stated!r} matches several "
+            f"standing repositories ({named}): state "
+            f"the full owner/name the act means")
+    if not rows:
+        return None
+    row = rows[0]
+    return int(row[0]), str(row[1]), str(row[2])
+
+
+def repository_for_ref(db, name: str) -> int | None:
+    """The repository row a reference's head names,
+    or None (GR #3180, carrying GR #2143's lesson):
+    a full "owner/name" stands or is created under
+    its stated full name, through the ingress's own
+    upsert. A bare name — the short ref form the
+    emissions carry ("GameRight#2143") — resolves
+    through the record's own resolution to the
+    standing row of that name, and to nothing where
+    none stands: an upsert on the bare name
+    partitions it as an owner with an empty name and
+    mints a row no issue stands under, so the Job
+    silently never opened for every short-form start
+    (GR #2143), and the malformed row it minted
+    stood as a second partition of the record until
+    GR #3180's fold. A bare name never creates a
+    row."""
+    if "/" in str(name):
+        return ensure_repository(db, name)
+    resolved = resolve_repository(db, name)
+    return resolved[0] if resolved is not None else None
 
 
 def ensure_worker(db, name: str, *, kind: str = "") -> int:
