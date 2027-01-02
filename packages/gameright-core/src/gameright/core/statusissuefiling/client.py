@@ -1,5 +1,5 @@
 from __future__ import annotations
-from .. import issuefields
+from ..found import issuefields
 from ..found import GhLedger
 
 
@@ -46,7 +46,7 @@ class FilingClient:
         """The filing's field act (GR #3188): the card's
         standing in the named issue field, set over the
         home's own GraphQL operation — the fields' logic
-        stands in ``gameright.core.issuefields``, over
+        stands in ``gameright.core.found.issuefields``, over
         either transport. Returns the standing after the
         act."""
         return issuefields.set_field(

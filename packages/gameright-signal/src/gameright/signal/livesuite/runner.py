@@ -19,7 +19,7 @@ import subprocess
 import tempfile
 import time
 
-from gameright.core import issuefields
+from gameright.core.found import issuefields
 
 from . import legs as legmod
 from . import reads

@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gameright.core import issuefields  # noqa: E402
+from gameright.core.found import issuefields  # noqa: E402
 
 DEFS = [
     {"id": "F-priority", "name": "Priority", "options": [

@@ -16,8 +16,8 @@ from ..changelog.versions import _discover_base_ref, base_from, derive_version
 from ..changelogpool import EntryError, load_entries, parse_entry, read_mode
 from ..contract import Reporter
 from ..found import _gh, _gh_json, _git, _root
-from ..issuefields import field_standing as _field_standing
-from ..issuefields import set_field as _set_issue_field
+from ..found.issuefields import field_standing as _field_standing
+from ..found.issuefields import set_field as _set_issue_field
 from ..registry import Context
 from .scaffold import (
     branch_facts,
