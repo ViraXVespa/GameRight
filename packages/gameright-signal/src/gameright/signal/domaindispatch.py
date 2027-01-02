@@ -187,11 +187,15 @@ class DispatchRefusal(RuntimeError):
 
 
 def dispatch_dsn(deployment: str = "") -> str:
-    """The dispatch leg's DSN resolution, in the pool
-    command's standing order: a deployment declaring
-    the domain layer first, then the domain DSN's
-    environment variable. The value is never printed."""
-    from .setup import DSN_ENV, load_deployment
+    """The dispatch leg's DSN resolution, in the
+    relay resolution's standing order: a deployment
+    declaring the domain layer first, then the domain
+    DSN's environment variable, then the discovery —
+    the deployment's env file sought in its standing
+    places (GR #3162, in GR #3038's form). The
+    discovery fills an absence; it never overrides a
+    presence. The value is never printed."""
+    from .setup import DSN_ENV, discovered_dsn, load_deployment
 
     dsn = ""
     if deployment:
@@ -200,6 +204,8 @@ def dispatch_dsn(deployment: str = "") -> str:
             dsn = str(config.get("domain", ""))
     if not dsn:
         dsn = os.environ.get(DSN_ENV, "")
+    if not dsn:
+        dsn = discovered_dsn(os.environ, deployment or None)
     return dsn
 
 
