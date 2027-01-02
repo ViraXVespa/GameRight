@@ -114,3 +114,43 @@ def display_texts(db, *, livestream_since=None,
         }
         for row in rows
     ]
+
+
+def replay_texts(db, *, at, limit: int = 20) -> list[dict]:
+    """The replay's read of the route's output (GR
+    #3216, under statement 118's amendment): the
+    stored texts standing at or before the scrubbed
+    moment whose own moments fall inside a recorded
+    livestream period — a text inside a period
+    replays at the moments that period covers, and a
+    text outside every period is excluded at every
+    moment, because the recording was never gated
+    and the retro read is where the gate stands.
+    The periods are read from the record in this
+    read (``livestream_periods`` is the mode's whole
+    standing); nothing is stated by the caller but
+    the moment, and nothing is set. The shape is
+    :func:`display_texts`' own, so the page renders
+    a replayed direction exactly as a live one."""
+    rows = db.execute(
+        "SELECT t.id, t.source_ref, t.body, t.flags, t.created_at"
+        " FROM sanitized_texts t"
+        " WHERE t.created_at <= %s"
+        " AND EXISTS ("
+        "     SELECT 1 FROM livestream_periods p"
+        "     WHERE t.created_at >= p.started_at"
+        "       AND (p.ended_at IS NULL"
+        "            OR t.created_at < p.ended_at))"
+        " ORDER BY t.id DESC LIMIT %s",
+        (at, limit),
+    ).fetchall()
+    return [
+        {
+            "id": row[0],
+            "source_ref": row[1],
+            "body": row[2],
+            "flags": list(row[3]),
+            "created_at": row[4].isoformat() if row[4] else None,
+        }
+        for row in rows
+    ]

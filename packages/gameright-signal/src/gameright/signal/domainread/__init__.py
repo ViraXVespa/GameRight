@@ -29,6 +29,10 @@ from .reads import (
     read_series,  # noqa: F401
     read_wake_entries,  # noqa: F401
 )
+from .replay import (
+    read_replay_index,  # noqa: F401
+    read_replay_state,  # noqa: F401
+)
 from .refresh import (
     apply_read_layer,  # noqa: F401
     read_layer_fingerprint,  # noqa: F401
