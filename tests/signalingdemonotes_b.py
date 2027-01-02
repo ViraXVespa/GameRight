@@ -84,4 +84,23 @@ suite, issue #1942)."""
 #   computes it, an emphasized line carries the moment
 #   its emphasis fades, and the page's tick ages it
 #   out without a reload.
+# - replay (GR #3216): the time-scrub over the record.
+#   A stated window loads its change moments from the
+#   serve's index read and the frame at a scrubbed
+#   moment from its state read — the two bounded
+#   reads are the page's only replay fetches, and
+#   nothing about the frame is stored. The banner
+#   stands whenever a frame stands, so a past house
+#   is never mistakable for the live one; the live
+#   gather pauses while a frame stands and resumes on
+#   the exit. The frame states the window's reach in
+#   plain words — the record's first standing moment,
+#   the ninety-day fold line where the window crosses
+#   it, the members no frame carries with their
+#   reasons — and its direction supply is the periods
+#   record's: inside a period the texts replay,
+#   outside they are excluded and the frame says why.
+#   The glance and the salience derivations follow
+#   the rendered moment, so a frame's emphasis is
+#   judged at the frame's own moment.
 # """
