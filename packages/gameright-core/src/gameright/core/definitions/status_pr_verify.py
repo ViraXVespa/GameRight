@@ -9,7 +9,7 @@ def register_status_pr_verify(registry: Registry) -> None:
         Command(
             name="pr-verify",
             group="status",
-            help="A PR's merge verdict: the canonical check-runs read (--check-runs) judged by the fixed rules — settled runs only, failures dominating, an empty read is no state — with the PR read (--pr-read), a merged one making the landing verdict. With --serve URL, the serve's composition instead (no GitHub API spent, issue #1698). With no door named, the door derives from the surface's chain enrollment (issue #1812): the chain's composition where a standing serve answers, else the file form's over the handed reads; the outcome in the fields as enrollment. On a red verdict, each failing judged check prints its conclusion and the source's fail reason, or a reason-unavailable line where it has none (issue #1842); other verdicts print none. Reads only.",
+            help="A PR's merge verdict: the canonical check-runs read (--check-runs) judged by the fixed rules (settled runs only, failures dominating, an empty read no state) with the PR read (--pr-read), a merged one making the landing verdict. With --serve URL, the serve's composition instead (no GitHub API spent, issue #1698). With no door named, the door derives from the chain enrollment (issue #1812): the chain's composition where a standing serve answers, else the file form's over the handed reads; the fields name the enrollment. On a red verdict, each failing check prints its conclusion and the source's fail reason, or a reason-unavailable line where it has none (issue #1842); other verdicts print none. Reads only.",
             handler="gameright.core.statusprverify:pr_verify",
             args=(
                 Arg(
@@ -68,7 +68,7 @@ def register_status_pr_verify(registry: Registry) -> None:
         Command(
             name="record-append",
             group="status",
-            help="Append a dated entry to an agent record file and maintain its index (issue #1049): the entry (--title under the calendar date of --at, an ISO 8601 instant) is filed as a block in the file's standing format and its line written or refreshed in the index — a separate file (INDEX.md beside the record by default) or a section of the record itself, the format stated by --config (a TOML file: heading and index_line templates, one index placement), never by code. Append-only and safe to re-run: an entry is its date and title, a standing block is never rewritten, a standing index line is refreshed in place, and a target whose standing form the format cannot match is refused in plain words, its bytes untouched.",
+            help="Append a dated entry to an agent record file and maintain its index (issue #1049): the entry (--title under the calendar date of --at, an ISO 8601 instant) filed as a block in the file's standing format, its line written or refreshed in the index — a separate file (INDEX.md beside the record by default) or a section of the record itself, the format stated by --config (a TOML file: heading and index_line templates, one index placement), never by code. Append-only, safe to re-run: an entry is its date and title; a standing block is never rewritten, a standing index line refreshed in place, and a target the format cannot match is refused in plain words, its bytes untouched.",
             handler="gameright.core.statusrecord:record_append",
             args=(
                 Arg(
