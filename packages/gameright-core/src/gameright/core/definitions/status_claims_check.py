@@ -174,7 +174,7 @@ def register_status_claims_check(registry: Registry) -> None:
         Command(
             name="issue-file",
             group="status",
-            help="File one issue through the filing unit's form (GR #3059), its fields validated before any write. The kind's header fields and the unit's additions are validated before any write, the header and Row line composed by the form, the milestone set by PATCH after the create, the sub-issue and blocked-by links in their native forms, the filing read back. Units: Census, Audit, Report — Triage files nothing; its tooling is the reorganization flow (issue-sort and its kin). Acts through the GitHub API (GITHUB_TOKEN).",
+            help="File one issue through the filing unit's form (GR #3059), its fields validated before any write. The kind's header fields and the unit's additions are validated before any write, the header and Row line composed by the form, the milestone set by PATCH after the create, the sub-issue and blocked-by links in their native forms, the Priority field set in the same act beside its label (the Severity field likewise, where the filing carries a severity — GR #3188), the filing read back. Units: Census, Audit, Report — Triage files nothing; its tooling is the reorganization flow (issue-sort and its kin). Acts through the GitHub API (GITHUB_TOKEN).",
             handler="gameright.core.statusissuefiling:issue_file",
             args=(
                 Arg(
@@ -218,7 +218,11 @@ def register_status_claims_check(registry: Registry) -> None:
                 Arg(
                     "priority",
                     required=True,
-                    help="The priority word (critical, high, medium, low): applied as the priority: label, which must stand on the board.",
+                    help="The priority word (critical, high, medium, low): applied as the priority: label, which must stand on the board, and set as the card's Priority field in the same act (GR #3188).",
+                ),
+                Arg(
+                    "severity",
+                    help="The severity word (blocker, critical, major, minor), where the filing carries a severity: applied as the severity: label, which must stand on the board, and set as the card's Severity field in the same act (GR #3188). A filing carrying no severity names none.",
                 ),
                 Arg(
                     "task",

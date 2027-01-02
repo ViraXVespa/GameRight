@@ -7,8 +7,10 @@ filing composed and performed in its standing
 order against a fake ledger home: header, Row
 line, labels, the milestone's PATCH, the sub-issue
 attach and the blocked-by links addressed by
-database id, the read-back; and the one-argument
-close.
+database id, the field acts (GR #3188: the Priority
+field beside its label, a carried severity's field
+beside its own), the read-back; and the
+one-argument close.
 """
 from __future__ import annotations
 import sys
@@ -60,6 +62,7 @@ class FakeHome:
         self.issues = dict(issues or {})
         self.acts: list[tuple] = []
         self._next = 4242
+        self.fail_graphql = False
 
     def board_labels(self):
         return list(self._labels)
@@ -93,6 +96,40 @@ class FakeHome:
         self.acts.append(("close", n, reason))
         return self.issues[n]
 
+    def graphql(self, query, variables):
+        """The home's GraphQL operation, doubled (GR
+        #3188): the read answers the account's standing
+        definitions and an unset card; the mutations
+        record their kind and variables in the acts, in
+        order, as the home's other acts record."""
+        if self.fail_graphql:
+            raise RuntimeError("specimen graphql refusal")
+        if "createIssueFieldValue" in query:
+            self.acts.append(("field-create", variables))
+            return {}
+        if "updateIssueFieldValue" in query:
+            self.acts.append(("field-update", variables))
+            return {}
+        self.acts.append(("field-read", variables))
+        return {
+            "user": {"issueFields": {"nodes": [
+                {"id": "F-priority", "name": "Priority",
+                 "options": [
+                     {"id": "O-critical", "name": "critical"},
+                     {"id": "O-high", "name": "high"},
+                     {"id": "O-medium", "name": "medium"},
+                     {"id": "O-low", "name": "low"}]},
+                {"id": "F-severity", "name": "Severity",
+                 "options": [
+                     {"id": "O-blocker", "name": "blocker"},
+                     {"id": "O-critical-s", "name": "critical"},
+                     {"id": "O-major", "name": "major"},
+                     {"id": "O-minor", "name": "minor"}]}]}},
+            "repository": {"issue": {
+                "id": "I-filed",
+                "issueFieldValues": {"nodes": []}}},
+        }
+
 
 def _rec(number, db_id):
     return {"id": db_id, "number": number, "state": "open",
@@ -104,7 +141,7 @@ class FilingTestCase(unittest.TestCase):
     def setUp(self):
         self.home = FakeHome(
             labels=["priority:high", "priority:critical",
-                    "task:signal", "task:doc"],
+                    "task:signal", "task:doc", "severity:major"],
             milestones=[{"number": 7, "title": "Ground-up "
                          "reassessment", "state": "open",
                          "description": "the charter"}],
@@ -224,7 +261,7 @@ class FilingActTests(FilingTestCase):
         kinds = [a[0] for a in self.home.acts]
         self.assertEqual(
             kinds, ["create", "milestone", "sub-issue",
-                    "blocked-by"])
+                    "blocked-by", "field-read", "field-create"])
         create = self.home.acts[0]
         self.assertEqual(create[1], "A census of things")
         self.assertEqual(
@@ -273,6 +310,56 @@ class FilingActTests(FilingTestCase):
         body = self.home.acts[0][2]
         self.assertIn("summary: the thing breaks", body)
         self.assertIn("unproven-remainder: the windows leg", body)
+
+
+class FieldActTests(FilingTestCase):
+    """The filing's field acts (GR #3188): the priority
+    stated once, label and field set in the one act;
+    a carried severity the same; a refused field act
+    failing the filing's form with the card named."""
+
+    def test_a_filing_sets_its_priority_field(self):
+        status, fields, out = self._file()
+        self.assertEqual(status, "PASS")
+        self.assertEqual(fields["priority_field"], "high")
+        self.assertIsNone(fields["severity_field"])
+        creates = [a for a in self.home.acts
+                   if a[0] == "field-create"]
+        self.assertEqual(len(creates), 1)
+        self.assertEqual(creates[0][1]["field"], "F-priority")
+        self.assertEqual(creates[0][1]["option"], "O-high")
+        self.assertIn("Priority field: stands at high",
+                      "\n".join(out.lines))
+
+    def test_a_carried_severity_sets_label_and_field(self):
+        status, fields, out = self._file(severity="major")
+        self.assertEqual(status, "PASS")
+        create = self.home.acts[0]
+        self.assertIn("severity:major", create[3])
+        self.assertEqual(fields["severity_field"], "major")
+        kinds = [a[1]["field"] for a in self.home.acts
+                 if a[0] == "field-create"]
+        self.assertEqual(kinds, ["F-priority", "F-severity"])
+        self.assertIn("Severity field: stands at major",
+                      "\n".join(out.lines))
+
+    def test_an_unstanding_severity_refuses_before_any_write(self):
+        status, fields, _ = self._file(severity="huge")
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["error"], "unknown-label")
+        self.assertEqual(self.home.acts, [])
+
+    def test_a_refused_field_act_names_the_filed_card(self):
+        self.home.fail_graphql = True
+        status, fields, out = self._file()
+        self.assertEqual(status, "FAIL")
+        self.assertEqual(fields["state"], "field-failed")
+        self.assertEqual(fields["field_failed"], "Priority")
+        number = fields["issue"]
+        self.assertIn(number, self.home.issues)
+        text = "\n".join(out.lines)
+        self.assertIn(f"#{number} stands filed", text)
+        self.assertIn("its Priority field could not be set", text)
 
 
 class CloseTests(FilingTestCase):
