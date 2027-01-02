@@ -216,6 +216,8 @@ The schema carries six homes:
 """
 from __future__ import annotations
 
+from . import formstamp
+
 #: The schema this module owns. The tables stand in it,
 #: every spec qualified with it; the derivation views at
 #: the foot of the specs read across to the design schema
@@ -295,6 +297,18 @@ STEP_DIVERGENCE_KINDS: tuple[str, ...] = (
 
 SPECS: tuple[str, ...] = (
     f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}",
+    # The form stamp's home (GR #3165): one row, keyed by
+    # the constant, carrying the digest of the last
+    # completed apply's stated form and the moment it
+    # landed — this schema's own stamp, as the design
+    # schema carries its own. The apply reads it before
+    # anything else and writes it last, in its own
+    # transaction — see ``formstamp``.
+    f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.schema_form (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        digest TEXT NOT NULL,
+        applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
     # The firing record: the census act as data.
     f"""CREATE TABLE IF NOT EXISTS {SCHEMA}.firing_records (
         id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -821,10 +835,14 @@ SPECS: tuple[str, ...] = (
 )
 
 
-def apply(conn) -> None:
+def apply(conn) -> bool:
     """Stand the State schema on a connection, whole or not at
-    all. The specs are idempotent: applying over a standing
-    schema changes nothing. The caller owns the transaction."""
-    with conn.cursor() as cur:
-        for spec in SPECS:
-            cur.execute(spec)
+    all — or read that it already stands, and stand down. The
+    specs are idempotent: applying over a standing schema
+    changes nothing. Since GR #3165 the apply first reads this
+    schema's own form stamp (``formstamp.apply_form``): where
+    the stamp names this specs set's digest, the DDL is
+    skipped whole — no DDL statement runs, no DDL lock is
+    taken — and False stands returned; where the DDL ran,
+    True. The caller owns the transaction."""
+    return formstamp.apply_form(conn, SCHEMA, SPECS)
