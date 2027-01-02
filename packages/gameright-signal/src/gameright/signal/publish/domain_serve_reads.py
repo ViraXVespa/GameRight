@@ -98,30 +98,55 @@ class DomainServeReads:
         finally:
             db.close()
 
-    def read_texts(self, livestream_running: bool) -> list[dict]:
-        """The author's-ingress texts for one state
-        answer (GR #2422, slice C): the route's stored
-        gists, read through the route's own display read
-        (domainingress.display_texts) under the viewing
-        state the caller states. Like the series, the
-        texts ride the answer beside the composed
-        document, never inside it: the prepared state is
-        composed without a viewing state, and the
-        livestream mode is one — stored nowhere, set by
-        nothing here (design/signal-livestream-mode.md).
-        Off means absent: with the mode off the read
-        returns nothing, and the answer carries no
-        member in its place. A failed texts read fails
-        the read that asked for it, named at the serve:
-        where the mode stands stated the texts are the
-        answer's substance, not a decoration the answer
-        can silently lose."""
-        from .. import domainingress
+    def livestream_open_since(self):
+        """The open livestream period's start, derived
+        from the record at the asking (GR #3212, design
+        statement 118) — or None where no period stands
+        open. The conditional read's guard reads it
+        beside the generation: the validator versions
+        the prepared document, not the mode's standing,
+        so a read the record carries the mode for is
+        never answered not-modified out of the
+        document's tag."""
+        from .. import domainread
 
         db = self._connect()
         try:
+            period = domainread.read_open_livestream_period(db)
+            return period["started_at"] if period else None
+        finally:
+            db.close()
+
+    def read_texts(self) -> list[dict] | None:
+        """The author's-ingress texts for one state
+        answer (GR #2422, slice C; the mode re-derived
+        from the record, GR #3212): the route's stored
+        gists at or after the open livestream period's
+        start, read through the route's own display
+        read (domainingress.display_texts) with the
+        period derived from the record at the asking
+        (domainread.read_open_livestream_period) —
+        nothing stated by the reader, nothing stored
+        as a mode anywhere. Like the series, the texts
+        ride the answer beside the composed document,
+        never inside it: the prepared state is composed
+        without the mode, and the mode stands on the
+        record alone. Off means absent: with no period
+        standing open the read returns None, and the
+        answer carries no member in its place. A failed
+        texts read fails the read that asked for it,
+        named at the serve: where a period stands open
+        the texts are the answer's substance, not a
+        decoration the answer can silently lose."""
+        from .. import domainread, domainingress
+
+        db = self._connect()
+        try:
+            period = domainread.read_open_livestream_period(db)
+            if period is None:
+                return None
             return domainingress.display_texts(
-                db, livestream_running=livestream_running)
+                db, livestream_since=period["started_at"])
         finally:
             db.close()
 

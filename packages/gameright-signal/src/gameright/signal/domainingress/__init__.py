@@ -20,8 +20,9 @@ settled SQL design's form (GR #1760). It is not a page
 control: the route displays her processed input, and the
 standing ruling — livestream control forbidden on the
 signal page in every form — is untouched; nothing here
-sets the livestream's state, the read below only takes
-the viewing state as it is given.
+sets the livestream's state: the mode stands on the
+periods record (GR #3212), and the read below only takes
+the open period's start as it is derived.
 
 **The processing** is three acts, in order:
 
@@ -96,9 +97,11 @@ received-message notice the page's viewers stand under.
 **The display read** (:func:`display_texts`) is the
 page's read of this route's output: rows from
 ``sanitized_texts`` only, never the source rows the text
-was generated from, and only while the livestream stands
-running — off means absent, the rows are not returned at
-all. The viewing state is the caller's to state; this
+was generated from, and only the rows standing at or
+after the open livestream period's start — the caller
+derives the period from the record (GR #3212) and
+states its start; no period standing open means the
+rows are not returned at all — off means absent. This
 module sets nothing.
 """
 from __future__ import annotations

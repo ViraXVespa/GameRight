@@ -82,22 +82,27 @@ class AuthorIngress:
             writes=("sanitized_text.insert",))
 
 
-def display_texts(db, *, livestream_running: bool,
+def display_texts(db, *, livestream_since=None,
                   limit: int = 20) -> list[dict]:
     """The page's read of the route's output: the newest
     stored texts, from ``sanitized_texts`` only — never
     the source rows the texts were generated from — and
-    only while the livestream stands running. Off means
-    absent: with the mode off the read returns nothing,
-    and no placeholder stands in its place. The viewing
-    state is stated by the caller; this read sets
-    nothing and reads no other table."""
-    if not livestream_running:
+    only the texts standing at or after the open
+    livestream period's start (GR #3212, design
+    statement 118): the caller derives the period from
+    the record (``livestream_periods``, through the
+    read layer) and states its start here; no period
+    standing open states no start, and the read
+    returns nothing — off means absent, and no
+    placeholder stands in its place. This read sets
+    nothing and reads no table but the texts."""
+    if livestream_since is None:
         return []
     rows = db.execute(
         "SELECT id, source_ref, body, flags, created_at"
-        " FROM sanitized_texts ORDER BY id DESC LIMIT %s",
-        (limit,),
+        " FROM sanitized_texts WHERE created_at >= %s"
+        " ORDER BY id DESC LIMIT %s",
+        (livestream_since, limit),
     ).fetchall()
     return [
         {

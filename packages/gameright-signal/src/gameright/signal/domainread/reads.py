@@ -234,6 +234,31 @@ def read_landing_refusals(db, limit: int = 50) -> list[dict]:
     ]
 
 
+def read_open_livestream_period(db) -> dict | None:
+    """The livestream period standing open, derived
+    from the record at the asking (GR #3212, design
+    statement 118): the one open row of
+    ``livestream_periods`` — its id, its start, the
+    route that set it — or None where no period
+    stands open. The schema's one-open index bounds
+    the read to at most one row. The start stands
+    as the layer states it, a moment and not its
+    wire text: the live read's carrying bound
+    compares against it (the events at or after the
+    open period's start), and no stored mode stands
+    anywhere for a reader to consult instead — this
+    derivation is the mode's whole standing."""
+    rows = _dict_rows(
+        db,
+        """
+        SELECT id, started_at, route
+        FROM livestream_periods
+        WHERE ended_at IS NULL
+        """,
+    )
+    return rows[0] if rows else None
+
+
 def read_generation(db) -> str | None:
     """The standing generation alone: the layer's latest
     movement moment as ISO text, or None while the layer

@@ -134,6 +134,19 @@ class _Domain:
     def layer_marks(self):
         return PrivacyMarks([]), 100.0
 
+    def livestream_open_since(self):
+        # The stub's world carries no livestream
+        # period (GR #3212): the serve's derivation
+        # from the record, stood in for — no period
+        # stands open, so no start stands.
+        return None
+
+    def read_texts(self):
+        # With no period standing open the serve's
+        # texts read carries nothing and the answer
+        # stands without the member (GR #3212).
+        return None
+
     def read_series(self, served_at):
         return {"pts": [{"served_at": served_at, "desks": 1}]}
 
