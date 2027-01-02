@@ -204,10 +204,13 @@ class StateViewTests(unittest.TestCase):
         )
         # The standing families' tables, and no table of
         # this step's: the derivation is views over them.
-        # The one table since added is the notices record
-        # (GR #3072) — the state schema's own record, no
-        # part of the derivation.
-        self.assertEqual(len(tables), 24)
+        # The tables since added stand outside the
+        # derivation each in its own course: the notices
+        # record (GR #3072) — the state schema's own
+        # record — and the form stamp's home (GR #3165),
+        # the schema's own meta record of the form its
+        # last completed apply stood up.
+        self.assertEqual(len(tables), 25)
         named = self.stateview._rows(
             self.conn,
             "SELECT table_name, column_name FROM "
