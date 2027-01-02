@@ -68,4 +68,20 @@ suite, issue #1942)."""
 # - determinism: the page is a pure function of the
 #   generator's inputs, so the landing regeneration can
 #   keep it fresh like every other page.
+# - salience (GR #3215): the Work flow's lines and the
+#   Triggers panel's lines carry the transient
+#   emphasis the key states — a blocker-card wake, a
+#   pull request's settling, a worker-stopped wake, an
+#   open flag stop, a died-unexpectedly condition, and
+#   a direction text as the periods record carries
+#   it, each inside fifteen minutes of its moment and
+#   plain after it. The classes discriminate on typed
+#   fields alone (a row's stream and kind, a stop's
+#   open standing, a condition's kind, the moments
+#   the rows carry) — never on prose; a principal's
+#   comment and the movement stream stand plain by
+#   design. The emphasis is never stored: each render
+#   computes it, an emphasized line carries the moment
+#   its emphasis fades, and the page's tick ages it
+#   out without a reload.
 # """

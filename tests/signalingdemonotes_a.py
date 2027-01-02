@@ -82,4 +82,12 @@ suite, issue #1942)."""
 #   asked for); a blocked worker wears the red bar; a
 #   quiet desk stands dimmed. The animations switch in
 #   Settings stills the breathing whole.
+# - salience (GR #3215): the floor's key also states
+#   the gold edge — a movement inside fifteen minutes
+#   of its moment wears it, with the words "just
+#   moved" standing on its line. A stopped worker's
+#   mark wears the gold as a ring while its stop
+#   stands inside the bound; the ring is drawn from
+#   the flag stops' standing fields, and the page's
+#   own tick removes it as the bound passes.
 # """
