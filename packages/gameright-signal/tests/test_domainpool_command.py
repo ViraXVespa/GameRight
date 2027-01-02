@@ -117,6 +117,42 @@ class WorktreesCommandDomainTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("prepped, standing free", out)
 
+    def test_a_dispatchs_take_releases_under_the_full_name(self):
+        # GR #3167, the record's side: a take the
+        # dispatch wrote under the resolved key (the
+        # short-keyed config's partition of the
+        # repositories record) is the same row the
+        # pool's acts read under the full name — the
+        # release finds it by its path, where the
+        # split record refused the release for naming
+        # no taken tree.
+        import psycopg
+
+        short = PoolConfig(repos={"GameRight": RepoPool(
+            repo="GameRight", clone=str(self.clone),
+            pool_root=str(self.pool_root), size=1)})
+        db = psycopg.connect(self.dsn)
+        try:
+            tree = create_course_tree(
+                db, repo=REPO, course="aligned-course",
+                worker="seat-a", at=1000.0, config=short)
+        finally:
+            db.close()
+        self.config.write_text(json.dumps({"repos": {
+            "GameRight": {
+                "clone": str(self.clone),
+                "pool_root": str(self.pool_root),
+                "size": 1}}}))
+        code, out = self._run("list", "--repo", REPO)
+        self.assertEqual(code, 0, out)
+        self.assertIn("taken by", out)
+        self.assertIn("aligned-course", out)
+        code, out = self._run(
+            "release", "--repo", REPO, "--path", tree["path"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        self.assertIn("released", out)
+
     def test_the_list_reads_a_dispatchs_take(self):
         import psycopg
 
