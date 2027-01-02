@@ -49,7 +49,7 @@ The four staffing-wake hooks (staffing-wake-main,
 staffing-wake-gameright, staffing-wake-depthdriver,
 staffing-wake-wdb — four definitions behind the one
 generic staffing-wake-<desk>-2.sh script) and the first
-boot-recovery driver script (signal-boot-recovery-2.sh)
+boot-recovery driver script (the -2 form)
 stood retired on the machine from the rebuild: the
 staffing-wake hooks retired at Step 6f, their driver
 re-created as the standing signal-boot-recovery hook
