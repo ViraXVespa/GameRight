@@ -5423,7 +5423,7 @@
           "AGENTS.md": 4096,
           "CONVENTIONS.md": 8192,
           "docs/README.md": 8192,
-          "design/code-map-rows.md": 32768,
+          "design/code-map-rows.md": 36864,
           "protocol/worker.md": 9216,
           "protocol/slice-cycle.md": 8192,
           "protocol/handoff.md": 8192,
@@ -6991,6 +6991,116 @@
       "author": "",
       "supersedes_id": null,
       "created_at": "2027-01-01T22:29:20.592473-05:00"
+    },
+    {
+      "id": 177,
+      "piece": "design/signal-live-suite.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-062944 exercised the design channel through this piece: the run's statement, standing as the suite's record on its own home.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T01:30:39.332512-05:00"
+    },
+    {
+      "id": 178,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-062944 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T01:30:45.817926-05:00"
+    },
+    {
+      "id": 179,
+      "piece": "design/signal-live-suite.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-065452 exercised the design channel through this piece: the run's statement, standing as the suite's record on its own home.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T01:55:43.539350-05:00"
+    },
+    {
+      "id": 180,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-065452 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T01:55:49.863261-05:00"
+    },
+    {
+      "id": 181,
+      "piece": "design/signal-live-suite.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-072401 exercised the design channel through this piece: the run's statement, standing as the suite's record on its own home.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T02:24:59.588305-05:00"
+    },
+    {
+      "id": 182,
+      "piece": "protocol/gather.md",
+      "kind": "note",
+      "body": "Live suite run 20270102-072401 gathered its census at the layer's faces and exercised the protocol channel through this unit's piece: the run's gather statement, standing as the suite's record of the exercise.",
+      "standing": "standing",
+      "source": "GameRight#3028",
+      "author": "GameRight desk (live suite)",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T02:25:05.245139-05:00"
+    },
+    {
+      "id": 183,
+      "piece": "design/signal-authors-ingress-route.md",
+      "kind": "settlement",
+      "body": "The consumption stands re-derived from the livestream periods record (GR #3212, statement 118's form, verdicted on GR #3213). The serve's credentialed state answer carries the author's-ingress texts while a period stands open in livestream_periods: the texts at or after the open period's start, the period derived from the record at the asking through the read layer (domainread's open-period read), the display read bounded at the period's start. With no period standing open the answer carries no texts member at all — absent, not empty. The stated viewing state this piece's slice C carried — the reader stating the mode on, livestream=on in the read's own query — stands retired whole: the parameter names nothing in the read, and a read naming it behaves exactly as one that does not. The conditional read's validator versions the prepared document, not the record, so a mode-on read is never answered not-modified out of a mode-off tag. The record's only write face is the Author's activation route (the signal group's livestream command: --on opens a period, --off closes the open one); no page control stands in any form and no serve-side setter exists. Direction events' recording stays ungated; the replay read's gating is GR #3216's course, reading this record.",
+      "standing": "standing",
+      "source": "GR #3212",
+      "author": "gr-3212-livestream-periods",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T03:17:21.086511-05:00"
+    },
+    {
+      "id": 184,
+      "piece": "design/signal-livestream-mode.md",
+      "kind": "settlement",
+      "body": "Statement 118's form stands built (GR #3212). The record stands in the domain schema as livestream_periods: append-only rows — started_at stamped by the opening write, ended_at NULL while the period stands open and stamped by the closing write (a close is a stamp, never a delete), and the route that set the period carried as its name as data, no typed reference and no closed CHECK. The partial unique index over the open rows only enforces at most one open period; a second activation refuses at the index in plain words. The Author's activation route — the signal group's livestream command, --on to open and --off to close — is the record's only write face: no page control in any form, no serve-side setter. The serve's live read derives the mode from the record at the asking (the open period read in the read layer; the carrying bounded at or after the open period's start), and the stated-viewing-state form stands retired whole — the livestream=on query parameter names nothing in the read. The consumption's statement stands on design/signal-authors-ingress-route.md (statement 183).",
+      "standing": "standing",
+      "source": "GR #3212",
+      "author": "gr-3212-livestream-periods",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T03:17:34.598815-05:00"
+    },
+    {
+      "id": 185,
+      "piece": "design/code-map-rows.md",
+      "kind": "settlement",
+      "body": "The code-map rows' head text stands restated to the typed-table form: the rows stand as the typed table in the design database, the fragments retired, door and jobs derived at the read — GR #3101's restatement under the SQL Design desk's verdict on GR #3224.",
+      "standing": "standing",
+      "source": "GameRight#3101",
+      "author": "GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T07:53:45.292025-05:00"
+    },
+    {
+      "id": 186,
+      "piece": "design/routes.yaml",
+      "kind": "settlement",
+      "body": "The boot budget for design/code-map-rows.md stands raised from 32768 to 36864 bytes (GameRight#3227). The weighing on that card: the boot budgets are caps against accumulation, stated in whole-KiB round figures — no measured boot cost stands behind 32768, and the committed file already stood seven bytes under it, so the cap tracked the file's size, not a cost. The restated head (statement 185, through GR #3224's verdicted leg) carries the file to 33891 by design; the cap is restated at the next whole-KiB figure above the standing file, leaving headroom in the grain the table itself uses. The Author-vetted prose stands untouched.",
+      "standing": "standing",
+      "source": "GameRight#3227",
+      "author": "the GameRight desk",
+      "supersedes_id": null,
+      "created_at": "2027-01-02T08:09:17.634637-05:00"
     }
   ]
 }

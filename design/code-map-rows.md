@@ -3,21 +3,38 @@
 Status: index
 Read when: authoring a system's placement — the rows are decisions
 
-This file is the code map's **source head**: the authored
-placement table's prose and header, standing committed. The
-rows themselves stand as fragments — one file per system under
-`design/code-map-rows.d/`, named by the system's slug (the name
-before any ` — ` gloss, lowercased, non-alphanumeric runs
-collapsed to one hyphen) — and every reader of the rows composes
-head and fragments into the one table (the composition stands in
-core's found layer). The map itself (`design/code-map.md`) is
-the composed table's render against the live tree, produced by
-`gameright doc code-map sync` at the Pages publish and on
-demand; the render stands unversioned, is never edited by hand,
-and is published at
+This file is the code map's **rendered head**: the authored
+placement table's prose and header, standing committed as
+the render of the head piece in the design database — the
+database authors, the docs render, and this file is never
+edited by hand. The rows themselves stand as a typed table
+in the design database: `codemap_rows`, one authored row
+per system keyed by the system's slug (the name before any
+` — ` gloss, lowercased, non-alphanumeric runs collapsed to
+one hyphen), append-only — a restatement appends a
+superseding row, and a retirement appends a row carrying
+the terminal standing — with `codemap_row_paths` beneath
+each row, carrying every tick as authored, its resolved
+path by the standing parse, and the separator that follows
+it in the cell, so the composed table renders from the rows
+byte-for-byte. The rows once stood as fragments — one file
+per system under `design/code-map-rows.d/` — and the
+fragments stand retired: their registrations stand in the
+corpus as retired history, never deleted, and nothing in
+the tree remains to derive the rows from. The row, sweep
+and sync reads and the status doors' rows leg consume the
+typed rows where a database stands, their provenance
+stated; the check's own read stands untouched, on the
+tree's composed file form. The map itself
+(`design/code-map.md`) is the composed table's render
+against the live tree, produced by `gameright doc code-map
+sync` at the Pages publish and on demand; the render stands
+unversioned, is never edited by hand, and is published at
 https://viraxvespa.github.io/GameRight/design/code-map.md.
-Author a row in its fragment — `gameright doc code-map patch`
-writes the fragment — and let the render reconcile the rest.
+Author a row through the row write — `gameright doc
+code-map patch` writes the row where the database stands
+(creation inside the same route, `--retire` in both forms)
+— and let the render reconcile the rest.
 
 A system is one capability with a door in
 `design/routes.yaml`. Each package keeps a row under its
@@ -35,14 +52,17 @@ it; a bare basename tick sits in the folder of the full-path
 tick before it. `gameright doc code-map check` diffs these
 rows against the live files: a code file no row covers is
 UNMAPPED, a ticked path that does not exist is MISSING, a
-file in two rows is a DUPLICATE. Every row has a join
-decision: the `systems:` list of the door that owns it.
-A file whose folder exactly one row claims joins that row
-in the render by derivation, so a routine file addition
-needs no edit in any fragment; a placement only a decision
-can settle — a new system's row, a file in a folder no row
-or two rows claim — is authored in its fragment, and the
-check fails it until it is.
+file in two rows is a DUPLICATE. A row's door and jobs are
+derived at the read through the routes family's join: the
+routes family's own statement names the door that owns each
+system, and the routes record names the systems ungoverned
+by decision; a row no decision governs reads as undecided,
+stated as such. A file whose folder exactly one row claims
+joins that row in the render by derivation, so a routine
+file addition needs no row write; a placement only a
+decision can settle — a new system's row, a file in a folder
+no row or two rows claim — is authored as its row through
+the row write, and the check fails it until it is.
 
 | System | Live files |
 | --- | --- |

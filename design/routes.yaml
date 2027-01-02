@@ -189,7 +189,7 @@ boot_budgets:
     AGENTS.md: 4096
     CONVENTIONS.md: 8192
     docs/README.md: 8192
-    design/code-map-rows.md: 32768
+    design/code-map-rows.md: 36864
     protocol/worker.md: 9216
     protocol/slice-cycle.md: 8192
     protocol/handoff.md: 8192
