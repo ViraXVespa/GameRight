@@ -2,8 +2,11 @@
 forms — the leg registry's completeness against the
 scenario's order, the channel census composed from both
 schemas' records, the repro's mechanically written body
-carrying the required command line, and the queue leg's
-role derivation from the standing declaration's rows.
+carrying the required command line, the repro filing's
+field act (GR #3188: the Priority field set in the
+filing act, a refused set named on the card's face),
+and the queue leg's role derivation from the standing
+declaration's rows.
 The legs themselves are live acts; they prove on the
 live layer, in the suite's own runs, not here.
 """
@@ -12,6 +15,8 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -81,6 +86,79 @@ class ReproTests(unittest.TestCase):
                       " --deployment /deployment", body)
         self.assertIn("the ask fired no relay notice", body)
         self.assertIn("GR #3028", body)
+
+    def _repro_run(self):
+        run = runner.Run.__new__(runner.Run)
+        run.run_id = "20270102-120000"
+        run.deployment = "/deployment"
+        run.repo = "ViraXVespa/GameRight"
+        run.root = ""
+        leg = Leg("wake", "gameright_wake")
+        leg.lines.append("the wake never arrived")
+        leg.verdict(False, "the wake never arrived")
+        return run, leg
+
+    def _file_repro(self, set_field):
+        """file_repro over doubled seams: the gh create
+        answers a specimen card's address, the trigger
+        arm records, the field set is the given act.
+        Returns (result, gh calls, arm calls)."""
+        run, leg = self._repro_run()
+        gh_calls: list[list] = []
+        arm_calls: list[tuple] = []
+
+        def fake_run(argv, **kwargs):
+            gh_calls.append(list(argv))
+            return SimpleNamespace(
+                returncode=0,
+                stdout="https://github.com/ViraXVespa/"
+                       "GameRight/issues/4321\n",
+                stderr="")
+
+        def fake_cli(ctx, *argv):
+            arm_calls.append(argv)
+            return ""
+
+        with mock.patch.object(
+                runner, "subprocess",
+                SimpleNamespace(run=fake_run)), \
+                mock.patch.object(
+                    runner.legmod, "_cli", fake_cli), \
+                mock.patch.object(
+                    runner.issuefields, "set_field", set_field):
+            result = runner.file_repro(run, leg)
+        return result, gh_calls, arm_calls
+
+    def test_the_repro_filing_sets_its_priority_field(self):
+        sets: list[tuple] = []
+
+        def recording(repo, number, field, value):
+            sets.append((repo, number, field, value))
+            return value
+
+        result, gh_calls, arm_calls = self._file_repro(recording)
+        self.assertEqual(
+            result, (4321, "suite-repro-4321-closed"))
+        self.assertEqual(
+            sets, [("ViraXVespa/GameRight", 4321,
+                    "Priority", "high")])
+        self.assertEqual(len(arm_calls), 1)
+        self.assertEqual(len(gh_calls), 1)
+
+    def test_a_refused_field_set_is_named_on_the_card(self):
+        def refusing(repo, number, field, value):
+            raise runner.issuefields.FieldError(
+                "the platform refused the set")
+
+        result, gh_calls, _arms = self._file_repro(refusing)
+        self.assertEqual(
+            result, (4321, "suite-repro-4321-closed"))
+        self.assertEqual(len(gh_calls), 2)
+        comment = gh_calls[1]
+        self.assertEqual(comment[:3],
+                         ["gh", "issue", "comment"])
+        self.assertIn("4321", comment)
+        self.assertIn("the field stands empty", comment[-1])
 
 
 class RoleDerivationTests(unittest.TestCase):
