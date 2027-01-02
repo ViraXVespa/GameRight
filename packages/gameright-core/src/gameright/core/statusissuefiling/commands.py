@@ -79,9 +79,11 @@ def issue_file(ctx) -> tuple[str, dict]:
     milestones, then performs the acts in their
     standing order — create, the milestone's PATCH,
     the sub-issue attach, the blocked-by links, the
-    field acts (the Priority field beside its label;
-    the Severity field where the filing carries a
-    severity, GR #3188) — and reads the filing back."""
+    field acts (the Priority field set in the filing
+    act; the Severity field where the filing carries
+    a severity — GR #3188; the priority:/severity:
+    label families retired at GR #3189, the field
+    the one record) — and reads the filing back."""
     refusal, repo, gh = _prepare(
         ctx, "The issue filing", "the filing of an issue")
     if refusal is not None:
@@ -194,13 +196,11 @@ def issue_file(ctx) -> tuple[str, dict]:
     except RuntimeError as exc:
         ctx.out.line(f"Issue file failed: {exc}")
         return "FAIL", {"state": "failed", "error": "api-error"}
-    labels = [f"priority:{priority}"]
+    labels: list[str] = []
     task = str(getattr(args, "task", "") or "").strip()
     if task:
         labels.append(f"task:{task}")
     severity = str(getattr(args, "severity", "") or "").strip()
-    if severity:
-        labels.append(f"severity:{severity}")
     absent = [lbl for lbl in labels if lbl not in board]
     if absent:
         return _refuse(
@@ -265,14 +265,16 @@ def issue_file(ctx) -> tuple[str, dict]:
         ctx.out.line(f"Issue file failed: {exc}")
         return "FAIL", {"state": "failed", "error": "api-error"}
     # The field acts (GR #3188): the filing states its
-    # priority once, and the form sets label and field in
-    # the one act — the Priority field beside its label,
-    # the Severity field beside its label where the filing
-    # carries a severity. The create stands by now, so a
-    # refused field act does not unfile the card: it fails
-    # the filing's form with the card named and its field
-    # standing empty on its face — named, never dressed
-    # as set.
+    # priority once, and the form sets the field in the
+    # one act — the Priority field, and the Severity
+    # field where the filing carries a severity. (The
+    # priority:/severity: labels the form also set in
+    # the crossing window retired at GR #3189; the
+    # field is the one record.) The create stands by
+    # now, so a refused field act does not unfile the
+    # card: it fails the filing's form with the card
+    # named and its field standing empty on its face —
+    # named, never dressed as set.
     priority_standing = None
     severity_standing = None
     failed_field = ""

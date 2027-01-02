@@ -122,18 +122,19 @@ def repro_body(run: Run, leg: legmod.Leg) -> str:
 def file_repro(run: Run, leg: legmod.Leg) -> tuple[int, str]:
     """File one leg's repro and arm the suite's own
     notify on its closure. Returns (issue number,
-    trigger name). The filing carries its Priority
-    field beside its label (GR #3188): set in the
-    filing act, after the enrollment stands — the
-    suite's recovery is never the field's hostage —
-    and a refused set is named on the card's own face,
-    its field standing empty, never dressed as set."""
+    trigger name). The filing sets its Priority
+    field in the filing act (GR #3188; the priority:
+    labels retired at GR #3189): after the enrollment
+    stands — the suite's recovery is never the field's
+    hostage — and a refused set is named on the card's
+    own face, its field standing empty, never dressed
+    as set."""
     title = (f"Live suite hole: the {leg.name} leg's message drops"
              f" (run {run.run_id})")
     done = subprocess.run(
         ["gh", "issue", "create", "--repo", run.repo,
          "--title", title, "--body", repro_body(run, leg),
-         "--label", "priority:high", "--label", "task:signal"],
+         "--label", "task:signal"],
         capture_output=True, text=True, cwd=run.root or None,
         timeout=120,
     )

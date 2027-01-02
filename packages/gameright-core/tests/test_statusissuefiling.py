@@ -8,9 +8,10 @@ order against a fake ledger home: header, Row
 line, labels, the milestone's PATCH, the sub-issue
 attach and the blocked-by links addressed by
 database id, the field acts (GR #3188: the Priority
-field beside its label, a carried severity's field
-beside its own), the read-back; and the
-one-argument close.
+field set in the filing act, a carried severity's
+field beside it — the field the one record since
+GR #3189 retired the label families), the
+read-back; and the one-argument close.
 """
 from __future__ import annotations
 import sys
@@ -140,8 +141,7 @@ def _rec(number, db_id):
 class FilingTestCase(unittest.TestCase):
     def setUp(self):
         self.home = FakeHome(
-            labels=["priority:high", "priority:critical",
-                    "task:signal", "task:doc", "severity:major"],
+            labels=["task:signal", "task:doc"],
             milestones=[{"number": 7, "title": "Ground-up "
                          "reassessment", "state": "open",
                          "description": "the charter"}],
@@ -264,9 +264,7 @@ class FilingActTests(FilingTestCase):
                     "blocked-by", "field-read", "field-create"])
         create = self.home.acts[0]
         self.assertEqual(create[1], "A census of things")
-        self.assertEqual(
-            create[3],
-            ["priority:high", "task:signal"])
+        self.assertEqual(create[3], ["task:signal"])
         body = create[2]
         self.assertTrue(body.startswith(
             "kind: census\nowner: GameRight\n"
@@ -314,9 +312,12 @@ class FilingActTests(FilingTestCase):
 
 class FieldActTests(FilingTestCase):
     """The filing's field acts (GR #3188): the priority
-    stated once, label and field set in the one act;
-    a carried severity the same; a refused field act
-    failing the filing's form with the card named."""
+    stated once and set as its field in the one act —
+    no label carries it (the priority:/severity: label
+    families retired at GR #3189, the field the one
+    record); a carried severity the same; a refused
+    field act failing the filing's form with the card
+    named."""
 
     def test_a_filing_sets_its_priority_field(self):
         status, fields, out = self._file()
@@ -331,11 +332,11 @@ class FieldActTests(FilingTestCase):
         self.assertIn("Priority field: stands at high",
                       "\n".join(out.lines))
 
-    def test_a_carried_severity_sets_label_and_field(self):
+    def test_a_carried_severity_sets_its_field_alone(self):
         status, fields, out = self._file(severity="major")
         self.assertEqual(status, "PASS")
         create = self.home.acts[0]
-        self.assertIn("severity:major", create[3])
+        self.assertNotIn("severity:major", create[3])
         self.assertEqual(fields["severity_field"], "major")
         kinds = [a[1]["field"] for a in self.home.acts
                  if a[0] == "field-create"]
@@ -343,11 +344,15 @@ class FieldActTests(FilingTestCase):
         self.assertIn("Severity field: stands at major",
                       "\n".join(out.lines))
 
-    def test_an_unstanding_severity_refuses_before_any_write(self):
+    def test_a_severity_the_definitions_do_not_name_fails_named(self):
+        # No label stands to refuse it before the write
+        # any more: the field act itself refuses, in the
+        # filing's field-failed form, the card named.
         status, fields, _ = self._file(severity="huge")
         self.assertEqual(status, "FAIL")
-        self.assertEqual(fields["error"], "unknown-label")
-        self.assertEqual(self.home.acts, [])
+        self.assertEqual(fields["state"], "field-failed")
+        self.assertEqual(fields["field_failed"], "Severity")
+        self.assertEqual(fields["priority_field"], "high")
 
     def test_a_refused_field_act_names_the_filed_card(self):
         self.home.fail_graphql = True
