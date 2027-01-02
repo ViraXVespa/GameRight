@@ -4,16 +4,16 @@ A filing leaves its desk's hand with its board state set in
 the same act — nothing about its state is cured later:
 
 - a **priority**, stated once and set in the one act as
-  both its label (from the board's standing set) and its
-  **Priority field** — the field is the record the
-  judgments read (GR #3185), set through the fields'
-  route in the filing act itself; the label stands as
-  its carriage until the label families retire
-  (GR #3189). A **severity** the filing carries stands
-  the same way: its label and its **Severity field**,
-  set together. A route that cannot set the field files
-  and names the empty slot on its face — an unset field
-  is a visible absence, never a silent one;
+  its **Priority field** through the fields' route —
+  the field is the record the judgments read
+  (GR #3185). A **severity** the filing carries stands
+  the same way, as its **Severity field**. (The
+  priority:/severity: label families the filing also
+  set in the crossing window retired at GR #3189; the
+  field is the one record.) A route that cannot set
+  the field files and names the empty slot on its
+  face — an unset field is a visible absence, never a
+  silent one;
 - its **grouping**, in the native fields below (milestone,
   family, waits);
 - its **staging stated on the face** — where it stands in
