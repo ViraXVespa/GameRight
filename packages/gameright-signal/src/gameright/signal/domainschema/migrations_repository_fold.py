@@ -49,8 +49,8 @@ running) changes nothing:
 - collision-free, every dependent the census
   names is re-pointed to the canonical row —
   assignments, issues, pull_requests, pushes,
-  regression_records, repo_documents,
-  verification_assignments, worktree_queue —
+  regression_records, repo_documents, the
+  verification assignment rows, worktree_queue —
   takes and stock preserved whole: the fold moves
   references, it does not rewrite the stock they
   name. The queue's rows are movements' records
