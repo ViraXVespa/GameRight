@@ -16,6 +16,7 @@ from ..changelog.versions import _discover_base_ref, base_from, derive_version
 from ..changelogpool import EntryError, load_entries, parse_entry, read_mode
 from ..contract import Reporter
 from ..found import _gh, _gh_json, _git, _root
+from ..issuefields import field_standing as _field_standing
 from ..issuefields import set_field as _set_issue_field
 from ..registry import Context
 from .scaffold import (
@@ -353,13 +354,18 @@ def _register_interest(ctx, *, worker: str, desk: str, repo: str,
 def _card_field_step(ctx, repo: str, issue) -> dict:
     """The submission's field step (GR #3188): the
     course card's Priority field set from the priority
-    the card itself states — its ``priority:`` label,
-    read at the act — and its Severity field likewise
-    where the card carries a ``severity:`` label. The
-    submission is the standing act that touches the
-    card beside its filing; the field is set here so
-    the card stands with its field set, its standing
-    reported in the result beside the arms.
+    the card itself states, and its Severity field
+    likewise where the card states a severity. A card
+    states its priority on two faces in the crossing
+    window: its field, where one stands — the field
+    governs (GR #3185) — and its ``priority:`` label,
+    the field's carriage until GR #3189 retires it;
+    the step reads the field first and the label
+    beside it, so a card filed in either era's form is
+    read whole. The submission is the standing act
+    that touches the card beside its filing; the field
+    is set here so the card stands with its field set,
+    its standing reported in the result beside the arms.
 
     The step names what it cannot set, in plain words,
     in the lines and the result both: a branch naming
@@ -390,21 +396,23 @@ def _card_field_step(ctx, repo: str, issue) -> dict:
     for field, prefix in (("Priority", "priority:"),
                           ("Severity", "severity:")):
         key = f"{field.lower()}_field"
-        stated = next(
+        labelled = next(
             (label[len(prefix):] for label in labels
              if label.startswith(prefix) and label[len(prefix):]),
             "")
-        if not stated:
-            if field == "Priority":
-                ctx.out.line(
-                    f"Priority field: not set — card "
-                    f"#{issue} states no priority; its field "
-                    "stands empty, named here rather than "
-                    "dressed as set.")
-                entries[key] = ("unset — the card states "
-                                "no priority")
-            continue
         try:
+            standing_now = _field_standing(repo, issue, field)
+            stated = standing_now or labelled
+            if not stated:
+                if field == "Priority":
+                    ctx.out.line(
+                        f"Priority field: not set — card "
+                        f"#{issue} states no priority; its "
+                        "field stands empty, named here "
+                        "rather than dressed as set.")
+                    entries[key] = ("unset — the card states "
+                                    "no priority")
+                continue
             standing = _set_issue_field(repo, issue, field, stated)
         except Exception as exc:  # the platform's refusal, named
             ctx.out.line(f"{field} field: not set — {exc}")
@@ -412,7 +420,7 @@ def _card_field_step(ctx, repo: str, issue) -> dict:
             continue
         ctx.out.line(
             f"{field} field: card #{issue}'s field stands "
-            f"at {standing} (set in the submission act).")
+            f"at {standing} (the submission's act).")
         entries[key] = standing
     return entries
 

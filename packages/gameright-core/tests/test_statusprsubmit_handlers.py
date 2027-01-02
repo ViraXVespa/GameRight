@@ -329,14 +329,21 @@ class FieldStepTests(unittest.TestCase):
         self.sets.append((repo, issue, field, value))
         return value
 
-    def _submit(self, gh, setter=None):
+    def _submit(self, gh, setter=None, standings=None):
         from gameright.core.statusprsubmit import submit as sm
+
+        standings = standings or {}
+
+        def standing(repo, issue, field):
+            return standings.get(field, "")
 
         change_commit(self.tree)
         entry_commit(self.tree, "next-pr-submit-3035.md")
         with mock.patch.object(
                 sm, "_set_issue_field",
-                setter or self._setter):
+                setter or self._setter), \
+                mock.patch.object(
+                    sm, "_field_standing", standing):
             return run_submit(self.tree, gh=gh)
 
     def test_the_cards_stated_priority_and_severity_are_set(self):
@@ -354,6 +361,20 @@ class FieldStepTests(unittest.TestCase):
         named = " ".join(lines)
         self.assertIn("Priority field: card #3035's field "
                       "stands at high", named)
+
+    def test_a_field_the_card_already_states_governs(self):
+        # A card filed in the fields' era carries no
+        # priority label; its standing field is the
+        # statement the step reads (the field governs,
+        # GR #3185), and the set confirms it standing.
+        gh = LabelledGhStub(labels=["task:signal"])
+        status, fields, _lines, _ = self._submit(
+            gh, standings={"Priority": "critical"})
+        self.assertEqual(status, "PASS")
+        self.assertEqual(
+            self.sets,
+            [("specimen/repo", 3035, "Priority", "critical")])
+        self.assertEqual(fields["priority_field"], "critical")
 
     def test_a_card_stating_no_priority_names_its_empty_slot(self):
         gh = LabelledGhStub(labels=["task:signal"])
