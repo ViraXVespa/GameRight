@@ -81,15 +81,18 @@ KINDS = (
 DISPOSITIONS = ("acted", "no-act")
 
 
-#: The board's priority vocabulary the blocker class
-#: carries: the card names ``priority:high`` — signal
-#: lost stands there by the standing rule — and
-#: ``priority:critical`` stands beside it in the
-#: layer's own vocabulary (the refill's
-#: PRIORITY_LABELS in domainconsume names the pair
-#: for its draw; the pair is the board's, and each
-#: surface states it where it judges by it).
-PRIORITY_LABELS = ("priority:high", "priority:critical")
+#: The Priority field, and the values of it that
+#: announce a blocker card (GR #3187): the field's
+#: standing at high or critical is the crossing the
+#: blocker-card derivation judges — the label form's
+#: pair (priority:high, priority:critical) carried
+#: over whole onto the field's own vocabulary, the
+#: standing read from the issue's field record
+#: (issue_field_values), never from its labels. The
+#: refill's PRIORITY_VALUES in domainconsume names
+#: the pair for its draw.
+PRIORITY_FIELD = "Priority"
+PRIORITY_VALUES = ("high", "critical")
 
 
 #: The outside surfaces of record, as branch

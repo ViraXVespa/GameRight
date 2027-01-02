@@ -10,7 +10,7 @@ from gameright.signal import (  # noqa: E402
     domainwake,
     domainwrite,
 )
-from domainwakekit import DESK, DSN_ENV, REPO, SEAT, _issue, _payload, _pr
+from domainwakekit import DESK, DSN_ENV, REPO, SEAT, _field, _issue, _payload, _pr
 from test_domainwake_3 import DomainWakePostgres_part2
 from test_domainwake_4 import DomainWakePostgres_part3
 from test_domainwake_5 import DomainWakePostgres_part4
@@ -66,11 +66,26 @@ class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, Domai
     def setUp(self):
         import psycopg
 
+        from gameright.doc.designdb import schema as design_schema
+        from gameright.doc.designdb import stateschema
+
         self.db = psycopg.connect(self.dsn)
         self.db.execute("DROP SCHEMA public CASCADE")
         self.db.execute("CREATE SCHEMA public")
+        self.db.execute("DROP SCHEMA IF EXISTS design CASCADE")
+        self.db.execute("DROP SCHEMA IF EXISTS state CASCADE")
         self.db.commit()
         domainschema.apply_schema(self.db)
+        # The read layer's composed views read the
+        # state schema's divergence tables (GR #3146):
+        # the divergence families' own setUp form,
+        # standing here since GR #3187's course found
+        # this family's setUp short of it on the
+        # pristine base.
+        design_schema.apply(self.db)
+        self.db.commit()
+        stateschema.apply(self.db)
+        self.db.commit()
         domainread.apply_read_layer(self.db)
         self.writer = domainwrite.DomainWriter(self.db)
         self._extra = []
@@ -119,12 +134,36 @@ class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, Domai
 
     # -- class 1: a blocker-class card entered --
 
-    def test_blocker_card_at_its_opening(self):
+    def _field_standing(self, number=1855, field="Priority"):
+        row = self.db.execute(
+            "SELECT f.value FROM issue_field_values f"
+            " JOIN issues i ON i.id = f.issue_id"
+            " WHERE i.number = %s AND f.field = %s",
+            (number, field)).fetchone()
+        return row[0] if row else None
+
+    def test_blocker_card_entry_on_the_fields_set(self):
+        # The opening itself enters nothing now: the
+        # entry is the Priority field's crossing, and
+        # a card opened carrying the priority:high
+        # LABEL stands unentered until its field moves
+        # (the interim the course order states — the
+        # filing step sets the field, the backfill
+        # records the standing population; GR #3187).
         writes = self.writer.github_webhook(
             "issues", _payload(
                 "opened",
                 issue=_issue(labels=("priority:high", "task:signal"))))
+        self.assertNotIn("wake.blocker-card", writes)
+        self.assertEqual(self._wakes(), [])
+        # The field set after the card stands in the
+        # layer lands the entry, the standing recorded
+        # in the same act.
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added", value="high"))
+        self.assertIn("issue.field_recorded:Priority=high", writes)
         self.assertIn("wake.blocker-card", writes)
+        self.assertEqual(self._field_standing(), "high")
         rows = self._wakes("blocker-card")
         self.assertEqual(len(rows), 1)
         kind, subject, issue_id, pr_id, worker_id, relay_id, refs, disp = rows[0]
@@ -134,23 +173,9 @@ class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, Domai
         self.assertIsNone(pr_id)
         self.assertIsNone(worker_id)
         self.assertIsNone(disp)
-        self.assertEqual(refs["entered_by"], ["priority:high"])
+        self.assertEqual(refs["entered_by"], ["high"])
+        self.assertEqual(refs["field"], "Priority")
         self.assertEqual(refs["title"], "the wake surface")
-
-    def test_blocker_card_at_the_labeling_that_enters_it(self):
-        self.writer.github_webhook(
-            "issues", _payload("opened", issue=_issue()))
-        self.assertEqual(self._wakes(), [])
-        writes = self.writer.github_webhook(
-            "issues", _payload(
-                "labeled",
-                label={"name": "priority:critical"},
-                issue=_issue(labels=("priority:critical",))))
-        self.assertIn("wake.blocker-card", writes)
-        rows = self._wakes("blocker-card")
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0][7], None)
-        self.assertIn("priority:critical", rows[0][1])
         # A later delivery on the standing card — an
         # edit, a comment — enters nothing twice.
         self.writer.github_webhook(
@@ -159,65 +184,125 @@ class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, Domai
                 issue=_issue(labels=("priority:critical",))))
         self.writer.github_webhook(
             "issue_comment", _payload(
-                "created", issue=_issue(labels=("priority:critical",)),
+                "created", issue=_issue(),
                 comment={"id": 1, "body": "a note",
                          "user": {"login": "someone"},
                          "created_at": "2026-12-22T09:00:00Z"}))
         self.assertEqual(len(self._wakes()), 1)
 
-    def test_blocker_card_entry_judged_on_the_first_landing(self):
-        # The platform's own order on an opening (GR
-        # #3121, proved at the delivery record): the
-        # status_changed delivery lands first, carrying
-        # the issue with its priority label, and upserts
-        # both; opened and labeled follow. The entry is
-        # judged on the crossing wherever the write side
-        # lands it — the first landing enters the card,
-        # and the deliveries after it, reading the label
-        # already standing, enter nothing twice.
+    def test_the_crossing_judged_on_the_standing_not_the_word(self):
+        # Set and value change arrive under the one
+        # word (field_added): the judgment reads the
+        # recorded prior against the carried standing,
+        # never the word (GR #3187, on GR #3121's
+        # discipline). Below the threshold, no entry;
+        # the change across it, the entry; a move
+        # within the set, no second entry; a move out
+        # and a clear, no entry — and the clear retires
+        # the record's row, so a later set enters
+        # afresh.
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue()))
         writes = self.writer.github_webhook(
-            "issues", _payload(
-                "status_changed",
-                issue=_issue(labels=("priority:high", "task:signal"))))
+            "issues", _field("field_added", value="medium"))
+        self.assertNotIn("wake.blocker-card", writes)
+        self.assertEqual(self._field_standing(), "medium")
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added", value="high",
+                             previous="medium"))
+        self.assertIn("wake.blocker-card", writes)
+        self.assertEqual(len(self._wakes("blocker-card")), 1)
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added", value="critical",
+                             previous="high"))
+        self.assertNotIn("wake.blocker-card", writes)
+        self.assertEqual(len(self._wakes("blocker-card")), 1)
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added", value="medium",
+                             previous="critical"))
+        self.assertNotIn("wake.blocker-card", writes)
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added", value="high",
+                             previous="medium"))
+        self.assertIn("wake.blocker-card", writes)
+        self.assertEqual(len(self._wakes("blocker-card")), 2)
+        writes = self.writer.github_webhook(
+            "issues", _field("field_removed", previous="high"))
+        self.assertIn("issue.field_cleared:Priority", writes)
+        self.assertNotIn("wake.blocker-card", writes)
+        self.assertIsNone(self._field_standing())
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added", value="critical"))
+        self.assertIn("wake.blocker-card", writes)
+        self.assertEqual(len(self._wakes("blocker-card")), 3)
+
+    def test_a_field_delivery_as_the_first_landing_enters(self):
+        # The field delivery is the card's first
+        # landing in the layer: the write upserts the
+        # card from the delivery's own issue object,
+        # the prior stands absent, and a threshold
+        # value enters — the field form of the
+        # label form's entered-carrying opening.
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added", value="critical"))
         self.assertIn("wake.blocker-card", writes)
         rows = self._wakes("blocker-card")
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][6]["surface"],
-                         "github issues status_changed")
-        self.assertEqual(rows[0][6]["entered_by"], ["priority:high"])
-        for action in ("opened", "labeled"):
-            writes = self.writer.github_webhook(
-                "issues", _payload(
-                    action,
-                    issue=_issue(
-                        labels=("priority:high", "task:signal"))))
-            self.assertNotIn("wake.blocker-card", writes)
-        self.assertEqual(len(self._wakes("blocker-card")), 1)
+                         "github issues field_added")
+        self.assertEqual(rows[0][6]["entered_by"], ["critical"])
 
-    def test_blocker_card_entry_on_a_later_status_changed(self):
-        # A standing card the label reaches first
-        # through a delivery whose word is neither
-        # opened nor labeled: the crossing is judged on
-        # that landing, and the labeled delivery after
-        # it enters nothing twice.
+    def test_a_prior_disagreement_names_the_hole(self):
+        # The carrying states a previous value the
+        # record does not hold (GR #3186's second
+        # precision): the act's result names the hole,
+        # no crossing is judged on the false prior —
+        # and the new standing still records, the
+        # record healing forward from the platform's
+        # own word.
         self.writer.github_webhook(
             "issues", _payload("opened", issue=_issue()))
-        self.assertEqual(self._wakes(), [])
+        self.writer.github_webhook(
+            "issues", _field("field_added", value="medium"))
         writes = self.writer.github_webhook(
-            "issues", _payload(
-                "status_changed",
-                issue=_issue(labels=("priority:critical",))))
-        self.assertIn("wake.blocker-card", writes)
-        rows = self._wakes("blocker-card")
-        self.assertEqual(len(rows), 1)
-        self.assertIn("priority:critical", rows[0][1])
-        writes = self.writer.github_webhook(
-            "issues", _payload(
-                "labeled",
-                label={"name": "priority:critical"},
-                issue=_issue(labels=("priority:critical",))))
+            "issues", _field("field_added", value="high",
+                             previous="low"))
+        self.assertIn("issue.field_prior_disagreement:Priority",
+                      writes)
         self.assertNotIn("wake.blocker-card", writes)
-        self.assertEqual(len(self._wakes("blocker-card")), 1)
+        self.assertEqual(self._wakes(), [])
+        self.assertEqual(self._field_standing(), "high")
+
+    def test_an_unresolvable_carrying_is_named(self):
+        # A field delivery carrying no field name —
+        # and one carrying a set with no value —
+        # records nothing and is named in the act's
+        # result, never silently skipped.
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue()))
+        writes = self.writer.github_webhook(
+            "issues", _payload("field_added", issue=_issue()))
+        self.assertIn("issue.field_unrecorded:field_added", writes)
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added"))
+        self.assertIn("issue.field_unrecorded:field_added", writes)
+        self.assertEqual(self._count("issue_field_values"), 0)
+        self.assertEqual(self._wakes(), [])
+
+    def test_severity_records_beside_priority(self):
+        # Severity's standing records under the one
+        # shape; no derivation judges it here, and
+        # Priority's crossing reads its own field only.
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue()))
+        writes = self.writer.github_webhook(
+            "issues", _field("field_added", field="Severity",
+                             value="major"))
+        self.assertIn("issue.field_recorded:Severity=major", writes)
+        self.assertNotIn("wake.blocker-card", writes)
+        self.assertEqual(
+            self._field_standing(field="Severity"), "major")
+        self.assertIsNone(self._field_standing())
 
     def test_reconciled_delivery_lands_no_entry(self):
         # The population exception, in its named form
@@ -225,7 +310,9 @@ class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, Domai
         # the reconciliation word — the write lands
         # whole (the row, its labels), and no card
         # enters on it, because a reconciliation is not
-        # an event.
+        # an event. The population's corpus record
+        # carries no field values (GR #3187): it
+        # neither writes nor clears a field standing.
         writes = self.writer.github_webhook(
             "issues", _payload(
                 domainwrite.RECONCILED_ACTION,
@@ -235,6 +322,7 @@ class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, Domai
         self.assertEqual(self._wakes(), [])
         self.assertEqual(self._count("issues"), 1)
         self.assertEqual(self._count("issue_labels"), 1)
+        self.assertEqual(self._count("issue_field_values"), 0)
 
     def test_a_card_outside_the_class_lands_no_row(self):
         self.writer.github_webhook(

@@ -198,10 +198,13 @@ def leg_domain(ctx) -> Leg:
 
 def open_specimen_issue(ctx) -> int:
     """The scenario's live issue, opened through the
-    GitHub egress carrying a priority label — the wake
-    leg's sender and the claims leg's ground. Opened
-    once, as scenario setup between the domain and
-    claims legs; its number stands on the run."""
+    GitHub egress — the wake leg's ground and the
+    claims leg's. Opened once, as scenario setup
+    between the domain and claims legs; its number
+    stands on the run. The card opens carrying
+    nothing: its Priority field is the wake leg's own
+    act, set through the fields' route once the card
+    stands in the layer (GR #3187)."""
     if ctx.issue_number:
         return ctx.issue_number
     url = _gh(ctx, "issue", "create", "--repo", ctx.repo,
@@ -213,10 +216,63 @@ def open_specimen_issue(ctx) -> int:
               " scenario's live issue: the wake and claims legs fire"
               " on this card through the board's own acts, and the"
               " cleanup leg closes it. Its closure is the suite's"
-              " own doing, in the open.",
-              "--label", "priority:high")
+              " own doing, in the open.")
     ctx.issue_number = int(url.rstrip("/").rsplit("/", 1)[-1])
     return ctx.issue_number
+
+
+def set_specimen_priority(ctx) -> None:
+    """The specimen card's Priority field, set to
+    high through the fields' proved route (GR
+    #3186's GraphQL face, GR #3187): the field and
+    its high option resolved at the asking from the
+    account's field definitions, the value set once
+    the card stands in the layer — the set after the
+    standing is what lands the blocker-card entry,
+    the crossing judged on the field's movement onto
+    a card the record already holds."""
+    import json
+
+    number = open_specimen_issue(ctx)
+    standing = reads.wait_for(
+        lambda: reads.issue_standing(ctx.db, ctx.repo, number),
+        bound=60)
+    if not standing:
+        raise RuntimeError(
+            "the specimen issue does not stand in the layer")
+    owner = ctx.repo.split("/", 1)[0]
+    definitions = json.loads(_gh(
+        ctx, "api", "graphql",
+        "-H", "GraphQL-Features: issue_fields",
+        "-f", "query=query { user(login: \"" + owner + "\")"
+        " { issueFields(first: 50) { nodes {"
+        " ... on IssueFieldSingleSelect { id name"
+        " options { id name } } } } } }"))
+    field_id = option_id = None
+    for node in ((definitions.get("data") or {}).get("user")
+                 or {}).get("issueFields", {}).get("nodes") or []:
+        if node.get("name") == "Priority":
+            field_id = node.get("id")
+            for option in node.get("options") or []:
+                if option.get("name") == "high":
+                    option_id = option.get("id")
+    if not field_id or not option_id:
+        raise RuntimeError(
+            "the account's field definitions name no Priority"
+            " field with a high option")
+    node_id = _gh(ctx, "api",
+                  f"repos/{ctx.repo}/issues/{number}",
+                  "--jq", ".node_id")
+    _gh(ctx, "api", "graphql",
+        "-H", "GraphQL-Features: issue_fields",
+        "-f", "query=mutation($issue: ID!, $field: ID!,"
+        " $option: ID!) { createIssueFieldValue(input: {"
+        " issueId: $issue, issueField: { fieldId: $field,"
+        " singleSelectOptionId: $option } })"
+        " { issueFieldValue { id } } }",
+        "-F", f"issue={node_id}",
+        "-F", f"field={field_id}",
+        "-F", f"option={option_id}")
 
 
 def leg_claims(ctx) -> Leg:
@@ -264,12 +320,15 @@ def leg_claims(ctx) -> Leg:
 
 
 def leg_wake(ctx) -> Leg:
-    """Leg 3 — gameright_wake: the specimen issue stood
-    opened carrying a priority label; the DomainWriter's
-    issue write recorded its blocker-card wake in the
-    same transaction."""
+    """Leg 3 — gameright_wake: the specimen issue
+    stood opened, and its Priority field set to high
+    through the fields' route once the card stood in
+    the layer; the DomainWriter's issue write recorded
+    the field's standing and its blocker-card wake in
+    the same transaction (GR #3187)."""
     leg = Leg("wake", "gameright_wake")
     number = open_specimen_issue(ctx)
+    set_specimen_priority(ctx)
     rows = reads.wait_for(
         lambda: reads.wake_entries_for(ctx.db, ctx.repo, number,
                                        "blocker-card") or None,
@@ -284,7 +343,7 @@ def leg_wake(ctx) -> Leg:
         return _fail(leg, "no wake notice stands in the record for"
                           " the run's window")
     leg.say(f"wake notice {notice[0]} stands in the record")
-    return _pass(leg, "the priority-carrying opening recorded its"
+    return _pass(leg, "the field-carrying card recorded its"
                       " wake and fired the wake channel")
 
 

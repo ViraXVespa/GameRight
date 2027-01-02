@@ -42,7 +42,7 @@ from __future__ import annotations
 import json
 from .. import (domainassign, domainorder,
                domainshadow)
-from .results import PRIORITY_LABELS, Unfilled
+from .results import PRIORITY_VALUES, Unfilled
 
 
 class RefillReads:
@@ -115,17 +115,19 @@ class RefillReads:
         return f"{self._repo_name(repository_id)}#{number}"
 
     def _grouping_priority(self, grouping):
-        """The grouping stands priority when the board's
-        priority vocabulary stands on its record — the
-        umbrella or any member carrying it, read off the
-        derived labels."""
+        """The grouping stands priority when the
+        Priority field's threshold standing stands on
+        its record — the umbrella or any member
+        carrying it, read off the field record (GR
+        #3187)."""
         ids = [grouping.umbrella_id]
         ids += [m.issue_id for m in grouping.members]
         rows = self._rows(
-            "SELECT label FROM issue_labels"
-            " WHERE issue_id = ANY(%s)",
+            "SELECT value FROM issue_field_values"
+            " WHERE field = 'Priority'"
+            " AND issue_id = ANY(%s)",
             (ids,))
-        return any(row["label"] in PRIORITY_LABELS for row in rows)
+        return any(row["value"] in PRIORITY_VALUES for row in rows)
 
     def _member_standing(self, member):
         """The member's standing in plain words, for a

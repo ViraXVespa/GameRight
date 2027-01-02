@@ -25,8 +25,8 @@ def _facts(**over):
                  _run("changelog-entry"), _run("roadmap")],
         "required": ["tests", "prove", "changelog-entry"],
         "cards": {2188: {"state": "open",
-                         "labels": ["priority:critical",
-                                    "priority:high"]}},
+                         "priority": "critical",
+                         "labels": ["priority:high"]}},
         "changes_requested": False,
         "sweep_labels": {"block": "ci-suppressed",
                          "cure": "cure-ready"},
@@ -98,10 +98,15 @@ class JudgeTests(unittest.TestCase):
         # The widening (the Author, on PR #2197): every
         # settled-green PR resolves as machinery — the
         # mark names the emergency form, it does not
-        # gate the landing.
+        # gate the landing. And since GR #3187 the card
+        # leg reads the Priority field, not the label:
+        # this card carries priority:critical as a label
+        # with its field standing at high, and stands
+        # unmarked.
         outcome = landing.judge_landing(_facts(
             cards={2188: {"state": "open",
-                          "labels": ["priority:high"]}}))
+                          "priority": "high",
+                          "labels": ["priority:critical"]}}))
         self.assertTrue(outcome["land"])
         self.assertIsNone(outcome["mark_card"])
 
@@ -111,7 +116,7 @@ class JudgeTests(unittest.TestCase):
         # the ordinary form.
         outcome = landing.judge_landing(_facts(
             cards={2188: {"state": "closed",
-                          "labels": ["priority:critical"]}}))
+                          "priority": "critical"}}))
         self.assertTrue(outcome["land"])
         self.assertIsNone(outcome["mark_card"])
 

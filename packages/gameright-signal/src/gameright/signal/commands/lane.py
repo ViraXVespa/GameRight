@@ -79,7 +79,8 @@ def lane_cmd(ctx) -> tuple[str, dict]:
     stands as OWNER/REPO#N (default: the Monitor
     phase parent, ViraXVespa/GameRight#2709); the
     lane is the parent's children carrying the
-    emergency mark (priority:critical) as the
+    emergency mark — the Priority field standing at
+    critical (GR #3187) — as the
     layer states both. A line the layer cannot
     state stands as its named absence on the
     card's own line — a worker or a carrying PR

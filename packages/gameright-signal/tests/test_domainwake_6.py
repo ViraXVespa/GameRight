@@ -4,7 +4,7 @@ from gameright.signal import (  # noqa: E402
     domainrelay,
     domainwake,
 )
-from domainwakekit import DESK, REPO, SEAT, _issue, _payload, _pr
+from domainwakekit import DESK, REPO, SEAT, _field, _issue, _payload, _pr
 from gameright.signal.githubadapter import AdapterConfig  # noqa: E402
 
 
@@ -70,8 +70,9 @@ class DomainWakePostgres_part5:
     def test_a_blocker_entry_states_its_owning_desk(self):
         self._seed_repo_assignment(DESK, REPO)
         self.writer.github_webhook(
-            "issues", _payload(
-                "opened", issue=_issue(labels=("priority:high",))))
+            "issues", _payload("opened", issue=_issue()))
+        self.writer.github_webhook(
+            "issues", _field("field_added", value="high"))
         self.assertEqual(self._consumers("blocker-card"), [DESK])
 
     def test_a_same_desk_blocked_by_states_the_desk(self):
@@ -239,8 +240,9 @@ class DomainWakePostgres_part5:
     def test_the_record_classes_state_record_and_age_into_nothing(self):
         desk, seat = self._seed_desk_and_seat()
         self.writer.github_webhook(
-            "issues", _payload(
-                "opened", issue=_issue(labels=("priority:high",))))
+            "issues", _payload("opened", issue=_issue()))
+        self.writer.github_webhook(
+            "issues", _field("field_added", value="high"))
         issue_id = self.db.execute(
             "SELECT issue_id FROM wake_entries").fetchone()[0]
         domainwake.record_wake(

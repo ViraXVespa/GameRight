@@ -13,6 +13,29 @@ _TABLES_PART_1 = (
         "twin": False,
     },
     {
+        # An issue's field standings, as the platform's
+        # issue fields state them (GR #3187): one row
+        # per (issue, field) for a field standing set —
+        # Priority and Severity the standing pair — the
+        # value in the field's own vocabulary. A field
+        # standing unset stands as no row: absence is
+        # the unset standing, no null and no sentinel
+        # (the SQL Design desk's form (a) on GR
+        # #3186). Recorded at the write and judged at
+        # the write; the blocker-card derivation and
+        # the triage reads judge this record — never
+        # the delivery's action word, never a live API
+        # read inside a write.
+        "name": "issue_field_values",
+        "columns": (
+            ("issue_id", "BIGINT NOT NULL REFERENCES issues(id) ON DELETE CASCADE"),
+            ("field", "TEXT NOT NULL"),
+            ("value", "TEXT NOT NULL"),
+        ),
+        "constraints": ("PRIMARY KEY (issue_id, field)",),
+        "twin": False,
+    },
+    {
         "name": "pull_requests",
         "columns": (
             ("id", _IDENTITY),

@@ -57,12 +57,27 @@ class DomainLanePostgresTests(unittest.TestCase):
     def setUp(self):
         import psycopg
 
+        from gameright.doc.designdb import schema as design_schema
+        from gameright.doc.designdb import stateschema
+
         self.db = psycopg.connect(self.dsn)
         self.db.execute("SET TIME ZONE 'America/New_York'")
         self.db.execute("DROP SCHEMA public CASCADE")
         self.db.execute("CREATE SCHEMA public")
+        self.db.execute("DROP SCHEMA IF EXISTS design CASCADE")
+        self.db.execute("DROP SCHEMA IF EXISTS state CASCADE")
         self.db.commit()
         domainschema.apply_schema(self.db)
+        # The read layer's composed views read the
+        # state schema's divergence tables (GR #3146):
+        # the divergence families' own setUp form,
+        # standing here since GR #3187's course found
+        # this family's setUp short of it on the
+        # pristine base.
+        design_schema.apply(self.db)
+        self.db.commit()
+        stateschema.apply(self.db)
+        self.db.commit()
         domainread.apply_read_layer(self.db)
         self._plant()
 
@@ -91,10 +106,10 @@ class DomainLanePostgresTests(unittest.TestCase):
             (repo, number, f"card {number}", state, parent,
              claimed_by, claimed_by)).fetchone()[0]
 
-    def _label(self, issue, label):
+    def _mark(self, issue, value):
         self.db.execute(
-            "INSERT INTO issue_labels (issue_id, label)"
-            " VALUES (%s, %s)", (issue, label))
+            "INSERT INTO issue_field_values (issue_id, field, value)"
+            " VALUES (%s, 'Priority', %s)", (issue, value))
 
     def _worker(self, name):
         return self.db.execute(
@@ -151,7 +166,7 @@ class DomainLanePostgresTests(unittest.TestCase):
         # GR #2857's form.
         landed = self._issue(repo, 101, parent=parent,
                              state="closed", claimed_by=seat)
-        self._label(landed, "priority:critical")
+        self._mark(landed, "critical")
         self._job(seat, landed,
                   started="2026-12-30T01:00:00-05:00",
                   finished="2026-12-30T01:30:00-05:00")
@@ -174,11 +189,11 @@ class DomainLanePostgresTests(unittest.TestCase):
         # nor a link: both absences stand on its row.
         bare = self._issue(repo, 102, parent=parent,
                            state="closed")
-        self._label(bare, "priority:critical")
+        self._mark(bare, "critical")
         # A lane card whose PR stands open and red.
         red = self._issue(repo, 103, parent=parent,
                           state="open", claimed_by=seat)
-        self._label(red, "priority:critical")
+        self._mark(red, "critical")
         red_pr = self._pr(
             repo, 202, state="open", head="bbb",
             checks=self._checks("bbb", ("tests", "failure"),
@@ -191,12 +206,12 @@ class DomainLanePostgresTests(unittest.TestCase):
         # marked card under another parent, and a
         # marked card standing at the root.
         plain = self._issue(repo, 104, parent=parent)
-        self._label(plain, "priority:high")
+        self._mark(plain, "high")
         other_parent = self._issue(repo, 200)
         other = self._issue(repo, 105, parent=other_parent)
-        self._label(other, "priority:critical")
+        self._mark(other, "critical")
         root = self._issue(repo, 106)
-        self._label(root, "priority:critical")
+        self._mark(root, "critical")
         self.db.commit()
 
     # -- the derivation, against hand reads --------

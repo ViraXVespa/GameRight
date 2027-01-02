@@ -40,11 +40,14 @@ The grounds, per class:
 - ``blocker-card`` — its card stands closed; or, in
   the blocked-by form, its blocking card stands
   closed (a closed blocker blocks nothing) or the
-  relation stands cleared; or, in the label-entry
-  form, its card stands claimed (the seating the
-  wake existed to summon has happened) or no longer
-  carries any label it entered carrying (it has left
-  the announced class).
+  relation stands cleared; or, in the entry form,
+  its card stands claimed (the seating the wake
+  existed to summon has happened) or no longer
+  stands in the class it entered carrying — judged
+  on the record the entry stands on: the field
+  record for a field-entered row (GR #3187), the
+  labels for a label-entered row of the standing
+  population.
 - ``outside-pr`` — its pull request stands merged
   or closed.
 - ``worker-stopped`` — the stop it announced has
@@ -256,14 +259,34 @@ class WakeDisposalConsumer(WakeReread):
         entered = [str(label)
                    for label in refs.get("entered_by") or []]
         if entered:
-            standing = {str(found["label"]) for found in self._rows(
-                "SELECT label FROM issue_labels"
-                " WHERE issue_id = %s",
-                (int(row["issue_id"]),))}
-            if not any(label in standing for label in entered):
-                return (f"its card {ref} no longer carries "
-                        f"{', '.join(entered)} — it has left "
-                        "the class the wake announced")
+            field = refs.get("field")
+            if field:
+                # The field-entry form (GR #3187): the
+                # row entered on its card's field
+                # standing, and its currency is that
+                # standing's — the card has left the
+                # class when the field no longer stands
+                # at a value it entered carrying.
+                found = self._row(
+                    "SELECT value FROM issue_field_values"
+                    " WHERE issue_id = %s AND field = %s",
+                    (int(row["issue_id"]), str(field)))
+                standing = ({str(found["value"])}
+                            if found else set())
+                if not any(value in standing for value in entered):
+                    return (f"its card {ref} no longer stands"
+                            f" at {', '.join(entered)} on its"
+                            f" {field} field — it has left"
+                            " the class the wake announced")
+            else:
+                standing = {str(found["label"]) for found in self._rows(
+                    "SELECT label FROM issue_labels"
+                    " WHERE issue_id = %s",
+                    (int(row["issue_id"]),))}
+                if not any(label in standing for label in entered):
+                    return (f"its card {ref} no longer carries "
+                            f"{', '.join(entered)} — it has left "
+                            "the class the wake announced")
         return None
 
     def _outside_pr(self, row):

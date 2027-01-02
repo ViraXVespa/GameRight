@@ -1,7 +1,7 @@
 from __future__ import annotations
 from domainwakekit import *  # noqa: F401,F403
 import unittest
-from domainwakekit import REPO, _issue, _payload
+from domainwakekit import REPO, _field, _issue, _payload
 from gameright.signal import domainwake  # noqa: E402
 
 
@@ -111,15 +111,16 @@ class DomainWakePostgres_part4:
 
     def test_a_priority_entry_on_the_same_card_stands_untouched(self):
         # The discharge disposes the beginning's rows,
-        # known by their surface; a priority entry's
+        # known by their surface; a field entry's
         # blocker-card row on the same card is main's
         # class and stands open for main's act.
         self.writer.github_webhook(
             "issues", _payload("opened", issue=_issue(1901)))
         self.writer.github_webhook(
-            "issues", _payload(
-                "opened",
-                issue=_issue(1902, labels=("priority:high",))))
+            "issues", _payload("opened", issue=_issue(1902)))
+        self.writer.github_webhook(
+            "issues", _field("field_added", number=1902,
+                             value="high"))
         self.writer.github_webhook(
             "issues", _payload("opened", issue=_issue(1700)))
         self.writer.github_webhook(
@@ -138,7 +139,7 @@ class DomainWakePostgres_part4:
         self.assertEqual(
             rows["github issue_dependencies blocked_by_added"],
             "acted")
-        self.assertIsNone(rows["github issues opened"])
+        self.assertIsNone(rows["github issues field_added"])
 
     # -- the named aging: standing_conditions --
 

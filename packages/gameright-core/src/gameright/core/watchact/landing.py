@@ -66,10 +66,20 @@ only eye):
 
 The emergency mark is read for the record, not as a
 gate: a card the PR names on its ``Refs``/``Closes``
-lines standing open with ``priority:critical`` — or
-the PR carrying ``priority:critical`` itself — names
-the landing's emergency form on its face, and the
-emergency lane's transfer stands on that form. An
+lines standing open with its Priority field standing
+at ``critical`` — or the PR carrying
+``priority:critical`` itself — names the landing's
+emergency form on its face, and the emergency lane's
+transfer stands on that form. The two legs read
+differently since GR #3187, on the platform's own
+facts: a card's mark is its field standing, read at
+the asking through the fields' GraphQL face (the
+labels retired as the triage record); a pull
+request carries no field standing — the platform's
+fields stand on issues only — so the PR's own mark
+remains its label, the one leg the label still
+governs, until the platform carries fields on pull
+requests or the mark's form is restated. An
 unmarked landing carries the act's ordinary
 statement.
 
@@ -99,11 +109,21 @@ import re
 
 from .. import watchverdict
 
-#: The emergency mark, the board's own label: a card
-#: carrying it, or a PR carrying it, stands in the
-#: emergency lane (the Author's ruling, 2026-12-26:
-#: priority work is marked critical).
+#: The emergency mark on a pull request's own face:
+#: the ``priority:critical`` label (the Author's
+#: ruling, 2026-12-26: priority work is marked
+#: critical). A card's mark is not this label since
+#: GR #3187 — it is the card's Priority field
+#: standing at ``critical`` (MARK_FIELD_VALUE), read
+#: by the board through the fields' GraphQL face;
+#: the label leg stands only for the PR itself,
+#: which carries no field standing on the platform.
 MARK_LABEL = "priority:critical"
+
+#: The emergency mark on a card: its Priority field
+#: standing at this value (GR #3187).
+MARK_FIELD = "Priority"
+MARK_FIELD_VALUE = "critical"
 
 #: The act's face statement opens with this line; the
 #: head it names is the dedupe — a statement standing
@@ -178,6 +198,23 @@ def composition_refusal_head(bodies: list) -> str:
     return ""
 
 
+def _mark_line(outcome: dict, *, refusal: bool) -> str:
+    """The statement's mark line, in the form the mark
+    stands in: the PR's own label, or a named card's
+    Priority field standing at critical (GR #3187)."""
+    number = outcome["mark_card"]
+    tail = (" — this PR stands in the emergency lane"
+            if not refusal else
+            " — this PR stands in the emergency lane, and"
+            " its refusal stands on its face")
+    if (outcome.get("legs") or {}).get("mark_form") == "field":
+        return (f"- the mark: GR #{number}'s Priority field"
+                f" stands at `{MARK_FIELD_VALUE}`, the card"
+                f" standing open{tail}")
+    return (f"- the mark: GR #{number} carries "
+            f"`{MARK_LABEL}` standing open{tail}")
+
+
 def judge_landing(facts: dict) -> dict:
     """The landing judgment, pure over the board's
     facts: ``{land, reason, mark_card, legs}``. The
@@ -201,13 +238,16 @@ def judge_landing(facts: dict) -> dict:
     if MARK_LABEL in labels:
         mark_card = int(facts.get("number") or 0) or None
         legs["mark"] = "the PR itself carries the mark"
+        legs["mark_form"] = "label"
     else:
         for number in named_cards(str(facts.get("body") or "")):
             card = (facts.get("cards") or {}).get(number) or {}
             if (str(card.get("state") or "") == "open"
-                    and MARK_LABEL in set(card.get("labels") or [])):
+                    and str(card.get("priority") or "")
+                    == MARK_FIELD_VALUE):
                 mark_card = number
                 legs["mark"] = f"GR #{number} carries the mark"
+                legs["mark_form"] = "field"
                 break
     runs = facts.get("runs") or []
     verdict = watchverdict.verdict_for_runs(runs)
@@ -274,10 +314,7 @@ def statement(facts: dict, outcome: dict) -> str:
         "",
     ]
     if outcome["mark_card"] is not None:
-        lines.append(
-            f"- the mark: GR #{outcome['mark_card']} carries "
-            f"`{MARK_LABEL}` standing open — this PR stands in "
-            "the emergency lane")
+        lines.append(_mark_line(outcome, refusal=False))
     lines += [
         f"- settled green: the head's whole settled set stands "
         f"green ({legs.get('runs', 0)} runs); the base protection's "
@@ -394,11 +431,7 @@ def refusal(facts: dict, outcome: dict) -> str:
         "",
     ]
     if outcome["mark_card"] is not None:
-        lines.append(
-            f"- the mark: GR #{outcome['mark_card']} carries "
-            f"`{MARK_LABEL}` standing open — this PR stands in "
-            "the emergency lane, and its refusal stands on its "
-            "face")
+        lines.append(_mark_line(outcome, refusal=True))
     lines += [
         f"- the ground: {ground}",
         "",

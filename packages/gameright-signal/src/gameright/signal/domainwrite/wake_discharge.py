@@ -191,7 +191,7 @@ class WakeDischargeWrites:
         member on a relation's removal, every card
         standing blocked by the blocker on its close.
         The beginning's rows are known by their surface
-        (the issue_dependencies entry) — a priority
+        (the issue_dependencies entry) — a field
         entry's blocker-card row on the same card is a
         different wake with a different consumer (main's
         retriage) and stands untouched here."""

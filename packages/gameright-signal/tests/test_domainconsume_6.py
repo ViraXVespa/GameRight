@@ -41,11 +41,13 @@ class DomainRefillPostgres_part2:
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][3]["reason"], "reserve")
         # The same world with the grouping standing
-        # priority (the vocabulary on its member): the
+        # priority (the Priority field's threshold
+        # standing on its member): the
         # reserve seat is its to take.
         self.db.execute(
-            "INSERT INTO issue_labels (issue_id, label)"
-            " VALUES (%s, 'priority:high')", (head,))
+            "INSERT INTO issue_field_values"
+            " (issue_id, field, value)"
+            " VALUES (%s, 'Priority', 'high')", (head,))
         self.db.commit()
         worker2 = self._seat("gr-finisher-2")
         self._claimless_job(worker2, done)
