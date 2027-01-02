@@ -48,10 +48,12 @@ def _field(action, number=1855, field="Priority", value=None,
         action, issue=_issue(number),
         issue_field={"name": field})
     if value is not None:
-        payload["issue_field_value"] = {"name": value}
+        payload["issue_field_value"] = {
+            "value": None, "option": {"name": value}}
     if previous is not None:
         payload["changes"] = {
-            "issue_field_value": {"from": {"name": previous}}}
+            "issue_field_value": {"from": {
+                "value": None, "option": {"name": previous}}}}
     return payload
 
 

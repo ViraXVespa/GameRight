@@ -269,7 +269,7 @@ def set_specimen_priority(ctx) -> None:
         " $option: ID!) { createIssueFieldValue(input: {"
         " issueId: $issue, issueField: { fieldId: $field,"
         " singleSelectOptionId: $option } })"
-        " { issueFieldValue { id } } }",
+        " { issueFieldValue { ... on IssueFieldSingleSelectValue { id } } } }",
         "-F", f"issue={node_id}",
         "-F", f"field={field_id}",
         "-F", f"option={option_id}")

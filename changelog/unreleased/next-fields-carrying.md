@@ -1,0 +1,5 @@
+bump: patch
+ship: yes
+kind: fixed
+
+The field-carrying cure (issue #3187). The build's live specimen caught what the documentation's plainer reading missed: on a single-select field delivery the chosen option rides under the value node's `option` (its name the standing) with `value` null beside it — the form the platform's own schema documents — where the parser read only a value stated under name/value/text, so a live set recorded nothing and was named in the act's result as unrecorded, exactly as the verdict's first precision prescribes. The parser now reads the option form (and the same shape under the previous value's node); the crossing battery's specimen payloads stand re-formed to the real carrying. Two GraphQL faces the same course wrote carried the same class of defect against the platform's union types — the standing landing read's field selection and the live suite's set mutation selected directly on unions and would have been refused at their first live use; both now select through the concrete fragments the route's proof used.
