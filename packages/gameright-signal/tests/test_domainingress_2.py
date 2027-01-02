@@ -135,22 +135,33 @@ class IngressPostgresTests(unittest.TestCase):
 
     # -- the display read --
 
-    def test_display_is_absent_while_the_livestream_stands_off(self):
+    def test_display_is_absent_while_no_period_stands_open(self):
+        # No open period states no start (GR #3212):
+        # the read returns nothing — off means absent.
         self.route.receive("journal:105", "for the viewers 🤦")
-        self.assertEqual(
-            domainingress.display_texts(self.db, livestream_running=False),
-            [])
+        self.assertEqual(domainingress.display_texts(self.db), [])
 
-    def test_display_reads_the_stored_rows_while_running(self):
+    def test_display_reads_the_rows_at_or_after_the_periods_start(self):
         self.route.receive("journal:106", "first note")
         self.route.receive("journal:107", "second note 🤦")
+        starts = {
+            row[0]: row[1] for row in self.db.execute(
+                "SELECT source_ref, created_at FROM sanitized_texts"
+            ).fetchall()}
         shown = domainingress.display_texts(
-            self.db, livestream_running=True)
+            self.db, livestream_since=starts["journal:106"])
         self.assertEqual(
             [row["source_ref"] for row in shown],
             ["journal:107", "journal:106"])
         self.assertEqual(shown[0]["flags"], ["facepalm"])
         self.assertEqual(shown[1]["flags"], [])
+        # The bound is the period's start itself: a
+        # text standing before it does not stand in
+        # the carrying.
+        shown = domainingress.display_texts(
+            self.db, livestream_since=starts["journal:107"])
+        self.assertEqual(
+            [row["source_ref"] for row in shown], ["journal:107"])
 
     def test_figures_accounting_counts_the_landed_flag(self):
         # The read layer's standing form over the same

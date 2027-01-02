@@ -190,27 +190,26 @@ class DomainHandlerReads:
             served_at = time.time()
             watching = self.__class__._serve.viewers.note(
                 self._viewer_identity(), served_at)
-            # The livestream's stated viewing state
-            # (GR #2422, slice C): the credentialed leg
-            # below carries the author's-ingress texts
-            # when the reader states the mode on —
-            # `livestream=on` in the read's own query,
-            # stated by a surface that already holds the
-            # credential the write routes check, in the
-            # mode's settled form (the mode is a viewing
-            # state the Author's route alone activates;
-            # this read sets nothing and stores nothing —
-            # design/signal-livestream-mode.md). Any
-            # other value, and no value, leaves the mode
-            # off. The public leg takes no part in this:
-            # its answer is the bindings' rows, whose
-            # member list the views close, so a public
-            # read naming the parameter behaves exactly
-            # as one that does not — no switch stands on
-            # the public read in any form.
-            query = urllib.parse.parse_qs(
-                urllib.parse.urlparse(self.path).query)
-            livestream_stated = query.get("livestream") == ["on"]
+            # The livestream mode (GR #2422, slice C;
+            # re-derived from the record, GR #3212,
+            # design statement 118): the credentialed
+            # leg below carries the author's-ingress
+            # texts while a livestream period stands
+            # open in the record — the mode derived
+            # from ``livestream_periods`` at the asking,
+            # the Author's activation route its only
+            # writer. Nothing in the read states the
+            # mode: the stated-viewing-state form this
+            # read once took — a `livestream=on` in the
+            # read's own query — stands retired whole;
+            # the query names nothing here, and a read
+            # naming it behaves exactly as one that does
+            # not. This read sets nothing and stores
+            # nothing (design/signal-livestream-mode.md).
+            # The public leg takes no part in this: its
+            # answer is the bindings' rows, whose member
+            # list the views close, so no texts member
+            # stands on the public read in any form.
             # The conditional read (GR #2420, slice 1):
             # a reader holding the standing generation's
             # validator is answered 304 from the
@@ -220,13 +219,13 @@ class DomainHandlerReads:
             # the page made after the whole download now
             # stands before it. A reader naming no
             # validator takes the standing path whole,
-            # at its standing cost. A reader stating the
-            # livestream mode on takes the standing path
-            # whole too: the validator versions the
-            # prepared document, not the mode-stated
-            # answer, and a mode-off validator must not
-            # answer a mode-on read with the mode-off
-            # form's not-modified.
+            # at its standing cost. A read the record
+            # carries the mode for takes the standing
+            # path whole too: the validator versions the
+            # prepared document, not the record's
+            # standing, and a mode-off validator must
+            # not answer a mode-on read with the
+            # mode-off form's not-modified.
             validator = self.headers.get("If-None-Match")
             # The presenting surface, verified ahead of
             # the conditional branch (GR #2760): a
@@ -238,7 +237,7 @@ class DomainHandlerReads:
             # A reader presenting no credential verifies
             # as no surface and records nothing.
             presented = self._agent()
-            if validator is not None and not livestream_stated:
+            if validator is not None:
                 try:
                     generation = (
                         self.__class__._serve.domain.state_generation())
@@ -252,12 +251,29 @@ class DomainHandlerReads:
                     }, cors_origin=PAGE_ORIGIN)
                     return
                 if _validator_matches(validator, generation):
-                    if presented is not None:
-                        self.__class__._serve.domain.note_access(
-                            presented, "state-read")
-                    self._send_not_modified(
-                        _state_etag(generation), cors_origin=PAGE_ORIGIN)
-                    return
+                    # The mode's guard (GR #3212): the
+                    # validator versions the prepared
+                    # document, not the periods record —
+                    # while a period stands open the read
+                    # is answered whole below, so the
+                    # texts the record carries reach it;
+                    # the not-modified answer stands only
+                    # where no period stands open.
+                    try:
+                        period_open = (
+                            self.__class__._serve.domain
+                            .livestream_open_since() is not None)
+                    except Exception as exc:
+                        self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
+                        return
+                    if not period_open:
+                        if presented is not None:
+                            self.__class__._serve.domain.note_access(
+                                presented, "state-read")
+                        self._send_not_modified(
+                            _state_etag(generation),
+                            cors_origin=PAGE_ORIGIN)
+                        return
             # The reader's form decides the leg: the
             # credential check stands here, ahead of
             # either read — since Step 6e both legs
@@ -384,35 +400,39 @@ class DomainHandlerReads:
                 # beside the document, never inside it.
                 "series": self.__class__._serve.domain.read_series(served_at),
             }
-            if livestream_stated and not (
+            if not (
                     self._surface is not None
                     and self.__class__._serve.surfaces.relation(
                         self._surface["key"]) is not None):
                 # The texts join at the send (GR #2422,
-                # slice C), beside the document as the
-                # series stands: the author's-ingress
-                # route's stored gists under the stated
-                # mode — their bodies and flags as the
-                # route wrote them, the display the
-                # livestream's surfaces draw from. With
-                # the mode off no member stands in the
+                # slice C; the mode re-derived from the
+                # record, GR #3212), beside the document
+                # as the series stands: the
+                # author's-ingress route's stored gists
+                # at or after the open period's start —
+                # their bodies and flags as the route
+                # wrote them, the display the livestream's
+                # surfaces draw from. With no period
+                # standing open the serve's read carries
+                # no texts and no member stands in the
                 # answer: absent, not empty, as the
                 # route's own read carries it. The one
                 # exception (GR #2795): the texts never
                 # join for a surface standing in a
                 # desk-for relation — they are the
                 # Author's own ingress, house-side
-                # material, and a helper stating the
-                # mode receives the standing document
-                # without the member, exactly as a
-                # mode-off read carries it.
+                # material, and a helper receives the
+                # standing document without the member,
+                # exactly as a mode-off read carries it.
                 try:
-                    payload["texts"] = (
+                    texts = (
                         self.__class__._serve.domain
-                        .read_texts(True))
+                        .read_texts())
                 except Exception as exc:
                     self._refuse_layer(exc, cors_origin=PAGE_ORIGIN)
                     return
+                if texts is not None:
+                    payload["texts"] = texts
             self.__class__._serve.domain.note_sample(served_at, watching, document)
             self.__class__._serve.domain.note_access(
                 presented, "state-read")

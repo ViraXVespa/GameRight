@@ -16,6 +16,7 @@ from .advance import advance_cmd  # noqa: F401
 from .serverconfig import server_config_cmd  # noqa: F401
 from .blocked import blocked_cmd  # noqa: F401
 from .deliver import deliver_cmd  # noqa: F401
+from .livestream import livestream_cmd  # noqa: F401
 from .receive import receive_cmd  # noqa: F401
 from .deskqueue import desk_queue_cmd  # noqa: F401
 from .chain import chain_cmd  # noqa: F401

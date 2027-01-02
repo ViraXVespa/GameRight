@@ -405,6 +405,18 @@ _INDEXES: tuple[str, ...] = (
     " ON desk_exclusions(desk_name, stated_at DESC, id DESC)",
     "CREATE INDEX IF NOT EXISTS identity_assets_subject_kind_fetched"
     " ON identity_assets(subject_key, kind, fetched_at DESC, id DESC)",
+    # The livestream periods' one-open invariant (GR
+    # #3212, design statement 118): a unique index
+    # over the open rows only — at most one period
+    # stands open at a moment, enforced at the
+    # index, so a second activation is a refused
+    # write and no reader ever adjudicates two
+    # opens. It is the only index the record
+    # carries: the live read's derivation (the open
+    # row, the events at or after its start) asks
+    # nothing beyond it.
+    "CREATE UNIQUE INDEX IF NOT EXISTS livestream_periods_one_open"
+    " ON livestream_periods ((1)) WHERE ended_at IS NULL",
 )
 
 
