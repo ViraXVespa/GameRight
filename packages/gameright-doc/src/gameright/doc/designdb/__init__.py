@@ -56,6 +56,15 @@ generated render, and design-note dispatch as a reflex.
   differs, the render leg following in the same act, so the
   rows' file stands as the render of the piece and the table
   (``codemaprows.populate``).
+- ``design-codemap-restate-head`` is the head piece's
+  restatement leg (GR #3101; GR #3224's verdict): the head
+  text restated whole under an establishing settlement the
+  route writes in the same act — the fact route's two-row
+  discipline one stratum over, beside the population act, not
+  inside ``code-map patch`` (the head is not a row) — the
+  render leg following in the same act; a stated text equal
+  to the standing head writes nothing
+  (``codemaprows.restate_head``).
 - ``design-state-area-write`` / ``design-state-area-read``
   are the editable areas' faces (GR #3069): one current
   account per area in the State schema, keyed by its code-map
@@ -1113,6 +1122,63 @@ def design_codemap_populate(ctx) -> tuple[str, dict]:
     )
     return "PASS", {
         "rows": len(family["rows"]),
+        "fact_files": written["fact_files"],
+    }
+
+
+def design_codemap_restate_head(ctx) -> tuple[str, dict]:
+    """Restate the codemap head piece's text whole, under an
+    establishing settlement, the render following in the same
+    act, so the tree's rendered corpus never stands behind the
+    rows (GR #3101; GR #3224)."""
+    root = _root(ctx)
+    try:
+        conn = _connect(ctx)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "no-design-db"}
+    try:
+        def _act(c):
+            stated = codemaprows.restate_head(
+                c,
+                ctx.args.text,
+                statement_body=getattr(ctx.args, "statement_body", None)
+                or "",
+                source=getattr(ctx.args, "source", None) or "",
+                author=getattr(ctx.args, "author", None) or "",
+                card=getattr(ctx.args, "card", None) or "",
+            )
+            if not stated["restated"]:
+                return stated, None
+            return stated, render.render_tree(c, root)
+
+        stated, written = _in_apply_transaction(conn, _act)
+    except store.DesignDbError as exc:
+        ctx.out.line(str(exc))
+        return "FAIL", {"error": "restate-refused"}
+    finally:
+        conn.close()
+    if not stated["restated"]:
+        ctx.out.line(
+            f"The head text on {stated['piece']} already stands "
+            "as stated: nothing was written."
+        )
+        return "PASS", {"restated": False, "piece": stated["piece"]}
+    ctx.out.line(
+        f"Restated the head text on {stated['piece']} "
+        f"(section {stated['section']}, under statement "
+        f"{stated['statement']})."
+    )
+    ctx.out.line(
+        f"Rendered {written['fact_files']} fact files, "
+        f"{written['protocol_files']} protocol files and the snapshot "
+        f"({written['snapshot']}) from the design database."
+    )
+    return "PASS", {
+        "restated": True,
+        "section": stated["section"],
+        "statement": stated["statement"],
+        "piece": stated["piece"],
         "fact_files": written["fact_files"],
     }
 

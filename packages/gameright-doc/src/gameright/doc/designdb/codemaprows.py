@@ -51,6 +51,20 @@ the corpus's own lifecycle, a standing change, never a
 delete, so the registration stands readable as history beside
 the table that succeeds it.
 
+The head's restatement leg (:func:`restate_head`) stands
+beside the population, not inside the patch route (GR #3101;
+the SQL Design desk's verdict on GR #3224, Beautiful — the
+proposed form, its three questions answered as the function
+states them): the seed derives from the fragments or not at
+all, so once the fragments retire it cannot restate the head,
+and the head is a standing piece whose prose a settlement may
+restate again. The leg is the fact route's two-row discipline
+one stratum over — an establishing settlement and a newer
+head section established by it, in one transaction, the
+render following in the handler's act — where the population's
+head row stands statement-less, the seed being established by
+nothing.
+
 The write face is the standing patch route, re-pointed at
 these tables by the codemap family itself: a row write
 (:func:`write_row`) supersedes, resolving the new cell's ticks
@@ -78,7 +92,7 @@ from gameright.core.found.codemaprows import (
 from gameright.doc.codemap.format import TICK_RE, _resolve_ticks, parse_rows
 
 from . import routes, schema
-from .store import DesignDbError
+from .store import DesignDbError, dispatch_note
 
 #: The rows' head piece: the prose standing above the table,
 #: whose file (design/code-map-rows.md) becomes the render of
@@ -380,6 +394,137 @@ def populate(conn, root: Path) -> dict:
         )
         counts["pieces_retired"] = cur.rowcount
     return counts
+
+
+def restate_head(
+    conn,
+    head_text: str,
+    *,
+    statement_body: str = "",
+    source: str = "",
+    author: str = "",
+    card: str = "",
+) -> dict:
+    """Restate the head piece's text whole, under an establishing
+    settlement (GR #3101; the SQL Design desk's verdict on
+    GR #3224, Beautiful — the proposed form stands, its three
+    shape questions answered as follows).
+
+    The population is the crossing's seed act: it derives from
+    the fragments or not at all, so once the fragments retire
+    it cannot restate the head — and the head is a standing
+    piece, its prose restated whenever a settlement touches the
+    map. This leg is that restatement, in the fact route's
+    two-row discipline one stratum over: the restated text
+    stated whole by the caller; in the caller's transaction,
+    an establishing statement (kind ``settlement``) on the
+    piece and a newer section row under the head slug
+    established by it. Sections are append-only; the current
+    set is the derivation's.
+
+    The section carries its establishing statement (the
+    verdict's second answer): the population's head row stands
+    statement-less because the seed is established by nothing,
+    its NULL the honest record of that — but a restatement
+    happens because a settlement stands, and a statement-less
+    restated head would read as the seed's row still, its
+    restatement invisible at the face and hidden from the
+    derivations that read statements on the piece.
+
+    The statement's body (the verdict's first answer): the
+    caller's stated body stands primary — the statement is the
+    settlement record of why the head was restated, and a
+    caller carrying a ground states it. Where the caller names
+    none, the act's mechanical body names the act and its
+    commissioning card (``card``); an act naming neither a body
+    nor a card is refused in plain words — a mechanical body
+    naming nothing is a content-free row, not a fallback.
+
+    The notices are the schema's triggers' (the verdict's
+    third answer): the statement and the section fire
+    ``gameright_design`` as every design piece's writes travel;
+    the codemap family's row notice does not fire — no row
+    write stands in this act, the head not being a row. (An act
+    restating the head and writing rows would fire each
+    family's notice for its own writes; this act writes no
+    rows.)
+
+    A stated text equal to the standing head writes nothing
+    and reports so. Returns the act's outcome: ``{"restated",
+    "statement", "section", "piece"}`` — the ids None where
+    nothing was written. Runs in the caller's transaction.
+    """
+    found = _head_piece(conn)
+    if found is None:
+        raise _refuse(
+            f"The piece {HEAD_PIECE} does not stand: the "
+            "codemap family's head is that piece, and its text "
+            "is the render's prose — stand the piece up by the "
+            "census first."
+        )
+    piece_id, stratum = found
+    if stratum != "prose":
+        raise _refuse(
+            f"The piece {HEAD_PIECE} stands as a {stratum} "
+            "piece: the rows' head is prose."
+        )
+    if not head_text or not head_text.strip():
+        raise _refuse(
+            "The restated head text is empty: the head is the "
+            "render's prose standing above the table, and a "
+            "restatement states it whole."
+        )
+    if _current_head_text(conn, piece_id) == head_text:
+        return {
+            "restated": False,
+            "statement": None,
+            "section": None,
+            "piece": HEAD_PIECE,
+        }
+    body = statement_body or (
+        f"Restated the code-map rows' head text on "
+        f"{HEAD_PIECE} through the design-codemap-restate-head "
+        f"route, under {card}."
+        if card
+        else ""
+    )
+    if not body:
+        raise _refuse(
+            "No statement body stands, and no commissioning "
+            "card is named: the act's mechanical body must name "
+            "the act and its commissioning card — a mechanical "
+            "body naming nothing is a content-free row, not a "
+            "fallback. State the settlement's body, or name its "
+            "card."
+        )
+    statement_id = dispatch_note(
+        conn,
+        piece_path=HEAD_PIECE,
+        kind="settlement",
+        body=body,
+        source=source,
+        author=author,
+    )
+    ordinal = _rows(
+        conn,
+        f"""SELECT COALESCE(MAX(ordinal), -1) + 1
+            FROM {schema.SCHEMA}.sections WHERE piece_id = %s""",
+        (piece_id,),
+    )[0][0]
+    with conn.cursor() as cur:
+        cur.execute(
+            f"""INSERT INTO {schema.SCHEMA}.sections
+                (piece_id, slug, ordinal, body, document, statement_id)
+                VALUES (%s, %s, %s, %s, NULL, %s) RETURNING id""",
+            (piece_id, HEAD_SLUG, ordinal, head_text, statement_id),
+        )
+        section_id = cur.fetchone()[0]
+    return {
+        "restated": True,
+        "statement": statement_id,
+        "section": section_id,
+        "piece": HEAD_PIECE,
+    }
 
 
 def write_row(conn, system: str, live: str) -> dict:

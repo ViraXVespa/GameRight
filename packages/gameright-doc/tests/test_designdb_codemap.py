@@ -22,6 +22,20 @@ retirement appends the terminal standing and the composition
 carries the row no longer; the render carries the table and
 the drift check reads it; and a tree without fragments is
 refused in plain words with nothing written.
+
+The head's restatement leg (GR #3101; GR #3224's verdict)
+stands pinned beside the population: a restatement appends
+the newer head section under its establishing settlement —
+the section carrying the statement, where the seed's head
+row stands statement-less — and the render carries the
+restated prose; a restatement of the standing text writes
+nothing (no statement, no section, no notice); the act's
+notices are the sections family's alone (the design channel
+fired for the statement and for the section, the codemap
+row notice silent, no row written); the caller's stated body
+stands primary, the mechanical body naming the act and its
+commissioning card where the caller names none, and an act
+naming neither is refused with nothing written.
 """
 from __future__ import annotations
 
@@ -310,6 +324,173 @@ class DesignDbCodemapTests(unittest.TestCase):
         drift = self.render.check_renders(self.conn, self.root)
         self.assertTrue(
             any("code-map-rows.md" in line for line in drift), drift
+        )
+
+    RESTATE_TEXT = (
+        "# Code-map rows\n\nThe head prose, restated.\n\n"
+        "| System | Live |\n| --- | --- |\n"
+    )
+
+    def _restate(self, text=None, **kw):
+        with self.conn.transaction():
+            return self.codemaprows.restate_head(
+                self.conn,
+                self.RESTATE_TEXT if text is None else text,
+                **kw,
+            )
+
+    def _head_piece_id(self):
+        return self._one(
+            "SELECT id FROM design.pieces "
+            "WHERE path = 'design/code-map-rows.md'"
+        )
+
+    def test_restate_head_appends_under_a_settlement(self):
+        self._populate()
+        result = self._restate(
+            statement_body="The ground the caller carries."
+        )
+        self.assertTrue(result["restated"])
+        family = self.codemaprows.read_codemap(self.conn)
+        self.assertEqual(family["head"], self.RESTATE_TEXT)
+        self.assertEqual(
+            self.codemaprows.composed_text(self.conn),
+            self.RESTATE_TEXT
+            + "".join(FRAGMENTS[s] for s in sorted(FRAGMENTS)),
+        )
+        piece_id = self._head_piece_id()
+        sections = self._one(
+            "SELECT count(*) FROM design.sections "
+            "WHERE piece_id = %s AND slug = 'head'",
+            (piece_id,),
+        )
+        self.assertEqual(sections, 2)
+        carried = self._one(
+            "SELECT statement_id FROM design.current_sections "
+            "WHERE piece_id = %s AND slug = 'head'",
+            (piece_id,),
+        )
+        self.assertEqual(carried, result["statement"])
+        seed = self._one(
+            "SELECT count(*) FROM design.sections "
+            "WHERE piece_id = %s AND slug = 'head' "
+            "AND statement_id IS NULL",
+            (piece_id,),
+        )
+        self.assertEqual(seed, 1)
+        kind, body = self._one(
+            "SELECT kind FROM design.statements WHERE id = %s",
+            (result["statement"],),
+        ), self._one(
+            "SELECT body FROM design.statements WHERE id = %s",
+            (result["statement"],),
+        )
+        self.assertEqual(kind, "settlement")
+        self.assertEqual(body, "The ground the caller carries.")
+
+    def test_restate_head_render_carries_the_restated_prose(self):
+        self._populate()
+        self._restate(statement_body="The ground the caller carries.")
+        with self.conn.transaction():
+            self.render.render_tree(self.conn, self.root)
+        written = (self.root / "design/code-map-rows.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(
+            written,
+            self.RESTATE_TEXT
+            + "".join(FRAGMENTS[s] for s in sorted(FRAGMENTS)),
+        )
+        self.assertEqual(self.render.check_renders(self.conn, self.root), [])
+
+    def test_restate_of_the_standing_text_writes_nothing(self):
+        self._populate()
+        before = (
+            self._one("SELECT count(*) FROM design.statements"),
+            self._one("SELECT count(*) FROM design.sections"),
+            self._one("SELECT count(*) FROM design.notices"),
+        )
+        result = self._restate(
+            text=HEAD_TEXT, statement_body="A body that must not land."
+        )
+        self.assertFalse(result["restated"])
+        self.assertIsNone(result["statement"])
+        after = (
+            self._one("SELECT count(*) FROM design.statements"),
+            self._one("SELECT count(*) FROM design.sections"),
+            self._one("SELECT count(*) FROM design.notices"),
+        )
+        self.assertEqual(before, after)
+
+    def test_restate_notices_are_the_sections_familys_alone(self):
+        import json
+
+        self._populate()
+        piece_id = self._head_piece_id()
+        piece_only = f'{{"piece":{piece_id}}}'
+        rows_before = self._one("SELECT count(*) FROM design.codemap_rows")
+        silent_before = self._one(
+            "SELECT count(*) FROM design.notices "
+            "WHERE channel = 'gameright_design' AND payload = %s",
+            (piece_only,),
+        )
+        result = self._restate(
+            statement_body="The ground the caller carries."
+        )
+        with self.conn.cursor() as cur:
+            cur.execute(
+                "SELECT payload FROM design.notices "
+                "WHERE channel = 'gameright_design'"
+            )
+            payloads = [json.loads(r[0]) for r in cur.fetchall()]
+        fired = [
+            p for p in payloads
+            if p.get("statement") == result["statement"]
+        ]
+        self.assertEqual(len(fired), 2)
+        self.assertTrue(all(p["piece"] == piece_id for p in fired))
+        silent_after = self._one(
+            "SELECT count(*) FROM design.notices "
+            "WHERE channel = 'gameright_design' AND payload = %s",
+            (piece_only,),
+        )
+        self.assertEqual(silent_before, silent_after)
+        self.assertEqual(
+            rows_before, self._one("SELECT count(*) FROM design.codemap_rows")
+        )
+
+    def test_restate_bodies_caller_primary_mechanical_named(self):
+        self._populate()
+        result = self._restate(card="GameRight#3101")
+        body = self._one(
+            "SELECT body FROM design.statements WHERE id = %s",
+            (result["statement"],),
+        )
+        self.assertIn("design-codemap-restate-head", body)
+        self.assertIn("GameRight#3101", body)
+        again = self._restate(
+            text=self.RESTATE_TEXT + "Once more.\n",
+            statement_body="A caller-stated ground.",
+            card="GameRight#3101",
+        )
+        body = self._one(
+            "SELECT body FROM design.statements WHERE id = %s",
+            (again["statement"],),
+        )
+        self.assertEqual(body, "A caller-stated ground.")
+
+    def test_restate_refuses_a_body_naming_nothing(self):
+        self._populate()
+        statements_before = self._one(
+            "SELECT count(*) FROM design.statements"
+        )
+        with self.assertRaises(self.store.DesignDbError):
+            self._restate()
+        family = self.codemaprows.read_codemap(self.conn)
+        self.assertEqual(family["head"], HEAD_TEXT)
+        self.assertEqual(
+            statements_before,
+            self._one("SELECT count(*) FROM design.statements"),
         )
 
     def test_population_refuses_a_tree_without_fragments(self):

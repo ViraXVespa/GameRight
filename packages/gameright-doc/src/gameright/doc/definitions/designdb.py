@@ -304,6 +304,27 @@ def register_designdb(registry: Registry) -> None:
 
     registry.register(
         Command(
+            name="design-codemap-restate-head",
+            group="doc",
+            help="The codemap head piece's restatement leg (GR #3101; the SQL Design desk's verdict on GR #3224, Beautiful): restate the code-map rows' head text whole in the design database — design/code-map-rows.md's piece, its head section — under an establishing settlement the route writes in the same act: the fact route's two-row discipline one stratum over, standing beside the family's population act, not inside code-map patch (patch is the row write, and the head is not a row). The caller's statement body stands primary; where none is named, a mechanical body names the act and its commissioning card (--card), and an act naming neither is refused in plain words. A stated text equal to the standing head writes nothing. The render leg follows in the same act, so the tree's rendered corpus never stands behind the rows. Through GAMERIGHT_DESIGN_DSN (or the domain layer's DSN — the same shared server; where neither stands in the environment, the deployment's standing env file supplies it).",
+            handler="gameright.doc.designdb:design_codemap_restate_head",
+            args=(
+                Arg("text", help="The restated head text, whole."),
+                Arg("statement_body", help="The establishing settlement's text (default: a mechanical line naming the act and its commissioning card, --card)."),
+                Arg("card", help="The act's commissioning card (e.g. GameRight#3101): named in the mechanical statement body where no --statement-body stands."),
+                Arg("source", help="The record the statement came from (e.g. GameRight#3101)."),
+                Arg("author", help="The surface restating the head (e.g. the GameRight desk)."),
+                root_arg,
+            ),
+            access="write",
+            posture=stand_down(
+                "The codemap head restatement", "its statement and section writes and the render that follows"
+            ),
+        )
+    )
+
+    registry.register(
+        Command(
             name="design-render",
             group="doc",
             help="The render leg: write the tree's fact files, its protocol pieces' files, the code-map rows' head file where its family stands, and design/design-snapshot.json from the design database (one direction — the database authors, the docs render). With --check, write nothing and fail naming every file whose records or text differ from its rows'.",
