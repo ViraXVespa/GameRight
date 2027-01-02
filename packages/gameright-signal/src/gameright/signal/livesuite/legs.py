@@ -55,6 +55,7 @@ def _emit(ctx, kind: str, worker: str, line: str, **kw):
         assignment=kw.get("assignment", ""),
         assignment_routing=kw.get("assignment_routing", ""),
         course=kw.get("course", ""), parent=kw.get("parent", ""),
+        role=kw.get("role", ""), routing=kw.get("routing", ""),
         agent_id="", proof=kw.get("proof", ""), species="",
         act_blocked="", tree="", clearance="", owner_word="",
         readonly=bool(kw.get("readonly", False)), private=False,
@@ -608,7 +609,11 @@ def leg_queue(ctx) -> Leg:
     exits at the phase boundary, and the queue's cycle
     preps the next phase under the uip role — the
     standing worker destroyed, the tree recreated cut to
-    the new role's declared set."""
+    the new role's declared set. The worker's finish is
+    recorded after the prep answers the boundary: the
+    prep serves a standing job's next phase, and a
+    finish standing first reads the row as the reap's
+    ground (GR #3176)."""
     leg = Leg("queue", "gameright_domain")
     from ..worktreepool import cuts
 
@@ -630,7 +635,7 @@ def leg_queue(ctx) -> Leg:
     found = _emit(ctx, "started", worker_a,
                   "Live suite specimen: the queue leg's first phase",
                   assignment=first_steps, assignment_routing=routing,
-                  course=course)
+                  course=course, routing=routing)
     if found.status != "PASS":
         return _fail(leg, f"the specimen's start refused:"
                           f" {found.lines}")
@@ -647,11 +652,6 @@ def leg_queue(ctx) -> Leg:
     _cli(ctx, "signal", "worktrees", "exit", "--repo", ctx.repo,
          "--course", course, "--deployment", ctx.deployment)
     leg.say("the worker entered and exited at the phase boundary")
-    found = _emit_retry(ctx, "finished", worker_a,
-                        "Live suite specimen: the first phase closes"
-                        " at the boundary", proof="GameRight#3028")
-    if found.status != "PASS":
-        return _fail(leg, f"the boundary finish refused: {found.lines}")
     _cli(ctx, "signal", "worktrees", "cycle", "--repo", ctx.repo,
          "--deployment", ctx.deployment)
     row = reads.wait_for(
@@ -672,6 +672,11 @@ def leg_queue(ctx) -> Leg:
                           f" declared {declared}, standing {standing}")
     leg.say(f"the recreated tree's cut equals the {second} role's"
             f" declared set ({len(standing)} files)")
+    found = _emit_retry(ctx, "finished", worker_a,
+                        "Live suite specimen: the first phase closes"
+                        " at the boundary", proof="GameRight#3028")
+    if found.status != "PASS":
+        return _fail(leg, f"the boundary finish refused: {found.lines}")
     worker_b = "suite3028-queue-recreated"
     found = _emit(ctx, "started", worker_b,
                   "Live suite specimen: recreated under the new"
