@@ -178,12 +178,21 @@ class WorktreeWrites:
                 "UPDATE worktree_queue SET worker = %s WHERE id = %s",
                 (worker, row_id),
             )
+            # The link itself is the Job's own act's
+            # statement (GR #3191, on GR #3182's
+            # verdict): the take links the open Job
+            # whose own record names this row as its
+            # tree — never a Job found by an ambient
+            # standing match on the worker's name,
+            # which bound a previous run's open record
+            # over the run's own fresh one (row 315,
+            # run 051319).
             job = self.db.execute(
-                "SELECT wr.id FROM work_records wr"
-                " JOIN workers w ON w.id = wr.worker_id"
-                " WHERE w.name = %s AND wr.finished_at IS NULL"
-                " ORDER BY wr.started_at DESC LIMIT 1",
-                (worker,),
+                "SELECT id FROM work_records"
+                " WHERE worktree_queue_id = %s"
+                " AND finished_at IS NULL"
+                " ORDER BY started_at DESC LIMIT 1",
+                (row_id,),
             ).fetchone()
             if job is not None:
                 self.db.execute(
@@ -204,11 +213,16 @@ class WorktreeWrites:
         course in one transaction — the row stands
         ``taken`` under the course's name at the course
         tree's path, ``taken_at`` stamped, and the
-        holding worker's open Job linked where one
-        stands (at a first dispatch it does not yet —
-        the emission's own ingestion opens it — and the
-        row records the take without the link, the
-        ``assigned`` act's own boundary); the holder's
+        open Job whose own record names the row linked
+        where one stands (GR #3191, on GR #3182's
+        verdict: the link is the Job's own act's
+        statement — the assignment draw places it —
+        never an ambient standing match on the
+        worker's name; at a first dispatch no Job
+        names the row yet — the emission's own
+        ingestion opens it — and the row records the
+        take without the link, the ``assigned`` act's
+        own boundary); the holder's
         name stands recorded on the row either way
         (GR #2790), the reap's second read where the
         link never stood. The binding
@@ -249,13 +263,15 @@ class WorktreeWrites:
             if row is None:
                 return []
             if worker:
+                # The Job's own act's statement, as in
+                # the assigned act (GR #3191): the open
+                # Job whose own record names this row.
                 job = self.db.execute(
-                    "SELECT wr.id FROM work_records wr"
-                    " JOIN workers w ON w.id = wr.worker_id"
-                    " WHERE w.name = %s"
-                    " AND wr.finished_at IS NULL"
-                    " ORDER BY wr.started_at DESC LIMIT 1",
-                    (worker,),
+                    "SELECT id FROM work_records"
+                    " WHERE worktree_queue_id = %s"
+                    " AND finished_at IS NULL"
+                    " ORDER BY started_at DESC LIMIT 1",
+                    (int(row_id),),
                 ).fetchone()
                 if job is not None:
                     self.db.execute(

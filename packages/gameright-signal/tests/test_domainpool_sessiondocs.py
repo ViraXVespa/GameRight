@@ -295,6 +295,23 @@ class SessionWorld(DomainPoolWorld):
             self.db, repo=REPO, course=COURSE,
             worker="seat-a", at=self.now,
             config=self.config, role=role, address=address)
+        # The course's job link, placed by the Job's
+        # own act in the assignment draw's form
+        # (GR #3191): the Job's record names the taken
+        # row, and the row records the Job — the
+        # binding honors a link so placed and no
+        # ambient other.
+        row_id = self.db.execute(
+            "SELECT id FROM worktree_queue WHERE path = %s"
+            " AND state = 'taken'",
+            (got["path"],)).fetchone()[0]
+        self.db.execute(
+            "UPDATE work_records SET worktree_queue_id = %s"
+            " WHERE id = %s", (row_id, job))
+        self.db.execute(
+            "UPDATE worktree_queue SET job_id = %s"
+            " WHERE id = %s", (job, row_id))
+        self.db.commit()
         return got, job
 
 

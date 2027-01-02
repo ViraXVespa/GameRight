@@ -13,8 +13,13 @@ git substrate's verified acts (``worktreepool``'s
 ``WorktreeOps``), each movement written through the
 bridge. A tree whose reset cannot be verified is
 quarantined — removed, its row spent.
-The cycle reaps takes whose Job stands finished; a
-take whose Job stands open under a finished worker is
+The cycle reaps takes whose course stands finished
+on its own record (GR #3191, on GR #3182's verdict:
+its worker's finish, no worker in its tree, its
+phases complete — a worker's finish at a phase
+boundary is the ordinary mid-course event, not the
+course's completion); a take whose Job stands open
+under a finished worker is
 the reconciler's stranded class, its tree adopted by
 the next prepare. The assignment is the draw's act,
 not this module's; no lease stands on a tree. The
@@ -67,7 +72,8 @@ acts (``domainwrite``'s worktree phases), each
 firing the item's NOTIFY at its commit. The cycle
 carries the queue's half of the choreography: its
 prep turn. A taken row standing at a phase boundary
-(``ready`` 0, ``in_use`` 0, its Job open) is prepped
+(``ready`` 0, ``in_use`` 0, its course not standing
+finished) is prepped
 for the phase ``job_phase`` names — the turn
 verifies the tree stands on its branch and stands
 ``ready`` again through the write side. The turn
@@ -133,7 +139,7 @@ declared by the dispatch at the take, written by
 the binding acts), and where it stands the cycle
 carries the pull turn, between the fill and the
 prep turn, on the fill's fresh refs. Per flagged
-taken row whose Job stands open, the turn pulls
+taken row whose course stands unfinished, the turn pulls
 origin/main into the tree's branch where main has
 moved beneath the job: a clean pull stands as a
 merge in the tree, the pulled head recorded on
@@ -190,13 +196,61 @@ from .worktreepool.sessiondocs import (
 __all__ = ["DomainPool", "read_queue", "read_routing_measures"]
 
 
+def _phases_complete(path: str, routing: str,
+                     job_phase: int) -> bool:
+    """Whether a taken row's course stands at its
+    phases' end (GR #3191): under a declared routing,
+    the standing phase stands past the routing's last
+    step — the step total derived from the tree's own
+    corpus, as the prep turn derives it. A derivation
+    that does not stand (the corpus refuses the
+    routing, the tree does not stand to be read)
+    completes nothing: a course is never judged
+    finished on a derivation that failed. A row under
+    no routing carries no phases to complete — its
+    course's record is its worker's finish and its
+    tree's standing alone."""
+    if not routing:
+        return True
+    try:
+        workers = routing_workers(path, routing)
+    except (RoutingRefusal, OSError):
+        return False
+    total = sum(len(steps) for _role, steps in workers)
+    return job_phase >= total
+
+
+def _course_finished(r) -> bool:
+    """The finished-read over one queue row, judged
+    on the course's own record (GR #3191, on
+    GR #3182's verdict): its worker's finish stands
+    — the linked Job's finish, or, where no link
+    stands, the recorded worker's own standing
+    (GR #2790) — AND no worker stands in its tree,
+    AND its phases stand complete. A worker's finish
+    at a phase boundary is the ordinary mid-course
+    event, not the course's completion: a mid-flight
+    course with a finished worker is neither
+    finished nor reap ground."""
+    worker_finish = r[8] is not None or (
+        r[4] is None and str(r[19] or "") == "finished")
+    if not worker_finish or int(r[10]) != 0:
+        return False
+    return _phases_complete(
+        str(r[2]), str(r[17] or ""), int(r[11]))
+
+
 def read_queue(db, repo: str) -> list[dict]:
     """The repo's standing worktree_queue rows (state
     ``prepped`` or ``taken``; ``spent`` rows are history),
-    with the holding worker's name and its Job's finish
-    where they stand — the name the binding recorded on
-    the row and that worker's own finish where the Job
-    link never stood (GR #2790) — and a taken row's phase flags
+    with the holding worker's name where it stands —
+    the name the binding recorded on the row and that
+    worker's own finish where the Job
+    link never stood (GR #2790) — and the course's
+    finish judged on the course's own record
+    (GR #3191: its worker's finish, no worker in its
+    tree, its phases complete — never a worker's
+    finish alone) — and a taken row's phase flags
     (GR #2361: ``ready``, ``in_use``, ``job_phase`` —
     a prepped row's stand at their defaults, carrying
     no job) and its declared role (slice 3: the role
@@ -255,13 +309,11 @@ def read_queue(db, repo: str) -> list[dict]:
             # recorded on the row where it does not
             # (GR #2790).
             "worker": str(r[7] or r[18] or ""),
-            # The finish the reap reads: the linked
-            # Job's, or — where no link stands — the
-            # recorded worker's own standing (GR #2790).
-            # A take whose holder stands open on either
-            # read is never reaped on the other.
-            "job_finished": r[8] is not None or (
-                r[4] is None and str(r[19] or "") == "finished"),
+            # The finish the reap reads, judged on
+            # the course's own record (GR #3191):
+            # its worker's finish, no worker in its
+            # tree, its phases complete.
+            "job_finished": _course_finished(r),
             "ready": int(r[9]),
             "in_use": int(r[10]),
             "job_phase": int(r[11]),
@@ -622,7 +674,7 @@ class DomainPool:
         """The queue's prep turn (GR #2361, the phase
         choreography): every taken row standing at a
         phase boundary — ``ready`` 0, ``in_use`` 0, its
-        Job open — is prepped for the phase its
+        course not standing finished — is prepped for the phase its
         ``job_phase`` names: the turn verifies the tree
         stands on its branch, performs the phase's
         protocol cut where the row's role stands
@@ -734,7 +786,7 @@ class DomainPool:
                           now: float) -> list[dict]:
         """The queue's merge-beneath turn (GR #2361,
         slice 5): per taken row carrying the flag
-        whose Job stands open, pull origin/main into
+        whose course stands unfinished, pull origin/main into
         the tree's branch where a main merge has
         landed beneath the job. The turn runs on the
         fill's fresh refs, before the prep turn, so
@@ -802,10 +854,12 @@ class DomainPool:
         return acts
 
     def cycle(self, repo: str, now: float) -> dict:
-        """One pool cycle: reap the takes whose Job stands
-        finished — or whose recorded worker stands
-        finished where the Job link never stood
-        (GR #2790) — by the release act, stand the pool
+        """One pool cycle: reap the takes whose course
+        stands finished on its own record (GR #3191:
+        its worker's finish — the linked Job's, or
+        the recorded worker's where the Job link never
+        stood, GR #2790 — with no worker in its tree
+        and its phases complete) — by the release act, stand the pool
         back at its configured size, take the
         merge-beneath turn for the flagged taken rows
         (GR #2361, slice 5 — on the fill's fresh refs,
