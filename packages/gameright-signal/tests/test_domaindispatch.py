@@ -130,14 +130,24 @@ class DispatchTakeTests(WorktreeQueueWorld):
 
     def test_the_take_links_the_workers_open_job(self):
         seat, _repo, issue = self._seat_world()
+        self.pool.prepare(REPO, self.now)
+        # The link is the Job's own act's statement
+        # (GR #3191, on GR #3182's verdict): the Job's
+        # record names the row it will hold — the
+        # assignment draw's form — and the binding
+        # honors that link and no ambient other.
+        prepped = self.db.execute(
+            "SELECT id FROM worktree_queue"
+            " WHERE state = 'prepped'"
+            " ORDER BY prepped_at, id LIMIT 1").fetchone()[0]
         job = self.db.execute(
             "INSERT INTO work_records (worker_id, issue_id,"
-            " desk, door) VALUES (%s, %s, 'GameRight', '')"
+            " desk, door, worktree_queue_id)"
+            " VALUES (%s, %s, 'GameRight', '', %s)"
             " RETURNING id",
-            (seat, issue),
+            (seat, issue, prepped),
         ).fetchone()[0]
         self.db.commit()
-        self.pool.prepare(REPO, self.now)
         self._dispatch("linked-course")
         taken = [r for r in self._standing()
                  if r["state"] == "taken"]

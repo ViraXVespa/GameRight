@@ -179,6 +179,20 @@ class DomainWritePostgres_part5:
         self.assertEqual(writes, ["worktree.prepared"])
         self.writer.worktree_movement(change)  # redelivery: one entry
         self.assertEqual(self._count("worktree_queue"), 1)
+        # The job link is the Job's own act's statement
+        # (GR #3191, on GR #3182's verdict): the Job
+        # the started event opened names the row it
+        # holds, in the assignment draw's form, before
+        # the take — the assigned act honors that link
+        # and no ambient other.
+        row_id = self._one(
+            "SELECT id FROM worktree_queue"
+            " WHERE path = '/trees/pool-1'")[0]
+        job_id = self._one("SELECT id FROM work_records")[0]
+        self.writer.db.execute(
+            "UPDATE work_records SET worktree_queue_id = %s"
+            " WHERE id = %s", (row_id, job_id))
+        self.writer.db.commit()
         writes = self.writer.worktree_movement(PoolChange(
             action="assigned", repo=REPO, path="/trees/pool-1",
             worker="gr-seat-a", at=1000.0))

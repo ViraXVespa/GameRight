@@ -72,12 +72,16 @@ tree already standing at the course's own path in
 git's registry off its own act, an unverifiable
 result (the tree reset to the pool in the act where
 the act can, the refusal naming what stands). A
-course whose row stands taken, its tree on its own
-branch standing clean, is the dispatch's own
-earlier act read back: the leg names it as standing
-and returns it; a taken row whose tree does not so
-stand refuses, the row standing on the queue's
-record for the desk to read.
+course whose row stands taken as its own by its
+job link (GR #3191, on GR #3182's verdict), its
+tree on its own branch standing clean, is the
+dispatch's own earlier act read back: the leg
+names it as standing and returns it; a taken row
+the course's job link does not name is not its
+read-back, whatever name it stands under, and a
+taken row whose tree does not so stand refuses,
+the row standing on the queue's record for the
+desk to read.
 
 The protocol cutting at the take (GR #2361,
 slice 3): where the dispatch declares the course's
@@ -336,11 +340,26 @@ def create_course_tree(db, *, repo: str, course: str,
             f"not refresh")
     base = ops.main_head()
     if path in ops.list_trees() or Path(path).exists():
-        raise DispatchRefusal(
-            f"a tree already stands at the course's own "
-            f"path {path} off this act: the standing "
-            f"tree is the desk's to read before the "
-            f"course is dispatched again")
+        # A tree standing at the course's own path is
+        # off this act — unless the course's own taken
+        # row names that path (GR #3191): then the
+        # standing tree is the take's own record
+        # standing there, its read-back above did not
+        # claim it, and the dispatch proceeds against
+        # the pool — the branch check below judges the
+        # course's branch as it stands, and the take
+        # itself retires by its own course's acts,
+        # never by this act's adoption.
+        named = db.execute(
+            "SELECT 1 FROM worktree_queue WHERE name = %s"
+            " AND state = 'taken' AND path = %s LIMIT 1",
+            (course, path)).fetchone()
+        if named is None:
+            raise DispatchRefusal(
+                f"a tree already stands at the course's own "
+                f"path {path} off this act: the standing "
+                f"tree is the desk's to read before the "
+                f"course is dispatched again")
     if ops.branch_stands(branch):
         raise DispatchRefusal(
             f"the branch {branch} already stands in "
@@ -634,20 +653,32 @@ def _prepped_rows(db, repo: str) -> list[dict]:
 
 
 def _taken_row(db, course: str) -> dict | None:
-    """The taken row standing under a course's name,
-    or None: the binding re-keys its row to the
-    course, and the read-back leg finds the course's
-    take by that name, wherever its tree stands —
-    with the role the take declared (GR #2361,
-    slice 3), which the read-back carries as it
-    stands — and the merge-beneath flag (slice 5),
-    carried the same way — and the routing the take
-    declared (slice 6), carried the same way."""
+    """The taken row standing as the course's own
+    take, or None: the read-back keys on the course's
+    job link (GR #3191, on GR #3182's verdict) — the
+    row is the course's where its Job's own record
+    names it as its tree, or where no link stands yet
+    and the take stands at its first phase (a first
+    dispatch's take, whose Job the emission's own
+    ingestion opens after the binding). A taken row
+    whose job link names a Job that does not name it
+    back is not the course's read-back: it stands for
+    its own course's acts, and no dispatch adopts it
+    by the name's ambient standing match. The
+    read-back carries the role the take declared
+    (GR #2361, slice 3) as it stands — and the
+    merge-beneath flag (slice 5), carried the same
+    way — and the routing the take declared
+    (slice 6), carried the same way."""
     rows = db.execute(
-        "SELECT path, role, merge_beneath, routing"
-        " FROM worktree_queue"
-        " WHERE name = %s AND state = 'taken'"
-        " ORDER BY taken_at DESC LIMIT 1",
+        "SELECT q.path, q.role, q.merge_beneath, q.routing"
+        " FROM worktree_queue q"
+        " WHERE q.name = %s AND q.state = 'taken'"
+        " AND ((q.job_id IS NULL AND q.job_phase = 0)"
+        " OR EXISTS (SELECT 1 FROM work_records wr"
+        " WHERE wr.id = q.job_id"
+        " AND wr.worktree_queue_id = q.id))"
+        " ORDER BY q.taken_at DESC LIMIT 1",
         (course,),
     ).fetchall()
     return {"path": str(rows[0][0]),
