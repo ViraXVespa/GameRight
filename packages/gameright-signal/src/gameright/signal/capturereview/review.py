@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from gameright.core.found import Found, _git
 from .. import captureshoot
-from .target import DPR, PUBLISHED_URL, SETTLE_MS, ShootError, TARGET, _HEX, _engine_ready, _fail, _folder_name, _tree_head, parse_target
+from .target import DPR, PUBLISHED_URL, SETTLE_MS, ShootError, TARGET, _HEX, _fail, _folder_name, _tree_head, parse_target
 
 
 def build_signal_capture_review(
@@ -63,7 +63,20 @@ def build_signal_capture_review(
     head_source = "tree" if sha else "caller"
     engine = shoot_fn if shoot_fn is not None else captureshoot.shoot
     if shoot_fn is None:
-        missing = _engine_ready()
+        # The engine check is read off the package at
+        # call time (capturereview._engine_ready, the
+        # name the package re-exports), so a stub
+        # standing on the package is the check the
+        # build runs — a stub the build cannot see is
+        # a test that tests nothing (found at
+        # GR #3214's course: the check stood imported
+        # into this module's own namespace, and the
+        # suite's stub of the package name never
+        # reached it, so the refusal test captured the
+        # live page and passed the build instead).
+        import sys
+
+        missing = sys.modules[__package__]._engine_ready()
         if missing:
             return _fail(missing)
     out_root = out if out is not None else (

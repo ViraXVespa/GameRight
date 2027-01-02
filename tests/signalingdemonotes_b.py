@@ -2,120 +2,70 @@
 module docstring of the signaling demo
 suite, issue #1942)."""
 
-#   place's inside — a desk's workers stacked under their
-#   own desk by the stacking law, fed to the library as
-#   chains, which crosses no links by construction (her
-#   clarification, 2026-12-17: "Workers... Vertically
-#   stacked... Multiple columns.") — and the layout then
-#   deals the root's children as blocks into grouped
-#   rows, each block offset vertically past the one
-#   before it, the Orchestrator centred over the dealing,
-#   so the desks stand grouped and offset, never in a
-#   horizontally aligned line; a convening the journal
-#   names (a proceeding held open at once by standing
-#   workers of two or more desks) stands as a formation
-#   block among the desks, its participants drawn
-#   together under it, and dissolves back when the
-#   holding ends — superseding the columns form's row,
-#   the horizontal fan before it, and the spine's single
-#   column (her original complaint was never the vertical
-#   stacking; it was every worker in one column);
-# - within a column, each band's group of workers arranges
-#   by her stacking law (#1177, her rendering of
-#   2026-12-18): the drawing's rows for the group's count
-#   — balanced rows at the drawn widths, the taper at 10
-#   and the taper doubled at its last row at 11 — each row
-#   centered on the column's axis, the workers filling the
-#   drawn positions in reading order in their standing
-#   order; the composition (door, then phase, slots
-#   within) governs membership and order, the law governs
-#   arrangement, and neither overrides the other;
-# - a worker carries its associated PRs and their CI (her
-#   direction, 2026-12-17): the PRs the journal's GitHub
-#   movement ties to the worker's work in hand, each with its
-#   CI read live in pr-verify's semantics — green, still
-#   running, or red with the failing checks named — riding
-#   the pop-up and the flyout, never standing clutter; a
-#   worker with no PR yet says so plainly; and the PR/CI
-#   state itself stands on the node as a compact indicator
-#   (her direction, the same evening: the indicators
-#   "shouldn't need expansion at all") — green tick, amber
-#   pause bars, red exclamation, a hollow ring for no PR
-#   yet — readable at a glance with no tap;
-# - the GPU pipeline stands in the graph (her direction,
-#   2026-12-17): its own branch off the root — the channel,
-#   its tenant carrying its plain line (productive only on its
-#   record's own declared class; anything else is background),
-#   the feeder's staged work behind the tenant, the held
-#   state when the lane stands still with work staged (the
-#   journal cannot say whether the feeder holds it on a live
-#   wait or it waits unfed, and the graph does not choose),
-#   and its rest drawn as a rest, with the journal's silence
-#   about the wait's identity stated as the supply gap it is;
-# - a node's place derives from its identity (her finding, the
-#   same day): the desks in their table's order, workers by
-#   start then id, slots kept for the life of the page — a
-#   refresh never deals the tree out in a new order;
-# - an item's viewer line (issue #951) stands on the item's
-#   face — in its flyout, and travelling with its worker in
-#   the scene (§6.3's travelling text) — the Author's
-#   rendering term: it is something people can watch;
-# - the page's order is the re-derived order (§6, #1207):
-#   the stale banner directly under the header, then the
-#   scene, then the dock along the bottom — the monitor
-#   panel, the legend, the one control row, the settings
-#   surface, the monitor bar; no list sections stand in the
-#   order at all; the freshness lines compress to one quiet
-#   line, and the stated form prose stands on the issue
-#   and the plan rather than the page;
-# - the dock carries only what the spec names (§6.2/§6.5,
-#   #1207 — on the ground of her findings: "There shouldn't
-#   be any tiles", #1165; "the bottom pannel has 19 UI
-#   items, none of which are where they belong", #1167;
-#   "a visible livestream button... other people can turn
-#   on livestream mode instead of just me", #1168): the
-#   monitors — Users, Desks, Workers — stand as widgets in
-#   the monitor bar, the widgets themselves the controls
-#   (no Monitors button stands anywhere), opening the
-#   panel that carries their bordered monitors, their
-#   charts, and the movement figures housed under them;
-#   the triggers view stands last among the
-#   panel's sections (§6.6; #1173): every named trigger
-#   in the chain with its last firing, its cadence, and
-#   its state, folded from the journal's `trigger.fired`
-#   events and the payload evidence the census names —
-#   a trigger with no firing reads as never fired, not
-#   as absent. Every
-#   control stands under the form rule: a button names
-#   its act, state shows in the control's own form, and
-#   settings live in the settings surface — the animations
-#   switch among them, the scene's master since the split
-#   (GR #1494): the page loads with its decorative motion
-#   stilled — animations-off the working state for that
-#   class (§6.7) — and its flow live, the switch's one act
-#   stilling the whole scene.
-#   No livestream control stands on the page at all
-#   (#1449): no button, no parameter, no settings switch,
-#   no stored state — the control's three forms (the dock
-#   switch, #1168; the query parameter, its cure; the
-#   settings switch, #1400) each stood as a control any
-#   visitor could flip, and her correction of 2026-12-19
-#   took the control off the page whole; the mode's
-#   activation is by her route alone, in the form she
-#   states when she states it, and its display discipline
-#   (live only, never retro-shown) stands as #1082
-#   named it;
-# - the tree's hierarchy is d3-hierarchy's, vendored and pinned
-#   in-tree and inlined by the generator (no CDN); the places
-#   are the page's own — the library's spread deals the
-#   columns out and the page's pitch walk stacks each column
-#   — and the shapes, the motion, the fold, and the panels
-#   stay the page's own;
-# - a worker's face states in human terms (#951): desk,
-#   work label, viewer line, current activity — the raw session
-#   identifier never stands as a name, and no fold vocabulary
-#   (emission, item, fold) renders on the surface;
-# - determinism: the page is a pure function of the generator's
-#   inputs, so the landing regeneration can keep it fresh like
-#   every other page.
+# - the panels, in the dock's order (Agents, Work,
+#   Board, Triggers, Settings — Triggers last): Agents
+#   carries the three monitors (Users, Desks, Workers),
+#   each with its counter and its trace from the
+#   answer's own series member (GR #1818), the Users
+#   monitor's presence and enrolments beneath it, the
+#   desks' account, and the workers' class account from
+#   the layer's extents (working, and stopped — a
+#   stopped worker is a flag stop, named in Triggers).
+#   Work carries the owner's notes box at its head
+#   under the session, the session's standing, the
+#   current work (each worker's line travelling with
+#   its worker — in the scene and in this list, never
+#   collected into a diary), the queues' account, and
+#   the flow: a movement's gist at rest, its detail on
+#   open. Board carries its four views (design/
+#   signal-board-views.md): Open issues (the record's
+#   open issues and pull requests), Recently closed
+#   (work finished within the hour, cap eight, the
+#   bound stated), Waiting (open issues no worker
+#   holds, cap twelve, the bound and the derivation's
+#   own limit stated — the rows carry no per-issue
+#   movement moment, so the order is the record's own),
+#   Latest (the flow's newest movements, cap ten) —
+#   with repo and milestone filtering derived from the
+#   rows standing, and sortable headers. Triggers
+#   carries every standing trigger (what it watches or
+#   delivers, its last success, its last firing, its
+#   failed fires with their unit), the flag stops
+#   standing open, the NOTIFY record readable as it
+#   fired (the payload as fired, never parsed), the
+#   standing conditions, and the corrections.
+# - the bottom panel: the movement figures over their
+#   stated window (the last hour; the day where the
+#   hour stands empty; the window stated on the face
+#   either way, and an empty record stating no
+#   figures), the layer's own standing figure as the
+#   record carries it, and the Completed area — the
+#   finished work, newest first, its worker, desk,
+#   work and moment named.
+# - the owner door (design/signal-owner-login.md): the
+#   one App's flows in their standing form — the web
+#   flow riding the browser's GitHub session, the
+#   device flow where no redirect completes (the code
+#   and its address on the card, the poll at the
+#   grant's own interval, each end named), the session
+#   read at the boot, sign-out alone in the signed-in
+#   card. The door names no desk and no worker, and
+#   the page stores nothing of the session.
+# - direction carrying (GR #3212, statement 118): the
+#   answer's texts member stands only while a
+#   livestream period stands open, and the strip shows
+#   the Author's words as she sends them. No livestream
+#   control stands on the page in any form (GR #1449):
+#   no button, no parameter, no settings switch, no
+#   stored state — and the page never writes the
+#   periods record. Off means absent: no member, no
+#   strip, no placeholder.
+# - the surroundings: the generated site's root
+#   carries the live page's way in at its head (GR
+#   #3214) — a stranger landing on the showcase floor
+#   finds the house at work one step away, named in
+#   plain words.
+# - determinism: the page is a pure function of the
+#   generator's inputs, so the landing regeneration can
+#   keep it fresh like every other page.
 # """

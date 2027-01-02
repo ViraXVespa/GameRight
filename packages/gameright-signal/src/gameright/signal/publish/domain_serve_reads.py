@@ -47,6 +47,40 @@ class DomainServeReads:
         finally:
             db.close()
 
+    def identity_asset(self, subject: str, kind: str):
+        """One identity asset's standing bytes (GR
+        #3074, the page phase's serving leg): the
+        record's standing row for the subject and
+        kind, its digest verified against the bytes
+        in this act — a consumer serves what the
+        record gathered, verified against the digest
+        before it serves, as the read's own statement
+        carries it. Returns the row (media_type,
+        body, source, digest, fetched_at) or None
+        where no asset stands; a digest that does
+        not verify raises, and the route refuses by
+        name rather than serve unverified bytes."""
+        import hashlib
+
+        from .. import domainread
+
+        db = self._connect()
+        try:
+            rows = domainread.read_identity_assets(db)
+        finally:
+            db.close()
+        for row in rows:
+            if row["subject"] == subject and row["kind"] == kind:
+                if hashlib.sha256(row["body"]).hexdigest() \
+                        != row["digest"]:
+                    raise ValueError(
+                        f"the identity asset for {subject} "
+                        f"({kind}) does not verify against "
+                        f"its recorded digest — the route "
+                        f"serves nothing unverified")
+                return row
+        return None
+
     def layer_marks(self):
         """The layer's privacy marks record (GR
         #2580), read at the read's moment through

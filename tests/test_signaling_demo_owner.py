@@ -1,122 +1,87 @@
-"""The signaling demo suite: the owner's door."""
-from __future__ import annotations
-
+"""The signaling demo suite (its notes stand in tests/signalingdemonotes_a.py and tests/signalingdemonotes_b.py)."""
+from signalingdemokit import *  # noqa: F401,F403
 from signalingdemokit import SignalingPageFixture
 
 
-class SignalingOwnerDoorTests(SignalingPageFixture):
-    """The owner's door (GR #2797, on GR #2338's gate):
-    the page carries its side of the serve's owner
-    gate — the sign-in pill at the top right, its card
-    with the gate's two flows, and the note intake
-    behind the session. The serve's routes stand as
-    they landed; these specimens pin the page's half:
-    the door stands in the generated page, its acts
-    name the standing routes on the state route's own
-    origin, and the session cookie is the page's to
-    present by credential — the page itself never
-    touches a token or the cookie's value."""
-
+class SignalingDemoOwnerTests(SignalingPageFixture):
     def test_the_door_stands_in_the_page(self):
+        # The owner door stands at the floor's head, and
+        # its card names what it is: the owner's alone,
+        # carrying no desk and no worker.
         page = self._page()
-        self.assertIn('id="ownerbtn"', page)
-        self.assertIn('id="ownerpop"', page)
-        # The pill names its act while no session
-        # stands; the card carries both of the gate's
-        # flows and, behind the session, the intake.
-        self.assertIn('aria-label="Owner sign-in"', page)
-        self.assertIn('id="ownerweb"', page)
-        self.assertIn('id="ownerdevice"', page)
-        self.assertIn('id="ownerdevicebox"', page)
-        self.assertIn('id="notetext"', page)
-        self.assertIn('id="notedrop"', page)
-        self.assertIn('id="noteslist"', page)
-        self.assertIn('id="ownerlogout"', page)
+        self.assertIn('<button type="button" id="doorbtn">Owner door</button>',
+                      page)
+        self.assertIn("The door is the owner's alone: it names no desk ",
+                      page)
+        self.assertIn("A reader who is not the owner reads ", page)
 
     def test_the_door_names_the_standing_routes(self):
+        # The one App's flows, in the serve's own route
+        # names: authorize, callback's session, the
+        # device pair, logout.
         page = self._page()
-        # The door's addresses derive from the state
-        # route's constant, on its origin — the same
-        # derivation the wake route stands on.
-        self.assertIn(
-            'STATE_URL.replace(/\\/state$/, "/auth")', page)
-        self.assertIn(
-            'STATE_URL.replace(/\\/state$/, "/intake/notes")', page)
-        for route in (
-            '"/authorize"', '"/device/start"', '"/device/poll"',
-            '"/session"', '"/logout"',
-        ):
-            self.assertIn(route, page)
-
-    def test_the_session_is_presented_by_credential(self):
-        page = self._page()
-        # Every door act carries the session cookie by
-        # credential; the cookie is the serve's,
-        # HttpOnly — the page never reads, writes, or
-        # names its value, and no token stands in the
-        # page in any form.
-        self.assertIn('credentials: "include"', page)
-        self.assertNotIn("gameright_owner_session", page)
-        self.assertNotIn("gameright_owner_pending", page)
-        self.assertNotIn("access_token", page)
+        self.assertIn('AUTH_URL + "/authorize"', page)
+        self.assertIn('AUTH_URL + "/session"', page)
+        self.assertIn('AUTH_URL + "/device/start"', page)
+        self.assertIn('AUTH_URL + "/device/poll"', page)
+        self.assertIn('AUTH_URL + "/logout"', page)
 
     def test_the_boot_reads_the_session(self):
+        # The session read stands at the boot beside the
+        # gather — the door's standing is the serve's
+        # answer, presented by credential, never stored
+        # on the page.
         page = self._page()
-        # A session already standing shows itself
-        # without a tap: the door reads the session
-        # read once as the page stands up.
-        self.assertIn("ownerReadSession();", page)
-        self.assertIn('AUTH_URL + "/session"', page)
+        boot = page.rsplit("the boot */", 1)[1]
+        self.assertIn("readSession();", boot)
+        self.assertIn('credentials: "include"', page)
+        self.assertNotIn("localStorage", page)
+        self.assertNotIn("sessionStorage", page)
 
-    def test_the_controls_stand_in_the_work_panel(self):
+    def test_the_web_flow_watches_for_the_session(self):
+        # The web flow rides the browser's GitHub
+        # session: a new tab where one opens, this tab
+        # where none does, and the card polls the
+        # session read until the session stands.
         page = self._page()
-        # The controls the session unlocks stand in
-        # the Work panel (GR #2817), at its head,
-        # outside the slot the gather re-renders — a
-        # half-typed note survives the panel's own
-        # re-rendering. The door's card carries none
-        # of them: between the popover's open and the
-        # scene, only the owner's name and the
-        # sign-out stand.
-        panel = page.index('id="panel-work"')
-        board = page.index('id="panel-board"')
-        for ident in ('id="ownerpanel"', 'id="notetext"',
-                      'id="notedrop"', 'id="noteslist"',
-                      'id="noteline"'):
-            at = page.index(ident)
-            self.assertLess(panel, at)
-            self.assertLess(at, board)
-        self.assertLess(page.index('id="ownerpanel"'),
-                        page.index('id="tilesslot"'))
-        card = page[page.index('id="ownerpop"'):
-                    page.index("<main")]
-        self.assertIn('id="ownerlogout"', card)
-        self.assertNotIn('id="notetext"', card)
-        self.assertNotIn('id="notedrop"', card)
-        self.assertNotIn('id="noteslist"', card)
+        self.assertIn('window.open(AUTH_URL + "/authorize", "_blank")', page)
+        self.assertIn('window.location = AUTH_URL + "/authorize"', page)
+        self.assertIn("GitHub holds the approval", page)
+
+    def test_the_device_flow_shows_the_code_and_polls_at_its_interval(self):
+        # Where no redirect completes: the grant's code
+        # and its address on the card, the poll at the
+        # grant's own interval, and each end named —
+        # signed in, expired, refused.
+        page = self._page()
+        self.assertIn("answer.data.user_code", page)
+        self.assertIn("answer.data.verification_uri", page)
+        self.assertIn("Math.max(1, answer.data.interval || 5) * 1000", page)
+        self.assertIn("The grant expired unapproved — begin again.", page)
+        self.assertIn("The grant stands refused.", page)
 
     def test_the_sign_out_stands_alone_at_the_door(self):
+        # Signed in, the card carries the owner's name
+        # and one act: sign out. Nothing else stands in
+        # the signed-in card — no second control, no
+        # settings, no desk's business.
         page = self._page()
-        # The sign-out and the drop act stand in
-        # different surfaces of the page — the card
-        # and the panel — so no row, and no glance,
-        # holds both: an accidental logout beside the
-        # button she presses to send a note cannot
-        # stand (GR #2817, her note's own words).
-        card = page[page.index('id="ownerin"'):
-                    page.index('id="ownerpanel"')]
-        self.assertIn('id="ownerlogout"', card)
-        self.assertNotIn('id="notedrop"', card)
-        # The session's showing works both surfaces:
-        # the card's two blocks and the panel's two
-        # blocks follow the one standing.
-        self.assertIn("ownerPanelOut.hidden = !!ownerName;",
-                      page)
-        self.assertIn("ownerPanelIn.hidden = !ownerName;",
-                      page)
+        card = page.split("if (ownerName) {")[1].split("} else {")[0]
+        self.assertIn("Signed in as ", card)
+        self.assertIn('id="doorlogout">Sign out</button>', card)
+        self.assertEqual(card.count("<button"), 2)  # close + sign out
+        self.assertNotIn("textarea", card)
+        self.assertNotIn("select", card)
 
-
-if __name__ == "__main__":
-    import unittest
-
-    unittest.main()
+    def test_the_notes_box_stands_in_the_work_panel(self):
+        # The intake stands at the Work panel's head,
+        # under the session it rides: the box, the drop
+        # act, and the read-back with each note's home
+        # and standing.
+        page = self._page()
+        self.assertIn('<section id="notesslot"><h3>Owner notes</h3>', page)
+        self.assertIn("INTAKE_URL", page)
+        self.assertIn("The note stands in the record.", page)
+        self.assertIn("n.homed_ref", page)
+        work = page.split("function panelWork()")[1].split("function wireWork")[0]
+        self.assertLess(work.index("notesslot"), work.index("The session"))

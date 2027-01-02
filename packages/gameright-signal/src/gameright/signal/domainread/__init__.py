@@ -21,6 +21,7 @@ from .marks import (
 from .reads import (
     read_census,  # noqa: F401
     read_generation,  # noqa: F401
+    read_identity_assets,  # noqa: F401
     read_landing_refusals,  # noqa: F401
     read_open_livestream_period,  # noqa: F401
     read_page_state,  # noqa: F401
