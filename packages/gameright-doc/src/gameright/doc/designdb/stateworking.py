@@ -33,6 +33,45 @@ past-tense matter homes. A course's rows are never kept
 under a retired standing — that form would rebuild the
 archive inside the present-tense home.
 
+A write on these faces fires the course notice
+(GR #3147, Course 5 under GR #3073; the SQL Design
+desk's verdict Beautiful in the ruled form, GR #3147
+comment 8294323185): the course-keyed species of
+statement 112's travel, on its own channel
+(``gameright_course``), through the State schema's one
+recording function (``stateschema``'s
+``record_notice``, into ``state.notices`` with the
+channel named — no second table, no second recording
+function). The firing stands in the write faces, not
+on the tables: the verdict's ground is that the write
+face knows the old and new standings and the rule is
+mechanical at the face — and the closure's firing,
+which no trigger can compose in its form (one firing
+for the act, standing in the act's own transaction
+before the retirement, carrying both keys), is the
+face's own composition. Writes travel only through
+this route (statement 122), so the face is every
+writer, the guarantee the state notice's trigger buys
+by standing on its table. The firing set is the
+plan-advancing transitions, stated mechanically: a
+course row created; an item created; an item's
+standing changed; the closure. A restatement that
+changes neither the set nor any standing — an item's
+account edited, its standing unmoved — fires nothing:
+a wake whose firing carries no change in the plan's
+shape spends the successor seat's cycle on a re-read
+that finds the plan unmoved. The payload is the course
+key alone — except the closure's, the family's one
+bounded exception: the closure is the one firing whose
+subject retires in its own act, so its payload carries
+the successor's key beside the course's, the wake's
+target otherwise unrecoverable from the firing. The
+population's crossing travels through these faces and
+fires as what it is — a course created, its items
+created. A working-state write fires nothing on
+``gameright_state`` or ``gameright_design``: the
+species travel apart, each keyed by its own subject.
+
 The first population is the Course Correction Plan's
 working list, crossed whole from its files by
 ``populate_working_list``: the course row stating the
@@ -46,14 +85,10 @@ stand; nothing in the crossing refreshes them. The files
 retire in the population's landing act. Writes travel
 only through this route (statement 122), never direct
 table writes by seats; the reads answer at the asking.
-No notice fires on a write in this form: the state
-notice (GR #3072; statement 112's end form) keys by the
-account's area, and this family's faces carry no area
-key — the course-keyed firing stands as GR #3073's
-candidate, weighed there on its own ground.
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -79,6 +114,12 @@ PLAN_STANDING = "parked"
 #: roll-ups whose accounts stand on their own records.
 #: They cross in neither form (the verdict on Q5).
 PAST_TENSE_SECTIONS: tuple[str, ...] = ("Landed",)
+
+#: The course notice's channel (GR #3147): the working
+#: state's own species of statement 112's travel, keyed
+#: by the course, fired through the State schema's one
+#: recording function into its notices record.
+COURSE_CHANNEL = "gameright_course"
 
 #: The read face's fields, stated once: the course row's
 #: stated facts and stamps.
@@ -106,6 +147,22 @@ def _rows(conn, sql: str, params: tuple = ()) -> list[tuple]:
     with conn.cursor() as cur:
         cur.execute(sql, params)
         return cur.fetchall()
+
+
+def _fire_course_notice(conn, payload: dict) -> None:
+    """Fire the course notice in the caller's
+    transaction, through the State schema's one
+    recording function: the row in ``state.notices``
+    and the notice on ``gameright_course`` commit with
+    the write that fired them, or neither does. The
+    payload is keys, never the record — the course key
+    alone, and at the closure the successor's key
+    beside it (the family's one bounded exception)."""
+    with conn.cursor() as cur:
+        cur.execute(
+            f"SELECT {SCHEMA}.record_notice(%s, %s)",
+            (COURSE_CHANNEL, json.dumps(payload)),
+        )
 
 
 # ----------------------------------------------------------------
@@ -261,6 +318,7 @@ def write_course(
             f"{', '.join(stateschema.COURSE_STANDINGS)}, "
             f"not {standing!r}."
         )
+    created = _course_head(conn, key) is None
     with conn.cursor() as cur:
         cur.execute(
             f"INSERT INTO {SCHEMA}.working_courses "
@@ -271,6 +329,13 @@ def write_course(
             "updated_at = now()",
             (key, title, standing),
         )
+    if created:
+        # A course row created is a plan-advancing
+        # transition: the course notice fires, in this
+        # transaction. A restatement of a standing
+        # course changes no standing set and fires
+        # nothing.
+        _fire_course_notice(conn, {"course": key})
     return _course_dict(_course_head(conn, key))
 
 
@@ -395,6 +460,13 @@ def write_item(
             (course_id, section),
         )
         ordinal = 0 if found[0][0] is None else found[0][0] + 1
+    prior = _rows(
+        conn,
+        f"SELECT standing FROM {SCHEMA}.working_items "
+        "WHERE course_id = %s AND section = %s "
+        "AND ordinal = %s",
+        (course_id, section, ordinal),
+    )
     with conn.cursor() as cur:
         cur.execute(
             f"INSERT INTO {SCHEMA}.working_items "
@@ -411,6 +483,13 @@ def write_item(
                 successor_key,
             ),
         )
+    if not prior or prior[0][0] != standing:
+        # An item created, or an item's standing
+        # changed, is a plan-advancing transition: the
+        # course notice fires, in this transaction. A
+        # restatement of the account with its standing
+        # unmoved fires nothing.
+        _fire_course_notice(conn, {"course": course_key})
     found = _rows(
         conn,
         f"SELECT {', '.join(ITEM_FIELDS)} FROM "
@@ -481,6 +560,13 @@ def close_course(
       restated carried in the course's life — stands
       written as a row under its successor course, both
       rows naming the successor, before any row retires;
+    - the closure fires the course notice in the act's
+      own transaction, before the retirement: its
+      payload carries the course key and the successor
+      key both (the family's one bounded exception —
+      the closing course's row is gone at the asking,
+      and without the successor key the wake's target
+      is unrecoverable from the firing);
     - the course row is stamped closed, then the course's
       rows are deleted: the closure's account stands on
       the course's own record, not in the table.
@@ -638,6 +724,16 @@ def close_course(
             "WHERE id = %s",
             (successor, course_id),
         )
+    # The closure's firing: in the act's own
+    # transaction, before the retirement — it commits
+    # with the act or not at all, and its record stands
+    # in state.notices, which the retirement does not
+    # touch. Both keys stand in the payload; the
+    # successor's value states none where no successor
+    # stands.
+    _fire_course_notice(
+        conn, {"course": key, "successor": successor})
+    with conn.cursor() as cur:
         cur.execute(
             f"DELETE FROM {SCHEMA}.working_items "
             "WHERE course_id = %s",

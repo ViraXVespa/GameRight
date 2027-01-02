@@ -52,6 +52,7 @@ from .notices import (
     WakeReread,  # noqa: F401
 )
 from .areawake import AreaWakeConsumer  # noqa: F401
+from .coursewake import CourseWakeConsumer  # noqa: F401
 from .document import DocumentConsumer  # noqa: F401
 from .reconcile import DomainReconciler  # noqa: F401
 from .refill import RefillConsumer  # noqa: F401
@@ -62,6 +63,7 @@ from .results import (
     ConditionRouteResult,  # noqa: F401
     Correction,  # noqa: F401
     CourseResult,  # noqa: F401
+    CourseWakeResult,  # noqa: F401
     DisposalResult,  # noqa: F401
     DocumentResult,  # noqa: F401
     LandingResult,  # noqa: F401

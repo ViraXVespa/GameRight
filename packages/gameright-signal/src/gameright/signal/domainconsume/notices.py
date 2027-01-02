@@ -45,6 +45,23 @@ DESIGN = "gameright_design"
 STATE = "gameright_state"
 
 
+#: The state schema's course channel (GR #3147;
+#: statement 112): the working state's writes fire
+#: it — in the write faces themselves, through the
+#: state schema's one recording function — with a
+#: key payload naming the course alone, and at a
+#: closure the successor's key beside it (the
+#: family's one bounded exception). The course wake
+#: stands on it (GR #3147): a consumer seated on one
+#: course, its seating in its own configuration,
+#: waking on that course's plan-advancing
+#: transitions with the course's list composed at
+#: the asking in its packet. The channel's name is
+#: the working state's own species, stated here
+#: beside the state schema's area channel.
+COURSE = "gameright_course"
+
+
 class BoardRouteRefused(Exception):
     """A recipient derivation yielded an empty desk: the
     movement is named, the join that produced it is
