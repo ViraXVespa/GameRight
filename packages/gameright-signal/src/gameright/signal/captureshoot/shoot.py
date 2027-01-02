@@ -16,7 +16,18 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
     rows in the set's order, "served_at": the captured
     state document's served-at stamp}. Raises
     ShootError, naming the state the page stood in,
-    when a view cannot be taken."""
+    when a view cannot be taken.
+
+    The views are the rebuilt page's own (GR #3214):
+    the scene at its standing depths (workers, desks,
+    surfaces — the Settings panel's depth control is
+    the road between them), a worker's flyout, and the
+    dock's panels standing open (Agents, Work, Board,
+    Triggers). The retired generation's views — the
+    depth slider's stops, the trigger cards' census,
+    the monitor expansion — stood retired with the page
+    they drove.
+    """
     from playwright.sync_api import sync_playwright
 
     server = None
@@ -105,46 +116,32 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                               timeout=60000)
                     wait(page,
                          "document.querySelectorAll('#tree "
-                         "[data-node]').length > 0 || "
-                         "!document.getElementById('empty')"
-                         ".hidden", 60000)
+                         "[data-node]').length > 0", 60000)
                 except Exception as exc:
                     raise ShootError(
                         "the page stood without its scene "
-                        f"at {url} — no node and no empty "
-                        "marker inside 60 s "
+                        f"at {url} — no node inside 60 s "
                         f"({exc.__class__.__name__})."
                     ) from exc
                 page.wait_for_timeout(settle_ms)
 
                 def set_depth(n: int) -> None:
                     # The page's depth control is the
-                    # settings panel's slider (GR #2020's
-                    # reduction, PR #2432): its first
-                    # three stops stand at depths 1, 2
-                    # and 3, and the scene answers on the
-                    # slider's input event. The panel's
-                    # retired depth buttons stand nowhere
-                    # in the page; this leg drives the
-                    # slider that stands.
-                    page.click("#settingsbtn")
-                    wait(page, "!document.getElementById("
-                               "'settingspanel').hidden")
-                    page.evaluate(
-                        "(n) => { const s = document"
-                        ".getElementById('depthslider');"
-                        " s.value = String(n - 1);"
-                        " s.dispatchEvent(new Event("
-                        "'input', {bubbles: true})); }",
-                        n)
-                    wait(page, "document.getElementById("
-                               f"'main').className.includes("
-                               f"'depth-{n}')")
-                    page.click("#settingsbtn")
+                    # Settings panel's segmented control
+                    # (GR #3214): its stops stand at the
+                    # page's depths 0..3 — the Author
+                    # alone, + surfaces, + desks,
+                    # + workers and jobs. The set's depth
+                    # views name the standing stops 3, 2
+                    # and 1, as the retired set's did.
+                    page.click('[data-panel="settings"]')
+                    wait(page, "document.querySelector("
+                               "'.panel') !== null")
+                    page.click(f'[data-depth="{n}"]')
                     page.wait_for_timeout(settle_ms)
+                    page.click("#panelclose")
+                    page.wait_for_timeout(300)
 
-                wait(page, "document.getElementById('main')"
-                           ".className.includes('depth-3')")
                 take(page, "scene-depth3")
                 set_depth(2)
                 take(page, "scene-depth2")
@@ -163,67 +160,32 @@ def shoot(url: str, serve_root: Path | None, staging: Path,
                     "'click', {bubbles: true}))", worker)
                 wait(page, "!document.getElementById("
                            "'nodepanel').hidden")
+                # The flyout stands in the page's flow
+                # below the scene: the capture's frame
+                # is brought to it, or the view shows
+                # whatever the scroll left standing.
+                page.evaluate(
+                    "document.getElementById('nodepanel')"
+                    ".scrollIntoView({block: 'center'})")
                 page.wait_for_timeout(300)
                 take(page, "worker-flyout")
-                page.keyboard.press("Escape")
+                page.click("#nodepanel .close")
                 wait(page, "document.getElementById("
                            "'nodepanel').hidden")
 
-                # The bar's widgets carry their panel's
-                # key (the panel census, GR #1351): the
-                # agents widget opens the panel on the
-                # selected monitor — Desks standing.
-                page.click('.mwidget[data-panel="agents"]')
-                wait(page, "!document.getElementById("
-                           "'monitorpanel').hidden")
-                page.wait_for_timeout(settle_ms)
-                take(page, "panel-standing")
+                def panel(page, key: str, view: str) -> None:
+                    page.click(f'[data-panel="{key}"]')
+                    wait(page, "document.querySelector("
+                               "'.panel') !== null")
+                    page.wait_for_timeout(settle_ms)
+                    take(page, view)
+                    page.click("#panelclose")
+                    page.wait_for_timeout(300)
 
-                # The trigger cards stand in their
-                # own panel page, hidden while another
-                # panel stands: open the Triggers panel
-                # before the cards' captures, or every
-                # card's rectangle reads as the hidden
-                # page's zero.
-                page.click('.mwidget[data-panel='
-                           '"triggers"]')
-                wait(page, "!document.getElementById("
-                           "'panel-triggers').hidden")
-                page.wait_for_timeout(settle_ms)
-
-                from gameright.signal import capturecards
-                capturecards.capture_cards(
-                    page, staging, dsf, rows, wait)
-                # A monitor's tap selects it; the tap on
-                # the selected monitor expands it. The
-                # cards' captures stood on the Triggers
-                # panel, so re-open the agents panel
-                # first; Workers then takes two taps —
-                # click until the state stands, at most
-                # twice.
-                page.click('.mwidget[data-panel='
-                           '"agents"]')
-                wait(page, "!document.getElementById("
-                           "'panel-agents').hidden")
-                page.wait_for_timeout(settle_ms)
-                for _ in range(2):
-                    page.click(
-                        '.monitor[data-monitor="workers"]')
-                    try:
-                        wait(page,
-                             "document.getElementById("
-                             "'monitorpanel').classList"
-                             ".contains('expanded')", 3000)
-                        break
-                    except Exception:
-                        continue
-                else:
-                    raise ShootError(
-                        "the panel would not expand on the "
-                        "Workers monitor, so the expanded "
-                        "view cannot be taken.")
-                page.wait_for_timeout(settle_ms)
-                take(page, "panel-expanded")
+                panel(page, "agents", "panel-standing")
+                panel(page, "work", "panel-work")
+                panel(page, "board", "panel-board")
+                panel(page, "triggers", "panel-triggers")
                 context.close()
             finally:
                 browser.close()
