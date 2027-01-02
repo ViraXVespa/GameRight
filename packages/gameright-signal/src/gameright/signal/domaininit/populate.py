@@ -1,7 +1,8 @@
 from __future__ import annotations
 import re
 from ..domainwrite import (
-    DESIGN_DOCUMENTS, DomainWriter, upsert_issue, upsert_repo_document,
+    DESIGN_DOCUMENTS, RECONCILED_ACTION, DomainWriter, upsert_issue,
+    upsert_repo_document,
 )
 from ..domainwrite.verifications import (
     enter_from_merge, enter_verification,
@@ -56,10 +57,20 @@ def populate(db, repo: str, pull: dict, *,
                  "repository": repository, "pull_request": item},
                 config=config))
         else:
+            # A plain issue's synthesized delivery
+            # carries the reconciliation word (GR
+            # #3121): the landing states what already
+            # stands — it is not the card's opening —
+            # and the entry judgments exclude the word
+            # by name, so a catch-up lands no card's
+            # entry. The pull request's deliveries keep
+            # their event words above: their judgments
+            # (an outside opening, a merge's entries)
+            # read them as events the population
+            # deliberately lands.
             land(writer.github_webhook(
                 "issues",
-                {"action": "opened" if item.get("state") == "open"
-                 else "closed",
+                {"action": RECONCILED_ACTION,
                  "repository": repository, "issue": item},
                 config=config))
     without_issue = 0

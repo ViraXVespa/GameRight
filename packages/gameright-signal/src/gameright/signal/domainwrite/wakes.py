@@ -13,6 +13,7 @@ from __future__ import annotations
   lands no wake and clears nothing here.
 """
 from .. import domainwake
+from .payload import RECONCILED_ACTION
 from .upsert import ensure_repository, upsert_issue
 
 
@@ -28,8 +29,19 @@ class WakeWrites:
         already standing in the class enters nothing
         twice: the entry is the crossing, judged
         against the labels the row stood under before
-        this delivery."""
-        if action not in ("opened", "labeled"):
+        this delivery. The crossing is judged wherever
+        the write side lands it (GR #3121): the
+        definition names an event, not a delivery
+        vocabulary — the platform's own first delivery
+        on an opening upserts the issue and its labels
+        under a word this judgment once did not watch,
+        and gating on the word let that write consume
+        the crossing unread. One exclusion stands, by
+        name: the population's synthesized deliveries
+        carry ``RECONCILED_ACTION`` — a reconciliation
+        is not an event, and no card enters when a
+        catch-up lands it."""
+        if action == RECONCILED_ACTION:
             return []
         labels_now = {
             str(label.get("name"))

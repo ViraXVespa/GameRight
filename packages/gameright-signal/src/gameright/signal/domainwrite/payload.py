@@ -26,6 +26,18 @@ DOMAIN_CHANNEL = "gameright_domain"
 CLAIMS_CHANNEL = "gameright_claims"
 
 
+#: The population's own action word: the deliveries the
+#: corpus landing synthesizes from standing state carry
+#: this word in place of an event's (GR #3121). A
+#: reconciliation is not an event — the landing states
+#: what already stands, it does not occasion it — and
+#: the judgments that read a delivery as an event
+#: exclude the word by name. It is defined once, here,
+#: where both faces read it: the population that speaks
+#: it and the write side that judges it.
+RECONCILED_ACTION = "reconciled"
+
+
 #: The resource queues the schema stands: the Resource
 #: Monitor's one system, two entries (GR #1726), named
 #: as the schema's CHECK names them.

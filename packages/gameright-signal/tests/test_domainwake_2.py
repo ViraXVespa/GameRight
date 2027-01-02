@@ -165,6 +165,77 @@ class DomainWakePostgresTests(unittest.TestCase, DomainWakePostgres_part2, Domai
                          "created_at": "2026-12-22T09:00:00Z"}))
         self.assertEqual(len(self._wakes()), 1)
 
+    def test_blocker_card_entry_judged_on_the_first_landing(self):
+        # The platform's own order on an opening (GR
+        # #3121, proved at the delivery record): the
+        # status_changed delivery lands first, carrying
+        # the issue with its priority label, and upserts
+        # both; opened and labeled follow. The entry is
+        # judged on the crossing wherever the write side
+        # lands it — the first landing enters the card,
+        # and the deliveries after it, reading the label
+        # already standing, enter nothing twice.
+        writes = self.writer.github_webhook(
+            "issues", _payload(
+                "status_changed",
+                issue=_issue(labels=("priority:high", "task:signal"))))
+        self.assertIn("wake.blocker-card", writes)
+        rows = self._wakes("blocker-card")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][6]["surface"],
+                         "github issues status_changed")
+        self.assertEqual(rows[0][6]["entered_by"], ["priority:high"])
+        for action in ("opened", "labeled"):
+            writes = self.writer.github_webhook(
+                "issues", _payload(
+                    action,
+                    issue=_issue(
+                        labels=("priority:high", "task:signal"))))
+            self.assertNotIn("wake.blocker-card", writes)
+        self.assertEqual(len(self._wakes("blocker-card")), 1)
+
+    def test_blocker_card_entry_on_a_later_status_changed(self):
+        # A standing card the label reaches first
+        # through a delivery whose word is neither
+        # opened nor labeled: the crossing is judged on
+        # that landing, and the labeled delivery after
+        # it enters nothing twice.
+        self.writer.github_webhook(
+            "issues", _payload("opened", issue=_issue()))
+        self.assertEqual(self._wakes(), [])
+        writes = self.writer.github_webhook(
+            "issues", _payload(
+                "status_changed",
+                issue=_issue(labels=("priority:critical",))))
+        self.assertIn("wake.blocker-card", writes)
+        rows = self._wakes("blocker-card")
+        self.assertEqual(len(rows), 1)
+        self.assertIn("priority:critical", rows[0][1])
+        writes = self.writer.github_webhook(
+            "issues", _payload(
+                "labeled",
+                label={"name": "priority:critical"},
+                issue=_issue(labels=("priority:critical",))))
+        self.assertNotIn("wake.blocker-card", writes)
+        self.assertEqual(len(self._wakes("blocker-card")), 1)
+
+    def test_reconciled_delivery_lands_no_entry(self):
+        # The population exception, in its named form
+        # (GR #3121): a synthesized delivery carries
+        # the reconciliation word — the write lands
+        # whole (the row, its labels), and no card
+        # enters on it, because a reconciliation is not
+        # an event.
+        writes = self.writer.github_webhook(
+            "issues", _payload(
+                domainwrite.RECONCILED_ACTION,
+                issue=_issue(labels=("priority:high",))))
+        self.assertIn("issue.upsert", writes)
+        self.assertNotIn("wake.blocker-card", writes)
+        self.assertEqual(self._wakes(), [])
+        self.assertEqual(self._count("issues"), 1)
+        self.assertEqual(self._count("issue_labels"), 1)
+
     def test_a_card_outside_the_class_lands_no_row(self):
         self.writer.github_webhook(
             "issues", _payload(
