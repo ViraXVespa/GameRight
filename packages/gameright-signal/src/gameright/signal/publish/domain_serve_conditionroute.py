@@ -28,6 +28,13 @@ ROUTED_KINDS = {
         "the pull request stands red past the standing"
         " hour: read the red and cure it in the pull"
         " request, or state its ground on it"),
+    "state-divergence-standing": (
+        "a State-derived standing stands unreconciled"
+        " past the hour: read the divergence where the"
+        " composed view states it and cure the standing"
+        " — rewrite the area's account against the"
+        " design record, or record the worker's"
+        " required step (or restate its routing)"),
 }
 
 
@@ -50,7 +57,13 @@ class DomainServeConditionRoute:
     the outbox: the worker kinds take the worker's
     desk from ``standing_workers`` (GR #2825's cured
     derivation), the pull-request kind the desk that
-    owns its repository from ``standing_relations``.
+    owns its repository from ``standing_relations``,
+    and the State-derived standing's area instances
+    the desk through the routes join — the area's
+    code-map row, its system's door in the routes
+    family, the door's stated owner (GR #3148); its
+    worker instances take the worker's desk as the
+    worker kinds do.
     A row carrying no desk writes nothing and stands
     counted in the cycle's result with its ground —
     an empty recipient is a defect in the pass, not a
@@ -211,6 +224,34 @@ class DomainServeConditionRoute:
                 return None, "standing-relations"
             return (self._owning_desk(pr["repository_id"]),
                     "standing-relations")
+        if instance["table"] == "area_divergences":
+            # The State-derived standing's area
+            # instance (GR #3148): the desk through
+            # the routes join — the area's code-map
+            # row names its system, the routes family
+            # names the system's door (its first door
+            # in the family's stated order, the same
+            # pick the branch's ground states), and
+            # the door's stated owner is the desk the
+            # charge goes to. No door standing for the
+            # area's system, the instance stands
+            # unrouted, counted with its ground.
+            area = dict_row(
+                db,
+                "SELECT rd.owner AS desk"
+                " FROM design.current_codemap_rows c"
+                " JOIN design.routes_door_systems ds"
+                "   ON ds.system = split_part(c.system,"
+                "      ' — ', 1)"
+                " JOIN design.routes_doors rd"
+                "   ON rd.door = ds.door"
+                " WHERE c.slug = %s"
+                " ORDER BY ds.ordinal, ds.door LIMIT 1",
+                (str(instance["key"]),),
+            )
+            if area is None:
+                return None, "routes-join"
+            return area["desk"], "routes-join"
         return None, "unrouted-table"
 
     def _owning_desk(self, repository_id):

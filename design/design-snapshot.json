@@ -6958,6 +6958,39 @@
       "author": "",
       "supersedes_id": null,
       "created_at": "2027-01-01T21:59:14.235166-05:00"
+    },
+    {
+      "id": 174,
+      "piece": "design/code-map-rows.d/diff-semantics.md",
+      "kind": "finding",
+      "body": "GR #3146's live specimen, first design planting (2027-01-01): this statement stands on the diff-semantics fragment piece so a design write alone opens the area's divergence against the specimen account planted in the same act — the divergence wake's acceptance reads the wake it routes in the layer's wake record. The statement carries no design change; the area's record is otherwise as it stood.",
+      "standing": "standing",
+      "source": "GameRight#3146",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T22:26:21.457188-05:00"
+    },
+    {
+      "id": 175,
+      "piece": "design/code-map-rows.d/diff-semantics.md",
+      "kind": "finding",
+      "body": "GR #3146's live specimen, second design planting (2027-01-01): a further statement on the same piece while the area's divergence stands — the instance's moment is the group's earliest design moment, which this statement does not move, so the standing divergence must not route twice. The wake record is read back in the same act.",
+      "standing": "standing",
+      "source": "GameRight#3146",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T22:27:09.810426-05:00"
+    },
+    {
+      "id": 176,
+      "piece": "design/code-map-rows.d/diff-semantics.md",
+      "kind": "finding",
+      "body": "GR #3146's live specimen, third design planting (2027-01-01): the specimen account stands restated past the earlier plantings, the divergence closed; this statement reopens it, and a closed-and-reopened divergence routes afresh under its new instance moment — the wake record is read back in the same act as the specimen's last planting.",
+      "standing": "standing",
+      "source": "GameRight#3146",
+      "author": "",
+      "supersedes_id": null,
+      "created_at": "2027-01-01T22:29:20.592473-05:00"
     }
   ]
 }
