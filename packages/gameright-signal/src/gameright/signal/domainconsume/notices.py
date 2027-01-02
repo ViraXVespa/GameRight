@@ -36,11 +36,12 @@ DESIGN = "gameright_design"
 #: statement 112): State's writes on the editable
 #: areas fire it — the trigger standing on
 #: state.editable_areas — with a key payload naming
-#: the area alone. No consumer stands on it in this
-#: form: the notice stands as travel, and scoping
-#: wakes off it is Course 5's work (GR #3073). The
-#: channel's name is the state schema's own, stated
-#: here beside the design schema's.
+#: the area alone. The divergence cycle stands on
+#: it beside the design channel (GR #3146): a state
+#: write is one of the two firings a divergence can
+#: open under. The channel's name is the state
+#: schema's own, stated here beside the design
+#: schema's.
 STATE = "gameright_state"
 
 

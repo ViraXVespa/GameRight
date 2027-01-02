@@ -95,6 +95,19 @@ blocked-by. Two classes stand retired as records
   reason — through the in-transaction disposition
   form (:func:`dispose_wake_in`). A discharge with
   no staged grouping behind it lands no row.
+- ``divergence`` — a divergence opening in an
+  area, or at a stated job's step grain (GR #3146):
+  the divergence derivation's newly standing
+  instance, routed by the serve's divergence cycle
+  to the desk the routes join derives, its row
+  keyed on the instance (the area or the job and
+  step, the divergence's kind, and the moment it
+  opened as the derivation states it) — a standing
+  instance routes once, a closed-and-reopened one
+  afresh. The row is the routing's delivery record;
+  currency is never read from it — the derivation
+  is re-read at the asking. At area grain the row
+  carries no object; at step grain, its worker.
 - ``principal-comment`` — a comment landing by the
   deployment's declared principal (GR #2138): the
   one comment class the design carries as
@@ -189,6 +202,7 @@ from .records import (
     KINDS,  # noqa: F401
     KIND_BLOCKER_CARD,  # noqa: F401
     KIND_CLAIM_REFUSED,  # noqa: F401
+    KIND_DIVERGENCE,  # noqa: F401
     KIND_GROUPING_DISCHARGED,  # noqa: F401
     KIND_OUTSIDE_PR,  # noqa: F401
     KIND_PRINCIPAL_COMMENT,  # noqa: F401
@@ -211,6 +225,7 @@ __all__ = [
     "KIND_WORKER_STOPPED",
     "KIND_SEAT_UNREFILLED",
     "KIND_GROUPING_DISCHARGED",
+    "KIND_DIVERGENCE",
     "KIND_PRINCIPAL_COMMENT",
     "KIND_CLAIM_REFUSED",
     "OUTSIDE_BRANCH_NAMESPACES",

@@ -149,6 +149,14 @@ def serve_domain(dsn: str, app_file: str, webhook_secret: str, host: str, port: 
     # kind, re-homed beside the database; its wakes
     # are the on-need pull's trigger.
     domain.start_detection_cycle(stop)
+    # The divergence cycle (GR #3146): the divergence
+    # derivation's newly standing instances routed to
+    # their desks as wakes in the layer's standing
+    # wake record — standing on the design and state
+    # channels, the two channels a divergence can
+    # open under, re-reading the derivation at the
+    # asking.
+    domain.start_divergence_cycle(stop)
     try:
         server.serve_forever()
     finally:

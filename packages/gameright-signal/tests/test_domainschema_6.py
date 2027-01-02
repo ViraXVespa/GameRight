@@ -124,6 +124,18 @@ class DomainSchemaPostgres_part5:
             " WHERE id = 1")
         self.db.commit()
         holder = psycopg.connect(self.dsn)
+        # The holder's release stands registered
+        # from the moment it opens: any assertion
+        # failing between here and the release below
+        # — the apply standing uncured is this
+        # specimen's own red — must not leave the
+        # holder's transaction standing, or the next
+        # specimen's schema drop waits on it for the
+        # process's life (the suite's two stalls on
+        # this joint, GR #3146's course). Closing
+        # without the commit rolls the transaction
+        # back and frees its locks.
+        self.addCleanup(holder.close)
         holder.execute("SELECT count(*) FROM surface_observations")
         bound = _apply._LOCK_WAIT_BOUND
         _apply._LOCK_WAIT_BOUND = "SET lock_timeout = '1500ms'"

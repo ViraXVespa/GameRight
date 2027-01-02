@@ -29,5 +29,5 @@ class DomainWakeShapeTests(unittest.TestCase):
             {"blocker-card", "outside-pr", "worker-stopped",
              "seat-unrefilled", "grouping-discharged",
              "standing-condition", "principal-comment",
-             "claim-refused"},
+             "claim-refused", "divergence"},
         )

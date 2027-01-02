@@ -301,6 +301,22 @@ class DetectionResult:
 
 
 @dataclass
+class DivergenceResult:
+    """One divergence cycle's record (GR #3146): the
+    divergence instances routed (each its grain, its
+    key, the desk the routing derived, and the wake's
+    id, in the derivation's order), the instances
+    deduped against a wake already standing for them,
+    and the instances no desk owns in the layer's
+    naming (grain, key, and ground — no row written
+    for them)."""
+
+    routed: list = field(default_factory=list)
+    deduped: int = 0
+    unrouted: list = field(default_factory=list)
+
+
+@dataclass
 class Refilled:
     """One freed seat the loop filled: the worker whose
     finish freed it, the seat that took the refill, the
