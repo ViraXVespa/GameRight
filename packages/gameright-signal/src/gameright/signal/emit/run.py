@@ -288,9 +288,10 @@ def _dispatch_tree(args, course: str, worker_id: str,
         return None, (
             "refused: the dispatch tree stands on the "
             "domain layer's PostgreSQL: name its DSN (a "
-            "deployment declaring the domain layer, or "
+            "deployment declaring the domain layer, "
             "the GAMERIGHT_DOMAIN_DSN environment "
-            "variable)")
+            "variable, or the deployment's env file in "
+            "its standing places)")
     try:
         import psycopg
     except ImportError:
