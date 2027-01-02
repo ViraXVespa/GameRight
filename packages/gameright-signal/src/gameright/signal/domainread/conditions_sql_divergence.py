@@ -194,10 +194,11 @@ WHERE lower(w.sys_period)
 
 #: This module's declarations (GR #2356): the
 #: State-derived standing's kind and posture,
-#: stated once here; the composition in
-#: conditions_sql discovers them, and the
-#: condition route's routed set carries the kind
-#: by this course's declaration (GR #3148).
+#: stated once here, for the conditions
+#: composition to discover from the declaration
+#: itself; the condition route's routed set
+#: carries the kind by this course's
+#: declaration (GR #3148).
 BRANCHES = (
     Branch("state-divergence-standing",
            _AREA_DIVERGENCE_BRANCH
