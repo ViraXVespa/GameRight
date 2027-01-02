@@ -246,7 +246,14 @@ _TABLES_PART_3 = (
         # stop its worker (a relay stop its entry
         # beside the worker), an unrefilled seat the
         # worker whose finish freed it, a grouping's
-        # discharge its umbrella issue (GR #1890).
+        # discharge its umbrella issue (GR #1890). Two
+        # classes carry no object of that form: a
+        # standing condition whose occasion is the
+        # composition itself, and a divergence (GR
+        # #3146) — at step grain its worker, at area
+        # grain no object at all, its occasion the
+        # derivation's row and its desk derived through
+        # the routes join, named in its refs.
         "name": "wake_entries",
         "columns": (
             ("id", _IDENTITY),
@@ -267,10 +274,12 @@ _TABLES_PART_3 = (
             " CHECK (kind IN ('blocker-card', 'outside-pr',"
             " 'worker-stopped', 'seat-unrefilled',"
             " 'grouping-discharged', 'standing-condition',"
+            " 'divergence',"
             " 'principal-comment', 'claim-refused'))",
             "CONSTRAINT wake_entries_object_check"
             " CHECK (num_nonnulls(issue_id, pull_request_id,"
-            " worker_id) = 1 OR (kind = 'standing-condition'"
+            " worker_id) = 1 OR (kind IN"
+            " ('standing-condition', 'divergence')"
             " AND num_nonnulls(issue_id, pull_request_id,"
             " worker_id) <= 1))",
             "CHECK (disposition IS NULL OR"

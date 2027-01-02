@@ -28,6 +28,19 @@ KIND_GROUPING_DISCHARGED = "grouping-discharged"
 KIND_STANDING_CONDITION = "standing-condition"
 
 
+#: A divergence opening in an area (or at a stated
+#: job's step grain), routed to its desk for triage
+#: (GR #3146): the divergence derivation's newly
+#: standing instance is its occasion — a derivation
+#: read on a firing that already travels, never a
+#: write of the derivation's own. The row names its
+#: subject by the area key at area grain and carries
+#: the worker at step grain; an area-grain row
+#: carries no object reference, its desk derived
+#: through the routes join and named in its refs.
+KIND_DIVERGENCE = "divergence"
+
+
 #: A comment landing by the deployment's declared
 #: principal (GR #2138): the one comment class the
 #: design carries as first-class — the journal
@@ -58,6 +71,7 @@ KINDS = (
     KIND_SEAT_UNREFILLED,
     KIND_GROUPING_DISCHARGED,
     KIND_STANDING_CONDITION,
+    KIND_DIVERGENCE,
     KIND_PRINCIPAL_COMMENT,
     KIND_CLAIM_REFUSED,
 )

@@ -40,7 +40,10 @@ DESIGN = "gameright_design"
 #: (GR #3145): a consumer seated on one area, its
 #: seating in its own configuration, waking on that
 #: area's change with the account read whole in its
-#: packet. The channel's name is the state schema's
+#: packet. The divergence cycle stands on it beside
+#: the design channel (GR #3146): a state write is
+#: one of the two firings a divergence can open
+#: under. The channel's name is the state schema's
 #: own, stated here beside the design schema's.
 STATE = "gameright_state"
 
