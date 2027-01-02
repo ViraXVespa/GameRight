@@ -652,9 +652,19 @@ def leg_wiring(ctx) -> Leg:
 
 
 def _git(ctx, *argv: str, worktree=None) -> str:
+    # The run's root reads as its siblings read it
+    # (_gh, _cli, the repro filing): an empty root is
+    # the documented default — the current directory,
+    # subprocess's None — never an empty cwd, which
+    # subprocess raises as FileNotFoundError on the
+    # empty string (GR #3196: the wiring leg's opening
+    # acts are the suite's only no-worktree git calls,
+    # so the leg died at its first act on any run whose
+    # invocation carried no --root).
     done = subprocess.run(
         ["git", *argv], capture_output=True, text=True,
-        cwd=str(worktree or ctx.root), timeout=300,
+        cwd=str(worktree) if worktree else (ctx.root or None),
+        timeout=300,
     )
     if done.returncode != 0:
         raise RuntimeError(
