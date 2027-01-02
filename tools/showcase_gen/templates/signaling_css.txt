@@ -130,6 +130,30 @@ body.noanim #tree .mark-working { animation: none; }
 #direction .dtext time { color: var(--faint); font-size: 13px;
   margin-right: 8px; }
 
+/* ------------------------------------------------ salience */
+/* Salience (GR #3215): the warn-gold on what just
+   moved — an edge and a wash on a line, a ring on a
+   scene mark — with the words "just moved" standing
+   on the line itself. The emphasis is computed at
+   each render and fades on its stated bound; these
+   styles are all that stands of it anywhere. */
+.rows li.salient {
+  background: rgba(255, 212, 121, .07);
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+#direction .dtext.salient {
+  background: rgba(255, 212, 121, .08);
+  border-radius: 6px; padding: 4px 7px;
+}
+#tree .salient-ring {
+  fill: none; stroke: var(--warn); stroke-width: 2;
+}
+.salient-tag {
+  color: var(--warn); font-weight: 600; font-size: 12.5px;
+  letter-spacing: .4px; text-transform: uppercase;
+  margin-left: 7px; white-space: nowrap;
+}
+
 /* ------------------------------------------------ the flyout */
 #nodepanel {
   margin: 0 16px 14px; padding: 14px 16px;

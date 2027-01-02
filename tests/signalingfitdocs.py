@@ -250,6 +250,114 @@ def direction_document(now: float | None = None) -> dict:
     return doc
 
 
+def salience_document(now: float | None = None) -> dict:
+    """The house with movements standing on both sides
+    of salience's bound (GR #3215): a blocker and a
+    landing and a worker-stopped inside fifteen
+    minutes, a blocker outside it, a principal's
+    comment and a movement inside it standing plain
+    by design, a worker freshly stopped, a death
+    freshly standing and one long standing, and the
+    Author's words under an open period — one fresh,
+    one aged past the bound."""
+    now = now or time.time()
+    doc = _base(now)
+    s = doc["state"]
+    s["workers"] = [
+        _desk(1, "GameRight", now - 60),
+        _worker(11, "gr-200-fresh", "GameRight", 1,
+                "GameRight#200", now - 30, steps="DU"),
+        _worker(12, "gr-201-quiet", "GameRight", 1,
+                "GameRight#201", now - 300, steps="UG"),
+    ]
+    s["extents"] = {"workers": 2, "desks": 1, "stopped": 1}
+    s["flag_stops"] = [{
+        "id": 1, "worker_id": 11, "worker_name": "gr-200-fresh",
+        "species": "approval", "act": "a specimen run",
+        "tree": "seat/200", "stopped_at": _iso(now - 80),
+        "open": True}]
+    s["issues"] = [
+        {"id": 1, "repo_owner": "ViraXVespa",
+         "repo_name": "GameRight", "number": 200,
+         "title": "The fresh piece", "state": "open",
+         "milestone": "6", "is_claimed": True,
+         "claimed_by": 11, "claimed_by_name": "gr-200-fresh",
+         "claimed_by_desk_name": "GameRight",
+         "claimed_at": _iso(now - 300)},
+    ]
+    s["flow"] = [
+        {"stream": "wake", "kind": "blocker-card",
+         "stage": "entered", "at": _iso(now - 60),
+         "desk": "", "actor": "",
+         "subject": "GameRight#200 entered carrying priority:high",
+         "gist": "GameRight#200 entered carrying priority:high",
+         "detail": "", "id": 6},
+        {"stream": "delivery", "kind": "pr.settled",
+         "stage": "written", "at": _iso(now - 120),
+         "desk": "GameRight", "actor": "gr-199-landing",
+         "subject": None,
+         "gist": "gr-199-landing — GameRight#199 has settled",
+         "detail": "", "id": 5},
+        {"stream": "wake", "kind": "worker-stopped",
+         "stage": "entered", "at": _iso(now - 200),
+         "desk": "", "actor": "",
+         "subject": "gr-200-fresh stopped",
+         "gist": "gr-200-fresh stopped",
+         "detail": "", "id": 4},
+        {"stream": "wake", "kind": "principal-comment",
+         "stage": "entered", "at": _iso(now - 30),
+         "desk": "", "actor": "",
+         "subject": "a comment on GameRight#200",
+         "gist": "the Author commented on GameRight#200",
+         "detail": "", "id": 3},
+        {"stream": "movement", "kind": "started",
+         "stage": None, "at": _iso(now - 30),
+         "desk": "GameRight", "actor": "gr-201-quiet",
+         "subject": "GameRight#201",
+         "gist": "gr-201-quiet started GameRight#201",
+         "detail": "", "id": 2},
+        {"stream": "wake", "kind": "blocker-card",
+         "stage": "entered", "at": _iso(now - 3600),
+         "desk": "", "actor": "",
+         "subject": "GameRight#198 entered carrying priority:critical",
+         "gist": "GameRight#198 entered carrying priority:critical",
+         "detail": "", "id": 1},
+    ]
+    s["conditions"] = [
+        {"condition": "died-unexpectedly", "table": "workers",
+         "row_id": 21, "key": "session-fresh-death",
+         "ground": "the worker died unexpectedly: shutdown",
+         "since": _iso(now - 50)},
+        {"condition": "open-course-silence", "table": "workers",
+         "row_id": 12, "key": "gr-201-quiet",
+         "ground": "a watch stands over an open course",
+         "since": _iso(now - 40)},
+        {"condition": "died-unexpectedly", "table": "workers",
+         "row_id": 22, "key": "session-old-death",
+         "ground": "the worker died unexpectedly: shutdown",
+         "since": _iso(now - 7200)},
+    ]
+    s["condition_kinds"] = [
+        {"condition": "died-unexpectedly", "standing": 2,
+         "oldest": _iso(now - 7200), "newest": _iso(now - 50)},
+        {"condition": "open-course-silence", "standing": 1,
+         "oldest": _iso(now - 40), "newest": _iso(now - 40)},
+    ]
+    s["enrolments"] = [{
+        "surface": "muse", "standing": "renewed",
+        "at": _iso(now - 86400), "source": "surface-store",
+        "kind": "muse", "shape": "local", "host": None}]
+    doc["texts"] = [
+        {"id": 2, "source_ref": "gist:2",
+         "body": "the fresh word, just sent",
+         "flags": [], "created_at": _iso(now - 20)},
+        {"id": 1, "source_ref": "gist:1",
+         "body": "an earlier word, still standing",
+         "flags": [], "created_at": _iso(now - 1800)},
+    ]
+    return doc
+
+
 def empty_document(now: float | None = None) -> dict:
     """The record standing empty: every member an
     empty list, the extents zero — the page stands and
