@@ -211,22 +211,14 @@ def dispatch_dsn(deployment: str = "") -> str:
 
 def _resolve_repo(config: PoolConfig, repo: str) -> str:
     """The configured repo key a stated repo resolves
-    to: the name as stated, else its short name, else
-    the configured key whose short name matches."""
-    if repo in config.repos:
-        return repo
-    short = repo.rpartition("/")[2]
-    if short in config.repos:
-        return short
-    for key in config.repos:
-        if key.rpartition("/")[2] == short:
-            return key
-    raise DispatchRefusal(
-        f"no pool shape is configured for {repo!r}: the "
-        f"configured repos are "
-        f"{', '.join(sorted(config.repos)) or 'none'} — "
-        f"the dispatch names a repo with a clone at the "
-        f"workspace root")
+    to: the pool config's one resolution (GR #3167),
+    read here in the dispatch's refusal form — the
+    rule stands in one place, on the config that
+    owns the pools, and no second copy stands here."""
+    try:
+        return config.resolve(repo)
+    except PoolRefusal as refusal:
+        raise DispatchRefusal(str(refusal)) from refusal
 
 
 def create_course_tree(db, *, repo: str, course: str,
