@@ -75,8 +75,9 @@ def worktrees_cmd(ctx) -> tuple[str, dict]:
         repo = getattr(args, "repo", None) or ""
         if repo and (getattr(args, "size", None)
                      or getattr(args, "seats", None)):
-            pool_repo = config.repo(repo)
-            config.repos[repo] = _replace(
+            key = config.resolve(repo)
+            pool_repo = config.repo(key)
+            config.repos[key] = _replace(
                 pool_repo,
                 size=int(getattr(args, "size", None)
                          or pool_repo.size),

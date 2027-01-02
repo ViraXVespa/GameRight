@@ -720,10 +720,8 @@ def leg_cleanup(ctx) -> Leg:
             "--repo", ctx.repo, check=False)
         leg.say(f"specimen issue #{ctx.issue_number} closed")
     if ctx.queue_tree:
-        # The pool keys its repos by their short name; the
-        # run's repo stands in its full owner/name form.
         out = _cli(ctx, "signal", "worktrees", "release",
-                   "--repo", ctx.repo.rsplit("/", 1)[-1],
+                   "--repo", ctx.repo,
                    "--path", ctx.queue_tree,
                    "--deployment", ctx.deployment)
         leg.say("the specimen tree released")

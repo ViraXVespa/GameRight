@@ -98,6 +98,25 @@ class WorktreesCommandDomainTests(unittest.TestCase):
         self.assertIn("the assignment itself is the draw's act",
                       out)
 
+    def test_the_cycle_stands_under_the_full_name_against_a_short_keyed_config(self):
+        # GR #3167: the config keys its pools by the
+        # clones' short names; the command's acts name
+        # the repo by the domain's full name, and the
+        # lookup resolves it — where the exact-key form
+        # refused the cycle outright.
+        self.config.write_text(json.dumps({"repos": {
+            "GameRight": {
+                "clone": str(self.clone),
+                "pool_root": str(self.pool_root),
+                "size": 1}}}))
+        code, out = self._run("cycle", "--repo", REPO)
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT PASS", out)
+        self.assertIn("standing", out)
+        code, out = self._run("list", "--repo", REPO)
+        self.assertEqual(code, 0, out)
+        self.assertIn("prepped, standing free", out)
+
     def test_the_list_reads_a_dispatchs_take(self):
         import psycopg
 
