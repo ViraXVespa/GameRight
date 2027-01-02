@@ -23,27 +23,12 @@ stand seeds its state by the hooks' own forms. The
 journal publish token the retired tail readers used stood
 in the signal deployment, never in the estate.
 
-## Standing definitions (18: 13 enabled, 5 disabled)
-
-The four staffing-wake hooks stand behind ONE generic
-script (byte-identical in its four standing files,
-staffing-wake-<desk>-2.sh), keyed by the runtime's
-HATCH_HOOK_ID — the runtime invokes hook scripts with
-$0 = bash, so the id keys off the environment, never the
-script name; the runtime also versions hook scripts into
--2 files on update (hooks.update), which is the -2
-suffix's origin. Each staffing definition names its
-desk's consumer in the composed read (main's rows are
-the route derivation's Author-surface population,
-consumer ViraXVespa).
+## Standing definitions (15: 10 enabled, 5 disabled)
 
 | Hook | Standing | Delivers to | Reads | Failure form | Owning card |
 | --- | --- | --- | --- | --- | --- |
-| staffing-wake-main | enabled, 60s | main chat | the serve's composed wake read: the credentialed /state document's wake_entries, consumer ViraXVespa | failed reads counted in the hook's state; at 3 consecutive failures the failure itself wakes the desk's chat, named, re-announces every 10 further failures, and a successful read resets the count and logs the recovery (GR #2897's announcing form) | GR #1309 (form GR #1409); re-pointed by GR #2897 |
-| staffing-wake-gameright | enabled, 60s | GameRight desk | the same read, consumer GameRight | the same announcing form | GR #1309; GR #2897 |
-| staffing-wake-depthdriver | enabled, 60s | DepthDriver desk | the same read, consumer DepthDriver | the same announcing form | GR #1309; GR #2897 |
-| staffing-wake-wdb | enabled, 60s | WhatDwellsBelow desk | the same read, consumer WhatDwellsBelow | the same announcing form | GR #1309; GR #2897 |
-| signal-boot-recovery | enabled, 60s | GameRight desk | the signal deployment installer's status and the boot shims' status | drift wakes with the before/ensure lines; a failed ensure is reported as a failure by the woken agent, never improvised around | GR #951's charter; the installer |
+| signal-boot-recovery | enabled, 300s | main chat | the signal deployment installer's status and the boot shims' status, read as drift lines | a distinct drift wakes once per hour (the drift's hash dedupes repeats); the woken agent runs the recovery — shims ensure, units ensure, verify — and reports to main | GR #951's charter; the installer; re-created at the rebuild (Step 6f's driver re-creation), its standing form restated from the machine by GR #3190 |
+| signal-detection-pull | enabled, 60s | main | the layer's bounded died-unexpectedly standing_conditions whose workers stand open, asked of the layer directly over a tunnel the poll stands and retires | a failed read is silent and concludes nothing; the first poll baselines silently over the standing set, and wakes fire on new instances only | GR #3051 |
 | gameright-friction-append | enabled, 300s | GameRight desk | the coordination friction pool, through `gameright status friction-scrape` | the check's own verdict is the trigger (fire>0 wakes; no output reads as fire=0, silent) | GR #639; the wake condition's form GR #775 |
 | gameright-size-sweep | enabled, 900s | GameRight desk | the size-sweep trigger over the watched trees | an inconclusive streak is counted; at 3 the hook wakes naming the instrument down | GR #1405 (its declaration stands down under GR #2868; the hook stands) |
 | gpu-board-list-derivation | enabled, 300s | DepthDriver desk | DepthDriver's gpu_board_list --live, through the laptop-queue client | silent by design (mechanical; the derivation posts the empty standing to DD #2758 itself) | DD #2864; the standing it guards DD #2758 |
@@ -57,6 +42,23 @@ consumer ViraXVespa).
 | grok-bot-1977-board-watch | disabled (one-shot, fired) | main | gh pr checks, GameRight PR #1977 | a failed fetch is silent | the Author's instruction, 2026-12-24 |
 | session8-dispatch-courier | disabled | The Critic chat | the theoviralogy Session 8 dispatch registry | the script's decision is computed whole; a malformed registry fails the run | Session 8's dispatch mechanism (T1) |
 | vira-question-prod-gate | disabled | main | the gates registry, the driver checkpoint, the laptop-queue status (script prod-gate.sh) | the gate's signals wake; no signal is the designed silence | the Author's standing prod, 2026-12-14, re-formed 2026-12-15 |
+
+## Retired at the rebuild (carried out by GR #3190)
+
+The four staffing-wake hooks (staffing-wake-main,
+staffing-wake-gameright, staffing-wake-depthdriver,
+staffing-wake-wdb — four definitions behind the one
+generic staffing-wake-<desk>-2.sh script) and the first
+boot-recovery driver script (the -2 form)
+stood retired on the machine from the rebuild: the
+staffing-wake hooks retired at Step 6f, their driver
+re-created as the standing signal-boot-recovery hook
+above, and the -2 script superseded in place by
+signal-boot-recovery.sh. Their carried forms stood in
+this set until GR #3190's restatement (2027-01-01)
+carried them out; the retirement's record stands at the
+rebuild's Step 6f and on GR #3190's card. Two
+generations of one system are never co-maintained.
 
 ## Retired by GR #2897 (definitions removed; scripts carried as records)
 
@@ -89,17 +91,13 @@ the archive directory reproduces as the archive.
 
 ## Standing on the VM but not carried
 
-- `signal-boot-recovery.sh` — the boot-recovery v1,
-  superseded in place by signal-boot-recovery-2.sh (the
-  timer-count cure, 2026-12-28). Two generations of one
-  system are never co-maintained; its retirement ground
-  is GR #2903.
-- `staffing-wake-main.sh`, `staffing-wake-gameright.sh`,
-  `staffing-wake-depthdriver.sh`, `staffing-wake-wdb.sh`
-  — the staffing hooks' retired journal-tail generation,
-  superseded by the -2 scripts when GR #2897 re-pointed
-  the definitions; they stand on the VM still, and the
-  check names them as unrecorded while they stand.
+None at GR #3190's restatement (2027-01-01): the census
+read the machine's `hooks/` whole against this set.
+signal-boot-recovery.sh and the signal-detection-pull
+pair (stood up by GR #3051's course) stand carried in by
+that act, and the staffing hooks' retired journal-tail
+generation (staffing-wake-<desk>.sh) no longer stands on
+the VM.
 
 ## Files
 
@@ -109,10 +107,8 @@ gameright-size-sweep.json, gpu-board-list-derivation.json,
 gpu-lane-empty-watch.json, grok-bot-1977-board-watch.json,
 grok-bot-pr-watch.json, library-sweep.json,
 session8-dispatch-courier.json, signal-boot-recovery.json,
-smoke-flag-verdict.json, smoke-watcher-reseat.json,
-staffing-wake-depthdriver.json,
-staffing-wake-gameright.json, staffing-wake-main.json,
-staffing-wake-wdb.json, vira-question-prod-gate.json.
+signal-detection-pull.json, smoke-flag-verdict.json,
+smoke-watcher-reseat.json, vira-question-prod-gate.json.
 
 Scripts: covening-gate.sh, dd-3055-landing-watch.sh,
 dd-3129-landing-watch.sh, gameright-friction-append.sh,
@@ -122,11 +118,9 @@ gr-standing-watch.sh, grok-bot-1977-board-watch.sh,
 grok-bot-pr-watch.sh, heartbeat-checks.sh,
 library-sweep.sh, orchestrator-first-movement.sh,
 prod-gate.sh, repo-flatline.sh,
-session8-dispatch-courier.sh, signal-boot-recovery-2.sh,
-smoke-flag-verdict.sh, smoke-watcher-reseat.sh,
-staffing-wake-depthdriver-2.sh,
-staffing-wake-gameright-2.sh, staffing-wake-main-2.sh,
-staffing-wake-wdb-2.sh, wake-proof-1565.sh,
+session8-dispatch-courier.sh, signal-boot-recovery.sh,
+signal-detection-pull.sh, smoke-flag-verdict.sh,
+smoke-watcher-reseat.sh, wake-proof-1565.sh,
 wiring-fired.sh.
 
 Archive: covening-driver-1797645018753.json,

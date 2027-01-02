@@ -27,7 +27,7 @@
 set -euo pipefail
 source "$HATCH_HOOK_RUNTIME"
 
-GR="${GAMERIGHT_BIN:-gameright}"
+GR="${GAMERIGHT_BIN:-$HOME/.venvs/gr-receipts-check/bin/gameright}"
 POOL="${GAMERIGHT_FRICTION_POOL:-$HOME/workspace/coordination/gameright-friction-pool.md}"
 STATE="${GAMERIGHT_FRICTION_STATE:-$HOME/workspace/gameright-chat/friction-scrape-state.md}"
 FIRED="$HOME/hooks/state/gameright-friction-append/fired.json"

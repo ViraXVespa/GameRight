@@ -33,13 +33,13 @@ class CarriedSetTests(unittest.TestCase):
     def test_the_carried_set_stands_whole(self):
         carried = hookestate.carried_files()
         self.assertEqual(
-            len([r for r in carried if r.startswith("definitions/")]), 18
+            len([r for r in carried if r.startswith("definitions/")]), 15
         )
         self.assertEqual(
             len([r for r in carried if r.startswith("archive/")]), 6
         )
         self.assertEqual(
-            len([r for r in carried if r.startswith("scripts/")]), 26
+            len([r for r in carried if r.startswith("scripts/")]), 23
         )
 
     def test_the_index_names_every_carried_file(self):
