@@ -85,7 +85,8 @@ class CompositionTests(unittest.TestCase):
              "pr-unarmed-composition-owed",
              "consumer-down", "pr-undated",
              "worker-desk-unresolved",
-             "author-presence-unmet"})
+             "author-presence-unmet",
+             "state-divergence-standing"})
 
     def test_the_firing_set_composes_from_the_declarations(self):
         # census-disagreement fired from the refresh
@@ -101,7 +102,8 @@ class CompositionTests(unittest.TestCase):
                  "claim-check-red", "pr-unarmed",
                  "pr-green-unlanded", "pr-red-standing",
                  "pr-unarmed-composition-owed",
-                 "consumer-down", "pr-undated"}
+                 "consumer-down", "pr-undated",
+                 "state-divergence-standing"}
         self.assertEqual(set(conditions_sql._FIRED_KINDS), fired)
         self.assertEqual(
             set(DomainReconciler._FIRING_CONDITIONS), fired)

@@ -70,9 +70,84 @@ def maintenance(base: str):
             f"the named Postgres server does not answer: {exc}")
 
 
+def _stand_state_stubs(base: str, scratch: str) -> None:
+    """Stand the cross-schema shapes the read layer's
+    conditions composition binds at its creation, in
+    a fresh scratch database, as shapes with no rows
+    (GR #3148).
+
+    The read layer's conditions composition reads
+    State's derivations in place — the State-derived
+    standing's branch arms name
+    ``state.area_divergences`` and
+    ``state.step_divergences`` — and the area arm
+    binds the design schema's current codemap rows
+    and its routes door-systems rows (the pictured
+    row's identity, and the door its ground names),
+    so the layer applies whole only where those
+    views stand. A
+    scratch database stands the views' shapes, in
+    the derivations' own column form, over no rows:
+    the mirror of the doc suites' ``public.workers``
+    stub, which stands the domain table State's
+    views read in the same spirit. A suite that
+    needs the derivations themselves applies the
+    owning schema whole over the stubs — its
+    statements are CREATE OR REPLACE VIEW, and they
+    replace the stubs in its own act. If the
+    derivations' columns ever restate, the failure
+    names these stubs, and they restate here, in
+    the one place."""
+    psycopg = _psycopg()
+    conn = psycopg.connect(
+        scratch_dsn(base, scratch), autocommit=True)
+    try:
+        conn.execute("CREATE SCHEMA IF NOT EXISTS state")
+        conn.execute("CREATE SCHEMA IF NOT EXISTS design")
+        conn.execute(
+            "CREATE OR REPLACE VIEW"
+            " design.current_codemap_rows"
+            " AS SELECT NULL::bigint AS id,"
+            " NULL::text AS slug, NULL::text AS system,"
+            " NULL::text AS standing,"
+            " NULL::timestamptz AS created_at"
+            " WHERE FALSE")
+        conn.execute(
+            "CREATE OR REPLACE VIEW"
+            " design.routes_door_systems"
+            " AS SELECT NULL::bigint AS id,"
+            " NULL::text AS door, NULL::text AS system,"
+            " NULL::int AS ordinal WHERE FALSE")
+        conn.execute(
+            "CREATE OR REPLACE VIEW state.area_divergences"
+            " AS SELECT NULL::text AS slug,"
+            " NULL::text AS kind, NULL::text AS system,"
+            " NULL::text AS row_standing,"
+            " NULL::timestamptz AS row_at,"
+            " NULL::bigint AS statement_id,"
+            " NULL::timestamptz AS statement_at,"
+            " NULL::timestamptz AS account_at,"
+            " NULL::text AS ground WHERE FALSE")
+        conn.execute(
+            "CREATE OR REPLACE VIEW state.step_divergences"
+            " AS SELECT NULL::bigint AS worker_id,"
+            " NULL::text AS worker, NULL::text AS routing,"
+            " NULL::int AS ordinal, NULL::text AS unit,"
+            " NULL::text AS step_standing,"
+            " NULL::text AS actual_steps,"
+            " NULL::text AS kind, NULL::text AS ground"
+            " WHERE FALSE")
+    finally:
+        conn.close()
+
+
 def create_scratch(base: str, scratch: str) -> None:
     """Stand the scratch database under the base, fresh:
-    any standing database of the name drops first."""
+    any standing database of the name drops first. The
+    fresh database carries the cross-schema shapes
+    the conditions composition binds
+    (:func:`_stand_state_stubs`), so the read
+    layer applies whole on it."""
     sql = _psycopg().sql
 
     maint = maintenance(base)
@@ -83,6 +158,7 @@ def create_scratch(base: str, scratch: str) -> None:
         maint.execute(create.format(sql.Identifier(scratch)))
     finally:
         maint.close()
+    _stand_state_stubs(base, scratch)
 
 
 def drop_scratch(base: str, scratch: str) -> None:

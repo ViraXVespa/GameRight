@@ -17,10 +17,11 @@ per kind, as it stands.
 **Fired by the pass**, a standing-condition wake once per
 instance: systemic-red, consumer-connection-bound,
 consumer-down, heavy-job-overrun, open-course-silence,
-delivery-unactuated, seat-held, pr-green-unlanded,
-pr-red-standing, pr-unarmed-composition-owed, claim-check-red,
-pr-unarmed, pr-undated, stale-course, quiet-seat-residue,
-trigger-never-succeeded, closed-without-verification.
+delivery-unactuated, state-divergence-standing, seat-held,
+pr-green-unlanded, pr-red-standing, pr-unarmed-composition-owed,
+claim-check-red, pr-unarmed, pr-undated, stale-course,
+quiet-seat-residue, trigger-never-succeeded,
+closed-without-verification.
 
 **Corrected by the pass**, no wake — the machinery is the
 response: stale-claim, orphaned-job, stranded-worktree,
