@@ -154,6 +154,55 @@ body.noanim #tree .mark-working { animation: none; }
   margin-left: 7px; white-space: nowrap;
 }
 
+/* ------------------------------------------------ replay */
+/* Replay (GR #3216): the banner wears the warn gold
+   at a full border so a past frame is never
+   mistakable for the live house; the bar stands in
+   the panels' idiom, the track in the gold the
+   salience fades in, and the frame's statements in
+   the dim the page states standing facts in. */
+#replaybanner {
+  margin: 14px 16px 0; padding: 12px 14px;
+  border: 2px solid var(--warn);
+  border-radius: var(--radius);
+  background: rgba(255, 212, 121, .1);
+  font-size: 15.5px;
+}
+#replaybanner b { color: var(--warn); letter-spacing: 1px; }
+#replaybanner button { margin-left: 10px; }
+#replaybar {
+  margin: 14px 16px 0; padding: 14px 16px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+#replaybar h2 { font-size: 17px; margin-bottom: 4px; }
+#replaybar p { margin: 6px 0; }
+.replaypick, .replayrow {
+  display: flex; flex-wrap: wrap; gap: 8px 14px;
+  align-items: center; margin-top: 10px;
+}
+.replaypick label, .replayrow label {
+  display: flex; gap: 6px; align-items: center;
+  color: var(--dim); max-width: 100%;
+}
+input[type="datetime-local"] {
+  font: inherit; color: var(--text);
+  background: var(--ink2); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 9px; max-width: 62vw;
+}
+#replaytrack {
+  width: 100%; margin: 12px 0 4px;
+  accent-color: var(--warn);
+}
+#replaypos { color: var(--dim); }
+#replaymoment { color: var(--dim); margin: 4px 0 0; }
+#replayframe { color: var(--dim); margin-top: 8px; }
+#replayframe p { margin: 5px 0; }
+@media (min-width: 900px) {
+  #replaybar, #replaybanner { max-width: 1028px;
+    margin-left: auto; margin-right: auto; }
+}
+
 /* ------------------------------------------------ the flyout */
 #nodepanel {
   margin: 0 16px 14px; padding: 14px 16px;
