@@ -73,6 +73,27 @@ class SignalingFitPanelTests(SignalingFitFixture):
         finally:
             page.close()
 
+    def test_the_open_panel_never_widens_the_page(self):
+        # A panel standing open holds the page's width:
+        # its tables and filters fit the phone's frame,
+        # nothing standing outside it (the first
+        # published captures' overflow, cured at
+        # GR #3214's landing read).
+        holder = {"document": docs.house_document()}
+        page = self._open(holder)
+        try:
+            for name in ("agents", "work", "board", "triggers"):
+                self._open_panel(page, name)
+                facts = page.evaluate("""() => ({
+                  docW: document.documentElement.scrollWidth,
+                  winW: window.innerWidth })""")
+                self.assertLessEqual(facts["docW"],
+                                     facts["winW"] + 1.5, name)
+                page.click("#panelclose")
+                page.wait_for_timeout(200)
+        finally:
+            page.close()
+
     def test_the_board_filters_and_sorts(self):
         holder = {"document": docs.house_document()}
         page = self._open(holder)
