@@ -131,6 +131,22 @@ def issue_claim(db, repo: str, number: int):
     return row[0] if row and row[0] else None
 
 
+def issue_standing(db, repo: str, number: int):
+    """One issue's standing in the layer: its state,
+    or None where the layer holds no row for it yet.
+    The repositories table keys a repo by its owner
+    and name parts; the run's repo stands in full
+    form and splits at the join."""
+    owner, _, name = repo.partition("/")
+    row = db.execute(
+        "SELECT i.state FROM issues i"
+        " JOIN repositories r ON r.id = i.repository_id"
+        " WHERE r.owner = %s AND r.name = %s AND i.number = %s",
+        (owner, name, number),
+    ).fetchone()
+    return row[0] if row else None
+
+
 def wake_entries_for(db, repo: str, number: int, kind: str):
     """Wake entries of one kind naming one issue."""
     return db.execute(

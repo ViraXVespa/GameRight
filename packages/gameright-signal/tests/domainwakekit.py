@@ -35,6 +35,26 @@ def _payload(action, **kw):
     return {"action": action, "repository": {"full_name": REPO}, **kw}
 
 
+def _field(action, number=1855, field="Priority", value=None,
+           previous=None):
+    """A field delivery in the platform's documented
+    carrying (GR #3187): the field named under
+    ``issue_field``, the new standing under
+    ``issue_field_value`` (absent on a clear), the
+    previous standing under
+    ``changes.issue_field_value.from`` where one is
+    stated."""
+    payload = _payload(
+        action, issue=_issue(number),
+        issue_field={"name": field})
+    if value is not None:
+        payload["issue_field_value"] = {"name": value}
+    if previous is not None:
+        payload["changes"] = {
+            "issue_field_value": {"from": {"name": previous}}}
+    return payload
+
+
 def _pr(number=1859, branch="grok/1845-db-read", author="ViraXVespa",
         head_repo=REPO):
     return {

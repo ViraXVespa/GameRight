@@ -39,10 +39,10 @@ outside opening, a flag stop, a cross-desk
 blocked-by. Two classes stand retired as records
 (below).
 
-- ``blocker-card`` — a card entered carrying the
-  board's priority vocabulary (``priority:high``,
-  and ``priority:critical`` standing beside it in
-  the layer's own vocabulary), or a native
+- ``blocker-card`` — a card whose Priority field
+  newly stands at high or critical on its field
+  record (GR #3187; the label form's pair, carried
+  onto the field), or a native
   blocked-by entered against standing work. Signal
   lost is priority:high by the standing rule, so
   this class carries it. Written by the GitHub
@@ -210,7 +210,8 @@ from .records import (
     KIND_STANDING_CONDITION,  # noqa: F401
     KIND_WORKER_STOPPED,  # noqa: F401
     OUTSIDE_BRANCH_NAMESPACES,  # noqa: F401
-    PRIORITY_LABELS,  # noqa: F401
+    PRIORITY_FIELD,  # noqa: F401
+    PRIORITY_VALUES,  # noqa: F401
     WAKE_CHANNEL,  # noqa: F401
     WakeRefusal,  # noqa: F401
     record_wake,  # noqa: F401

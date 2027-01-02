@@ -22,8 +22,8 @@ from __future__ import annotations
   holds after the refill would stand at or below
   cap − 1, and the refill that would take the last
   seat proceeds only when the grouping stands priority
-  (the board's priority vocabulary standing on the
-  umbrella or any member) — where no cap stands on the
+  (the Priority field's threshold standing on the
+  umbrella or any member, GR #3187) — where no cap stands on the
   admitting entry, no reserve stands either. The
   relay's parked state composes by its standing form
   (GR #1821): a worker carrying ``direction_relay_id``

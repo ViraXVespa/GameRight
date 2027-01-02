@@ -120,7 +120,11 @@ class WakeDisposalPostgresTests(unittest.TestCase):
     def _cycle(self):
         return self.consumer._act([], [])
 
-    # -- blocker-card, label-entry form --
+    # -- blocker-card, label-entry form (the standing
+    # population's rows, entered before GR #3187;
+    # their currency is still judged on the labels
+    # they entered carrying, until GR #3189 retires
+    # the form) --
 
     def test_a_label_entry_on_a_closed_card_disposes(self):
         card = self._issue(101, state="closed")
@@ -207,6 +211,56 @@ class WakeDisposalPostgresTests(unittest.TestCase):
         disposition, reason = self._row(wake)
         self.assertEqual(disposition, "no-act")
         self.assertIn("stands claimed by gr-holder", reason)
+
+    # -- blocker-card, field-entry form (GR #3187) --
+
+    def _field(self, issue, value, field="Priority"):
+        self.db.execute(
+            "INSERT INTO issue_field_values"
+            " (issue_id, field, value) VALUES (%s, %s, %s)",
+            (issue, field, value))
+        self.db.commit()
+
+    def test_a_field_entry_still_standing_stands(self):
+        card = self._issue(107)
+        self._field(card, "high")
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues field_added",
+                  "field": "Priority",
+                  "entered_by": ["high"]})
+        result = self._cycle()
+        self.assertEqual(result.disposed, [])
+        self.assertEqual(self._row(wake), (None, ""))
+
+    def test_a_field_entry_left_the_class_disposes(self):
+        card = self._issue(108)
+        self._field(card, "medium")
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues field_added",
+                  "field": "Priority",
+                  "entered_by": ["high"]})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("no longer stands at high", reason)
+        self.assertIn("Priority field", reason)
+
+    def test_a_field_entry_cleared_disposes(self):
+        card = self._issue(109)
+        wake = self._wake(
+            domainwake.KIND_BLOCKER_CARD, "card entered",
+            issue_id=card,
+            refs={"surface": "github issues field_added",
+                  "field": "Priority",
+                  "entered_by": ["critical"]})
+        self._cycle()
+        disposition, reason = self._row(wake)
+        self.assertEqual(disposition, "no-act")
+        self.assertIn("no longer stands at critical", reason)
 
     # -- blocker-card, blocked-by form --
 

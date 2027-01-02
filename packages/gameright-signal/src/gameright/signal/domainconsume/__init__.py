@@ -68,7 +68,7 @@ from .results import (
     DocumentResult,  # noqa: F401
     LandingResult,  # noqa: F401
     ObservedDisposal,  # noqa: F401
-    PRIORITY_LABELS,  # noqa: F401
+    PRIORITY_VALUES,  # noqa: F401
     ReconcileResult,  # noqa: F401
     RefillResult,  # noqa: F401
     Refilled,  # noqa: F401

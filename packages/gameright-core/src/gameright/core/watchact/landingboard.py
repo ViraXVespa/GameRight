@@ -6,6 +6,13 @@ caller's GitHub access — the course board's posture
 (``watchcourse.board``), the act's only eye. A read
 that refuses raises, and the act names the board
 unreadable rather than judging on a partial read.
+
+One fact stands apart in its carriage: a named
+card's Priority field standing (GR #3187) — the
+REST faces carry no field values, so the board
+reads it through the fields' GraphQL face under
+its feature header, at the same asking as the
+card's REST facts.
 """
 import json
 import re
@@ -38,6 +45,66 @@ def _gh_text(path: str) -> str:
             f"gh api {path} refused: "
             + (proc.stderr.strip().splitlines() or [""])[-1])
     return proc.stdout
+
+
+def _gh_graphql(query: str, variables: dict):
+    """One GraphQL read through the caller's GitHub
+    access, under the issue-fields feature header —
+    the fields' one read face (GR #3187, the route
+    GR #3186 proved). A refusal raises, as every
+    board read does."""
+    argv = ["gh", "api", "graphql",
+            "-H", "GraphQL-Features: issue_fields",
+            "-f", f"query={query}"]
+    for key, value in variables.items():
+        argv += ["-F", f"{key}={value}"]
+    proc = subprocess.run(argv, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            "gh api graphql refused: "
+            + (proc.stderr.strip().splitlines() or [""])[-1])
+    payload = json.loads(proc.stdout)
+    if payload.get("errors"):
+        raise RuntimeError(
+            "gh api graphql refused: "
+            + str(payload["errors"][0].get("message", "")))
+    return payload.get("data") or {}
+
+
+_PRIORITY_QUERY = """
+query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    issue(number: $number) {
+      issueFieldValues(first: 20) {
+        nodes {
+          ... on IssueFieldSingleSelectValue {
+            name
+            field { name }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+
+def card_priority(repo: str, number: int) -> str:
+    """A card's Priority field standing, read at the
+    asking (GR #3187): the standing value's name, or
+    an empty string where the field stands unset —
+    absence is the unset standing, on this face as
+    on the layer's record."""
+    owner, _, name = repo.partition("/")
+    data = _gh_graphql(_PRIORITY_QUERY, {
+        "owner": owner, "name": name, "number": int(number)})
+    issue = (data.get("repository") or {}).get("issue") or {}
+    values = (issue.get("issueFieldValues") or {}).get("nodes") or []
+    for node in values:
+        if ((node.get("field") or {}).get("name") == "Priority"
+                and node.get("name")):
+            return str(node["name"])
+    return ""
 
 
 def sweep_labels(repo: str) -> dict:
@@ -87,6 +154,11 @@ def default_board(repo: str, pr: int) -> dict:
             "state": issue.get("state") or "",
             "labels": [str(label.get("name") or "")
                        for label in issue.get("labels") or []],
+            # The card's Priority field standing, the
+            # emergency mark's card leg since GR
+            # #3187, read through the fields' own
+            # face at the same asking.
+            "priority": card_priority(repo, number),
         }
     return {
         "number": int(pr),

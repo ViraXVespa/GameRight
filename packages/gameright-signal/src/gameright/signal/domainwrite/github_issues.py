@@ -43,6 +43,7 @@ from ..github_webhook import events_from_webhook
 from .payload import _ts
 from .upsert import ensure_repository, ensure_worker, upsert_issue
 from .documents import issue_id_for
+from .fields import field_standings
 
 
 class GitHubIssuesWrites:
@@ -53,7 +54,7 @@ class GitHubIssuesWrites:
             # an issue; the delivery states none here
         repo, repo_id = self._gh_repo_id(payload)
         issue = payload["issue"]
-        prior_labels: set[str] = set()
+        prior_fields: dict[str, str] = {}
         prior_state: str | None = None
         standing = issue_id_for(self.db, repo_id,
                                 int(issue["number"]))
@@ -63,30 +64,24 @@ class GitHubIssuesWrites:
                 (standing,),
             ).fetchone()
             prior_state = str(row[0]) if row else None
-            # The row's standing labels before this
-            # delivery's upsert, read on every delivery
-            # that carries the issue (GR #3121): the
+            # The row's recorded field standings before
+            # this delivery's write, read on every
+            # delivery that carries the issue (GR
+            # #3187, on GR #3121's discipline): the
             # blocker-card entry is judged on the
             # crossing wherever this write lands the
-            # label, and a delivery whose word the
-            # judgment does not watch — the platform's
-            # own status_changed, which upserts the
-            # issue and its labels like any other — must
-            # not consume the crossing by landing the
-            # label first, unread.
-            prior_labels = {
-                str(row[0]) for row in self.db.execute(
-                    "SELECT label FROM issue_labels"
-                    " WHERE issue_id = %s", (standing,)
-                ).fetchall()
-            }
+            # field's standing, and a delivery whose
+            # word the judgment does not watch must not
+            # consume the crossing by landing the
+            # standing first, unread.
+            prior_fields = field_standings(self.db, standing)
         issue_id = upsert_issue(self.db, repo_id, issue)
         writes = ["issue.upsert"]
         self._note("issues", issue_id, f"{repo}#{issue['number']}")
         writes.extend(self._gh_claims(config, "issues", payload, repo,
                                       repo_id, issue_id, observed_at))
         writes.extend(self._wake_blocker_card(
-            action, issue, prior_labels, repo, issue_id))
+            action, payload, issue, prior_fields, repo, issue_id))
         if prior_state == "open" and str(issue.get("state")) == "closed":
             # The close's transition, judged against the
             # row's standing state rather than the

@@ -8,7 +8,7 @@ from gameright.signal import (  # noqa: E402
     domainwake,
     domainwrite,
 )
-from domainwakekit import DESK, REPO, SEAT, _issue, _payload, _pr
+from domainwakekit import DESK, REPO, SEAT, _field, _issue, _payload, _pr
 
 
 class DomainWakePostgres_part2:
@@ -114,8 +114,10 @@ class DomainWakePostgres_part2:
         self.assertEqual(listener.poll(timeout=0.3), [])
         self.writer.github_webhook(
             "issues", _payload(
-                "opened",
-                issue=_issue(1856, labels=("priority:high",))))
+                "opened", issue=_issue(1856)))
+        self.writer.github_webhook(
+            "issues", _field("field_added", number=1856,
+                             value="high"))
         arrived = listener.poll(timeout=5.0)
         self.assertEqual(len(arrived), 1)
         row = arrived[0]
@@ -127,8 +129,9 @@ class DomainWakePostgres_part2:
 
     def test_disposition_ends_the_row(self):
         self.writer.github_webhook(
-            "issues", _payload(
-                "opened", issue=_issue(labels=("priority:high",))))
+            "issues", _payload("opened", issue=_issue()))
+        self.writer.github_webhook(
+            "issues", _field("field_added", value="high"))
         wake_id = self.db.execute(
             "SELECT id FROM wake_entries").fetchone()[0]
         row = domainwake.dispose_wake(self.db, wake_id, "acted")
@@ -139,8 +142,9 @@ class DomainWakePostgres_part2:
 
     def test_no_act_names_its_reason_or_is_refused(self):
         self.writer.github_webhook(
-            "issues", _payload(
-                "opened", issue=_issue(labels=("priority:high",))))
+            "issues", _payload("opened", issue=_issue()))
+        self.writer.github_webhook(
+            "issues", _field("field_added", value="high"))
         wake_id = self.db.execute(
             "SELECT id FROM wake_entries").fetchone()[0]
         with self.assertRaises(domainwake.WakeRefusal):
@@ -162,8 +166,9 @@ class DomainWakePostgres_part2:
         # retired; the panel is the wake set's
         # standing read.
         self.writer.github_webhook(
-            "issues", _payload(
-                "opened", issue=_issue(labels=("priority:high",))))
+            "issues", _payload("opened", issue=_issue()))
+        self.writer.github_webhook(
+            "issues", _field("field_added", value="high"))
         wake_id = self.db.execute(
             "SELECT id FROM wake_entries").fetchone()[0]
         domainwake.dispose_wake(

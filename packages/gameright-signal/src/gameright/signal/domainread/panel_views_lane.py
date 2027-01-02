@@ -15,9 +15,12 @@ from __future__ import annotations
 #: issues carry it as the parent's child
 #: (``parent_id``, the sub-issue relation as the
 #: ingress landed it) and the emergency mark stands
-#: on it — the ``priority:critical`` label, the
-#: mark the Author's ruling of 2026-12-29 places on
-#: a Monitor defect in the emergency lane. No list
+#: on it — the Priority field standing at
+#: ``critical`` on the card's field record (GR
+#: #3187; the mark the Author's ruling of 2026-12-29
+#: places on a Monitor defect in the emergency
+#: lane, carried by the field since the labels'
+#: retirement began). No list
 #: of numbers stands here: the membership is the
 #: record's, and a card the record does not mark
 #: or does not parent does not stand in the lane
@@ -72,9 +75,10 @@ WITH lane_cards AS (
     FROM issues child
     WHERE child.parent_id IS NOT NULL
       AND EXISTS (
-          SELECT 1 FROM issue_labels l
-          WHERE l.issue_id = child.id
-            AND l.label = 'priority:critical')
+          SELECT 1 FROM issue_field_values f
+          WHERE f.issue_id = child.id
+            AND f.field = 'Priority'
+            AND f.value = 'critical')
 ),
 standing_worker AS (
     SELECT lc.issue_id,

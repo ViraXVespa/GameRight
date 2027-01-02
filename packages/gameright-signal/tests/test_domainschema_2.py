@@ -60,11 +60,26 @@ class DomainSchemaPostgresTests(unittest.TestCase, DomainSchemaPostgres_part2, D
     def setUp(self):
         import psycopg
 
+        from gameright.doc.designdb import schema as design_schema
+        from gameright.doc.designdb import stateschema
+
         self.db = psycopg.connect(self.dsn)
         self.db.execute("DROP SCHEMA public CASCADE")
         self.db.execute("CREATE SCHEMA public")
+        self.db.execute("DROP SCHEMA IF EXISTS design CASCADE")
+        self.db.execute("DROP SCHEMA IF EXISTS state CASCADE")
         self.db.commit()
         domainschema.apply_schema(self.db)
+        # The read layer's composed views read the
+        # state schema's divergence tables (GR #3146):
+        # the divergence families' own setUp form,
+        # standing here since GR #3187's course found
+        # this family's setUp short of it on the
+        # pristine base.
+        design_schema.apply(self.db)
+        self.db.commit()
+        stateschema.apply(self.db)
+        self.db.commit()
 
     def tearDown(self):
         self.db.close()

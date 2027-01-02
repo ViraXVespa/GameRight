@@ -420,8 +420,11 @@ class RefillResult:
     dead_letters: list = field(default_factory=list)
 
 
-#: The board's priority vocabulary, as the issues carry
-#: it: a grouping wearing either label — on its
-#: umbrella or any member — stands priority work, and
-#: priority work alone takes the reserve seat.
-PRIORITY_LABELS = ("priority:high", "priority:critical")
+#: The Priority field's threshold values, as the
+#: field record states them: a grouping whose
+#: umbrella or any member stands at either value on
+#: its Priority field stands priority work, and
+#: priority work alone takes the reserve seat (GR
+#: #3187 — the judgment reads the field record,
+#: issue_field_values, never the labels).
+PRIORITY_VALUES = ("high", "critical")

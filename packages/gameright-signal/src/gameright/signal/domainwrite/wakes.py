@@ -13,58 +13,91 @@ from __future__ import annotations
   lands no wake and clears nothing here.
 """
 from .. import domainwake
+from .fields import FIELD_ACTIONS, field_carrying, field_standings, record_field_standing
 from .payload import RECONCILED_ACTION
 from .upsert import ensure_repository, upsert_issue
 
 
 class WakeWrites:
-    def _wake_blocker_card(self, action, issue, prior_labels,
-                           repo, issue_id) -> list[str]:
+    def _wake_blocker_card(self, action, payload, issue,
+                           prior_fields, repo,
+                           issue_id) -> list[str]:
         """The wake surface's blocker class, at the
-        card's entry (GR #1855): a card entered carrying
-        the board's priority vocabulary — at its
-        opening, or at the labeling that adds the label
-        to a card not already carrying it — lands its
-        wake row in this write's transaction. A card
-        already standing in the class enters nothing
-        twice: the entry is the crossing, judged
-        against the labels the row stood under before
-        this delivery. The crossing is judged wherever
-        the write side lands it (GR #3121): the
-        definition names an event, not a delivery
-        vocabulary — the platform's own first delivery
-        on an opening upserts the issue and its labels
-        under a word this judgment once did not watch,
-        and gating on the word let that write consume
-        the crossing unread. One exclusion stands, by
-        name: the population's synthesized deliveries
-        carry ``RECONCILED_ACTION`` — a reconciliation
-        is not an event, and no card enters when a
-        catch-up lands it."""
+        card's entry (GR #1855), judged on the
+        Priority field's recorded standing (GR #3187):
+        a card whose Priority field newly stands at a
+        value in the derivation's threshold set — high
+        or critical, the label form's pair carried over
+        whole — lands its wake row in this write's
+        transaction, the standing recorded in the same
+        act. A card already standing in the class
+        enters nothing twice: the entry is the
+        crossing, judged against the standing the
+        record held before this delivery, never
+        against the delivery's action word — a first
+        set and a value change arrive under the one
+        word (``field_added``), and the crossing is
+        the standing's movement, exactly as GR #3121
+        judged the labels' crossing wherever the write
+        side landed it. A clear, and a move out of the
+        set, land no entry; a move within the set
+        (high to critical) is no second entry.
+
+        The field's recording runs for every field the
+        delivery carries — Severity's standing records
+        beside Priority's under the one shape, judged
+        by no derivation here. The naming discipline
+        stands in :mod:`.fields`: a carrying that does
+        not resolve is named in the act's result, and
+        a stated previous value disagreeing with the
+        recorded prior names the hole and judges no
+        crossing on it. One exclusion stands, by name,
+        as it stood for the labels: the population's
+        synthesized deliveries carry
+        ``RECONCILED_ACTION`` — a reconciliation is
+        not an event; its corpus record carries no
+        field values, so the population neither writes
+        nor clears a field standing, and no card enters
+        when a catch-up lands it."""
         if action == RECONCILED_ACTION:
             return []
-        labels_now = {
-            str(label.get("name"))
-            for label in issue.get("labels") or []
-            if isinstance(label, dict) and label.get("name")
-        }
-        entered = [label for label in domainwake.PRIORITY_LABELS
-                   if label in labels_now
-                   and label not in prior_labels]
-        if not entered:
+        if action not in FIELD_ACTIONS:
             return []
+        field, value, previous = field_carrying(payload)
+        if field is None:
+            return [f"issue.field_unrecorded:{action}"]
+        recorded_prior = prior_fields.get(field)
+        writes: list[str] = []
+        disagreement = (previous is not None
+                        and previous != recorded_prior)
+        record_field_standing(self.db, issue_id, field, value)
+        if value is None:
+            writes.append(f"issue.field_cleared:{field}")
+        else:
+            writes.append(f"issue.field_recorded:{field}={value}")
+        if disagreement:
+            writes.append(
+                f"issue.field_prior_disagreement:{field}")
+            return writes
+        if field != domainwake.PRIORITY_FIELD:
+            return writes
+        if value not in domainwake.PRIORITY_VALUES:
+            return writes
+        if recorded_prior in domainwake.PRIORITY_VALUES:
+            return writes
         number = int(issue["number"])
         wake_id = domainwake.record_wake(
             self.db, domainwake.KIND_BLOCKER_CARD,
-            f"{repo}#{number} entered carrying {entered[0]}",
+            f"{repo}#{number} entered carrying"
+            f" priority:{value}",
             issue_id=issue_id,
             refs={"repo": repo, "number": number,
                   "title": str(issue.get("title", "")),
-                  "labels": sorted(labels_now),
-                  "entered_by": entered,
+                  "field": field,
+                  "entered_by": [value],
                   "surface": f"github issues {action}"})
         self._note_wake(wake_id, f"{repo}#{number}")
-        return ["wake.blocker-card"]
+        return [*writes, "wake.blocker-card"]
 
     def _wake_outside_pr(self, pr, repo, pr_id,
                          principal="") -> list[str]:
