@@ -280,5 +280,38 @@ class RunResilienceTests(unittest.TestCase):
         self.assertIn("[PASS] leg cleanup", text)
 
 
+class GitCwdTests(unittest.TestCase):
+    """GR #3196: _git reads the run's root as its
+    siblings do — an empty root is the documented
+    default (the current directory), never an empty
+    cwd, which subprocess raises as FileNotFoundError
+    on the empty string. The wiring leg's opening acts
+    are the suite's only no-worktree git calls, so the
+    leg died at its first act on any run whose
+    invocation carried no --root (run 20270102-062944).
+    These specimens run inside the checkout, where the
+    current directory is a work tree."""
+
+    def test_empty_root_reads_as_the_current_directory(self):
+        from types import SimpleNamespace
+
+        from gameright.signal.livesuite.legs import _git
+
+        ctx = SimpleNamespace(root="")
+        self.assertEqual(
+            _git(ctx, "rev-parse", "--is-inside-work-tree"),
+            "true")
+
+    def test_standing_root_reads_as_that_checkout(self):
+        from types import SimpleNamespace
+
+        from gameright.signal.livesuite.legs import _git
+
+        root = Path(__file__).resolve().parents[3]
+        ctx = SimpleNamespace(root=str(root))
+        top = _git(ctx, "rev-parse", "--show-toplevel")
+        self.assertEqual(Path(top).resolve(), root)
+
+
 if __name__ == "__main__":
     unittest.main()
