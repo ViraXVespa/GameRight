@@ -222,6 +222,30 @@ def open_specimen_issue(ctx) -> int:
     return ctx.issue_number
 
 
+_FIELD_DEFINITIONS_QUERY = (
+    "query { user(login: \"%s\")"
+    " { issueFields(first: 50) { nodes {"
+    " ... on IssueFieldSingleSelect { id name"
+    " options { id name } } } } } }")
+
+#: The set's mutation. Its payload's value stands as
+#: the IssueFieldValue union, on which the platform
+#: refuses every direct selection whole — the return
+#: selection rides the fragment on the single-select
+#: value, the concrete type the fields stand as, and
+#: the value's field (itself the IssueFields union)
+#: fragments the same way (GR #3204).
+_CREATE_FIELD_VALUE_MUTATION = (
+    "mutation($issue: ID!, $field: ID!,"
+    " $option: ID!) { createIssueFieldValue(input: {"
+    " issueId: $issue, issueField: { fieldId: $field,"
+    " singleSelectOptionId: $option } })"
+    " { issueFieldValue {"
+    " ... on IssueFieldSingleSelectValue { id name"
+    " field { ... on IssueFieldSingleSelect { name }"
+    " } } } } }")
+
+
 def set_specimen_priority(ctx) -> None:
     """The specimen card's Priority field, set to
     high through the fields' proved route (GR
@@ -245,10 +269,7 @@ def set_specimen_priority(ctx) -> None:
     definitions = json.loads(_gh(
         ctx, "api", "graphql",
         "-H", "GraphQL-Features: issue_fields",
-        "-f", "query=query { user(login: \"" + owner + "\")"
-        " { issueFields(first: 50) { nodes {"
-        " ... on IssueFieldSingleSelect { id name"
-        " options { id name } } } } } }"))
+        "-f", "query=" + _FIELD_DEFINITIONS_QUERY % owner))
     field_id = option_id = None
     for node in ((definitions.get("data") or {}).get("user")
                  or {}).get("issueFields", {}).get("nodes") or []:
@@ -266,11 +287,7 @@ def set_specimen_priority(ctx) -> None:
                   "--jq", ".node_id")
     _gh(ctx, "api", "graphql",
         "-H", "GraphQL-Features: issue_fields",
-        "-f", "query=mutation($issue: ID!, $field: ID!,"
-        " $option: ID!) { createIssueFieldValue(input: {"
-        " issueId: $issue, issueField: { fieldId: $field,"
-        " singleSelectOptionId: $option } })"
-        " { issueFieldValue { ... on IssueFieldSingleSelectValue { id } } } }",
+        "-f", "query=" + _CREATE_FIELD_VALUE_MUTATION,
         "-F", f"issue={node_id}",
         "-F", f"field={field_id}",
         "-F", f"option={option_id}")
