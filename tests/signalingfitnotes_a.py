@@ -45,6 +45,20 @@ GR #3214, in the rebuilt page's own terms)."""
 #   — a page opened at a URL carrying a livestream
 #   parameter stands no strip and no control.
 #
+# The salience world (GR #3215) states movements on
+# both sides of the bound and of the classes: a
+# blocker, a settling, and a worker-stopped inside
+# fifteen minutes stand emphasized with the words
+# "just moved"; a blocker past the bound, a
+# principal's comment, and an ordinary movement
+# inside it stand plain; a freshly stopped worker's
+# scene mark wears the gold ring and a freshly dead
+# worker's condition line the emphasis, an old death
+# neither; the Author's fresh word under an open
+# period stands out in the strip and her aged word
+# does not; and the emphasis ages out on the page's
+# own tick with no reload and no new document.
+#
 # The retired generation of this suite (the journal
 # feeds, the translation kit, the stacking law's and
 # the fold's specimens) stood retired with the page it

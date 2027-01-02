@@ -54,6 +54,13 @@
       movement stands in the record's own window</span>
     <span class="k"><span class="kw">done</span> = the work
       finished; it stands in Completed, below the scene</span>
+    <span class="k"><span class="kw">a gold edge, with
+      "just moved"</span> = the movement happened in the
+      last 15 minutes — a blocker landing on a card, a
+      pull request settling, a worker stopping or dying,
+      or the Author's words while a livestream stands
+      open; the gold fades by itself, and the movement
+      stands in the record plain after it</span>
   </div>
 </header>
 <div id="boot" role="status">
@@ -220,6 +227,7 @@ function standWake() {
 /* ------------------------------------------------ the clock */
 function paintFace() {
   $("clock").textContent = fmtClock(Date.now());
+  ageSalience();
   if (!DOC) return;
   const genMs = new Date(generation).getTime();
   $("asof").textContent = "the record as of " +
@@ -321,6 +329,66 @@ function workerGlance(state, w, blocked) {
   }
   return "working";
 }
+/* ------------------------------------------------ salience */
+/* Salience (GR #3215, under GR #3030): transient
+   emphasis on the movements that matter, derived
+   page-side over the record the page already reads,
+   discriminated on typed fields alone — a flow
+   row's stream and kind, a flag stop's open
+   standing, a condition's kind, and the moments
+   those rows carry. The classes stand stated on
+   GR #3215's face (direction, blocker, landing,
+   stop, death; everything else stands plain by
+   design), and the bound stands stated on the
+   floor's key: fifteen minutes from the movement's
+   moment. The emphasis is never stored — each
+   render computes it from the record and the
+   moment, an emphasized line carries the moment
+   its emphasis fades, and the page's own tick ages
+   it out without a reload. No prose is read: a
+   movement's gist and detail are carried for
+   display exactly as they stand. */
+const SALIENT_BOUND_MS = 15 * 60 * 1000;
+function salientUntil(iso) {
+  if (!iso) return 0;
+  const t = new Date(iso).getTime();
+  if (isNaN(t)) return 0;
+  const until = t + SALIENT_BOUND_MS;
+  return Date.now() < until ? until : 0;
+}
+function salientTag(until) {
+  return until
+    ? ' <span class="salient-tag">just moved</span>' : "";
+}
+function salientFlow(f) {
+  if (!f) return 0;
+  if (f.stream === "wake" &&
+      (f.kind === "blocker-card" ||
+       f.kind === "worker-stopped")) {
+    return salientUntil(f.at);
+  }
+  if (f.stream === "delivery" && f.kind === "pr.settled") {
+    return salientUntil(f.at);
+  }
+  return 0;
+}
+function ageSalience() {
+  const now = Date.now();
+  document.querySelectorAll("[data-salient-until]")
+    .forEach((el) => {
+      if (now <= Number(el.getAttribute("data-salient-until"))) {
+        return;
+      }
+      el.removeAttribute("data-salient-until");
+      if (el.classList.contains("salient-ring")) {
+        el.remove();
+        return;
+      }
+      el.classList.remove("salient");
+      el.querySelectorAll(".salient-tag")
+        .forEach((t) => t.remove());
+    });
+}
 /* The scene's data: the Author at the root; the
    standing surfaces beneath her (an enrolment whose
    standing is not standing — expired, revoked — does
@@ -336,6 +404,19 @@ function workerGlance(state, w, blocked) {
    quiet. Dead workers never reach this view. */
 function sceneData(state) {
   const blocked = blockedNames(state);
+  /* A stopped worker's salience (GR #3215): the
+     newest open flag stop's fading moment, by worker
+     name — the ring the scene draws around the mark
+     while the stop stands inside the bound. */
+  const stopUntil = new Map();
+  for (const f of state.flag_stops || []) {
+    if (!f.open || !f.worker_name) continue;
+    const u = salientUntil(f.stopped_at);
+    if (u) {
+      stopUntil.set(f.worker_name,
+        Math.max(u, stopUntil.get(f.worker_name) || 0));
+    }
+  }
   const desks = (state.workers || []).filter((w) => w.kind === "desk");
   const workers = (state.workers || []).filter((w) => w.kind !== "desk");
   const byDesk = new Map();
@@ -351,6 +432,7 @@ function sceneData(state) {
     const kids = mine.map((w, i) => ({
       kind: "worker", name: w.name, row: w,
       glance: workerGlance(state, w, blocked),
+      stopUntil: stopUntil.get(w.name) || 0,
       fill: workerFill(d.name, i), children: []
     }));
     const blockedCount = kids.filter((k) => k.glance === "blocked").length;
@@ -511,6 +593,10 @@ function drawNode(sel, d) {
     label(g, deskStyle(d.name).label || d.name, 22, sub);
   } else if (d.kind === "worker") {
     const w = d.row;
+    if (d.stopUntil) {
+      svgEl("circle", { r: 15.5, class: "salient-ring",
+        "data-salient-until": d.stopUntil }, g);
+    }
     svgEl("path", {
       d: "M0 -11 L10.5 9 L-10.5 9 Z", fill: d.fill,
       class: (d.glance === "working" ? "mark-working" : "") +
@@ -659,9 +745,19 @@ function renderDirection() {
   $("livetag").hidden = false;
   strip.innerHTML = "<h2>On the livestream — the Author's " +
     "words, as she sends them</h2>" +
-    texts.map((t) => '<p class="dtext"><time>' +
-      esc(fmtWhen(t.created_at)) + "</time>" + esc(t.body) + "</p>")
-      .join("");
+    texts.map((t) => {
+      /* Direction salience (GR #3215): a text inside
+         the bound carries the emphasis; the texts
+         stand only as the periods record carries
+         them, so the emphasis never carries a
+         direction the record excludes. */
+      const until = salientUntil(t.created_at);
+      return '<p class="dtext' + (until ? " salient" : "") +
+        '"' + (until
+          ? ' data-salient-until="' + until + '"' : "") +
+        '><time>' + esc(fmtWhen(t.created_at)) + "</time>" +
+        esc(t.body) + salientTag(until) + "</p>";
+    }).join("");
   strip.hidden = false;
 }
 /* ------------------------------------------------ the bottom panel */
@@ -914,14 +1010,19 @@ function wireAgents() {
 /* ------------------------------------------------ Work */
 function flowRows(limit) {
   const rows = (DOC.state.flow || []).slice(0, limit);
-  return rows.map((f, i) =>
-    '<li><span class="gist" data-flow="' + i + '">' +
+  return rows.map((f, i) => {
+    const until = salientFlow(f);
+    return '<li' + (until
+      ? ' class="salient" data-salient-until="' + until + '"'
+      : "") + '><span class="gist" data-flow="' + i + '">' +
     esc(f.gist || f.kind || "a movement") + "</span>" +
     ' <span class="dim small">' + esc(fmtWhen(f.at)) +
     (f.desk ? " · " + esc(f.desk) : "") + "</span>" +
+    salientTag(until) +
     '<div class="detail" hidden data-flow-detail="' + i + '">' +
     esc(f.detail || "the record carries no more for this movement") +
-    "</div></li>").join("");
+    "</div></li>";
+  }).join("");
 }
 function panelWork() {
   const s = DOC.state;
@@ -1160,18 +1261,34 @@ function panelTriggers() {
   const kinds = (s.condition_kinds || []).map((k) =>
     '<span class="chip">' + esc(k.condition) + " — " + k.standing +
     " standing</span>").join("");
-  const conds = (s.conditions || []).slice(0, 20).map((c) =>
-    "<li>" + esc(c.condition) +
+  const conds = (s.conditions || []).slice(0, 20).map((c) => {
+    /* Death salience (GR #3215): a died-unexpectedly
+       condition inside the bound carries the emphasis
+       on its own line — the record names the death
+       here, and a dead worker stands in no scene
+       view for a ring to stand on. */
+    const until = c.condition === "died-unexpectedly"
+      ? salientUntil(c.since) : 0;
+    return "<li" + (until
+      ? ' class="salient" data-salient-until="' + until + '"'
+      : "") + ">" + esc(c.condition) +
     (c.key ? " — " + esc(c.key) : "") +
     ' <span class="dim">' + esc(String(c.ground || "").slice(0, 120)) +
-    " · since " + esc(fmtWhen(c.since)) + "</span></li>").join("");
+    " · since " + esc(fmtWhen(c.since)) + "</span>" +
+    salientTag(until) + "</li>";
+  }).join("");
   const stops = (s.flag_stops || []).filter((f) => f.open)
-    .map((f) => "<li>" + esc(f.worker_name || "a worker") +
+    .map((f) => {
+      const until = salientUntil(f.stopped_at);
+      return "<li" + (until
+        ? ' class="salient" data-salient-until="' + until + '"'
+        : "") + ">" + esc(f.worker_name || "a worker") +
       " — stopped " + esc(ageWords(Date.now() -
         new Date(f.stopped_at).getTime())) + " (" +
       esc(f.species || "flag stop") + ")" +
       (f.act ? ' <span class="dim">at ' + esc(f.act) + "</span>" : "") +
-      "</li>").join("");
+      salientTag(until) + "</li>";
+    }).join("");
   const corr = (s.correction_kinds || []).map((k) =>
     '<span class="chip">' + esc(k.kind) + " — " + k.standing +
     "</span>").join("");
