@@ -17,3 +17,5 @@ instead; this log carries the runs whose record landed.
 - Run 20270102-010420: the wiring leg's record — this PR is the run's specimen, its settling the leg's outcome.
 
 - Run 20270102-063743: the wiring leg's record — this PR is the run's specimen, its settling the leg's outcome.
+
+- Run 20270102-064930: the wiring leg's record — this PR is the run's specimen, its settling the leg's outcome.
